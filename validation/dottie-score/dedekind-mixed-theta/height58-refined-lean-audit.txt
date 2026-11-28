@@ -1,0 +1,120 @@
+Height-58 refined quadrature, Taylor model and disk exclusion
+
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Lean flags: -j1 -s32768 -M5000 -DwarningAsError=true
+The output below combines the pinned source builds.
+Checked 10 compiled module outputs and 29 axiom reports against their source blobs.
+
+Super Zeta source RationalPanelIntegerWitness 30f7fee228ec72284f117fe855657cda7e4ee7b6
+'FieldTarget.rationalPanel_integer_node_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalPanel_integer_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalPanel_integer_moment_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Super Zeta source Gauss24RefinedTable 834bb21b025c91201320578402a52394e9d8c2ba
+'FieldTarget.gauss24Refined_node_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.gauss24Refined_weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.gauss24Refined_weight_abs_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.gauss24Refined_moment_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Super Zeta source RationalFoldedMellinTaylor 8df9f4907de6c97f172d658c4726804518d41c67
+'FieldTarget.rationalFoldedMellinTaylorCoeff_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedNode_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedMellin_taylor_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Super Zeta source Discriminant23ClassMellinScaledCentered 26b22c724cf659be5be1a819fe7e55ac61fe937d
+@discriminant23_classCombination_scaled_reading_taylor_error : ∀ {P : ℕ},
+  32 ≤ P →
+    ∀ {b : ℝ},
+      |b| ≤ 2 →
+        ∀ {c d : ℂ},
+          0 ≤ c.re →
+            c.re ≤ 1 →
+              -1 / 4 ≤ (c + d).re →
+                (c + d).re ≤ 5 / 4 →
+                  |(c + d).im| ≤ ↑P - 2 →
+                    ∀ (n : ℕ) {r : ℝ},
+                      4 * r / ↑(n + 1) ≤ 1 / 2 →
+                        ‖d‖ ≤ r →
+                          ‖discriminant23ClassCombinationReading b (c + d) -
+                                ∑ k ∈ Finset.range n, discriminant23ClassCombinationScaledTaylorCoeff P b c k * d ^ k‖ ≤
+                            2 / 10 ^ 26 + 144 * (4 * r) ^ n / ↑n.factorial
+'FieldTarget.discriminant23_classCombinationScaledTaylorCoeff_eq_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombinationScaledTaylorCoeff_thirtyTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.scaledClassGaussNode_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classCombination_scaled_taylor_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_scaled_reading_taylor_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+Super Zeta source Discriminant23ClassMellinRefined e4ae97cf069762924be73d67f376bd4292ce9bfe
+@discriminant23_classCombination_refined_quadrature_error_height59 : ∀ {b : ℝ},
+  |b| ≤ 2 →
+    ∀ {w : ℂ},
+      0 ≤ w.re →
+        w.re ≤ 1 →
+          |w.im| ≤ 59 →
+            ‖discriminant23ClassCombinationReading b w -
+                  discriminant23ClassCombinationRefinedQuadrature b w 128 5 128‖ ≤
+              1 / 10 ^ 48
+'FieldTarget.discriminant23_classCombination_density_norm_le_box' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_refined_quadrature_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_refined_quadrature_error_height59' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+Super Zeta source Discriminant23ClassMellinRefinedTaylor dc8c07f827bf9392daa735289e2dd97cd8840f86
+@discriminant23_classCombination_taylor_error_height58 : ∀ {b : ℝ},
+  |b| ≤ 2 →
+    ∀ {d : ℂ},
+      ‖d‖ ≤ discriminant23Height58TaylorRadius →
+        ‖discriminant23ClassCombinationReading b (discriminant23Height58TaylorCenter + d) -
+              discriminant23Height58TaylorModel b d‖ ≤
+          1 / 10 ^ 48 + 1 / 10 ^ 52
+'FieldTarget.discriminant23_classCombination_refined_taylor_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_height58_taylor_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classCombination_taylor_error_height58' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+Super Zeta source GaussianPolynomialDiskWitness 2f90963ed7397c02683a3941651015cfc728432d
+'FieldTarget.norm_gaussianPolynomialEval_le_l1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.norm_gaussianPolynomial_weighted_residual_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.ne_zero_of_weighted_reading_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Super Zeta source Height58RefinedDiskData 5bcb245243024fb82a2cb0b2168d34ad2866cd8a
+
+Super Zeta source Height58RefinedDiskChecks 467491ecb37efce2874177801fdd8da165d0e8cf
+'FieldTarget.height58_base_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height58_character_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height58_base_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height58_character_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Super Zeta source DedekindDiscriminant23Height58RefinedDisk 7da2b634ffedb68779d272de1d25b3fe181780c0
+discriminant23_height58_ne_zero_of_refined_coefficients : Height58RefinedCoefficientsEnclosed →
+  ∀ {w : ℂ},
+    w ∈ closedBall discriminant23Height58TaylorCenter discriminant23Height58TaylorRadius →
+      mixedThetaContinuation Discriminant23GaloisField w ≠ 0 ∧
+        mixedThetaContinuation (↥discriminant23QuadraticSubfield) w ≠ 0 ∧ discriminant23CharacterFold w ≠ 0
+def FieldTarget.Height58RefinedCoefficientsEnclosed : Prop :=
+∀ (base : Bool),
+  ∀ k < 48,
+    ‖discriminant23ClassCombinationRefinedTaylorCoeff (height58RefinedCombination base) 128 5 128
+            discriminant23Height58TaylorCenter k -
+          gaussianScaled (height58RefinedTaylorNumerator base k) height58RefinedTaylorDenominator‖ ≤
+      1 / 10 ^ 50
+'FieldTarget.discriminant23_height58_ne_zero_of_refined_coefficients' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindDiscriminant23Height58RefinedDisk exit=0
