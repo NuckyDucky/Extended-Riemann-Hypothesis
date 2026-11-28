@@ -7,7 +7,8 @@ param(
     [switch] $CircleSamples,
     [switch] $FactorQuadrature,
     [switch] $CenteredTaylor,
-    [switch] $IntegerCoefficients
+    [switch] $IntegerCoefficients,
+    [switch] $RefinedHeight58
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,7 @@ if ($CircleSamples) {
     $modules.Add('DedekindDiscriminant23DottieReading', 16)
     $modules.Add('DedekindWideOuterDottie', 2)
 }
-if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients) -or $CircleSamples) {
+if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58) -or $CircleSamples) {
     $base = [ordered]@{
         DedekindDiscriminant23Height29Polynomials = 2
         DottieGaussianPolynomial = 6
@@ -104,6 +105,30 @@ if ($IntegerCoefficients) {
     foreach ($block in 0..8) { $modules.Add(('Height29IntegerTrace.Coefficients{0:D2}' -f $block), 1) }
     $modules.Add('Height29IntegerTrace.CoefficientsChecked', 1)
     $modules.Add('DedekindDiscriminant23Height29KernelCertificate', 1)
+}
+
+if ($RefinedHeight58) {
+    $refinedPrerequisites = [ordered]@{
+        Discriminant23ClassMellinGauss = 4
+        CenteredExponentialSum = 1
+        Discriminant23ClassMellinCentered = 1
+    }
+    foreach ($module in $refinedPrerequisites.Keys) {
+        if (!$modules.Contains($module)) { $modules.Add($module, $refinedPrerequisites[$module]) }
+    }
+    $refined = [ordered]@{
+        RationalPanelIntegerWitness = 3
+        Gauss24RefinedTable = 4
+        RationalFoldedMellinTaylor = 3
+        Discriminant23ClassMellinScaledCentered = 5
+        Discriminant23ClassMellinRefined = 3
+        Discriminant23ClassMellinRefinedTaylor = 3
+        GaussianPolynomialDiskWitness = 3
+        Height58RefinedDiskData = 0
+        Height58RefinedDiskChecks = 4
+        DedekindDiscriminant23Height58RefinedDisk = 1
+    }
+    foreach ($module in $refined.Keys) { $modules.Add($module, $refined[$module]) }
 }
 
 try {
