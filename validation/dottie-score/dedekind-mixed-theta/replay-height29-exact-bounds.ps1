@@ -173,6 +173,8 @@ if ($ScaledTaylor) {
 if ($ExactPanelTaylor) {
     $modules.Add('Chebyshev96ExactPanel', 4)
     $modules.Add('Discriminant23ClassMellinExactPanel', 3)
+    $modules.Add('RationalPanelPowerMoments', 2)
+    $modules.Add('Discriminant23ExactPanelPrecision', 1)
 }
 
 try {
