@@ -67,7 +67,7 @@ private theorem discriminant23ClassWeight_bot (k : ℕ) :
     discriminant23ClassWeight k ⊥ = 0 := by
   simp [discriminant23ClassWeight]
 
-private theorem discriminant23ClassWeight_norm_le (k : ℕ) (I : Ideal (𝓞 F)) :
+theorem discriminant23ClassWeight_norm_le (k : ℕ) (I : Ideal (𝓞 F)) :
     ‖discriminant23ClassWeight k I‖ ≤ 1 := by
   by_cases hI : I = ⊥
   · simp [hI, discriminant23ClassWeight_bot]
@@ -156,15 +156,24 @@ theorem discriminant23_relative_eulerDenominator
 def discriminant23ClassSeries (k : ℕ) (w : ℂ) : ℂ :=
   ∑' I : Ideal (𝓞 F), discriminant23ClassWeight k I * (Ideal.absNorm I : ℂ) ^ (-w)
 
+/-- Each actual class series has its weighted Euler product in the
+half-plane of absolute convergence. -/
+theorem discriminant23ClassSeries_hasProd (k : ℕ) {w : ℂ} (hw : 1 < w.re) :
+    HasProd
+      (fun v : HeightOneSpectrum (𝓞 F) =>
+        (1 - discriminant23ClassWeight k v.asIdeal * (v.asIdeal.absNorm : ℂ) ^ (-w))⁻¹)
+      (discriminant23ClassSeries k w) :=
+  weightedIdealEulerProduct_hasProd F (discriminant23ClassWeight k)
+    (discriminant23ClassWeight_mul k) (discriminant23ClassWeight_top k)
+    (discriminant23ClassWeight_bot k) (discriminant23ClassWeight_norm_le k) w hw
+
 /-- On the domain of absolute convergence the genuine degree-six Dedekind
 zeta is the product of the base zeta and the two class-character series. -/
 theorem discriminant23_dedekindZeta_eq_classSeries {w : ℂ} (hw : 1 < w.re) :
     dedekindZeta L23 w = dedekindZeta F w *
       discriminant23ClassSeries 1 w * discriminant23ClassSeries 2 w := by
   let hBase := dedekindZeta_idealEulerProduct_hasProd F w hw
-  have hChar (k : ℕ) := weightedIdealEulerProduct_hasProd F (discriminant23ClassWeight k)
-    (discriminant23ClassWeight_mul k) (discriminant23ClassWeight_top k)
-    (discriminant23ClassWeight_bot k) (discriminant23ClassWeight_norm_le k) w hw
+  have hChar (k : ℕ) := discriminant23ClassSeries_hasProd k hw
   apply (primeEulerRegroup F L23 w hw).unique
   refine ((hBase.mul (hChar 1)).mul (hChar 2)).congr_fun ?_
   intro v
@@ -177,6 +186,7 @@ theorem discriminant23_dedekindZeta_eq_classSeries {w : ℂ} (hw : 1 < w.re) :
 #print axioms discriminant23ClassCharacter_cube
 #print axioms discriminant23_relative_eulerDenominator
 #print axioms discriminant23_dedekindZeta_eq_classSeries
+#print axioms discriminant23ClassSeries_hasProd
 
 end
 end FieldTarget

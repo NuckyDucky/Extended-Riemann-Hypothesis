@@ -148,7 +148,7 @@ private theorem completed_base_eq_total {w : ℂ} (hw : 1 < w.re) :
   rw [sum_three_classes, classLambdaZero_inv_eq, discriminant23TotalFold]
   ring
 
-private theorem completed_character_eq_fold {k : ℕ} (hk : k = 1 ∨ k = 2) {w : ℂ}
+theorem discriminant23_completed_character_eq_fold {k : ℕ} (hk : k = 1 ∨ k = 2) {w : ℂ}
     (hw : 1 < w.re) :
     zetaGammaFactor F23 w * discriminant23ClassSeries k w = discriminant23CharacterFold w := by
   have h₀ : w ≠ 0 := by rintro rfl; norm_num at hw
@@ -233,8 +233,8 @@ private theorem continued_product_right {w : ℂ} (hw : 1 < w.re) :
         (zetaGammaFactor F23 w * dedekindZeta F23 w) *
           (zetaGammaFactor F23 w * discriminant23ClassSeries 1 w) *
           (zetaGammaFactor F23 w * discriminant23ClassSeries 2 w) by ring,
-      completed_base_eq_total hw, completed_character_eq_fold (Or.inl rfl) hw,
-      completed_character_eq_fold (Or.inr rfl) hw]
+      completed_base_eq_total hw, discriminant23_completed_character_eq_fold (Or.inl rfl) hw,
+      discriminant23_completed_character_eq_fold (Or.inr rfl) hw]
     ring
   rw [hΛ] at hVal
   change w * (1 - w) * P.Λ₀ w - P.f₀ = _
@@ -260,6 +260,7 @@ theorem discriminant23_continued_completed_class_product (w : ℂ) :
 
 #check @discriminant23_continued_completed_base
 #check @discriminant23_continued_completed_class_product
+#print axioms discriminant23_completed_character_eq_fold
 #print axioms discriminant23_classLambdaZero_eq_fold
 #print axioms discriminant23CharacterFold_differentiable
 #print axioms discriminant23_continued_completed_base
