@@ -28,6 +28,19 @@ $$
 
 then Lean bounds the absolute model error by $10^{-77}$. At target height $101$, this uses $64$ panels of $96$ nodes, for $6{,}144$ node evaluations per model. The previous $768$ panels of $24$ nodes use $18{,}432$. The general declaration also accepts variable lattice cutoff, integration length and Taylor degree. [Lean statements](Discriminant23ClassMellinExactPanel.lean) · [Replay and axiom audit](exact-panel-taylor-lean-audit.txt)
 
+## A requested precision for a whole height band
+
+If I give Lean a finite height bound $T$, a radius $r$, and any positive absolute tolerance $\varepsilon$, then it gives one set of finite model parameters for the whole band. The same lattice cutoff, positive integration length, panel count and Taylor length work for every $|b|\le2$ and every center and point in the closed strip satisfying $|\operatorname{Im}(c+d)|\le T$ and $|d|\le r$. I increase the lattice and integration cutoffs to bound the two tails. I use Cauchy radius $1/(1+\max(1,T))$ and increase the panel count to bound quadrature error. I increase the Taylor length to bound the factorial remainder. [Lean statement and replay](Discriminant23ExactPanelPrecision.lean) · [Terminal output](exact-panel-precision-lean-audit.txt)
+
+If a rational rule matches moments through degree $k$, then Lean gives the weighted sum of the exact moments over the entire integration interval. For $P$ panels of total length $L$, weights $w_i$, and folded nodes $u_{p,i}$, it gives
+
+$$
+\sum_{p,i} w_i\frac{L}{4P}\frac{u_{p,i}^k}{k!}
+=\frac{L^{k+1}}{2(k+1)!}.
+$$
+
+The 96-node rule gives this identity at every order from 0 through 95. [Composite moment proof](RationalPanelPowerMoments.lean)
+
 ## The next measuring disk
 
 I take $c=3/4+100i$ and radius $63/256$. Arb encloses the $64$ coefficients for each reading and checks the weighted residuals over the full disk. Its error budgets, relative to the unit reading $-i$, are below $2.28\cdot10^{-8}$ for the base reading after clearing its pole and $1.41\cdot10^{-7}$ for the class character. The coefficient enclosures and reciprocal weights at this center are interval evidence. The Lean declaration for this update proves the analytic Taylor error. [Interval replay](probe-height100-disk.py)
