@@ -1,0 +1,57 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Discriminant23RealFold.lean SHA-256 3768303B740BB545AF5A8889F2111E65CD2961E2BFD45A7A7D0915A08DE0D9E1
+'FieldTarget.discriminant23_characterFold_re_pos_ofReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_ne_zero_of_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23RealFold exit=0
+DyadicWindowArea.lean SHA-256 48F8E4574E32AB7FEBCA8CC01F5463737B65BF97F57379BB0EFD44CE8BB02D40
+'DyadicPrimeWindow.poleData_neg_of_no_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.windowPositiveArea_discount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.windowHypU_of_cofinal_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.pole_forces_eventual_positive_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+DyadicWindowArea exit=0
+Discriminant23PrimeArea.lean SHA-256 F1A15A6DB73D949E4C396418BB43619A5F89367FAB8247441DD2E56034D710FC
+@discriminant23_classFold_ne_zero_of_cofinal_prime_area : ∀ {κ δ : ℝ},
+  0 < κ →
+    κ < 1 →
+      0 < δ →
+        (∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+          ∀ {w : ℂ}, 1 / 2 + κ < w.re → discriminant23CharacterFold w ≠ 0
+def FieldTarget.discriminant23SmallerPrimeArea : ℝ → ℝ → ℝ :=
+fun δ U =>
+  min (windowPositiveArea (logWindow discriminant23PrimeLogWeight (1 / 2)) 0 δ U)
+    (windowPositiveArea (fun u => -logWindow discriminant23PrimeLogWeight (1 / 2) u) 0 δ U)
+'FieldTarget.discriminant23_offline_zero_forces_both_prime_areas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classFold_ne_zero_of_cofinal_prime_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23PrimeArea exit=0
+DedekindCyclotomicRightInput.lean SHA-256 D06748093A7478677956C564DAF4118B1373ECE6FC70D16C3D106F160DA3A88E
+'FieldTarget.cyclotomic_dedekindZetaRH_of_dirichlet_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_of_cyclotomic_embedding_of_dirichlet_right' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindCyclotomicRightInput exit=0
+Discriminant23PrimeAreaClosure.lean SHA-256 2CE0B3B1354B3CE8B02D6FB4F4CAEF4AEFE47D86D42056EB84B3E8B98F4E025F
+discriminant23_dedekindRH_of_cofinal_prime_areas : DedekindZetaRH ↥discriminant23QuadraticSubfield →
+  (∀ (κ : ℝ),
+      0 < κ → κ < 1 / 2 → ∃ δ > 0, ∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+    DedekindZetaRH Discriminant23GaloisField
+discriminant23_dedekindRH_of_dirichlet_right_and_cofinal_prime_areas : (∀ (χ : DirichletCharacter ℂ 23) (w : ℂ),
+    1 / 2 < w.re → χ ≠ 1 ∨ w ≠ 1 → DirichletCharacter.LFunction χ w ≠ 0) →
+  (∀ (κ : ℝ),
+      0 < κ → κ < 1 / 2 → ∃ δ > 0, ∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+    DedekindZetaRH Discriminant23GaloisField
+'FieldTarget.discriminant23_dedekindRH_of_cofinal_prime_areas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_dirichlet_right_and_cofinal_prime_areas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23PrimeAreaClosure exit=0
+S3CentralClassMajorant.lean SHA-256 706E56247965D0E753364FDE4300346A562ED77AF1FC5E75B9E0C911AE1EBEB5
+'FieldTarget.s3_standardTrace_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_central_quotient_eq_one_of_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_central_quotient_majorant_sum_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+S3CentralClassMajorant exit=0

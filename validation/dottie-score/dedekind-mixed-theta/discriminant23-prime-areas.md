@@ -1,0 +1,16 @@
+# Discriminant −23. Either signed prime area
+
+- If I use the actual theta difference on the real axis, its folded Mellin integral is strictly positive. If the shifted class factor has a zero to the right of the line, its height is therefore nonzero. I can apply the same Landau argument to the prime reading and its negative. [Real-axis theorem](Discriminant23RealFold.lean) · [Landau area theorem](DyadicWindowArea.lean)
+- If $S(x)=C_F(x)-3C_L(x)$ is the signed dyadic prime mass from the [Euler replay](discriminant23-spectral-log.md), put $g(u)=e^{-u/2}S(e^u)$. If a class-factor zero has $\Re w>1/2+\kappa$, both areas $A_\pm(\delta,U)=\int_U^{(1+\delta)U}\max(\pm g(u),0)\,du$ exceed $e^{\kappa U}$ on every sufficiently late window of any fixed positive width parameter $\delta$. If the smaller area fits the budget on arbitrarily late windows, Lean excludes that zero. The choice of sign can vary by window. [Two-sided theorem](Discriminant23PrimeArea.lean)
+- If I supply right-half-plane Dirichlet nonvanishing at modulus $23$ with the principal point $w=1$ omitted, Lean gives Dedekind RH for $F=\mathbb Q(\sqrt{-23})$. If I also supply `hArea`, the same proof gives Dedekind RH for the sextic. For each $0<\kappa<1/2$, `hArea` asks for one $\delta>0$ and arbitrarily late $U$ with $\min(A_+,A_-)\le e^{\kappa U}$. Axiom Math's `New.grh` has the required Dirichlet statement. This replay takes its specialization as the explicit input `hD`. [Cyclotomic transfer](DedekindCyclotomicRightInput.lean) · [Exact sextic premises](Discriminant23PrimeAreaClosure.lean) · [Axiom Math's `New.grh`](https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/lean/New/Reduction/OneSidedBound.lean#L629-L649)
+- If the image of a transposition is central in an $S_3$ quotient, all even permutations map to the identity. If a pointwise upper bound depends only on that quotient, Lean gives a mean of at least $1$ for a majorant of the standard trace and at least $1/2$ for a majorant of its negative. The actual trace has mean zero. The bound applies to this specific use of quotient data. [Finite group theorem](S3CentralClassMajorant.lean) · [Norm-twist obstruction](Discriminant23NormTwist.lean)
+
+## Replay
+
+Use the Lean `4.35.0-rc3` and pinned import libraries from the [Euler replay](discriminant23-spectral-log.md#replay), including that replay's output in `$imports`. The script records source hashes, compiles all six modules in order, and checks all 15 axiom reports. [Lean output](discriminant23-prime-areas-audit.txt)
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<replay-output>'
+~~~
+
+The one-sided Landau argument is Alpöge's, using the pinned Deicyde reconstruction. The right-half-plane Dirichlet input follows the statement used by Axiom Math. [Alpöge reconstruction](https://github.com/Deicyde/riemann-hypothesis/blob/ba2a065656ec7c638baa601994de3e0245ff6665/src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindow.lean#L83) · [Axiom Math's theorem scope](https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean#L35-L92)
