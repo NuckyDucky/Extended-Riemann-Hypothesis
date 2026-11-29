@@ -1,0 +1,243 @@
+Replay completed with 28 module builds and 74 axiom reports.
+The original paths in the upstream warnings are relative to the pinned Deicyde source checkout.
+
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Landau source revision ba2a065656ec7c638baa601994de3e0245ff6665
+DedekindDiscriminant23EulerProduct.lean SHA-256 8597D92B504241667A32B4019CB7373486AA83CE2DA98F45F241C907E7356BD6
+discriminant23_relative_eulerDenominator : ∀ (v : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield)) (w : ℂ),
+  ∏ Q ∈ IsDedekindDomain.primesOverFinset v.asIdeal (𝓞 L23), (1 - ↑(Ideal.absNorm Q) ^ (-w)) =
+    (1 - ↑(Ideal.absNorm v.asIdeal) ^ (-w)) *
+        (1 - discriminant23ClassWeight 1 v.asIdeal * ↑(Ideal.absNorm v.asIdeal) ^ (-w)) *
+      (1 - discriminant23ClassWeight 2 v.asIdeal * ↑(Ideal.absNorm v.asIdeal) ^ (-w))
+@discriminant23_dedekindZeta_eq_classSeries : ∀ {w : ℂ},
+  1 < w.re →
+    dedekindZeta L23 w =
+      dedekindZeta (↥discriminant23QuadraticSubfield) w * discriminant23ClassSeries 1 w * discriminant23ClassSeries 2 w
+'FieldTarget.discriminant23ClassCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23ClassCharacter_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23ClassCharacter_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_relative_eulerDenominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_dedekindZeta_eq_classSeries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23ClassSeries_hasProd' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23EulerProduct exit=0
+DedekindDiscriminant23CompletedProduct.lean SHA-256 E0907D61A40BFC0C04460FECD6D75767523C2360A9960D1D3AA981566B88581C
+discriminant23_continued_completed_base : ∀ (w : ℂ),
+  w * (1 - w) * (mixedThetaPair ↥discriminant23QuadraticSubfield).Λ₀ w -
+      (mixedThetaPair ↥discriminant23QuadraticSubfield).f₀ =
+    w * (1 - w) * discriminant23TotalFold w - 3
+discriminant23_continued_completed_class_product : ∀ (w : ℂ),
+  w * (1 - w) * (mixedThetaPair L23).Λ₀ w - (mixedThetaPair L23).f₀ =
+    (w * (1 - w) * discriminant23TotalFold w - 3) * discriminant23CharacterFold w ^ 2
+'FieldTarget.discriminant23_completed_character_eq_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classLambdaZero_eq_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23CharacterFold_differentiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_continued_completed_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_continued_completed_class_product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindDiscriminant23CompletedProduct exit=0
+Discriminant23PaintedFrobenius.lean SHA-256 15B8FD83BEEAFC964CDEBFFB77F819023B7CB02839A287CB4B8DABE38B78C17C
+'FieldTarget.s3_markedRepresentation_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_markedRepresentation_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_residuePaint_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.readPaint_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.readPaint_at_reversible_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.readPaint_region_at_reversible_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_markedPaint_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_eulerDenominator_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_eulerDenominator_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_standardTrace_swap_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.s3_transpositions_equal_denominators_distinct_paint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_eulerCoeff_eq_markedTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23PaintedFrobenius exit=0
+EulerFactorLogDerivative.lean SHA-256 02F4080BDF7CC8477D2D7BAC75305C647CCDA5F383D8550F0EF53408E04E879F
+'EulerFactorLogDerivative.summable_norm_powerTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EulerFactorLogDerivative.ne_zero_and_hasSum_logDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+EulerFactorLogDerivative exit=0
+Discriminant23RamifiedPrime.lean SHA-256 37DF259224C801A16E062647105BDDDBE125DDE12D003376A634511DB4788C2B
+'FieldTarget.discriminant23_ramifiedGenerator_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_ramifiedPrime_absNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_rationalPrime23_absNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_map_rationalPrime23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_ramifiedPrime_liesOver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_primesOver_twenty_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_ramifiedPrime_inertiaDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classWeight_at_ramifiedPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_rationalEulerLogCoeff_at_twenty_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_ramifiedLogDeriv_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_ramifiedLogDeriv_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23RamifiedPrime exit=0
+Discriminant23RationalLogRegroup.lean SHA-256 58C3F8CF6629D6E145B3143A579B23FCCCA14D46624488F279BC14C3BC02B89C
+'FieldTarget.discriminant23_idealPrimePowerNorm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_idealPrimePowerNorm_isPrimePow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_idealPrimePowerNorm_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_idealPrimePowerFiberEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_fullLogDerivCoeff_primePower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_fullLogDerivCoeff_of_not_primePower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_idealLogDeriv_fiber_primePower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_idealLogDeriv_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_idealLogDeriv_hasSum_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_ramifiedLogDeriv_hasLSeriesSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_ramifiedLogDeriv_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_unramified_hasSum_sub_ramified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_unramifiedPrime_hasSum_sub_corrections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_rationalEulerLogCoeff_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_unramifiedLogDerivCoeff_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_unramifiedPrimeCoefficients_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_unramifiedPrimeLSeries_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23RationalLogRegroup exit=0
+Discriminant23ClassLogDerivative.lean SHA-256 70592A4C02F8FA40C82672D05489D90A6A2A283A3AC02FB148B158834775BDAE
+'FieldTarget.discriminant23_classFactor_entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_zero_iff_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_eq_classSeries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_ne_zero_and_logDeriv_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classFactor_pairedLogDeriv_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classFactor_rationalLogDeriv_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23ClassLogDerivative exit=0
+DyadicLogResidue.lean SHA-256 133E1449B8C37654A6FAF2A911ECEFAA5C0412BCC830732A5088F53772984D79
+'DyadicPrimeWindow.multiplier_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.logDeriv_principal_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.correctedTransform_analyticAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.correctedTransform_principal_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.correctedTransform_shift_principal_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+DyadicLogResidue exit=0
+DyadicLogMellin.lean SHA-256 E758CE2750028C026D09A6A8B175D8432AAAAE2765CC4CE0DA0116E16B1400CF
+'DyadicPrimeWindow.window_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.logWindow_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.mellin_of_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicPrimeWindow.logWindow_laplace_of_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+DyadicLogMellin exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/CharFamily.lean SHA-256 CA0CA8ACB80FF4FFC36896204650F9CA16167193A22C36A140402B27CFC8C336
+Development/AutomorphicArithmetic/DedekindLFunctions/CharFamily exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauZeroFreeCriterion.lean SHA-256 D4C5A8BA961BB0E91121212B697217904BF0BA56C2E89C00435FB7EE416A22D7
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauZeroFreeCriterion exit=0
+DyadicPoleData.lean SHA-256 F58BBE270602396BBA06275FA32290CAABF5EEA417CF84AD6DB858EB6632142A
+'DyadicPrimeWindow.poleData_of_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+DyadicPoleData exit=0
+Discriminant23PrimeMellin.lean SHA-256 5CD9B4E63636A860E8B03001657FB5A8C6C10F443252C8F29A660656217C64E8
+'FieldTarget.discriminant23_primeLogCorrection_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_primeLogDeriv_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_primeWindow_poleData' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23PrimeMellin exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauCauchy.lean SHA-256 FDD3D3CDEBFE075A825BD3249713B362DAEF806E79E4A10341CDC1104A023B39
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauCauchy exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauPoleAsym.lean SHA-256 C70DBA4115698A4EE22654F0AAF213B886AFE28A2D1D44A8E4370AEC72FC3944
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauPoleAsym.lean:34:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauPoleAsym.lean:47:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauPoleAsym.lean:60:32: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauPoleAsym.lean:19:61: warning: Variable name `hρ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hρ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauPoleAsym exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/kernelIntegral.lean SHA-256 B487D899307A350276D6C5FA1BE392104F912A6CCD3E32F426828D7421030502
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/kernelIntegral exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauTails.lean SHA-256 5700277144D95EEA3D90D3D4E2EFA3743C3D892753ED41ED27F6F38A2E92708C
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauTails exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauKernelMax.lean SHA-256 9FE6836F5BBAB547E0B1D154AD4133A0B0D6AAF9BA8CDE93B6310A49D5DD5259
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauKernelMax exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindowIneq.lean SHA-256 E3D5D760BCEFE1242D4F5B0CED44FC055F1FA8DFE048A2222CF2C39AE812E59C
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\landauWindowIneq.lean:77:17: warning: `MeasureTheory.integral_inter_add_diff` has been deprecated: Use `MeasureTheory.integral_inter_add_sdiff` instead
+
+Hint: Replace the deprecated name:
+  integral_inter_add_s̲diff
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\landauWindowIneq.lean:104:45: warning: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+
+Hint: Replace the deprecated name:
+  s̲diff_subset
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\landauWindowIneq.lean:104:73: warning: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+
+Hint: Replace the deprecated name:
+  s̲diff_subset
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindowIneq exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauPoleReLe.lean SHA-256 DA3615E42C27329C6B8BA7E948CBA526D86B45C423225C8C111946CF409EF2EF
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauPoleReLe exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/IteratedDerivLaplace.lean SHA-256 3BEEE9B6DBDB25AE9E3C6FECB83E21CFEE34C01E2065B5C5C383CE725F85189B
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/IteratedDerivLaplace exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauCoeff.lean SHA-256 E8BD6A4A51C2299CCDD213FD7B99A67C7A2968B14CD8752CF15AB3AA14874543
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauCoeff exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauFinite.lean SHA-256 1C24AFCDA94B779F176B3E46A2CAD08E32414BD41AEEE9D890E187391479129A
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauFinite exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauNearest.lean SHA-256 AE084DBB3F161D2DD369FF224F2117B818243B501CA596D3DA2C92D83B65A67C
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauNearest.lean:57:87: warning: `Set.Infinite.diff` has been deprecated: Use `Set.Infinite.sdiff` instead
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauNearest.lean:96:19: warning: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵s̲diff_subset
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauNearest exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauDichotomy.lean SHA-256 F358FF8AECBE34019AFE20224AE9A5890C99D55F6B6F7D838C1277E3B1D255AD
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauDichotomy.lean:51:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauDichotomy.lean:76:51: warning: `Set.diff_subset` has been deprecated: Use `Set.sdiff_subset` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵s̲diff_subset
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauDichotomy.lean:25:5: warning: Variable name `hle` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hle
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Deicyde/src/Development\AutomorphicArithmetic\DedekindLFunctions\LandauTheorems\LandauDichotomy.lean:25:44: warning: Variable name `hθσ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hθσ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauDichotomy exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauGrowthContra.lean SHA-256 2F3E6D7A5D2E7B1CF2B0B92C82F50B2EBB661AB8FB519092795FCADE18F88DF5
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauGrowthContra exit=0
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindow.lean SHA-256 57F49606E6FFD8CAB45672D8D4B9C7DED6C0B6B0D140821CC51B5BAEB4F67AB5
+Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindow exit=0
+Discriminant23PrimeWindow.lean SHA-256 D8AD779A6D401FF04CF00727E5BD15820B3EBD5FC188DF9A109578543B6A03FF
+@discriminant23_classFold_ne_zero_of_primeWindow : ∀ {β δ : ℝ},
+  1 / 2 < β →
+    β < 1 →
+      0 < δ →
+        Deduction.WindowHypU (DyadicPrimeWindow.logWindow discriminant23PrimeLogWeight (1 / 2)) (β - 1 / 2) δ →
+          ∀ {w : ℂ}, β < w.re → discriminant23CharacterFold w ≠ 0
+def Deduction.WindowHypU : (ℝ → ℝ) → ℝ → ℝ → Prop :=
+fun g θ δ =>
+  ∀ (η : ℝ),
+    0 < η →
+      ∀ (U₀ : ℝ),
+        ∃ U,
+          U₀ ≤ U ∧
+            ∃ R,
+              MeasureTheory.IntegrableOn (fun u => R u * Real.exp (-θ * u)) (Set.Icc U ((1 + δ) * U))
+                  MeasureTheory.volume ∧
+                (∀ u ∈ Set.Icc U ((1 + δ) * U), 0 ≤ R u ∧ g u ≤ R u) ∧
+                  ∫ (u : ℝ) in Set.Icc U ((1 + δ) * U), R u * Real.exp (-θ * u) ≤ Real.exp (η * U)
+'Deduction.landau_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFold_ne_zero_of_primeWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23PrimeWindow exit=0
