@@ -110,6 +110,40 @@ theorem rationalFoldedNode_mem {m P : ℕ} (hP : 0 < P)
       exact mul_le_mul_of_nonneg_left (by linarith only [hNode.2, hPanel]) hWidth
     _ = L := by field_simp
 
+private theorem rationalFolded_node_mass_le {m P : ℕ} (hP : 0 < P)
+    {L D : ℝ} (hL : 0 ≤ L) (nodes weights : Fin m → ℚ)
+    (hNodes : ∀ i, |(nodes i : ℝ)| ≤ 1)
+    (density : ℝ → ℂ) (hDensity : ∀ u ∈ Icc (0 : ℝ) L, ‖density u‖ ≤ D)
+    {c : ℂ} (hlo : 0 ≤ c.re) (hhi : c.re ≤ 1)
+    (p : ℕ × Fin m) (hp : p ∈ rationalFoldedNodeIndices m P) :
+    ‖rationalFoldedPlus nodes weights density L P c p‖ +
+      ‖rationalFoldedMinus nodes weights density L P c p‖ ≤
+      2 * D * (|(weights p.2 : ℝ)| * (L / (4 * (P : ℝ)))) := by
+  have hP' : 0 < (P : ℝ) := by exact_mod_cast hP
+  have hWidth : 0 ≤ L / (4 * (P : ℝ)) := by positivity
+  let u := rationalFoldedNode nodes L P p
+  have hu : u ∈ Icc (0 : ℝ) L := rationalFoldedNode_mem hP hL nodes hNodes p hp
+  have hPhase (v : ℂ) (hv : v.re ≤ 0) : ‖Complex.exp (v * (u : ℂ))‖ ≤ 1 := by
+    rw [Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, mul_zero, sub_zero, Complex.ofReal_re]
+    exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg hv hu.1)
+  have hp₁ := hPhase (c - 1) (by simp only [Complex.sub_re, Complex.one_re]; linarith only [hhi])
+  have hp₂ := hPhase (-c) (by simp only [Complex.neg_re]; linarith only [hlo])
+  let A := rationalFoldedAmplitude nodes weights density L P p
+  have hMass : ‖A‖ ≤ |(weights p.2 : ℝ)| * (L / (4 * (P : ℝ))) * D := by
+    unfold A rationalFoldedAmplitude
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hWidth]
+    exact mul_le_mul_of_nonneg_left (hDensity u hu) (by positivity)
+  unfold rationalFoldedPlus rationalFoldedMinus
+  change ‖A * Complex.exp ((c - 1) * (u : ℂ))‖ + ‖A * Complex.exp (-c * (u : ℂ))‖ ≤ _
+  rw [norm_mul, norm_mul]
+  calc
+    _ ≤ ‖A‖ + ‖A‖ := add_le_add (mul_le_of_le_one_right (norm_nonneg _) hp₁)
+      (mul_le_of_le_one_right (norm_nonneg _) hp₂)
+    _ ≤ _ := by
+      rw [show 2 * D * (|(weights p.2 : ℝ)| * (L / (4 * (P : ℝ)))) =
+        2 * ((|(weights p.2 : ℝ)| * (L / (4 * (P : ℝ)))) * D) by ring]
+      linarith only [hMass]
+
 private theorem rationalFolded_mass_le {m P : ℕ} (hP : 0 < P)
     {L W D : ℝ} (hL : 0 ≤ L) (hD : 0 ≤ D) (nodes weights : Fin m → ℚ)
     (hNodes : ∀ i, |(nodes i : ℝ)| ≤ 1) (hWeights : (∑ i, |(weights i : ℝ)|) ≤ W)
@@ -119,35 +153,12 @@ private theorem rationalFolded_mass_le {m P : ℕ} (hP : 0 < P)
       (‖rationalFoldedPlus nodes weights density L P c p‖ +
        ‖rationalFoldedMinus nodes weights density L P c p‖)) ≤ L * D * W / 2 := by
   have hP' : 0 < (P : ℝ) := by exact_mod_cast hP
-  have hWidth : 0 ≤ L / (4 * (P : ℝ)) := by positivity
   have hPoint (p : ℕ × Fin m) (hp : p ∈ rationalFoldedNodeIndices m P) :
       ‖rationalFoldedPlus nodes weights density L P c p‖ +
         ‖rationalFoldedMinus nodes weights density L P c p‖ ≤
         |(weights p.2 : ℝ)| * (L * D / (2 * (P : ℝ))) := by
-    let u := rationalFoldedNode nodes L P p
-    have hu : u ∈ Icc (0 : ℝ) L := rationalFoldedNode_mem hP hL nodes hNodes p hp
-    have hPhase (v : ℂ) (hv : v.re ≤ 0) : ‖Complex.exp (v * (u : ℂ))‖ ≤ 1 := by
-      rw [Complex.norm_exp, Complex.mul_re, Complex.ofReal_im, mul_zero, sub_zero, Complex.ofReal_re]
-      exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg hv hu.1)
-    have hp₁ := hPhase (c - 1) (by simp only [Complex.sub_re, Complex.one_re]; linarith only [hhi])
-    have hp₂ := hPhase (-c) (by simp only [Complex.neg_re]; linarith only [hlo])
-    let A := rationalFoldedAmplitude nodes weights density L P p
-    have hMass : ‖A‖ ≤ |(weights p.2 : ℝ)| * (L / (4 * (P : ℝ))) * D := by
-      unfold A rationalFoldedAmplitude
-      simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hWidth]
-      exact mul_le_mul_of_nonneg_left (hDensity u hu) (by positivity)
-    unfold rationalFoldedPlus rationalFoldedMinus
-    change ‖A * Complex.exp ((c - 1) * (u : ℂ))‖ + ‖A * Complex.exp (-c * (u : ℂ))‖ ≤ _
-    rw [norm_mul, norm_mul]
-    calc
-      _ ≤ ‖A‖ + ‖A‖ :=
-        add_le_add (mul_le_of_le_one_right (norm_nonneg _) hp₁)
-          (mul_le_of_le_one_right (norm_nonneg _) hp₂)
-      _ ≤ _ := by
-        have hEq : |(weights p.2 : ℝ)| * (L * D / (2 * (P : ℝ))) =
-            2 * (|(weights p.2 : ℝ)| * (L / (4 * (P : ℝ))) * D) := by ring
-        rw [hEq]
-        linarith only [hMass]
+    exact (rationalFolded_node_mass_le hP hL nodes weights hNodes density hDensity hlo hhi p hp).trans_eq
+      (by ring)
   calc
     _ ≤ ∑ p ∈ rationalFoldedNodeIndices m P, |(weights p.2 : ℝ)| * (L * D / (2 * (P : ℝ))) :=
       Finset.sum_le_sum hPoint
@@ -181,9 +192,54 @@ theorem rationalFoldedMellin_taylor_error {m P : ℕ} (hP : 0 < P)
   rw [rationalFolded_eq_centered]
   exact h.trans_eq (by ring)
 
+/-- Positive quadrature weights let the actual degree-n moment control the tail. -/
+theorem rationalFoldedMellin_taylor_error_of_moment {m P : ℕ} (hP : 0 < P)
+    {L D : ℝ} (hL : 0 ≤ L) (nodes weights : Fin m → ℚ)
+    (hNodes : ∀ i, |(nodes i : ℝ)| ≤ 1) (hWeights : ∀ i, 0 ≤ (weights i : ℝ))
+    (density : ℝ → ℂ) (hDensity : ∀ u ∈ Icc (0 : ℝ) L, ‖density u‖ ≤ D)
+    {c d : ℂ} (hlo : 0 ≤ c.re) (hhi : c.re ≤ 1)
+    (n : ℕ) {r q : ℝ} (hcut : L * r / (n + 1 : ℕ) ≤ q) (hq : q ≤ 1 / 2)
+    (hd : ‖d‖ ≤ r)
+    (hMoment : (∑ p ∈ rationalFoldedNodeIndices m P, (weights p.2 : ℝ) * (L / (4 * (P : ℝ))) *
+      (rationalFoldedNode nodes L P p ^ n / (n.factorial : ℝ))) =
+      L ^ (n + 1) / (2 * ((n + 1).factorial : ℝ))) :
+    ‖rationalFoldedMellinCompositeRule nodes weights density L P (c + d) -
+      ∑ k ∈ Finset.range n, rationalFoldedMellinTaylorCoeff nodes weights density L P c k * d ^ k‖ ≤
+      D * (1 + 2 * q) * L * (L * r) ^ n / ((n + 1).factorial : ℝ) := by
+  let S := rationalFoldedNodeIndices m P
+  let u := rationalFoldedNode nodes L P
+  let A := rationalFoldedPlus nodes weights density L P c
+  let B := rationalFoldedMinus nodes weights density L P c
+  have hU (p : ℕ × Fin m) (hp : p ∈ S) : |u p| ≤ L := by
+    obtain ⟨hu, hu'⟩ := rationalFoldedNode_mem hP hL nodes hNodes p hp
+    exact (abs_of_nonneg hu).trans_le hu'
+  let M := D * L ^ (n + 1) / ((n + 1).factorial : ℝ)
+  have hMass : (∑ p ∈ S, (‖A p‖ + ‖B p‖) * (|u p| ^ n / (n.factorial : ℝ))) ≤ M := calc
+    _ ≤ ∑ p ∈ S, (2 * D) * ((weights p.2 : ℝ) * (L / (4 * (P : ℝ))) *
+        (u p ^ n / (n.factorial : ℝ))) := by
+      apply Finset.sum_le_sum
+      intro p hp
+      have hu : 0 ≤ u p := (rationalFoldedNode_mem hP hL nodes hNodes p hp).1
+      rw [abs_of_nonneg hu]
+      have hAmp := rationalFolded_node_mass_le hP hL nodes weights hNodes density hDensity hlo hhi p hp
+      rw [abs_of_nonneg (hWeights p.2)] at hAmp
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hAmp (by positivity)
+    _ = M := by
+      rw [← Finset.mul_sum]
+      change 2 * D * (∑ p ∈ rationalFoldedNodeIndices m P, (weights p.2 : ℝ) * (L / (4 * (P : ℝ))) *
+        (rationalFoldedNode nodes L P p ^ n / (n.factorial : ℝ))) = _
+      rw [hMoment]
+      dsimp only [M]
+      ring
+  rw [rationalFolded_eq_centered]
+  exact (centeredExponentialSum_error_le_of_moment S u A B hL hU n hMass hcut hq hd).trans_eq
+    (by dsimp only [M]; rw [pow_succ, mul_pow]; ring)
+
 #print axioms rationalFoldedMellinTaylorCoeff_eq_sum
 #print axioms rationalFoldedNode_mem
 #print axioms rationalFoldedMellin_taylor_error
+#print axioms rationalFoldedMellin_taylor_error_of_moment
 
 end
 end FieldTarget

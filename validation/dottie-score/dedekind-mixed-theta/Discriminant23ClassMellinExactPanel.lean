@@ -1,6 +1,7 @@
 import Chebyshev96ExactPanel
 import Discriminant23ClassMellinRefined
 import RationalFoldedMellinQuadratureBound
+import RationalPanelPowerMoments
 
 namespace FieldTarget
 
@@ -20,23 +21,18 @@ def discriminant23ClassCombinationExactPanelTaylorCoeff (b : ℝ) (N : ℕ) (L :
   rationalFoldedMellinTaylorCoeff chebyshev96Node chebyshev96Weight
     (fun u ↦ discriminant23ExactPanelDensity b N (u : ℂ)) L P c k
 
-/-- The 96-point rational rule has no moment-rounding term. The lattice cutoff,
-integration length, number of panels, and number of Taylor terms can all vary. -/
-theorem discriminant23_classCombination_exact_panel_taylor_error
-    {P N order K : ℕ} (hP : 0 < P) (hOrder : 0 < order)
+private theorem discriminant23_exact_panel_reading_error
+    {P N order : ℕ} (hP : 0 < P) (hOrder : 0 < order)
     (hCut : 18 * order + 9 ≤ 13 * (N + 1))
-    {L outerRadius T r : ℝ} (hL : 0 < L) (hRadius : L / (P : ℝ) ≤ outerRadius)
-    (hOuter : outerRadius ≤ 1 / 2)
-    {b : ℝ} (hb : |b| ≤ 2) {c d : ℂ} (hc₀ : 0 ≤ c.re) (hc₁ : c.re ≤ 1)
-    (hw₀ : 0 ≤ (c + d).re) (hw₁ : (c + d).re ≤ 1)
-    (hT : |(c + d).im| ≤ T) (hd : ‖d‖ ≤ r) (hK : L * r / (K + 1 : ℕ) ≤ 1 / 2) :
-    ‖discriminant23ClassCombinationReading b (c + d) -
-      ∑ k ∈ Finset.range K, discriminant23ClassCombinationExactPanelTaylorCoeff b N L P c k * d^k‖ ≤
+    {L outerRadius T : ℝ} (hL : 0 < L) (hRadius : L / (P : ℝ) ≤ outerRadius)
+    (hOuter : outerRadius ≤ 1 / 2) {b : ℝ} (hb : |b| ≤ 2) {w : ℂ}
+    (hw₀ : 0 ≤ w.re) (hw₁ : w.re ≤ 1) (hT : |w.im| ≤ T) :
+    ‖discriminant23ClassCombinationReading b w -
+      rationalFoldedMellinCompositeRule chebyshev96Node chebyshev96Weight
+        (fun u ↦ discriminant23ExactPanelDensity b N (u : ℂ)) L P w‖ ≤
       (576 * (3 / 11 : ℝ) ^ (order - 1) + 48 * Real.exp (-(5 / 4 : ℝ) * Real.exp L)) / 2 +
         rationalFoldedMellinQuadratureAllowance L outerRadius P 96 T
-          (discriminant23DensityCeiling N) 2 0 +
-        L * discriminant23DensityCeiling N * 2 * (L * r) ^ K / (K.factorial : ℝ) := by
-  let w := c + d
+          (discriminant23DensityCeiling N) 2 0 := by
   let density := discriminant23ExactPanelDensity b N
   let I := ∫ u in (0 : ℝ)..L, discriminant23ClassCombinationIntegrand b N w (u : ℂ)
   let Q := rationalFoldedMellinCompositeRule chebyshev96Node chebyshev96Weight
@@ -63,12 +59,59 @@ theorem discriminant23_classCombination_exact_panel_taylor_error
     rw [show discriminant23ClassCombinationReading b w - I / 2 =
       (2 * discriminant23ClassCombinationReading b w - I) / 2 by ring, norm_div, Complex.norm_ofNat]
     exact div_le_div_of_nonneg_right hTail (by norm_num)
+  exact (norm_sub_le_norm_sub_add_norm_sub _ (I / 2) Q).trans (add_le_add hHalf hIntegral)
+
+/-- The 96-point rational rule has no moment-rounding term. The lattice cutoff,
+integration length, number of panels, and number of Taylor terms can all vary. -/
+theorem discriminant23_classCombination_exact_panel_taylor_error
+    {P N order K : ℕ} (hP : 0 < P) (hOrder : 0 < order)
+    (hCut : 18 * order + 9 ≤ 13 * (N + 1))
+    {L outerRadius T r : ℝ} (hL : 0 < L) (hRadius : L / (P : ℝ) ≤ outerRadius)
+    (hOuter : outerRadius ≤ 1 / 2)
+    {b : ℝ} (hb : |b| ≤ 2) {c d : ℂ} (hc₀ : 0 ≤ c.re) (hc₁ : c.re ≤ 1)
+    (hw₀ : 0 ≤ (c + d).re) (hw₁ : (c + d).re ≤ 1)
+    (hT : |(c + d).im| ≤ T) (hd : ‖d‖ ≤ r) (hK : L * r / (K + 1 : ℕ) ≤ 1 / 2) :
+    ‖discriminant23ClassCombinationReading b (c + d) -
+      ∑ k ∈ Finset.range K, discriminant23ClassCombinationExactPanelTaylorCoeff b N L P c k * d^k‖ ≤
+      (576 * (3 / 11 : ℝ) ^ (order - 1) + 48 * Real.exp (-(5 / 4 : ℝ) * Real.exp L)) / 2 +
+        rationalFoldedMellinQuadratureAllowance L outerRadius P 96 T
+          (discriminant23DensityCeiling N) 2 0 +
+        L * discriminant23DensityCeiling N * 2 * (L * r) ^ K / (K.factorial : ℝ) := by
+  let density (u : ℝ) := discriminant23ExactPanelDensity b N (u : ℂ)
+  let Q := rationalFoldedMellinCompositeRule chebyshev96Node chebyshev96Weight density L P (c + d)
+  have hReading := discriminant23_exact_panel_reading_error hP hOrder hCut hL hRadius hOuter hb hw₀ hw₁ hT
   have hTaylor := rationalFoldedMellin_taylor_error hP hL.le
     (show 0 ≤ discriminant23DensityCeiling N by unfold discriminant23DensityCeiling; positivity)
     chebyshev96Node chebyshev96Weight chebyshev96_node_abs_le chebyshev96_weight_abs_sum.le
-    (fun u ↦ density (u : ℂ)) (fun u _ ↦ hDensity (u : ℂ) (by simp))
+    density (fun u _ ↦ discriminant23_classCombination_density_norm_le_box hb (z := (u : ℂ)) (by simp) N)
     hc₀ hc₁ K hK hd
-  have hReading := (norm_sub_le_norm_sub_add_norm_sub _ (I / 2) Q).trans (add_le_add hHalf hIntegral)
+  exact (norm_sub_le_norm_sub_add_norm_sub _ Q _).trans (add_le_add hReading hTaylor)
+
+/-- Retain the composite moment of the first omitted Taylor degree. -/
+theorem discriminant23_classCombination_exact_panel_taylor_error_of_moment
+    {P N order K : ℕ} (hP : 0 < P) (hOrder : 0 < order)
+    (hCut : 18 * order + 9 ≤ 13 * (N + 1))
+    {L outerRadius T r q : ℝ} (hL : 0 < L) (hRadius : L / (P : ℝ) ≤ outerRadius)
+    (hOuter : outerRadius ≤ 1 / 2)
+    {b : ℝ} (hb : |b| ≤ 2) {c d : ℂ} (hc₀ : 0 ≤ c.re) (hc₁ : c.re ≤ 1)
+    (hw₀ : 0 ≤ (c + d).re) (hw₁ : (c + d).re ≤ 1)
+    (hT : |(c + d).im| ≤ T) (hd : ‖d‖ ≤ r)
+    (hK : K < 96) (hRatio : L * r / (K + 1 : ℕ) ≤ q) (hq : q ≤ 1 / 2) :
+    ‖discriminant23ClassCombinationReading b (c + d) -
+      ∑ k ∈ Finset.range K, discriminant23ClassCombinationExactPanelTaylorCoeff b N L P c k * d^k‖ ≤
+      (576 * (3 / 11 : ℝ) ^ (order - 1) + 48 * Real.exp (-(5 / 4 : ℝ) * Real.exp L)) / 2 +
+        rationalFoldedMellinQuadratureAllowance L outerRadius P 96 T
+          (discriminant23DensityCeiling N) 2 0 +
+        discriminant23DensityCeiling N * (1 + 2 * q) * L * (L * r) ^ K / ((K + 1).factorial : ℝ) := by
+  let density (u : ℝ) := discriminant23ExactPanelDensity b N (u : ℂ)
+  let Q := rationalFoldedMellinCompositeRule chebyshev96Node chebyshev96Weight density L P (c + d)
+  have hReading := discriminant23_exact_panel_reading_error hP hOrder hCut hL hRadius hOuter hb hw₀ hw₁ hT
+  have hMoment := rationalFolded_weighted_moment_eq hP chebyshev96Node chebyshev96Weight L
+    (k := K) (fun _ hj ↦ chebyshev96_exact_moment (hj.trans_lt hK))
+  have hTaylor := rationalFoldedMellin_taylor_error_of_moment hP hL.le
+    chebyshev96Node chebyshev96Weight chebyshev96_node_abs_le chebyshev96_weight_nonneg
+    density (fun u _ ↦ discriminant23_classCombination_density_norm_le_box hb (z := (u : ℂ)) (by simp) N)
+    hc₀ hc₁ K hRatio hq hd hMoment
   exact (norm_sub_le_norm_sub_add_norm_sub _ Q _).trans (add_le_add hReading hTaylor)
 
 private theorem radial_error_at_five_le :
@@ -107,16 +150,19 @@ private theorem exact_panel_allowance_scaled {P : ℕ} {T R : ℝ}
   · norm_num
   · linarith only [hRatio]
 
-/-- With the exact-moment rule, 64 panels at target height 101 suffice for
-absolute error at most 10⁻⁷⁷. The panel count scales linearly above height 101. -/
-theorem discriminant23_classCombination_exact_panel_taylor_error_scaled
+/-- Keep the actual degree-64 moment with a panel count scaled to the height. -/
+theorem discriminant23_classCombination_exact_panel_taylor_error_scaled_moment
     {T : ℝ} (hHeight : 101 ≤ T) {P : ℕ} (hPanels : 64 * (T + 1) ≤ 102 * (P : ℝ))
     {b : ℝ} (hb : |b| ≤ 2) {c d : ℂ} (hc₀ : 0 ≤ c.re) (hc₁ : c.re ≤ 1)
     (hw₀ : 0 ≤ (c + d).re) (hw₁ : (c + d).re ≤ 1)
-    (hT : |(c + d).im| ≤ T) (hd : ‖d‖ ≤ 63 / 256) :
+    (hT : |(c + d).im| ≤ T) {r : ℝ} (hd : ‖d‖ ≤ r)
+    (hTailRatio : 5 * r / 65 ≤ 1 / 32) :
     ‖discriminant23ClassCombinationReading b (c + d) -
       ∑ k ∈ Finset.range 64, discriminant23ClassCombinationExactPanelTaylorCoeff b 200 5 P c k * d^k‖ ≤
-      1 / 10 ^ 77 := by
+      (576 * (3 / 11 : ℝ) ^ (143 : ℕ) + 48 * (3 / 8 : ℝ) ^ (185 : ℕ)) / 2 +
+        (5 / 4 : ℝ) * (4 * (2 * 2523 * (11 / 4 : ℝ) ^ (51 : ℕ) * (5 / 64 : ℝ) ^ (96 : ℕ) /
+          (1 - 5 / 64))) +
+        2523 * (17 / 16 : ℝ) * 5 * (5 * r) ^ (64 : ℕ) / ((65 : ℕ).factorial : ℝ) := by
   have hPos : 0 < T + 1 := by linarith only [hHeight]
   have hP' : 0 < (P : ℝ) := by linarith only [hHeight, hPanels]
   have hP : 0 < P := by exact_mod_cast hP'
@@ -141,12 +187,26 @@ theorem discriminant23_classCombination_exact_panel_taylor_error_scaled
       (576 * (3 / 11 : ℝ) ^ (144 - 1 : ℕ) + 48 * (3 / 8 : ℝ) ^ (185 : ℕ)) / 2 := by
     gcongr
     exact radial_error_at_five_le
-  have hModel := discriminant23_classCombination_exact_panel_taylor_error hP (order := 144)
+  have hModel := discriminant23_classCombination_exact_panel_taylor_error_of_moment hP (order := 144)
     (by decide) (N := 200) (by decide) (L := 5) (by norm_num) hRatio hR₁
-    hb hc₀ hc₁ hw₀ hw₁ hT hd (K := 64) (by norm_num)
+    hb hc₀ hc₁ hw₀ hw₁ hT hd (K := 64) (q := (1 / 32 : ℝ)) (by decide)
+    (by exact_mod_cast hTailRatio) (by norm_num)
   rw [hC] at hModel
-  exact (hModel.trans (add_le_add (add_le_add hRadial hQuadrature) le_rfl)).trans
-    (by norm_num [Nat.factorial])
+  exact (hModel.trans (add_le_add (add_le_add hRadial hQuadrature) le_rfl)).trans_eq
+    (by norm_num)
+
+/-- With the exact-moment rule, 64 panels at target height 101 suffice for
+absolute error at most 10⁻⁷⁷. The panel count scales linearly above height 101. -/
+theorem discriminant23_classCombination_exact_panel_taylor_error_scaled
+    {T : ℝ} (hHeight : 101 ≤ T) {P : ℕ} (hPanels : 64 * (T + 1) ≤ 102 * (P : ℝ))
+    {b : ℝ} (hb : |b| ≤ 2) {c d : ℂ} (hc₀ : 0 ≤ c.re) (hc₁ : c.re ≤ 1)
+    (hw₀ : 0 ≤ (c + d).re) (hw₁ : (c + d).re ≤ 1)
+    (hT : |(c + d).im| ≤ T) (hd : ‖d‖ ≤ 63 / 256) :
+    ‖discriminant23ClassCombinationReading b (c + d) -
+      ∑ k ∈ Finset.range 64, discriminant23ClassCombinationExactPanelTaylorCoeff b 200 5 P c k * d^k‖ ≤
+      1 / 10 ^ 77 := by
+  exact (discriminant23_classCombination_exact_panel_taylor_error_scaled_moment
+    hHeight hPanels hb hc₀ hc₁ hw₀ hw₁ hT hd (by norm_num)).trans (by norm_num [Nat.factorial])
 
 def discriminant23ExactPanelCount (T : ℝ) : ℕ :=
   ⌈(32 / 51 : ℝ) * (max 101 T + 1)⌉₊
@@ -168,6 +228,8 @@ theorem discriminant23_classCombination_exact_panel_taylor_error_at_any_height
 #check @discriminant23_classCombination_exact_panel_taylor_error
 #check @discriminant23_classCombination_exact_panel_taylor_error_at_any_height
 #print axioms discriminant23_classCombination_exact_panel_taylor_error
+#print axioms discriminant23_classCombination_exact_panel_taylor_error_of_moment
+#print axioms discriminant23_classCombination_exact_panel_taylor_error_scaled_moment
 #print axioms discriminant23_classCombination_exact_panel_taylor_error_scaled
 #print axioms discriminant23_classCombination_exact_panel_taylor_error_at_any_height
 

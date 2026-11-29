@@ -126,19 +126,21 @@ theorem chebyshev96_node_abs_le (i : Fin 96) : |(chebyshev96Node i : ℝ)| ≤ 1
   simp only [chebyshev96Node, Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast, abs_div, abs_of_pos hD]
   exact (div_le_one hD).2 h
 
+theorem chebyshev96_weight_nonneg (i : Fin 96) : 0 ≤ (chebyshev96Weight i : ℝ) := by
+  simp only [chebyshev96Weight, Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
+  exact div_nonneg (by exact_mod_cast chebyshev96_integer_weights_nonneg i) (by positivity)
+
 theorem chebyshev96_weight_abs_sum : (∑ i : Fin 96, |(chebyshev96Weight i : ℝ)|) = 2 := by
-  have hW (i : Fin 96) : 0 ≤ (chebyshev96Weight i : ℝ) := by
-    simp only [chebyshev96Weight, Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
-    exact div_nonneg (by exact_mod_cast chebyshev96_integer_weights_nonneg i) (by positivity)
   calc
     _ = ∑ i : Fin 96, (chebyshev96Weight i : ℝ) :=
-      Finset.sum_congr rfl fun i _ ↦ abs_of_nonneg (hW i)
+      Finset.sum_congr rfl fun i _ ↦ abs_of_nonneg (chebyshev96_weight_nonneg i)
     _ = _ := by
       simpa [panelMoment, one_add_one_eq_two] using (chebyshev96_exact_moment (by decide : 0 < 96)).symm
 
 #print axioms rationalPanel_moment_eq_of_integer_sums
 #print axioms chebyshev96_exact_moment
 #print axioms chebyshev96_node_abs_le
+#print axioms chebyshev96_weight_nonneg
 #print axioms chebyshev96_weight_abs_sum
 
 end FieldTarget

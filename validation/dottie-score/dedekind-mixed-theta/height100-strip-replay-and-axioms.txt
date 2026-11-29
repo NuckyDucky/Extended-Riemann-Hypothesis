@@ -1,0 +1,127 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Super Zeta source CenteredExponentialSum 25bcbba54635713d237f327eaf58cc4624618fd1
+'FieldTarget.centeredExponentialSum_error_le_of_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.centeredExponentialSum_error_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+CenteredExponentialSum exit=0
+Super Zeta source RationalFoldedMellinTaylor abc1bedd05368d031df12eecd777f0e553c15e1c
+'FieldTarget.rationalFoldedMellinTaylorCoeff_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedNode_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedMellin_taylor_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedMellin_taylor_error_of_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+RationalFoldedMellinTaylor exit=0
+Super Zeta source Chebyshev96ExactPanel db46b5ec75932306bcf2d4d27035a68c7dfbf155
+'FieldTarget.rationalPanel_moment_eq_of_integer_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_exact_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_node_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_weight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_weight_abs_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chebyshev96ExactPanel exit=0
+Super Zeta source RationalPanelPowerMoments 6c583b1ae23a14c107f63c33f79869577c543eb2
+'FieldTarget.rationalCompositeRule_power_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFolded_weighted_moment_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+RationalPanelPowerMoments exit=0
+Super Zeta source Discriminant23ClassMellinExactPanel 6998c5e7e0d453877aad71ad345a1932aebd0df4
+@discriminant23_classCombination_exact_panel_taylor_error : ∀ {P N order K : ℕ},
+  0 < P →
+    0 < order →
+      18 * order + 9 ≤ 13 * (N + 1) →
+        ∀ {L outerRadius T r : ℝ},
+          0 < L →
+            L / ↑P ≤ outerRadius →
+              outerRadius ≤ 1 / 2 →
+                ∀ {b : ℝ},
+                  |b| ≤ 2 →
+                    ∀ {c d : ℂ},
+                      0 ≤ c.re →
+                        c.re ≤ 1 →
+                          0 ≤ (c + d).re →
+                            (c + d).re ≤ 1 →
+                              |(c + d).im| ≤ T →
+                                ‖d‖ ≤ r →
+                                  L * r / ↑(K + 1) ≤ 1 / 2 →
+                                    ‖discriminant23ClassCombinationReading b (c + d) -
+                                          ∑ k ∈ Finset.range K,
+                                            discriminant23ClassCombinationExactPanelTaylorCoeff b N L P c k * d ^ k‖ ≤
+                                      (576 * (3 / 11) ^ (order - 1) + 48 * Real.exp (-(5 / 4) * Real.exp L)) / 2 +
+                                          rationalFoldedMellinQuadratureAllowance L outerRadius P 96 T
+                                            (discriminant23DensityCeiling N) 2 0 +
+                                        L * discriminant23DensityCeiling N * 2 * (L * r) ^ K / ↑K.factorial
+@discriminant23_classCombination_exact_panel_taylor_error_at_any_height : ∀ {T b : ℝ},
+  |b| ≤ 2 →
+    ∀ {c d : ℂ},
+      0 ≤ c.re →
+        c.re ≤ 1 →
+          0 ≤ (c + d).re →
+            (c + d).re ≤ 1 →
+              |(c + d).im| ≤ T →
+                ‖d‖ ≤ 63 / 256 →
+                  ‖discriminant23ClassCombinationReading b (c + d) -
+                        ∑ k ∈ Finset.range 64,
+                          discriminant23ClassCombinationExactPanelTaylorCoeff b 200 5 (discriminant23ExactPanelCount T)
+                              c k *
+                            d ^ k‖ ≤
+                    1 / 10 ^ 77
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error_of_moment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error_scaled_moment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error_scaled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error_at_any_height' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23ClassMellinExactPanel exit=0
+Super Zeta source Height100ExactDiskChecks b422af862a9fdd18b0cd609b924898640f72b9eb
+'FieldTarget.height100_base_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_character_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_base_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_character_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_base_weight_bound_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_character_weight_bound_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_base_residual_bound_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_character_residual_bound_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100ExactDiskChecks exit=0
+Super Zeta source DedekindDiscriminant23Height100ExactDisk b1efd2b3954abb7da10bf807f1f0a55501b3a579
+discriminant23_height100_ne_zero_of_exact_coefficients : Height100TaylorCoefficientsEnclosed →
+  ∀ {w : ℂ},
+    w ∈ closedBall discriminant23Height100Center discriminant23Height100TaylorRadius →
+      mixedThetaContinuation Discriminant23GaloisField w ≠ 0 ∧
+        mixedThetaContinuation (↥discriminant23QuadraticSubfield) w ≠ 0 ∧ discriminant23CharacterFold w ≠ 0
+def FieldTarget.Height100TaylorCoefficientsEnclosed : Prop :=
+∀ (base : Bool),
+  ∀ k < 64,
+    ‖discriminant23ClassCombinationExactPanelTaylorCoeff (height100Combination base) 200 5 64
+            discriminant23Height100Center k -
+          gaussianScaled (height100TaylorNumerator base k) height100TaylorDenominator‖ ≤
+      1 / 10 ^ 72
+'FieldTarget.discriminant23_height100_ne_zero_of_exact_coefficients' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_height100_ne_zero_of_exact_coefficients_within_strip' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindDiscriminant23Height100ExactDisk exit=0
+Super Zeta source DedekindDiscriminant23Height100KernelCertificate 5d8ab4c2985debda6492a6409b9a5cac39436f8b
+height100_taylor_coefficients_enclosed : Height100TaylorCoefficientsEnclosed
+@discriminant23_height100_ne_zero_kernel : ∀ {w : ℂ},
+  w ∈ closedBall discriminant23Height100Center discriminant23Height100TaylorRadius →
+    mixedThetaContinuation Discriminant23GaloisField w ≠ 0 ∧
+      mixedThetaContinuation (↥discriminant23QuadraticSubfield) w ≠ 0 ∧ discriminant23CharacterFold w ≠ 0
+'FieldTarget.height100_taylor_coefficients_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_height100_ne_zero_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23Height100KernelCertificate exit=0
+Super Zeta source DedekindDiscriminant23Height100StripBand 180eb57084eb3421f8aa36d35569b5004bb91344
+@discriminant23_height100_ne_zero_strip_band : ∀ {w : ℂ},
+  0 < w.re →
+    w.re < 1 →
+      (|w.im| - 100) ^ 2 ≤ 5 / 64 →
+        mixedThetaContinuation Discriminant23GaloisField w ≠ 0 ∧
+          mixedThetaContinuation (↥discriminant23QuadraticSubfield) w ≠ 0 ∧ discriminant23CharacterFold w ≠ 0
+'FieldTarget.discriminant23_height100_ne_zero_strip_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23Height100StripBand exit=0
