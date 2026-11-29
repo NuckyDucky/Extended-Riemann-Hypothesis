@@ -30,3 +30,23 @@ Run the Lean replay with `-RefinedHeight58` and the compiled imports from `-Circ
 ~~~powershell
 & ./replay-height29-exact-bounds.ps1 -Lean '<pinned-lean-binary>' -OutputDirectory '<output>' -Imports $imports -CircleSamples -FactorQuadrature -CenteredTaylor -RefinedHeight58
 ~~~
+
+## Check the 96 coefficients in the kernel
+
+At degree $k$, I keep every moment $u^k/k!$ exact. Each of the 3,072 nodes has the same denominator $256\cdot10^{80}$ before exponentiation. I write the weight, the moment, and the three approximated factors over one denominator for the whole coefficient.
+
+$$
+D_k=(512\cdot10^{80})(256\cdot10^{80})^k k!\,(2^{256})^3.
+$$
+
+I use the two ordered phases at $3/4+58i$, the real exponential, and the two theta sums at the same node. Lean checks the fixed-point recurrences and the lattice multiplicities through norm 128. The exact finite quadrature coefficient differs from the resulting integer sum divided by $D_k$ by at most $10^{-52}$. [Theta bound](Discriminant23RefinedTheta.lean) · [Exact denominator and sums](Discriminant23RefinedCoefficientData.lean) · [Coefficient error](Discriminant23RefinedCoefficientError.lean)
+
+I sum each group of four panels at its exact denominator and round the subtotal to the saved denominator $2^{320}$. Lean checks each subtotal with `decide +kernel`. The 32 roundings add at most $64/2^{320}$ to each coefficient's error. The kernel checks the 96 sums of those subtotals against the saved table with allowance $10^{-52}$. Together these bounds give the $10^{-50}$ enclosures that the disk theorem takes as its input. [Checked recurrences and subtotal assembly](Height58IntegerTrace/ArchiveChecked.lean) · [Integer comparisons](Height58IntegerTrace/StaticChecks.lean) · [Error transfer](Discriminant23RefinedIntegerComparison.lean)
+
+If $|w-(3/4+58i)|\le63/256$, Lean gives nonvanishing at $w$ for the two Dedekind continuations and the Hecke character fold. The theorem takes only disk membership. Its axiom audit lists `propext`, `Classical.choice` and `Quot.sound`. [Lean theorem](DedekindDiscriminant23Height58KernelCertificate.lean) · [Replay and axiom audit](height58-kernel-replay-and-axioms.txt)
+
+I regenerate the candidate data with `python generate-height58-integer-trace.py --emit Height58IntegerTrace`. The replay checks the data directly from the archived Lean modules.
+
+~~~powershell
+& ./replay-height29-exact-bounds.ps1 -Lean '<pinned-lean-binary>' -OutputDirectory '<output>' -Imports $imports -CircleSamples -FactorQuadrature -CenteredTaylor -RefinedHeight58Kernel
+~~~
