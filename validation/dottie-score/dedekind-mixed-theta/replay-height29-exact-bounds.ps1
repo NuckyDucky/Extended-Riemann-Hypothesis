@@ -8,10 +8,12 @@ param(
     [switch] $FactorQuadrature,
     [switch] $CenteredTaylor,
     [switch] $IntegerCoefficients,
-    [switch] $RefinedHeight58
+    [switch] $RefinedHeight58,
+    [switch] $RefinedHeight58Kernel
 )
 
 $ErrorActionPreference = 'Stop'
+if ($RefinedHeight58Kernel) { $RefinedHeight58 = $true }
 $leanExe = (Resolve-Path -LiteralPath $Lean).Path
 $version = & $leanExe --version
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -72,30 +74,30 @@ if ($CenteredTaylor) {
     $modules.Add('DedekindDiscriminant23Height29TaylorCertificate', 1)
 }
 
+$integerShared = [ordered]@{
+    ComplexExponentialDyadic = 2
+    GaussianFixedPointExponential = 3
+    GaussianFixedPointSquaring = 3
+    GaussianFixedPointProducts = 1
+    GaussianFixedPointHorner = 1
+    GaussianFixedPointFast = 3
+    Discriminant23ThetaScaleDyadic = 1
+    Discriminant23GaussExponentials = 2
+    Discriminant23GaussHeat = 2
+    Discriminant23GaussTheta = 2
+    Discriminant23GaussMoments = 2
+    Discriminant23GaussCoefficientData = 0
+    Discriminant23GaussArithmetic = 2
+}
 if ($IntegerCoefficients) {
     if (!$CenteredTaylor) {
         $modules.Add('Discriminant23ClassMellinCentered', 1)
         $modules.Add('DedekindDiscriminant23Height29TaylorData', 3)
     }
-    $integer = [ordered]@{
-        ComplexExponentialDyadic = 2
-        GaussianFixedPointExponential = 3
-        GaussianFixedPointSquaring = 3
-        GaussianFixedPointProducts = 1
-        GaussianFixedPointHorner = 1
-        GaussianFixedPointFast = 3
-        Discriminant23ThetaScaleDyadic = 1
-        Discriminant23GaussExponentials = 2
-        Discriminant23GaussHeat = 2
-        Discriminant23GaussTheta = 2
-        Discriminant23GaussMoments = 2
-        Discriminant23GaussCoefficientData = 0
-        Discriminant23GaussCoefficientError = 1
-        Discriminant23GaussArithmetic = 2
-        Discriminant23GaussIntegerComparison = 1
-        Discriminant23Height29IntegerTransfer = 1
-    }
-    foreach ($module in $integer.Keys) { $modules.Add($module, $integer[$module]) }
+    foreach ($module in $integerShared.Keys) { $modules.Add($module, $integerShared[$module]) }
+    $modules.Add('Discriminant23GaussCoefficientError', 1)
+    $modules.Add('Discriminant23GaussIntegerComparison', 1)
+    $modules.Add('Discriminant23Height29IntegerTransfer', 1)
     foreach ($block in 0..7) { $modules.Add(('Height29IntegerTrace.Data{0:D2}' -f $block), 0) }
     $modules.Add('Height29IntegerTrace.Seeds', 0)
     $modules.Add('Height29IntegerTrace.Table', 0)
@@ -129,6 +131,33 @@ if ($RefinedHeight58) {
         DedekindDiscriminant23Height58RefinedDisk = 1
     }
     foreach ($module in $refined.Keys) { $modules.Add($module, $refined[$module]) }
+}
+
+if ($RefinedHeight58Kernel) {
+    if (!$modules.Contains('GaussianRationalPolynomial')) {
+        $modules.Add('GaussianRationalPolynomial', 3)
+    }
+    foreach ($module in $integerShared.Keys) {
+        if (!$modules.Contains($module)) { $modules.Add($module, $integerShared[$module]) }
+    }
+    $height58 = [ordered]@{
+        Discriminant23ThetaScaleFine = 2
+        Discriminant23RefinedExponentials = 3
+        Discriminant23RefinedHeat = 3
+        Discriminant23RefinedTheta = 2
+        Discriminant23RefinedCoefficientData = 2
+        Discriminant23RefinedCoefficientError = 1
+        'Height58IntegerTrace.Arithmetic' = 0
+        'Height58IntegerTrace.Seeds' = 0
+    }
+    foreach ($module in $height58.Keys) { $modules.Add($module, $height58[$module]) }
+    foreach ($part in 0..3) { $modules.Add(('Height58IntegerTrace.Panels{0:D2}' -f $part), 0) }
+    $modules.Add('Height58IntegerTrace.Table', 0)
+    $modules.Add('Height58IntegerTrace.StaticChecks', 3)
+    foreach ($part in 0..3) { $modules.Add(('Height58IntegerTrace.Check{0:D2}' -f $part), 16) }
+    $modules.Add('Height58IntegerTrace.ArchiveChecked', 2)
+    $modules.Add('Discriminant23RefinedIntegerComparison', 1)
+    $modules.Add('DedekindDiscriminant23Height58KernelCertificate', 2)
 }
 
 try {
