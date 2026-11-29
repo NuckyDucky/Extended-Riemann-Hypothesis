@@ -1,0 +1,62 @@
+Discriminant-23 Taylor model with 96 exact quadrature moments
+AxiomMath 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+Lean flags -j1 -s32768 -M5000 -DwarningAsError=true
+
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Super Zeta source Chebyshev96ExactPanel e71079fd919a16499d01ad8bb4cb505060d777e3
+'FieldTarget.rationalPanel_moment_eq_of_integer_sums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_exact_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_node_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.chebyshev96_weight_abs_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chebyshev96ExactPanel exit=0
+Super Zeta source Discriminant23ClassMellinExactPanel 8002c1fc2a4bd859abc9052d303f4d9d05e7c21b
+@discriminant23_classCombination_exact_panel_taylor_error : ∀ {P N order K : ℕ},
+  0 < P →
+    0 < order →
+      18 * order + 9 ≤ 13 * (N + 1) →
+        ∀ {L outerRadius T r : ℝ},
+          0 < L →
+            L / ↑P ≤ outerRadius →
+              outerRadius ≤ 1 / 2 →
+                ∀ {b : ℝ},
+                  |b| ≤ 2 →
+                    ∀ {c d : ℂ},
+                      0 ≤ c.re →
+                        c.re ≤ 1 →
+                          0 ≤ (c + d).re →
+                            (c + d).re ≤ 1 →
+                              |(c + d).im| ≤ T →
+                                ‖d‖ ≤ r →
+                                  L * r / ↑(K + 1) ≤ 1 / 2 →
+                                    ‖discriminant23ClassCombinationReading b (c + d) -
+                                          ∑ k ∈ Finset.range K,
+                                            discriminant23ClassCombinationExactPanelTaylorCoeff b N L P c k * d ^ k‖ ≤
+                                      (576 * (3 / 11) ^ (order - 1) + 48 * Real.exp (-(5 / 4) * Real.exp L)) / 2 +
+                                          rationalFoldedMellinQuadratureAllowance L outerRadius P 96 T
+                                            (discriminant23DensityCeiling N) 2 0 +
+                                        L * discriminant23DensityCeiling N * 2 * (L * r) ^ K / ↑K.factorial
+@discriminant23_classCombination_exact_panel_taylor_error_at_any_height : ∀ {T b : ℝ},
+  |b| ≤ 2 →
+    ∀ {c d : ℂ},
+      0 ≤ c.re →
+        c.re ≤ 1 →
+          0 ≤ (c + d).re →
+            (c + d).re ≤ 1 →
+              |(c + d).im| ≤ T →
+                ‖d‖ ≤ 63 / 256 →
+                  ‖discriminant23ClassCombinationReading b (c + d) -
+                        ∑ k ∈ Finset.range 64,
+                          discriminant23ClassCombinationExactPanelTaylorCoeff b 200 5 (discriminant23ExactPanelCount T)
+                              c k *
+                            d ^ k‖ ≤
+                    1 / 10 ^ 77
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error_scaled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_exact_panel_taylor_error_at_any_height' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23ClassMellinExactPanel exit=0
