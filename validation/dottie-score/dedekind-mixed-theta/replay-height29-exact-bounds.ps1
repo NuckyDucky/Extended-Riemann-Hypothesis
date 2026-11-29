@@ -11,7 +11,9 @@ param(
     [switch] $RefinedHeight58,
     [switch] $RefinedHeight58Kernel,
     [switch] $ScaledTaylor,
-    [switch] $ExactPanelTaylor
+    [switch] $ExactPanelTaylor,
+    [switch] $Height100Kernel,
+    [string] $Python = 'python'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,7 +36,7 @@ if ($CircleSamples) {
     $modules.Add('DedekindDiscriminant23DottieReading', 16)
     $modules.Add('DedekindWideOuterDottie', 2)
 }
-if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and !$ScaledTaylor -and !$ExactPanelTaylor) -or $CircleSamples) {
+if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and !$ScaledTaylor -and !$ExactPanelTaylor -and !$Height100Kernel) -or $CircleSamples) {
     $base = [ordered]@{
         DedekindDiscriminant23Height29Polynomials = 2
         DottieGaussianPolynomial = 6
@@ -177,19 +179,53 @@ if ($ExactPanelTaylor) {
     $modules.Add('Discriminant23ExactPanelPrecision', 1)
 }
 
+$generatedModules = @()
+$witnessRoot = $null
+if ($Height100Kernel) {
+    if (!$modules.Contains('Discriminant23ThetaScaleFine')) {
+        $modules.Add('Discriminant23ThetaScaleFine', 2)
+    }
+    $height100 = [ordered]@{
+        RationalFoldedSplitCoefficients = 2
+        Discriminant23ThetaScale320 = 2
+        Discriminant23Height100Exponentials = 4
+        Discriminant23Height100Heat = 2
+        Discriminant23Height100Theta = 3
+        Discriminant23Height100CoefficientError = 3
+        Height100ExactDiskData = 0
+        Height100ExactDiskChecks = 4
+        DedekindDiscriminant23Height100ExactDisk = 1
+        'Height100IntegerTrace.Arithmetic' = 2
+    }
+    foreach ($module in $height100.Keys) { $modules.Add($module, $height100[$module]) }
+    $generatedModules = @('Height100IntegerTrace.Seeds') +
+        @(0..7 | ForEach-Object { 'Height100IntegerTrace.Panels{0:D2}' -f $_ })
+    foreach ($module in $generatedModules) { $modules.Add($module, 0) }
+    $modules.Add('Height100IntegerTrace.Table', 0)
+    $modules.Add('Height100IntegerTrace.StaticChecks', 3)
+    foreach ($part in 0..7) { $modules.Add(('Height100IntegerTrace.Check{0:D2}' -f $part), 8) }
+    $modules.Add('Height100IntegerTrace.ArchiveChecked', 2)
+    $modules.Add('Discriminant23Height100IntegerComparison', 1)
+    $modules.Add('DedekindDiscriminant23Height100KernelCertificate', 2)
+    $witnessRoot = Join-Path $output 'height100-witness'
+    & $Python -B (Join-Path $PSScriptRoot 'generate-height100-integer-trace.py') --emit (Join-Path $witnessRoot 'Height100IntegerTrace')
+    if ($LASTEXITCODE -ne 0) { throw 'Height-100 witness generation failed.' }
+}
+
 try {
     $env:LEAN_PATH = ((@($output) + @($importPaths) + @($oldLeanPath)) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
     $env:LEAN_NUM_THREADS = '1'
     $version
     foreach ($module in $modules.Keys) {
         $modulePath = $module.Replace('.', '/')
-        $source = Join-Path $PSScriptRoot "$modulePath.lean"
+        $sourceRoot = if ($module -in $generatedModules) { $witnessRoot } else { $PSScriptRoot }
+        $source = Join-Path $sourceRoot "$modulePath.lean"
         $object = Join-Path $output "$modulePath.olean"
         $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $object)
         $blob = & git hash-object --no-filters -- $source
         if ($LASTEXITCODE -ne 0) { throw "Could not hash $module." }
         "Super Zeta source $module $blob"
-        $result = & $leanExe '-j1' '-s32768' '-M5000' '-DwarningAsError=true' "--root=$PSScriptRoot" '-o' $object $source 2>&1
+        $result = & $leanExe '-j1' '-s32768' '-M5000' '-DwarningAsError=true' "--root=$sourceRoot" '-o' $object $source 2>&1
         $status = $LASTEXITCODE
         $result
         "$module exit=$status"

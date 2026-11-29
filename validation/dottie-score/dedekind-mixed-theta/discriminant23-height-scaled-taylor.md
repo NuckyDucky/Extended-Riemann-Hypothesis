@@ -47,6 +47,8 @@ I take $c=3/4+100i$ and radius $63/256$. Arb encloses the $64$ coefficients for 
 
 If I use the 96-node rule on the same disk, Arb encloses the corresponding weighted error budgets below $2.28\cdot10^{-10}$ and $1.68\cdot10^{-9}$ respectively. [Interval replay](probe-height100-disk.py)
 
+I replay the 96-node rule against the same stored data in Lean. [Height-100 kernel certificate](discriminant23-height100-kernel.md)
+
 ~~~sh
 uv run --with python-flint==0.9.0 python probe-height100-disk.py --precision 512
 uv run --with python-flint==0.9.0 python probe-height100-disk.py --precision 512 --exact-panels
