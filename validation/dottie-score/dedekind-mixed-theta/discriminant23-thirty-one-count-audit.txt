@@ -1,0 +1,75 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Checked sources and outputs for the contiguous discriminant -23 height-31 count.
+Pinned predecessor source commit dd43f27cf591908c728ca6a66768baa01c6e84ed
+DedekindDiscriminant23RightBandCount.lean Git blob d065b2314f368690f1ae05ddc5f72681609c7df1
+GaussianFixedPointFast.lean Git blob d135d020b8852772ed627658169e473743343a35
+Each module was compiled with replay-local.ps1 using -j1 -s32768 -M5000 -DwarningAsError=true.
+The recorded right-height error report was independently replayed with the same flags without -o.
+
+Gauss23RightHeightError.lean Git blob 6f352e9c38a0e51efa1278f009321fcf7290563e
+'FieldTarget.gauss23_right_centeredTaylor_error_of_height_ceiling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Gauss23RightHeightError exit=0
+
+Gauss23PrecisePhase.lean Git blob d1c62a5db165a6b4830591cdf4b699a1178d7297
+'FieldTarget.gauss23_precisePhaseBox_contains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.gauss23_preciseTableValue_contains' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gauss23PrecisePhase exit=0
+
+Gauss23PreciseHeight28Values.lean Git blob f712e9e30849d1edf378b366d1525f66eac7c9a5
+'FieldTarget.gauss23_precise_values_at_28_contain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gauss23PreciseHeight28Values exit=0
+
+Gauss23PreciseHeight29Values.lean Git blob d138870e493f8eeee728d04262cd9dd3369c3fd3
+'FieldTarget.gauss23_precise_values_at_29_contain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gauss23PreciseHeight29Values exit=0
+
+Gauss23PreciseHeight30Values.lean Git blob c8ef43387bd9f2545a83c1ff1c9e6dbb37c396de
+'FieldTarget.gauss23_precise_values_at_30_contain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gauss23PreciseHeight30Values exit=0
+
+Gauss23PreciseHeight31Values.lean Git blob 01a527bcdc8796a43d900f8107b974c88d534fc4
+'FieldTarget.gauss23_precise_values_at_31_contain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gauss23PreciseHeight31Values exit=0
+
+DedekindDiscriminant23ThirtyOneCount.lean Git blob b8d9fc9976323e2e13b2fe0131a82c7acce4cfb2
+discriminant23_strip_increment_to_thirty_one : discriminant23CharacterCountingFunction.HasStripZeroIncrement (447 / 16)
+  31 3
+discriminant23_character_counts_at_thirty_one : (discriminant23CharacterCountingFunction.stripZeroCount 31 fun x =>
+      True) =
+    42 ∧
+  (discriminant23CharacterCountingFunction.stripZeroCount 31 fun w => w.re = 1 / 2) = 42
+@discriminant23_character_line_through_thirty_one : ∀ {w : ℂ},
+  0 < w.re → w.re < 1 → |w.im| ≤ 31 → discriminant23CharacterFold w = 0 → w.re = 1 / 2
+discriminant23_field_counts_at_thirty_one_add_eighty_four : ((mixedThetaCountingFunction
+          Discriminant23GaloisField).stripZeroCount
+      31 fun x => True) =
+    ((mixedThetaCountingFunction ↥discriminant23QuadraticSubfield).stripZeroCount 31 fun x => True) + 84 ∧
+  ((mixedThetaCountingFunction Discriminant23GaloisField).stripZeroCount 31 fun w => w.re = 1 / 2) =
+    ((mixedThetaCountingFunction ↥discriminant23QuadraticSubfield).stripZeroCount 31 fun w => w.re = 1 / 2) + 84
+discriminant23_dedekindRH_iff_base_and_character_above_thirty_one : DedekindZetaRH Discriminant23GaloisField ↔
+  DedekindZetaRH ↥discriminant23QuadraticSubfield ∧
+    ∀ (w : ℂ), 1 / 2 < w.re → w.re ≤ 7 / 8 → 31 < w.im → discriminant23CharacterFold w ≠ 0
+discriminant23_dedekindRH_iff_character_above_thirty_one : (∀ (χ : DirichletCharacter ℂ 23),
+    StripZerosOnLine (DirichletCharacter.LFunction χ)) →
+  (DedekindZetaRH Discriminant23GaloisField ↔
+    ∀ (w : ℂ), 1 / 2 < w.re → w.re ≤ 7 / 8 → 31 < w.im → discriminant23CharacterFold w ≠ 0)
+'FieldTarget.discriminant23_strip_increment_to_thirty_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_character_counts_at_thirty_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_character_line_through_thirty_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_field_counts_at_thirty_one_add_eighty_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_character_on_line_iff_above_thirty_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_iff_base_and_character_above_thirty_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_iff_character_above_thirty_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindDiscriminant23ThirtyOneCount exit=0
