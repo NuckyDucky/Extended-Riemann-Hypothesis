@@ -13,6 +13,7 @@ param(
     [switch] $ScaledTaylor,
     [switch] $ExactPanelTaylor,
     [switch] $Height100Kernel,
+    [switch] $Height100Strip,
     [string] $Python = 'python'
 )
 
@@ -36,7 +37,8 @@ if ($CircleSamples) {
     $modules.Add('DedekindDiscriminant23DottieReading', 16)
     $modules.Add('DedekindWideOuterDottie', 2)
 }
-if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and !$ScaledTaylor -and !$ExactPanelTaylor -and !$Height100Kernel) -or $CircleSamples) {
+if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and
+    !$ScaledTaylor -and !$ExactPanelTaylor -and !$Height100Kernel -and !$Height100Strip) -or $CircleSamples) {
     $base = [ordered]@{
         DedekindDiscriminant23Height29Polynomials = 2
         DottieGaussianPolynomial = 6
@@ -68,7 +70,7 @@ if ($CenteredTaylor) {
         $modules.Add('DedekindDiscriminant23Height29FactorEnclosures', 1)
         $modules.Add('DedekindDiscriminant23Height29QuadratureCertificate', 4)
     }
-    $modules.Add('CenteredExponentialSum', 1)
+    $modules.Add('CenteredExponentialSum', 2)
     $modules.Add('Discriminant23ClassMellinCentered', 1)
     $modules.Add('GaussianRationalPolynomial', 3)
     $modules.Add('DedekindDiscriminant23Height29TaylorData', 3)
@@ -116,7 +118,7 @@ if ($IntegerCoefficients) {
 if ($RefinedHeight58) {
     $refinedPrerequisites = [ordered]@{
         Discriminant23ClassMellinGauss = 4
-        CenteredExponentialSum = 1
+        CenteredExponentialSum = 2
         Discriminant23ClassMellinCentered = 1
     }
     foreach ($module in $refinedPrerequisites.Keys) {
@@ -125,7 +127,7 @@ if ($RefinedHeight58) {
     $refined = [ordered]@{
         RationalPanelIntegerWitness = 3
         Gauss24RefinedTable = 4
-        RationalFoldedMellinTaylor = 3
+        RationalFoldedMellinTaylor = 4
         Discriminant23ClassMellinScaledCentered = 5
         Discriminant23ClassMellinRefined = 3
         Discriminant23ClassMellinRefinedTaylor = 3
@@ -172,10 +174,14 @@ if ($ScaledTaylor) {
     $modules.Add('Discriminant23ClassMellinHeight101', 3)
 }
 
-if ($ExactPanelTaylor) {
-    $modules.Add('Chebyshev96ExactPanel', 4)
-    $modules.Add('Discriminant23ClassMellinExactPanel', 3)
+if ($ExactPanelTaylor -or $Height100Kernel -or $Height100Strip) {
+    if (!$modules.Contains('CenteredExponentialSum')) { $modules.Add('CenteredExponentialSum', 2) }
+    if (!$modules.Contains('RationalFoldedMellinTaylor')) { $modules.Add('RationalFoldedMellinTaylor', 4) }
+    $modules.Add('Chebyshev96ExactPanel', 5)
     $modules.Add('RationalPanelPowerMoments', 2)
+    $modules.Add('Discriminant23ClassMellinExactPanel', 5)
+}
+if ($ExactPanelTaylor) {
     $modules.Add('Discriminant23ExactPanelPrecision', 1)
 }
 
@@ -193,8 +199,8 @@ if ($Height100Kernel) {
         Discriminant23Height100Theta = 3
         Discriminant23Height100CoefficientError = 3
         Height100ExactDiskData = 0
-        Height100ExactDiskChecks = 4
-        DedekindDiscriminant23Height100ExactDisk = 1
+        Height100ExactDiskChecks = 8
+        DedekindDiscriminant23Height100ExactDisk = 2
         'Height100IntegerTrace.Arithmetic' = 2
     }
     foreach ($module in $height100.Keys) { $modules.Add($module, $height100[$module]) }
@@ -210,6 +216,15 @@ if ($Height100Kernel) {
     $witnessRoot = Join-Path $output 'height100-witness'
     & $Python -B (Join-Path $PSScriptRoot 'generate-height100-integer-trace.py') --emit (Join-Path $witnessRoot 'Height100IntegerTrace')
     if ($LASTEXITCODE -ne 0) { throw 'Height-100 witness generation failed.' }
+}
+
+if ($Height100Strip) {
+    if (!$Height100Kernel) {
+        $modules.Add('Height100ExactDiskChecks', 8)
+        $modules.Add('DedekindDiscriminant23Height100ExactDisk', 2)
+        $modules.Add('DedekindDiscriminant23Height100KernelCertificate', 2)
+    }
+    $modules.Add('DedekindDiscriminant23Height100StripBand', 1)
 }
 
 try {
