@@ -1,0 +1,125 @@
+Super Zeta base f3aefed99d4545e98ef25e231a559a6457a4171c
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+DedekindZetaZeroFree 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+Lean flags -j1 -s32768 -M5000 -DwarningAsError=true
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Discriminant23RationalFrobenius.lean SHA-256 103D073484B7511589B350AB5711D9C5FD4C4065B43024151B1DC70547F4310B
+discriminant23_galois_unramified_at_rat_prime : ∀ (p : HeightOneSpectrum (𝓞 ℚ)),
+  Ideal.absNorm p.asIdeal ≠ 23 →
+    ∀ (P : HeightOneSpectrum (𝓞 L)), P.asIdeal.LiesOver p.asIdeal → Algebra.IsUnramifiedAt (𝓞 ℚ) P.asIdeal
+discriminant23_orderOf_frobenius_eq : ∀ (p : HeightOneSpectrum (𝓞 ℚ)),
+  Ideal.absNorm p.asIdeal ≠ 23 →
+    ∀ (Q : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield)) (P : HeightOneSpectrum (𝓞 L)),
+      Q.asIdeal.LiesOver p.asIdeal →
+        P.asIdeal.LiesOver Q.asIdeal →
+          ∀ (σ : Gal(L/ℚ)),
+            IsArithFrobAt (𝓞 ℚ) σ P.asIdeal →
+              orderOf σ =
+                Q.asIdeal.inertiaDeg (𝓞 ℚ) *
+                  orderOf ((ClassGroup.mk ↥discriminant23QuadraticSubfield) (finitePrimeFractionalIdeal Q))
+discriminant23_frobenius_pow_fixes_quadratic_iff : ∀ (p : HeightOneSpectrum (𝓞 ℚ)),
+  Ideal.absNorm p.asIdeal ≠ 23 →
+    ∀ (Q : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield)) (P : HeightOneSpectrum (𝓞 L)),
+      Q.asIdeal.LiesOver p.asIdeal →
+        P.asIdeal.LiesOver Q.asIdeal →
+          ∀ (σ : Gal(L/ℚ)),
+            IsArithFrobAt (𝓞 ℚ) σ P.asIdeal →
+              ∀ (m : ℕ), σ ^ m ∈ discriminant23QuadraticSubfield.fixingSubgroup ↔ Q.asIdeal.inertiaDeg (𝓞 ℚ) ∣ m
+discriminant23_sign_frobenius_pow_eq_one_iff : ∀ (p : HeightOneSpectrum (𝓞 ℚ)),
+  Ideal.absNorm p.asIdeal ≠ 23 →
+    ∀ (Q : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield)) (P : HeightOneSpectrum (𝓞 L)),
+      Q.asIdeal.LiesOver p.asIdeal →
+        P.asIdeal.LiesOver Q.asIdeal →
+          ∀ (σ : Gal(L/ℚ)),
+            IsArithFrobAt (𝓞 ℚ) σ P.asIdeal →
+              ∀ (m : ℕ), discriminant23PermutationSign (σ ^ m) = 1 ↔ Q.asIdeal.inertiaDeg (𝓞 ℚ) ∣ m
+discriminant23_frobenius_trace_pow_eq : ∀ (p : HeightOneSpectrum (𝓞 ℚ)),
+  Ideal.absNorm p.asIdeal ≠ 23 →
+    ∀ (Q : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield)) (P : HeightOneSpectrum (𝓞 L)),
+      Q.asIdeal.LiesOver p.asIdeal →
+        P.asIdeal.LiesOver Q.asIdeal →
+          ∀ (σ : Gal(L/ℚ)),
+            IsArithFrobAt (𝓞 ℚ) σ P.asIdeal →
+              ∀ (m : ℕ),
+                discriminant23StandardTrace (σ ^ m) =
+                  (3 *
+                      if
+                          Q.asIdeal.inertiaDeg (𝓞 ℚ) *
+                              orderOf
+                                ((ClassGroup.mk ↥discriminant23QuadraticSubfield) (finitePrimeFractionalIdeal Q)) ∣
+                            m then
+                        1
+                      else 0) -
+                    if Q.asIdeal.inertiaDeg (𝓞 ℚ) ∣ m then 1 else 0
+'FieldTarget.discriminant23_galois_unramified_at_rat_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_quadratic_unramified_at_rat_prime' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.orderOf_isArithFrobAt_eq_inertiaDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23RationalFrobenius_isArith' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23RationalFrobenius_isConj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_orderOf_frobenius_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_frobenius_pow_fixes_quadratic_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_sign_frobenius_pow_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_frobenius_trace_pow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23RationalFrobenius exit=0
+Discriminant23RationalEulerLog.lean SHA-256 ADC5F7912FA6EF6B1ABE984E41A08256ECBA127937F6257F6DFFD0F71FEF4318
+'FieldTarget.discriminant23_pairedClassLogWeight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_rationalEulerLogCoeff_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23RationalEulerLog exit=0
+Discriminant23EulerFrobenius.lean SHA-256 BE08A97B7D8688DE283967AC6FBC8EF0F3FB72814518DAFEF402C913B87DDAA2
+'FieldTarget.discriminant23_rationalEulerLogCoeff_eq_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_rational_eulerLog_sum_eq_trace_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_rationalEulerLogCoeff_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23EulerFrobenius exit=0
+RationalPrimePowers.lean SHA-256 5A035D5ACB9D6F3DDFA177969B5AA68571724FF8C5AA0C066B191777ECF4FD99
+'RationalPrimePowers.correction_summable_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPrimePowers.correction_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPrimePowers.correction_analyticOnNhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPrimePowers.prime_hasSum_sub_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+RationalPrimePowers exit=0
+Discriminant23PrimePowerRemainder.lean SHA-256 B3AE04AC96D21F01E7A03B76FF72F9391F2E28F65C8F37AE831774965F7E6FB0
+'FieldTarget.discriminant23_unramifiedLogDerivCoeff_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_unramifiedPrimePowerCorrection_analytic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_unramifiedPrime_hasSum_sub_correction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23PrimePowerRemainder exit=0
+
+Separate source replays with the same compiler and flags
+Discriminant23NormTwist.lean SHA-256 9DFE3609CD0B6F49A6FBCD00F33D10F16CFA5121FFA761E401396D6F924FA81F
+'FieldTarget.discriminant23_classWeight_not_norm_composed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23NormTwist exit=0
+DedekindMixedThetaPoleRemovedDerivative.lean SHA-256 86ADB0DD9B7CE74F2ED5A4F7D74B704D9031E4E996CC5A7B81A1D2B03803E838
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+poleRemovedDedekind_mul_gamma_mixedTheta : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] {F : ℂ → ℂ},
+  IsPoleRemovedDedekindZeta K F →
+    ∀ {w : ℂ},
+      0 < w.re →
+        w * dedekindGammaFactor K w * F w = (Theta.mixedThetaPair K).f₀ + w * (w - 1) * (Theta.mixedThetaPair K).Λ₀ w
+logDeriv_poleRemovedDedekind_at_one_eq_mixedTheta : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] {F : ℂ → ℂ},
+  IsPoleRemovedDedekindZeta K F →
+    logDeriv F 1 = (Theta.mixedThetaPair K).Λ₀ 1 / (Theta.mixedThetaPair K).f₀ - 1 - logDeriv (dedekindGammaFactor K) 1
+logDeriv_completed_poleRemovedDedekind_ratio_at_one_eq_mixedTheta : ∀ (K L : Type) [inst : Field K]
+  [inst_1 : NumberField K] [inst_2 : Field L] [inst_3 : NumberField L] {F G : ℂ → ℂ},
+  IsPoleRemovedDedekindZeta K F →
+    IsPoleRemovedDedekindZeta L G →
+      logDeriv (fun w => dedekindGammaFactor L w * G w / (dedekindGammaFactor K w * F w)) 1 =
+        (Theta.mixedThetaPair L).Λ₀ 1 / (Theta.mixedThetaPair L).f₀ -
+          (Theta.mixedThetaPair K).Λ₀ 1 / (Theta.mixedThetaPair K).f₀
+'FieldTarget.poleRemovedDedekind_at_one_eq_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.poleRemovedDedekind_mul_gamma_mixedTheta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.mixedTheta_constant_eq_gamma_mul_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.logDeriv_poleRemovedDedekind_at_one_eq_mixedTheta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.logDeriv_completed_poleRemovedDedekind_ratio_at_one_eq_mixedTheta' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindMixedThetaPoleRemovedDerivative exit=0

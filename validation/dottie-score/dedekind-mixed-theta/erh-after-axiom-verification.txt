@@ -1,0 +1,198 @@
+ERH verification at merged PR #120
+DedekindZetaZeroFree 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+
+Replay summary
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Super Zeta pinned source revision f3aefed99d4545e98ef25e231a559a6457a4171c
+RayHeckeCofinalModuli.lean Git blob 3ac8f8e8e9ba242a6d609e02175d108e26bab50a
+DedekindPoleRemovedDottie.lean Git blob 49c66c5f97b13fd3b504c997de40701fe203dada
+DedekindDiscriminant23ThirtyOneCount.lean Git blob b8d9fc9976323e2e13b2fe0131a82c7acce4cfb2
+RayHeckeCofinalModuli build exit=0
+DedekindPoleRemovedDottie build exit=0
+Conditional checks exit=0
+Deliberately unclosed probes exit=1 with 3 unsolved goals.
+
+Conditional Lean checks and exact axiom reports
+allDedekindRH_iff_galois_twelfthRoot_factorial_band : (∀ (K : Type) [inst : Field K] [inst_1 : NumberField K],
+    DedekindZetaRH K) ↔
+  ∀ (L : Type) [inst : Field L] [inst_1 : NumberField L] [IsGalois ℚ L],
+    (∃ ζ, IsPrimitiveRoot ζ 12) →
+      ∀ (n : ℕ) (χ : RayClassCharacter L (integerRayModulus L n.factorial)) (w : ℂ),
+        1 / 2 < w.re → w.re ≤ 7 / 8 → 0 ≤ w.im → rayHeckeContinuation ⋯ χ w ≠ 0
+allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples : (∀ (L : Type) [inst : Field L] [inst_1 : NumberField L]
+    [IsCMField L], ∃ F, IsPoleRemovedDedekindZeta L F ∧ ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+  ((∀ (K : Type) [inst : Field K] [inst_1 : NumberField K], DedekindZetaRH K) ↔
+    ∀ (L : Type) [inst : Field L] [inst_1 : NumberField L] [IsGalois ℚ L],
+      (∃ ζ, IsPrimitiveRoot ζ 12) → ¬IsCMField L → HasDottieCompletedWeightedSamplesToSevenEighths L)
+@discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved : ∀ {F : ℂ → ℂ},
+  IsPoleRemovedDedekindZeta (↥discriminant23QuadraticSubfield) F →
+    (∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+      (DedekindZetaRH Discriminant23GaloisField ↔
+        ∀ (w : ℂ), 1 / 2 < w.re → w.re ≤ 7 / 8 → 31 < w.im → discriminant23CharacterFold w ≠ 0)
+discriminant23_character_counts_at_thirty_one : (discriminant23CharacterCountingFunction.stripZeroCount 31 fun x =>
+      True) =
+    42 ∧
+  (discriminant23CharacterCountingFunction.stripZeroCount 31 fun w => w.re = 1 / 2) = 42
+def FieldTarget.HasDottieCompletedWeightedSamplesToSevenEighths : (K : Type) →
+  [inst : Field K] → [NumberField K] → Prop :=
+fun K [Field K] [NumberField K] =>
+  ∀ (t : ℝ),
+    0 ≤ t →
+      ∃ l u,
+        t ∈ Set.Icc l u ∧
+          ∀ (ε : ℝ),
+            0 < ε →
+              ∀ (w : ℂ),
+                w.im ∈ Set.Icc l u →
+                  1 / 2 + ε ≤ w.re →
+                    w.re ≤ 7 / 8 →
+                      ∃ a,
+                        w ∈
+                            Metric.ball (SuperZeta.StirlingCorrection.dottieScaledRightCenter (↑a).1 (↑a).2)
+                              (SuperZeta.StirlingCorrection.dottieScaledRadius (↑a).2) ∧
+                          HasDottieCompletedWeightedSamples K (↑a).1 (↑a).2
+'FieldTarget.allDedekindRH_iff_galois_twelfthRoot_factorial_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_character_counts_at_thirty_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Deliberate open-goal Lean output
+ERHOpenGoals.lean:14:2: error: unsolved goals
+L : Type
+instField : Field L
+instNumberField : NumberField L
+instGalois : IsGalois ℚ L
+hRoot : ∃ ζ, IsPrimitiveRoot ζ 12
+n : ℕ
+χ : RayClassCharacter L (integerRayModulus L n.factorial)
+w : ℂ
+hRe : 1 / 2 < w.re
+hRight : w.re ≤ 7 / 8
+hHeight : 0 ≤ w.im
+⊢ rayHeckeContinuation ⋯ χ w ≠ 0
+ERHOpenGoals.lean:26:2: error: unsolved goals
+hCM :
+  ∀ (L : Type) [inst : Field L] [inst_1 : NumberField L] [IsCMField L],
+    ∃ F, IsPoleRemovedDedekindZeta L F ∧ ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0
+L : Type
+instField : Field L
+instNumberField : NumberField L
+instGalois : IsGalois ℚ L
+hRoot : ∃ ζ, IsPrimitiveRoot ζ 12
+hNonCM : ¬IsCMField L
+t : ℝ
+hHeight : 0 ≤ t
+⊢ ∃ l u,
+    t ∈ Set.Icc l u ∧
+      ∀ (ε : ℝ),
+        0 < ε →
+          ∀ (w : ℂ),
+            w.im ∈ Set.Icc l u →
+              1 / 2 + ε ≤ w.re →
+                w.re ≤ 7 / 8 →
+                  ∃ a,
+                    w ∈
+                        Metric.ball (SuperZeta.StirlingCorrection.dottieScaledRightCenter (↑a).1 (↑a).2)
+                          (SuperZeta.StirlingCorrection.dottieScaledRadius (↑a).2) ∧
+                      HasDottieCompletedWeightedSamples L (↑a).1 (↑a).2
+ERHOpenGoals.lean:36:2: error: unsolved goals
+F : ℂ → ℂ
+hF : IsPoleRemovedDedekindZeta (↥discriminant23QuadraticSubfield) F
+hBase : ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0
+w : ℂ
+hRe : 1 / 2 < w.re
+hRight : w.re ≤ 7 / 8
+hHeight : 31 < w.im
+⊢ discriminant23CharacterFold w ≠ 0
+
+Source of ERHProbeTypes.lean
+import RayHeckeCofinalModuli
+import DedekindPoleRemovedDottie
+
+/-! Print the transferred theorem types and check each implication when its
+remaining premise is supplied explicitly. -/
+
+open ArtinPrimitiveRootsConjecture DedekindZetaZeroFree FieldTarget NumberField
+open scoped NumberField
+
+#check @allDedekindRH_iff_galois_twelfthRoot_factorial_band
+#check @allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples
+#check @discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved
+#check @discriminant23_character_counts_at_thirty_one
+#print HasDottieCompletedWeightedSamplesToSevenEighths
+#print axioms allDedekindRH_iff_galois_twelfthRoot_factorial_band
+#print axioms allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples
+#print axioms discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved
+#print axioms discriminant23_character_counts_at_thirty_one
+
+example (hFactorial : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+    (∃ ζ : L, IsPrimitiveRoot ζ 12) →
+    ∀ (n : ℕ) (χ : RayClassCharacter L (integerRayModulus L n.factorial)) (w : ℂ),
+      1 / 2 < w.re → w.re ≤ 7 / 8 → 0 ≤ w.im →
+        rayHeckeContinuation (integerRayModulus_ne_bot L (Nat.factorial_pos n)) χ w ≠ 0) :
+    ∀ (K : Type) [Field K] [NumberField K], DedekindZetaRH K :=
+  allDedekindRH_iff_galois_twelfthRoot_factorial_band.mpr hFactorial
+
+example
+    (hCM : ∀ (L : Type) [Field L] [NumberField L] [IsCMField L],
+      ∃ F : ℂ → ℂ, IsPoleRemovedDedekindZeta L F ∧
+        ∀ w : ℂ, 1 / 2 < w.re → w.re < 1 → F w ≠ 0)
+    (hCover : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+      (∃ ζ : L, IsPrimitiveRoot ζ 12) → ¬ IsCMField L →
+        HasDottieCompletedWeightedSamplesToSevenEighths L) :
+    ∀ (K : Type) [Field K] [NumberField K], DedekindZetaRH K :=
+  (allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples hCM).mpr hCover
+
+example
+    {F : ℂ → ℂ}
+    (hF : IsPoleRemovedDedekindZeta (discriminant23QuadraticSubfield : Type) F)
+    (hBase : ∀ w : ℂ, 1 / 2 < w.re → w.re < 1 → F w ≠ 0)
+    (hTail : ∀ w : ℂ, 1 / 2 < w.re → w.re ≤ 7 / 8 → 31 < w.im →
+      discriminant23CharacterFold w ≠ 0) :
+    DedekindZetaRH Discriminant23GaloisField :=
+  (discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved hF hBase).mpr hTail
+
+Source of ERHOpenGoals.lean
+import RayHeckeCofinalModuli
+import DedekindPoleRemovedDottie
+
+/-! Deliberate open-goal probes. Each final `done` asks Lean to check whether
+the isolated obligation has been discharged. This file is expected to fail. -/
+
+open ArtinPrimitiveRootsConjecture DedekindZetaZeroFree FieldTarget NumberField
+open scoped NumberField
+
+/- Full statement through factorial ray moduli. -/
+example : ∀ (K : Type) [Field K] [NumberField K], DedekindZetaRH K := by
+  apply allDedekindRH_iff_galois_twelfthRoot_factorial_band.mpr
+  intro L instField instNumberField instGalois hRoot n χ w hRe hRight hHeight
+  done
+
+/- Full statement with the CM nonvanishing result supplied as a premise. -/
+example
+    (hCM : ∀ (L : Type) [Field L] [NumberField L] [IsCMField L],
+      ∃ F : ℂ → ℂ, IsPoleRemovedDedekindZeta L F ∧
+        ∀ w : ℂ, 1 / 2 < w.re → w.re < 1 → F w ≠ 0) :
+    ∀ (K : Type) [Field K] [NumberField K], DedekindZetaRH K := by
+  apply (allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples hCM).mpr
+  intro L instField instNumberField instGalois hRoot hNonCM
+  unfold HasDottieCompletedWeightedSamplesToSevenEighths
+  intro t hHeight
+  done
+
+/- Discriminant -23 with the pole-removed quadratic-base result supplied. -/
+example
+    {F : ℂ → ℂ}
+    (hF : IsPoleRemovedDedekindZeta (discriminant23QuadraticSubfield : Type) F)
+    (hBase : ∀ w : ℂ, 1 / 2 < w.re → w.re < 1 → F w ≠ 0) :
+    DedekindZetaRH Discriminant23GaloisField := by
+  apply (discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved hF hBase).mpr
+  intro w hRe hRight hHeight
+  done
