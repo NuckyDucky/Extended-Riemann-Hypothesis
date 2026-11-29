@@ -1,0 +1,75 @@
+Discriminant-23 Taylor model at any requested finite height
+AxiomMath 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+Lean flags -j1 -s32768 -M5000 -DwarningAsError=true
+
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Super Zeta source Gauss24RefinedFineMoments d8716c8560f3cb1a33849923f747b8dce852af67
+'FieldTarget.gauss24Refined_fine_moment_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gauss24RefinedFineMoments exit=0
+Super Zeta source RationalFoldedMellinQuadratureBound 24b3076d9ceeaf03d2ddff45517de3c9a5ab41dc
+'FieldTarget.rationalFoldedMellin_quadrature_error_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+RationalFoldedMellinQuadratureBound exit=0
+Super Zeta source RationalFoldedIntegerCoefficients 8968d04375aa8f230b7eb38010e3def3ed511743
+'FieldTarget.rationalFoldedNode_eq_integerFraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedMellinTaylorCoeff_integer_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.norm_sum_gaussianFloorDiv_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+RationalFoldedIntegerCoefficients exit=0
+Super Zeta source Discriminant23RefinedCoefficientCompatibility 7855cb6d9459ff8f2cf6cfaa121971df4c94f624
+'FieldTarget.refinedCoefficientNumerator_eq_rationalFolded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.refinedCoefficientDenominator_eq_rationalFolded' depends on axioms: [propext, Quot.sound]
+Discriminant23RefinedCoefficientCompatibility exit=0
+Super Zeta source Discriminant23ClassMellinHeight101 47492e20d82559f1284f3f28c9e2d23fa336aceb
+@discriminant23_classCombination_taylor_error_with_scaled_panels : ∀ {T : ℝ},
+  101 ≤ T →
+    ∀ {P : ℕ},
+      768 * (T + 1) ≤ 102 * ↑P →
+        ∀ {b : ℝ},
+          |b| ≤ 2 →
+            ∀ {c d : ℂ},
+              0 ≤ c.re →
+                c.re ≤ 1 →
+                  0 ≤ (c + d).re →
+                    (c + d).re ≤ 1 →
+                      |(c + d).im| ≤ T →
+                        ‖d‖ ≤ 63 / 256 →
+                          ‖discriminant23ClassCombinationReading b (c + d) -
+                                ∑ k ∈ range 64,
+                                  discriminant23ClassCombinationRefinedTaylorCoeff b 200 5 P c k * d ^ k‖ ≤
+                            1 / 10 ^ 75
+@discriminant23_classCombination_taylor_error_through_height101 : ∀ {b : ℝ},
+  |b| ≤ 2 →
+    ∀ {c d : ℂ},
+      0 ≤ c.re →
+        c.re ≤ 1 →
+          0 ≤ (c + d).re →
+            (c + d).re ≤ 1 →
+              |(c + d).im| ≤ 101 →
+                ‖d‖ ≤ 63 / 256 →
+                  ‖discriminant23ClassCombinationReading b (c + d) -
+                        ∑ k ∈ range 64, discriminant23ClassCombinationRefinedTaylorCoeff b 200 5 768 c k * d ^ k‖ ≤
+                    1 / 10 ^ 75
+@discriminant23_classCombination_taylor_error_at_any_height : ∀ {T b : ℝ},
+  |b| ≤ 2 →
+    ∀ {c d : ℂ},
+      0 ≤ c.re →
+        c.re ≤ 1 →
+          0 ≤ (c + d).re →
+            (c + d).re ≤ 1 →
+              |(c + d).im| ≤ T →
+                ‖d‖ ≤ 63 / 256 →
+                  ‖discriminant23ClassCombinationReading b (c + d) -
+                        ∑ k ∈ range 64,
+                          discriminant23ClassCombinationRefinedTaylorCoeff b 200 5 (discriminant23TaylorPanelCount T) c
+                              k *
+                            d ^ k‖ ≤
+                    1 / 10 ^ 75
+'FieldTarget.discriminant23_classCombination_taylor_error_with_scaled_panels' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_taylor_error_through_height101' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_classCombination_taylor_error_at_any_height' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23ClassMellinHeight101 exit=0

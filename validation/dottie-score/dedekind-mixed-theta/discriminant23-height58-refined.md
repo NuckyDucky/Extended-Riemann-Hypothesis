@@ -50,3 +50,5 @@ I regenerate the candidate data with `python generate-height58-integer-trace.py 
 ~~~powershell
 & ./replay-height29-exact-bounds.ps1 -Lean '<pinned-lean-binary>' -OutputDirectory '<output>' -Imports $imports -CircleSamples -FactorQuadrature -CenteredTaylor -RefinedHeight58Kernel
 ~~~
+
+If I increase the panel count with height, the same grid gives a Taylor model with absolute error at most $10^{-75}$ at any requested finite height. [Scaled Taylor model and height-100 interval witness](discriminant23-height-scaled-taylor.md)
