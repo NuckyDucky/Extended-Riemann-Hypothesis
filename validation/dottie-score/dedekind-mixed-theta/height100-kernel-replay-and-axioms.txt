@@ -1,0 +1,223 @@
+Kernel replay of the discriminant-23 height-100 closed disk
+
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Lean flags -j1 -s32768 -M5000 -DwarningAsError=true
+AxiomMath 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+
+Super Zeta source Discriminant23ThetaScaleFine f6fa679e887cc945358b8a1439ee240c71383098
+'FieldTarget.discriminant23_thetaScale_dyadic_240' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_thetaScale_refined_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23ThetaScaleFine exit=0
+
+Super Zeta source RationalFoldedSplitCoefficients 849f670a7df021637e75c5cfa09ce5fe6a294a8e
+'FieldTarget.rationalFoldedSplitCoefficientDenominator_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rationalFoldedMellinTaylorCoeff_split_integer_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+RationalFoldedSplitCoefficients exit=0
+
+Super Zeta source Discriminant23ThetaScale320 ad696850f2917f9a47bd554ca2fa51a217633bf7
+'FieldTarget.discriminant23_thetaScale_dyadic_320' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_thetaScale320_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23ThetaScale320 exit=0
+
+Super Zeta source Discriminant23Height100Exponentials 4d971076be37d6f6b86b9f2a1275187314014f9d
+'FieldTarget.height100Node_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100Phase_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_plus_phase_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_minus_phase_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23Height100Exponentials exit=0
+
+Super Zeta source Discriminant23Height100Heat 74876e5696381c918a2f3ad7dccb92b120a0ee16
+'FieldTarget.height100_positive_exp_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_heat_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23Height100Heat exit=0
+
+Super Zeta source Discriminant23Height100Theta 11fb16990d6a651c606dd19b0e5b8f4fb95a404f
+'FieldTarget.height100ThetaPolynomial_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100Theta_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_theta_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23Height100Theta exit=0
+
+Super Zeta source Discriminant23Height100CoefficientError 81cf503cebe5dc823bcb755d124e9abfa5fcfc32
+'FieldTarget.height100IntegerCoefficientDenominator_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_density_sample_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_integer_coefficient_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23Height100CoefficientError exit=0
+
+Super Zeta source Height100ExactDiskData 1e0ec227ffa1da58ae9361d69eee1f77a0bf1ad6
+Height100ExactDiskData exit=0
+
+Super Zeta source Height100ExactDiskChecks 9139542864414236f374cdd33b09fc29543ccbe1
+'FieldTarget.height100_base_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_character_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_base_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_character_residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100ExactDiskChecks exit=0
+
+Super Zeta source DedekindDiscriminant23Height100ExactDisk 1da089a179735b6a12d810167968b32592734129
+discriminant23_height100_ne_zero_of_exact_coefficients : Height100TaylorCoefficientsEnclosed →
+  ∀ {w : ℂ},
+    w ∈ closedBall discriminant23Height100Center discriminant23Height100TaylorRadius →
+      mixedThetaContinuation Discriminant23GaloisField w ≠ 0 ∧
+        mixedThetaContinuation (↥discriminant23QuadraticSubfield) w ≠ 0 ∧ discriminant23CharacterFold w ≠ 0
+def FieldTarget.Height100TaylorCoefficientsEnclosed : Prop :=
+∀ (base : Bool),
+  ∀ k < 64,
+    ‖discriminant23ClassCombinationExactPanelTaylorCoeff (height100Combination base) 200 5 64
+            discriminant23Height100Center k -
+          gaussianScaled (height100TaylorNumerator base k) height100TaylorDenominator‖ ≤
+      1 / 10 ^ 72
+'FieldTarget.discriminant23_height100_ne_zero_of_exact_coefficients' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindDiscriminant23Height100ExactDisk exit=0
+
+Super Zeta source Height100IntegerTrace.Arithmetic 8a43376c9a6bd019b7c5c42097b11155ade3aef7
+'FieldTarget.height100PanelTrace_eq' depends on axioms: [propext, Quot.sound]
+'FieldTarget.height100IntegerCoefficientNumerator_eq_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Arithmetic exit=0
+
+Super Zeta source Height100IntegerTrace.Seeds a85e8e86a4d45f03eb5233bd2789fb4430c85b80
+Height100IntegerTrace.Seeds exit=0
+
+Super Zeta source Height100IntegerTrace.Panels00 2e0c6aa10bf6faa847d4e661c1b306814cbe411d
+Height100IntegerTrace.Panels00 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels01 c3a094601952a4d0c7208fd080b811a2a4a12c31
+Height100IntegerTrace.Panels01 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels02 974f78e6424f4a8a267cc3859fe021dfc5219be8
+Height100IntegerTrace.Panels02 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels03 a2f2b73dd10be176ad54c055c9b53a2443494232
+Height100IntegerTrace.Panels03 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels04 608c6f069231168a00021adb8a2a950c62b6cae4
+Height100IntegerTrace.Panels04 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels05 7c42b4ee67bcd36398df158ba09cfadd51102d80
+Height100IntegerTrace.Panels05 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels06 ce7e80cc10d600793e72d6ec6c465414a674c503
+Height100IntegerTrace.Panels06 exit=0
+
+Super Zeta source Height100IntegerTrace.Panels07 a2d3ecfd99fd801e74acf7818666611932d4f406
+Height100IntegerTrace.Panels07 exit=0
+
+Super Zeta source Height100IntegerTrace.Table c6168edd98bdf8b69a0c76957063cb39c65149da
+Height100IntegerTrace.Table exit=0
+
+Super Zeta source Height100IntegerTrace.StaticChecks 4142e4ddd61de29c6d2b646ffcb5b0137c8f1496
+'FieldTarget.height100_archive_initial_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_phase_step' depends on axioms: [propext]
+'FieldTarget.height100_archived_comparisons_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.StaticChecks exit=0
+
+Super Zeta source Height100IntegerTrace.Check00 89f4f1f6a80c2b53a32a2248747b468ebef92c59
+'FieldTarget.height100_archive_trace_00' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_00' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_01' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_01' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_02' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_02' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_03' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_03' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check00 exit=0
+
+Super Zeta source Height100IntegerTrace.Check01 6e055caaacafd40b1accb538b52370ab881c99c0
+'FieldTarget.height100_archive_trace_04' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_04' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_05' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_05' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_06' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_06' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_07' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_07' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check01 exit=0
+
+Super Zeta source Height100IntegerTrace.Check02 c6eb3c9142c3ee81abb97a8ea6bfebbcb79a9133
+'FieldTarget.height100_archive_trace_08' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_08' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_09' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_09' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check02 exit=0
+
+Super Zeta source Height100IntegerTrace.Check03 a617f77bcabb4a5d4b1b759d015d497d104d2b34
+'FieldTarget.height100_archive_trace_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check03 exit=0
+
+Super Zeta source Height100IntegerTrace.Check04 c246598ee09674a21ac4a7b63ed4306632fe76c6
+'FieldTarget.height100_archive_trace_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check04 exit=0
+
+Super Zeta source Height100IntegerTrace.Check05 3620dfb9f415dde427860ab7332fdf0d73e1f43d
+'FieldTarget.height100_archive_trace_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check05 exit=0
+
+Super Zeta source Height100IntegerTrace.Check06 b6587d5f9d653ccfb9708c3bafdb2911d336ca50
+'FieldTarget.height100_archive_trace_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_27' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check06 exit=0
+
+Super Zeta source Height100IntegerTrace.Check07 b4b1f09bcfa2857231eac4a90be759332f33b86d
+'FieldTarget.height100_archive_trace_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_trace_31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archive_block_31' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.Check07 exit=0
+
+Super Zeta source Height100IntegerTrace.ArchiveChecked 30e53a2dc2116094483ca6b7923f4aca6b876ee2
+'FieldTarget.height100_archived_trace_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.height100_archived_blocks_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height100IntegerTrace.ArchiveChecked exit=0
+
+Super Zeta source Discriminant23Height100IntegerComparison 8a774aea6b212c73adedab20fad0e9476b03923f
+'FieldTarget.height100_coefficients_of_integer_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Discriminant23Height100IntegerComparison exit=0
+
+Super Zeta source DedekindDiscriminant23Height100KernelCertificate 5d8ab4c2985debda6492a6409b9a5cac39436f8b
+height100_taylor_coefficients_enclosed : Height100TaylorCoefficientsEnclosed
+@discriminant23_height100_ne_zero_kernel : ∀ {w : ℂ},
+  w ∈ closedBall discriminant23Height100Center discriminant23Height100TaylorRadius →
+    mixedThetaContinuation Discriminant23GaloisField w ≠ 0 ∧
+      mixedThetaContinuation (↥discriminant23QuadraticSubfield) w ≠ 0 ∧ discriminant23CharacterFold w ≠ 0
+'FieldTarget.height100_taylor_coefficients_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_height100_ne_zero_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23Height100KernelCertificate exit=0
+

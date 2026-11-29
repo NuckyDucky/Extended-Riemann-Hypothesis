@@ -55,6 +55,22 @@ private theorem reciprocalArctanPrefix_error {q : ℕ} (hq : 1 < q) (n : ℕ) :
   simpa only [reciprocalArctanPrefix, Rat.cast_sum, Rat.cast_div, Rat.cast_mul, Rat.cast_pow,
     Rat.cast_neg, Rat.cast_one, Rat.cast_natCast] using h
 
+def machinPiPrefix (n m : ℕ) : ℚ :=
+  16 * reciprocalArctanPrefix 5 n - 4 * reciprocalArctanPrefix 239 m
+
+theorem abs_pi_sub_machinPiPrefix_le (n m : ℕ) :
+    |Real.pi - (machinPiPrefix n m : ℝ)| ≤
+      16 * ((1 / 5 : ℝ) ^ (2 * n + 1) / (1 - (1 / 5 : ℝ) ^ 2)) +
+        4 * ((1 / 239 : ℝ) ^ (2 * m + 1) / (1 - (1 / 239 : ℝ) ^ 2)) := by
+  have hFive := reciprocalArctanPrefix_error (q := 5) (by decide) n
+  have hRest := reciprocalArctanPrefix_error (q := 239) (by decide) m
+  have hMachin : 4 * Real.arctan (1 / 5) - Real.arctan (1 / 239) = Real.pi / 4 := by
+    simpa only [one_div] using Real.four_mul_arctan_inv_5_sub_arctan_inv_239
+  simp only [machinPiPrefix, Rat.cast_sub, Rat.cast_mul, Rat.cast_ofNat]
+  refine abs_le.mpr ⟨?_, ?_⟩
+  · linarith only [hMachin, (abs_le.mp hFive).1, (abs_le.mp hRest).2]
+  · linarith only [hMachin, (abs_le.mp hFive).2, (abs_le.mp hRest).1]
+
 private theorem pi_interval_eighty :
     (314159265358979323846264338327950288419716939937510582097494459230781640628620899 : ℝ) / 10 ^ 80 ≤ Real.pi ∧
       Real.pi ≤ (314159265358979323846264338327950288419716939937510582097494459230781640628620900 : ℝ) / 10 ^ 80 := by
