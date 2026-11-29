@@ -9,7 +9,8 @@ param(
     [switch] $CenteredTaylor,
     [switch] $IntegerCoefficients,
     [switch] $RefinedHeight58,
-    [switch] $RefinedHeight58Kernel
+    [switch] $RefinedHeight58Kernel,
+    [switch] $ScaledTaylor
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,7 +33,7 @@ if ($CircleSamples) {
     $modules.Add('DedekindDiscriminant23DottieReading', 16)
     $modules.Add('DedekindWideOuterDottie', 2)
 }
-if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58) -or $CircleSamples) {
+if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and !$ScaledTaylor) -or $CircleSamples) {
     $base = [ordered]@{
         DedekindDiscriminant23Height29Polynomials = 2
         DottieGaussianPolynomial = 6
@@ -158,6 +159,14 @@ if ($RefinedHeight58Kernel) {
     $modules.Add('Height58IntegerTrace.ArchiveChecked', 2)
     $modules.Add('Discriminant23RefinedIntegerComparison', 1)
     $modules.Add('DedekindDiscriminant23Height58KernelCertificate', 2)
+}
+
+if ($ScaledTaylor) {
+    $modules.Add('Gauss24RefinedFineMoments', 1)
+    $modules.Add('RationalFoldedMellinQuadratureBound', 1)
+    $modules.Add('RationalFoldedIntegerCoefficients', 3)
+    $modules.Add('Discriminant23RefinedCoefficientCompatibility', 2)
+    $modules.Add('Discriminant23ClassMellinHeight101', 3)
 }
 
 try {
