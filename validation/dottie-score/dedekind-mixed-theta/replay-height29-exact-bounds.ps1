@@ -10,7 +10,8 @@ param(
     [switch] $IntegerCoefficients,
     [switch] $RefinedHeight58,
     [switch] $RefinedHeight58Kernel,
-    [switch] $ScaledTaylor
+    [switch] $ScaledTaylor,
+    [switch] $ExactPanelTaylor
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,7 +34,7 @@ if ($CircleSamples) {
     $modules.Add('DedekindDiscriminant23DottieReading', 16)
     $modules.Add('DedekindWideOuterDottie', 2)
 }
-if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and !$ScaledTaylor) -or $CircleSamples) {
+if ((!$FactorQuadrature -and !$CenteredTaylor -and !$IntegerCoefficients -and !$RefinedHeight58 -and !$ScaledTaylor -and !$ExactPanelTaylor) -or $CircleSamples) {
     $base = [ordered]@{
         DedekindDiscriminant23Height29Polynomials = 2
         DottieGaussianPolynomial = 6
@@ -167,6 +168,11 @@ if ($ScaledTaylor) {
     $modules.Add('RationalFoldedIntegerCoefficients', 3)
     $modules.Add('Discriminant23RefinedCoefficientCompatibility', 2)
     $modules.Add('Discriminant23ClassMellinHeight101', 3)
+}
+
+if ($ExactPanelTaylor) {
+    $modules.Add('Chebyshev96ExactPanel', 4)
+    $modules.Add('Discriminant23ClassMellinExactPanel', 3)
 }
 
 try {
