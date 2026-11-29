@@ -1,0 +1,19 @@
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Lean flags -j1 -s32768 -M5000 -DwarningAsError=true
+Super Zeta source DottieHeightSignedCoverage 0826043fdf9c55cef9feb4f785987bc90497e218
+archivedQuarticZeta_ne_zero_of_signed_height_family : ∀ (S : ℝ → ℝ) (H : ℝ → ℂ → ℂ),
+  (∀ T ∈ Icc (dottieHeight - 10 ^ 8) (dottieHeight + 10 ^ 8),
+      0 < S T ∧
+        (∀ z ∈ Metric.sphere (archivedRightCenter T) (31 / 2048), (H T z).im ≤ -(190 * ((z.re - 1 / 2) * S T))) ∧
+          ∀ z ∈ Metric.sphere (archivedRightCenter T) (31 / 2048),
+            (archivedMellin z - H T z).im ≤ 189 * ((z.re - 1 / 2) * S T)) →
+    ∀ {w : ℂ},
+      w.re ∈ Icc (1 / 2 + 1 / 2048) (1 / 2 + 63 / 2048) →
+        w.im + 1 / 512 ∈ Icc (dottieHeight - 10 ^ 8) (dottieHeight + 10 ^ 8) →
+          riemannZeta w ≠ 0 →
+            DirichletCharacter.LFunction FieldCoefficientTransfer.chi4 w ≠ 0 → archivedQuarticZeta w ≠ 0
+'QuarticModel.archivedGaussianFactor_of_signed_height_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarticModel.archivedQuarticZeta_ne_zero_of_signed_height_family' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DottieHeightSignedCoverage exit=0
