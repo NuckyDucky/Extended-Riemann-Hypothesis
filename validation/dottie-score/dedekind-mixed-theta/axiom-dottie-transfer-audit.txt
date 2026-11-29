@@ -1,0 +1,100 @@
+Super Zeta base 1eb463df5c59f537176719a1307d91f7b7046528
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+DedekindZetaZeroFree 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+Lean flags -j1 -s32768 -M5000 -DwarningAsError=true
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+RayHeckeCofinalModuli.lean SHA-256 526A96F40BB0C4FF07464E88D19EF8C4F4E618CB0E1DF57A29399C4AEEA8FE46
+rayHecke_family_same_orders_at_integer_modulus : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] {ι : Type u_1}
+  [Fintype ι] (m : ι → Ideal (𝓞 K)) (hm : ∀ (i : ι), m i ≠ ⊥) (χ : (i : ι) → RayClassCharacter K (m i)),
+  ∃ q,
+    ∃ (hq : 0 < q),
+      ∃ ψ,
+        ∀ (i : ι) (w : ℂ),
+          0 < w.re →
+            w ≠ 1 →
+              (rayHeckeContinuation ⋯ (ψ i) w = 0 ↔ rayHeckeContinuation ⋯ (χ i) w = 0) ∧
+                analyticOrderNatAt (rayHeckeContinuation ⋯ (ψ i)) w =
+                  analyticOrderNatAt (rayHeckeContinuation ⋯ (χ i)) w
+allDedekindRH_iff_galois_twelfthRoot_factorial_band : (∀ (K : Type) [inst : Field K] [inst_1 : NumberField K],
+    DedekindZetaRH K) ↔
+  ∀ (L : Type) [inst : Field L] [inst_1 : NumberField L] [IsGalois ℚ L],
+    (∃ ζ, IsPrimitiveRoot ζ 12) →
+      ∀ (n : ℕ) (χ : RayClassCharacter L (integerRayModulus L n.factorial)) (w : ℂ),
+        1 / 2 < w.re → w.re ≤ 7 / 8 → 0 ≤ w.im → rayHeckeContinuation ⋯ χ w ≠ 0
+'FieldTarget.rayHeckeContinuation_lift_eq_mul_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rayHecke_lift_same_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rayHecke_lift_same_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rayModuli_have_common_integer_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rayHecke_family_same_orders_at_integer_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rayHecke_nonvanishing_iff_cofinal_moduli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.allDedekindRH_iff_galois_twelfthRoot_factorial_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+RayHeckeCofinalModuli exit=0
+DedekindPoleRemovedDottie.lean SHA-256 9FB5EEA63A96840C629F60433D27F4908964E45BA5323E1294C6BFF19830BFDC
+@discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved : ∀ {F : ℂ → ℂ},
+  IsPoleRemovedDedekindZeta (↥discriminant23QuadraticSubfield) F →
+    (∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+      (DedekindZetaRH Discriminant23GaloisField ↔
+        ∀ (w : ℂ), 1 / 2 < w.re → w.re ≤ 7 / 8 → 31 < w.im → discriminant23CharacterFold w ≠ 0)
+allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples : (∀ (L : Type) [inst : Field L] [inst_1 : NumberField L]
+    [IsCMField L], ∃ F, IsPoleRemovedDedekindZeta L F ∧ ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+  ((∀ (K : Type) [inst : Field K] [inst_1 : NumberField K], DedekindZetaRH K) ↔
+    ∀ (L : Type) [inst : Field L] [inst_1 : NumberField L] [IsGalois ℚ L],
+      (∃ ζ, IsPrimitiveRoot ζ 12) → ¬IsCMField L → HasDottieCompletedWeightedSamplesToSevenEighths L)
+rayHecke_ne_zero_of_character_field_dottie_samples : ∀ (K E : Type) [inst : Field K] [inst_1 : NumberField K]
+  [inst_2 : Field E] [inst_3 : NumberField E] [inst_4 : Algebra K E] [inst_5 : IsAbelianGalois K E] {m : Ideal (𝓞 K)}
+  (hm : m ≠ ⊥) (χ : RayClassCharacter K m) (ρ : ComplexDual Gal(E/K)),
+  (∀ p ∉ (narrowIdealModulus K m hm).finitePart.support,
+      ∀ (W : HeightOneSpectrum (𝓞 E)), W.asIdeal.LiesOver p.asIdeal → χ.toFun p.asIdeal = primeArtinValue ρ W) →
+    ∀ {T : ℝ} {n : ℕ},
+      HasDottieCompletedWeightedSamples E T n →
+        ∀ {w : ℂ},
+          w ∈ Metric.closedBall (dottieScaledRightCenter T n) (dottieScaledRadius n) → rayHeckeContinuation hm χ w ≠ 0
+'FieldTarget.poleRemovedDedekind_eq_mul_continuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.mixedTheta_ne_zero_iff_poleRemoved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_of_poleRemoved_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dottie_weighted_samples_of_poleRemoved_nonzero_on_disk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_iff_character_above_thirty_one_of_poleRemoved' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.allDedekindRH_iff_twelfthRoot_nonCM_weighted_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.rayHecke_ne_zero_of_character_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.rayHecke_ne_zero_of_character_field_dottie_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindPoleRemovedDottie exit=0
+ReflectedMellinNormalization.lean SHA-256 6FB666527051F442DFB57A592C016359CA70B111366F07A99FFC540D5BE64D83
+@reflectedMellin_base_and_phase_eq_one : ∀ {F G : ℂ → ℂ} {C B x : ℝ} {ε : ℂ},
+  0 < C →
+    0 < B →
+      x ≠ 1 / 2 →
+        ‖ε‖ = 1 →
+          F ↑(1 - x) = (starRingEnd ℂ) (F ↑x) →
+            G ↑(1 - x) = ε * (starRingEnd ℂ) (G ↑x) → (∀ (t : ℝ), G ↑t = ↑(C * B ^ t) * F ↑t) → F ↑x ≠ 0 → B = 1 ∧ ε = 1
+'FieldTarget.reflectedMellin_base_and_phase_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+ReflectedMellinNormalization exit=0
+S3PrimePowerHarvest.lean SHA-256 85B326DA4EFAA515C0B2E26B3843665E8E5E3D9DF2077A11C592D09A462D2A9E
+'FieldTarget.discriminant23_standardTrace_adams' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_standardTrace_pow_coprime_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_standardTrace_eq_indicators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_eulerLogTerm_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_eulerLogTerm_coprime_decomposition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_eulerLog_sum_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_coprime_six_eq_one_or_ge_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+S3PrimePowerHarvest exit=0
+S3QuadraticSign.lean SHA-256 F5E5D1EFC7D977E00F3BA8CC99F61FD3229E783FFF4045860F54D2BD587F7281
+'FieldTarget.discriminant23_sign_eq_one_iff_fixes_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_standardTrace_eq_quadratic_indicators' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+S3QuadraticSign exit=0
+FixedRatioBlockGeometry.lean SHA-256 107B5746D51AB770E6FB6B1DAD5DA486E97E1F85A36A9576CB3F3CC011DECDAA
+'FieldTarget.fixedRatioBlockFits' depends on axioms: [propext, Classical.choice, Quot.sound]
+FixedRatioBlockGeometry exit=0
