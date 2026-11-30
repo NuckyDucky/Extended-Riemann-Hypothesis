@@ -27,6 +27,8 @@ The positive area also has an exact finite-sum formula from one integer polynomi
 
 The field prime product in each late cell is the cardinality of one polynomial quotient. Given ordinary RH and Baiying Liu’s CM theorem, the area estimate is only needed for the non-CM fields in the reduced Galois family. [Quotient formula](dedekind-factorial-index.md) · [CM transfer and Liu’s arithmetic input](liu-cm-transfer.md)
 
+The centered criterion uses the exact integer count in each cell as its reference. Its all-field implication takes the centered positive-area estimate for rational Galois fields as its sole mathematical premise. [Centered split-prime criterion](dedekind-centered-prime-area.md)
+
 ## Reproducibility
 
 Use Lean `4.35.0-rc3` and PowerShell 7.4 or later. Start with the pinned Lake library paths and the compiled imports from the [mixed theta replay](README.md#replay), [prime-log replay](discriminant23-after-axiom.md#replay) and [spectral-log replay](discriminant23-spectral-log.md#replay). Pass those directories as `$imports`. In this directory run
