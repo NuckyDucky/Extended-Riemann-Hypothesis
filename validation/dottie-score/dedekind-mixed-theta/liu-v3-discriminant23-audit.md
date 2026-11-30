@@ -67,4 +67,4 @@ The three Lean modules replay on Lean 4.35.0-rc3 with 12 axiom reports containin
 & ./replay-discriminant23-prime-areas.ps1 -CubicEulerReadings -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
 ~~~
 
-The signed comparison with the fixed cubic character and the cofinal estimate above are open. [Replay and axiom output](liu-v3-cubic-euler-replay-and-axioms.txt)
+The signed comparison with the fixed cubic character and the cofinal estimate above are open. The fixed-class follow-up proves the norm-array deletion and identifies the shifted ratios covered by Proposition 11.2. [Replay and axiom output](liu-v3-cubic-euler-replay-and-axioms.txt) · [Fixed-class follow-up](liu-v3-fixed-class-twist.md)
