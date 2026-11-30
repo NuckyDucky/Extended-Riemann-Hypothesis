@@ -12,6 +12,7 @@ param(
     [switch] $RelativeSplitCells,
     [switch] $RelativeNonsplitArea,
     [switch] $RelativeRampArea,
+    [switch] $RelativeTwoCutoffArea,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
@@ -27,7 +28,7 @@ if ($OriginalSpectralChart) {
         throw 'Use the pinned Lean 4.33.1 for the original spectrum chart.'
     }
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
-        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or $PaintedRelativeDottie) {
+        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -53,7 +54,7 @@ $modules = if ($OriginalSpectralChart) {
         DedekindPositivePrimeArea = 6
     }
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
-        $RelativeNonsplitArea -or $RelativeRampArea -or $PaintedRelativeDottie) {
+        $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -93,10 +94,22 @@ if ($RelativeNonsplitArea) {
 if ($PaintedRelativeDottie) {
     $modules['DedekindRelativePaintedDottie'] = 5
 }
-if ($RelativeRampArea) {
-    $modules['RampLogMellin'] = 4
+if ($RelativeRampArea -or $RelativeTwoCutoffArea) {
+    $modules['RampLogMellin'] = 5
     $modules['RampWindowPoleData'] = 4
     $modules['DedekindRelativeRampArea'] = 6
+}
+if ($RelativeTwoCutoffArea) {
+    $modules['TwoCutoffRamp'] = 6
+    $modules['TwoCutoffMellin'] = 3
+    $modules['TwoCutoffPoleData'] = 5
+    $modules['TwoCutoffPrefixArea'] = 2
+    $modules['DedekindRelativeTwoCutoffArea'] = 5
+    if (-not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'DedekindCuretonThorner.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled right-edge replay in -ImportPaths.'
+    }
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
@@ -104,7 +117,7 @@ $version
 try {
     $env:LEAN_PATH = (@($output) + $imports) -join [IO.Path]::PathSeparator
     $env:LEAN_NUM_THREADS = '1'
-    if ($RelativeRampArea) {
+    if ($RelativeRampArea -or $RelativeTwoCutoffArea) {
         if (-not $LandauSource) { throw 'Pass the pinned Deicyde src directory with -LandauSource.' }
         $landau = (Resolve-Path -LiteralPath $LandauSource).Path
         $prefix = 'Development/AutomorphicArithmetic/DedekindLFunctions'

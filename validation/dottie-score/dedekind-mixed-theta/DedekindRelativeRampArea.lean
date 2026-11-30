@@ -92,23 +92,19 @@ def relativeRampCenter : ℝ := (-logDeriv (relativeFactor K L) 1).re
 def RelativeDedekindRampArea : Prop :=
   CofinalCenteredRampArea (relativeRampWeight K L) (relativeRampCenter K L)
 
-theorem dedekindZetaRH_of_relative_ramp_area_of_base_regularized_ne_zero
+private theorem relativeRampFactor_analytic
+    (hKne : ∀ s : ℂ, 1 / 2 < s.re → regularization K s ≠ 0) :
+    AnalyticOnNhd ℂ (relativeFactor K L) {s | 1 / 2 < s.re} := fun s hs ↦
+  (((regularization_spec L).1).analyticAt s).div
+    (((regularization_spec K).1).analyticAt s) (hKne s hs)
+
+private theorem relativeRampFactor_hasSum
     (hKne : ∀ s : ℂ, 1 / 2 < s.re → regularization K s ≠ 0)
-    (hArea : RelativeDedekindRampArea K L) : DedekindZetaRH L := by
+    (s : ℂ) (hs : 1 < s.re) :
+    LSeriesHasSum (coefficients (relativeRampWeight K L)) s (-logDeriv (relativeFactor K L) s) := by
   let H := relativeFactor K L
   have hK := (zetaContinuation_spec K).1
   have hL := (zetaContinuation_spec L).1
-  have hH : AnalyticOnNhd ℂ H {s | 1 / 2 < s.re} := fun s hs ↦
-    (((regularization_spec L).1).analyticAt s).div (((regularization_spec K).1).analyticAt s) (hKne s hs)
-  have hOne : H 1 ≠ 0 := by
-    apply div_ne_zero _ (hKne 1 (by norm_num))
-    rw [regularization_one]
-    exact_mod_cast dedekindZeta_residue_ne_zero L
-  have hAbove (s : ℂ) (hs : 1 < s.re) : H s ≠ 0 := by
-    have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
-    apply div_ne_zero _ (hKne s (by linarith))
-    rw [(regularization_spec L).2 s hs1, hL.2 s hs]
-    exact mul_ne_zero (sub_ne_zero.mpr hs1) (dedekindZeta_ne_zero_and_numberFieldMangoldt_hasSum L hs).1
   have hProd (s : ℂ) (hs : 1 < s.re) : zetaContinuation L s = H s * zetaContinuation K s := by
     have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
     have hZK : zetaContinuation K s ≠ 0 := by
@@ -117,28 +113,48 @@ theorem dedekindZetaRH_of_relative_ramp_area_of_base_regularized_ne_zero
     change zetaContinuation L s = regularization L s / regularization K s * zetaContinuation K s
     rw [(regularization_spec L).2 s hs1, (regularization_spec K).2 s hs1,
       mul_div_mul_left _ _ (sub_ne_zero.mpr hs1), div_mul_cancel₀ _ hZK]
-  have hSeries (s : ℂ) (hs : 1 < s.re) :
-      LSeriesHasSum (coefficients (relativeRampWeight K L)) s (-logDeriv H s) := by
-    rw [show coefficients (relativeRampWeight K L) = -relativeCoeff K L from
-      funext (relativeRamp_coefficients K L)]
-    exact (relativeCoeff_hasSum K L hK hL hH hProd hs).neg
-  have hC := center_eq_of_hasSum (hH 1 (by norm_num)) hOne hSeries
+  rw [show coefficients (relativeRampWeight K L) = -relativeCoeff K L from
+    funext (relativeRamp_coefficients K L)]
+  exact (relativeCoeff_hasSum K L hK hL (relativeRampFactor_analytic K L hKne) hProd hs).neg
+
+private theorem dedekindZetaRH_of_relativeRampFactor_ne_zero_right
+    (hnonzero : ∀ w : ℂ, 1 / 2 < w.re → w.re < 1 → relativeFactor K L w ≠ 0) :
+    DedekindZetaRH L := by
   have hRight (w : ℂ) (hlo : 1 / 2 < w.re) (hhi : w.re < 1) (hz : zetaContinuation L w = 0) : False := by
-    have hNonzero := nonzero_right_of_cofinal_ramp_areas
-      (B := (Module.finrank ℚ L : ℝ) + (Module.finrank ℚ K : ℝ) + 1)
-      (by positivity) (fun n ↦ (relativeRampWeight_bounded K L n).trans (by linarith))
-      hH hOne hAbove hC hSeries hArea hlo hhi
     have hw1 : w ≠ 1 := by rintro rfl; norm_num at hhi
-    apply hNonzero
+    apply hnonzero w hlo hhi
     change regularization L w / regularization K w = 0
     rw [(regularization_spec L).2 w hw1, hz, mul_zero, zero_div]
-  apply (dedekindZetaRH_iff_strip hL).mpr
+  apply (dedekindZetaRH_iff_strip (zetaContinuation_spec L).1).mpr
   intro w hlo hhi hz
   apply le_antisymm (le_of_not_gt (fun hw ↦ hRight w hw hhi hz))
   by_contra! hw
   have hre : (1 - conj w).re = 1 - w.re := by simp
   exact hRight (1 - conj w) (by rw [hre]; linarith) (by rw [hre]; linarith)
     ((zetaContinuation_spec L).2 w hlo hhi hz)
+
+theorem dedekindZetaRH_of_relative_ramp_area_of_base_regularized_ne_zero
+    (hKne : ∀ s : ℂ, 1 / 2 < s.re → regularization K s ≠ 0)
+    (hArea : RelativeDedekindRampArea K L) : DedekindZetaRH L := by
+  let H := relativeFactor K L
+  have hH := relativeRampFactor_analytic K L hKne
+  have hOne : H 1 ≠ 0 := by
+    apply div_ne_zero _ (hKne 1 (by norm_num))
+    rw [regularization_one]
+    exact_mod_cast dedekindZeta_residue_ne_zero L
+  have hAbove (s : ℂ) (hs : 1 < s.re) : H s ≠ 0 := by
+    have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
+    apply div_ne_zero _ (hKne s (by linarith))
+    rw [(regularization_spec L).2 s hs1, (zetaContinuation_spec L).1.2 s hs]
+    exact mul_ne_zero (sub_ne_zero.mpr hs1) (dedekindZeta_ne_zero_and_numberFieldMangoldt_hasSum L hs).1
+  have hSeries := relativeRampFactor_hasSum K L hKne
+  have hC := center_eq_of_hasSum (hH 1 (by norm_num)) hOne hSeries
+  apply dedekindZetaRH_of_relativeRampFactor_ne_zero_right K L
+  intro w hlo hhi
+  exact nonzero_right_of_cofinal_ramp_areas
+    (B := (Module.finrank ℚ L : ℝ) + (Module.finrank ℚ K : ℝ) + 1)
+    (by positivity) (fun n ↦ (relativeRampWeight_bounded K L n).trans (by linarith))
+    hH hOne hAbove hC hSeries hArea hlo hhi
 
 private theorem dedekind_relative_ramp_of_commutator_area (L : Type) [Field L] [NumberField L] [IsGalois ℚ L]
     (hD : ∀ (m : ℕ) [NeZero m] (χ : DirichletCharacter ℂ m), StripZerosOnLine χ.LFunction)

@@ -64,6 +64,34 @@ $$
 
 Given rational Dirichlet GRH, Lean needs this bound only for each nonabelian rational Galois field over its maximal abelian subfield. The resulting theorem covers every number field. [All-field implication](DedekindRelativeRampArea.lean#L153)
 
+## Two cutoffs and cumulative prime weights
+
+With $R$ and $F=-H'/H$ as above, take both cutoffs at the same scale $x$ and write
+$
+Q(x)=R(x)-\tfrac12 R(2x).
+$
+This combination cancels the linear term exactly. Write $\Lambda_K(n)$ for the ideal von Mangoldt coefficient of $K$ at integer norm $n$. For $x\ge1$, Lean expresses $Q(x)$ as a sum with nonnegative weights of total $1/2$ applied to the cumulative differences
+$
+S(n)=\sum_{k\le n}\bigl(\Lambda_K(k)-\Lambda_L(k)\bigr),
+\qquad
+\lfloor x\rfloor\le n\le\lfloor 2x\rfloor .
+$
+An upper bound $B$ for these prefixes therefore gives $Q(x)\le B/2$. [Cutoff and prefix identity](TwoCutoffRamp.lean#L121) · [Prime-power coefficients](DedekindRelativeTwoCutoffArea.lean#L25)
+
+For $\Re s>1$ the Mellin transform of $Q$ has the exact expression
+$
+\int_1^\infty Q(x)x^{-s-1}\,dx
+=(1-2^{s-1})\frac{F(s)}{s(s-1)}.
+$
+The multiplier is nonzero for $\Re s<1$ and positive for real $s<1$. It preserves the poles from zeros in the target strip and the positive residue at a real zero. The continued transform is regular at $s=1$. [Mellin transform](TwoCutoffMellin.lean#L66) · [Pole data and exclusion](TwoCutoffPoleData.lean#L59)
+
+The resulting sufficient arithmetic premise is that for each $\varepsilon>0$ there are $C,\eta>0$ and arbitrarily large $Y$ such that
+$
+S(n)\le Cn^{1/2+\varepsilon}
+\quad\text{for every integer } n\in[\lfloor Y\rfloor,\lfloor Y^{1+\eta}\rfloor].
+$
+The two cutoffs turn this into the required positive-area bound. Together with rational Dirichlet GRH, this premise for every nonabelian rational Galois extension over its maximal abelian subfield gives Dedekind RH for every number field. [Exact window premise](TwoCutoffPrefixArea.lean#L16) · [All-field Lean implication](DedekindRelativeTwoCutoffArea.lean#L87)
+
 ## Ordered readings on a Dottie disk
 
 At a recovered input $w$, let $A(w)$ be the upper completed mixed-theta reading and $B(w)$ the lower one. I store both in $Q=A+Bj$. The difference $jQk-kQj$ recovers $A$ through $2i\overline A$. After right multiplication by $j$, the same difference recovers $-B$ through $-2i\overline B$. Lean checks the pair after the chart and its inverse, then identifies $A/B$ with $(\Gamma_L/\Gamma_K)(R_L/R_K)$ at that same input. [Quaternion recovery and quotient identity](DedekindRelativePaintedDottie.lean)
@@ -96,7 +124,15 @@ For the centered ramp, add the compiled relative split-prime output and the comp
 & ./replay-discriminant23-prime-areas.ps1 -RelativeRampArea -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -LandauSource '<pinned-Deicyde-src>' -OutputFolder '<fresh-output>'
 ~~~
 
-[Centered ramp replay and axiom reports](dedekind-relative-ramp-replay-and-axioms.txt)
+[Original centered ramp replay and axiom reports](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fad20f6d4d9e85409062d4e7f68617ccb0ee88c3/validation/dottie-score/dedekind-mixed-theta/dedekind-relative-ramp-replay-and-axioms.txt)
+
+For the two-cutoff criterion, use the same imports and add the compiled output of `replay.ps1 -RightEdge`.
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -RelativeTwoCutoffArea -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -LandauSource '<pinned-Deicyde-src>' -OutputFolder '<fresh-output>'
+~~~
+
+[Two-cutoff replay and axiom reports](dedekind-relative-two-cutoff-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 

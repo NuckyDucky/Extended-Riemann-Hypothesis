@@ -152,6 +152,47 @@ theorem ramp_mellin_of_hasSum {f : ℕ → ℝ} {s F : ℂ} (hs : 1 < s.re)
   rw [← integral_tsum_of_summable_integral_norm (atom_integrable f hs) (atom_norm_summable hs hF)]
   simp_rw [atom_integral f hs, tsum_div_const, hF.tsum_eq]
 
+private theorem ramp_mellin_integrable_of_hasSum {f : ℕ → ℝ} {s F : ℂ} (hs : 1 < s.re)
+    (hF : LSeriesHasSum (coefficients f) s F) :
+    IntegrableOn
+      (fun x : ℝ ↦ Deduction.ramp (fun n ↦ (f n : ℂ)) x * (x : ℂ) ^ (-s - 1)) (Ioi 1) := by
+  have hnorm := atom_norm_summable (s := s) hs hF
+  simp_rw [← (atom_hasSum f s _).tsum_eq]
+  have hAtom := atom_integrable f hs
+  refine ⟨.tsum (fun n ↦ (hAtom n).1), ?_⟩
+  rw [hasFiniteIntegral_iff_enorm]
+  refine (lintegral_mono (fun _ ↦ enorm_tsum_le_tsum_enorm)).trans_lt ?_
+  rw [lintegral_tsum (fun n ↦ (hAtom n).1.enorm)]
+  simp_rw [← ofReal_integral_norm_eq_lintegral_enorm (hAtom _)]
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ integral_nonneg (fun _ ↦ norm_nonneg _)) hnorm]
+  exact ENNReal.ofReal_lt_top
+
+private theorem logCenteredRamp_laplace_integrand (f : ℕ → ℝ) (c : ℝ) (z : ℂ) (u : ℝ) :
+    let s := z + ((1 / 2 : ℝ) : ℂ)
+    (logCenteredRamp f c u : ℂ) * exp (-z * u) =
+      Real.exp u • ((centeredRamp f c (Real.exp u) : ℂ) * (Real.exp u : ℂ) ^ (-s - 1)) := by
+  dsimp only
+  rw [logCenteredRamp, ofReal_mul, ofReal_exp, real_smul,
+    cpow_def_of_ne_zero (by exact_mod_cast (Real.exp_pos u).ne'),
+    ← ofReal_log (Real.exp_pos u).le, Real.log_exp, ofReal_exp]
+  rw [mul_assoc, ← exp_add, mul_left_comm, ← exp_add]
+  congr 2
+  push_cast
+  ring
+
+theorem logUncenteredRamp_laplace_integrable_of_hasSum {f : ℕ → ℝ} {z F : ℂ}
+    (hs : 1 < (z + ((1 / 2 : ℝ) : ℂ)).re)
+    (hF : LSeriesHasSum (coefficients f) (z + ((1 / 2 : ℝ) : ℂ)) F) :
+    IntegrableOn (fun u : ℝ ↦ (logCenteredRamp f 0 u : ℂ) * exp (-z * u)) (Ioi 0) := by
+  have hcoe (x : ℝ) : (centeredRamp f 0 x : ℂ) = Deduction.ramp (fun n ↦ (f n : ℂ)) x := by
+    simpa only [ofReal_zero, zero_mul, sub_zero] using centeredRamp_coe f 0 x
+  simp_rw [logCenteredRamp_laplace_integrand, hcoe]
+  apply (integrableOn_comp_exp_Ioi
+    (fun x : ℝ ↦ Deduction.ramp (fun n ↦ (f n : ℂ)) x *
+      (x : ℂ) ^ (-(z + ((1 / 2 : ℝ) : ℂ)) - 1)) 0).2
+  rw [Real.exp_zero]
+  exact ramp_mellin_integrable_of_hasSum hs hF
+
 theorem logCenteredRamp_laplace_of_hasSum {f : ℕ → ℝ} {c : ℝ} {z F : ℂ}
     (hs : 1 < (z + ((1 / 2 : ℝ) : ℂ)).re)
     (hF : LSeriesHasSum (coefficients f) (z + ((1 / 2 : ℝ) : ℂ)) F) :
@@ -166,18 +207,7 @@ theorem logCenteredRamp_laplace_of_hasSum {f : ℕ → ℝ} {c : ℝ} {z F : ℂ
   rw [Real.exp_zero] at hInt
   have heq : (∫ u in Ioi (0 : ℝ), (logCenteredRamp f c u : ℂ) * exp (-z * u)) =
       ∫ x in Ioi (1 : ℝ), (centeredRamp f c x : ℂ) * (x : ℂ) ^ (-s - 1) := by
-    rw [← hInt]
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro u _
-    dsimp only
-    rw [logCenteredRamp, ofReal_mul, ofReal_exp, real_smul,
-      cpow_def_of_ne_zero (by exact_mod_cast (Real.exp_pos u).ne'),
-      ← ofReal_log (Real.exp_pos u).le, Real.log_exp, ofReal_exp]
-    rw [mul_assoc, ← exp_add, mul_left_comm, ← exp_add]
-    congr 2
-    dsimp [s]
-    push_cast
-    ring
+    simpa only [logCenteredRamp_laplace_integrand] using hInt
   rw [heq]
   have hSplit (x : ℝ) (hx : x ∈ Ioi (1 : ℝ)) :
       (centeredRamp f c x : ℂ) * (x : ℂ) ^ (-s - 1) =
@@ -187,17 +217,7 @@ theorem logCenteredRamp_laplace_of_hasSum {f : ℕ → ℝ} {c : ℝ} {z F : ℂ
     field_simp
   rw [setIntegral_congr_fun measurableSet_Ioi hSplit]
   have ha : (-s).re < -1 := by rw [neg_re]; exact neg_lt_neg hs
-  have hR : IntegrableOn (fun x : ℝ ↦ Deduction.ramp (fun n ↦ (f n : ℂ)) x * (x : ℂ) ^ (-s - 1)) (Ioi 1) := by
-    have hnorm := atom_norm_summable (s := s) hs hF
-    simp_rw [← (atom_hasSum f s _).tsum_eq]
-    have hAtom := atom_integrable f hs
-    refine ⟨.tsum (fun n ↦ (hAtom n).1), ?_⟩
-    rw [hasFiniteIntegral_iff_enorm]
-    refine (lintegral_mono (fun _ ↦ enorm_tsum_le_tsum_enorm)).trans_lt ?_
-    rw [lintegral_tsum (fun n ↦ (hAtom n).1.enorm)]
-    simp_rw [← ofReal_integral_norm_eq_lintegral_enorm (hAtom _)]
-    rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ integral_nonneg (fun _ ↦ norm_nonneg _)) hnorm]
-    exact ENNReal.ofReal_lt_top
+  have hR := ramp_mellin_integrable_of_hasSum hs hF
   rw [integral_sub hR ((integrableOn_Ioi_cpow_of_lt ha one_pos).const_mul _),
     ramp_mellin_of_hasSum hs hF, integral_const_mul, integral_Ioi_cpow_of_lt ha one_pos]
   simp only [ofReal_one, one_cpow]
@@ -210,6 +230,7 @@ theorem logCenteredRamp_laplace_of_hasSum {f : ℕ → ℝ} {c : ℝ} {z F : ℂ
 #print axioms centeredRamp_eq_sum
 #print axioms ramp_mellin_of_hasSum
 #print axioms logCenteredRamp_laplace_of_hasSum
+#print axioms logUncenteredRamp_laplace_integrable_of_hasSum
 #print axioms logCenteredRamp_growth
 
 end
