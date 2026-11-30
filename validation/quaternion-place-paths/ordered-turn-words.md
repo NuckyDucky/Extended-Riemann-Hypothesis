@@ -21,6 +21,18 @@ For this arithmetic evaluation I set the initial reading difference $a-b$ to one
 
 The weighted polynomial has degree $36r$ and ordinary absolute value $|1-d^{36}|^r$. The degree of the unweighted padded polynomial is $36(2^r-1)$. At the integral lift $d=3+8j$, the weighted reading still grows with $r$. A bound that applies to the prime classes and windows in the all-field criterion is an open arithmetic input. [Size estimate for the padded words](ReturnWordGap73.lean) · [Exact prime-window premise](../dottie-score/dedekind-mixed-theta/DedekindRelativeTwoCutoffArea.lean#L87)
 
+## One word at 73 and 89
+
+For any list of integer coefficients $c_k$, I give position $k$ weight $|c_k|$ and exchange the two return orders according to its sign. A zero coefficient uses the same turn in both words. The normalized second-derivative difference is the initial difference times $\sum_k c_k d^k$, where $d$ is the common analytic multiplier. In the arithmetic calculation I evaluate the coefficient polynomial at the marked diagonal entries of the quaternion $D=3+8j$. [Polynomial realized by the ordered turns](WeightedWordPolynomials.lean#L61)
+
+I choose the branch where $D$ reduces to $6$ at $73$ and the branch where it reduces to $8$ at $89$. The other reductions are $0$ and $-2$, respectively. The identity $D^2-6D+73=0$ gives
+```math
+(6-D)(8-D)=-25-8D .
+```
+Reducing its $r$th power by the same relation gives two integer coefficients at every depth. The two-turn reading is zero modulo $73^r$ and $89^r$ at the chosen places. At each of the other places it is a unit. [Affine reduction](QuaternionTurnProduct.lean#L31) · [Compatible places at every depth](QuaternionTurnProduct.lean#L124)
+
+If the two coefficients are $a,b$, the squared norm of $a+bD$ is $(a+3b)^2+64b^2$. The construction attains $(73\cdot89)^r$. Any nonzero affine reading that vanishes to the same precision at both places has squared norm at least that large. For any finite set of distinct rational primes the same norm divisibility holds whenever the marked local readings vanish to their prescribed orders. [Norm and divisibility proofs](QuaternionTurnProduct.lean) · [Size bound required by the cofinal criterion](../dottie-score/dedekind-mixed-theta/dedekind-relative-prime-area.md#prime-products-through-the-cutoff)
+
 ## Reproducibility
 
-Use the [pinned quaternion replay](README.md#reproducibility). The [ordered-word replay output](ordered-turn-words-replay.txt) records the compiler result and transitive axioms.
+Use the [pinned quaternion replay](README.md#reproducibility). The [ordered-word replay output](ordered-turn-words-replay.txt) records the earlier ordered-word proof. The [73 and 89 replay](weighted-word-product-replay.txt) includes the polynomial reading and the common two-turn construction.
