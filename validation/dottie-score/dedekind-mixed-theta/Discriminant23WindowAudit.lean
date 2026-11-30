@@ -1,0 +1,23 @@
+import Discriminant23ContourWindow
+import Discriminant23PaintedFrobenius
+
+/-! Check the imported certificates and expose the hypotheses of the
+sextic theorem and the all-field theorem in the same Lean environment. -/
+
+open SuperZetaResearch.Discriminant23SplitMass
+
+#print CofinalClassContourBound
+#check @discriminant23RH_of_class_contour_bound
+#check @discriminant23RH_of_mod23_and_class_contour_bound
+#check @FieldTarget.dedekindZetaRH_of_dirichlet_and_nonabelian_relative_two_cutoff_areas
+
+#print axioms FieldTarget.s3_markedPaint_injective
+#print axioms FieldTarget.discriminant23_rationalEulerLogCoeff_eq_trace
+#print axioms FieldTarget.discriminant23_classFactor_rationalLogDeriv_hasSum
+#print axioms FieldTarget.discriminant23_primeLogCorrection_analytic
+#print axioms discriminant23_relativeGoodPrimeScore_eq_cubic_roots
+#print axioms discriminant23CutoffIndexRatio_eq_cubic_gcd
+#print axioms discriminant23RH_of_cubic_gcd_bound
+#print axioms FieldTarget.discriminant23_dedekindRH_iff_character_of_dirichlet_mod23
+#print axioms RampPrimeWindow.twoCutoffMultiplier_ne_zero
+#print axioms FieldTarget.dedekindZetaRH_of_dirichlet_and_nonabelian_relative_two_cutoff_areas
