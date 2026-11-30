@@ -5,7 +5,9 @@ param(
     [Parameter(Mandatory)][string[]] $ImportPaths,
     [Parameter(Mandatory)][string] $OutputFolder,
     [switch] $GeneralDedekind,
-    [switch] $FactorialCells
+    [switch] $FactorialCells,
+    [switch] $IndexCells,
+    [switch] $LiuCMTransfer
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,6 +32,8 @@ $modules = if ($GeneralDedekind -or $FactorialCells) {
         DedekindZetaRegularization = 3
         DedekindPositivePrimeArea = 6
     }
+} elseif ($IndexCells -or $LiuCMTransfer) {
+    [ordered]@{}
 } else {
     [ordered]@{
         Discriminant23RealFold = 2
@@ -46,6 +50,14 @@ if ($FactorialCells) {
     $modules['DedekindIntegralGenerator'] = 1
     $modules['DedekindPrimeAreaFinite'] = 8
 }
+if ($IndexCells) {
+    $modules['DedekindDyadicSquarefree'] = 3
+    $modules['PolynomialQuotientCount'] = 3
+    $modules['DedekindFactorialLatticeIndex'] = 4
+}
+if ($LiuCMTransfer) {
+    $modules['DedekindLiuCMTransfer'] = 3
+}
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
 $version
@@ -55,8 +67,9 @@ try {
     foreach ($module in $modules.Keys) {
         $source = Join-Path $PSScriptRoot "$module.lean"
         $object = Join-Path $output "$module.olean"
+        $memoryMiB = if ($module -eq 'DedekindLiuCMTransfer') { 7000 } else { 5000 }
         "$module.lean SHA-256 $((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash)"
-        $result = & $lean -j1 -s32768 -M5000 '-DwarningAsError=true' "--root=$PSScriptRoot" -o $object $source 2>&1
+        $result = & $lean -j1 -s32768 "-M$memoryMiB" '-DwarningAsError=true' "--root=$PSScriptRoot" -o $object $source 2>&1
         $status = $LASTEXITCODE
         $result | Tee-Object -FilePath (Join-Path $output "$module.log")
         if ($status -ne 0) { throw "$module failed with exit code $status." }
