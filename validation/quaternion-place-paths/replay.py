@@ -13,6 +13,10 @@ MODULES = (
     "QuaternionPlaceLifts",
     "QuaternionPrimePowerPaths",
     "QuaternionDottieSwap",
+    "ReturnWordCancellation",
+    "DottieReturnWordCancellation",
+    "ScaledDottieTurns",
+    "ReturnWordGap73",
 )
 
 
