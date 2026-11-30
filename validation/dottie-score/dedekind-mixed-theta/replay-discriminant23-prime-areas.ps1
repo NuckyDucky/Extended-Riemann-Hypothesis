@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][string] $LeanBin,
     [Parameter(Mandatory)][string[]] $ImportPaths,
     [Parameter(Mandatory)][string] $OutputFolder,
-    [switch] $GeneralDedekind
+    [switch] $GeneralDedekind,
+    [switch] $FactorialCells
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,7 +21,7 @@ $imports = foreach ($path in $ImportPaths) {
     $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
 }
 $output = (New-Item -ItemType Directory -Force -Path $OutputFolder).FullName
-$modules = if ($GeneralDedekind) {
+$modules = if ($GeneralDedekind -or $FactorialCells) {
     [ordered]@{
         DedekindRationalPrimeFibers = 2
         DedekindEulerByRationalPrime = 1
@@ -38,6 +39,12 @@ $modules = if ($GeneralDedekind) {
         Discriminant23PrimeAreaClosure = 2
         S3CentralClassMajorant = 3
     }
+}
+if ($FactorialCells) {
+    $modules['DyadicCellArea'] = 3
+    $modules['DedekindFactorialRootCount'] = 3
+    $modules['DedekindIntegralGenerator'] = 1
+    $modules['DedekindPrimeAreaFinite'] = 8
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
