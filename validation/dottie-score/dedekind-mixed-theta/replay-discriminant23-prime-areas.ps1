@@ -11,6 +11,8 @@ param(
     [switch] $CenteredSplitCells,
     [switch] $RelativeSplitCells,
     [switch] $RelativeNonsplitArea,
+    [switch] $RelativeRampArea,
+    [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
 )
@@ -25,7 +27,7 @@ if ($OriginalSpectralChart) {
         throw 'Use the pinned Lean 4.33.1 for the original spectrum chart.'
     }
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
-        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $PaintedRelativeDottie) {
+        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -51,7 +53,7 @@ $modules = if ($OriginalSpectralChart) {
         DedekindPositivePrimeArea = 6
     }
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
-        $RelativeNonsplitArea -or $PaintedRelativeDottie) {
+        $RelativeNonsplitArea -or $RelativeRampArea -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -91,12 +93,45 @@ if ($RelativeNonsplitArea) {
 if ($PaintedRelativeDottie) {
     $modules['DedekindRelativePaintedDottie'] = 5
 }
+if ($RelativeRampArea) {
+    $modules['RampLogMellin'] = 4
+    $modules['RampWindowPoleData'] = 4
+    $modules['DedekindRelativeRampArea'] = 6
+}
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
 $version
 try {
     $env:LEAN_PATH = (@($output) + $imports) -join [IO.Path]::PathSeparator
     $env:LEAN_NUM_THREADS = '1'
+    if ($RelativeRampArea) {
+        if (-not $LandauSource) { throw 'Pass the pinned Deicyde src directory with -LandauSource.' }
+        $landau = (Resolve-Path -LiteralPath $LandauSource).Path
+        $prefix = 'Development/AutomorphicArithmetic/DedekindLFunctions'
+        $revision = & git -C $landau rev-parse HEAD
+        if ($LASTEXITCODE -ne 0 -or $revision -ne 'ba2a065656ec7c638baa601994de3e0245ff6665') {
+            throw 'Use the Deicyde source revision recorded in the spectral-log replay.'
+        }
+        & git -C $landau diff --quiet HEAD -- $prefix
+        if ($LASTEXITCODE -ne 0) { throw 'Use the unchanged Landau source files.' }
+        "Landau source revision $revision"
+        $prior = $imports | Where-Object {
+            Test-Path -LiteralPath (Join-Path $_ "$prefix/LandauZeroFreeCriterion.olean") -PathType Leaf
+        } | Select-Object -First 1
+        if (-not $prior) { throw 'Include the compiled spectral-log replay in -ImportPaths.' }
+        if ($prior -ne $output) {
+            Copy-Item -LiteralPath (Join-Path $prior 'Development') -Destination $output -Recurse -Force
+        }
+        foreach ($name in @('MellinRamp', 'GchiGrowth', 'measurableGchi')) {
+            $modulePath = "$prefix/LandauTheorems/$name"
+            $source = Join-Path $landau "$modulePath.lean"
+            $object = Join-Path $output "$modulePath.olean"
+            "$name.lean SHA-256 $((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash)"
+            & $lean -j1 -s32768 '-M5000' '-DwarningAsError=false' "--root=$landau" -o $object $source
+            if ($LASTEXITCODE -ne 0) { throw "$name failed with exit code $LASTEXITCODE." }
+            "$name exit=0"
+        }
+    }
     foreach ($module in $modules.Keys) {
         $sourceRoot = if ($OriginalSpectralChart -and $module -eq 'DottieDyadicGeometry') {
             (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../lean-ideal73')).Path
