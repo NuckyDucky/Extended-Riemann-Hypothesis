@@ -135,6 +135,59 @@ R(x)=\frac{J_{\mathrm{non}}^3}{J_{\mathrm{all}}^2},
 
 The weighted unramified score minus $\log R(x)/b$ lies between $-20\log(2x)$ and $30\log(2x)$. The Mellin comparison absorbs this rounding and the prime powers. With the rational Dirichlet critical-line input, the remaining premise for this sextic is an upper bound $\log R(x)/b\le Cx^{1/2+\varepsilon}$ throughout arbitrarily late windows $[Y,Y^{1+\delta}]$, with $C,\delta>0$ allowed to depend on $\varepsilon>0$. [Mellin area transfer](DedekindFactorialCutoffArea.lean) · [Sextic theorem and exact premise](Discriminant23FactorialTwoCutoff.lean)
 
+### The cubic quotient for the discriminant −23 sextic
+
+Put $m=\lfloor2x\rfloor$, $f=X^3-X-1$, and $G_m=\prod_{0\le k<m}(X-k)$.
+For this construction take $P$ to be the product of **all** primes through $m$ except $23$.
+Equivalently, take the radical of $m!$ and divide out $23$ if present. Use the same factorial index $I_x$ and put
+
+```math
+M_x=I_x(P),\qquad D_x=\#\bigl(\mathbb Z[X]/(f,G_m^b,M_x)\bigr).
+```
+
+Lean proves $R(x)=M_x/D_x$, including the cutoff floors. Write $r_p$ for the number of roots of $f$ modulo $p\ne23$. The $S_3$ classes give $r_p=3,1,0$ for complete splitting, a transposition, and a three-cycle, respectively. At a prime with exponent $e_p=\lfloor2bW(x/p)\rfloor>0$ in $M_x$, the local quotient has size $p^{e_p r_p}$. Each root lifts by Hensel's lemma and contributes a copy of $\mathbb Z/p^{e_p}\mathbb Z$. The remaining factor of the cubic is coprime to the falling factorial. The Chinese remainder theorem multiplies the local sizes, so the exponent in $M_x/D_x$ is $e_p(1-r_p)$. [Root count in Lean](Discriminant23CubicRootTrace.lean) · [Prime-power quotient](PolynomialCutoffPrimePowers.lean) · [Exact ratio](Discriminant23CubicCutoffQuotient.lean)
+
+The same index is a product of two gcds. Let $V_m=\prod_{0\le k<m}|k^3-k-1|$ and let $C_m$ be the gcd of the coefficients of $G_m\bmod f$.
+
+```math
+D_x=\gcd(M_x,V_m^b)\,\gcd(M_x,C_m^b)^2.
+```
+
+The first gcd supplies the factor $p^{e_p}$ whenever the cubic has a root modulo $p$. The second supplies two more copies when the cubic splits completely. The cap $e_p\le b$ makes both tests exact through their full prime-power layer. [Two-gcd identity in Lean](Discriminant23CubicGcd.lean)
+
+There is also an exact expression in terms of the three complex roots $\rho$ of $f$. The gamma recurrence gives $G_m(\rho)=(-1)^m\Gamma(m-\rho)/\Gamma(-\rho)$. Interpolating at the three roots gives the remainder itself.
+
+```math
+V_m=\left|\prod_{f(\rho)=0}\frac{\Gamma(m-\rho)}{\Gamma(-\rho)}\right|,
+\qquad
+G_m\bmod f=(-1)^m\sum_{f(\rho)=0}\frac{\Gamma(m-\rho)}{\Gamma(-\rho)}
+\frac{X^2+\rho X+\rho^2-1}{3\rho^2-1}.
+```
+
+The product has size comparable to $((m-1)!)^3$. Indeed, after division by that factorial cube the remaining factors are $1-k^{-2}-k^{-3}$ for $2\le k<m$. Their product converges to a positive constant. The two-gcd bound concerns the part of the product and remainder content shared with $M_x$.
+
+The integer $D_x$ is a lattice index with three rows. In the basis $1,\alpha,\alpha^2$ of $\mathbb Z[X]/(f)$, write $G_m(\alpha)^b=A+B\alpha+C\alpha^2$. The columns below generate the lattice. Its index is the gcd of its maximal minors by Smith normal form.
+
+```math
+\left[M_x I_3\ \middle|\
+\begin{pmatrix}
+A&C&B\\
+B&A+C&B+C\\
+C&B&A+C
+\end{pmatrix}
+\right].
+```
+
+The displayed matrix follows from $\alpha^3=\alpha+1$. The Lean replay verifies the polynomial-quotient identity. Given the rational Dirichlet critical-line input, its sextic theorem now takes the lower bound
+
+```math
+\log D_x\ge\log M_x-bC_\varepsilon x^{1/2+\varepsilon}.
+```
+
+For each $\varepsilon>0$, this must hold at every $x$ in arbitrarily late windows $[Y,Y^{1+\delta}]$ for some $C_\varepsilon,\delta>0$. The theorem takes this size bound as a hypothesis. [Sextic criterion in Lean](Discriminant23CubicGcd.lean)
+
+Jaswal uses the same standard representation of $S_3$ for the totally real cubic of discriminant $148$. Its totally real Galois closure lets him choose a CM field containing the closure. [Jaswal, §§1 and 3](https://hexagonmath.org/pdf/2611.01307v1)
+
 ## Ordered readings on a Dottie disk
 
 At a recovered input $w$, let $A(w)$ be the upper completed mixed-theta reading and $B(w)$ the lower one. I store both in $Q=A+Bj$. The difference $jQk-kQj$ recovers $A$ through $2i\overline A$. After right multiplication by $j$, the same difference recovers $-B$ through $-2i\overline B$. Lean checks the pair after the chart and its inverse, then identifies $A/B$ with $(\Gamma_L/\Gamma_K)(R_L/R_K)$ at that same input. [Quaternion recovery and quotient identity](DedekindRelativePaintedDottie.lean)
@@ -184,6 +237,14 @@ For the factorial index, add both the compiled two-cutoff output and the compile
 ~~~
 
 [Factorial index source hashes, build results and axiom reports](dedekind-factorial-two-cutoff-replay-and-axioms.txt)
+
+For the cubic quotient, add the compiled factorial-index output to the same imports.
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -CubicCutoffQuotient -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
+~~~
+
+[Cubic quotient source hashes, build results and axiom reports](dedekind-cubic-cutoff-quotient-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 

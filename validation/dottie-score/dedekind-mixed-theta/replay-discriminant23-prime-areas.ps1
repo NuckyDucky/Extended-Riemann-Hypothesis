@@ -14,6 +14,7 @@ param(
     [switch] $RelativeRampArea,
     [switch] $RelativeTwoCutoffArea,
     [switch] $FactorialTwoCutoffIndex,
+    [switch] $CubicCutoffQuotient,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
@@ -30,7 +31,7 @@ if ($OriginalSpectralChart) {
     }
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
-        $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $PaintedRelativeDottie) {
+        $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -57,7 +58,7 @@ $modules = if ($OriginalSpectralChart) {
     }
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
-        $FactorialTwoCutoffIndex -or $PaintedRelativeDottie) {
+        $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -132,6 +133,18 @@ if ($FactorialTwoCutoffIndex) {
     $modules['DedekindFactorialCutoffArea'] = 2
     $modules['Discriminant23FactorialSplitMask'] = 3
     $modules['Discriminant23FactorialTwoCutoff'] = 5
+}
+if ($CubicCutoffQuotient) {
+    if (-not $FactorialTwoCutoffIndex -and -not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'Discriminant23FactorialTwoCutoff.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled factorial-index replay in -ImportPaths.'
+    }
+    $modules['PolynomialQuotientCount'] = 3
+    $modules['PolynomialCutoffPrimePowers'] = 1
+    $modules['Discriminant23CubicRootTrace'] = 2
+    $modules['Discriminant23CubicCutoffQuotient'] = 4
+    $modules['Discriminant23CubicGcd'] = 4
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS

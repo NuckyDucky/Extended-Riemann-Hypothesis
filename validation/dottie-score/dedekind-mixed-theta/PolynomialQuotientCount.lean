@@ -42,27 +42,34 @@ def polynomialQuotientReduction (J : Ideal ℤ[X]) (p : ℕ) :
       ((Ideal.quotEquivOfEq hK.symm).trans
         (RingHom.quotientKerEquivOfSurjective (Ideal.Quotient.mk_surjective.comp hq))))
 
+/-- Integer factors with pairwise coprime moduli give a product of quotient
+cardinalities. Prime powers may be used directly as the factors. -/
+theorem card_quotient_coprime_product (R : Type*) [CommRing R] {ι : Type*}
+    (s : Finset ι) (q : ι → ℕ) (hC : Pairwise (fun a b : ↥s ↦ (q a.val).Coprime (q b.val))) :
+    Nat.card (R ⧸ Ideal.span ({((∏ p ∈ s, q p : ℕ) : R)} : Set R)) =
+      ∏ p ∈ s, Nat.card (R ⧸ Ideal.span ({(q p : R)} : Set R)) := by
+  let I (p : ↥s) := Ideal.span ({(q p.val : R)} : Set R)
+  have hI : Pairwise (fun a b : ↥s ↦ IsCoprime (I a) (I b)) := by
+    intro a b hab
+    apply Ideal.isCoprime_iff_sup_eq.mpr
+    exact (Ideal.sup_eq_top_iff_isCoprime _ _).mpr (hC hab).cast
+  have hInf : (⨅ p : ↥s, I p) = Ideal.span ({((∏ p ∈ s, q p : ℕ) : R)} : Set R) := by
+    rw [← Finset.prod_coe_sort s q]
+    exact Ideal.iInf_span_singleton_natCast hC
+  rw [← hInf, Nat.card_congr (Ideal.quotientInfRingEquivPiQuotient I hI).toEquiv, Nat.card_pi]
+  exact Finset.prod_coe_sort s
+    (fun p : ι ↦ Nat.card (R ⧸ Ideal.span ({(q p : R)} : Set R)))
+
 /-- The cardinality of a quotient by distinct rational primes is the
 product of the cardinalities of its prime reductions. -/
 theorem card_quotient_prime_product (R : Type*) [CommRing R] (s : Finset ℕ)
     (hs : ∀ p ∈ s, p.Prime) :
     Nat.card (R ⧸ Ideal.span ({((∏ p ∈ s, p : ℕ) : R)} : Set R)) =
       ∏ p ∈ s, Nat.card (R ⧸ Ideal.span ({(p : R)} : Set R)) := by
-  let I (p : ↥s) := Ideal.span ({(p.val : R)} : Set R)
-  have hC : Pairwise (fun a b : ↥s ↦ a.val.Coprime b.val) := by
-    intro a b hab
-    exact (Nat.coprime_primes (hs a.val a.property) (hs b.val b.property)).mpr
-      (fun he ↦ hab (Subtype.ext he))
-  have hI : Pairwise (fun a b : ↥s ↦ IsCoprime (I a) (I b)) := by
-    intro a b hab
-    apply Ideal.isCoprime_iff_sup_eq.mpr
-    exact (Ideal.sup_eq_top_iff_isCoprime _ _).mpr (hC hab).cast
-  have hInf : (⨅ p : ↥s, I p) = Ideal.span ({((∏ p ∈ s, p : ℕ) : R)} : Set R) := by
-    rw [← Finset.prod_coe_sort s (fun p : ℕ ↦ p)]
-    exact Ideal.iInf_span_singleton_natCast hC
-  rw [← hInf, Nat.card_congr (Ideal.quotientInfRingEquivPiQuotient I hI).toEquiv, Nat.card_pi]
-  exact Finset.prod_coe_sort s
-    (fun p : ℕ ↦ Nat.card (R ⧸ Ideal.span ({(p : R)} : Set R)))
+  apply card_quotient_coprime_product R s id
+  intro a b hab
+  exact (Nat.coprime_primes (hs a.val a.property) (hs b.val b.property)).mpr
+    (fun he ↦ hab (Subtype.ext he))
 
 /-- Three polynomial conditions over a field give a quotient whose
 dimension is the degree of their common gcd. -/
