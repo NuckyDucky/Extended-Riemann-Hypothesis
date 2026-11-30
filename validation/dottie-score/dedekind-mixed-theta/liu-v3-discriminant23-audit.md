@@ -26,6 +26,15 @@ $$
 
 Lean proves over a field, with $r,a\ne0$ and $d^3=1$, that both values equal $P_a(1)$ exactly when $d=1$. The quaternion readout recovers the two differences from $P_a(1)$. In the illustrative calculation modulo 13 with $r=1,a=4,d=3$, the reference and forward readings are both $1$, and the reverse reading is $4$. The generic statement applies to an individual pair with one exponent $h$. [Liu, §13, pp. 81–82](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=81) · [Lean pair and finite example](LiuCubicEulerDeletion.lean)
 
+Write $\Delta_+=P_a(d)-P_a(1)$ and $\Delta_-=P_a(d^{-1})-P_a(1)$. Lean also gives the exact trace identity
+
+$$
+4r^2\bigl(2-(d+d^{-1})\bigr)
+=(\Delta_+-\Delta_-)^2+r(a+a^{-1})(\Delta_++\Delta_-).
+$$
+
+The trace $d+d^{-1}$ is $2$ at the identity and $-1$ at either three-cycle. The full relative score uses minus twice this trace. At an odd coefficient prime $\ell$ distinct from the residue characteristic of $w$, $4r^2$ is an $\ell$-adic unit. Liu also shows that $a$ is a unit there. Thus this local extraction of the coefficient takes no denominator valuation at such $\ell$. This observation concerns the individual Euler factor pair. The upper size and lower covolume arguments operate on the arrays built from those pairs. [Lean trace identity](LiuCubicEulerDeletion.lean#L62) · [Liu, §13, p. 81](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=81)
+
 Proposition 11.2 imposes local triviality on the auxiliary twist at the coefficient places. Multiplying the auxiliary twist by $\eta$ would change that condition at a place with nontrivial cubic Frobenius. Keeping $\eta$ fixed in the arrays and choosing the auxiliary twist separately gives a precise question about the comparison. The resulting arrays must still meet the simultaneous Selmer and norm clearing and give the cubic prime remainder in Theorem 22.1. [Liu, §11.2.2, pp. 66–68](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=66) · [Theorem 22.1](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=176)
 
 ## The existing window and the Dirichlet input
@@ -52,7 +61,7 @@ The modulus-23 hypothesis in the contour theorem is a specialization of Alpöge�
 
 Two exact changes of representation complement the arithmetic target. The first removes the contributions at exponents divisible by three using the quadratic sign and applies Möbius inversion to the remaining powers. The only correction left after inversion is the quadratic square term. This applies to the field’s actual unramified Euler coefficients. The second keeps a supplied cubic phase under squaring by using ordered gaps at exponents $1,2,4$. Their product $G(d)$ satisfies $G(1)=0$ and $G(d)^2=-27d$ for a nonidentity cubic phase. Given marks with the identity phase precisely at the completely split primes, the ordered quaternion readout recovers the full contour and the signed score on a chosen subset of the primes at the same cutoff. [Möbius proof](Discriminant23PrimePowerMoebius.lean) · [Word gaps, targeted readout and residue selection](Discriminant23CubicWindowPaint.lean)
 
-The three Lean modules replay on Lean 4.35.0-rc3 with 11 axiom reports containing the three standard axioms. Use the imports for the class contour replay, its compiled output, and the compiled quaternion-place replay. The import paths must include **Discriminant23PaintedFrobenius**, **Discriminant23ModulusWindowBalance**, and **ReturnWordCancellation**. [Class contour replay](dedekind-relative-prime-area.md#replay) · [Quaternion-place replay](../../quaternion-place-paths/README.md)
+The three Lean modules replay on Lean 4.35.0-rc3 with 12 axiom reports containing the three standard axioms. Use the imports for the class contour replay, its compiled output, and the compiled quaternion-place replay. The import paths must include **Discriminant23PaintedFrobenius**, **Discriminant23ModulusWindowBalance**, and **ReturnWordCancellation**. [Class contour replay](dedekind-relative-prime-area.md#replay) · [Quaternion-place replay](../../quaternion-place-paths/README.md)
 
 ~~~powershell
 & ./replay-discriminant23-prime-areas.ps1 -CubicEulerReadings -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'

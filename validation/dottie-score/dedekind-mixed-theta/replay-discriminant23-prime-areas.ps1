@@ -180,7 +180,7 @@ if ($CubicEulerReadings) {
     }
     $modules['Discriminant23PrimePowerMoebius'] = 3
     $modules['Discriminant23CubicWindowPaint'] = 4
-    $modules['LiuCubicEulerDeletion'] = 4
+    $modules['LiuCubicEulerDeletion'] = 5
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
