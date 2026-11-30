@@ -168,8 +168,8 @@ theorem fixed_iff (L P M : ℂ) :
 theorem scalar_hasDerivAt (L z : ℂ) :
     HasDerivAt (scalarReturn L) (-L^2 * exp (-L*z) * scalarReturn L z) z := by
   have h := ((((hasDerivAt_id z).const_mul (-L)).cexp.const_mul L).cexp)
+  change HasDerivAt (scalarReturn L) (scalarReturn L z * (L * (exp (-L * z) * (-L * 1)))) z at h
   convert h using 1
-  dsimp [scalarReturn]
   ring
 
 /-- At a fixed pair, the return multiplier is the product of the lifted exponents. -/
