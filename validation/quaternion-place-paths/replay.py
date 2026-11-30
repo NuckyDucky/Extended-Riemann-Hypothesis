@@ -17,6 +17,8 @@ MODULES = (
     "DottieReturnWordCancellation",
     "ScaledDottieTurns",
     "ReturnWordGap73",
+    "WeightedWordPolynomials",
+    "QuaternionTurnProduct",
 )
 
 

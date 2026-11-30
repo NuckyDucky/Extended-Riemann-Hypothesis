@@ -105,6 +105,7 @@ if ($RelativeTwoCutoffArea) {
     $modules['TwoCutoffPoleData'] = 5
     $modules['TwoCutoffPrefixArea'] = 2
     $modules['DedekindRelativeTwoCutoffArea'] = 5
+    $modules['DedekindRelativePrimePrefix'] = 9
     if (-not ($imports | Where-Object {
         Test-Path -LiteralPath (Join-Path $_ 'DedekindCuretonThorner.olean') -PathType Leaf
     } | Select-Object -First 1)) {

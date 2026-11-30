@@ -92,6 +92,28 @@ S(n)\le Cn^{1/2+\varepsilon}
 $
 The two cutoffs turn this into the required positive-area bound. Together with rational Dirichlet GRH, this premise for every nonabelian rational Galois extension over its maximal abelian subfield gives Dedekind RH for every number field. [Exact window premise](TwoCutoffPrefixArea.lean#L16) · [All-field Lean implication](DedekindRelativeTwoCutoffArea.lean#L87)
 
+### Prime products through the cutoff
+
+Write $b>0$ for an auxiliary differentiation order, $a$ for the distinguished order, and $x=a/b$. The two-cutoff weight $W$ from Lean's `twoCutoffWeight` has the rescaling
+
+```math
+bW(x/n)=(a/n-b/2)_+-(a/n-b)_+.
+```
+
+These are the local ramps at partner orders $b/2$ and $b$ for the same order $a$. A determinant proof for this weight would need to control their difference in one comparison. [Cutoff identity](TwoCutoffRamp.lean#L16) · [Rubinstein, equation (12.14)](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf#page=39)
+
+I can state the same cumulative condition with ordinary rational primes unramified in both fields. For each $\varepsilon>0$, the higher prime powers change the prefix by at most $O(n^{1/2+\varepsilon})$. The finitely many ramified primes add a bounded correction. The window can keep its width and exponent. [Equivalent Lean premise](DedekindRelativePrimePrefix.lean#L154)
+
+Let $C_K(n)$ be the sum of $\log p$ over the good primes $p\le n$ that split completely in the lower field $K$. Let $B(n)$ be the sum over the subset that fails to split completely in the upper field $L$. Write $d_J=[J:\mathbb Q]$. The cumulative score is
+```math
+S(n)=d_L B(n)-(d_L-d_K)C_K(n).
+```
+Suppose a positive integer $N$ is divisible by $p^r$ for every prime in the subset defining $B(n)$, with $r\ge1$. Its logarithmic size gives
+```math
+S(n)\le \frac{d_L}{r}\log N-(d_L-d_K)C_K(n).
+```
+To use this with the two-cutoff theorem, the right side needs an upper bound of order $n^{1/2+\varepsilon}$ at every integer cutoff in arbitrarily late windows of the prescribed width. The all-field theorem still takes the rational Dirichlet critical-line result and this arithmetic input. [Exact score](DedekindRelativePrimePrefix.lean#L177) · [Divisibility bound](DedekindRelativePrimePrefix.lean#L197) · [All-field implication](DedekindRelativePrimePrefix.lean#L232)
+
 ## Ordered readings on a Dottie disk
 
 At a recovered input $w$, let $A(w)$ be the upper completed mixed-theta reading and $B(w)$ the lower one. I store both in $Q=A+Bj$. The difference $jQk-kQj$ recovers $A$ through $2i\overline A$. After right multiplication by $j$, the same difference recovers $-B$ through $-2i\overline B$. Lean checks the pair after the chart and its inverse, then identifies $A/B$ with $(\Gamma_L/\Gamma_K)(R_L/R_K)$ at that same input. [Quaternion recovery and quotient identity](DedekindRelativePaintedDottie.lean)
@@ -132,7 +154,7 @@ For the two-cutoff criterion, use the same imports and add the compiled output o
 & ./replay-discriminant23-prime-areas.ps1 -RelativeTwoCutoffArea -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -LandauSource '<pinned-Deicyde-src>' -OutputFolder '<fresh-output>'
 ~~~
 
-[Two-cutoff replay and axiom reports](dedekind-relative-two-cutoff-replay-and-axioms.txt)
+[Two-cutoff replay and axiom reports](dedekind-relative-two-cutoff-replay-and-axioms.txt) · [Prime-only prefix replay](dedekind-relative-prime-prefix-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 
