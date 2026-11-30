@@ -1,5 +1,45 @@
 # Relative split-prime areas
 
+## Main open question for the discriminant −23 sextic
+
+For each $\varepsilon>0$, find $C_\varepsilon,\delta>0$ such that arbitrarily large $Y$ admit the bound
+
+```math
+\frac{\log(M_x/D_x)}{\lfloor x/2\rfloor}\le C_\varepsilon x^{1/2+\varepsilon}
+\qquad (Y\le x\le Y^{1+\delta}).
+```
+
+The signed reading can fluctuate as the cutoff moves. This premise needs the upper bound at every point of the selected window. The modulus $M_x$ and the two gcds in $D_x$ are specified [below](#the-cubic-quotient-for-the-discriminant-23-sextic). [Exact Lean premise](Discriminant23CubicGcd.lean)
+
+The same question can be posed on the analytic side. Let $H$ be the uncompleted class factor recovered from the theta reading and $E$ the explicit contribution from the prime at $23$ and the higher unramified powers. For $c>1$ and $s=c+2\pi i t$, put
+
+```math
+\mathcal W_c(x)=\Re\int_{-\infty}^{\infty}
+x^s\frac{1-2^{s-1}}{s(1-s)}
+\left(\frac{H'(s)}{H(s)}-E(s)\right)\,dt.
+```
+
+The marked Frobenius powers give the coefficients of $H'/H$. The existing forward transform sends the signed two-cutoff score to the indicated multiplier times the corrected logarithmic derivative. Fourier inversion reads the window back from the same analytic function, at every cutoff. Lean proves that $2\mathcal W_c(x)$ is the relative two-cutoff score and that the normalized gcd ratio differs from it by a quantity between $-30\log(2x)$ and $20\log(2x)$ for $x\ge2$. [Painted coefficients and correction](discriminant23-spectral-log.md) · [Contour inversion](TwoCutoffContourInversion.lean) · [Sextic score and rounding](Discriminant23ContourWindow.lean)
+
+For the analytic estimate it also suffices to use the same contour with $H'/H$ as its last factor. The correction $E$ contributes at most $(\sqrt{2x}+1/2)\log(2x)$ in absolute value for $x\ge1$. Indeed, the cutoff weight is at most $1/2$, each unramified trace has magnitude at most $2$, and every higher power under the cutoff has $p\le\sqrt{2x}$. The powers of each such prime contribute at most $\log(2x)$ in total. The powers of $23$ contribute at most $\log(2x)/2$. This elementary estimate fits the $x^{1/2+\varepsilon}$ allowance. [Prime-power coefficients](Discriminant23RationalLogRegroup.lean) · [Formal higher-power bound for the relative score](DedekindFactorialCutoffArea.lean)
+
+The sextic theorem takes the cofinal upper bound for $2\mathcal W_c(x)$ and the critical-line statement for the quadratic base $\mathbb Q(\sqrt{-23})$. The checked embedding into the cyclotomic field of modulus $23$ supplies the base from rational Dirichlet at that modulus. The inverse integral starts at $\Re s=c>1$. If a contour is moved across a zero of $H$, its logarithmic derivative contributes a pole. The two-cutoff multiplier is nonzero in $1/2<\Re s<1$. [Modulus-23 theorem](Discriminant23ContourWindow.lean) · [Pole and multiplier](TwoCutoffPoleData.lean) · [Certificate audit](dedekind-class-contour-replay-and-axioms.txt)
+
+### What modulus 23 controls in the window
+
+Use the same two-cutoff weight for each mass. Let $C_F(x)$ be the mass of primes splitting in the quadratic base, $A(x)$ the part that splits completely in the sextic, and $B(x)=C_F(x)-A(x)$ the remaining part. The relative score is
+
+```math
+2\mathcal W_c(x)=6\left(B(x)-\frac23 C_F(x)\right)
+                =6\left(\frac13 C_F(x)-A(x)\right).
+```
+
+The quadratic character modulo $23$ detects the primes in $C_F$. Given the Dirichlet critical-line input at that modulus, the logarithmic prime prefix in these classes is $y/2+O_\varepsilon(y^{1/2+\varepsilon})$. If this prefix is $Q_F(y)$, the two-cutoff mass is $x\int_x^{2x}Q_F(y)y^{-2}\,dy$. This follows by integrating an individual prime's weight. It gives $C_F(x)=x\log 2/2+O_\varepsilon(x^{1/2+\varepsilon})$ uniformly in $x$. Inserting this into the score leaves the lower bound on $A(x)$ near $x\log 2/6$ over the whole late window.
+
+The standard trace sums to zero in both sign fibers of $S_3$. The even fiber has traces $2,-1,-1$ and the odd fiber has traces $0,0,0$. In the compositum with the modulus-23 cyclotomic field, the common subfield is the quadratic base. Each rational residue therefore fixes the sign fiber. The sum of the traces in that fiber is zero under any weight depending only on the residue. The marked Frobenius readout retains the differences within the fiber. [Sign-fiber trace and exact window balance](Discriminant23ModulusWindowBalance.lean)
+
+## Relative prime weights
+
 For a tower $\mathbb Q\subseteq K\subseteq L$, let $r_K(p)$ be the number of prime ideals in $K$ of norm $p$. Subtracting the centered score for $K$ from the score for $L$ cancels the integer count. The weight at $p$ is then $(r_K(p)-r_L(p))\log p$.
 
 When both fields are Galois over $\mathbb Q$, complete splitting upstairs implies complete splitting downstairs. Write $d_K=[K:\mathbb Q]$ and $d_L=[L:\mathbb Q]$. Outside the discriminants, the relative weight is
@@ -245,6 +285,14 @@ For the cubic quotient, add the compiled factorial-index output to the same impo
 ~~~
 
 [Cubic quotient source hashes, build results and axiom reports](dedekind-cubic-cutoff-quotient-replay-and-axioms.txt)
+
+For the class contour, use the compiled [spectral-log replay](discriminant23-spectral-log.md#replay) and add the compiled cubic quotient and modulus-23 reduction to the same imports. These come from `-CubicCutoffQuotient` above and [`-DirichletMod23`](discriminant23-dottie-field-reading.md#replay), respectively.
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -ClassContourWindow -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
+~~~
+
+[Contour replay, theorem premises and imported-certificate axiom reports](dedekind-class-contour-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 

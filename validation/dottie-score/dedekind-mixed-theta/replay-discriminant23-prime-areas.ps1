@@ -15,6 +15,7 @@ param(
     [switch] $RelativeTwoCutoffArea,
     [switch] $FactorialTwoCutoffIndex,
     [switch] $CubicCutoffQuotient,
+    [switch] $ClassContourWindow,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
@@ -31,7 +32,8 @@ if ($OriginalSpectralChart) {
     }
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
-        $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $PaintedRelativeDottie) {
+        $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
+        $ClassContourWindow -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -58,7 +60,7 @@ $modules = if ($OriginalSpectralChart) {
     }
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
-        $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $PaintedRelativeDottie) {
+        $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -145,6 +147,24 @@ if ($CubicCutoffQuotient) {
     $modules['Discriminant23CubicRootTrace'] = 2
     $modules['Discriminant23CubicCutoffQuotient'] = 4
     $modules['Discriminant23CubicGcd'] = 4
+}
+if ($ClassContourWindow) {
+    if (-not $CubicCutoffQuotient -and -not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'Discriminant23CubicGcd.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled cubic quotient replay in -ImportPaths.'
+    }
+    foreach ($dependency in @('DedekindDiscriminant23DirichletReduction', 'Discriminant23PrimeMellin')) {
+        if (-not ($imports | Where-Object {
+            Test-Path -LiteralPath (Join-Path $_ "$dependency.olean") -PathType Leaf
+        } | Select-Object -First 1)) {
+            throw "Include the compiled $dependency replay in -ImportPaths."
+        }
+    }
+    $modules['TwoCutoffContourInversion'] = 1
+    $modules['Discriminant23ContourWindow'] = 5
+    $modules['Discriminant23WindowAudit'] = 10
+    $modules['Discriminant23ModulusWindowBalance'] = 3
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS

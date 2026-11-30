@@ -1,0 +1,80 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+TwoCutoffContourInversion.lean SHA-256 CA82DB546037AFFF6A06A611477EDC55C8F7ADE40D74C565EB52ACE172C8F5A5
+'RampPrimeWindow.twoCutoffRamp_eq_contour' depends on axioms: [propext, Classical.choice, Quot.sound]
+TwoCutoffContourInversion exit=0
+Discriminant23ContourWindow.lean SHA-256 E62B3AC4E4C6FAD94AE647CC4FD07AD0531903A832A61CD6BF307C8646D326CE
+'SuperZetaResearch.Discriminant23SplitMass.relativeGoodPrimeScore_eq_twice_classLogWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.classPrimeContourReading_eq_score' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.ratio_contour_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.discriminant23RH_of_class_contour_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.discriminant23RH_of_mod23_and_class_contour_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23ContourWindow exit=0
+Discriminant23WindowAudit.lean SHA-256 56469FDCAB59C4EBB878486FEFD6132FB3A34F13F0C6E3B8CFEC62F9F379D522
+def SuperZetaResearch.Discriminant23SplitMass.CofinalClassContourBound : ℝ → Prop :=
+fun c =>
+  ∀ (ε : ℝ),
+    0 < ε →
+      ∃ δ > 0,
+        ∃ C > 0,
+          ∀ (U₀ : ℝ),
+            ∃ U ≥ U₀, ∀ u ∈ Set.Icc U ((1 + δ) * U), 2 * classPrimeContourReading c u ≤ C * Real.exp ((1 / 2 + ε) * u)
+@discriminant23RH_of_class_contour_bound : ∀ {c : ℝ},
+  1 < c →
+    ArtinPrimitiveRootsConjecture.DedekindZetaRH ↥FieldTarget.discriminant23QuadraticSubfield →
+      CofinalClassContourBound c → ArtinPrimitiveRootsConjecture.DedekindZetaRH FieldTarget.Discriminant23GaloisField
+@discriminant23RH_of_mod23_and_class_contour_bound : ∀ {c : ℝ},
+  1 < c →
+    (∀ (χ : DirichletCharacter ℂ 23), FieldTarget.StripZerosOnLine (DirichletCharacter.LFunction χ)) →
+      CofinalClassContourBound c → ArtinPrimitiveRootsConjecture.DedekindZetaRH FieldTarget.Discriminant23GaloisField
+FieldTarget.dedekindZetaRH_of_dirichlet_and_nonabelian_relative_two_cutoff_areas : ∀ (K : Type u_1) [inst : Field K]
+  [inst_1 : NumberField K],
+  (∀ (m : ℕ) [inst : NeZero m] (χ : DirichletCharacter ℂ m),
+      FieldTarget.StripZerosOnLine (DirichletCharacter.LFunction χ)) →
+    (∀ (E : Type) [inst : Field E] [inst_2 : NumberField E] [IsGalois ℚ E],
+        ¬IsAbelianGalois ℚ E →
+          FieldTarget.RelativeDedekindTwoCutoffArea (↥(IntermediateField.fixedField (commutator Gal(E/ℚ)))) E) →
+      ArtinPrimitiveRootsConjecture.DedekindZetaRH K
+'FieldTarget.s3_markedPaint_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_rationalEulerLogCoeff_eq_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classFactor_rationalLogDeriv_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_primeLogCorrection_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.discriminant23_relativeGoodPrimeScore_eq_cubic_roots' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.discriminant23CutoffIndexRatio_eq_cubic_gcd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.discriminant23RH_of_cubic_gcd_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_iff_character_of_dirichlet_mod23' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RampPrimeWindow.twoCutoffMultiplier_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_of_dirichlet_and_nonabelian_relative_two_cutoff_areas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23WindowAudit exit=0
+Discriminant23ModulusWindowBalance.lean SHA-256 EF21C4EBC9178F39A9FD3BCB9310C40E5FADA113A4394052A5388CA5E5C594E8
+'SuperZetaResearch.Discriminant23SplitMass.s3_trace_sum_on_sign_fiber' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.s3_even_fiber_has_distinct_traces' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.discriminant23_class_contour_eq_quadratic_balance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23ModulusWindowBalance exit=0
