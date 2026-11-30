@@ -1,6 +1,8 @@
 # Quaternion place swaps at 73
 
-The four Lean files prove a reversible matrix representation for the split Gaussian plane, lift its two places through all powers of $73$, compute their ordered contributions for the archived quartic, and check the relation to the reciprocal Dottie map.
+The four quaternion modules prove a reversible matrix representation for the split Gaussian plane, lift its two places through all powers of $73$, compute their ordered contributions for the archived quartic, and check the relation to the reciprocal Dottie map.
+
+The ordered word modules give the normalized second derivatives of the centered turns and verify both the unweighted and weighted words on the two labeled places. [Word construction and proof](ordered-turn-words.md)
 
 ## Reproducibility
 
@@ -12,6 +14,6 @@ lake exe cache get
 lake env python replay.py
 ```
 
-Use `python3` in the last command if that is the name of your Python executable. The toolchain file pins Lean 4.35.0-rc3 and the Lake files pin Mathlib. The replay compiles `lean/SuperZeta/Reciprocal.lean` and the four quaternion files directly, writes the build products to a temporary directory, and prints the axiom dependencies for each audited theorem.
+Use `python3` in the last command if that is the name of your Python executable. The toolchain file pins Lean 4.35.0-rc3 and the Lake files pin Mathlib. The replay compiles `lean/SuperZeta/Reciprocal.lean` and the eight validation modules directly, writes the build products to a temporary directory, and prints the axiom dependencies for each audited theorem.
 
-[Build output and axiom reports](replay-and-axioms.txt)
+[Original quaternion replay](replay-and-axioms.txt) · [Replay with the ordered words](ordered-turn-words-replay.txt)
