@@ -4,6 +4,8 @@
 
 I propose analysis for the **Extended Riemann Hypothesis for Dedekind zeta functions** through a series of techniques I outline in this github. The technique I refer to is 'tetrational lift', and I will also use a mathematical object called the Dottie spire (a tower that arises from this technique), and the Super Zeta spectrum, the formalization of extending our 'tetrational lift' technique to the complex plane with the the ordered pairing $`(P,Q)\mapsto(e^{LQ},e^{-LP})`$. This gives the two phases and the Dottie spire directly. 
 
+The Dottie spire is the stack of return-period bands near the fold where the two-step multiplier is one. Super Zeta sums inverse powers of the squared cosine roots from that multiplier-one condition, and its corrected reading at $s$ gives ordinary zeta at $w=2s$ times a nonzero factor in the strip. [Dottie fold](#the-reciprocal-lift-and-dottie-spire) · [Corrected spectrum](#ordinary-zeta-and-the-super-zeta-spectrum)
+
 The spire supplies the height-selection rule due to its height correlation and complexity of the modulus of that section of the spire. The measuring-circle theorem can be placed at a reference height $`T\ge203`$ and by choosing a marked Dottie orbit, giving the specific height used in the archived tests, and then establishing its completeness over the ordinary zeta function aside from the super zeta function, we can show that by choosing an orbital height from the Dottie spire with a height correlation to the complexity of the modulus of that section of the spire, there can be no zeros in the lower bound of that rectangle. This can be rinsed and repeated to illustrate our conjecture.
 
 The proof strategy starts with a hypothetical zero and follows the **same complex input** into a Gaussian reading, specifically two Gaussian Rings of arbitrary small sizes from the original zeta function, then manipulated and re-mapped to our super zeta spectral construction. The super zeta function currently is the summation of the inverse powers of the squared cosign roots; this technique was useful because our next section has Lean proving that signed bounds anywhere in those Gaussian Rings force the Gaussian reading to be nonzero on both reflected Dottie rings.
@@ -14,87 +16,130 @@ The archived forced-Gaussian-zero theorem then says exactly what must happen at 
 
 ## Extended Riemann Hypothesis proof program
 
-I study zeros of Dedekind zeta functions through field factorizations, certified zero counts, and bounds for local readings. The results below give finite-region exclusions and reductions with explicit hypotheses for the all-height questions.
-
-<a name="read-quartic"></a>
-
-### The Gaussian quartic
-
-For $E=\mathbb Q(i,\sqrt{-5045155+1027708i})$ I work with $\zeta(w)\beta(w)L_{\mathrm G}(w)$, where $\beta$ is Dirichlet beta and $L_{\mathrm G}$ is the Gaussian Hecke factor. The field theorem identifies the product with $\zeta_E$ under its ideal-coefficient and analytic hypotheses. At the recovered input, I put the completed Gaussian reading $a$ and the Dirichlet reading $b$ in $Q_{\mathrm H}=a+bj$. [Quartic and field factors](docs/proofs/gaussian-field-target.md)
-
-~~~math
-iQ_{\mathrm H}j-jQ_{\mathrm H}i=2\Im b+2\Re a\,k,\qquad
-jQ_{\mathrm H}k-kQ_{\mathrm H}j=2i\overline a.
-~~~
-
-My paint changes $b$. The second difference still reads $a$, so a nonzero difference rules out a Gaussian zero at that input. When $\zeta(w)$ and $\beta(w)$ are both nonzero, the same test excludes a zero of the product. [First order comparison](verification/quartic-kernel/source/QuarticCrossAnalysis.lean#L11) · [Second order comparison](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0bf3dd6d6ad2bbcc3e680810180353d986f57340/lean-ideal73/ArchivedQuarticOrders.lean#L14) · [Three zero tests at one input](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0bf3dd6d6ad2bbcc3e680810180353d986f57340/lean-ideal73/ArchivedQuarticSpectralAddress.lean#L55)
-
-For $w=\tfrac12+x+it$ with $|x|\le1/20$ and $|t|\le27/100$, the kernel certificate gives $\Im G(w)=xtS(x,t)$ with $S(x,t)>400{,}000$ and places every zero of the completed Gaussian factor $G$ in the rectangle on $\Re w=1/2$. The theta reflection uses Peter W. Murphy’s quadratic Gauss-sum formalization. [Low-height theorem and replay](verification/quartic-kernel/README.md)
-
-![The two outer Dottie circles reflected across the critical line at height T D minus one over 512](docs/figures/gaussian-reflected-circles.png)
-
-At the [Dottie measuring height](#the-dottie-spire-and-the-measuring-height) $T_D$, the right annulus is centered at $33/64+i(T_D-1/512)$ with radii $15/1024$ and $31/2048$. The reflected point is $1-\overline w$. On the right boundary, set $x=\Re w-1/2$ and let $S_0>0$ be the reference scale. A retained reading at most $-190xS_0$ and an omitted part at most $189xS_0$ give a strict negative sign. Lean transfers it into the annulus and reverses the sign on the other side. [Ring definition](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0bf3dd6d6ad2bbcc3e680810180353d986f57340/lean-ideal73/ArchivedDottieRing.lean#L14) · [Reflected-ring theorem](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0bf3dd6d6ad2bbcc3e680810180353d986f57340/lean-ideal73/ArchivedQuarticSpectralAddress.lean#L80)
-
-The assembled field-product theorem uses the checked circle arithmetic and three retained norm bands. It takes $11$ sharp moment enclosures, $6$ reference moment enclosures, the signed bound $188.889xS_0$ on the shorter omitted sum, and nonvanishing of $\zeta$ and $\beta$ at the trial input. The far tail beyond $8\times10^{24}$ has its own absolute bound. [Exact premises](validation/dottie-score/DottieProductionField.lean#L13) · [Reference and tail](validation/dottie-score/DottieProductionReferenceTight.lean) · [Axiom audit](validation/dottie-score/DottieProductionField.audit.txt) · [Retained band replays](verification/dottie-quartic/README.md) · [Third band receipt](verification/dottie-quartic/DottieLongBand3Assembly-receipt.json)
-
-The dyadic prime-pair criterion bounds the diagonal and the short overlaps. For $1/2<\theta<1$, it takes the rational Dirichlet critical-line result and some $\delta>0$ such that for each $\eta>0$, $I_\theta(U,(1+\delta)U)\le e^{\eta U}$ at arbitrarily large $U$. Here $I_\theta$ is the remaining signed pair sum. The conclusion is $1-\theta\le\Re w\le\theta$ for the quartic's nontrivial zeros. [Exact criterion](validation/alpoge-super-zeta/gaussian-prime-windows/GaussianDyadicPairCriterion.lean) · [Replay and axioms](validation/alpoge-super-zeta/gaussian-prime-windows/gaussian-dyadic-pair-replay-audit.txt)
-
-### The discriminant-23 field and other number fields
-
-For $F=\mathbb Q(\sqrt{-23})$ and its Hilbert class field $H$, Lean identifies $\zeta_H(w)=\zeta_F(w)L_\chi(w)^2$. The count for $L_\chi$ gives $42$ zeros through $|\Im w|\le31$, counted with multiplicity, all on $\Re w=1/2$. Its square therefore adds $84$ to each count over the quadratic base. With the base critical-line theorem supplied, Lean reduces the remaining strip check for this field to $1/2<\Re w\le7/8$ and $\Im w>31$ for $L_\chi$. There is also a reduction to an estimate for the signed prime sum on arbitrarily late windows. [Field factorization](validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23EulerProduct.lean) · [Checked count and remaining band](validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23ThirtyOneCount.lean#L101) · [Prime-window premises](validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimeAreaClosure.lean)
-
-For a general number field I use AxiomMath’s mixed theta continuation. The local Dottie theorem compares the field reading with a reference that stays nonzero on the disk. A strict signed bound for the weighted cross product around the boundary excludes a zero inside. To finish this route I need certified covers through arbitrarily high bands. [Mixed theta and same-input theorems](validation/dottie-score/dedekind-mixed-theta/README.md) · [Local comparison and cofinal cover](validation/dottie-score/dedekind-mixed-theta/DedekindLocalDottieComparison.lean)
+For a number field $K$, the target is to put every zero of its Dedekind zeta function $\zeta_K(w)$ in $0<\operatorname{Re}w<1$ on $\operatorname{Re}w=1/2$. I use the Super Zeta construction to select measuring regions and recover their original inputs. The field results below give exact local certificates and all-height reductions with their hypotheses. [Field target](lean-ideal73/FieldTarget.lean) · [All-field reduction](validation/dottie-score/dedekind-mixed-theta/DedekindSevenEighthsCoverage.lean#L75)
 
 ## Super Zeta
+
+<a name="read-tetration"></a><a name="read-dottie-spire"></a><a name="from-the-original-meme-to-the-dottie-spire"></a>
+
+### The reciprocal lift and Dottie spire
+
+I iterate $F_L(P,Q)=(e^{LQ},e^{-LP})$ from $(P,Q)=(1,1)$, with complex parameter $L$. Two applications give separate scalar return maps for $P$ and $Q$. At a fixed pair, write $U=LQ$ and $V=-LP$. The derivative of each two-step return is $UV$. [Reciprocal lift in Lean](lean/SuperZeta/Reciprocal.lean#L18) · [Fixed-pair derivatives](docs/proofs/reciprocal-constructions.md#user-content-read-dottie-spire)
+
+On the positive imaginary $L$ axis, two fixed branches meet at $L_*=i e^{-\sin d}$, where $d$ is the real solution of $d=\cos d$ in $(0,\pi/2)$. The multiplier $UV$ is one there. I call the stack of period groups near this fold the Dottie spire. [Fold and curvature in Lean](lean/SuperZeta/Dottie.lean#L154) · [Period groups and Baker–Rippon's half-step](docs/proofs/reciprocal-constructions.md#the-dottie-fold-and-the-marked-spire)
+
+<a href="docs/figures/proof-dottie-spire.png"><img src="docs/figures/proof-dottie-spire.png" width="500" alt="Paired return periods in the complex L plane, with a magnified view of the Dottie fold at right"></a>
+
+The right panel enlarges the marked box. Blue marks a fixed pair reached from $(1,1)$. Gray marks grid points where the survey assigned no period within 8,000 updates. [Color key and sampling settings](archive/2026-11-18-research-figures-v001/README.md#the-dottie-spire)
+
+### Ordered exponential stages
+
+For $f_\pm(z)=e^{\pm Lz}$ I write each sign in the order it acts. Thus $(+,-)$ gives $f_-\circ f_+$ and $(-,+)$ gives $f_+\circ f_-$. The animation uses $L=\log 2$ and starts both words at $z_0=1$. The first ends at $1/4$ and the second at $\sqrt{2}$. [Exact endpoint calculation](docs/proofs/chronological-order.md) · [Animation source](tools/figures/quartic-figures.py#L50)
+
+<a href="docs/figures/quartic-sign-orders.gif"><img src="docs/figures/quartic-sign-orders.gif" width="500" alt="Animated paths from 1 through 2 to one quarter and from 1 through one half to the square root of two"></a>
+
+At $L=m\pi i$ with $m\in\mathbb Z$, Lean proves that the first two derivatives at $1$ determine the composed map. For fixed $m\ne0$, they also determine the sign word. [Map recovery](lean/SuperZeta/CapRecovery/HiddenLift.lean#L227) · [Word recovery](lean/SuperZeta/CapRecovery/HiddenLift.lean#L183)
 
 <a name="read-super-zeta"></a>
 
 ### Ordinary zeta and the Super Zeta spectrum
 
-At multiplier one, the fixed-pair equations give $u=\pm\cos u$. I sum inverse powers of the squared roots to obtain $\mathcal Z(s;1)$. On $0<\Re s<1/2$, Lean verifies the continued identity
+Imposing $UV=1$ on a complex fixed pair gives $u=\pm\cos u$ for $u=(U-V)/(2i)$. I define $\mathcal Z(s;1)$ from the inverse powers $(u^2)^{-s}$ of the classified squared roots. The series agrees with its continuation on $1/2<\operatorname{Re}s<1$. [Multiplier-one equations](lean/SuperZeta/Quartet.lean#L61) · [Determinant and root sum](lean/SuperZeta/UnitSpectrum.lean#L26)
 
 ~~~math
-\mathcal Z(s;1)-J(s;1)=2\pi^{-2s}(2^{2s}-1)\zeta(2s).
+\mathcal Z(s;1)-J(s;1) = 2\pi^{-2s}(2^{2s}-1)\zeta(2s).
 ~~~
 
-The factor multiplying $\zeta(2s)$ is nonzero in that strip. The corrected spectrum has the same zeros and multiplicities as $\zeta$ at $w=2s$. [Spectral derivation](docs/proofs/quartet-spectrum.md) · [Lean correspondence](lean/SuperZeta/UnitSpectrum.lean#L54)
+Here $J(s;1)$ is the entire Mellin correction. On $0<\operatorname{Re}s<1/2$, the factor multiplying $\zeta(2s)$ is nonzero. Lean gives equality of the zero sets and of the vanishing orders under the coordinate change $s=w/2$. [Correction and zero correspondence](lean/SuperZeta/UnitSpectrum.lean#L34) · [Vanishing order](lean/SuperZeta/UnitSpectrum.lean#L64)
 
-![Three tested height windows centered at T_D, 2T_D and 3T_D, with two, five and four critical-line zero brackets respectively](docs/figures/proof-riemann-windows.png)
+<a name="the-dottie-spire-and-the-measuring-height"></a>
 
-Each row uses the offset $t-kT_D$, where $t=\Im w$ and $k=1,2,3$. The markers are bracket midpoints. The total counts in the three windows are $2$, $5$ and $4$, all on $\Re w=1/2$. [Window certificates and bracket endpoints](docs/proofs/reciprocal-constructions.md#L608)
+### Measuring circles and the Super Zeta address
 
-For the all-height argument, Lean requires equality of the cumulative total and critical-line counts through arbitrarily high checkpoints. [Cumulative count theorem](verification/quartic-kernel/source/QuarticHeightAssembly.lean#L53)
+For any supplied $T\ge203$, I use a right measuring circle of radius $31/2048$ centered at $33/64+i(T-1/512)$. The left circle is its image under $w\mapsto 1-\overline w$. On $15/64\le\operatorname{Re}s\le17/64$ and $\operatorname{Im}s\ge101$, the continued root sum is injective. The chart takes $w$ to $\mathcal Z(w/2;1)$ and its inverse recovers $w$ from that value. Both measuring circles lie in the chart's domain in the $w$ coordinate. [Circle at a supplied height](verification/quartic-kernel/source/QuarticCrossAnalysis.lean#L43) · [Injectivity](lean-ideal73/SuperZeta/QuarterLine/QuarterOriginalUnivalent.lean#L73) · [Chart and inverse](lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L63)
 
-<a name="read-tetration"></a><a name="read-dottie-spire"></a>
+For the marked height I use the flanks $L_\pm=\pm x+iy$ and midpoint $L_0=iy$, with $x=4.749479070945369\times10^{-8}$ and $y=0.509892982511772$. Each scalar return has primitive period 320 in the orbit replay. Lean shows that the paired map then has primitive period 640, so it first returns after 640 steps. For the 320 occurrences of one stage, the log of the derivative-scale ratio between either flank and the midpoint is $\Delta=160\log(1+(x/y)^2)$. [Flank witnesses and derivative ratio](archive/2026-11-17-dottie-grid-match-v001/README.md#nomination-before-forecasting) · [Period theorem](lean-ideal73/DottieMarkedHeight.lean#L27)
 
-### The Dottie spire and the measuring height
-
-I start with $F_L(P,Q)=(e^{LQ},e^{-LP})$. At a fixed pair the two exponents are $U=LQ$ and $V=-LP$, and the two-step multiplier is $UV$. At the centerline fold $d=\cos d$ and $UV=1$. [Reciprocal lift in Lean](lean/SuperZeta/Reciprocal.lean) · [Dottie preprint](archive/2026-11-18-lean-foundations-v001/papers/dottie-spire/main.pdf)
-
-![Return periods from the cap in the complex L plane, with a close-up of the Dottie fold at right](docs/figures/proof-dottie-spire.png)
-
-The right panel enlarges the box around the fold. Blue marks a fixed pair from $(1,1)$. The other period colors distinguish longer returns. [Color key and iteration limits](archive/2026-11-18-research-figures-v001/README.md#the-dottie-spire)
-
-Write $f_{\pm}(z)=e^{\pm Lz}$. I apply the signs in the order they are written.
+The tangent winding on each flank has magnitude one in the interval replay. I set the Mellin phase $e^{iT\Delta}$ to make its first positive full turn. This gives the marked height used below. [Orbit and winding replay](verification/dottie-height/README.md) · [Height definition in Lean](lean-ideal73/DottieHeightTransport.lean#L13)
 
 ~~~math
-(+,-)\colon (f_-\circ f_+)(z)=e^{-L e^{Lz}},\qquad
-(-,+)\colon (f_+\circ f_-)(z)=e^{L e^{-Lz}}.
+T_D=\frac{2\pi}{160\log(1+(x/y)^2)}
+    \simeq 4{,}526{,}119{,}322{,}477.945393.
 ~~~
 
-![Animation comparing the two orders of one positive and one negative exponential stage at L equal to log two](docs/figures/quartic-sign-orders.gif)
+<a href="docs/figures/proof-riemann-windows.png"><img src="docs/figures/proof-riemann-windows.png" width="500" alt="Three ordinary zeta height windows centered at the marked height and its first two multiples, with two, five, and four critical-line zeros"></a>
 
-The animation uses $L=\log 2$ and starts both words at $z=1$.
+In the three ordinary-zeta windows centered at $kT_D$ for $k=1,2,3$, the interval counts give two, five, and four zeros respectively, all simple and on the critical line. Each row plots $t-kT_D$, where $t=\operatorname{Im}w$. Each marker is the midpoint of a zero bracket. [Intervals, counts, and bracket endpoints](docs/proofs/reciprocal-constructions.md#eleven-simple-critical-line-zeros-in-the-three-height-windows)
 
-At $L=m\pi i$ with $m\in\mathbb Z$, Lean proves that $f'(1)$ and $f''(1)$ determine the composed map $f$. For fixed $m\ne0$, they also determine the sign word. [Lean theorem](lean/SuperZeta/CapRecovery/HiddenLift.lean#L227) · [Worked example](archive/2026-11-20-hidden-lift-v001/README.md#an-example-with-both-labels-hidden)
+For the all-height implication, Lean takes complete cumulative counts that agree with the critical-line counts through arbitrarily high checkpoints. [Exact cumulative-count hypotheses](verification/quartic-kernel/source/QuarticHeightAssembly.lean#L53)
 
-For the Gaussian ring test I take $T_D=4{,}526{,}119{,}322{,}477.945393\ldots$ from a marked period-$640$ return and a one-winding Mellin phase convention. The measuring-circle construction also works at a supplied reference height $T\ge203$. On $15/64\le\Re s\le17/64$, $\Im s\ge101$, Lean recovers the input of the Super Zeta reading. The two reflected circles give distinct addresses. [Height calculation](archive/2026-11-17-dottie-grid-match-v001/README.md) · [Circle geometry](verification/quartic-kernel/source/QuarticCrossAnalysis.lean#L43) · [Chart and inverse](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0bf3dd6d6ad2bbcc3e680810180353d986f57340/lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L65) · [Reflected addresses](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0bf3dd6d6ad2bbcc3e680810180353d986f57340/lean-ideal73/ArchivedQuarticSpectralAddress.lean#L43)
+### Signed bounds on a disk
+
+If a function $H$ is holomorphic on the closed measuring disk and $\operatorname{Im}H\le-m$ everywhere on its boundary for $m>0$, the imaginary part stays strictly negative inside. Lean uses this to rule out a zero of $H$ throughout the disk. [Signed boundary theorem](validation/dottie-score/dedekind-mixed-theta/DedekindWeightedDottieSamples.lean#L11)
+
+For the Gaussian quartic below, let $a(w)$ be the completed Gaussian Hecke reading. Choose a height $T\ge203$, a positive normalization $\kappa$, and a positive reference $S_0$. On the right measuring circle at $T$, split $a(w)/\kappa=P(w)+R(w)$ into a retained part and a remainder. The bounds use the distance to the critical line, $x_w=\operatorname{Re}w-1/2$. [Variable-height boundary theorem](lean-ideal73/ArchivedQuarticZeroTransport.lean#L110) · [Normalization at the marked height](lean-ideal73/ArchivedDottieRing.lean#L33)
+
+~~~math
+\operatorname{Im}P(w)\le -190x_w S_0,\qquad
+\operatorname{Im}R(w)\le 189x_w S_0.
+~~~
+
+If both bounds hold around that circle, then $x_w\ge1/2048$ gives the full normalized reading an imaginary part at most $-S_0/2048$. Multiplying by $\kappa$ puts those inequalities in the variable-height Lean theorem. It carries the sign through the disk and reverses it at $1-\overline w$. The two disks are zero-free for the Gaussian Hecke factor at any supplied height where these boundary bounds hold. [Disk bound and reflection](lean-ideal73/ArchivedQuarticZeroTransport.lean#L99)
+
+<a href="docs/figures/gaussian-reflected-circles.png"><img src="docs/figures/gaussian-reflected-circles.png" width="500" alt="The archived right measuring circle and its reflection at height T D minus one over 512"></a>
+
+The archived instance uses $T=T_D$. Its annuli have inner radius $15/1024$ and outer radius $31/2048$, with the same centers as the measuring disks. [Marked rings](lean-ideal73/ArchivedDottieRing.lean#L14) · [Same-input signed test](lean-ideal73/ArchivedQuarticSpectralAddress.lean#L80)
+
+<a name="read-quartic"></a>
+
+## Gaussian quartic and Dedekind zeta
+
+For $E=\mathbb Q(i,\sqrt{-5045155+1027708i})$, Lean identifies $\zeta_E(w)=\zeta(w)\beta(w)L_{\rm G}(w)$ away from $w=1$. Here $\beta$ is Dirichlet beta and $L_{\rm G}$ is the Gaussian Hecke factor. Its completion $a(w)$ has the same zeros for $\operatorname{Re}w>0$. The completed functional equation uses Peter W. Murphy's quadratic Gauss-sum formalization. [Field and ideal coefficients](docs/proofs/gaussian-field-target.md) · [Field continuation, completion, and Gauss sum](lean-ideal73/QuarticConductorSign.lean#L54)
+
+### Quaternion painting
+
+At spectral input $s=w/2$, I put $a(w)$ in the $1,i$ coordinates and the averaged Dirichlet reading $b(w)$ in the $j,k$ coordinates. I add a complex tag $\eta(w)$ to the second reading, giving $Q_\eta(w)=a(w)+(b(w)+\eta(w))j$. If $\eta=u+iv$, the change to the quaternion is $uj+vk$. The inverse spectral chart evaluates all three terms at the original $w$. [Dirichlet reading](lean-ideal73/ArchivedQuarticTotal.lean#L27) · [Painted reading](lean-ideal73/ArchivedQuarticOrders.lean#L88) · [Same-input evaluation](lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L63)
+
+For the two orders of $j,k$, set $D(Q)=jQk-kQj$. This difference lies in the complex $1,i$ plane. Left multiplication by $j$ exchanges the two complex slots with conjugation and takes $a+bj$ to $-\overline b+\overline a j$. [Ordered difference](lean-ideal73/ArchivedQuarticOrders.lean#L10) · [Left multiplication by $j$](lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L10)
+
+~~~math
+D(Q_\eta)=2i\,\overline{a(w)},\qquad
+D(jQ_\eta)=-2i\bigl(b(w)+\eta(w)\bigr).
+~~~
+
+The first difference recovers $a(w)=i\,\overline{D(Q_\eta)}/2$. The second recovers the tag as $\eta(w)=iD(jQ_\eta)/2-b(w)$. The $i,j$ comparison gives $iQ_\eta j-jQ_\eta i=2\operatorname{Im}(b(w)+\eta(w))+2\operatorname{Re}a(w)\,k$. [Gaussian recovery](lean-ideal73/ArchivedQuarticOrders.lean#L43) · [Two-slot readout](lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L10) · [$i,j$ comparison](verification/quartic-kernel/source/QuarticCrossAnalysis.lean#L11)
+
+At the recovered $w$ in the chart's domain, Lean gives $\zeta_E(w)=0$ exactly when $\mathcal Z(w/2;1)=J(w/2;1)$, $\beta(w)=0$, or $D(Q_\eta)=0$. If $\zeta(w)$ and $\beta(w)$ are both nonzero, then $D(Q_\eta)\ne0$ excludes a zero of $\zeta_E(w)$. [Three zero tests at one input](lean-ideal73/ArchivedQuarticSpectralAddress.lean#L55)
+
+### Gaussian certificates
+
+For $w=\tfrac12+x+it$ with $|x|\le1/20$ and $|t|\le27/100$, the kernel certificate proves that the imaginary part of the completed reading is $xtS(x,t)$ with $S(x,t)>400{,}000$. It also proves that every zero of the completed reading in this rectangle has $\operatorname{Re}w=1/2$. [Exact kernel statements](verification/quartic-kernel/source/QuarticVerifiedKernel.lean#L18) · [Arithmetic and replay](verification/quartic-kernel/README.md)
+
+At $T_D$, the field-product theorem uses checked finite sums for three retained norm bands. It takes 11 sharp moment enclosures, 6 reference moment enclosures, an upper bound $188.889x_w S_0$ on the signed shorter omitted sum around the circle, and nonvanishing of $\zeta(w)$ and $\beta(w)$ at the trial point in the right ring. The remaining tail beyond $8\times10^{24}$ has a separate absolute bound. [Exact field premises](validation/dottie-score/DottieProductionField.lean#L13) · [Reference and tail](validation/dottie-score/DottieProductionReferenceTight.lean) · [Axiom audit](validation/dottie-score/DottieProductionField.audit.txt) · [Retained band replays](verification/dottie-quartic/README.md)
 
 ### From prime windows to the quarter line
 
-- If $1/2<\theta<1$ and Lee Crossley's prime-power ramp satisfies $G(x)\le x^\theta$ throughout arbitrarily late $[Y,Y^{3/2}]$, then his Landau theorem rules out ordinary zeta zeros with $\Re w>\theta$. If I put $X=x^2$, then the same bound is $G(\sqrt X)\le X^{\theta/2}$ throughout $[Y^2,(Y^2)^{3/2}]$. The critical exponent $1/2$ goes to $1/4$. [Theorem 1.2 and Remark 3.6](https://doi.org/10.5281/zenodo.24466908), [Lean declaration](https://github.com/leecrossley/crossley-criteria-riemann-hypothesis/blob/5fdcf17aef81eed22eded82acc29519ae4ff92c7/theta-window/ConvertedThetaWindows.lean#L10) and [Lean replay record](https://github.com/leecrossley/crossley-criteria-riemann-hypothesis/blob/5fdcf17aef81eed22eded82acc29519ae4ff92c7/theta-window/README.md).
-- If $K(x)=-R(x)+3R(x/2)-2R(x/4)$ is the compact filter from Lee's PR, then for $\widehat R(X)=R(\sqrt X)$ I get $K(\sqrt X)=-\widehat R(X)+3\widehat R(X/4)-2\widehat R(X/16)$. If $\Phi(w)$ is my continued Mellin transform at the original cutoff, then the squared cutoffs give $2\Phi(2s)$. A pole at $w$ keeps its residue at $s=w/2$, the same address used by the Super Zeta difference. Lean checks the filter, the window equivalence, the transform and the residue. [Lee's PR](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/50) · [Lean proof](lean-ideal73/CrossleyQuarterWindow.lean)
-- If the field continuation sends a zero at $w$ to equality of the two readings, and the right-hand candidate lands in a marked measuring region, then the two signed estimates give the contradiction there. For each region my Lean statement takes a margin $m>0$, a retained imaginary reading at most $-2m$, and an omitted contribution at most $m$. The reflected zero uses the same test. [Field theorem and exact hypotheses](lean-ideal73/DedekindDottieSetup.lean#L14)
+Lee Crossley's ramp is $G(x)=\sum_{n\le x}\Lambda(n)(x/n-1)-x\log x+(1+\gamma)x$, with von Mangoldt weights $\Lambda(n)$ and Euler's constant $\gamma$. For $1/2<\theta<1$, the Landau argument excludes ordinary-zeta zeros with $\operatorname{Re}w>\theta$ if $G(x)\le x^\theta$ throughout arbitrarily late windows $[Y,Y^{3/2}]$. With $X=x^2$, the condition becomes $G(\sqrt X)\le X^{\theta/2}$ throughout $[Y^2,(Y^2)^{3/2}]$. [Crossley's theorem 1.2 and remark 3.6](https://doi.org/10.5281/zenodo.24466908) · [Lean windows and ordinary-zeta theorem](https://github.com/leecrossley/crossley-criteria-riemann-hypothesis/blob/5fdcf17aef81eed22eded82acc29519ae4ff92c7/theta-window/ConvertedThetaWindows.lean#L10) · [Lean replay](https://github.com/leecrossley/crossley-criteria-riemann-hypothesis/blob/5fdcf17aef81eed22eded82acc29519ae4ff92c7/theta-window/README.md)
+
+For a signed prefix $R$, Crossley's compact filter is $K(x)=-R(x)+3R(x/2)-2R(x/4)$. With $\widehat R(X)=R(\sqrt X)$, the shifts become $X/4$ and $X/16$. The same substitution sends the continued Mellin transform $\Phi(w)$ to $2\Phi(2s)$ and keeps the residue of a simple pole as its input moves from $w$ to $s=w/2$. [Crossley's compact filter](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/50) · [Window, transform, and residue in Lean](lean-ideal73/CrossleyQuarterWindow.lean)
+
+Each signed prime term in the quartic's dyadic sum is active for cutoffs $p<x\le2p$. The second moment expands into pairs of overlapping intervals. Lean bounds the diagonal $p=q$ and the short overlaps where $2p-\lfloor\sqrt p\rfloor\le q<2p$. The remaining sum $I_\theta(U,V)$ uses $p<q<2p-\lfloor\sqrt p\rfloor$ and log cutoffs $U,V$. [Exact pair expansion](validation/alpoge-super-zeta/gaussian-prime-windows/GaussianDyadicPairMoment.lean) · [Diagonal and short overlaps](validation/alpoge-super-zeta/gaussian-prime-windows/GaussianDyadicPairBounds.lean)
+
+For $1/2<\theta<1$, the criterion takes the rational Dirichlet critical-line result and some $\delta>0$ such that for every $\eta>0$, the bound $I_\theta(U,(1+\delta)U)\le e^{\eta U}$ holds for arbitrarily large $U$. Lean then puts the quartic's nontrivial zeros in $1-\theta\le\operatorname{Re}w\le\theta$. [Exact criterion](validation/alpoge-super-zeta/gaussian-prime-windows/GaussianDyadicPairCriterion.lean) · [Build and axioms](validation/alpoge-super-zeta/gaussian-prime-windows/gaussian-dyadic-pair-replay-audit.txt)
+
+## Discriminant −23 and other number fields
+
+For $F=\mathbb Q(\sqrt{-23})$ and its Hilbert class field $H$, the factorization is $\zeta_H(w)=\zeta_F(w)L_\chi(w)^2$, with $\chi$ a nontrivial character of the order-three ideal class group of $F$. [Ideal class character and Euler product](validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23EulerProduct.lean#L156) · [Continuation and square factor](validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23CompletedProduct.lean#L244)
+
+This class factor has 42 zeros in the open strip through $|\operatorname{Im}w|\le31$, counted with multiplicity, all on the critical line. Its square adds 84 to both the total and critical-line counts for $H$ over the quadratic base. [Exact counts](validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23ThirtyOneCount.lean#L101)
+
+Given the quadratic-base critical-line theorem, the remaining strip test for $H$ is nonvanishing of the class factor at $1/2<\operatorname{Re}w\le7/8$ and $\operatorname{Im}w>31$. [Exact remaining band](validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23ThirtyOneCount.lean#L161)
+
+A separate criterion uses the lesser of the positive and negative areas of the signed prime reading on a log-cutoff window $[U,(1+\delta)U]$. For each $0<\kappa<1/2$, it takes some fixed $\delta>0$ for which the lesser area is at most $e^{\kappa U}$ at arbitrarily large $U$. [Two areas](validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimeArea.lean#L17) · [Exact prime-area premise](validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimeAreaClosure.lean#L13)
+
+For general $K$, I use AxiomMath's mixed theta continuation of the field's ideal-counting series. The completed reading has the same zeros as $\zeta_K$ in the open strip. Given a reference reading $B$ nonzero throughout a disk and a holomorphic weight $W$, Lean tests the boundary value of $\operatorname{Im}(W A\overline B)$ for the completed target reading $A$. A strictly negative bound and an upper bound on $|B|$ give the required sign for $H=WA/B$ and exclude a target zero inside. [AxiomMath's mixed theta source](https://github.com/AxiomMath/DedekindZetaZeroFree/tree/09afbb4ce6570c1615d58509dc197fc9f0956b7d/DedekindZetaZeroFree/Theta) · [Same-input continuation and zeros](validation/dottie-score/dedekind-mixed-theta/README.md) · [Weighted disk hypotheses](validation/dottie-score/dedekind-mixed-theta/DedekindLocalDottieComparison.lean#L15)
+
+For the all-field theorem, Lean uses the rational Dirichlet critical-line result for the abelian fields. For each nonabelian Galois field over $\mathbb Q$ and each nonnegative height, it takes a bounded band containing that height. It needs certified disks covering the band up to $\operatorname{Re}w=7/8$ for every positive clearance $\operatorname{Re}w\ge1/2+\varepsilon$. The proof supplies a near-line clearance on each band. Boyang Hu's $7/8$ bound, conjugation, and reflection cover the rest of the strip. [Hu's nonvanishing theorem](https://github.com/Rogerhu12/hecke-seven-eighths/blob/c77efa9237c4635ed61933fbca98722c359c984a/src/Solution/HeckeSevenEighthsSolution.lean#L53) · [Right-edge transfer](validation/dottie-score/dedekind-mixed-theta/HeckeSevenEighthsTransfer.lean) · [Exact sample coverage and field hypotheses](validation/dottie-score/dedekind-mixed-theta/DedekindSevenEighthsCoverage.lean#L47)
 
 ## Novel notices
 
