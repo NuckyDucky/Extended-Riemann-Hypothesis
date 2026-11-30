@@ -7,7 +7,8 @@ param(
     [switch] $GeneralDedekind,
     [switch] $FactorialCells,
     [switch] $IndexCells,
-    [switch] $LiuCMTransfer
+    [switch] $LiuCMTransfer,
+    [switch] $CenteredSplitCells
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,7 +33,7 @@ $modules = if ($GeneralDedekind -or $FactorialCells) {
         DedekindZetaRegularization = 3
         DedekindPositivePrimeArea = 6
     }
-} elseif ($IndexCells -or $LiuCMTransfer) {
+} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -58,6 +59,10 @@ if ($IndexCells) {
 if ($LiuCMTransfer) {
     $modules['DedekindLiuCMTransfer'] = 3
 }
+if ($CenteredSplitCells) {
+    $modules['DedekindGaloisSplitCells'] = 7
+    $modules['DedekindCenteredPrimeArea'] = 4
+}
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
 $version
@@ -67,7 +72,13 @@ try {
     foreach ($module in $modules.Keys) {
         $source = Join-Path $PSScriptRoot "$module.lean"
         $object = Join-Path $output "$module.olean"
-        $memoryMiB = if ($module -eq 'DedekindLiuCMTransfer') { 7000 } else { 5000 }
+        $memoryMiB = if ($module -eq 'DedekindLiuCMTransfer') {
+            7000
+        } elseif ($module -in @('DedekindGaloisSplitCells', 'DedekindCenteredPrimeArea')) {
+            5500
+        } else {
+            5000
+        }
         "$module.lean SHA-256 $((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash)"
         $result = & $lean -j1 -s32768 "-M$memoryMiB" '-DwarningAsError=true' "--root=$PSScriptRoot" -o $object $source 2>&1
         $status = $LASTEXITCODE
