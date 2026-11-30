@@ -145,8 +145,8 @@ private theorem relativePrimeScore_cast :
       dedekindPrimeScore_nonprime K hp, dedekindPrimeScore_nonprime L hp]
 
 private theorem relativeCoeff_hasSum {ZK ZL g : ℂ → ℂ} (hK : IsDedekindZeta K ZK)
-    (hL : IsDedekindZeta L ZL) (hg : Differentiable ℂ g)
-    (hprod : ∀ w ≠ 1, ZL w = g w * ZK w) {s : ℂ} (hs : 1 < s.re) :
+    (hL : IsDedekindZeta L ZL) (hg : AnalyticOnNhd ℂ g {w | 1 / 2 < w.re})
+    (hprod : ∀ w, 1 < w.re → ZL w = g w * ZK w) {s : ℂ} (hs : 1 < s.re) :
     LSeriesHasSum (relativeCoeff K L) s (logDeriv g s) := by
   obtain ⟨hKN, hKs⟩ := dedekindZeta_ne_zero_and_numberFieldMangoldt_hasSum K hs
   obtain ⟨hLN, hLs⟩ := dedekindZeta_ne_zero_and_numberFieldMangoldt_hasSum L hs
@@ -155,8 +155,7 @@ private theorem relativeCoeff_hasSum {ZK ZL g : ℂ → ℂ} (hK : IsDedekindZet
     (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs
   have hEq : NumberField.dedekindZeta L =ᶠ[𝓝 s] g * NumberField.dedekindZeta K := by
     filter_upwards [hsOpen] with w hw
-    have hw₁ : w ≠ 1 := by rintro rfl; norm_num at hw
-    rw [Pi.mul_apply, ← hL.2 w hw, ← hK.2 w hw, hprod w hw₁]
+    rw [Pi.mul_apply, ← hL.2 w hw, ← hK.2 w hw, hprod w hw]
   have hKNear : ZK =ᶠ[𝓝 s] NumberField.dedekindZeta K := by
     filter_upwards [hsOpen] with w hw using hK.2 w hw
   have hKD : DifferentiableAt ℂ (NumberField.dedekindZeta K) s :=
@@ -165,15 +164,18 @@ private theorem relativeCoeff_hasSum {ZK ZL g : ℂ → ℂ} (hK : IsDedekindZet
   have hlog : logDeriv (NumberField.dedekindZeta L) s =
       logDeriv g s + logDeriv (NumberField.dedekindZeta K) s := by
     rw [(logDeriv_congr_nhds hEq).eq_of_nhds]
-    exact logDeriv_fun_mul s hgN hKN (hg s) hKD
+    have hsHalf : s ∈ {w : ℂ | 1 / 2 < w.re} := by
+      change 1 / 2 < s.re
+      linarith
+    exact logDeriv_fun_mul s hgN hKN (hg s hsHalf).differentiableAt hKD
   convert hKs.sub hLs using 1
   · rfl
   · rw [hlog]
     ring
 
 private theorem relativePrime_poleData {ZK ZL g : ℂ → ℂ} (hK : IsDedekindZeta K ZK)
-    (hL : IsDedekindZeta L ZL) (hg : Differentiable ℂ g)
-    (hprod : ∀ w ≠ 1, ZL w = g w * ZK w) :
+    (hL : IsDedekindZeta L ZL) (hg : AnalyticOnNhd ℂ g {w | 1 / 2 < w.re})
+    (hprod : ∀ w, 1 < w.re → ZL w = g w * ZK w) :
     Deduction.PoleData (logWindow (relativeDedekindPrimeScore K L) (1 / 2))
       (fun z ↦ correctedTransform g (RationalPrimePowers.correction (relativeCoeff K L))
         (z + ((1 / 2 : ℝ) : ℂ))) (shiftedZeros g (1 / 2)) := by
@@ -184,7 +186,7 @@ private theorem relativePrime_poleData {ZK ZL g : ℂ → ℂ} (hK : IsDedekindZ
       rw [hL.2 2 (by norm_num)]
       exact (dedekindZeta_ne_zero_and_numberFieldMangoldt_hasSum L (by norm_num)).1
     exact hZL (by rw [hprod 2 (by norm_num), hz, zero_mul])
-  apply poleData_of_hasSum (by norm_num) (fun s _ ↦ hg.analyticAt s)
+  apply poleData_of_hasSum (by norm_num) hg
     (RationalPrimePowers.correction_analyticOnNhd hC (relativeCoeff_le K L)) ⟨2, by norm_num, hgne⟩
   intro s hs
   rw [relativePrimeScore_cast K L]
@@ -193,11 +195,12 @@ private theorem relativePrime_poleData {ZK ZL g : ℂ → ℂ} (hK : IsDedekindZ
       numberFieldMangoldt_off_primePowers L hn])
     (by linarith) (relativeCoeff_hasSum K L hK hL hg hprod hs)
 
-/-- The relative area estimate controls the factor by itself, even if
-the lower field's zero-location statement has yet to be proved. -/
-theorem dedekindRelativeFactor_nonzero_right_of_cofinal_areas {ZK ZL g : ℂ → ℂ}
-    (hK : IsDedekindZeta K ZK) (hL : IsDedekindZeta L ZL) (hg : Differentiable ℂ g)
-    (hprod : ∀ w ≠ 1, ZL w = g w * ZK w) (hArea : RelativeDedekindPrimeArea K L)
+/-- The signed-window argument only needs a factor holomorphic on the
+half-plane where zeros are tested, and the product identity on `Re s > 1`. -/
+theorem dedekindRelativeFactor_nonzero_right_of_cofinal_areas_of_analytic {ZK ZL g : ℂ → ℂ}
+    (hK : IsDedekindZeta K ZK) (hL : IsDedekindZeta L ZL)
+    (hg : AnalyticOnNhd ℂ g {w | 1 / 2 < w.re})
+    (hprod : ∀ w, 1 < w.re → ZL w = g w * ZK w) (hArea : RelativeDedekindPrimeArea K L)
     {w : ℂ} (hlo : 1 / 2 < w.re) (hhi : w.re < 1) : g w ≠ 0 := by
   let κ := (w.re - 1 / 2) / 2
   have hκ : 0 < κ := by dsimp [κ]; linarith
@@ -218,6 +221,16 @@ theorem dedekindRelativeFactor_nonzero_right_of_cofinal_areas {ZK ZL g : ℂ →
   have hPole := relativePrime_poleData K L hK hL hg hprod
   exact (not_le_of_gt hzre) (Deduction.landau_window hPole hκ (by linarith) hδ
     (windowHypU_of_cofinal_area hPole hκ.le hIntegral) z hzMem)
+
+/-- The relative area estimate controls an entire factor's right-half
+strip zeros before any zero-location claim for the lower field. -/
+theorem dedekindRelativeFactor_nonzero_right_of_cofinal_areas {ZK ZL g : ℂ → ℂ}
+    (hK : IsDedekindZeta K ZK) (hL : IsDedekindZeta L ZL) (hg : Differentiable ℂ g)
+    (hprod : ∀ w ≠ 1, ZL w = g w * ZK w) (hArea : RelativeDedekindPrimeArea K L)
+    {w : ℂ} (hlo : 1 / 2 < w.re) (hhi : w.re < 1) : g w ≠ 0 :=
+  dedekindRelativeFactor_nonzero_right_of_cofinal_areas_of_analytic K L hK hL
+    (fun s _ ↦ hg.analyticAt s)
+    (fun s hs ↦ hprod s (by rintro rfl; norm_num at hs)) hArea hlo hhi
 
 theorem dedekindZetaRH_of_solvable_relative_prime_area (K L : Type)
     [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] [IsGalois K L]
@@ -260,6 +273,7 @@ theorem dedekindZetaRH_of_dirichlet_and_commutator_prime_area
 #print axioms relativeDedekindPrimeArea_iff_splitDifference
 #print axioms rationalPrimeSplitsCompletely_of_tower
 #print axioms relativeDedekindPrimeScore_of_splitTower
+#print axioms dedekindRelativeFactor_nonzero_right_of_cofinal_areas_of_analytic
 #print axioms dedekindRelativeFactor_nonzero_right_of_cofinal_areas
 #print axioms dedekindZetaRH_of_solvable_relative_prime_area
 #print axioms dedekindZetaRH_of_dirichlet_and_commutator_prime_area

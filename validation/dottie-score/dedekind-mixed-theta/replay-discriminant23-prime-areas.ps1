@@ -65,7 +65,8 @@ if ($CenteredSplitCells) {
     $modules['DedekindCenteredPrimeArea'] = 4
 }
 if ($RelativeSplitCells) {
-    $modules['DedekindRelativePrimeArea'] = 8
+    $modules['DedekindRelativePrimeArea'] = 9
+    $modules['DedekindRelativeGaloisArea'] = 5
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
@@ -78,7 +79,8 @@ try {
         $object = Join-Path $output "$module.olean"
         $memoryMiB = if ($module -eq 'DedekindLiuCMTransfer') {
             7000
-        } elseif ($module -in @('DedekindGaloisSplitCells', 'DedekindCenteredPrimeArea', 'DedekindRelativePrimeArea')) {
+        } elseif ($module -in @('DedekindGaloisSplitCells', 'DedekindCenteredPrimeArea',
+                'DedekindRelativePrimeArea', 'DedekindRelativeGaloisArea')) {
             5500
         } else {
             5000
