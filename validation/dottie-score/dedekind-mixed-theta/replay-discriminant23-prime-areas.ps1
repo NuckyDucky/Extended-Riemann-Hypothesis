@@ -16,6 +16,7 @@ param(
     [switch] $FactorialTwoCutoffIndex,
     [switch] $CubicCutoffQuotient,
     [switch] $ClassContourWindow,
+    [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
@@ -33,7 +34,7 @@ if ($OriginalSpectralChart) {
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
-        $ClassContourWindow -or $PaintedRelativeDottie) {
+        $ClassContourWindow -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -60,7 +61,8 @@ $modules = if ($OriginalSpectralChart) {
     }
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
-        $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or $PaintedRelativeDottie) {
+        $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
+        $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -165,6 +167,20 @@ if ($ClassContourWindow) {
     $modules['Discriminant23ContourWindow'] = 5
     $modules['Discriminant23WindowAudit'] = 10
     $modules['Discriminant23ModulusWindowBalance'] = 3
+}
+if ($CubicEulerReadings) {
+    $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
+    if (-not $ClassContourWindow) { $dependencies += 'Discriminant23ModulusWindowBalance' }
+    foreach ($dependency in $dependencies) {
+        if (-not ($imports | Where-Object {
+            Test-Path -LiteralPath (Join-Path $_ "$dependency.olean") -PathType Leaf
+        } | Select-Object -First 1)) {
+            throw "Include the compiled $dependency replay in -ImportPaths."
+        }
+    }
+    $modules['Discriminant23PrimePowerMoebius'] = 3
+    $modules['Discriminant23CubicWindowPaint'] = 4
+    $modules['LiuCubicEulerDeletion'] = 4
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
