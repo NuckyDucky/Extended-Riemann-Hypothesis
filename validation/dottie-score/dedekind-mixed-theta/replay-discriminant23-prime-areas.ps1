@@ -13,6 +13,7 @@ param(
     [switch] $RelativeNonsplitArea,
     [switch] $RelativeRampArea,
     [switch] $RelativeTwoCutoffArea,
+    [switch] $FactorialTwoCutoffIndex,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
@@ -28,7 +29,8 @@ if ($OriginalSpectralChart) {
         throw 'Use the pinned Lean 4.33.1 for the original spectrum chart.'
     }
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
-        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or $PaintedRelativeDottie) {
+        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
+        $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -54,7 +56,8 @@ $modules = if ($OriginalSpectralChart) {
         DedekindPositivePrimeArea = 6
     }
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
-        $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or $PaintedRelativeDottie) {
+        $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
+        $FactorialTwoCutoffIndex -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -105,12 +108,30 @@ if ($RelativeTwoCutoffArea) {
     $modules['TwoCutoffPoleData'] = 5
     $modules['TwoCutoffPrefixArea'] = 2
     $modules['DedekindRelativeTwoCutoffArea'] = 5
-    $modules['DedekindRelativePrimePrefix'] = 9
+    $modules['DedekindRelativePrimePrefix'] = 10
     if (-not ($imports | Where-Object {
         Test-Path -LiteralPath (Join-Path $_ 'DedekindCuretonThorner.olean') -PathType Leaf
     } | Select-Object -First 1)) {
         throw 'Include the compiled right-edge replay in -ImportPaths.'
     }
+}
+if ($FactorialTwoCutoffIndex) {
+    if (-not $RelativeTwoCutoffArea -and -not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'DedekindRelativeTwoCutoffArea.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled two-cutoff area replay in -ImportPaths.'
+    }
+    if (-not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'Discriminant23RationalFrobenius.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled discriminant-23 prime-log replay in -ImportPaths.'
+    }
+    $modules['DedekindRelativePrimePrefix'] = 10
+    $modules['FactorialTwoCutoffIndex'] = 7
+    $modules['DedekindFactorialTwoCutoff'] = 2
+    $modules['DedekindFactorialCutoffArea'] = 2
+    $modules['Discriminant23FactorialSplitMask'] = 3
+    $modules['Discriminant23FactorialTwoCutoff'] = 5
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
@@ -171,8 +192,9 @@ try {
         if ($reports.Count -ne $modules[$module]) { throw "Wrong number of axiom reports for $module." }
         foreach ($report in $reports) {
             $axioms = $report.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() }
-            if ($axioms.Count -ne 3 -or
-                @('propext', 'Classical.choice', 'Quot.sound').Where({ $_ -notin $axioms }).Count -ne 0) {
+            $allowed = @('propext', 'Classical.choice', 'Quot.sound')
+            if ($axioms.Where({ $_ -notin $allowed }).Count -ne 0 -or
+                ($module -ne 'FactorialTwoCutoffIndex' -and $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
         }
