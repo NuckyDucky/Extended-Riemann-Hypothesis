@@ -34,6 +34,14 @@ For a Galois field $L/\mathbb Q$ with group $G$, I take $K=L^{[G,G]}$. Write $R_
 
 The quotient $R_L/R_K$ is therefore holomorphic on $\Re w>1/2$ and has the same zeros as $R_L$ there. On $\Re w>1$ it agrees with $\zeta_L/\zeta_K$. The half-plane area criterion excludes its strip zeros to the right of the critical line, and the functional equation supplies the left half. The resulting all-field theorem takes rational Dirichlet GRH and the relative split-prime area estimate for each nonabelian rational Galois field. The estimate uses $D_L-D_{L^{[G,G]}}$ in the same late cells and remains an explicit premise. [All-field Lean implication](DedekindRelativeGaloisArea.lean#L145) · [Galois descent](DedekindCyclicZetaDescent.lean)
 
+## Ordered readings on a Dottie disk
+
+At a recovered input $w$, let $A(w)$ be the upper completed mixed-theta reading and $B(w)$ the lower one. I store both in $Q=A+Bj$. The difference $jQk-kQj$ recovers $A$ through $2i\overline A$. After right multiplication by $j$, the same difference recovers $-B$ through $-2i\overline B$. Lean checks the pair after the chart and its inverse, then identifies $A/B$ with $(\Gamma_L/\Gamma_K)(R_L/R_K)$ at that same input. [Quaternion recovery and quotient identity](DedekindRelativePaintedDottie.lean)
+
+On a right Dottie disk the lower completed reading is nonzero once the rational Dirichlet premise is supplied for an abelian lower field. If a holomorphic weight times the recovered quotient has imaginary part bounded above by a strictly negative margin around the boundary, the disk theorem excludes an upper-field zero at every original point of the disk. The boundary inequality is an explicit input. [Painted disk theorem](DedekindRelativePaintedDottie.lean) · [Dottie signed-boundary theorem](DedekindWeightedDottieSamples.lean)
+
+The original Super Zeta address is the continued root sum at $w/2$. I use its checked inverse on $15/32\le\Re w\le17/32$ and $\Im w\ge202$. The original-chart replay checks both Hamilton readings there and shows that the entire scaled right disk is in this domain whenever its reference height $T\ge203$ and its scale index $n\ge4$. [Original spectral address](../../../lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L65) · [Disk containment and recovery](OriginalSpectralChartTwoSlot.lean)
+
 ## Reproducibility
 
 Follow the [centered split-prime replay](dedekind-centered-prime-area.md#reproducibility) for the pinned Lean binary and `$imports`. Compile the centered and relative modules together with
@@ -43,3 +51,19 @@ Follow the [centered split-prime replay](dedekind-centered-prime-area.md#reprodu
 ~~~
 
 [Source hashes, build results and axiom reports](dedekind-relative-galois-replay-and-axioms.txt)
+
+For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -PaintedRelativeDottie -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
+~~~
+
+[Painted disk replay and axiom reports](dedekind-relative-paint-replay-and-axioms.txt)
+
+For the original spectrum chart, use Lean `4.33.1`. Build `SuperZeta.QuarterLine.QuarticTurn` and `ArchivedQuarticOrders` with Lake in [`lean-ideal73`](../../../lean-ideal73). Pass `.lake/build/lib/lean` from that project and the dependency library paths as `$chartImports`. In this directory run
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -OriginalSpectralChart -LeanBin '<lean-4.33.1-bin>' -ImportPaths $chartImports -OutputFolder '<fresh-output>'
+~~~
+
+[Original chart replay and axiom reports](dedekind-original-chart-replay-and-axioms.txt)

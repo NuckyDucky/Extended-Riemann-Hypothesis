@@ -9,7 +9,9 @@ param(
     [switch] $IndexCells,
     [switch] $LiuCMTransfer,
     [switch] $CenteredSplitCells,
-    [switch] $RelativeSplitCells
+    [switch] $RelativeSplitCells,
+    [switch] $PaintedRelativeDottie,
+    [switch] $OriginalSpectralChart
 )
 
 $ErrorActionPreference = 'Stop'
@@ -17,7 +19,15 @@ $ErrorActionPreference = 'Stop'
 $suffix = if ($IsWindows) { '.exe' } else { '' }
 $lean = Join-Path (Resolve-Path -LiteralPath $LeanBin).Path "lean$suffix"
 $version = & $lean --version
-if ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
+if ($OriginalSpectralChart) {
+    if ($LASTEXITCODE -ne 0 -or $version -notmatch '819816b2e0a3bf405af45ae5c7af2491d8f5bee6') {
+        throw 'Use the pinned Lean 4.33.1 for the original spectrum chart.'
+    }
+    if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
+        $CenteredSplitCells -or $RelativeSplitCells -or $PaintedRelativeDottie) {
+        throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
+    }
+} elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
     throw 'Use the pinned Lean 4.35.0-rc3.'
 }
 
@@ -25,7 +35,12 @@ $imports = foreach ($path in $ImportPaths) {
     $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
 }
 $output = (New-Item -ItemType Directory -Force -Path $OutputFolder).FullName
-$modules = if ($GeneralDedekind -or $FactorialCells) {
+$modules = if ($OriginalSpectralChart) {
+    [ordered]@{
+        DottieDyadicGeometry = 4
+        OriginalSpectralChartTwoSlot = 2
+    }
+} elseif ($GeneralDedekind -or $FactorialCells) {
     [ordered]@{
         DedekindRationalPrimeFibers = 2
         DedekindEulerByRationalPrime = 1
@@ -34,7 +49,7 @@ $modules = if ($GeneralDedekind -or $FactorialCells) {
         DedekindZetaRegularization = 3
         DedekindPositivePrimeArea = 6
     }
-} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells) {
+} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -68,6 +83,9 @@ if ($RelativeSplitCells) {
     $modules['DedekindRelativePrimeArea'] = 9
     $modules['DedekindRelativeGaloisArea'] = 5
 }
+if ($PaintedRelativeDottie) {
+    $modules['DedekindRelativePaintedDottie'] = 5
+}
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
 $version
@@ -75,18 +93,23 @@ try {
     $env:LEAN_PATH = (@($output) + $imports) -join [IO.Path]::PathSeparator
     $env:LEAN_NUM_THREADS = '1'
     foreach ($module in $modules.Keys) {
-        $source = Join-Path $PSScriptRoot "$module.lean"
+        $sourceRoot = if ($OriginalSpectralChart -and $module -eq 'DottieDyadicGeometry') {
+            (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../lean-ideal73')).Path
+        } else {
+            $PSScriptRoot
+        }
+        $source = Join-Path $sourceRoot "$module.lean"
         $object = Join-Path $output "$module.olean"
         $memoryMiB = if ($module -eq 'DedekindLiuCMTransfer') {
             7000
         } elseif ($module -in @('DedekindGaloisSplitCells', 'DedekindCenteredPrimeArea',
-                'DedekindRelativePrimeArea', 'DedekindRelativeGaloisArea')) {
+                'DedekindRelativePrimeArea', 'DedekindRelativeGaloisArea', 'DedekindRelativePaintedDottie')) {
             5500
         } else {
             5000
         }
         "$module.lean SHA-256 $((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash)"
-        $result = & $lean -j1 -s32768 "-M$memoryMiB" '-DwarningAsError=true' "--root=$PSScriptRoot" -o $object $source 2>&1
+        $result = & $lean -j1 -s32768 "-M$memoryMiB" '-DwarningAsError=true' "--root=$sourceRoot" -o $object $source 2>&1
         $status = $LASTEXITCODE
         $result | Tee-Object -FilePath (Join-Path $output "$module.log")
         if ($status -ne 0) { throw "$module failed with exit code $status." }
