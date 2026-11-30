@@ -23,6 +23,8 @@ For a fixed $0<\kappa<1$, the theorem takes ordinary RH and one $\delta>0$ for w
 
 The residue-degree formula follows the rational-prime regrouping used for the discriminant $-23$ class factor. I use Axiom Math's prime-ideal Euler product and mixed theta continuation, and Alpöge's signed-window argument from the pinned Deicyde reconstruction. The ordinary RH input has the same statement as Alpöge's `riemannHypothesis`. [Earlier regrouping](Discriminant23RationalLogRegroup.lean) · [Axiom Math's Euler coefficients](https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/lean/New/Reduction/Zeros/PrimeError.lean#L74) · [Landau window theorem](https://github.com/Deicyde/riemann-hypothesis/blob/ba2a065656ec7c638baa601994de3e0245ff6665/src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindow.lean) · [Ordinary RH theorem](https://github.com/leanprover-community/riemann-hypothesis/blob/main/src/Main.lean)
 
+The positive area also has an exact finite-sum formula from one integer polynomial per field. [Factorial remainders and prime products](dedekind-factorial-cells.md)
+
 ## Reproducibility
 
 Use Lean `4.35.0-rc3` and PowerShell 7.4 or later. Start with the pinned Lake library paths and the compiled imports from the [mixed theta replay](README.md#replay), [prime-log replay](discriminant23-after-axiom.md#replay) and [spectral-log replay](discriminant23-spectral-log.md#replay). Pass those directories as `$imports`. In this directory run
