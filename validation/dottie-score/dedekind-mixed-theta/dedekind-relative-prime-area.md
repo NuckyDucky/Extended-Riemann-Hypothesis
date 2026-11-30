@@ -26,7 +26,13 @@ $$
 
 Suppose $\zeta_L=g\zeta_K$ away from $w=1$, with $g$ entire. On $\Re w>1$, subtracting the upper field's ideal von Mangoldt series from the lower field's gives $g'/g$. The part from higher prime powers extends holomorphically to $\Re w>1/2$. A zero of $g$ in $1/2<\Re w<1$ would produce a pole in the shifted Mellin transform of the prime score. The cofinal area estimate excludes that pole by the Landau window theorem. [Logarithmic derivative and nonvanishing](DedekindRelativePrimeArea.lean)
 
-For a solvable Galois extension $L/K$, Lean constructs that entire factor. If $K$ satisfies Dedekind RH, the relative area estimate gives Dedekind RH for $L$. For solvable $G=\mathrm{Gal}(L/\mathbb Q)$, take $K=L^{[G,G]}$. With the rational Dirichlet critical-line theorem as an input, Lean gives Dedekind RH for this abelian subfield. The area estimate for the relative score is the remaining premise for $L$. [Entire relative factor](DedekindSolvableQuotient.lean) · [Solvable Galois field criterion](DedekindRelativePrimeArea.lean)
+For a solvable Galois extension $L/K$, Lean constructs that entire factor. If $K$ satisfies Dedekind RH, the relative area estimate gives Dedekind RH for $L$. The window argument itself uses holomorphy on $\Re w>1/2$ and the product identity on $\Re w>1$. [Entire relative factor](DedekindSolvableQuotient.lean) · [Half-plane area criterion](DedekindRelativePrimeArea.lean)
+
+## The relative score for any Galois group
+
+For a Galois field $L/\mathbb Q$ with group $G$, I take $K=L^{[G,G]}$. Write $R_J$ for the entire continuation of $(w-1)\zeta_J(w)$. The proof embeds the abelian field $K$ in a cyclotomic field, where the pole-removed zeta is given by a Dirichlet product with the principal factor regularized. The rational Dirichlet critical-line input covers $1/2<\Re w<1$. Mathlib supplies Dirichlet nonvanishing on $\Re w\ge 1$ away from the principal pole and the nonzero regularized value at $w=1$. Together these give $R_K(w)\ne0$ throughout $\Re w>1/2$. [Abelian denominator in Lean](DedekindRelativeGaloisArea.lean#L64) · [Alpöge's rational Dirichlet statement](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Main.lean#L10) · [Mathlib's nonvanishing theorem](https://github.com/leanprover-community/mathlib4/blob/0493595ecd5da8ef14742febab99728f98e948e8/Mathlib/NumberTheory/LSeries/Nonvanishing.lean#L397)
+
+The quotient $R_L/R_K$ is therefore holomorphic on $\Re w>1/2$ and has the same zeros as $R_L$ there. On $\Re w>1$ it agrees with $\zeta_L/\zeta_K$. The half-plane area criterion excludes its strip zeros to the right of the critical line, and the functional equation supplies the left half. The resulting all-field theorem takes rational Dirichlet GRH and the relative split-prime area estimate for each nonabelian rational Galois field. The estimate uses $D_L-D_{L^{[G,G]}}$ in the same late cells and remains an explicit premise. [All-field Lean implication](DedekindRelativeGaloisArea.lean#L145) · [Galois descent](DedekindCyclicZetaDescent.lean)
 
 ## Reproducibility
 
@@ -36,4 +42,4 @@ Follow the [centered split-prime replay](dedekind-centered-prime-area.md#reprodu
 & ./replay-discriminant23-prime-areas.ps1 -CenteredSplitCells -RelativeSplitCells -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
 ~~~
 
-[Source hashes, build results and axiom reports](dedekind-relative-split-replay-and-axioms.txt)
+[Source hashes, build results and axiom reports](dedekind-relative-galois-replay-and-axioms.txt)
