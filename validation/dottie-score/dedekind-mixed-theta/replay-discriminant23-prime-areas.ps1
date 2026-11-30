@@ -17,6 +17,7 @@ param(
     [switch] $CubicCutoffQuotient,
     [switch] $ClassContourWindow,
     [switch] $CutoffTelescope,
+    [switch] $OrderedSpectrum,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -35,7 +36,7 @@ if ($OriginalSpectralChart) {
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
-        $ClassContourWindow -or $CutoffTelescope -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -63,7 +64,7 @@ $modules = if ($OriginalSpectralChart) {
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
-        $CutoffTelescope -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $CutoffTelescope -or $OrderedSpectrum -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -182,6 +183,21 @@ if ($CutoffTelescope) {
     $modules['LiuCutoffTelescope'] = 7
     $modules['Discriminant23CutoffTelescope'] = 6
     $modules['Discriminant23CutoffAudit'] = 8
+}
+if ($OrderedSpectrum) {
+    $dependencies = @()
+    if (-not $CutoffTelescope) { $dependencies += 'Discriminant23CutoffAudit' }
+    if (-not $ClassContourWindow) { $dependencies += 'Discriminant23ModulusWindowBalance' }
+    if (-not $PaintedRelativeDottie) { $dependencies += 'DedekindRelativePaintedDottie' }
+    foreach ($dependency in $dependencies) {
+        if (-not ($imports | Where-Object {
+            Test-Path -LiteralPath (Join-Path $_ "$dependency.olean") -PathType Leaf
+        } | Select-Object -First 1)) {
+            throw "Include the compiled $dependency replay in -ImportPaths."
+        }
+    }
+    $modules['Discriminant23OrderedResidue'] = 9
+    $modules['Discriminant23OrderedSpectrum'] = 7
 }
 if ($CubicEulerReadings) {
     $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
