@@ -64,7 +64,7 @@ Here $J(s;1)$ is the entire Mellin correction. On $0<\Re s<1/2$, the factor mult
 
 For any supplied $T\ge203$, I use a right measuring circle of radius $31/2048$ centered at $33/64+i(T-1/512)$. The left circle is its image under $w\mapsto 1-\overline w$. On $15/64\le\Re s\le17/64$ and $\Im s\ge101$, the continued root sum is injective. The chart takes $w$ to $\mathcal Z(w/2;1)$ and its inverse recovers $w$ from that value. Both measuring circles lie in the chart's domain in the $w$ coordinate. [Circle at a supplied height](verification/quartic-kernel/source/QuarticCrossAnalysis.lean#L43) · [Injectivity](lean-ideal73/SuperZeta/QuarterLine/QuarterOriginalUnivalent.lean#L73) · [Chart and inverse](lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L63)
 
-For the marked height I use the flanks $L_\pm=\pm x+iy$ and midpoint $L_0=iy$, with $x=4.749479070945369\times10^{-8}$ and $y=0.509892982511772$. Each scalar return has primitive period 320 in the orbit replay. Lean shows that the paired map then has primitive period 640, so it first returns after 640 steps. For the 320 occurrences of one stage, the log of the derivative-scale ratio between either flank and the midpoint is $\Delta=160\log(1+(x/y)^2)$. [Flank witnesses and derivative ratio](archive/2026-11-17-dottie-grid-match-v001/README.md#nomination-before-forecasting) · [Period theorem](lean-ideal73/DottieMarkedHeight.lean#L27)
+Fix the vertical coordinate $y$ in the $L$-plane. The flank coordinate $x>0$ is the horizontal distance from the imaginary axis. Moving that distance to either side of the midpoint $L_0=iy$ gives the marked parameters $L_\pm=\pm x+iy$. For the marked height I use $x=4.749479070945369\times10^{-8}$ and $y=0.509892982511772$. Each scalar return has primitive period 320 in the orbit replay. Lean shows that the paired map then has primitive period 640, so it first returns after 640 steps. For the 320 occurrences of one stage, the log of the derivative-scale ratio between either flank and the midpoint is $\Delta=160\log(1+(x/y)^2)$. [Flank witnesses and derivative ratio](archive/2026-11-17-dottie-grid-match-v001/README.md#nomination-before-forecasting) · [Period theorem](lean-ideal73/DottieMarkedHeight.lean#L27)
 
 The tangent winding on each flank has magnitude one in the interval replay. I set the Mellin phase $e^{iT\Delta}$ to make its first positive full turn. This gives the marked height used below. [Orbit and winding replay](verification/dottie-height/README.md) · [Height definition in Lean](lean-ideal73/DottieHeightTransport.lean#L13)
 
@@ -73,7 +73,7 @@ T_D=\frac{2\pi}{160\log(1+(x/y)^2)}
     \simeq 4{,}526{,}119{,}322{,}477.945393.
 ~~~
 
-For every $T$ with $|T-T_D|\le10^8$, Lean gives a unique positive flank coordinate in the archived interval. The corresponding right disk contains the input $w$ when $T=\Im w+1/512$ and $1/2048\le\Re w-1/2\le63/2048$. The interval orbit replay supplies the period and winding on that flank interval. [Flank inverse and disk coverage](lean-ideal73/DottieMarkedHeight.lean#L115) · [Orbit replay](verification/dottie-height/README.md)
+For every $T$ with $|T-T_D|\le10^8$, Lean recovers the unique positive flank coordinate $x=y\sqrt{\exp(2\pi/(160T))-1}$. It lies within $10^{-12}$ of the archived value above. The corresponding right disk contains the input $w$ when $T=\Im w+1/512$ and $1/2048\le\Re w-1/2\le63/2048$. The separate interval replay checks the period and winding on both flanks. [Height inverse](lean-ideal73/DottieHeightTransport.lean#L15) · [Disk coverage](lean-ideal73/DottieMarkedHeight.lean#L115) · [Orbit replay](verification/dottie-height/README.md)
 
 <a href="docs/figures/proof-riemann-windows.png"><img src="docs/figures/proof-riemann-windows.png" width="500" alt="Three ordinary zeta height windows centered at the marked height and its first two multiples, with two, five, and four critical-line zeros"></a>
 
@@ -102,7 +102,9 @@ The archived instance uses $T=T_D$. Its annuli have inner radius $15/1024$ and o
 
 ## Gaussian quartic and Dedekind zeta
 
-For $E=\mathbb Q(i,\sqrt{-5045155+1027708i})$, Lean identifies $\zeta_E(w)=\zeta(w)\beta(w)L_{\rm G}(w)$ away from $w=1$. Here $\beta$ is Dirichlet beta and $L_{\rm G}$ is the Gaussian Hecke factor. Its completion $a(w)$ has the same zeros for $\Re w>0$. The completed functional equation uses Peter W. Murphy's quadratic Gauss-sum formalization. [Field and ideal coefficients](docs/proofs/gaussian-field-target.md) · [Field continuation, completion, and Gauss sum](lean-ideal73/QuarticConductorSign.lean#L54)
+I take $E=\mathbb Q(i,\sqrt{-5045155+1027708i})$ from a Gaussian quadratic factor of my original quartic. It has degree four over $\mathbb Q$ and degree two over $\mathbb Q(i)$. Its ideal norms give the coefficients of $\zeta_E$. How the prime ideals of $\mathbb Q(i)$ split in $E$ fixes the quadratic character of the Gaussian Hecke factor $L_{\rm G}$ and therefore its Euler factors. This identifies which Dedekind zeta the Gaussian certificate addresses. [Quartic construction and ideal counts](docs/proofs/gaussian-ideals-and-super-zeta.md) · [Field degrees](lean-ideal73/RelativeQuartic.lean#L141) · [Local Euler factors](lean-ideal73/QuarticArchivedEuler.lean#L122)
+
+Lean identifies $\zeta_E(w)=\zeta(w)\beta(w)L_{\rm G}(w)$ away from $w=1$, where $\beta$ is Dirichlet beta. The completion $a(w)$ of $L_{\rm G}(w)$ has the same zeros for $\Re w>0$. The completed functional equation uses Peter W. Murphy's quadratic Gauss-sum formalization. [Field and ideal coefficients](docs/proofs/gaussian-field-target.md) · [Field continuation, completion, and Gauss sum](lean-ideal73/QuarticConductorSign.lean#L54)
 
 ### Quaternion painting
 
