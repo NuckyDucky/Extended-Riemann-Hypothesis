@@ -10,6 +10,7 @@ param(
     [switch] $LiuCMTransfer,
     [switch] $CenteredSplitCells,
     [switch] $RelativeSplitCells,
+    [switch] $RelativeNonsplitArea,
     [switch] $PaintedRelativeDottie,
     [switch] $OriginalSpectralChart
 )
@@ -24,7 +25,7 @@ if ($OriginalSpectralChart) {
         throw 'Use the pinned Lean 4.33.1 for the original spectrum chart.'
     }
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
-        $CenteredSplitCells -or $RelativeSplitCells -or $PaintedRelativeDottie) {
+        $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -49,7 +50,8 @@ $modules = if ($OriginalSpectralChart) {
         DedekindZetaRegularization = 3
         DedekindPositivePrimeArea = 6
     }
-} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or $PaintedRelativeDottie) {
+} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
+        $RelativeNonsplitArea -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -82,6 +84,9 @@ if ($CenteredSplitCells) {
 if ($RelativeSplitCells) {
     $modules['DedekindRelativePrimeArea'] = 9
     $modules['DedekindRelativeGaloisArea'] = 5
+}
+if ($RelativeNonsplitArea) {
+    $modules['DedekindRelativeNonsplitArea'] = 3
 }
 if ($PaintedRelativeDottie) {
     $modules['DedekindRelativePaintedDottie'] = 5

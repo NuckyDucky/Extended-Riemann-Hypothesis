@@ -34,6 +34,18 @@ For a Galois field $L/\mathbb Q$ with group $G$, I take $K=L^{[G,G]}$. Write $R_
 
 The quotient $R_L/R_K$ is therefore holomorphic on $\Re w>1/2$ and has the same zeros as $R_L$ there. On $\Re w>1$ it agrees with $\zeta_L/\zeta_K$. The half-plane area criterion excludes its strip zeros to the right of the critical line, and the functional equation supplies the left half. The resulting all-field theorem takes rational Dirichlet GRH and the relative split-prime area estimate for each nonabelian rational Galois field. The estimate uses $D_L-D_{L^{[G,G]}}$ in the same late cells and remains an explicit premise. [All-field Lean implication](DedekindRelativeGaloisArea.lean#L145) · [Galois descent](DedekindCyclicZetaDescent.lean)
 
+## Relative nonsplit primes
+
+In the same dyadic cell, write $C_K$ for the log mass of the primes that split completely in $K$ and $B_{L/K}$ for the log mass of those primes that fail to split completely in $L$. Outside the discriminants a prime that splits completely in $L$ splits completely in $K$. Thus $C_L=C_K-B_{L/K}$ and the upper-minus-lower cell score is exactly
+
+$$
+D_L-D_K=d_L B_{L/K}-(d_L-d_K)C_K.
+$$
+
+The positive area measures excess above the relative nonsplit fraction $1-d_K/d_L$, with the lower field's actual split-prime mass as the reference. Lean checks the equivalence of the two cofinal area statements and folds the nonsplit version into the all-field implication. [Exact cell identity and all-field criterion](DedekindRelativeNonsplitArea.lean)
+
+In Alpöge's proof, the differentiation order and the length of the chain are separate parameters. The local gain uses $(a/p^h-w)_+$, and the size comparison gives a factor equal to the number of lifts on the prime remainder. A proof by this method for the relative area would need a corresponding divisibility gain for the primes counted by $B_{L/K}$ and a size estimate whose main term matches $(d_L-d_K)C_K$ in the cell score. The two arguments also use different weights, so a weighted lift estimate needs a matching area or Mellin implication. [Alpöge's description of the role of multiplicity](https://alpo.ge/remark.pdf) · [Rubinstein, §§5 and 12](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf)
+
 ## Ordered readings on a Dottie disk
 
 At a recovered input $w$, let $A(w)$ be the upper completed mixed-theta reading and $B(w)$ the lower one. I store both in $Q=A+Bj$. The difference $jQk-kQj$ recovers $A$ through $2i\overline A$. After right multiplication by $j$, the same difference recovers $-B$ through $-2i\overline B$. Lean checks the pair after the chart and its inverse, then identifies $A/B$ with $(\Gamma_L/\Gamma_K)(R_L/R_K)$ at that same input. [Quaternion recovery and quotient identity](DedekindRelativePaintedDottie.lean)
@@ -51,6 +63,14 @@ Follow the [centered split-prime replay](dedekind-centered-prime-area.md#reprodu
 ~~~
 
 [Source hashes, build results and axiom reports](dedekind-relative-galois-replay-and-axioms.txt)
+
+Add the compiled relative split-prime output to `$imports` to replay the relative nonsplit criterion.
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -RelativeNonsplitArea -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
+~~~
+
+[Relative nonsplit replay and axiom reports](dedekind-relative-nonsplit-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 
