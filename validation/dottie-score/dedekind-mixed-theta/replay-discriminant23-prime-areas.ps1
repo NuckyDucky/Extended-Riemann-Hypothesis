@@ -8,7 +8,8 @@ param(
     [switch] $FactorialCells,
     [switch] $IndexCells,
     [switch] $LiuCMTransfer,
-    [switch] $CenteredSplitCells
+    [switch] $CenteredSplitCells,
+    [switch] $RelativeSplitCells
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,7 +34,7 @@ $modules = if ($GeneralDedekind -or $FactorialCells) {
         DedekindZetaRegularization = 3
         DedekindPositivePrimeArea = 6
     }
-} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells) {
+} elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -63,6 +64,9 @@ if ($CenteredSplitCells) {
     $modules['DedekindGaloisSplitCells'] = 7
     $modules['DedekindCenteredPrimeArea'] = 4
 }
+if ($RelativeSplitCells) {
+    $modules['DedekindRelativePrimeArea'] = 8
+}
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
 $version
@@ -74,7 +78,7 @@ try {
         $object = Join-Path $output "$module.olean"
         $memoryMiB = if ($module -eq 'DedekindLiuCMTransfer') {
             7000
-        } elseif ($module -in @('DedekindGaloisSplitCells', 'DedekindCenteredPrimeArea')) {
+        } elseif ($module -in @('DedekindGaloisSplitCells', 'DedekindCenteredPrimeArea', 'DedekindRelativePrimeArea')) {
             5500
         } else {
             5000

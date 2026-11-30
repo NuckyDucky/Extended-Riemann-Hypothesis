@@ -31,6 +31,8 @@ Equivalently, use the exact finite cell sum from the archived area definition. T
 
 Liu's unramified Frobenius calculation gives the same coefficient, since the residue degree at an unramified prime is the order of Frobenius. The calculation here uses Mathlib's Galois ramification and inertia theorems with the project's existing norm coefficients. Liu's analytic endgame uses a Riesz-smoothed remainder for the field. [Liu's prime-power identity](https://github.com/liubaiying101/riemann-hypothesis-totally-real-CM/blob/ee6ba57de4dc211545a69dda5ffbf61a92501088/src/New/Reduction/NonAbelianFrobenius.lean#L680-L732) · [Liu's Riesz criterion](https://github.com/liubaiying101/riemann-hypothesis-totally-real-CM/blob/ee6ba57de4dc211545a69dda5ffbf61a92501088/src/New/Analytic/Endgame.lean#L386-L419)
 
+In a solvable Galois tower, one can subtract the lower field's score and estimate the resulting signed prime sum for the entire relative zeta factor. [Relative split-prime criterion](dedekind-relative-prime-area.md)
+
 ## Reproducibility
 
 Use the compiled outputs and import paths from the [factorial-cell replay](dedekind-factorial-cells.md#reproducibility). Add the paths from [replay-cyclic-euler.ps1](replay-cyclic-euler.ps1) with `-GlobalDescent`, including `.lake/super-zeta-cyclic-zeta-descent/lib` and `.lake/super-zeta-relative-dottie/lib` in the pinned Axiom checkout. Run
