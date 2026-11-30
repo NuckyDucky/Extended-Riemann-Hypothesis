@@ -18,6 +18,7 @@ param(
     [switch] $ClassContourWindow,
     [switch] $CutoffTelescope,
     [switch] $OrderedSpectrum,
+    [switch] $ThetaCoupling,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -36,7 +37,7 @@ if ($OriginalSpectralChart) {
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
-        $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -64,7 +65,7 @@ $modules = if ($OriginalSpectralChart) {
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
-        $CutoffTelescope -or $OrderedSpectrum -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -199,6 +200,18 @@ if ($OrderedSpectrum) {
     $modules['Discriminant23OrderedResidue'] = 9
     $modules['Discriminant23OrderedSpectrum'] = 7
 }
+if ($ThetaCoupling) {
+    if (-not $OrderedSpectrum -and -not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'Discriminant23OrderedResidue.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled ordered-residue replay in -ImportPaths.'
+    }
+    $modules['Discriminant23CubicUnit'] = 9
+    $modules['Discriminant23ThetaCoupling'] = 10
+    $modules['Discriminant23ThetaCoupling193'] = 1
+    $modules['Discriminant23ThetaPaint'] = 10
+    $modules['Discriminant23ThetaPaintChart'] = 1
+}
 if ($CubicEulerReadings) {
     $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
     if (-not $ClassContourWindow) { $dependencies += 'Discriminant23ModulusWindowBalance' }
@@ -274,7 +287,8 @@ try {
             $axioms = $report.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() }
             $allowed = @('propext', 'Classical.choice', 'Quot.sound')
             if ($axioms.Where({ $_ -notin $allowed }).Count -ne 0 -or
-                ($module -notin @('FactorialTwoCutoffIndex', 'Discriminant23CutoffAudit') -and
+                ($module -notin @('FactorialTwoCutoffIndex', 'Discriminant23CutoffAudit',
+                        'Discriminant23CubicUnit', 'Discriminant23ThetaCoupling') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
