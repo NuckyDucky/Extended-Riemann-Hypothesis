@@ -98,12 +98,12 @@ private theorem relativePrefix_error_term (θ : ℝ) (k : ℕ) :
         numberFieldMangoldt_off_primePowers L hk, LSeries.norm_term_eq,
         RationalPrimePowers.higherCoefficients, RationalPrimePowers.higherSupport, hk]
 
-/-- The full prefix and the prime-only prefix differ by at most a constant
-times `n ^ θ` for all `θ > 1/2`, without a zero-location hypothesis. -/
-theorem relativeDedekindPrimePrefix_error {θ : ℝ} (hθ : 1 / 2 < θ) :
+/-- The absolute contribution from higher prime powers in the prefix. -/
+private theorem relativeDedekindPrimePrefix_abs_error_sum {θ : ℝ} (hθ : 1 / 2 < θ) :
     ∃ D ≥ 0, ∀ n : ℕ, 1 ≤ n →
-      |(∑ k ∈ range (n + 1), (numberFieldMangoldt K k - numberFieldMangoldt L k)) -
-        (∑ k ∈ range (n + 1), relativeDedekindPrimeScore K L k)| ≤ D * Real.exp (θ * Real.log n) := by
+      (∑ k ∈ range (n + 1),
+        |numberFieldMangoldt K k - numberFieldMangoldt L k - relativeDedekindPrimeScore K L k|) ≤
+        D * Real.exp (θ * Real.log n) := by
   let g (k : ℕ) :=
     ‖LSeries.term (RationalPrimePowers.higherCoefficients (relativeCoeff K L)) (θ : ℂ) k‖
   have hg : Summable g := RationalPrimePowers.correction_summable_norm
@@ -112,11 +112,8 @@ theorem relativeDedekindPrimePrefix_error {θ : ℝ} (hθ : 1 / 2 < θ) :
   let D := ∑' k : ℕ, g k
   refine ⟨D, tsum_nonneg (fun k ↦ norm_nonneg _), fun n hn ↦ ?_⟩
   have hn_pos : (0 : ℝ) < n := by exact_mod_cast Nat.succ_le_iff.mp hn
-  rw [← sum_sub_distrib, mul_comm θ (Real.log n), ← Real.rpow_def_of_pos hn_pos]
+  rw [mul_comm θ (Real.log n), ← Real.rpow_def_of_pos hn_pos]
   calc
-    _ ≤ ∑ k ∈ range (n + 1),
-        |numberFieldMangoldt K k - numberFieldMangoldt L k - relativeDedekindPrimeScore K L k| :=
-      abs_sum_le_sum_abs _ _
     _ = ∑ k ∈ range (n + 1), g k * (k : ℝ) ^ θ :=
       sum_congr rfl (fun k _ ↦ relativePrefix_error_term K L θ k)
     _ ≤ ∑ k ∈ range (n + 1), g k * (n : ℝ) ^ θ := by
@@ -128,6 +125,17 @@ theorem relativeDedekindPrimePrefix_error {θ : ℝ} (hθ : 1 / 2 < θ) :
     _ ≤ D * (n : ℝ) ^ θ := by
       rw [← sum_mul]
       exact mul_le_mul_of_nonneg_right (hg.sum_le_tsum _ (fun k _ ↦ norm_nonneg _)) (by positivity)
+
+/-- The full prefix and the prime-only prefix differ by at most a constant
+times `n ^ θ` for all `θ > 1/2`, without a zero-location hypothesis. -/
+theorem relativeDedekindPrimePrefix_error {θ : ℝ} (hθ : 1 / 2 < θ) :
+    ∃ D ≥ 0, ∀ n : ℕ, 1 ≤ n →
+      |(∑ k ∈ range (n + 1), (numberFieldMangoldt K k - numberFieldMangoldt L k)) -
+        (∑ k ∈ range (n + 1), relativeDedekindPrimeScore K L k)| ≤ D * Real.exp (θ * Real.log n) := by
+  obtain ⟨D, hD, h⟩ := relativeDedekindPrimePrefix_abs_error_sum K L hθ
+  refine ⟨D, hD, fun n hn ↦ ?_⟩
+  rw [← sum_sub_distrib]
+  exact (abs_sum_le_sum_abs _ _).trans (h n hn)
 
 theorem relativeDedekindPrimePrefix_iff :
     RelativeDedekindPrimePrefixUpperBound K L ↔ RelativeDedekindPrefixUpperBound K L := by
@@ -151,19 +159,66 @@ private theorem not_dvd_discr_of_natAbs_lt (F : Type*) [Field F] [NumberField F]
   have hd : p ∣ (discr F).natAbs := by simpa using Int.natAbs_dvd_natAbs.mpr h
   exact hF.not_ge (Nat.le_of_dvd (Int.natAbs_pos.mpr (discr_ne_zero F)) hd)
 
+private theorem relativeGoodPrimeScore_eq_of_discr_lt {p : ℕ}
+    (hp : max (discr K).natAbs (discr L).natAbs < p) :
+    relativeGoodPrimeScore K L p = relativeDedekindPrimeScore K L p := by
+  by_cases hPrime : p.Prime
+  · have hK := not_dvd_discr_of_natAbs_lt K ((le_max_left _ _).trans_lt hp)
+    have hL := not_dvd_discr_of_natAbs_lt L ((le_max_right _ _).trans_lt hp)
+    simp [relativeGoodPrimeScore, relativeGoodPrime, hPrime, hK, hL]
+  · simp [relativeGoodPrimeScore, relativeGoodPrime, hPrime, relativeDedekindPrimeScore,
+      dedekindPrimeScore_nonprime K hPrime, dedekindPrimeScore_nonprime L hPrime]
+
 theorem relativeGoodPrimePrefix_iff :
     CofinalWindowPrefixUpperBound (relativeGoodPrimeScore K L) ↔
       RelativeDedekindPrefixUpperBound K L := by
   rw [← relativeDedekindPrimePrefix_iff K L]
-  apply cofinalWindowPrefixUpperBound_iff_of_eventually_eq
+  exact cofinalWindowPrefixUpperBound_iff_of_eventually_eq
     (N := max (discr K).natAbs (discr L).natAbs + 1)
-  intro p hp
-  by_cases hPrime : p.Prime
-  · have hK := not_dvd_discr_of_natAbs_lt K ((le_max_left _ _).trans_lt (Nat.lt_of_succ_le hp))
-    have hL := not_dvd_discr_of_natAbs_lt L ((le_max_right _ _).trans_lt (Nat.lt_of_succ_le hp))
-    simp [relativeGoodPrimeScore, relativeGoodPrime, hPrime, hK, hL]
-  · simp [relativeGoodPrimeScore, relativeGoodPrime, hPrime, relativeDedekindPrimeScore,
-      dedekindPrimeScore_nonprime K hPrime, dedekindPrimeScore_nonprime L hPrime]
+    (fun _ hp ↦ relativeGoodPrimeScore_eq_of_discr_lt K L (Nat.lt_of_succ_le hp))
+
+/-- Higher powers and primes dividing either discriminant contribute at
+most `D * n ^ θ` in absolute mass, even before taking the signed sum. -/
+theorem relativeGoodPrimePrefix_abs_error_sum {θ : ℝ} (hθ : 1 / 2 < θ) :
+    ∃ D ≥ 0, ∀ n : ℕ, 1 ≤ n →
+      (∑ k ∈ range (n + 1),
+        |numberFieldMangoldt K k - numberFieldMangoldt L k - relativeGoodPrimeScore K L k|) ≤
+        D * Real.exp (θ * Real.log n) := by
+  obtain ⟨C, hC, hHigher⟩ := relativeDedekindPrimePrefix_abs_error_sum K L hθ
+  let N := max (discr K).natAbs (discr L).natAbs + 1
+  let e (k : ℕ) := |relativeDedekindPrimeScore K L k - relativeGoodPrimeScore K L k|
+  let R := ∑ k ∈ range N, e k
+  have hR : 0 ≤ R := sum_nonneg fun _ _ ↦ abs_nonneg _
+  refine ⟨C + R, add_nonneg hC hR, fun n hn ↦ ?_⟩
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hRamified : ∑ k ∈ range (n + 1), e k ≤ R := by
+    calc
+      _ = ∑ k ∈ (range (n + 1)).filter (· < N), e k := by
+        rw [sum_filter]
+        apply sum_congr rfl
+        intro k _
+        by_cases hk : k < N
+        · simp only [hk, ite_true]
+        · have hEq := relativeGoodPrimeScore_eq_of_discr_lt K L (Nat.lt_of_succ_le (not_lt.mp hk))
+          simp [hk, e, hEq]
+      _ ≤ R := sum_le_sum_of_subset_of_nonneg
+        (fun _ hk ↦ mem_range.mpr (mem_filter.mp hk).2) (fun _ _ _ ↦ abs_nonneg _)
+  calc
+    _ ≤ ∑ k ∈ range (n + 1),
+        (|numberFieldMangoldt K k - numberFieldMangoldt L k - relativeDedekindPrimeScore K L k| + e k) :=
+      sum_le_sum fun k _ ↦ by
+        dsimp only [e]
+        convert abs_add_le (numberFieldMangoldt K k - numberFieldMangoldt L k - relativeDedekindPrimeScore K L k)
+          (relativeDedekindPrimeScore K L k - relativeGoodPrimeScore K L k) using 2
+        ring
+    _ ≤ C * Real.exp (θ * Real.log n) + R := by
+      rw [sum_add_distrib]
+      exact add_le_add (hHigher n hn) hRamified
+    _ ≤ (C + R) * Real.exp (θ * Real.log n) := by
+      rw [add_mul]
+      have hθ0 : 0 ≤ θ := by linarith
+      exact add_le_add le_rfl (le_mul_of_one_le_right hR
+        (Real.one_le_exp (mul_nonneg hθ0 (Real.log_nonneg hn'))))
 
 /-- The completely split primes of the lower field which are unramified
 in both fields, through the integer cutoff `n` inclusive. -/
@@ -245,6 +300,7 @@ theorem dedekindZetaRH_of_dirichlet_and_nonabelian_good_prime_prefix_upper_bound
 #print axioms relativeDedekindPrimePrefix_error
 #print axioms relativeDedekindPrimePrefix_iff
 #print axioms relativeGoodPrimePrefix_iff
+#print axioms relativeGoodPrimePrefix_abs_error_sum
 #print axioms relativeGoodPrimePrefix_eq_nonsplit
 #print axioms relativeGoodPrimePrefix_le_of_product_dvd
 #print axioms dedekindZetaRH_of_dirichlet_and_nonabelian_relative_prime_prefix_upper_bounds

@@ -102,7 +102,7 @@ bW(x/n)=(a/n-b/2)_+-(a/n-b)_+.
 
 These are the local ramps at partner orders $b/2$ and $b$ for the same order $a$. A determinant proof for this weight would need to control their difference in one comparison. [Cutoff identity](TwoCutoffRamp.lean#L16) · [Rubinstein, equation (12.14)](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf#page=39)
 
-I can state the same cumulative condition with ordinary rational primes unramified in both fields. For each $\varepsilon>0$, the higher prime powers change the prefix by at most $O(n^{1/2+\varepsilon})$. The finitely many ramified primes add a bounded correction. The window can keep its width and exponent. [Equivalent Lean premise](DedekindRelativePrimePrefix.lean#L154)
+I can state the same cumulative condition with ordinary rational primes unramified in both fields. For each $\varepsilon>0$, the higher prime powers change the prefix by at most $O(n^{1/2+\varepsilon})$. The finitely many ramified primes add a bounded correction. The window can keep its width and exponent. [Equivalent Lean premise](DedekindRelativePrimePrefix.lean#L172)
 
 Let $C_K(n)$ be the sum of $\log p$ over the good primes $p\le n$ that split completely in the lower field $K$. Let $B(n)$ be the sum over the subset that fails to split completely in the upper field $L$. Write $d_J=[J:\mathbb Q]$. The cumulative score is
 ```math
@@ -112,7 +112,28 @@ Suppose a positive integer $N$ is divisible by $p^r$ for every prime in the subs
 ```math
 S(n)\le \frac{d_L}{r}\log N-(d_L-d_K)C_K(n).
 ```
-To use this with the two-cutoff theorem, the right side needs an upper bound of order $n^{1/2+\varepsilon}$ at every integer cutoff in arbitrarily late windows of the prescribed width. The all-field theorem still takes the rational Dirichlet critical-line result and this arithmetic input. [Exact score](DedekindRelativePrimePrefix.lean#L177) · [Divisibility bound](DedekindRelativePrimePrefix.lean#L197) · [All-field implication](DedekindRelativePrimePrefix.lean#L232)
+To use this with the two-cutoff theorem, the right side needs an upper bound of order $n^{1/2+\varepsilon}$ at every integer cutoff in arbitrarily late windows of the prescribed width. The all-field theorem takes the rational Dirichlet critical-line result and this arithmetic input. [Exact score](DedekindRelativePrimePrefix.lean#L232) · [Divisibility bound](DedekindRelativePrimePrefix.lean#L252) · [All-field implication](DedekindRelativePrimePrefix.lean#L287)
+
+### The factorial index for the discriminant −23 sextic
+
+Pierrick Bousseau's explanation of the distinguished and idle derivative orders on RH Polymath prompted this factorial model. Here $b=\lfloor x/2\rfloor$ is the lower cap, $2b$ is the upper cap, and $a=\lfloor 2bx\rfloor$. For a squarefree integer $Q$ and $x\ge2$, put
+
+```math
+I_x(Q)=\frac{\gcd(a!,Q^{2b})}{\gcd(a!,Q^b)}.
+```
+
+For $p\mid Q$, its valuation in this index is $\lfloor 2bW(x/p)\rfloor$. At $p\le x$ both gcds reach their caps, so their difference is $b$. At $p>x$, the inequality $a\le x^2<p^2$ leaves only the first term in Legendre's formula. Dividing the log index by $2b$ therefore loses at most $5\log(2x)$ from the weighted prime mass. [Valuation and rounding](FactorialTwoCutoffIndex.lean) · [Alpöge's note on multiplicity](https://alpo.ge/remark.pdf) · [Rubinstein, equation (12.14)](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf#page=39)
+
+Let $P$ be the product of primes through $\lfloor 2x\rfloor$ that split completely in $\mathbb Q(\sqrt{-23})$, with $23$ omitted. Let $D$ be the nonnegative gcd of the coefficients of the remainder of $\prod_{0\le k<\lfloor2x\rfloor}(X-k)$ modulo $X^3-X-1$. At each prime in $P$, Lean proves that $p\mid D$ exactly when $p$ splits completely in the sextic. Thus $J_{\mathrm{non}}=I_x(P/\gcd(P,D))$ reads the nonsplit primes and $J_{\mathrm{all}}=I_x(P)$ reads every prime in the comparison. [Polynomial split test](Discriminant23FactorialSplitMask.lean) · [Application to the sextic](Discriminant23FactorialTwoCutoff.lean)
+
+The signed score for degrees six and two is approximated by one explicit ratio
+
+```math
+R(x)=\frac{J_{\mathrm{non}}^3}{J_{\mathrm{all}}^2},
+\qquad \frac{\log R(x)}{b}.
+```
+
+The weighted unramified score minus $\log R(x)/b$ lies between $-20\log(2x)$ and $30\log(2x)$. The Mellin comparison absorbs this rounding and the prime powers. With the rational Dirichlet critical-line input, the remaining premise for this sextic is an upper bound $\log R(x)/b\le Cx^{1/2+\varepsilon}$ throughout arbitrarily late windows $[Y,Y^{1+\delta}]$, with $C,\delta>0$ allowed to depend on $\varepsilon>0$. [Mellin area transfer](DedekindFactorialCutoffArea.lean) · [Sextic theorem and exact premise](Discriminant23FactorialTwoCutoff.lean)
 
 ## Ordered readings on a Dottie disk
 
@@ -155,6 +176,14 @@ For the two-cutoff criterion, use the same imports and add the compiled output o
 ~~~
 
 [Two-cutoff replay and axiom reports](dedekind-relative-two-cutoff-replay-and-axioms.txt) · [Prime-only prefix replay](dedekind-relative-prime-prefix-replay-and-axioms.txt)
+
+For the factorial index, add both the compiled two-cutoff output and the compiled [discriminant-23 prime-log replay](discriminant23-after-axiom.md#replay) to `$imports`.
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -FactorialTwoCutoffIndex -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -OutputFolder '<fresh-output>'
+~~~
+
+[Factorial index source hashes, build results and axiom reports](dedekind-factorial-two-cutoff-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 
