@@ -1,0 +1,94 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+DedekindRelativeDottieSamples.lean SHA-256 5A2F11292C4ED3A7FEF5743F67D73CE63E3DD34B1E74649B6CCD2CC6A74B1C48
+def FieldTarget.HasDottieCompletedCrossProductSamples : (K L : Type) →
+  [inst : Field K] → [NumberField K] → [inst : Field L] → [NumberField L] → ℝ → ℕ → Prop :=
+fun K L [Field K] [NumberField K] [Field L] [NumberField L] T n =>
+  ∃ RK RL,
+    1 ≤ RK ∧
+      1 ≤ RL ∧
+        ∃ m,
+          0 < m ∧
+            ∃ axis,
+              ‖axis‖ = 1 ∧
+                ∃ M margin tailK tailL,
+                  0 < M ∧
+                    0 < margin ∧
+                      2 * ∫ (t : ℝ) in Ioi RK, ‖(Theta.mixedThetaPair K).f t - (Theta.mixedThetaPair K).f₀‖ ≤ tailK ∧
+                        2 * ∫ (t : ℝ) in Ioi RL, ‖(Theta.mixedThetaPair L).f t - (Theta.mixedThetaPair L).f₀‖ ≤ tailL ∧
+                          ∀ a ∈ contourQuarterTurns,
+                            ∀ j ≤ m,
+                              have v :=
+                                rationalContourSample (dottieScaledRightCenter T n) (dottieScaledRadius n) a m j;
+                              have A := mixedThetaCompletedTruncation L RL v;
+                              have B := mixedThetaCompletedTruncation K RK v;
+                              have eA := mixedThetaCompletedSampleError L RL tailL T n m;
+                              have eB := mixedThetaCompletedSampleError K RK tailK T n m;
+                              ‖B‖ + eB ≤ M ∧ (axis * (A * (starRingEnd ℂ) B)).im + eA * (‖B‖ + eB) + ‖A‖ * eB ≤ -margin
+def FieldTarget.HasCofinalDottieCrossProductSamples : (K L : Type) →
+  [inst : Field K] → [NumberField K] → [inst : Field L] → [NumberField L] → Prop :=
+fun K L [Field K] [NumberField K] [Field L] [NumberField L] =>
+  ∀ (N : ℕ),
+    ∃ M,
+      N ≤ M ∧
+        ∀ (ε : ℝ),
+          0 < ε →
+            ∀ (w : ℂ),
+              w.im ∈ Icc 0 ↑M →
+                1 / 2 + ε ≤ w.re →
+                  w.re ≤ 31 / 32 →
+                    ∃ a,
+                      w ∈ Metric.ball (dottieScaledRightCenter (↑a).1 (↑a).2) (dottieScaledRadius (↑a).2) ∧
+                        HasDottieCompletedCrossProductSamples K L (↑a).1 (↑a).2
+dedekindZetaRH_of_solvable_normalClosure_relative_samples : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K]
+  [Group.IsSolvable Gal(RationalNormalClosure K/ℚ)],
+  (∀ (m : ℕ) [inst : NeZero m] (χ : DirichletCharacter ℂ m), StripZerosOnLine (DirichletCharacter.LFunction χ)) →
+    (let L := RationalNormalClosure K;
+      HasCofinalDottieCrossProductSamples (↥(IntermediateField.fixedField (commutator Gal(L/ℚ)))) L) →
+      DedekindZetaRH K
+'FieldTarget.norm_cross_product_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.completedRelativeReading_boundary_of_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_of_solvable_relative_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_of_solvable_galois_relative_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.dedekindZetaRH_of_solvable_normalClosure_relative_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindRelativeDottieSamples exit=0
+DedekindLocalDottieComparison.lean SHA-256 37A6503DB9907D7C897C1893A834D59C7670A6CC7ECC871FC65AAEAA172B5A36
+allDedekindRH_of_CM_and_local_cross_product_covers : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K]
+  [IsCMField K],
+  (∀ (L : Type) [inst : Field L] [inst_3 : NumberField L] [IsCMField L],
+      ∃ F, IsPoleRemovedDedekindZeta L F ∧ ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+    (∀ (L : Type) [inst_3 : Field L] [inst_4 : NumberField L] [IsGalois ℚ L],
+        (∃ ζ, IsPrimitiveRoot ζ 12) → ¬IsCMField L → HasDottieCrossProductCoverToSevenEighths K L) →
+      ∀ (L : Type) [inst : Field L] [inst_3 : NumberField L], DedekindZetaRH L
+'FieldTarget.mixedThetaCompleted_cross_product_boundary_of_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.mixedTheta_ne_zero_of_local_weighted_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.mixedTheta_ne_zero_of_local_cross_product_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.dedekindZetaRH_of_local_cross_product_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.allDedekindRH_of_CM_and_local_cross_product_covers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindLocalDottieComparison exit=0
+DedekindSimpleZeroCounts.lean SHA-256 397D0076E085C73EEC135CD5B86CF0CF7BA7AB3515098896EE78629F767F6ADA
+dedekindZetaRH_iff_cofinal_mixedTheta_excess_le_three : ∀ (K L : Type) [inst : Field K] [inst_1 : NumberField K]
+  [inst_2 : Field L] [inst_3 : NumberField L],
+  DedekindZetaRH K →
+    (∀ (w : ℂ),
+        0 < w.re → w.re < 1 → analyticOrderNatAt (mixedThetaContinuation L) w = 1 → mixedThetaContinuation K w = 0) →
+      (DedekindZetaRH L ↔
+        ∀ (H : ℝ),
+          ∃ T,
+            H ≤ T ∧
+              ((mixedThetaCountingFunction L).stripZeroCount T fun x => True) ≤
+                ((mixedThetaCountingFunction L).stripZeroCount T fun w => w.re = 1 / 2) + 3)
+'FieldTarget.stripZerosOnLine_of_cofinal_excess_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_iff_cofinal_mixedTheta_excess_le_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+DedekindSimpleZeroCounts exit=0
