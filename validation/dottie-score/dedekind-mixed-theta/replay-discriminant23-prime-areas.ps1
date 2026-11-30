@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][string] $LeanBin,
     [Parameter(Mandatory)][string[]] $ImportPaths,
-    [Parameter(Mandatory)][string] $OutputFolder
+    [Parameter(Mandatory)][string] $OutputFolder,
+    [switch] $GeneralDedekind
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,13 +20,24 @@ $imports = foreach ($path in $ImportPaths) {
     $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($path)
 }
 $output = (New-Item -ItemType Directory -Force -Path $OutputFolder).FullName
-$modules = [ordered]@{
-    Discriminant23RealFold = 2
-    DyadicWindowArea = 4
-    Discriminant23PrimeArea = 2
-    DedekindCyclotomicRightInput = 2
-    Discriminant23PrimeAreaClosure = 2
-    S3CentralClassMajorant = 3
+$modules = if ($GeneralDedekind) {
+    [ordered]@{
+        DedekindRationalPrimeFibers = 2
+        DedekindEulerByRationalPrime = 1
+        DyadicWindowArea = 4
+        DedekindRationalLogDerivative = 5
+        DedekindZetaRegularization = 3
+        DedekindPositivePrimeArea = 6
+    }
+} else {
+    [ordered]@{
+        Discriminant23RealFold = 2
+        DyadicWindowArea = 4
+        Discriminant23PrimeArea = 2
+        DedekindCyclotomicRightInput = 2
+        Discriminant23PrimeAreaClosure = 2
+        S3CentralClassMajorant = 3
+    }
 }
 $oldLeanPath = $env:LEAN_PATH
 $oldThreads = $env:LEAN_NUM_THREADS
