@@ -84,16 +84,18 @@ def HasDottieCompletedCrossProductSamples (K L : Type) [Field K] [NumberField K]
         ‖B‖ + eB ≤ M ∧
           (axis * (A * conj B)).im + eA * (‖B‖ + eB) + ‖A‖ * eB ≤ -margin
 
-theorem completedRelativeReading_boundary_of_samples (K L : Type) [Field K] [NumberField K]
-    [Field L] [NumberField L] {g : ℂ → ℂ}
-    (hprod : ∀ w : ℂ, w ≠ 1 → mixedThetaContinuation L w = g w * mixedThetaContinuation K w)
+/-- The sample enclosure gives a boundary bound before using a factorization. -/
+theorem mixedThetaCompleted_cross_product_boundary_of_samples
+    (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]
     {T : ℝ} {n : ℕ} (hsamples : HasDottieCompletedCrossProductSamples K L T n) :
-    HasDottieBoundarySign (completedRelativeReading K L g) T n := by
+    ∃ (axis : ℂ) (M margin : ℝ), ‖axis‖ = 1 ∧ 0 < M ∧ 0 < margin ∧
+      ∀ w ∈ Metric.sphere (dottieScaledRightCenter T n) (dottieScaledRadius n),
+        ‖mixedThetaCompletedReading K w‖ ≤ M ∧
+        (axis * (mixedThetaCompletedReading L w * conj (mixedThetaCompletedReading K w))).im ≤
+          -margin := by
   obtain ⟨RK, RL, hRK, hRL, m, hm, axis, haxis, M, margin, tailK, tailL, hM, hmargin,
     hKtail, hLtail, hdata⟩ := hsamples
-  refine ⟨axis, margin / M ^ 2, div_pos hmargin (pow_pos hM 2), ?_⟩
-  simp only [← neg_div]
-  apply completedRelativeReading_boundary_of_cross_product K L hprod hM hmargin
+  refine ⟨axis, M, margin, haxis, hM, hmargin, ?_⟩
   intro w hw
   let c := dottieScaledRightCenter T n
   let r := dottieScaledRadius n
@@ -122,6 +124,17 @@ theorem completedRelativeReading_boundary_of_samples (K L : Type) [Field K] [Num
     simpa only [norm_mul, haxis, one_mul] using he
   rw [mul_sub, sub_im] at hi
   linarith only [hi, hSign]
+
+theorem completedRelativeReading_boundary_of_samples (K L : Type) [Field K] [NumberField K]
+    [Field L] [NumberField L] {g : ℂ → ℂ}
+    (hprod : ∀ w : ℂ, w ≠ 1 → mixedThetaContinuation L w = g w * mixedThetaContinuation K w)
+    {T : ℝ} {n : ℕ} (hsamples : HasDottieCompletedCrossProductSamples K L T n) :
+    HasDottieBoundarySign (completedRelativeReading K L g) T n := by
+  obtain ⟨axis, M, margin, haxis, hM, hmargin, hbound⟩ :=
+    mixedThetaCompleted_cross_product_boundary_of_samples K L hsamples
+  refine ⟨axis, margin / M ^ 2, div_pos hmargin (pow_pos hM 2), ?_⟩
+  simpa only [← neg_div] using
+    completedRelativeReading_boundary_of_cross_product K L hprod hM hmargin hbound
 
 /-- A sufficient cofinal condition for the sampled relative-factor route. Analytic
 clearance and the finite subcover follow from the existing band proofs. -/
