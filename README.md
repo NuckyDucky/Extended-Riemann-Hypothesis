@@ -125,6 +125,22 @@ The first difference recovers $a(w)=i\overline{D(Q_\eta)}/2$. The second recover
 
 Lean gives $\zeta_E(w)=0$ exactly when $\mathcal Z(w/2;1)=J(w/2;1)$, $\beta(w)=0$, or $D(Q_\eta)=0$. The signed boundary bounds give $D(Q_\eta)\ne0$ on the chosen right disk and on its reflection, shrinking the region where I still need to search for Gaussian zeros. The ordinary and beta nonvanishing inputs then give the field exclusion at that $w$. [Three zero tests](lean-ideal73/ArchivedQuarticSpectralAddress.lean#L55) · [Disk and reflection](lean-ideal73/ArchivedQuarticZeroTransport.lean#L110) · [Field exclusion](validation/dottie-score/DottieProductionField.lean#L13)
 
+### Quaternion place swaps at 73
+
+I use the two Gaussian factors $P_\pm=3\pm8j$ to track the places above $73$ through prime powers. Lean checks that both $q=i+k$ and $q=i+2k$, of reduced norms $2$ and $5$, satisfy
+
+$$
+P_+^m q=qP_-^m \qquad (m\ge 1).
+$$
+
+Squaring doubles $m$ on one path. Conjugation by $q$ exchanges the paths at the same $m$. Since $(i+2k)^2=-5$ is central, two applications of that conjugation restore the original place. The product identity is an example of metacommutation of Hurwitz primes. [Swap at every exponent](validation/quaternion-place-paths/QuaternionPlaceMatrices.lean#L72) · [Norm-2 and norm-5 calculations](validation/quaternion-place-paths/QuaternionDottieSwap.lean#L16) · [Henry Cohn and Abhinav Kumar, *Metacommutation of Hurwitz primes* (2015)](https://doi.org/10.1090/S0002-9939-2014-12358-6)
+
+I represent the quaternion by a $2\times2$ matrix over $\mathbb Z/73^r\mathbb Z$. Each diagonal entry reads one Gaussian place, and the entries agree when reduced from $73^{r+1}$ to $73^r$. In the Gaussian Hecke factor $L_{\rm G}$ of this quartic, the two places contribute $(-1)^m$ and $1$ to the coefficient of $73^{-mw}$ in $-L_{\rm G}'(w)/L_{\rm G}(w)$, before the common factor $\log 73$. Their sum at odd $m$ is zero. The matrix still distinguishes the two places at each of those exponents. [Matrix representation and inverse](validation/quaternion-place-paths/QuaternionPlaceMatrices.lean#L18) · [Compatible lifts](validation/quaternion-place-paths/QuaternionPlaceLifts.lean#L90) · [Quartic residues and ordered coefficients](validation/quaternion-place-paths/QuaternionPrimePowerPaths.lean#L62)
+
+To compare with the Dottie lift, I set $a=P_+/\sqrt{73}$, $b=P_-/\sqrt{73}=a^{-1}$, and $L=\log a$ in the $1,j$ plane. The first Dottie step takes $(1,1)$ to $(a,b)$. For imaginary $L$, the same quaternion conjugation takes the return $R_L(z)=e^{L e^{-Lz}}$ to $R_{-L}(\bar z)$, exchanging the two exponential stages. Lean gives $F_L(a,b)\ne(a^2,b^2)$ for every $L$. [Dottie return and sign exchange](validation/quaternion-place-paths/QuaternionDottieSwap.lean#L61) · [First step and squaring test](validation/quaternion-place-paths/QuaternionDottieSwap.lean#L102)
+
+The quaternion ring also gives a factorization at $3$. Lean checks that $3$ is prime in the Gaussian integers and that $3=(1+i+j)(1-i-j)$ in the integral quaternions, with both factors of reduced norm $3$. [Factorization at 3](validation/quaternion-place-paths/QuaternionDottieSwap.lean#L36) · [Reproduce these proofs](validation/quaternion-place-paths/README.md)
+
 ### Gaussian certificates
 
 For $w=\tfrac12+x+it$ with $|x|\le1/20$ and $|t|\le27/100$, the kernel certificate proves that the imaginary part of the completed reading is $xtS(x,t)$ with $S(x,t)>400{,}000$. It also proves that every zero of the completed reading in this rectangle has $\Re w=1/2$. [Exact kernel statements](verification/quartic-kernel/source/QuarticVerifiedKernel.lean#L18) · [Replay commands](verification/quartic-kernel/README.md#run-the-replay) · [Kernel certificate output](verification/quartic-kernel/evidence/certificate.txt#L7449-L7452)
