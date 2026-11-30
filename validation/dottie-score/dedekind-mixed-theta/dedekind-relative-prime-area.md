@@ -46,6 +46,24 @@ The positive area measures excess above the relative nonsplit fraction $1-d_K/d_
 
 In Alpöge's proof, the differentiation order and the length of the chain are separate parameters. The local gain uses $(a/p^h-w)_+$, and the size comparison gives a factor equal to the number of lifts on the prime remainder. A proof by this method for the relative area would need a corresponding divisibility gain for the primes counted by $B_{L/K}$ and a size estimate whose main term matches $(d_L-d_K)C_K$ in the cell score. The two arguments also use different weights, so a weighted lift estimate needs a matching area or Mellin implication. [Alpöge's description of the role of multiplicity](https://alpo.ge/remark.pdf) · [Rubinstein, §§5 and 12](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf)
 
+## The theta-lift cutoff
+
+Let $H$ be the quotient of the pole-removed Dedekind zetas of the upper and lower fields $L$ and $K$. Set $F=-H'/H$ and $c=F(1)$. The raw coefficients of $F$ on $\Re s>1$ are the upper field's ideal von Mangoldt coefficients minus the lower field's. The centered sum is
+
+$$
+R(x)=\sum_{n\le x}\bigl(\Lambda_L(n)-\Lambda_K(n)\bigr)(x/n-1)_+-cx.
+$$
+
+Lean checks the coefficients at every prime power and the Mellin transform $(F(s)-cs)/(s(s-1))$. The continuation removes the singularity at $s=1$. At a real zero $\rho$ in $(1/2,1)$, of multiplicity $m$, the residue is $m/(\rho(1-\rho))>0$. This fixes the direction of the upper bound. [Coefficient formula](DedekindRelativeRampArea.lean) · [Mellin transform](RampLogMellin.lean) · [Pole and area proof](RampWindowPoleData.lean) · [Rubinstein, §5](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf#page=13)
+
+For every $0<\kappa<1/2$, the input is a width $\delta>0$ and arbitrarily large $U$ such that
+
+$$
+\int_U^{(1+\delta)U}\max(e^{-u/2}R(e^u),0)\,du\le e^{\kappa U}.
+$$
+
+Given rational Dirichlet GRH, Lean needs this bound only for each nonabelian rational Galois field over its maximal abelian subfield. The resulting theorem covers every number field. [All-field implication](DedekindRelativeRampArea.lean#L153)
+
 ## Ordered readings on a Dottie disk
 
 At a recovered input $w$, let $A(w)$ be the upper completed mixed-theta reading and $B(w)$ the lower one. I store both in $Q=A+Bj$. The difference $jQk-kQj$ recovers $A$ through $2i\overline A$. After right multiplication by $j$, the same difference recovers $-B$ through $-2i\overline B$. Lean checks the pair after the chart and its inverse, then identifies $A/B$ with $(\Gamma_L/\Gamma_K)(R_L/R_K)$ at that same input. [Quaternion recovery and quotient identity](DedekindRelativePaintedDottie.lean)
@@ -71,6 +89,14 @@ Add the compiled relative split-prime output to `$imports` to replay the relativ
 ~~~
 
 [Relative nonsplit replay and axiom reports](dedekind-relative-nonsplit-replay-and-axioms.txt)
+
+For the centered ramp, add the compiled relative split-prime output and the compiled spectral-log replay to the import paths. Pass the pinned Deicyde source path from that replay.
+
+~~~powershell
+& ./replay-discriminant23-prime-areas.ps1 -RelativeRampArea -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -LandauSource '<pinned-Deicyde-src>' -OutputFolder '<fresh-output>'
+~~~
+
+[Centered ramp replay and axiom reports](dedekind-relative-ramp-replay-and-axioms.txt)
 
 For the painted disk theorem, add the output of the relative split-prime replay to `$imports`, along with the compiled outputs from `replay.ps1 -RelativeDottie` and `replay-discriminant23-spectral-log.ps1`. Then run
 
