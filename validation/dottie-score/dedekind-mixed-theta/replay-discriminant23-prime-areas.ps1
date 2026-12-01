@@ -25,6 +25,7 @@ param(
     [switch] $ThreeOrder,
     [switch] $WeylJetTransport,
     [switch] $SignedWeylProjection,
+    [switch] $FiniteWeil,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -44,7 +45,7 @@ if ($OriginalSpectralChart) {
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
         $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
-        $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or
+        $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or
         $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
@@ -74,7 +75,7 @@ $modules = if ($OriginalSpectralChart) {
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
         $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
-        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -241,7 +242,7 @@ if ($PolarizedTheta) {
     }
     $modules['Discriminant23PolarizedTheta'] = 20
 }
-if ($ThreeOrder) {
+if ($ThreeOrder -or $FiniteWeil) {
     $modules['Discriminant23ThreeOrder'] = 20
 }
 if ($WeylJetTransport) {
@@ -249,6 +250,9 @@ if ($WeylJetTransport) {
 }
 if ($SignedWeylProjection) {
     $modules['LiuSignedWeylProjection'] = 5
+}
+if ($FiniteWeil) {
+    $modules['Discriminant23FiniteWeil'] = 8
 }
 if ($CubicEulerReadings) {
     $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
@@ -328,7 +332,8 @@ try {
                 ($module -notin @('FactorialTwoCutoffIndex', 'Discriminant23CutoffAudit',
                         'Discriminant23CubicUnit', 'Discriminant23ThetaCoupling',
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
-                        'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection') -and
+                        'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection',
+                        'Discriminant23FiniteWeil') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
