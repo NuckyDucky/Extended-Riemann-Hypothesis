@@ -278,6 +278,12 @@ if ($PrimeHorn) {
     $modules['PrimeHornSexticVolume'] = 6
     $modules['PrimeHornWindowBounds'] = 6
     $modules['PrimeHornSexticWindow'] = 3
+    $modules['PrimeHornOrderedPath'] = 6
+    $modules['PrimeHornOutsideIn'] = 10
+    $modules['PrimeHornCrossings'] = 7
+    $modules['PrimeHornCrossingGaps'] = 9
+    $modules['PrimeHornFlipData'] = 2
+    $modules['PrimeHornFlip829'] = 4
 }
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
@@ -395,7 +401,7 @@ try {
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
                         'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection',
                         'Discriminant23FiniteWeil', 'WeightedThetaPaint', 'PrimitiveThetaMinors', 'SexticThetaRoot',
-                        'SexticFrobeniusGram', 'SexticOppositeTrace', 'PrimeHornFrobenius', 'PrimeHornWindowBounds') -and
+                        'SexticFrobeniusGram', 'SexticOppositeTrace', 'PrimeHornFrobenius', 'PrimeHornWindowBounds', 'PrimeHornFlipData') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
