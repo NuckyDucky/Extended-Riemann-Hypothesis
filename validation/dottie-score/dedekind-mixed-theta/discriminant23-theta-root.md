@@ -28,6 +28,8 @@ At one reversible chart address, keep the constant Fourier component and pack th
 
 For a block matrix $k$ invertible over a commutative ring, write $h=k^{-1}$. The primitive column and covector minors obey $\det k_{11}=(\det k)\det h_{22}$. This gives the determinant-character matching factor in Baiying Liu's equation (69) on these tests. For the three-label positive frame, the determinant is $-1$ and the product of the row entries is $23/27$. Away from $3$ and $23$ every entry is therefore a unit in the residue splitting field. Powers of a single entry remain units there. A determinant proof of the window estimate still needs local derivative divisibility and a size bound for the same global family. [Primitive minor comparison](PrimitiveThetaMinors.lean) · [Liu, §17.2, equation (69)](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=139)
 
+The Frobenius pairing of these three derivative labels gives a single integer for each dyadic window. Its logarithm recovers the three-cycle prime sum with an explicit error from the smaller primes. [Frobenius pairing, denominator and error bound](discriminant23-frobenius-gram.md)
+
 ## Reproducibility
 
 Use the pinned Lean 4.35.0-rc3 field environment and the imports from the ordered-spectrum and theta-coupling replays. From this directory, run the following in PowerShell 7.4 or later with the Lean bin directory and compiled import directories from those replays. The four modules compile into a fresh output directory and the runner checks 27 axiom reports. [Replay script](replay-discriminant23-prime-areas.ps1) · [Recorded replay](discriminant23-theta-root-replay.txt)
