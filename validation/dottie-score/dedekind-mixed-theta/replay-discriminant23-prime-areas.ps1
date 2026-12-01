@@ -30,6 +30,7 @@ param(
     [switch] $ThetaFrobenius,
     [switch] $ThetaTraceAverage,
     [switch] $ExactTraceArea,
+    [switch] $SexticOppositeTrace,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -53,7 +54,7 @@ if ($OriginalSpectralChart) {
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
         $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
         $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or
-        $ThetaRootWindow -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaRootWindow -or $SexticOppositeTrace -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -82,7 +83,8 @@ $modules = if ($OriginalSpectralChart) {
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
         $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
-        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or $ThetaRootWindow -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or
+        $ThetaRootWindow -or $SexticOppositeTrace -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -254,6 +256,14 @@ if ($ExactTraceArea) {
     $modules['SexticExactTraceWindow'] = 7
     $modules['SexticTraceArea'] = 6
 }
+if ($SexticOppositeTrace) {
+    if (-not $ThetaFrobenius -and -not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'SexticFrobeniusGram.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled theta Frobenius replay in -ImportPaths.'
+    }
+    $modules['SexticOppositeTrace'] = 5
+}
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
         Test-Path -LiteralPath (Join-Path $_ 'Discriminant23ThetaCoupling.olean') -PathType Leaf
@@ -357,7 +367,7 @@ try {
         if ($status -ne 0) { throw "$module failed with exit code $status." }
         $reports = [regex]::Matches(($result -join "`n"), 'depends on axioms: \[([^\]]*)\]')
         $reportCount = $reports.Count
-        if ($module -eq 'SexticFrobeniusGram') {
+        if ($module -in @('SexticFrobeniusGram', 'SexticOppositeTrace')) {
             $reportCount += [regex]::Matches(($result -join "`n"), 'does not depend on any axioms').Count
         }
         if ($reportCount -ne $modules[$module]) { throw "Wrong number of axiom reports for $module." }
@@ -370,7 +380,7 @@ try {
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
                         'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection',
                         'Discriminant23FiniteWeil', 'WeightedThetaPaint', 'PrimitiveThetaMinors', 'SexticThetaRoot',
-                        'SexticFrobeniusGram') -and
+                        'SexticFrobeniusGram', 'SexticOppositeTrace') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
