@@ -27,6 +27,7 @@ param(
     [switch] $SignedWeylProjection,
     [switch] $FiniteWeil,
     [switch] $ThetaRootWindow,
+    [switch] $ThetaFrobenius,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -34,6 +35,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ThetaFrobenius) { $ThetaRootWindow = $true }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $suffix = if ($IsWindows) { '.exe' } else { '' }
 $lean = Join-Path (Resolve-Path -LiteralPath $LeanBin).Path "lean$suffix"
@@ -229,6 +231,12 @@ if ($ThetaRootWindow) {
     $modules['SexticThetaRoot'] = 10
     $modules['SexticThetaWindow'] = 4
 }
+if ($ThetaFrobenius) {
+    $modules['SexticFrobeniusGram'] = 9
+    $modules['PrimeWindowDenominator'] = 6
+    $modules['SexticTracePrime'] = 4
+    $modules['SexticTraceLogWindow'] = 1
+}
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
         Test-Path -LiteralPath (Join-Path $_ 'Discriminant23ThetaCoupling.olean') -PathType Leaf
@@ -331,7 +339,11 @@ try {
         $result | Tee-Object -FilePath (Join-Path $output "$module.log")
         if ($status -ne 0) { throw "$module failed with exit code $status." }
         $reports = [regex]::Matches(($result -join "`n"), 'depends on axioms: \[([^\]]*)\]')
-        if ($reports.Count -ne $modules[$module]) { throw "Wrong number of axiom reports for $module." }
+        $reportCount = $reports.Count
+        if ($module -eq 'SexticFrobeniusGram') {
+            $reportCount += [regex]::Matches(($result -join "`n"), 'does not depend on any axioms').Count
+        }
+        if ($reportCount -ne $modules[$module]) { throw "Wrong number of axiom reports for $module." }
         foreach ($report in $reports) {
             $axioms = $report.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() }
             $allowed = @('propext', 'Classical.choice', 'Quot.sound')
@@ -340,7 +352,8 @@ try {
                         'Discriminant23CubicUnit', 'Discriminant23ThetaCoupling',
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
                         'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection',
-                        'Discriminant23FiniteWeil', 'WeightedThetaPaint', 'PrimitiveThetaMinors', 'SexticThetaRoot') -and
+                        'Discriminant23FiniteWeil', 'WeightedThetaPaint', 'PrimitiveThetaMinors', 'SexticThetaRoot',
+                        'SexticFrobeniusGram') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
