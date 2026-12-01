@@ -31,6 +31,7 @@ param(
     [switch] $ThetaTraceAverage,
     [switch] $ExactTraceArea,
     [switch] $SexticOppositeTrace,
+    [switch] $PrimeHorn,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -54,7 +55,7 @@ if ($OriginalSpectralChart) {
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
         $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
         $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or
-        $ThetaRootWindow -or $SexticOppositeTrace -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaRootWindow -or $SexticOppositeTrace -or $PrimeHorn -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -84,7 +85,7 @@ $modules = if ($OriginalSpectralChart) {
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
         $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
         $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or
-        $ThetaRootWindow -or $SexticOppositeTrace -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaRootWindow -or $SexticOppositeTrace -or $PrimeHorn -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -264,6 +265,20 @@ if ($SexticOppositeTrace) {
     }
     $modules['SexticOppositeTrace'] = 5
 }
+if ($PrimeHorn) {
+    if (-not $ExactTraceArea -and -not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'SexticTraceArea.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the compiled exact trace-area replay in -ImportPaths.'
+    }
+    $modules['PrimeHorn'] = 9
+    $modules['PrimeHornFrobenius'] = 9
+    $modules['PrimeHornCoordinates'] = 11
+    $modules['PrimeHornVolume'] = 8
+    $modules['PrimeHornSexticVolume'] = 6
+    $modules['PrimeHornWindowBounds'] = 6
+    $modules['PrimeHornSexticWindow'] = 3
+}
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
         Test-Path -LiteralPath (Join-Path $_ 'Discriminant23ThetaCoupling.olean') -PathType Leaf
@@ -380,7 +395,7 @@ try {
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
                         'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection',
                         'Discriminant23FiniteWeil', 'WeightedThetaPaint', 'PrimitiveThetaMinors', 'SexticThetaRoot',
-                        'SexticFrobeniusGram', 'SexticOppositeTrace') -and
+                        'SexticFrobeniusGram', 'SexticOppositeTrace', 'PrimeHornFrobenius', 'PrimeHornWindowBounds') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
@@ -391,3 +406,4 @@ try {
     $env:LEAN_PATH = $oldLeanPath
     $env:LEAN_NUM_THREADS = $oldThreads
 }
+
