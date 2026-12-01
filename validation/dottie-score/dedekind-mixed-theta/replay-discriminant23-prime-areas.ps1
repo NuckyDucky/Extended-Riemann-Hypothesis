@@ -20,6 +20,7 @@ param(
     [switch] $OrderedSpectrum,
     [switch] $ThetaCoupling,
     [switch] $ShearedTheta,
+    [switch] $ThetaJetDeterminant,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -38,7 +39,8 @@ if ($OriginalSpectralChart) {
     if ($GeneralDedekind -or $FactorialCells -or $IndexCells -or $LiuCMTransfer -or
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
-        $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
+        $ShearedTheta -or $ThetaJetDeterminant -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -66,7 +68,8 @@ $modules = if ($OriginalSpectralChart) {
 } elseif ($IndexCells -or $LiuCMTransfer -or $CenteredSplitCells -or $RelativeSplitCells -or
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
-        $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
+        $ThetaJetDeterminant -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -223,6 +226,9 @@ if ($ShearedTheta) {
     $modules['LiuThetaSectionShear'] = 11
     $modules['LiuThetaOrderedJet'] = 6
     $modules['LiuThetaShearWeights'] = 6
+}
+if ($ThetaJetDeterminant) {
+    $modules['LiuThetaJetDeterminant'] = 9
 }
 if ($CubicEulerReadings) {
     $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
