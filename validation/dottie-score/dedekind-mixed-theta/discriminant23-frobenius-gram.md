@@ -21,6 +21,23 @@ Indeed, a column paired with itself gives $\sum_i N_i^2=9$. Two different column
 
 Put $T_n=\sum_i N_i^n$. Starting with $T_0=3,T_1=3,T_2=9$, the recurrence is $T_{n+3}=3T_{n+2}+23T_n$. The first diagonal pairing is $T_{p+1}$ modulo $p$. For every prime $p\ne3,23$ its residue is $9$ for three roots of $f$ modulo $p$, $0$ for no roots, and a third value for one root. If Frobenius fixes $a$ and swaps the two other derivative labels $b,c$, the residue is $a^2+2bc=3a(a-2)$. The two tests $0$ and $9$ can collide with this value only in characteristics $3$ or $23$. Using the $9$ test with the exception at $3$ gives the existing weighted complete-split mass at every cutoff. [Trace classifier and weighted mass identity](SexticTracePrime.lean)
 
+### The direction of a Frobenius three-cycle
+
+The diagonal reading gives $0$ at both $47$ and $71$. I recover the direction by comparing the same three derivative labels in two orders. Fix ordered roots $r_0,r_1,r_2$ of $X^3-X-1$ and set $\Delta=(r_0-r_1)(r_1-r_2)(r_2-r_0)$, so $\Delta^2=-23$. For an odd prime $p\ne3,23$ that splits in the quadratic base, I label the two ideals by the two residues of $\Delta$. Let $d$ be the smaller positive root of $d^2\equiv-23\bmod p$, and choose the ideal where $\Delta$ reduces to $d$. [Frobenius on the roots and the quadratic base](https://msp.org/ant/2013/7-6/ant-v7-n6-p02-s.pdf#page=4)
+
+At a three-cycle write $N_i=3r_i^2-1$ and let $\sigma$ be arithmetic Frobenius at the chosen place. Reducing $N_i^p$ gives $N_{\sigma(i)}$. Thus the difference $T_{p+2}-T_{2p+1}$ reduces to $\sum_i(N_i^2N_{\sigma(i)}-N_iN_{\sigma(i)}^2)$. In the order $0\to1\to2\to0$ this is the negative of the product of the three ordered differences of the $N_i$. The reverse order changes its sign. The identity $N_i-N_j=-3r_k(r_i-r_j)$ and $r_0r_1r_2=1$ make that product $-27\Delta$. Lean proves this comparison for any field containing the labeled roots with the indicated power-map action. [Ordered trace identities](SexticOppositeTrace.lean#L55)
+
+| $p$ | $d$ | $T_{p+2}\bmod p$ | $T_{2p+1}\bmod p$ | Difference mod $p$ | Turn |
+| --- | --- | --- | --- | --- | --- |
+| $47$ | $20$ | $24$ | $1$ | $23\equiv27d$ | $+2\pi/3$ |
+| $71$ | $30$ | $22$ | $51$ | $42\equiv-27d$ | $-2\pi/3$ |
+
+I take the positive direction to send $j$ toward $k$ about the $i$-axis. With $J=(1+\sqrt{3}\,i)/2$, conjugation by $J$ gives the forward turn and conjugation by $J^{-1}$ gives the reverse. The conjugate ideal exchanges them. Pairing the ideals adds the two conjugate phases to $-1$, so each prime contributes $+\log p$ to the signed window. [Kernel residue checks](SexticOppositeTrace.lean#L110) · [Class-character Euler factors](DedekindDiscriminant23EulerProduct.lean)
+
+I represent the swap of the second and third roots by conjugation by $j$. Doing the swap first gives $Jj=(j+\sqrt{3}\,k)/2$. Doing the turn first gives $jJ=(j-\sqrt{3}\,k)/2$. Both products give half-turns on the imaginary quaternion space. Their axes lie at $\pi/3$ and $-\pi/3$ from $j$ in the $j,k$ plane. Lean checks the two products and their inequality. [Quaternion product theorem](SexticOppositeTrace.lean#L122) · [Rotation by quaternion conjugation](https://people.csail.mit.edu/bkph/articles/Stanford_AI_WP79-Salamin.pdf)
+
+### The trace series and its common denominator
+
 The same sequence gives all coefficients of one logarithmic series at the origin. Expanding the logarithms and using the recurrence gives
 
 $$
@@ -126,4 +143,10 @@ The Lean command checks the prime classifier, both window extractions, the signe
 ~~~powershell
 ./replay-discriminant23-prime-areas.ps1 -ExactTraceArea -LeanBin $LeanBin -ImportPaths $ImportPaths -OutputFolder ./exact-trace-area-replay
 python replay-sextic-trace-data.py
+~~~
+
+The direction check uses the same Lean version. To replay just the new module, omit `-ThetaFrobenius` and add the compiled theta Frobenius replay directory to `$ImportPaths`. [Direction replay and axiom output](discriminant23-opposite-trace-replay.txt)
+
+~~~powershell
+./replay-discriminant23-prime-areas.ps1 -ThetaFrobenius -SexticOppositeTrace -LeanBin $LeanBin -ImportPaths $ImportPaths -OutputFolder ./opposite-trace-replay
 ~~~
