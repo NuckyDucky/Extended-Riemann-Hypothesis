@@ -261,6 +261,12 @@ One sufficient arithmetic condition is to fix $\delta>0$ and find arbitrarily la
 The pinned Lean replay checked 13 modules and printed 90 axiom reports using only `propext`, `Classical.choice` and `Quot.sound`. [Replay transcript](validation/dottie-score/dedekind-mixed-theta/prime-horn-ordered-replay.txt) · [Run the replay](validation/dottie-score/dedekind-mixed-theta/prime-horn.md#reproducibility)
 
 
+### Green-prime deadlines from ordered prime pairs
+
+For the splitting field of $X^3-X-1$, let $m$ be the cutoff and take the signed differences $y=p-q$ of three-cycle primes through $m$. Evaluate $N(y)=|f(y+\sqrt{23}\,j)|^2$ with $j^2=-1$. Remove prime factors through $m$ and factors dividing $3y^2-24$. A prime shared by two remaining norms supplies a completely split prime. At $m=151$ the pairwise gcds certify five distinct new greens by $307$. Together with $59$ and $101$, this puts the seventh green at or before $307$, a wait of at most $156$.
+
+Lean also checks a limit of this construction. At $m=31$, five three-cycles have appeared and the third green is needed. Every gcd from two distinct signed differences is either $1$ or $59$. Reversing the pairs still gives a norm whose surviving prime factors have a cubic root. A three-cycle prime has none. A square-root-plus-epsilon bound on the two arrival deadlines at sufficiently large ranks remains open. [Lean certificate](validation/dottie-score/dedekind-mixed-theta/PrimeHornPrefixDeadlines.lean) · [Replay transcript](validation/dottie-score/dedekind-mixed-theta/prefix-deadlines-replay.txt) · [Prefix search and reproduction](validation/dottie-score/dedekind-mixed-theta/prefix-deadlines.md) · [Interactive prime cylinder with rank and mirror readings](docs/figures/sextic-mirror-rank-horn.html)
+
 <a name="results-and-how-to-check-them"></a>
 
 ## Reproducibility
