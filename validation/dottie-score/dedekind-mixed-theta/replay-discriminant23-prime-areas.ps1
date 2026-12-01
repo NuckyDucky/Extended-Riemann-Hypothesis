@@ -29,6 +29,7 @@ param(
     [switch] $ThetaRootWindow,
     [switch] $ThetaFrobenius,
     [switch] $ThetaTraceAverage,
+    [switch] $ExactTraceArea,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -36,6 +37,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ExactTraceArea) { $ThetaTraceAverage = $true }
 if ($ThetaTraceAverage) { $ThetaFrobenius = $true }
 if ($ThetaFrobenius) { $ThetaRootWindow = $true }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -242,6 +244,15 @@ if ($ThetaFrobenius) {
 if ($ThetaTraceAverage) {
     $modules['SexticTraceAverage'] = 5
     $modules['SexticGcdComparison'] = 5
+}
+if ($ExactTraceArea) {
+    if (-not ($imports | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_ 'Discriminant23PrimeAreaClosure.olean') -PathType Leaf
+    } | Select-Object -First 1)) {
+        throw 'Include the base discriminant-23 prime-area replay in -ImportPaths.'
+    }
+    $modules['SexticExactTraceWindow'] = 7
+    $modules['SexticTraceArea'] = 6
 }
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
