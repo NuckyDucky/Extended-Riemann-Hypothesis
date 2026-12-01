@@ -4,6 +4,8 @@ Let $L$ be the splitting field of $f(X)=X^3-X-1$ over $\mathbb Q$, and let $F=\m
 
 Baiying Liu pairs a direction at an embedding with a direction at its Frobenius partner in the proof of Proposition 8.4. Here is the calculation for the three-column block attached to $f$. Tim and Vladimir Dokchitser give the general Frobenius trace test and discuss this same sextic in their introduction. In their notation the diagonal calculation below takes $h(T)=T$ for $g$. [Liu, §8.5, Proposition 8.4](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=32) · [Dokchitser and Dokchitser, pp. 1327–28, Theorem 1.1](https://msp.org/ant/2013/7-6/ant-v7-n6-p02-s.pdf#page=4)
 
+The same paper identifies the weight-one form $q\prod_{n\ge1}(1-q^n)(1-q^{23n})$ for this sextic. Its coefficient at an unramified prime $p$ is the number of roots of $f$ modulo $p$, minus one. As an independent arithmetic check, expanding the product through $q^{2048}$ agrees with direct root counts at all 308 primes other than $23$ in that range. [Dokchitser and Dokchitser, p. 1327](https://msp.org/ant/2013/7-6/ant-v7-n6-p02-s.pdf#page=4) · [Exact coefficient replay](replay-sextic-trace-data.py)
+
 ## Which columns pair
 
 Write $H_{ia}=N_{i+a}$, with indices modulo $3$. At a prime $p\ne 3,23$ splitting in $F$, Frobenius acts on the three labels by $i\mapsto i+t$. A completely split prime has $t=0$. A three-cycle has $t=1$ or $2$, according to the labeling at the chosen place. In the residue splitting field,
@@ -51,14 +53,33 @@ $$
 
 This bounds the error in *reading* the dyadic prime sum from $G_M$. A bound on the deviation of the prime sum from its expected share still needs an estimate on $G_M$ itself. [Logarithmic error theorem](SexticTraceLogWindow.lean)
 
-To see how the ordinary dyadic sum enters the two-cutoff weight, let $H(y)$ sum $\log p$ over three-cycle primes through $y$. Start at $M=\lfloor y\rfloor$. Replace each dyadic shell by $\log G_M$ and replace $M$ by $\lfloor M/2\rfloor$, stopping below $529$. Add the exact $H(M)$ at that last cutoff and call the result $\widehat H(y)$. For $y\ge529$, summing the proved errors over the disjoint shells gives
+## From a single window to the sextic criterion
+
+Let $H(M)$ sum $\log p$ over three-cycle primes through the integer $M$. Set $\widehat H(M)=H(M)$ below $529$. At larger cutoffs set $\widehat H(M)=\log G_M+\widehat H(\lfloor M/2\rfloor)$. A prime on the lower endpoint enters the next shell. Summing the errors gives, for $M\ge1$,
 
 $$
-0\le\widehat H(y)-H(y)\le
-\frac{\sqrt y\log y}{1-2^{-1/2}}.
+0\le\widehat H(M)-H(M)\le K\sqrt M\log M,
+\qquad K=(1-2^{-1/2})^{-1}.
 $$
 
-The project's weighted three-cycle mass is $B(x)=x\int_x^{2x}H(y)y^{-2}\,dy$. A prime $p\le x$ gets weight $1/2$, a prime $x<p\le2x$ gets $x/p-1/2$, and larger primes get zero. Replacing $H$ by $\widehat H$ in this positive integral gives an upper estimate with error $O(\sqrt x\log x)$. The arithmetic question is whether this explicit average is at most two-thirds of the weighted quadratic split-prime mass, up to $C_\varepsilon x^{1/2+\varepsilon}$ on arbitrarily late full windows. These integral and dyadic summation consequences follow on paper from the displayed bounds. [Weight definition](TwoCutoffRamp.lean) · [Weighted criterion](SexticThetaWindow.lean)
+For real $x\ge1$, a prime $p\le x$ has weight $1/2$, a prime $x<p\le2x$ has weight $x/p-1/2$, and larger primes have weight zero. Use the same rule on positive integers to define $w_x(n)$, with $w_x(0)=1/2$. Put $N=\lfloor2x\rfloor$ and $d_x(n)=w_x(n)-w_x(n+1)$. These differences are nonnegative and sum to $1/2$. Write $C_F(x)$ for the weighted log mass of unramified primes splitting in $F$ and $A(x)$ for the portion splitting completely in $L$. Abel summation with $H$ gives $C_F(x)-A(x)$ exactly. With $\widehat H$ it gives
+
+$$
+\widehat B(x)=\sum_{n=0}^{N}d_x(n)\widehat H(n),\qquad
+0\le \widehat B(x)-\bigl(C_F(x)-A(x)\bigr)\le \tfrac12 K\sqrt N\log N .
+$$
+
+Lean proves equivalence in both directions. For each $\varepsilon>0$, fix some $\delta>0$ and $C_\varepsilon>0$. The condition $\widehat B(x)\le 2C_F(x)/3+C_\varepsilon x^{1/2+\varepsilon}$ throughout arbitrarily late windows $[Y,Y^{1+\delta}]$ is equivalent to the earlier lower bound $A(x)\ge C_F(x)/3-C'_\varepsilon x^{1/2+\varepsilon}$ on such windows. The constants may change. The proof uses $\sqrt x\log x=O_\varepsilon(x^{1/2+\varepsilon})$ and keeps the full interval in both directions. [Original weights](TwoCutoffRamp.lean) · [Error, equivalence and sextic theorem](SexticTraceAverage.lean)
+
+## What the estimate would prove
+
+The earlier factorial construction uses the cutoff modulus $M_x$ and a divisor $D_x$ formed from the gcds of the cubic values and the remainder coefficients. For $x=e^u\ge2$, the difference between $(\log M_x-\log D_x)/\lfloor x/2\rfloor$ and the signed contour score lies in $[-30\log(2x),20\log(2x)]$. Both errors fit inside the allowance $C_\varepsilon x^{1/2+\varepsilon}$. Lean therefore identifies the old factorial gcd bound and the new trace-average bound on the same cofinal windows. The old theorem asked for Dirichlet characters of every modulus. The comparison reduces that input to modulus $23$ for the same arithmetic bound. [Original gcd](Discriminant23CubicGcd.lean) · [Explicit rounding bounds](Discriminant23ContourWindow.lean) · [Equivalence and reduced hypothesis](SexticGcdComparison.lean)
+
+The sextic theorem takes the window bound and the critical-line statement for the Dirichlet characters modulo $23$. Alpöge's compact Lean proof has the rational Dirichlet result at every modulus. Its theorem type matches the local premise. Replaying that upstream proof export against the pinned field library still encounters a changed Mathlib declaration. [Compact Dirichlet theorem](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Main.lean) · [Pinned import audit](liu-v3-discriminant23-audit.md#the-existing-window-and-the-dirichlet-input)
+
+For Dedekind RH over **every** number field, a separate Lean theorem takes one arithmetic hypothesis. Each finite Galois field over the rationals must satisfy the cofinal positive-area bound for its own completely split primes. The proof already passes from Galois fields to arbitrary number fields. With the Dirichlet theorem at all moduli as input, another route requires a relative bound only for nonabelian Galois fields. The splitting field of this cubic is one example. [Centered all-field theorem](DedekindCenteredPrimeArea.lean) · [Relative all-field theorem](DedekindRelativePrimePrefix.lean)
+
+If the CM critical-line theorem is supplied, the Dottie reduction gives an equivalent target for all-field ERH. It asks for weighted disk coverage for non-CM Galois fields containing a primitive twelfth root of unity. The prime-area version of that CM reduction also takes ordinary RH as an input. [CM hypotheses and both conclusions](DedekindLiuCMTransfer.lean#L44-L62)
 
 ## Question about the determinant comparison
 
@@ -66,8 +87,11 @@ Can a choice of weighted theta derivatives retain this diagonal divisibility at 
 
 ## Reproducibility
 
-In the pinned field environment, run the following with the Lean binary directory and compiled import directories used for the theta-root replay. The runner checks the existing four modules and the four modules for this calculation. The formula for $F'(z)$ and the numerical factorization example above follow by the displayed arithmetic. The Lean replay covers the universal prime tests, common divisor and logarithmic error. [Runner](replay-discriminant23-prime-areas.ps1) · [Replay and source hashes](discriminant23-frobenius-gram-replay.txt)
+Use PowerShell 7.4 or later and the pinned Lean 4.35.0-rc3 field environment. Set `$LeanBin` and `$ImportPaths` as in the theta-root replay, including the directories containing the compiled centered-area and relative-prefix theorems. Run the commands below from this directory. [Theta-root setup](discriminant23-theta-root.md#reproducibility) · [Centered-area setup](dedekind-centered-prime-area.md) · [Relative-prefix setup](dedekind-relative-prime-area.md)
+
+The Lean command checks the prime classifier, the integer for each window, the weighted error, and the field criteria. The arithmetic command uses the standard library in Python 3.9 or later. It checks the example at $200$ and the exceptional primes, compares the incremental gcd with its definition, and tests the original weights with exact rational arithmetic. The displayed logarithmic generating function follows by expanding at the origin. [Runner](replay-discriminant23-prime-areas.ps1) · [Lean and arithmetic output](discriminant23-trace-average-replay.txt) · [Arithmetic replay](replay-sextic-trace-data.py)
 
 ~~~powershell
-./replay-discriminant23-prime-areas.ps1 -ThetaFrobenius -LeanBin $LeanBin -ImportPaths $ImportPaths -OutputFolder ./theta-frobenius-replay
+./replay-discriminant23-prime-areas.ps1 -ThetaTraceAverage -LeanBin $LeanBin -ImportPaths $ImportPaths -OutputFolder ./trace-average-replay
+python replay-sextic-trace-data.py
 ~~~
