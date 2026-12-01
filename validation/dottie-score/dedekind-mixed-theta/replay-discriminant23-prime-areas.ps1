@@ -22,6 +22,7 @@ param(
     [switch] $ShearedTheta,
     [switch] $ThetaJetDeterminant,
     [switch] $PolarizedTheta,
+    [switch] $ThreeOrder,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -41,7 +42,7 @@ if ($OriginalSpectralChart) {
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
         $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
-        $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or
+        $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or
         $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
@@ -71,7 +72,7 @@ $modules = if ($OriginalSpectralChart) {
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
         $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
-        $ThetaJetDeterminant -or $PolarizedTheta -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -238,6 +239,9 @@ if ($PolarizedTheta) {
     }
     $modules['Discriminant23PolarizedTheta'] = 20
 }
+if ($ThreeOrder) {
+    $modules['Discriminant23ThreeOrder'] = 20
+}
 if ($CubicEulerReadings) {
     $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
     if (-not $ClassContourWindow) { $dependencies += 'Discriminant23ModulusWindowBalance' }
@@ -316,7 +320,7 @@ try {
                 ($module -notin @('FactorialTwoCutoffIndex', 'Discriminant23CutoffAudit',
                         'Discriminant23CubicUnit', 'Discriminant23ThetaCoupling',
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
-                        'LiuThetaShearWeights', 'Discriminant23PolarizedTheta') -and
+                        'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
