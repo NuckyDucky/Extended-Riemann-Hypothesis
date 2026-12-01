@@ -26,6 +26,7 @@ param(
     [switch] $WeylJetTransport,
     [switch] $SignedWeylProjection,
     [switch] $FiniteWeil,
+    [switch] $ThetaRootWindow,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -46,7 +47,7 @@ if ($OriginalSpectralChart) {
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
         $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
         $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or
-        $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaRootWindow -or $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
 } elseif ($LASTEXITCODE -ne 0 -or $version -notmatch '470d5ce1400764999581fd26d5d72b00d990b0f4') {
@@ -75,7 +76,7 @@ $modules = if ($OriginalSpectralChart) {
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
         $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
-        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $SignedWeylProjection -or $FiniteWeil -or $ThetaRootWindow -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -222,6 +223,12 @@ if ($ThetaCoupling) {
     $modules['Discriminant23ThetaPaint'] = 10
     $modules['Discriminant23ThetaPaintChart'] = 1
 }
+if ($ThetaRootWindow) {
+    $modules['WeightedThetaPaint'] = 6
+    $modules['PrimitiveThetaMinors'] = 7
+    $modules['SexticThetaRoot'] = 10
+    $modules['SexticThetaWindow'] = 4
+}
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
         Test-Path -LiteralPath (Join-Path $_ 'Discriminant23ThetaCoupling.olean') -PathType Leaf
@@ -333,7 +340,7 @@ try {
                         'Discriminant23CubicUnit', 'Discriminant23ThetaCoupling',
                         'LiuFrobeniusReturn', 'LiuThetaSectionShear', 'LiuThetaOrderedJet',
                         'LiuThetaShearWeights', 'Discriminant23PolarizedTheta', 'Discriminant23ThreeOrder', 'LiuSignedWeylProjection',
-                        'Discriminant23FiniteWeil') -and
+                        'Discriminant23FiniteWeil', 'WeightedThetaPaint', 'PrimitiveThetaMinors', 'SexticThetaRoot') -and
                     $axioms.Count -ne 3)) {
                 throw "Unexpected axioms in $module."
             }
