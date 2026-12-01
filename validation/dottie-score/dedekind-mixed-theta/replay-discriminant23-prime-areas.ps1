@@ -23,6 +23,7 @@ param(
     [switch] $ThetaJetDeterminant,
     [switch] $PolarizedTheta,
     [switch] $ThreeOrder,
+    [switch] $WeylJetTransport,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -42,7 +43,7 @@ if ($OriginalSpectralChart) {
         $CenteredSplitCells -or $RelativeSplitCells -or $RelativeNonsplitArea -or $RelativeRampArea -or
         $RelativeTwoCutoffArea -or $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or
         $ClassContourWindow -or $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or
-        $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or
+        $ShearedTheta -or $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or
         $CubicEulerReadings -or $PaintedRelativeDottie) {
         throw 'Run the original spectrum chart and Lean 4.35.0-rc3 replays separately.'
     }
@@ -72,7 +73,7 @@ $modules = if ($OriginalSpectralChart) {
         $RelativeNonsplitArea -or $RelativeRampArea -or $RelativeTwoCutoffArea -or
         $FactorialTwoCutoffIndex -or $CubicCutoffQuotient -or $ClassContourWindow -or
         $CutoffTelescope -or $OrderedSpectrum -or $ThetaCoupling -or $ShearedTheta -or
-        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $CubicEulerReadings -or $PaintedRelativeDottie) {
+        $ThetaJetDeterminant -or $PolarizedTheta -or $ThreeOrder -or $WeylJetTransport -or $CubicEulerReadings -or $PaintedRelativeDottie) {
     [ordered]@{}
 } else {
     [ordered]@{
@@ -241,6 +242,9 @@ if ($PolarizedTheta) {
 }
 if ($ThreeOrder) {
     $modules['Discriminant23ThreeOrder'] = 20
+}
+if ($WeylJetTransport) {
+    $modules['LiuWeylJetTransport'] = 6
 }
 if ($CubicEulerReadings) {
     $dependencies = @('Discriminant23PaintedFrobenius', 'ReturnWordCancellation')
