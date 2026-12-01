@@ -51,7 +51,7 @@ $$
 \le\lfloor\sqrt M\rfloor\log M\qquad(M\ge529).
 $$
 
-This bounds the error in *reading* the dyadic prime sum from $G_M$. A bound on the deviation of the prime sum from its expected share still needs an estimate on $G_M$ itself. [Logarithmic error theorem](SexticTraceLogWindow.lean)
+This bounds the error in reading the dyadic prime sum directly from $G_M$. The same denominator gives an exact extraction below. [Logarithmic error theorem](SexticTraceLogWindow.lean)
 
 ## From a single window to the sextic criterion
 
@@ -71,6 +71,38 @@ $$
 
 Lean proves equivalence in both directions. For each $\varepsilon>0$, fix some $\delta>0$ and $C_\varepsilon>0$. The condition $\widehat B(x)\le 2C_F(x)/3+C_\varepsilon x^{1/2+\varepsilon}$ throughout arbitrarily late windows $[Y,Y^{1+\delta}]$ is equivalent to the earlier lower bound $A(x)\ge C_F(x)/3-C'_\varepsilon x^{1/2+\varepsilon}$ on such windows. The constants may change. The proof uses $\sqrt x\log x=O_\varepsilon(x^{1/2+\varepsilon})$ and keeps the full interval in both directions. [Original weights](TwoCutoffRamp.lean) · [Error, equivalence and sextic theorem](SexticTraceAverage.lean)
 
+## Removing the lower primes
+
+Write $m=\lfloor M/2\rfloor$ and $D_m=\mathrm{lcm}(1,\ldots,m)$, with $D_0=1$. The three-cycle prime product in $(M/2,M]$ is exactly
+
+$$
+H_M=\frac{G_M}{\gcd(G_M,D_m^2)}.
+$$
+
+For $p\le m$, halving the cutoff lowers the exponent of $p$ in the lcm by at most one. At least one copy remains in $D_m$, so its square contains the full power of $p$ occurring in $G_M$. For $p>m$ the divisor removes nothing. The trace test identifies the primes left in $H_M$, including the separate checks at $3$ and $23$. This works at every integer cutoff, down to the empty product. At $M=200$ the divisor removes exactly $78$. Repeated halving gives the exact prefix, and the original two-cutoff weights then give $C_F(x)-A(x)$ with zero extraction error. [Shell, prefix and weighted mass identities](SexticExactTraceWindow.lean)
+
+## The two signs of the sharp window
+
+For the interval $[x/2,x)$ put $x=e^u$ and $M=\lceil x\rceil-1$. The second trace test selects the primes where the cubic splits completely. In the same cleared gcd calculation use $T_{n+1}+9(n-1)$ in place of $T_{n+1}$, with numerator $1$ at $n=3,23$. At any other prime index $p$ this tests $T_{p+1}\equiv9\pmod p$. Dividing out the lower primes as above gives the completely split product $I_M$. Both $H_M$ and $I_M$ use integer arithmetic. [Two trace tests](SexticExactTraceWindow.lean)
+
+Let $C$ be the sum of $\log p$ over unramified primes in this interval that split in the quadratic base. Then $C=\log H_M+\log I_M$. The two gcds give the class-factor reading
+
+$$
+g(u)=e^{-u/2}\bigl(3\log H_M-2C\bigr)
+    =e^{-u/2}\log\!\left(H_M/I_M^2\right).
+$$
+
+A three-cycle contributes $+\log p$ and a completely split prime contributes $-2\log p$, before multiplication by $e^{-u/2}$. At $x=62$ the unshifted score is $\log(31\cdot41\cdot47/59^2)>0$. At $x=63$ it is $\log(41\cdot47/59^2)<0$. The integer cutoffs are $61$ and $62$ respectively. [Exact signed reading](SexticTraceArea.lean) · [Integer replay](replay-sextic-trace-data.py)
+
+A class-factor zero with real part greater than $1/2+\kappa$ forces both signed areas above $e^{\kappa U}$ on every sufficiently late window of the chosen width. Thus for each $0<\kappa<1/2$ it suffices to find a fixed $\delta>0$ and arbitrarily large $U$ with
+
+$$
+\min\!\left(\int_U^{(1+\delta)U}\max(g(u),0)\,du,\;
+             \int_U^{(1+\delta)U}\max(-g(u),0)\,du\right)\le e^{\kappa U}.
+$$
+
+The smaller sign may change between windows. The critical-line statement for characters modulo $23$ supplies the quadratic base. Under these two hypotheses the sextic satisfies Dedekind RH and the quaternion readings give a nonzero quotient at the original spectral input in the right half of the strip. On an individual Dottie disk the same modulus-$23$ input and a strictly negative weighted boundary reading suffice to exclude a class-factor zero there. [Two-sided pole theorem](Discriminant23PrimeArea.lean) · [Exact area and painted disk theorems](SexticTraceArea.lean) · [Ordered readings in the chart](Discriminant23OrderedSpectrum.lean)
+
 ## What the estimate would prove
 
 The earlier factorial construction uses the cutoff modulus $M_x$ and a divisor $D_x$ formed from the gcds of the cubic values and the remainder coefficients. For $x=e^u\ge2$, the difference between $(\log M_x-\log D_x)/\lfloor x/2\rfloor$ and the signed contour score lies in $[-30\log(2x),20\log(2x)]$. Both errors fit inside the allowance $C_\varepsilon x^{1/2+\varepsilon}$. Lean therefore identifies the old factorial gcd bound and the new trace-average bound on the same cofinal windows. The old theorem asked for Dirichlet characters of every modulus. The comparison reduces that input to modulus $23$ for the same arithmetic bound. [Original gcd](Discriminant23CubicGcd.lean) · [Explicit rounding bounds](Discriminant23ContourWindow.lean) · [Equivalence and reduced hypothesis](SexticGcdComparison.lean)
@@ -89,9 +121,9 @@ Can a choice of weighted theta derivatives retain this diagonal divisibility at 
 
 Use PowerShell 7.4 or later and the pinned Lean 4.35.0-rc3 field environment. Set `$LeanBin` and `$ImportPaths` as in the theta-root replay, including the directories containing the compiled centered-area and relative-prefix theorems. Run the commands below from this directory. [Theta-root setup](discriminant23-theta-root.md#reproducibility) · [Centered-area setup](dedekind-centered-prime-area.md) · [Relative-prefix setup](dedekind-relative-prime-area.md)
 
-The Lean command checks the prime classifier, the integer for each window, the weighted error, and the field criteria. The arithmetic command uses the standard library in Python 3.9 or later. It checks the example at $200$ and the exceptional primes, compares the incremental gcd with its definition, and tests the original weights with exact rational arithmetic. The displayed logarithmic generating function follows by expanding at the origin. [Runner](replay-discriminant23-prime-areas.ps1) · [Lean and arithmetic output](discriminant23-trace-average-replay.txt) · [Arithmetic replay](replay-sextic-trace-data.py)
+The Lean command checks the prime classifier, both window extractions, the signed areas and the field criteria. Include the directory containing the compiled base prime-area replay in `$ImportPaths`. The arithmetic command uses the standard library in Python 3.9 or later. It compares the exact shell, halved prefix and signed rational product with independent cubic root counts through $2048$. The displayed logarithmic generating function follows by expanding at the origin. [Base area theorem](Discriminant23PrimeAreaClosure.lean) · [Runner](replay-discriminant23-prime-areas.ps1) · [Original weighted replay](discriminant23-trace-average-replay.txt) · [Exact area replay](discriminant23-exact-trace-area-replay.txt) · [Arithmetic replay](replay-sextic-trace-data.py)
 
 ~~~powershell
-./replay-discriminant23-prime-areas.ps1 -ThetaTraceAverage -LeanBin $LeanBin -ImportPaths $ImportPaths -OutputFolder ./trace-average-replay
+./replay-discriminant23-prime-areas.ps1 -ExactTraceArea -LeanBin $LeanBin -ImportPaths $ImportPaths -OutputFolder ./exact-trace-area-replay
 python replay-sextic-trace-data.py
 ~~~

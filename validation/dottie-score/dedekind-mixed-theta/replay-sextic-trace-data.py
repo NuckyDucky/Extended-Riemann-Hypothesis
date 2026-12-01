@@ -69,6 +69,10 @@ def check(limit=2048):
     a, b, c = 0, 1, 0
     numerators = []
     denominator = common = 1
+    split_common = 1
+    denominators = [1]
+    three_cycle_prefixes = [1]
+    split_prefixes = [1]
     shell_count = 0
     literal_checks = 0
     discrepancies = {}
@@ -81,13 +85,39 @@ def check(limit=2048):
             assert (numerator % m == 9 % m) == (roots[m] == 3), m
         enlarged = lcm(denominator, m)
         common = gcd(common * (enlarged // denominator), numerator * (enlarged // m))
+        split_numerator = 1 if m in (3, 23) else numerator + 9 * (m - 1)
+        split_common = gcd(split_common * (enlarged // denominator), split_numerator * (enlarged // m))
         denominator = enlarged
+        denominators.append(enlarged)
         assert common > 0 and denominator % common == 0, m
         if m in (1, 2, 3, 23, 100, 200, 528, 529, 530, 1000, 2000, limit):
             literal = gcd(denominator, *(denominator // n * t for n, t in enumerate(numerators, 1)))
             assert literal == common, m
             literal_checks += 1
         upper = [p for p in primes if m < 2 * p and p <= m]
+        divisor = gcd(common, denominators[m // 2] ** 2)
+        exact_shell = common // divisor
+        assert exact_shell == prod(p for p in upper if roots[p] == 0), m
+        split_shell = split_common // gcd(split_common, denominators[m // 2] ** 2)
+        assert split_shell == prod(p for p in upper if roots[p] == 3), m
+        prefix = exact_shell * three_cycle_prefixes[m // 2]
+        assert prefix == three_cycle_prefixes[-1] * (m if roots.get(m) == 0 else 1), m
+        three_cycle_prefixes.append(prefix)
+        base_split = m in roots and (m == 2 or
+            (m != 23 and pow(-23, (m - 1) // 2, m) == 1))
+        split_prefixes.append(split_prefixes[-1] * (m if base_split else 1))
+        base_shell = split_prefixes[m] // split_prefixes[m // 2]
+        # The two archived signs give +log(p) for a three-cycle and -2log(p)
+        # for complete splitting. Compare rational products before taking logs.
+        signed_ratio = Fraction(exact_shell ** 3, base_shell ** 2)
+        assert signed_ratio == Fraction(exact_shell, split_shell ** 2), m
+        from_roots = Fraction(prod(p for p in upper if roots[p] == 0),
+                              prod(p for p in upper if roots[p] == 3) ** 2)
+        assert signed_ratio == from_roots, m
+        if m == 61:
+            assert signed_ratio == Fraction(31 * 41 * 47, 59 ** 2)
+        if m == 62:
+            assert signed_ratio == Fraction(41 * 47, 59 ** 2)
         for p in upper:
             if p not in (3, 23):
                 assert (common % p == 0) == (roots[p] == 0), (m, p)
@@ -104,6 +134,7 @@ def check(limit=2048):
                 discrepancies[m] = extra
     print(f"Cutoffs 1 through {limit}, {len(primes)} primes, {shell_count} good-prime shell memberships checked.")
     print(f"The incremental gcd matched the defining common-denominator gcd at {literal_checks} cutoffs.")
+    print(f"Both extracted prime products, the halved prefix, and the signed ratio matched at cutoffs 1 through {limit}.")
     print(f"Exact ratios of the common integer to the three-cycle shell product: {discrepancies}")
     cutoffs, coefficients = check_weighted_mass(roots, limit)
     print(f"Weighted audit: {coefficients} exact log-prime coefficients at {cutoffs} rational cutoffs.")
