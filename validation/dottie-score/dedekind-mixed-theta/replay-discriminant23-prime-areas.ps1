@@ -28,6 +28,7 @@ param(
     [switch] $FiniteWeil,
     [switch] $ThetaRootWindow,
     [switch] $ThetaFrobenius,
+    [switch] $ThetaTraceAverage,
     [switch] $CubicEulerReadings,
     [string] $LandauSource,
     [switch] $PaintedRelativeDottie,
@@ -35,6 +36,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ThetaTraceAverage) { $ThetaFrobenius = $true }
 if ($ThetaFrobenius) { $ThetaRootWindow = $true }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $suffix = if ($IsWindows) { '.exe' } else { '' }
@@ -236,6 +238,10 @@ if ($ThetaFrobenius) {
     $modules['PrimeWindowDenominator'] = 6
     $modules['SexticTracePrime'] = 4
     $modules['SexticTraceLogWindow'] = 1
+}
+if ($ThetaTraceAverage) {
+    $modules['SexticTraceAverage'] = 5
+    $modules['SexticGcdComparison'] = 5
 }
 if ($ShearedTheta) {
     if (-not $ThetaCoupling -and -not ($imports | Where-Object {
