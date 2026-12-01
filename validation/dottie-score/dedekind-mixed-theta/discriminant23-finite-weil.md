@@ -41,3 +41,5 @@ $$
 $$
 
 For the product over one representative of each pair above $3$, the corresponding logarithmic allowance is at most $\tfrac34[B:\mathbb Q]n\log3$ per split factor of rank $n$. This bound controls the cost of the local vacuum normalization at the fixed prime even for matrices that mix the labels. The double coset sums on the full source lattice and the valuations of the corrected theta derivatives at the varying primes still enter the same-family comparison. [Lean index comparison](Discriminant23FiniteWeil.lean) · [Liu, Theorem 22.1](https://rh-polymath.zulipchat.com/user_uploads/99625/kmjO-xLDty5REw7N6-ZB4Bv3/Hexagon_2611.01371v3_GRH_Totally_Real_CM.pdf#page=176) · [Lean replay](discriminant23-finite-weil-replay.txt)
+
+The three entries also recover the cubic roots and the complete-split weight at every cutoff. [Theta row and prime window](discriminant23-theta-root.md)
