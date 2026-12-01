@@ -20,6 +20,8 @@ The low-height rectangle has its own kernel certificate. At the marked height th
 
 For a number field $K$, the target is to put every zero of its Dedekind zeta function $\zeta_K(w)$ in $0<\Re w<1$ on $\Re w=1/2$. I use the Super Zeta construction to select measuring regions and recover their original inputs. The field results below give exact local certificates and all-height reductions with their hypotheses. [Formal Conjectures target in Lean](lean-ideal73/FieldTarget.lean#L11) · [All-field reduction](#what-the-all-field-reduction-needs)
 
+[Lean proof update](#lean-proof-update-for-the-sextic-prime-window) · [Open prime-window question](#open-question-on-arbitrarily-late-prime-windows)
+
 ## Super Zeta
 
 <a name="read-tetration"></a><a name="read-dottie-spire"></a><a name="from-the-original-meme-to-the-dottie-spire"></a>
@@ -187,7 +189,7 @@ For a three-cycle, I use $T_{p+2}-T_{2p+1}$ to recover the direction from the sa
 
 I use the same cutoff to follow the Frobenius triangle in 3D and read its phase in the complex plane. The two disk stacks have slice areas $\max(\pm S(x)/\sqrt{x},0)$ along $u=\log x$. Lean proves that the smaller volume is the sextic prime-area quantity. Between consecutive green markers, the negative side is bounded by a finite sum over the completely split primes whose pulses begin at or before the left marker. For longer windows the joining identity gives the additional term to bound. [Interactive HTML](docs/figures/sextic-prime-horn.html) (download the raw file and open it in a browser) · [Volume formulas and proofs](validation/dottie-score/dedekind-mixed-theta/prime-horn.md) · [Lean replay](validation/dottie-score/dedekind-mixed-theta/prime-horn-replay.txt)
 
-At the consecutive green markers $821,829,853$, Lean checks that the signed prime-box reading switches from positive to negative just after $829$. Each block has zero smaller prime-cylinder volume, while their union has positive smaller volume. I bound the smaller volume of a block from the square of its cutoff gap and recover the extra term at a join from the ordered Frobenius marks. Square-root spacing of opposite-side visits on cofinal windows would supply the remaining volume estimate. [Prime-box bounds](validation/dottie-score/dedekind-mixed-theta/prime-horn.md#a-bound-from-the-distance-between-markers) · [Finite switch](validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L127) · [Kernel replay](validation/dottie-score/dedekind-mixed-theta/prime-horn-ordered-replay.txt)
+[Latest Lean bounds](#lean-proof-update-for-the-sextic-prime-window)
 
 <a href="docs/figures/sextic-prime-horn.png"><img src="docs/figures/sextic-prime-horn.png" width="660" alt="Sextic prime-box disk stacks beside the synchronized complex phase of the Frobenius triangle at cutoff 141.06"></a>
 
@@ -228,6 +230,37 @@ AxiomMath gives nonvanishing for the pole-removed zeta of every CM field, a tota
 - [Reciprocal tetration and Dottie preprints](docs/proofs/reciprocal-constructions.md#user-content-read-preprints) · [Dottie development and audits](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/58)
 - [Full research index with figures, experiments and credits](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/0ed015f4fb89d8f38f1f8e892ac1c7f5c81e638b/README.md) · [Archive and reproduction policy](PRESERVATION.md)
 
+## Lean proof update for the sextic prime window
+
+For raw cutoffs $0<P\le Q$, I use $m(P,Q)$ for the smaller of the two prime-cylinder volumes. The two slice areas at $u=\log x$ are $\max(\pm S(x)/\sqrt{x},0)$, where $S(x)$ is the signed prime-box sum over $x/2\le p<x$ for the discriminant $-23$ sextic. Lean identifies this smaller volume with the prime area in the field criterion. [Exact prime-box reading](validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean#L136) · [Volume-area identity](validation/dottie-score/dedekind-mixed-theta/PrimeHornSexticVolume.lean#L53)
+
+### An unconditional bound between cutoffs
+
+For every pair of positive integer cutoffs $P\le Q$, Lean proves
+
+~~~math
+m(P,Q)\le \frac{2\log Q}{P^{3/2}}(Q-P)^2.
+~~~
+
+I take the sign for which the score at $P$ is nonpositive and bound its rise across the block. A prime enters just after $p$ or leaves just after $2p$. The changed primes occupy distinct integer positions and each changes the score by at most $2\log Q$. Integrating the resulting bound gives the squared gap above, including on every green-to-green block. [Prime event count](validation/dottie-score/dedekind-mixed-theta/PrimeHornCrossingGaps.lean#L13) · [Squared-gap theorem](validation/dottie-score/dedekind-mixed-theta/PrimeHornCrossingGaps.lean#L105)
+
+If $D_j$ is the positive volume minus the negative volume in block $j$, the joined minimum is the sum of the block minima plus $\tfrac12(\sum_j|D_j|-|\sum_jD_j|)$. The ordered Frobenius marks recover each $D_j$. A green marker is a completely split prime, where Frobenius fixes all three roots. At the three consecutive green markers $821,829,853$, the score switches from positive to negative just after $829$. Both block minima are zero and the joined minimum is strictly positive. [Exact join cost](validation/dottie-score/dedekind-mixed-theta/PrimeHornOutsideIn.lean#L25) · [Ordered partition theorem](validation/dottie-score/dedekind-mixed-theta/PrimeHornOutsideIn.lean#L127) · [Checked green markers](validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L67) · [Checked switch at 829](validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L90) · [Positive joined volume](validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L127)
+
+### Open question on arbitrarily late prime windows
+
+Can we bound the smaller cylinder volume on arbitrarily late windows? For each $0<\kappa<1/2$, Lean’s `hArea` asks for a fixed $\delta>0$ and arbitrarily large $U$ satisfying
+
+~~~math
+m\bigl(e^U,e^{(1+\delta)U}\bigr)\le e^{\kappa U}.
+~~~
+
+A zero of the completed class factor with $\Re w>1/2+\kappa$ would force both volumes above that budget on every sufficiently late window of the chosen width. The bound, together with the Dirichlet critical-line input modulo $23$, gives Dedekind RH for this sextic. [Zero forces large areas](validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimeArea.lean#L32) · [Exact Lean premise and field theorem](validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean#L156)
+
+One sufficient arithmetic condition is to fix $\delta>0$ and find arbitrarily late windows $e^U<x\le e^{(1+\delta)U}$ with the following property. For one sign $\sigma\in\{-1,1\}$ throughout the window, every cutoff $x$ has a preceding or equal cutoff $0<y\le x$ with $\sigma S(y)\le0$ and $\lceil x\rceil-\lceil y\rceil\le\sqrt{x}$. Lean then bounds the whole window’s smaller volume by $2\delta(1+\delta)U^2$. The open step is to prove this spacing for the sextic primes or to obtain the cofinal volume bound directly. [Square-root spacing bound](validation/dottie-score/dedekind-mixed-theta/PrimeHornCrossingGaps.lean#L146) · [Cofinal criterion](validation/dottie-score/dedekind-mixed-theta/PrimeHornCrossingGaps.lean#L173)
+
+The pinned Lean replay checked 13 modules and printed 90 axiom reports using only `propext`, `Classical.choice` and `Quot.sound`. [Replay transcript](validation/dottie-score/dedekind-mixed-theta/prime-horn-ordered-replay.txt) · [Run the replay](validation/dottie-score/dedekind-mixed-theta/prime-horn.md#reproducibility)
+
+
 <a name="results-and-how-to-check-them"></a>
 
 ## Reproducibility
@@ -251,3 +284,4 @@ The field verifications have their own inputs and replay commands.
 | Gaussian prime windows | The Lean replay checks the arithmetic reductions, including the dyadic prime-pair criterion with the Dirichlet and cofinal signed-pair hypotheses. [Prime-window replay](validation/alpoge-super-zeta/gaussian-prime-windows/README.md#replay) |
 | Ordered sign words at 73 | The Lean replay checks the weighted word identity and the two labeled place calculations at every prime-power depth. [Ordered word replay](validation/quaternion-place-paths/README.md#reproducibility) |
 | Dedekind mixed theta | The pinned replay checks the comparison theorems for number fields, including the open-strip zero test and its signed tail. [Dedekind replay](validation/dottie-score/dedekind-mixed-theta/README.md#replay) |
+| Sextic prime box and cylinders | The Lean replay checks the volume identity, the unconditional squared-gap bound and the sufficient cofinal criterion. [Replay instructions](validation/dottie-score/dedekind-mixed-theta/prime-horn.md#reproducibility) · [Axiom output](validation/dottie-score/dedekind-mixed-theta/prime-horn-ordered-replay.txt) |
