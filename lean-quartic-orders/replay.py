@@ -55,6 +55,8 @@ def main():
                         help="fetch pinned mathlib imports before compiling")
     parser.add_argument("--lake-project", type=Path, default=PROJECT,
                         help="reuse the Lake environment of a checkout with the identical lockfile")
+    parser.add_argument("--negative-integer-paint", action="store_true",
+                        help="rebuild the negative-integer marking proof and check its 16 axiom reports")
     args = parser.parse_args()
     cache_project = args.lake_project.resolve()
     manifest = "lake-manifest.json"
@@ -63,7 +65,8 @@ def main():
         (cache_project / "lean-toolchain").read_text().strip() !=
         (PROJECT / "lean-toolchain").read_text().strip()):
         parser.exit(1, "The cache project must match the submission's manifest and toolchain.\n")
-    local, imports = dependencies(ENTRIES)
+    entries = ("NegativeIntegerPaint",) if args.negative_integer_paint else ENTRIES
+    local, imports = dependencies(entries)
     lake = shutil.which("lake")
     if not lake:
         parser.exit(1, "Install elan or put the pinned Lake binary on PATH.\n")
@@ -92,6 +95,17 @@ def main():
             dest.parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(source, dest)
             print(f"Checking {name}", flush=True)
+            if args.negative_integer_paint and name == entries[0]:
+                output = subprocess.check_output([lean, "-DwarningAsError=true", str(relative)],
+                                                 cwd=stage, env=env, text=True, encoding="utf-8")
+                print(output, end="", flush=True)
+                reports = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", output, re.S)
+                allowed = {"propext", "Classical.choice", "Quot.sound"}
+                if len(reports) != 16 or any({ax.strip() for ax in report.split(",")} != allowed
+                                             for report in reports):
+                    raise ValueError("Unexpected negative-integer paint axiom reports")
+                print("Replay passed with 16 standard-axiom reports.", flush=True)
+                return
             subprocess.run([lean, "-o", str(relative.with_suffix(".olean")), str(relative)],
                            cwd=stage, env=env, check=True)
         audit = (PACKET / "Audit.template").read_text(encoding="utf-8")

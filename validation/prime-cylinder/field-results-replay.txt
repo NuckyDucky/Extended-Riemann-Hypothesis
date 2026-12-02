@@ -1,0 +1,61 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+CylinderPrimePairOverlap.lean SHA256 b1ec882b90b5e7ab7ee0460e8f7527846df3b2b44f8998c1a04292406a7c1123
+'PrimeHorn.PrimePair.area_add_overlap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.PrimePair.single_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.PrimePair.strict_saving_47_59' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldResults.lean SHA256 c2c88d5aa8da4bde98331bd513f999da340980a061bb54160b491660a45eadb6
+publishedDirichletOnFieldPin : DirichletLZerosOnLine
+linked_abelian_result : ∀ (K : Type u_1) [inst : Field K] [inst_1 : NumberField K] [IsAbelianGalois ℚ K],
+  DedekindZetaRH K
+linked_discriminant23_base : DedekindZetaRH ↥discriminant23QuadraticSubfield
+normal_reads_quadratic_splitting : ∀ (P : PlaceChoices) {p : ℕ} (hp : Nat.Prime p),
+  p ≠ 23 →
+    ∀ (w : Fin 6),
+      CylinderWindows.realizesSlots w (sexticStep P p) →
+        (CylinderWindows.cornerWord w * CylinderWindows.normalMark =
+            CylinderWindows.normalMark * CylinderWindows.cornerWord w ↔
+          (P p hp).lower.asIdeal.inertiaDeg (NumberField.RingOfIntegers ℚ) = 1)
+shell_from_normal_and_corner : ∀ (P : PlaceChoices) (i : Fin 3) (s : Finset ℕ),
+  (∀ p ∈ s, Nat.Prime p ∧ p ≠ 23) →
+    ∑ p ∈ s, discriminant23PrimeLogWeight p =
+      (3 *
+          ∑ p ∈ s,
+            if
+                CylinderWindows.normalPreserved (CylinderWindows.sexticQuaternionWord P p) ∧
+                  CylinderWindows.cornerMark ((orderedPose (sexticStep P) (p + 1)) i) ≠
+                    CylinderWindows.cornerMark ((orderedPose (sexticStep P) p) i) then
+              Real.log ↑p
+            else 0) -
+        2 *
+          ∑ p ∈ s, if CylinderWindows.normalPreserved (CylinderWindows.sexticQuaternionWord P p) then Real.log ↑p else 0
+area_eq_full_window : ∀ (P : PlaceChoices) {a b : ℝ},
+  0 ≤ a → a ≤ b → AllRanks.area P a b = min (posBlock a b) (negBlock a b)
+@area_add_overlap_le : ∀ {N : ℕ} (A : Allocation N) (places : PlaceChoices) {a b : ℝ},
+  0 ≤ a →
+    a ≤ b →
+      Real.exp b < ↑N →
+        AllRanks.area places a b + overlap A a b ≤ min (gross N positiveWeight a b) (gross N negativeWeight a b)
+strict_saving_47_59 : ∀ (P : PlaceChoices),
+  ∃ A,
+    overlap A (Real.log 59) (Real.log 94) =
+        2 * Real.log 47 * (Real.exp (-(1 / 2) * Real.log 59) - Real.exp (-(1 / 2) * Real.log 94)) ∧
+      AllRanks.area P (Real.log 59) (Real.log 94) <
+        min (gross 95 positiveWeight (Real.log 59) (Real.log 94)) (gross 95 negativeWeight (Real.log 59) (Real.log 94))
+sextic_dyadic_iff : ∀ (P : PlaceChoices),
+  CylinderWindows.DyadicBudget (AllRanks.area P) ↔ AllRanks.CofinalGreenRankArea P
+sexticRH_of_dyadic_cylinder : ∀ (P : PlaceChoices),
+  CylinderWindows.DyadicBudget (AllRanks.area P) → DedekindZetaRH Discriminant23GaloisField
+allRH_of_field_dyadic_cylinders : (∀ (L : Type) [inst : Field L] [inst_1 : NumberField L] [IsGalois ℚ L],
+    (∃ z, IsPrimitiveRoot z 12) →
+      ∀ (a : Discriminant23GaloisField →ₐ[ℚ] L), CylinderWindows.DyadicBudget (fieldGreenRankArea L)) →
+  ∀ (K : Type u_1) [inst : Field K] [inst_1 : NumberField K], DedekindZetaRH K
+'FieldTarget.linked_abelian_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.linked_discriminant23_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.CylinderWindows.shell_from_normal_and_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.PrimePair.area_add_overlap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.PrimePair.strict_saving_47_59' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.Results.sexticRH_of_pair_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.CylinderWindows.allRH_of_field_dyadic_cylinders' depends on axioms: [propext, Classical.choice, Quot.sound]
+KERNEL_REPLAY CylinderPrimePairOverlap
+KERNEL_REPLAY FieldResults
