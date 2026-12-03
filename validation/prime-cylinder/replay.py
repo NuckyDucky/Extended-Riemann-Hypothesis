@@ -23,6 +23,8 @@ FIELD_MODULES = ("CenteredFieldScope", "NonCMFieldDescent", "SplitAt59", "AllFie
 CORNER_MODULES = ("CylinderCornerReadout", "CylinderQuaternionCorners", "CylinderStabilizedAxis")
 WINDOW_MODULES = ("CylinderPartnerMarks", "CylinderTensorWeight", "CylinderDyadicWindows")
 LINKED_MODULES = ("DirichletFieldApplications", "CompactDirichletComposition", "DirectAbelianScope")
+ROTATION_MODULES = ("SuperZeta.CylinderPhase", "SuperZeta.CylinderWindowStability",
+                    "CylinderAxialTrace", "SexticCylinderRotation", "SexticRootWindow")
 
 
 def run(command, **kwargs):
@@ -139,7 +141,8 @@ class Replay:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=("audit", "field", "corners", "windows", "linked", "abelian",
-                                          "field-results", "rotations"))
+                                          "field-results", "rotations", "green-blocks", "excursions",
+                                          "contributions"))
     parser.add_argument("--lean", type=Path, required=True)
     parser.add_argument("--mathlib", type=Path, required=True, help="checkout at the field Mathlib pin")
     parser.add_argument("--imports", type=Path, required=True, help="ordered manifest of compiled import directories")
@@ -190,7 +193,8 @@ def main():
             raise RuntimeError("The theorem inventory differs from the saved cylinder audit")
         names = ("PrimeHornAllRanks", "PrimeCylinderAudit")
     else:
-        if args.scope in ("linked", "abelian", "windows", "field-results", "rotations"):
+        if args.scope in ("linked", "abelian", "windows", "field-results", "rotations",
+                          "green-blocks", "excursions", "contributions"):
             replay.flags = [lean, "-j1", "-s65536", "-M21500", "-DwarningAsError=true"]
         if args.scope == "field":
             for name in ("DedekindDiscriminant23TwentyEndpointLogic", "DedekindDiscriminant23TwentyBand"):
@@ -202,8 +206,17 @@ def main():
             "linked": LINKED_MODULES,
             "abelian": ("DirectAbelianScope",),
             "field-results": ("CylinderPrimePairOverlap", "FieldResults"),
-            "rotations": ("SuperZeta.CylinderPhase", "SuperZeta.CylinderWindowStability",
-                          "CylinderAxialTrace", "SexticCylinderRotation", "SexticRootWindow"),
+            "rotations": ROTATION_MODULES,
+            "green-blocks": (*ROTATION_MODULES, "SuperZeta.CylinderAdaptiveProjection",
+                             "GreenBlockVolume", "SexticGreenRotations", "SexticJoinedWindows",
+                             "CylinderCornerReadout", "CylinderQuaternionCorners",
+                             "SexticQuaternionTriples", "SexticPrefixVolume", "SexticTriplePaint",
+                             "SexticTrioExamples", "SexticTrioWindow", "SexticFourFive",
+                             "SexticPrimeNTuples", "SexticGroupCriterion"),
+            "excursions": ("SexticLogCancellation", "SexticCountExcursions"),
+            "contributions": ("Discriminant23ThetaEnvelope", "DedekindDiscriminant23CharacterPolynomial",
+                              "DedekindDiscriminant23CharacterComplex", "FoldedExponentialTaylor",
+                              "DedekindDiscriminant23CharacterMoments", "SexticContributionAudit"),
         }[args.scope]
         for name in names:
             replay.compile(name, required=True)

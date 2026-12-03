@@ -8,6 +8,7 @@ import SuperZeta.MellinDottieRecovery
 import SuperZeta.MellinRootPeeling
 import SuperZeta.PrimeCylinderMellin
 import SuperZeta.MellinCylinderShell
+import SuperZeta.MellinAdaptiveMarks
 import SuperZeta.QuarterLine.QuarterOriginalUnivalent
 import SuperZeta.QuarterLine.QuarterReflectedReadings
 import SuperZeta.Oriented.SpectralInverse
@@ -57,6 +58,7 @@ This file groups entry points for the spectral and ordered-iteration proofs. Eac
 #check SuperZeta.MellinCylinderRotation.cylinder_root_projection
 #check SuperZeta.MellinCylinderRotation.shell_phase_error
 #check SuperZeta.MellinCylinderRotation.root_window_stability
+#check SuperZeta.MellinCylinderRotation.adaptive_root_marks
 #check SuperZeta.CylinderWindowStability.error_tends_to_zero
 
 /-! ## Reflected readings and recovery of the ordered input -/

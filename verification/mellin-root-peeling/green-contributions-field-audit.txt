@@ -1,0 +1,108 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+Discriminant23ThetaEnvelope.lean SHA256 ee3e646697abafb73300a8e1e05b87641addee5e85ddcae412512a9a139ebaff
+'FieldTarget.classThetaStar_sub_finiteUpTo_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.classThetaStar_sub_finite_bounds_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_principal_envelope_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_other_envelope_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_thetaScale_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_thetaExp_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_classThetaStar_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.classThetaStar_sub_finite_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23CharacterPolynomial.lean SHA256 0f5b1f44f12fe7571fd12292728567ac6377f279f66f882a6134c3fab4d55e6c
+'FieldTarget.discriminant23_characterPolynomialUpTo_thirtyTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_characterPolynomialUpTo_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_characterPolynomial_error_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@discriminant23_characterPolynomial_error : ∀ {q : ℝ},
+  0 ≤ q →
+    q ≤ 3 / 11 →
+      |classThetaStar discriminant23PrincipalForm q - classThetaStar discriminant23OtherForm q -
+            discriminant23CharacterPolynomial q| ≤
+        q / 100000
+'_private.DedekindDiscriminant23CharacterPolynomial.0.FieldTarget.coefficient_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_characterPolynomial_eq_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_characterPolynomial_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23CharacterComplex.lean SHA256 2178660fbc80f4a9695d68a73eceee567081ebaab51022db0b18694a00424b08
+'FieldTarget.discriminant23_characterModelUpTo_eq_logIntegral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_characterModelUpTo_deriv_eq_logIntegral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_characterModelUpTo_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_characterModelUpTo_iteratedDeriv_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_characterComplexModel_error_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_characterComplexModel_iteratedDeriv_error_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@discriminant23_characterComplexModel_error : ∀ {w : ℂ},
+  -1 ≤ w.re → w.re ≤ 2 → ‖discriminant23CharacterFold w - discriminant23CharacterComplexModel w‖ ≤ 1 / 100000
+discriminant23_characterComplexModel_iteratedDeriv_error : ∀ (n : ℕ) {w : ℂ},
+  0 ≤ w.re →
+    w.re ≤ 1 →
+      ‖iteratedDeriv n discriminant23CharacterFold w - iteratedDeriv n discriminant23CharacterComplexModel w‖ ≤
+        ↑n.factorial / 100000
+'FieldTarget.discriminant23_characterComplexModel_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_characterComplexModel_iteratedDeriv_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FoldedExponentialTaylor.lean SHA256 fa2c2e074ff8cd70af25cfc09f80e9d5c5d1f4345d89a57bfb52106e2b2e12fb
+'FieldTarget.reflectedExpParity_eq' depends on axioms: [propext, Quot.sound]
+'FieldTarget.reflectedExpPolynomial_error_le_of_radii' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.reflectedExpPolynomial_error_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+DedekindDiscriminant23CharacterMoments.lean SHA256 bf84e06d265f9be65957197f0551727290faf21dc9329c19f083011ab1fdc37d
+'FieldTarget.discriminant23_character_taylor_bounds_of_quadrature_sharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@discriminant23_character_taylor_bounds : ∀ {w : ℂ},
+  0 ≤ w.re →
+    w.re ≤ 1 →
+      |w.im| ≤ 11 / 2 →
+        ‖discriminant23CharacterComplexModel w - discriminant23ReadingTaylor false w‖ ≤ 33 / 1000000 ∧
+          ‖deriv discriminant23CharacterComplexModel w - discriminant23ReadingTaylor true w‖ ≤ 33 / 1000000
+discriminant23_character_counts_of_taylor_signs : (∀ (w : ℂ),
+    w.re ∈ Icc 0 1 → w.im ∈ Icc (7 / 6) (9 / 2) → 43 / 1000000 < (discriminant23ReadingTaylor false w).re) →
+  (∀ (w : ℂ),
+      w.re ∈ Icc 0 1 → w.im ∈ Icc (83 / 16) (11 / 2) → (discriminant23ReadingTaylor false w).re < -(43 / 1000000)) →
+    (∀ (w : ℂ),
+        w.re ∈ Icc 0 1 → w.im ∈ Icc (9 / 2) (83 / 16) → 43 / 1000000 < (discriminant23ReadingTaylor true w).im) →
+      (discriminant23CharacterCountingFunction.stripZeroCount (11 / 2) fun x => True) = 2 ∧
+        (discriminant23CharacterCountingFunction.stripZeroCount (11 / 2) fun w => w.re = 1 / 2) = 2
+'FieldTarget.discriminant23_character_taylor_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_character_taylor_bounds_of_quadrature_weighted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_character_counts_of_taylor_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+SexticContributionAudit.lean SHA256 28edf3e5f324b62fa27aa1089061e017853e2c76a738bdd7f05bc7e769d43ea3
+'FieldTarget.discriminant23_character_counts_at_thirty_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_character_ne_zero_above_seven_eighths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SuperZetaResearch.Discriminant23SplitMass.paintedSextic_quotient_eq_class_square' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PrimeHorn.sextic_boundary_excludes_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_offline_zero_forces_both_prime_areas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PrimeHorn.Triples.sexticRH_iff_high_class_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.Triples.class_zero_at_field_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.Triples.field_zero_survives_exclusions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.Triples.field_zero_forces_quantified_excursions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.Triples.field_nonzero_of_recurrent_small_excursion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+KERNEL_REPLAY Discriminant23ThetaEnvelope
+KERNEL_REPLAY DedekindDiscriminant23CharacterPolynomial
+KERNEL_REPLAY DedekindDiscriminant23CharacterComplex
+KERNEL_REPLAY FoldedExponentialTaylor
+KERNEL_REPLAY DedekindDiscriminant23CharacterMoments
+KERNEL_REPLAY SexticContributionAudit
