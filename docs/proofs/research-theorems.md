@@ -6,7 +6,7 @@ I use three complex coordinates. The parameter $L$ chooses an exponential orbit,
 
 ## Proof status
 
-I use the compact proof of Levent Alpöge's rational Dirichlet theorem and the checked cyclotomic transfer to obtain Dedekind RH for abelian Galois number fields, including $mathbb Q(sqrt{-23})$. The linked theorem and field applications have transitive axiom reports listing only `propext`, `Classical.choice`, and `Quot.sound`. The all-rank cylinder identity is unconditional. The all-height sextic result still takes a cofinal cylinder-area bound, and the general result takes cofinal positive area estimates in the specified overfields or weighted disk coverage. [Abelian theorem and axiom report](../../validation/prime-cylinder/direct-abelian-replay.txt) · [Cylinder and field proof audit](../../validation/prime-cylinder/PRIME-CYLINDER-AUDIT.md)
+I use the compact proof of Levent Alpöge's rational Dirichlet theorem and the checked cyclotomic transfer to obtain Dedekind RH for abelian Galois number fields, including $\mathbb Q(\sqrt{-23})$. The linked theorem and field applications have transitive axiom reports listing only `propext`, `Classical.choice`, and `Quot.sound`. The all-rank cylinder identity is unconditional. The all-height sextic result still takes a cofinal cylinder-area bound, and the general result takes cofinal positive area estimates in the specified overfields or weighted disk coverage. [Abelian theorem and axiom report](../../validation/prime-cylinder/direct-abelian-replay.txt) · [Cylinder and field proof audit](../../validation/prime-cylinder/PRIME-CYLINDER-AUDIT.md)
 
 ## The Dottie theorem
 

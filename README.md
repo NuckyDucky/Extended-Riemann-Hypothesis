@@ -20,7 +20,7 @@ The low-height rectangle has its own kernel certificate. At the marked height th
 
 For a number field $K$, the target is to put every zero of its Dedekind zeta function $\zeta_K(w)$ in $0<\Re w<1$ on $\Re w=1/2$. I use the Super Zeta construction to select measuring regions and recover their original inputs. The field results below give exact local certificates and all-height reductions with their hypotheses. [Formal Conjectures target in Lean](lean-ideal73/FieldTarget.lean#L11) · [All-field reduction](#what-the-all-field-reduction-needs)
 
-[Theorems and their hypotheses](docs/proofs/research-theorems.md) · [Spectral results in Lean](lean/SuperZeta/Results.lean) · [Number-field results in Lean](validation/prime-cylinder/FieldResults.lean) · [Open prime-window question](#open-question-on-arbitrarily-late-prime-windows)
+[Theorem catalog by name](docs/theorems/README.md) · [Theorems and their hypotheses](docs/proofs/research-theorems.md) · [Spectral results in Lean](lean/SuperZeta/Results.lean) · [Number-field results in Lean](validation/prime-cylinder/FieldResults.lean) · [Open prime-window question](#open-question-on-arbitrarily-late-prime-windows)
 
 ## Proof status
 
