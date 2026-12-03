@@ -1,0 +1,56 @@
+Direct proof search for the discriminant -23 sextic
+Lean 4.35.0-rc3, commit 470d5ce1400764999581fd26d5d72b00d990b0f4
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+
+The first two examples are controls. Each of the last six examples asks
+Lean's exact? tactic for a proof of the displayed proposition. Failure to
+find a term records the outcome of this bounded search. The field theorem
+and its independent replay are in green-contributions-field-audit.txt.
+
+Input (DirectContributionQueries.lean)
+
+import SexticContributionAudit
+import SexticTrioWindow
+import SexticGreenRotations
+import SexticJoinedWindows
+import PrimeCylinderAudit
+import SexticGcdComparison
+import Discriminant23CutoffTelescope
+import DedekindDiscriminant23ThirtyOneCount
+
+open FieldTarget ArtinPrimitiveRootsConjecture PrimeHorn PrimeHorn.Triples
+open SuperZetaResearch.LiuComparison
+set_option maxHeartbeats 120000
+
+#check FieldTarget.discriminant23ReadingMomentMass
+#check FieldTarget.discriminant23CharacterModelError
+
+-- Two positive controls are searched in the same environment.
+example (P : PlaceChoices) :
+    0 < AllRanks.area P (Real.log 821) (Real.log 853) ∧
+    AllRanks.area P (Real.log 821) (Real.log 853) < 5/8 := by exact?
+example (P : PlaceChoices) (h : CofinalExcursions P) :
+    DedekindZetaRH Discriminant23GaloisField := by exact?
+
+-- These six independent goals ask for an actual inhabitant in either direction.
+example (P : PlaceChoices) : CofinalExcursions P := by exact?
+example (P : PlaceChoices) : ¬ CofinalExcursions P := by exact?
+example : CofinalSexticVolumes := by exact?
+example : ¬ CofinalSexticVolumes := by exact?
+example : DedekindZetaRH Discriminant23GaloisField := by exact?
+example : ¬ DedekindZetaRH Discriminant23GaloisField := by exact?
+
+Lean output (local paths removed)
+
+FieldTarget.discriminant23ReadingMomentMass (odd : Bool) : ℝ
+FieldTarget.discriminant23CharacterModelError (order : ℕ) (R : ℝ) : ℝ
+Try this:
+  [apply] exact GreenBlockVolume.joined_821_853 P
+Try this:
+  [apply] exact sexticRH_of_excursions P h
+DirectContributionQueries.lean:25:55: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+DirectContributionQueries.lean:26:57: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+DirectContributionQueries.lean:27:37: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+DirectContributionQueries.lean:28:39: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+DirectContributionQueries.lean:29:57: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+DirectContributionQueries.lean:30:59: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
