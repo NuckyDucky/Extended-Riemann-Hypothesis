@@ -77,6 +77,16 @@ In $0<\Re s<1/2$, ordinary zeta vanishes at $2s$ precisely when the full spectru
 
 Lean checks $J(\sigma;1)>0$ for real $0<\sigma<1$. In the band $7/32\le\Re s\le9/32$, $\Im s\ge100$, let $u_1$ be the first upper quartet root. The bound $|J(s;1)/u_1^{-2s}-1|<1/64$ proves that $J$ is nonzero there. In this band the ordinary zero test is equivalently $\mathcal Z(s;1)/J(s;1)=1$. [Real positivity](lean/SuperZeta/CorrectionKernel.lean#L42) · [High-band estimate and quotient](lean/SuperZeta/CorrectionHighBand.lean#L54) · [Interaction term, Lean audit, and numerical enclosures](docs/proofs/mellin-interaction.md)
 
+### Recovering the spire roots from the Mellin function
+
+I started with the roots of $u=\pm\cos u$ to construct Super Zeta. The unit-coupling Mellin function $J(s;1)$ lets me work backwards. Write $u_1,u_2,\ldots$ for the roots in the first quadrant in order of increasing imaginary part, and put $s_T=1/4+iT$. Subtract $u_1^{-2s_T}$ from $J(s_T;1)$. As $T$ increases, the remainder divided by $u_2^{-2s_T}$ tends to one. After any finite number of subtractions the same statement holds for the next root. The angle between successive roots determines the rate. [Relative error bound and limit](lean/SuperZeta/MellinRootPeeling.lean#L371)
+
+I can also recover the root itself. I compare the complex remainder at heights $T+h$ and $T$. The change in magnitude determines the angle of the root, and the change in phase determines its modulus. Lean proves that starting with $J$ alone and subtracting each recovered root’s contribution returns the actual root at every finite rank. On the positive real axis a separate estimate recovers the real root $d=\cos d$ that determines the spire’s fold. [Recursive recovery in Lean](lean/SuperZeta/MellinRootPeeling.lean#L445) · [Real fold enclosure](lean/SuperZeta/MellinDottieRecovery.lean#L292)
+
+The prime cylinder can be read at the corresponding input $w=2s_T$. At $T=0$ its integral is the positive volume less the negative volume. Changing $T$ rotates each signed contribution according to its position on the log-prime axis. The interactive comparison lets me vary the prime cutoff and the spectral height independently. [Prime-cylinder transform](lean/SuperZeta/PrimeCylinderMellin.lean#L43) · [Derivation, numerical example, and replay commands](docs/proofs/mellin-root-peeling.md) · [Download the offline cylinder and root traces](https://raw.githubusercontent.com/NuckyDucky/Extended-Riemann-Hypothesis/main/docs/figures/mellin-roots-prime-cylinder.html)
+
+<a href="docs/figures/mellin-roots-prime-cylinder.png"><img src="docs/figures/mellin-roots-prime-cylinder.png" width="560" alt="At left, the sextic prime cylinder between 101 and 167. At right, the measured first Mellin remainder divided by the first root term follows the curve predicted by the second spire root."></a>
+
 <a name="the-dottie-spire-and-the-measuring-height"></a>
 
 ### Measuring circles and the Super Zeta address

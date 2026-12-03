@@ -4,6 +4,9 @@ import SuperZeta.SpecialValues
 import SuperZeta.CorrectionKernel
 import SuperZeta.CorrectionHighBand
 import SuperZeta.MellinKernelSeries
+import SuperZeta.MellinDottieRecovery
+import SuperZeta.MellinRootPeeling
+import SuperZeta.PrimeCylinderMellin
 import SuperZeta.QuarterLine.QuarterOriginalUnivalent
 import SuperZeta.QuarterLine.QuarterReflectedReadings
 import SuperZeta.Oriented.SpectralInverse
@@ -37,6 +40,17 @@ This file groups entry points for the spectral and ordered-iteration proofs. Eac
 #check SuperZeta.CorrectionHighBand.quotient_eq_one_iff_riemann_zero
 #check SuperZeta.UnitSpectrum.equality_iff_riemann_zero
 #check SuperZeta.UnitSpectrum.difference_order
+
+/-! ## Recovering the fold and the complex spire roots from the Mellin function -/
+#check SuperZeta.MellinDottieRecovery.integer_enclosure
+#check SuperZeta.MellinRootPeeling.relative_error_bound
+#check SuperZeta.MellinRootPeeling.residual_shift_limit
+#check SuperZeta.MellinRootPeeling.recover_from_mellin_alone
+
+/-! ## Finite prime-cylinder volumes at the corresponding spectral input -/
+#check SuperZeta.PrimeCylinderMellin.cell_closed
+#check SuperZeta.PrimeCylinderMellin.zero_height
+#check SuperZeta.PrimeCylinderMellin.finite_prime_transform
 
 /-! ## Reflected readings and recovery of the ordered input -/
 #check SuperZeta.QuarterOriginalUnivalent.continuation_injective
