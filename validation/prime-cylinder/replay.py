@@ -139,7 +139,7 @@ class Replay:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=("audit", "field", "corners", "windows", "linked", "abelian",
-                                          "field-results"))
+                                          "field-results", "rotations"))
     parser.add_argument("--lean", type=Path, required=True)
     parser.add_argument("--mathlib", type=Path, required=True, help="checkout at the field Mathlib pin")
     parser.add_argument("--imports", type=Path, required=True, help="ordered manifest of compiled import directories")
@@ -190,7 +190,7 @@ def main():
             raise RuntimeError("The theorem inventory differs from the saved cylinder audit")
         names = ("PrimeHornAllRanks", "PrimeCylinderAudit")
     else:
-        if args.scope in ("linked", "abelian", "windows", "field-results"):
+        if args.scope in ("linked", "abelian", "windows", "field-results", "rotations"):
             replay.flags = [lean, "-j1", "-s65536", "-M21500", "-DwarningAsError=true"]
         if args.scope == "field":
             for name in ("DedekindDiscriminant23TwentyEndpointLogic", "DedekindDiscriminant23TwentyBand"):
@@ -202,6 +202,8 @@ def main():
             "linked": LINKED_MODULES,
             "abelian": ("DirectAbelianScope",),
             "field-results": ("CylinderPrimePairOverlap", "FieldResults"),
+            "rotations": ("SuperZeta.CylinderPhase", "SuperZeta.CylinderWindowStability",
+                          "CylinderAxialTrace", "SexticCylinderRotation", "SexticRootWindow"),
         }[args.scope]
         for name in names:
             replay.compile(name, required=True)

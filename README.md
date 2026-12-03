@@ -87,6 +87,12 @@ The prime cylinder can be read at the corresponding input $w=2s_T$. At $T=0$ its
 
 <a href="docs/figures/mellin-roots-prime-cylinder.png"><img src="docs/figures/mellin-roots-prime-cylinder.png" width="560" alt="At left, the sextic prime cylinder between 101 and 167. At right, the measured first Mellin remainder divided by the first root term follows the curve predicted by the second spire root."></a>
 
+### The axial trace and the prime-cylinder rotations
+
+The dashed curve on the cylinder records how far each triangle corner travels along the prime rail. I call it the **axial trace**. On the segment from 821 to 853, B stays on the hinge during both transpositions. At the 827 swap A moves ahead of the center. At the 839 swap C takes A's place and moves just as far ahead, over four times the cutoff distance. The signed box weight changes sign just after 829, while all three axial offsets are zero. [Exact trace and prime events](validation/prime-cylinder/CylinderAxialTrace.lean) · [Download the interactive trace](https://raw.githubusercontent.com/NuckyDucky/Extended-Riemann-Hypothesis/main/docs/figures/axial-trace.html)
+
+I can also hold the prime cutoff fixed and raise the Mellin input $s$ by $ih$, with $w=2s$. I select a spire root for each prime and project its rotation onto the prime's own phase. If the first cutoff is $X\ge4\pi$, this changes the cylinder's smaller signed volume by at most $32\pi|h|(\log X+2)/\sqrt X$, however far the window extends. An off-line zero of the discriminant $-23$ sextic would force a measurable consequence. For every fixed $h$, some $0<\kappa<1/2$ would make that volume exceed $X^\kappa$ on every sufficiently late window $[X,X^{1+\delta}]$, for each fixed $\delta>0$. [How the volumes are measured](docs/proofs/axial-trace-and-mellin-rotation.md) · [Recovered-root bound](lean/SuperZeta/MellinCylinderShell.lean) · [Sextic theorem](validation/prime-cylinder/SexticRootWindow.lean) · [Kernel replay](verification/mellin-root-peeling/cylinder-rotation-field-audit.txt)
+
 <a name="the-dottie-spire-and-the-measuring-height"></a>
 
 ### Measuring circles and the Super Zeta address
