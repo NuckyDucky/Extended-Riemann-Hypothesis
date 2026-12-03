@@ -138,11 +138,47 @@ class Replay:
         print(output, flush=True)
 
 
+def check_two_scale_sources(replay, project):
+    """Recompile Grant's two imported modules and check the two excerpted proofs."""
+    revision = "b2ede9d2215c9b9a5b9c5228b0cc47e759e193d7"
+    root = project.resolve() / "src"
+    files = ["Statements.lean", "Scalar.lean", "FixedZero.lean", "New/Endgame/PrimeError.lean"]
+    run(["git", "-C", root, "diff", "--quiet", revision, "--", *files])
+    excerpts = (HERE / "GrantTwoScale.lean").read_text(encoding="utf-8")
+    for filename, decl in [("Scalar.lean", "collective_scalar_comparison"),
+                           ("FixedZero.lean", "fixed_zero_exponents")]:
+        source = (root / filename).read_text(encoding="utf-8")
+        start = source.index("theorem " + decl)
+        block = source[start:source.index("\n\n", start)]
+        if block not in excerpts:
+            raise ValueError(f"GrantTwoScale.lean differs from the published proof of {decl}")
+
+    replay.lines.append("Grant two-scale source " + revision)
+    for module in ["Statements", "New.Endgame.PrimeError"]:
+        relative = Path(*module.split("."))
+        source = root / relative.with_suffix(".lean")
+        # New is also the root of the full compact proof's module tree.
+        # Keep the isolated recompile outside that import tree and verify
+        # its bytes against the very object our bridge will import.
+        if module == "Statements":
+            obj = replay.stage / "Statements.olean"
+        else:
+            obj = replay.stage / "upstream" / relative.with_suffix(".olean")
+        obj.parent.mkdir(parents=True, exist_ok=True)
+        run([*replay.flags, "--root=" + str(root), "-o", obj, source], env=replay.env)
+        if module != "Statements":
+            imports = next((path for path in replay.paths if (path / "New").is_dir()), None)
+            if imports is None or digest(imports / relative.with_suffix(".olean")) != digest(obj):
+                raise ValueError(f"The compact dependency for {module} differs from the fresh compile")
+        replay.lines.append(f"Recompiled {module} from Grant source; object SHA256 {digest(obj)}")
+    print("Upstream inputs recompiled and excerpted proof bodies matched", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scope", choices=("audit", "field", "corners", "windows", "linked", "abelian",
                                           "field-results", "rotations", "green-blocks", "excursions",
-                                          "contributions"))
+                                          "contributions", "two-scale"))
     parser.add_argument("--lean", type=Path, required=True)
     parser.add_argument("--mathlib", type=Path, required=True, help="checkout at the field Mathlib pin")
     parser.add_argument("--imports", type=Path, required=True, help="ordered manifest of compiled import directories")
@@ -150,6 +186,7 @@ def main():
     parser.add_argument("--source-deps", action="store_true",
                         help="build missing imports from the repository's source directories")
     parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--two-scale-source", type=Path, help="Grant checkout's papers/two-scale directory")
     args = parser.parse_args()
     lean = args.lean.resolve()
     version = run([lean, "--version"])
@@ -194,8 +231,12 @@ def main():
         names = ("PrimeHornAllRanks", "PrimeCylinderAudit")
     else:
         if args.scope in ("linked", "abelian", "windows", "field-results", "rotations",
-                          "green-blocks", "excursions", "contributions"):
+                          "green-blocks", "excursions", "contributions", "two-scale"):
             replay.flags = [lean, "-j1", "-s65536", "-M21500", "-DwarningAsError=true"]
+        if args.scope == "two-scale":
+            if args.two_scale_source is None:
+                parser.error("two-scale requires --two-scale-source")
+            check_two_scale_sources(replay, args.two_scale_source)
         if args.scope == "field":
             for name in ("DedekindDiscriminant23TwentyEndpointLogic", "DedekindDiscriminant23TwentyBand"):
                 replay.compile(name, required=True)
@@ -214,12 +255,15 @@ def main():
                              "SexticTrioExamples", "SexticTrioWindow", "SexticFourFive",
                              "SexticPrimeNTuples", "SexticGroupCriterion"),
             "excursions": ("SexticLogCancellation", "SexticCountExcursions"),
+            "two-scale": ("GrantTwoScale", "TwoScalePrimeWeights", "TwoScalePaint", "TwoScaleSextic"),
             "contributions": ("Discriminant23ThetaEnvelope", "DedekindDiscriminant23CharacterPolynomial",
                               "DedekindDiscriminant23CharacterComplex", "FoldedExponentialTaylor",
                               "DedekindDiscriminant23CharacterMoments", "SexticContributionAudit"),
         }[args.scope]
         for name in names:
             replay.compile(name, required=True)
+    if args.scope == "two-scale":
+        names = ("Statements", "New.Endgame.PrimeError", *names)
     replay.kernel_replay(names)
     if args.receipt:
         args.receipt.write_text("\n".join(replay.lines) + "\n", encoding="utf-8")
