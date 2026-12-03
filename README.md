@@ -299,6 +299,12 @@ The real part of a proposed zero tells me how large both swings would have to be
 
 The same ordered count explains what happens when the count returns to zero and the log-weighted score survives. At cutoff $180$, four active primes contribute $+1$ to the count and the next five contribute $-1$. The six cycle primes still have a larger product than the squared product of the three green primes, leaving a log score of about $+0.17946234$. A formula for any number of primes gives the contribution of each gap to that score. [Exact nine-prime box in Lean](validation/prime-cylinder/SexticFourFive.lean) · [Ordered groups, gap formula and Dottie rotations](docs/proofs/ordered-prime-groups.md)
 
+### Grant's two-scale estimate and the signed sextic weights
+
+The primes 101 and 193 both have residue 9 modulo 23. Grant's quadratic nonsplit weight at auxiliary prime 23 gives zero for both, for every progression modulus. Frobenius fixes all three roots of $t^3-t-1$ at 101 and permutes them in a three-cycle at 193, so my prime cylinder assigns the two primes $-2\log 101$ and $+\log 193$. Choosing 7 as the auxiliary prime separates these two primes in Grant's calculation. [Lean comparison at 101 and 193](validation/prime-cylinder/TwoScalePaint.lean#L25) · [Auxiliary prime 7](validation/prime-cylinder/TwoScalePaint.lean#L68)
+
+The same finite sum with weight $1/n-1/x$ occurs in both constructions. Lean identifies the exact difference between Grant's centered prime reading and my sextic cutoff difference. The ordered quaternion marks recover every sextic coefficient in that difference. Grant's choice of geometric scale also applies to a hypothetical sextic zero. Its real part sets the rate at which both chronological prime swings and the smaller spire-marked volume would have to grow. [Derivation, hypotheses and Grant's source](docs/proofs/grant-two-scale.md) · [Local Lean replay](validation/prime-cylinder/two-scale-replay.txt)
+
 ### Open question on arbitrarily late prime windows
 
 Can we bound the smaller cylinder volume on arbitrarily late windows? For each $0<\kappa<1/2$, Lean’s `hArea` asks for a fixed $\delta>0$ and arbitrarily large $U$ satisfying
