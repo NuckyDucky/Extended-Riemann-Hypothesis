@@ -2122,3 +2122,78 @@ srcDir = "stable-ports/validation/prime-cylinder"
 roots = []
 globs = ["DirectAbelianScope"]
 moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableLandauWindow"
+srcDir = ".lake/verified-source/landau"
+roots = []
+globs = [
+  "Development.AutomorphicArithmetic.DedekindLFunctions.CharFamily",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleAsym",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.kernelIntegral",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauTails",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindowIneq",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleReLe",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.IteratedDerivLaplace",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCoeff",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauNearest",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauDichotomy",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauGrowthContra",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindow",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.MellinRamp",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.GchiGrowth",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.measurableGchi",
+]
+moreLeanArgs = ["-j1", "-M3500", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-DmaxSynthPendingDepth=3", "-Dpp.unicode.fun=true", "-DmaxHeartbeats=4000000"]
+
+[[lean_lib]]
+name = "StableDiscriminant23AreaInputs"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DyadicPoleData",
+  "DyadicWindowArea",
+  "RampLogMellin",
+  "TwoCutoffRamp",
+  "TwoCutoffMellin",
+  "TwoCutoffContourInversion",
+  "RampWindowPoleData",
+  "TwoCutoffPoleData",
+  "TwoCutoffPrefixArea",
+  "FactorialTwoCutoffIndex",
+  "LiuCutoffTelescope",
+  "Discriminant23RationalEulerLog",
+  "Discriminant23RationalFrobenius",
+  "Discriminant23EulerFrobenius",
+  "Discriminant23PrimePowerRemainder",
+  "Discriminant23RamifiedPrime",
+  "Discriminant23RationalLogRegroup",
+  "Discriminant23ClassLogDerivative",
+  "Discriminant23RealFold",
+  "Discriminant23PrimeMellin",
+  "Discriminant23PrimeArea",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDiscriminant23SplitBandFrontier"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindCyclotomicRightInput",
+  "DedekindDiscriminant23ZeroCounts",
+  "DedekindDiscriminant23CharacterIntegral",
+  "DedekindDiscriminant23CharacterQuadrature",
+  "DedekindDiscriminant23CharacterSamples",
+  "DedekindDiscriminant23CharacterGrid",
+  "DedekindDiscriminant23CharacterGridLower",
+  "DedekindDiscriminant23CharacterGridUpper",
+  "DedekindDiscriminant23CharacterBracket",
+  "DedekindDiscriminant23CharacterReflectedCounts",
+  "Discriminant23PrimeAreaClosure",
+]
+moreLeanArgs = ["-j1", "-M5500"]

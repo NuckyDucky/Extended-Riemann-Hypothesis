@@ -1,0 +1,9 @@
+@Deduction.landau_window : ∀ {g : ℝ → ℝ} {Φ : ℂ → ℂ} {Z : Set ℂ},
+  Deduction.PoleData g Φ Z → ∀ {θ δ : ℝ}, 0 < θ → θ < 1 → 0 < δ → Deduction.WindowHypU g θ δ → ∀ ρ ∈ Z, ρ.re ≤ θ
+Deduction.mellin_ramp : ∀ (n : ℕ),
+  1 ≤ n →
+    ∀ (s : ℂ), 1 < s.re → ∫ (y : ℝ) in Set.Ioi 1, ↑(max (y / ↑n - 1) 0) * ↑y ^ (-s - 1) = ↑n ^ (-s) / (s * (s - 1))
+'Deduction.landau_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deduction.mellin_ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deduction.Gchi_growth_ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deduction.measurable_Gchi_ramp' depends on axioms: [propext, Classical.choice, Quot.sound]
