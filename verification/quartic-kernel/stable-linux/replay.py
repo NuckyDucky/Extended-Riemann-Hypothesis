@@ -24,6 +24,15 @@ AXIOM_REPORT = re.compile(r"(?m)^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|do
 TOOLCHAIN_MODULES = {"Mathlib", "Lean", "Init", "Std", "Batteries", "Qq", "Aesop",
                      "LeanSearchClient", "ProofWidgets", "Plausible", "ImportGraph", "Cli"}
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+REPLAY_MEMORY_CAPS = (5000, 7500, 10000)
+KERNEL_MEMORY = re.compile(r"(?m)^.+:\d+:\d+: error: while replaying declaration '[^'\r\n]+':\n"
+                           r"\(kernel\) excessive memory consumption detected[ \t]*$")
+
+
+class LeanExitError(RuntimeError):
+    def __init__(self, exit_code, log):
+        super().__init__(f"Lean exited {exit_code}: {log}")
+        self.exit_code = exit_code
 
 
 def digest(path):
@@ -125,7 +134,7 @@ def capture(command, cwd, env, log):
         result = subprocess.run(command, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT)
     if result.returncode:
         print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-35:]), flush=True)
-        raise RuntimeError(f"Lean exited {result.returncode}: {log}")
+        raise LeanExitError(result.returncode, log)
     return log.read_text(encoding="utf-8")
 
 
@@ -139,6 +148,43 @@ def audit_axioms(output):
     if "declaration uses `sorry`" in output:
         raise ValueError("Lean reported a sorry-dependent declaration.")
     return reports
+
+
+def object_hashes(obj):
+    return {path.name: digest(path) for path in (obj, *(Path(str(obj) + suffix)
+            for suffix in (".private", ".server"))) if path.is_file()}
+
+
+def replay_object(compiler, work, env, logs, module, obj, parts):
+    attempts = []
+    checkpoint = logs / f"{module}.replay-attempts.json"
+    replay_env = dict(env, ERH_BATCH_MODULE=module, ERH_BATCH_OLEAN=str(obj))
+    for cap in REPLAY_MEMORY_CAPS:
+        if object_hashes(obj) != parts:
+            raise ValueError(f"The compiled object changed before replay: {module}")
+        log = logs / f"{module}.replay-M{cap}.log"
+        try:
+            output = capture([compiler, "-j1", f"-M{cap}", "--tstack=65536", DRIVER],
+                             work, replay_env, log)
+        except LeanExitError as failure:
+            diagnostic = log.read_text(encoding="utf-8", errors="replace")
+            only_kernel_memory = (failure.exit_code == 1 and KERNEL_MEMORY.search(diagnostic) is not None
+                                  and len(re.findall(r"(?m)^.*\berror:", diagnostic)) == 1
+                                  and f"KERNEL_REPLAY {module}" not in diagnostic.splitlines())
+            attempts.append({"memoryMiB": cap, "tstackKiB": 65536, "exitCode": failure.exit_code,
+                             "log": log.name, "logSha256": digest(log), "kernelMemoryFailure": only_kernel_memory})
+            write_json(checkpoint, {"module": module, "objectFiles": parts, "attempts": attempts})
+            if not only_kernel_memory or cap == REPLAY_MEMORY_CAPS[-1]:
+                raise
+            print(f"Retrying {module} after its kernel memory diagnostic at {cap} MiB.", flush=True)
+            continue
+        reported = f"KERNEL_REPLAY {module}" in output.splitlines()
+        attempts.append({"memoryMiB": cap, "tstackKiB": 65536, "exitCode": 0,
+                         "log": log.name, "logSha256": digest(log), "namedKernelReplay": reported})
+        write_json(checkpoint, {"module": module, "objectFiles": parts, "attempts": attempts})
+        if not reported or object_hashes(obj) != parts:
+            raise RuntimeError(f"No matching independent kernel replay for {module}.")
+        return log, attempts, checkpoint
 
 
 def replay(repo, work, plan, sources):
@@ -182,28 +228,27 @@ def replay(repo, work, plan, sources):
         obj.parent.mkdir(parents=True, exist_ok=True)
         source.write_bytes(sources[module])
         build_log = logs / f"{module}.build.log"
-        replay_log = logs / f"{module}.replay.log"
         print(f"[{len(accepted) + 1}/{len(sources)}] build and independently replay {module}", flush=True)
-        build = capture([compiler, "-j1", "-M5000", "-s", "65536", f"--root={inputs}", "-o", obj, source],
+        build = capture([compiler, "-j1", "-M5000", "--tstack=65536", f"--root={inputs}", "-o", obj, source],
                         work, env, build_log)
         audit_axioms(build)
-        replay_log_text = capture([compiler, "-j1", "-M5000", DRIVER], work,
-                                  dict(env, ERH_BATCH_MODULE=module, ERH_BATCH_OLEAN=str(obj)), replay_log)
-        if f"KERNEL_REPLAY {module}" not in replay_log_text.splitlines():
-            raise RuntimeError(f"Missing independent replay marker: {module}")
-        parts = {path.name: digest(path) for path in (obj, *(Path(str(obj) + suffix)
-                 for suffix in (".private", ".server"))) if path.is_file()}
-        if obj.name not in parts or digest(source) != row["effectiveSourceSha256"]:
+        parts = object_hashes(obj)
+        if obj.name not in parts:
+            raise RuntimeError(f"Lean did not emit the compiled object: {module}")
+        replay_log, attempts, attempt_log = replay_object(compiler, work, env, logs, module, obj, parts)
+        if digest(source) != row["effectiveSourceSha256"]:
             raise ValueError(f"Source or object changed during proof replay: {module}")
         accepted[module] = parts[obj.name]
         write_json(receipts / f"{module}.json", {**identity, "module": module,
                    "archivedSourceSha256": row["sourceSha256"], "sourceSha256": digest(source),
                    "objectSha256": parts[obj.name], "objectFiles": parts,
                    "dependencies": {dep: accepted[dep] for dep in row["imports"]},
-                   "buildLogSha256": digest(build_log), "logSha256": digest(replay_log)})
+                   "buildLogSha256": digest(build_log), "log": replay_log.name, "logSha256": digest(replay_log),
+                   "replayMemoryMiB": attempts[-1]["memoryMiB"], "replayAttempts": attempts,
+                   "replayAttemptsSha256": digest(attempt_log)})
 
     log = logs / "CanaryExpected.log"
-    reports = audit_axioms(capture([compiler, "-j1", "-M5000", AUDIT], work, env, log))
+    reports = audit_axioms(capture([compiler, "-j1", "-M5000", "--tstack=65536", AUDIT], work, env, log))
     if set(reports) != {row["name"] for row in plan["expectedTheorems"]}:
         raise ValueError("The independent compiled imports are missing expected canary axiom checks.")
     write_json(work / "accepted.json", {**identity, "auditSourceSha256": digest(AUDIT),
