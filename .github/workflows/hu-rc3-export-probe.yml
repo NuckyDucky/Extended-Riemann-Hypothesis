@@ -1,0 +1,62 @@
+name: Hu proof export on Lean 4.35
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/hu-rc3-export-probe.yml'
+      - 'verification/hu-export/**'
+  workflow_dispatch:
+    inputs:
+      upload_export:
+        description: Retain the exact accepted proof export as well as the receipt
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  hu-proof:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      PROBE_EVIDENCE: ${{ runner.temp }}/hu-proof-evidence
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Export five declarations from the pinned public RC3 cache
+        shell: bash
+        timeout-minutes: 65
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash verification/hu-export/probe.sh export
+      - name: Check the exact export in the official stable kernel
+        shell: bash
+        timeout-minutes: 25
+        run: bash verification/hu-export/probe.sh replay
+      - name: Bound the retained proof artifact
+        id: package
+        if: ${{ success() && (github.event_name == 'push' || inputs.upload_export) }}
+        shell: bash
+        run: bash verification/hu-export/probe.sh package
+      - name: Preserve proof acceptance or failure receipts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-435-proof-receipts-${{ github.run_id }}
+          path: ${{ runner.temp }}/hu-proof-evidence/*.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve only the accepted targeted export
+        if: steps.package.outputs.retained == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-435-proof-export-${{ github.run_id }}
+          path: ${{ runner.temp }}/hu-proof-evidence/HeckeSevenEighths.ndjson.zst
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
