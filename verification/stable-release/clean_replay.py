@@ -21,22 +21,23 @@ TARGETS = {
     "field": ("FieldTarget", "DedekindEulerByRationalPrime", "DedekindMixedTheta",
               "DedekindDiscriminant23ThetaProfiles", "DedekindCyclotomicContinuation"),
 }
+MEMORY_MIB = {"spectral": 9000, "field": 11000}
 
 
 @contextmanager
-def linux_memory_limits(config):
+def linux_memory_limits(config, memory):
     original = config.read_bytes()
-    # Keep the package, sources and proof options fixed. Linux's interpreter
-    # exceeded the older Windows per-module memory limit at FieldTarget.
+    # Keep the package, sources and proof options fixed. The serial Linux
+    # replay needs more memory for FieldTarget and DedekindEulerByRationalPrime.
     effective = re.sub(
         rb"(?m)^moreLeanArgs[ \t]*=[ \t]*\[[^\r\n]+\]",
-        lambda line: re.sub(rb'"-M[0-9]+"', b'"-M7000"', line.group(0)),
+        lambda line: re.sub(rb'"-M[0-9]+"', f'"-M{memory}"'.encode("ascii"), line.group(0)),
         original,
     )
     config.write_bytes(effective)
     try:
         yield {"sourceSha256": sha256(original).hexdigest(), "effectiveSha256": sha256(effective).hexdigest(),
-               "perModuleMemoryMiB": 7000}
+               "perModuleMemoryMiB": memory}
     finally:
         config.write_bytes(original)
 
@@ -149,12 +150,13 @@ def build(repo, scope, evidence, lake_config):
     prefix = Path(subprocess.check_output(["lake", "env", "lean", "--print-prefix"], cwd=repo,
                                           encoding="utf-8").strip())
     lean = prefix / "bin/lean"
+    memory_arg = f"-M{MEMORY_MIB[scope]}"
     path = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"], cwd=repo, encoding="utf-8").strip()
     env = dict(os.environ, LEAN_PATH=path, LEAN_SYSROOT=str(prefix))
     driver = repo / "verification/quartic-kernel/stable-linux/ReplayOne.lean"
     audit_obj = evidence / audit.with_suffix(".olean").name
     audit_log = evidence / f"{audit.stem}.log"
-    run_logged([lean, "-j1", "-M6000", "--tstack=65536", f"--root={audit.parent}", "-o", audit_obj, audit],
+    run_logged([lean, "-j1", memory_arg, "--tstack=65536", f"--root={audit.parent}", "-o", audit_obj, audit],
                repo, audit_log, env=env, timed=True)
     axioms = audit_axioms(audit_log, 11 if scope == "spectral" else 8)
     replay_targets = TARGETS[scope]
@@ -167,7 +169,7 @@ def build(repo, scope, evidence, lake_config):
         public_audit.write_text("import SuperZeta.Results\n" +
                                 "".join(f"#print axioms {name}\n" for name in names), encoding="utf-8")
         public_log = evidence / "PublicSpectralAxioms.log"
-        run_logged([lean, "-j1", "-M6000", public_audit], repo, public_log, env=env, timed=True)
+        run_logged([lean, "-j1", memory_arg, public_audit], repo, public_log, env=env, timed=True)
         public_axioms = audit_axioms(public_log, 43)
         if set(public_axioms) != set(names):
             raise ValueError("The axiom audit reported different public spectral declarations.")
@@ -180,7 +182,7 @@ def build(repo, scope, evidence, lake_config):
         replay_env = dict(env, LEAN_PATH=f"{evidence}{os.pathsep}{path}", ERH_BATCH_MODULE=root,
                           ERH_BATCH_OLEAN=str(obj))
         log = evidence / f"{root}.replay.log"
-        run_logged([lean, "-j1", "-M8000", "--tstack=65536", driver], repo, log, env=replay_env, timed=True)
+        run_logged([lean, "-j1", memory_arg, "--tstack=65536", driver], repo, log, env=replay_env, timed=True)
         if f"KERNEL_REPLAY {root}" not in log.read_text(encoding="utf-8").splitlines():
             raise ValueError(f"Exact independent kernel replay is missing for {root}.")
         roots[root] = {"objectSha256": digest(obj), "replaySha256": digest(log)}
@@ -203,5 +205,5 @@ if __name__ == "__main__":
     elif options.evidence is None:
         parser.error("replay requires --evidence")
     else:
-        with linux_memory_limits(project / "lakefile.toml") as lake_config:
+        with linux_memory_limits(project / "lakefile.toml", MEMORY_MIB[options.scope]) as lake_config:
             build(project, options.scope, options.evidence.resolve(), lake_config)
