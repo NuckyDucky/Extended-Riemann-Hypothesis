@@ -86,6 +86,10 @@ jobs:
           ./elan-init -y --no-modify-path --default-toolchain none
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
           printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the standalone replay driver without importing a proof
+        timeout-minutes: 5
+        shell: bash
+        run: lean -j1 -M1800 --tstack=65536 "$CONTROL/AxiomMainNativeReplay.lean"
       - name: Transport the actual standalone proof and independently replay its object
         id: transport
         timeout-minutes: 235

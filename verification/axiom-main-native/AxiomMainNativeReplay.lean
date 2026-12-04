@@ -111,7 +111,7 @@ private def canonicalOwner (env : Environment) (name : Name) : Bool :=
   | none => false
   | some owner =>
     let moduleName := env.allImportedModuleNames[owner.toNat]!
-      [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
+    [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
 
 private def closurePass (env : Environment) (archive : Constants) (recursors : Recursors)
     (targets : Array Name) (forced : NameSet) (memo : Std.HashMap Name Bool) :
