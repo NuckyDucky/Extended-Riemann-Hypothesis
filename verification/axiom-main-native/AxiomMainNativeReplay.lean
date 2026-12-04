@@ -126,6 +126,14 @@ private def compatibleConstructors (env : Environment) (archive : Constants)
       | _ => false
     | _ => true
 
+-- A reused structure must also agree with the transported types of its fields.
+private def movesConstructorDependency (archive : Constants) (familyNames : Array Name)
+    (moved : NameSet) : Bool :=
+  familyNames.any fun name =>
+    match archive[name]? with
+    | some (ConstantInfo.ctorInfo ctor) => ctor.type.getUsedConstants.any moved.contains
+    | _ => false
+
 private def closurePass (env : Environment) (archive : Constants) (recursors : Recursors)
     (targets : Array Name) (forced : NameSet) (memo : Std.HashMap Name Bool) :
     IO (Constants × NameSet × Std.HashMap Name Bool) := do
@@ -144,7 +152,8 @@ private def closurePass (env : Environment) (archive : Constants) (recursors : R
     if info.isUnsafe || info.isPartial then throw (IO.userError s!"Unsafe or partial proof dependency {n}")
     let familyNames := family archive recursors info
     let signature := signatureDeps info
-    if !moved.contains n && !signature.any moved.contains && !familyNames.any moved.contains then
+    if !moved.contains n && !signature.any moved.contains && !familyNames.any moved.contains &&
+        !movesConstructorDependency archive familyNames moved then
       let ownShape ← match cache[n]? with
         | some result => pure result
         | none =>
