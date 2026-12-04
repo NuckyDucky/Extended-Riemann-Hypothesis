@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+ulimit -c 0
 
 control=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
 repo=$(realpath "${1:?expected stable project checkout}")
@@ -65,9 +66,11 @@ preflight before-native-challenge 6 9
 lean -j1 -M3500 --tstack=65536 "--root=$control" -o "$work/objects/HeckeStableChallenge.olean" \
   "$control/HeckeStableChallenge.lean" > "$work/logs/HeckeStableChallenge.build.log" 2>&1
 named_replay HeckeStableChallenge 5000
-lean -j1 -M3500 --tstack=65536 "--root=$control" -o "$work/objects/AxiomDedekindStableChallenge.olean" \
+preflight before-axiom-dedekind-challenge 6 10
+/usr/bin/time -v -o "$work/logs/AxiomDedekindStableChallenge.build.resources.txt" \
+  lean -j1 -M6500 --tstack=65536 "--root=$control" -o "$work/objects/AxiomDedekindStableChallenge.olean" \
   "$control/AxiomDedekindStableChallenge.lean" > "$work/logs/AxiomDedekindStableChallenge.build.log" 2>&1
-named_replay AxiomDedekindStableChallenge 5000
+named_replay AxiomDedekindStableChallenge 6500
 
 preflight before-authenticated-prefix 5 9
 python3 "$control/native_gate.py" unpack "$checkpoint" "$receipt" "$work/input"
