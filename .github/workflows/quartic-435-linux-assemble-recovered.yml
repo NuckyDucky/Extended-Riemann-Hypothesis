@@ -74,11 +74,12 @@ jobs:
         run: |
           set -euo pipefail
           original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
           recovery="$GITHUB_WORKSPACE/recovery-control/verification/quartic-kernel/stable-linux/recovery"
           inputs="$RUNNER_TEMP/quartic-inputs"
           final="$RUNNER_TEMP/quartic-final"
-          python3 "$recovery/recover_prefix03.py" assemble --repo "$original" --work "$final" \
-            --foundation "$inputs/foundation" --foundation-info "$inputs/foundation-info.json" --shards "$inputs/shards"
+          python3 -B "$control/assemble_recovered.py" assemble --repo "$original" --root "$inputs" --final "$final" \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" --recovery-driver "$recovery/recover_prefix03.py"
           git -C "$original" diff --exit-code -- lean-toolchain lake-manifest.json verification/quartic-kernel
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -88,6 +89,7 @@ jobs:
           path: |
             ${{ runner.temp }}/quartic-inputs/verified-artifacts.json
             ${{ runner.temp }}/quartic-final/accepted.json
+            ${{ runner.temp }}/quartic-final/final-source-overlay.json
             ${{ runner.temp }}/quartic-final/bundle.json
             ${{ runner.temp }}/quartic-final/final-objects
             ${{ runner.temp }}/quartic-final/receipts

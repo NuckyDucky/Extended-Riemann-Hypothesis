@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 from hashlib import file_digest, sha256
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -39,6 +40,24 @@ COMMITMENTS = {
 DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
 GIB = 1024 ** 3
 STANDARD_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
+FINAL_SOURCE_FIXES = {
+    "QuarticStageCertificate": (
+        "d29f1d3c87c478d256b4b3926cfd8c06822634c3daf64cdd9687bfd4e0a47c44",
+        "62053d59f36689fafa9d24f811258dd1ca4131de14e7517ee8bbb8fdbdda6779",
+        b"  simpa [J, pack, Quaternion.mul_imK] using congrArg Neg.neg him",
+        b"  change (J * pack (QuarticSignedOrders.full (_root_.GaussianSideSign.point a t))\n"
+        b"      (HiddenQuarticQuaternion.total (_root_.GaussianSideSign.point a t))).imK =\n"
+        b"        -(a*t*_root_.GaussianSideIntegral.slope QuarticKernel.kernel a t)\n"
+        b"  simpa [J, pack, Quaternion.imK_mul] using congrArg Neg.neg him",
+    ),
+    "QuarticCrossAnalysis": (
+        "11cc2d51c0eaa31b1262e999b571c3f724553a5f84c7fa8d471bebc39544662c",
+        "916d0a3b3bda94556dd11869a3121f809703ba2313dd0373feb556b04acaca19",
+        b"    simp [ij, ji, I, J, pack, Quaternion.mul_re, Quaternion.mul_imI,\n"
+        b"      Quaternion.mul_imJ, Quaternion.mul_imK] <;> ring",
+        b"    simp [ij, ji, I, J, pack] <;> ring",
+    ),
+}
 COMPARATOR_INPUTS = {
     "OriginalQuarticChallenge.lean": "681fca4cba80e4a59f45f5acf586f0d6450a72972333da27eeca1e79bad7c1d9",
     "PortedQuarticSolution.lean": "b302ee5ed0681a52faaddd5d287a0788c759ed7153a68b0afd645618bd5348e8",
@@ -281,6 +300,69 @@ def comparator_targets(plan):
     return targets
 
 
+def final_source_overlay(producer, graph):
+    plan, rows, sources, external, foundation, matrix, final = graph
+    final_names = {row["module"] for row in final}
+    producer_names = {row["module"] for phase in [foundation, *matrix.values()] for row in phase}
+    require(len(final) == 102 and FINAL_SOURCE_FIXES.keys() <= final_names
+            and not FINAL_SOURCE_FIXES.keys() & producer_names,
+            "Only exact final consumer modules may have a new compatibility overlay.")
+    adapted_rows = dict(rows)
+    adapted_sources = dict(sources)
+    for name, (archived, effective, old, new) in FINAL_SOURCE_FIXES.items():
+        row = rows[name]
+        original = sources[name]
+        require(row["path"] == f"verification/quartic-kernel/source/{name}.lean"
+                and name not in plan["overlays"] and "member" not in row
+                and row["sourceSha256"] == row["effectiveSourceSha256"] == archived
+                and sha256(original).hexdigest() == archived and original.count(old) == 1,
+                f"The exact original final proof body differs: {name}")
+        adapted = original.replace(old, new, 1)
+        require(sha256(adapted).hexdigest() == effective
+                and producer.checked.imports(adapted) == producer.checked.imports(original),
+                f"The stable proof compatibility bytes or imports differ: {name}")
+        adapted_rows[name] = dict(row, effectiveSourceSha256=effective)
+        adapted_sources[name] = adapted
+        print(f"Final proof compatibility only: {name} {archived} -> {effective}", flush=True)
+    return plan, adapted_rows, adapted_sources, external, foundation, matrix, final
+
+
+def final_overlay_receipt(final_dir):
+    accepted = load(final_dir / "accepted.json")
+    require(accepted["identity"]["planSha256"] == PLAN_SHA,
+            "The final proof receipts do not name the pinned producer plan.")
+    modules = {}
+    for name, (archived, effective, _, _) in FINAL_SOURCE_FIXES.items():
+        path = final_dir / "receipts" / f"{name}.json"
+        record = load(path)
+        expected_hash = accepted["mergedGraph"]["receipts"][name]
+        require(digest(path) == expected_hash and record["module"] == name
+                and record["archivedSourceSha256"] == archived and record["sourceSha256"] == effective
+                and record["objectSha256"] == accepted["mergedGraph"]["objects"][name]
+                and record["buildAttempts"][-1]["exitCode"] == 0
+                and record["replayAttempts"][-1]["exitCode"] == 0
+                and record["replayAttempts"][-1]["namedKernelReplay"] is True,
+                f"The final object graph did not replay the exact compatibility source: {name}")
+        modules[name] = {key: record[key] for key in ("archivedSourceSha256", "sourceSha256", "objectSha256")}
+        modules[name]["receiptSha256"] = expected_hash
+    return {"originalPlanSha256": PLAN_SHA, "modules": modules}
+
+
+def assemble_final(repo, inputs, work, recovery_driver):
+    recovery_driver = recovery_driver.resolve(strict=True)
+    require(digest(recovery_driver) == RECOVERY_DRIVER, "The pinned producer recovery driver changed.")
+    spec = importlib.util.spec_from_file_location("checked_quartic_recovery", recovery_driver)
+    recovery = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(recovery)
+    foundation = inputs / "foundation"
+    recovery.verified_workflow_artifact(inputs / "foundation-info.json", FOUNDATION,
+                                        FOUNDATION_DIGEST.removeprefix("sha256:"), "foundation")
+    producer = recovery.original_producer(repo)
+    graph = final_source_overlay(producer, producer.checked_graph(repo))
+    recovery.assemble(producer, repo, work, graph, foundation, inputs / "shards")
+    write(work / "final-source-overlay.json", final_overlay_receipt(work))
+
+
 def comparator_receipt(plan, final_dir, compared, producer_receipt):
     targets = comparator_targets(plan)
     reports = {}
@@ -301,8 +383,12 @@ def comparator_receipt(plan, final_dir, compared, producer_receipt):
             "The final archive did not consume the exact verified producer bundle set.")
     proof_files = ["OriginalQuarticChallenge.axioms.log", "PortedQuarticSolution.axioms.log",
                    "OriginalQuarticChallenge.ndjson", "PortedQuarticSolution.ndjson", "comparator.log"]
+    compatibility = final_dir / "final-source-overlay.json"
+    require(load(compatibility) == final_overlay_receipt(final_dir),
+            "The final checked compatibility receipt differs from its replayed object graph.")
     result = {"archiveAcceptedSha256": digest(final_dir / "accepted.json"),
               "mergedGraphSha256": accepted["mergedGraphSha256"], "producerSnapshotSha256": producer["producerSnapshotSha256"],
+              "finalSourceOverlaySha256": digest(compatibility),
               "comparatorInputs": COMPARATOR_INPUTS, "theorems": reports,
               "proofFileSha256": {name: digest(compared / name) for name in proof_files},
               "leanComparatorExitCode": 0}
@@ -311,18 +397,27 @@ def comparator_receipt(plan, final_dir, compared, producer_receipt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["inspect", "fetch", "targets", "comparison-receipt"])
+    parser.add_argument("action", choices=["inspect", "fetch", "assemble", "targets", "comparison-receipt"])
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--root", type=Path)
     parser.add_argument("--final", type=Path)
     parser.add_argument("--compared", type=Path)
+    parser.add_argument("--repo", type=Path)
+    parser.add_argument("--recovery-driver", type=Path)
     args = parser.parse_args()
     plan = checked_plan(args.plan)
     if args.action in {"inspect", "fetch", "comparison-receipt"} and args.snapshot is None:
         parser.error(f"{args.action} requires --snapshot")
     if args.action == "targets":
         print("\n".join(comparator_targets(plan)))
+    elif args.action == "assemble":
+        if None in (args.repo, args.root, args.final, args.recovery_driver):
+            parser.error("assemble requires --repo, --root, --final and --recovery-driver")
+        repo = args.repo.resolve(strict=True)
+        require(args.plan.resolve(strict=True) == (repo / FULL / "plan.json").resolve(strict=True),
+                "Assembly must use the original checkout's pinned producer plan.")
+        assemble_final(repo, args.root.resolve(strict=True), args.final.resolve(), args.recovery_driver)
     elif args.action == "comparison-receipt":
         if args.final is None or args.compared is None:
             parser.error("comparison-receipt requires --final and --compared")
