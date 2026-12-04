@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tomllib
 
@@ -90,7 +91,8 @@ def plan(repo, scope):
 
     audit = repo / "verification/stable-release" / (
         "OriginalSpectralStatements.lean" if scope == "spectral" else "FieldInterfaceAudit.lean")
-    for name in (*TARGETS[scope], *imports(audit)):
+    # Exercise the import that stopped both original jobs before the larger library build.
+    for name in ("FieldTarget", *TARGETS[scope], *imports(audit)):
         visit(name)
     if not set(TARGETS[scope]) <= output.keys() or not mathlib:
         raise ValueError("The selected stable roots did not resolve to local source.")
@@ -119,6 +121,25 @@ def audit_axioms(log, expected):
     return accepted
 
 
+def save_checkpoint(evidence, lib, context, records):
+    folder = evidence / "checkpoint"
+    if not records:
+        return
+    for name, record in records.items():
+        module = Path(*name.split("."))
+        source_dir = lib / module.parent
+        target_dir = folder / module.parent
+        target_dir.mkdir(parents=True, exist_ok=True)
+        files = {**record["objects"], module.with_suffix(".trace").name: record["traceSha256"]}
+        for filename, expected in files.items():
+            source = source_dir / filename
+            if digest(source) != expected:
+                raise ValueError(f"Checked Lake artifact changed: {source}.")
+            shutil.copyfile(source, target_dir / filename)
+    (folder / "checkpoint.json").write_text(
+        json.dumps({**context, "modules": records}, indent=2) + "\n", encoding="utf-8")
+
+
 def build(repo, scope, evidence, lake_config):
     sources, imports, audit = plan(repo, scope)
     evidence.mkdir(parents=True, exist_ok=False)
@@ -130,13 +151,18 @@ def build(repo, scope, evidence, lake_config):
                                       encoding="utf-8").strip()
     if mathlib != MATHLIB:
         raise ValueError("The stable Lake project resolved a different Mathlib revision.")
+    context = {"sourceCommit": os.environ["GITHUB_SHA"], "scope": scope, "lean": version, "mathlib": mathlib,
+               "lakeManifestSha256": digest(repo / "lake-manifest.json"), "lakeConfiguration": lake_config}
     lib = repo / ".lake/build/lib/lean"
     records = {}
     for position, (name, source) in enumerate(sources.items(), 1):
         print(f"[{position}/{len(sources)}] {name}", flush=True)
-        run_logged(["lake", "build", "--no-build", f"+{name}:deps"], repo, evidence / f"{name}.deps.log")
-        run_logged(["lake", "build", f"+{name}:olean"], repo, evidence / f"{name}.build.log",
-                   timed=name in TARGETS[scope])
+        try:
+            run_logged(["lake", "build", "--no-build", f"+{name}:deps"], repo, evidence / f"{name}.deps.log")
+            run_logged(["lake", "build", f"+{name}:olean"], repo, evidence / f"{name}.build.log", timed=True)
+        except subprocess.CalledProcessError:
+            save_checkpoint(evidence, lib, context, records)
+            raise
         obj = (lib / Path(*name.split("."))).with_suffix(".olean")
         trace = obj.with_suffix(".trace")
         trace_data = json.loads(trace.read_text(encoding="utf-8"))
@@ -186,9 +212,8 @@ def build(repo, scope, evidence, lake_config):
         if f"KERNEL_REPLAY {root}" not in log.read_text(encoding="utf-8").splitlines():
             raise ValueError(f"Exact independent kernel replay is missing for {root}.")
         roots[root] = {"objectSha256": digest(obj), "replaySha256": digest(log)}
-    result = {"sourceCommit": os.environ["GITHUB_SHA"], "scope": scope, "lean": version, "mathlib": mathlib,
-              "lakeManifestSha256": digest(repo / "lake-manifest.json"), "auditSourceSha256": digest(audit),
-              "lakeConfiguration": lake_config, "modules": records, "independentReplay": roots, "axioms": axioms}
+    result = {**context, "auditSourceSha256": digest(audit), "modules": records,
+              "independentReplay": roots, "axioms": axioms}
     (evidence / "accepted.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 

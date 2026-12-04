@@ -47,4 +47,13 @@ jobs:
           name: lean-435-clean-${{ matrix.scope }}-${{ github.sha }}
           if-no-files-found: error
           retention-days: 7
-          path: ${{ runner.temp }}/lean-435-proof
+          path: |
+            ${{ runner.temp }}/lean-435-proof
+            !${{ runner.temp }}/lean-435-proof/checkpoint/**
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: lean-435-checkpoint-${{ matrix.scope }}-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 1
+          path: ${{ runner.temp }}/lean-435-proof/checkpoint
