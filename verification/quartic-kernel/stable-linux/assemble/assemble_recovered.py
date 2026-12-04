@@ -9,6 +9,8 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
+import time
 from zipfile import ZipFile
 
 
@@ -69,8 +71,27 @@ def canonical(data):
     return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def request_github(endpoint, output=None):
+    command = ["gh", "api", f"repos/{REPOSITORY}/actions/{endpoint}"]
+    for delay in (1, 3, 8, None):
+        if output is not None:
+            output.seek(0)
+            output.truncate()
+        result = subprocess.run(command, stdout=output if output is not None else subprocess.PIPE,
+                                stderr=subprocess.PIPE)
+        if result.returncode == 0:
+            return result.stdout
+        temporary = re.search(rb"\bHTTP (?:429|500|502|503|504)\b", result.stderr)
+        if delay is None or not temporary:
+            error = result.stderr.decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"GitHub request failed for {endpoint}: {error}")
+        print(f"GitHub returned {temporary.group().decode()} for {endpoint}. Retrying in {delay}s.",
+              file=sys.stderr, flush=True)
+        time.sleep(delay)
+
+
 def github(endpoint):
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPOSITORY}/actions/{endpoint}"]))
+    return json.loads(request_github(endpoint))
 
 
 def checked_plan(path):
@@ -211,8 +232,7 @@ def fetch(snapshot, plan, root):
                 f"Disk headroom is insufficient for downloading {role}.")
         zip_path = root / "artifact.zip"
         with zip_path.open("xb") as output:
-            subprocess.run(["gh", "api", f"repos/{REPOSITORY}/actions/artifacts/{artifact['id']}/zip"],
-                           stdout=output, check=True)
+            request_github(f"artifacts/{artifact['id']}/zip", output)
         entry["expandedBytes"] = extract(zip_path, destination, artifact)
         zip_path.unlink()
         print(f"Verified ZIP for {role}: {entry['expandedBytes']:,} bytes expanded", flush=True)
