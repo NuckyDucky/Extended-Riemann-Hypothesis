@@ -1,0 +1,109 @@
+name: Lean 4.35 Dottie production pilot
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/lean-435-dottie-pilot.yml'
+      - 'tools/dottie-compute-pilot/prepare-stable-packed-replay.py'
+      - 'tools/dottie-compute-pilot/stable-packed-support.json'
+      - 'tools/dottie-compute-pilot/ReplayStablePackedRows.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - name: Stage the verified 4.35 inputs
+        run: |
+          python tools/dottie-compute-pilot/prepare-stable-packed-replay.py "$RUNNER_TEMP/dottie-support"
+          mkdir "$RUNNER_TEMP/dottie-evidence"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/dottie-evidence/source-commit.txt"
+      - name: Build the original witness and candidate modules
+        working-directory: ${{ runner.temp }}/dottie-support
+        run: |
+          lean --version | tee "$RUNNER_TEMP/dottie-evidence/lean-version.txt"
+          grep -F 'commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc' "$RUNNER_TEMP/dottie-evidence/lean-version.txt"
+          mapfile -t mathlib_imports < mathlib-imports.txt
+          lake exe cache get "${mathlib_imports[@]}"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = '56a005855ea17e0b0958f73ec801ae140b0a1679'
+          while IFS= read -r module; do
+            printf '%s\n' "$module"
+            lake build --no-build "+$module:deps" || exit 1
+            lake build "+$module:olean" || exit 1
+          done < module-order.txt | tee "$RUNNER_TEMP/dottie-evidence/support-build.log"
+      - name: Recreate and check the first two original signed rows
+        working-directory: ${{ runner.temp }}/dottie-support
+        run: |
+          scratch="$RUNNER_TEMP/dottie-rows"
+          mkdir "$scratch"
+          lake env lean -j1 -M4500 --tstack=65536 -DwarningAsError=true --run \
+            source/DottieScoreCandidates.lean paired "$scratch/candidates.csv" 513 515 1024
+          export STABLE_DOTTIE_LEAN="$(lake env lean --print-prefix)/bin/lean"
+          cat > "$scratch/lean" <<'SH'
+          #!/usr/bin/env bash
+          exec "$STABLE_DOTTIE_LEAN" -M4500 "$@"
+          SH
+          chmod +x "$scratch/lean"
+          lake env node "$GITHUB_WORKSPACE/tools/dottie-compute-pilot/replay-paired-rows.mjs" \
+            "$scratch/candidates.csv" "$scratch" "$scratch/lean" 513 514 1024 --witness
+          (
+            cd "$scratch"
+            sha256sum --check "$RUNNER_TEMP/dottie-support/canary-sources.sha256"
+            sha256sum DottiePairedRow{513,514}.olean > "$RUNNER_TEMP/dottie-evidence/objects.sha256"
+            cp DottiePairedRow{513,514}.log "$RUNNER_TEMP/dottie-evidence/"
+            printf '%s\t%s\n' DottiePairedRow513 "$scratch/DottiePairedRow513.olean" \
+              DottiePairedRow514 "$scratch/DottiePairedRow514.olean" > replay.tsv
+          )
+          export STABLE_DOTTIE_ROWS="$scratch"
+          lake env bash -euo pipefail -c '
+            export LEAN_PATH="$STABLE_DOTTIE_ROWS:$LEAN_PATH"
+            export ERH_SHARED_REPLAY_MANIFEST="$STABLE_DOTTIE_ROWS/replay.tsv"
+            exec lean -j1 -M5000 --tstack=65536 "$GITHUB_WORKSPACE/tools/dottie-compute-pilot/ReplayStablePackedRows.lean"
+          ' | tee "$RUNNER_TEMP/dottie-evidence/kernel.log"
+          grep -Fx 'KERNEL_REPLAY DottiePairedRow513' "$RUNNER_TEMP/dottie-evidence/kernel.log"
+          grep -Fx 'KERNEL_REPLAY DottiePairedRow514' "$RUNNER_TEMP/dottie-evidence/kernel.log"
+          python - "$RUNNER_TEMP/dottie-evidence" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          for row in (513, 514):
+              log = (Path(sys.argv[1]) / f"DottiePairedRow{row}.log").read_text()
+              reports = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+              expected = f"QuarticModel.dottiePairedRow{row}"
+              if len(reports) != 1 or reports[0][0] != expected or set(reports[0][1].split(", ")) != {
+                      "propext", "Classical.choice", "Quot.sound"}:
+                  raise ValueError(f"Unexpected axiom report for {expected}")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: lean-435-dottie-production-pilot
+          path: ${{ runner.temp }}/dottie-evidence
+          if-no-files-found: error
+          retention-days: 7
