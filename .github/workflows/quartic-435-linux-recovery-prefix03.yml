@@ -1,0 +1,96 @@
+name: Quartic Lean 4.35 Linux recovery prefix-03
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/quartic-435-linux-recovery-prefix03.yml'
+      - 'verification/quartic-kernel/stable-linux/recovery/recover_prefix03.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: quartic-435-linux-recovery-47307338355-prefix-03
+  cancel-in-progress: false
+
+jobs:
+  prefix-03:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.sha }}
+          path: recovery-control
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: 54d1dcf9610e18b418ebc24e79a233cc03dbb877
+          path: original-proof
+          persist-credentials: false
+      - name: Record exact artifact registry identities
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15828256045" > "$RUNNER_TEMP/foundation-info.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15829840582" > "$RUNNER_TEMP/failure-info.json"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: '15828256045'
+          path: ${{ runner.temp }}/quartic-foundation-input
+          merge-multiple: true
+          repository: ${{ github.repository }}
+          run-id: '47307338355'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: '15829840582'
+          path: ${{ runner.temp }}/quartic-failure-input
+          merge-multiple: true
+          repository: ${{ github.repository }}
+          run-id: '47307338355'
+          github-token: ${{ github.token }}
+      - name: Recover the complete original prefix-03 assignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          driver="$GITHUB_WORKSPACE/recovery-control/verification/quartic-kernel/stable-linux/recovery/recover_prefix03.py"
+          plan="$original/verification/quartic-kernel/stable-linux/full/plan.json"
+          python3 "$driver" plan --original-plan "$plan" --failure "$RUNNER_TEMP/quartic-failure-input"
+          source "$original/verification/quartic-kernel/stable-linux/full/setup.sh" "$original" shard prefix-03
+          python3 "$driver" recover --repo "$original" --work "$RUNNER_TEMP/quartic-recovered-prefix-03" \
+            --foundation "$RUNNER_TEMP/quartic-foundation-input" --foundation-info "$RUNNER_TEMP/foundation-info.json" \
+            --failure "$RUNNER_TEMP/quartic-failure-input" --failure-info "$RUNNER_TEMP/failure-info.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-shard-54d1dcf9610e18b418ebc24e79a233cc03dbb877-prefix-03
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/quartic-recovered-prefix-03/bundle.json
+            ${{ runner.temp }}/quartic-recovered-prefix-03/recovery.json
+            ${{ runner.temp }}/quartic-recovered-prefix-03/objects
+            ${{ runner.temp }}/quartic-recovered-prefix-03/receipts
+            ${{ runner.temp }}/quartic-recovered-prefix-03/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-recovery-failure-prefix-03-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 1
+          path: ${{ runner.temp }}/quartic-recovered-prefix-03/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-checkpoint-54d1dcf9610e18b418ebc24e79a233cc03dbb877-prefix-03
+          if-no-files-found: ignore
+          retention-days: 1
+          path: ${{ runner.temp }}/quartic-recovered-prefix-03/checkpoint
