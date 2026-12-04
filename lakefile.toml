@@ -826,6 +826,7 @@ globs = [
   "GaussianSideReal",
   "GaussianSideSign",
   "OrderedSignControl",
+  "NegativeIntegerPaint",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
 
@@ -2446,3 +2447,35 @@ globs = [
   "WeightedThetaPaint",
 ]
 moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableGaussianPairAlpogeFormalism"
+srcDir = ".lake/verified-source/landau"
+roots = []
+globs = [
+  "Formalism.GammaFactorNonvanishing.RhOfRight",
+  "Formalism.Statement",
+  "Formalism.StatementOC",
+  "Formalism.ZeroFreeRegion.Statement",
+  "Formalism.ZeroFreeRegion.SmallHeightLogDeriv",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormCpowSubLePoint",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.DzDifferentiableOn",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.RiemannZetaOneEqOneSubOfRePos",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaGrowth",
+  "Formalism.LandauZeroFreeBounds.Statement",
+  "Formalism.LandauZeroFreeBounds.NoZeroComplexOf",
+  "Formalism.StatementU",
+  "Formalism.ZetaNonvanishingGeneralWeights",
+  "Formalism.ZetaNonvanishingChebyshevWeights",
+  "Formalism.StatementFL",
+  "Formalism.LFunctionBounds.Statement",
+  "Formalism.LFunctionBounds.PositivityBound",
+  "Formalism.LFunctionBounds.LFunctionBoundsProofs.LFunctionEqGOfOneLt",
+  "Formalism.LFunctionBounds.LFunctionBoundsProofs.LPartialSum",
+  "Formalism.LandauZeroFreeBounds.ExceptionalZeroBounds.LGrowth",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaInvBound",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormLogDerivLeLamF",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.LogDerivRight",
+  "Formalism.LandauZeroFreeBounds.ExceptionalZeroBounds.LRight",
+]
+moreLeanArgs = ["-j1", "-M4500", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-DmaxSynthPendingDepth=3", "-Dpp.unicode.fun=true", "-DmaxHeartbeats=4000000"]

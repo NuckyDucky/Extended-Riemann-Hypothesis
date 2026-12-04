@@ -1,0 +1,476 @@
+{
+  "baseCommit": "4b5f6b3ea3fa3fbad9ef46106a281b3c06f013f3",
+  "moduleFamily": "gaussian-formalism",
+  "upstream": {
+    "repository": "Deicyde/riemann-hypothesis",
+    "commit": "ba2a065656ec7c638baa601994de3e0245ff6665",
+    "sourceDir": ".lake/verified-source/landau"
+  },
+  "lean": "4.35.0",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "sourceCount": 24,
+  "verifiedStableAcceptanceSha256": "90b12c33b8ec0064867277deb37b71445aa3f62c926b2d928a05dc1746f6eb49",
+  "namedReplaysSha256": "a7b125671dce6fa6d066fd7ef35a7b9d3d94976989264462223a335fdf7a3ccd",
+  "historicalLandauSourceCount": 19,
+  "resourcePolicy": {
+    "memoryMiB": 4500,
+    "minimumPhysicalGiB": 10,
+    "minimumCommitGiB": 12,
+    "maximumChildren": 1
+  },
+  "lakeOwner": "StableGaussianPairAlpogeFormalism",
+  "lakeLeanArgs": [
+    "-j1",
+    "-M4500",
+    "--tstack=400000",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-DmaxSynthPendingDepth=3",
+    "-Dpp.unicode.fun=true",
+    "-DmaxHeartbeats=4000000"
+  ],
+  "upstreamProofs": [
+    {
+      "module": "Formalism.GammaFactorNonvanishing.RhOfRight",
+      "source": "src/Formalism/GammaFactorNonvanishing/RhOfRight.lean",
+      "sourceSha256": "7e2c0b519ee420192cad8fb281c2d2bfebae2ba553342fd579c81c2aa0bd3dc5",
+      "gitBlob": "3604637147a33e72248faddd775ea750e7846ead",
+      "imports": [
+        "Mathlib"
+      ],
+      "dependencyCheckpoints": {},
+      "objects": {
+        "RhOfRight.olean": "3974d8e55b07c6a06f7aa795f4911e78fb1ece7933bb4f87a45636ee6fa0ed1f"
+      },
+      "checkpoint": "0f427c85c81ae06c6e0e8be2c8912c40c53398981a670bb712dcd99051e0088c",
+      "receiptSha256": "d093b1c5341bb1be1fa834560fb64a98afb5f9c45a85e3a2692661913ad54ba3",
+      "replaySha256": "f40960983b635ec0051b38fd4c08a1e872e7a6cd505c6f721fe080a0b6cd5d97"
+    },
+    {
+      "module": "Formalism.Statement",
+      "source": "src/Formalism/Statement.lean",
+      "sourceSha256": "ae9733a3faa3c29aaff14c34b886081a05ca9849a50ebabcbd3a2c9df5101482",
+      "gitBlob": "30143706942aa349c77e4037537f381f9c8dbb25",
+      "imports": [
+        "Mathlib"
+      ],
+      "dependencyCheckpoints": {},
+      "objects": {
+        "Statement.olean": "4d726993f0c4c79538f79190fb70c32c21770ab592d4cd11a2402f462d6ae136"
+      },
+      "checkpoint": "23b3f72f66fa8e576ed91d13a336145450d843ea293961713e15347aec822b0c",
+      "receiptSha256": "d38ed8dc4ce64a4d2604836709097b678dbac73078c8ae990c820fe21f7c52f7",
+      "replaySha256": "373af73dd2c96c8168631d2f6e82b5957442dc1d5a44de2ce6f1712e14e26999"
+    },
+    {
+      "module": "Formalism.StatementOC",
+      "source": "src/Formalism/StatementOC.lean",
+      "sourceSha256": "0249562a8b70df61856f6fdce16afdf17fbe88c9945af4231700503d11027f8a",
+      "gitBlob": "12ab19c0176bd4135c2b23a7ee3ac22888df0122",
+      "imports": [
+        "Formalism.Statement"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.Statement": "23b3f72f66fa8e576ed91d13a336145450d843ea293961713e15347aec822b0c"
+      },
+      "objects": {
+        "StatementOC.olean": "9ba9fc09c334e4bc321626881f8261e39c5b834d6226416eed9e26299da86957"
+      },
+      "checkpoint": "29cdad9c4ecbcf6da267a420c6730ba6ac8747eaf152d556d35ee205e7542ed6",
+      "receiptSha256": "d703fd2f59efb100c83d21db49b0413501d1e75e7b0c960285aad9d7140ff19e",
+      "replaySha256": "557f7d14488ea62f809643cede0c16aaaf26e467df554614e83465b2d7a44a7c"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.Statement",
+      "source": "src/Formalism/ZeroFreeRegion/Statement.lean",
+      "sourceSha256": "493eb881ee2f3ca5d041c2326fcdac11634d91e28c64dabc492e731c4745d785",
+      "gitBlob": "c1b0ee093822d69667b82b006eb1e1251c0501b4",
+      "imports": [
+        "Formalism.StatementOC"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.StatementOC": "29cdad9c4ecbcf6da267a420c6730ba6ac8747eaf152d556d35ee205e7542ed6"
+      },
+      "objects": {
+        "Statement.olean": "be1cd21cf1320e59bb2aaba28c63dc793c58203bdbb70e9a9c3e434646aac272"
+      },
+      "checkpoint": "ba3d9eef691a846d71877d50a2e14515c8995ae7c0775eabe0e34938017f092c",
+      "receiptSha256": "c2f9d20c682585613ab116c2c0786b4f73ced3454f88da4bf1e2ed151bd990e9",
+      "replaySha256": "8cca5f3e562a3219417311cf5bbac611988426d97fc58ba540723635f4ddc9f5"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.SmallHeightLogDeriv",
+      "source": "src/Formalism/ZeroFreeRegion/SmallHeightLogDeriv.lean",
+      "sourceSha256": "e7365d4e4f5d41c2112998a82038afb454e31454ffb65b75721a424488999cc1",
+      "gitBlob": "5f9565a73f4767fde12bd8f512b84dba516bb35d",
+      "imports": [
+        "Formalism.ZeroFreeRegion.Statement"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.Statement": "ba3d9eef691a846d71877d50a2e14515c8995ae7c0775eabe0e34938017f092c"
+      },
+      "objects": {
+        "SmallHeightLogDeriv.olean": "db0430e0f16d2e0cec7d6e16b45e47d11dea1c2e0d656ea7da971a89d65def4b"
+      },
+      "checkpoint": "ee282d44b3a4d980efa2168ca9b30d84d77281655a9023443da7d712b327847c",
+      "receiptSha256": "fbb9f8c20ba1daaed2d3ca7f01a986f9b1518dce015064adcf6a5fafbd04aac9",
+      "replaySha256": "b2056999889742e7c74737ae1870480b071a531cc3e29d57afccd83dca9c46da"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormCpowSubLePoint",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/NormCpowSubLePoint.lean",
+      "sourceSha256": "6db6866c4f9995a0670e02331299149db2b66484a3f92c422638c8d75608c4ec",
+      "gitBlob": "1aeedcff2f9bc6aa196465c72936661ec2403883",
+      "imports": [
+        "Mathlib"
+      ],
+      "dependencyCheckpoints": {},
+      "objects": {
+        "NormCpowSubLePoint.olean": "bf94ea561682838e2b499ecca57f668c96e03dcfa4a62a36003f4204e554d891"
+      },
+      "checkpoint": "095428f09ef8956cca4c16a372998a2b83c10646bf6777df096d138dcf891877",
+      "receiptSha256": "3e46bf4b2adcb87d3606628504fca651a1ed2e5da2bf436020aa1ba7617bf821",
+      "replaySha256": "ffb33dabb2906438c141c164ade1b979299092e4bc2f1e5740b7b7a384bbcb9b"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.DzDifferentiableOn",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/DzDifferentiableOn.lean",
+      "sourceSha256": "4a0699732db0ddcdd91537ee58fae61bdc228052258f50cd35460c435a756827",
+      "gitBlob": "3123f36de19d54f6f6fd76f465b99e1ce630e03b",
+      "imports": [
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormCpowSubLePoint"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormCpowSubLePoint": "095428f09ef8956cca4c16a372998a2b83c10646bf6777df096d138dcf891877"
+      },
+      "objects": {
+        "DzDifferentiableOn.olean": "03a0f40cf392b0b4a05514dba80822d671e987da058faf17ae39ed2a527cd262"
+      },
+      "checkpoint": "9d8b984e0dd1ec172df2f4c924dcd596f8f89f3e5ad1226f1ab01f2d4b120bc9",
+      "receiptSha256": "3f4845c1fbdc6d7f580e708f51646dc26d8f7b5c44971d3f677bf912e18d002e",
+      "replaySha256": "5f503e5fff8393ddf8c919aa368ce6d1d4f74420c5d3d792caf55c44af45e257"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.RiemannZetaOneEqOneSubOfRePos",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/RiemannZetaOneEqOneSubOfRePos.lean",
+      "sourceSha256": "8b209c2a6ba51a44e68050de04b9ab23ad667350deaa0a0d8221f4c3ec7abfa4",
+      "gitBlob": "482dcb937bc1460df0b85615adcaee8005c1e077",
+      "imports": [
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.DzDifferentiableOn"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.DzDifferentiableOn": "9d8b984e0dd1ec172df2f4c924dcd596f8f89f3e5ad1226f1ab01f2d4b120bc9"
+      },
+      "objects": {
+        "RiemannZetaOneEqOneSubOfRePos.olean": "6ffcc0a020cf717affade038c0da5895c5a9684532eba077abc8d165824ca103"
+      },
+      "checkpoint": "bbbe0b22d59b21a82944a75bec48992b89d53afe48c3d5167896463001af7aec",
+      "receiptSha256": "6ce8c688c53761afcc6abde1f24605b963ee8acbc8a1baf302f9ef6835e1b3c6",
+      "replaySha256": "62db88aaa122537c3395223cfa59c23264c4148ce429a09135153021df6408a6"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaGrowth",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/ZetaGrowth.lean",
+      "sourceSha256": "8c778748601e610275726fffe9ee67c768e82e4f970961a2ecfd67c906ba00dc",
+      "gitBlob": "76e0bbd075fd8ea6acf5edff73196e01416e726c",
+      "imports": [
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.RiemannZetaOneEqOneSubOfRePos"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv": "ee282d44b3a4d980efa2168ca9b30d84d77281655a9023443da7d712b327847c",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.RiemannZetaOneEqOneSubOfRePos": "bbbe0b22d59b21a82944a75bec48992b89d53afe48c3d5167896463001af7aec"
+      },
+      "objects": {
+        "ZetaGrowth.olean": "c50d8252412609a1b6380be6135d9f215649c0299688287de3b975ed40ae9ffb"
+      },
+      "checkpoint": "954a7cbce10d828f08c7ac8eabbf1ad895ccc91475a9e3951ce79eaa9d04a149",
+      "receiptSha256": "abb6cdbebfb20732fd4cea835d6361718615964058d0fb301ae57b35cee86f89",
+      "replaySha256": "d824671f7e084145ecc9a5feaf4a31bc3108e4c5e8f3ca4ef01265e68c777398"
+    },
+    {
+      "module": "Formalism.LandauZeroFreeBounds.Statement",
+      "source": "src/Formalism/LandauZeroFreeBounds/Statement.lean",
+      "sourceSha256": "5cd1f4d8ad1fac62aca7a5ea5fe5e64b35fe4ffe513b76cd34d340445ff12cb6",
+      "gitBlob": "a090de92b0ef66f98ad1ef8fb3a65e3c8aa4cc25",
+      "imports": [
+        "Mathlib"
+      ],
+      "dependencyCheckpoints": {},
+      "objects": {
+        "Statement.olean": "506f5cfc6983de3bca4b5959ebc0003fe4dc386170fdc2a813d0ceeef009f16a"
+      },
+      "checkpoint": "75471d1ff3dde03317145c8aec970063d6b9a6d5ffc895bc2ed5346381f77876",
+      "receiptSha256": "235dc2f2ee88e5ea7297cc5f2d6e818cdf28ef31cdb5ee9146a1edc10054fa95",
+      "replaySha256": "cd7c6c57a6da120ca53c10a69547a612f69cd85d2f65f3002f7bc1ad520e485f"
+    },
+    {
+      "module": "Formalism.LandauZeroFreeBounds.NoZeroComplexOf",
+      "source": "src/Formalism/LandauZeroFreeBounds/NoZeroComplexOf.lean",
+      "sourceSha256": "9c6b397b521792d5ff504c2ae0c5df4d6a02e2c18b71d6ed0d208e750ab75882",
+      "gitBlob": "fe15c4fd77fdf6aae9463410d336d7474df5b2b3",
+      "imports": [
+        "Formalism.LandauZeroFreeBounds.Statement",
+        "Formalism.ZeroFreeRegion.Statement"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.LandauZeroFreeBounds.Statement": "75471d1ff3dde03317145c8aec970063d6b9a6d5ffc895bc2ed5346381f77876",
+        "Formalism.ZeroFreeRegion.Statement": "ba3d9eef691a846d71877d50a2e14515c8995ae7c0775eabe0e34938017f092c"
+      },
+      "objects": {
+        "NoZeroComplexOf.olean": "a811a29423bfbbe301e726e7df47f959cb9fecf0f8ad783d49ca6ce843f00207"
+      },
+      "checkpoint": "ca2ed5d522ee13967f8dcbf57162f362ff1accd62079c56536f5c8d577953478",
+      "receiptSha256": "1c5d30e0a42b81a3455a89149a7272ce145e6ffd959a897db07d19161022f1d1",
+      "replaySha256": "45f71e9e20ea49b53bfce7a805d3f92cf36a6f4932d791df144811e00f264912"
+    },
+    {
+      "module": "Formalism.StatementU",
+      "source": "src/Formalism/StatementU.lean",
+      "sourceSha256": "8f3f0e446fc494188419e861738af0061a00019b0efbfa8dea63a4c54cd1fd9e",
+      "gitBlob": "2484a3b42fb98ab41015e7cd6a50246f01720470",
+      "imports": [
+        "Formalism.StatementOC"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.StatementOC": "29cdad9c4ecbcf6da267a420c6730ba6ac8747eaf152d556d35ee205e7542ed6"
+      },
+      "objects": {
+        "StatementU.olean": "143d95a9c1339655089583f0cf41af7ae5c422dfde09ffbfda58fd6823a0357f"
+      },
+      "checkpoint": "be8bc58622e2cb7035970fe5f890674411fd428b8dd7afb0d19969635abb74b3",
+      "receiptSha256": "3b0f31b14b514bc9bc01fbf209090303a9726616790e02aae1ac2fbbe05e4e7d",
+      "replaySha256": "72acdf63fb42e7056f32873e6dea60de1c7c82a1c2475847e550c5fe8d4aff45"
+    },
+    {
+      "module": "Formalism.ZetaNonvanishingGeneralWeights",
+      "source": "src/Formalism/ZetaNonvanishingGeneralWeights.lean",
+      "sourceSha256": "575de9dabb38e714e34ad0b374cbcde69c0f85e887f832c8830b26caa4fc2791",
+      "gitBlob": "ad16c3a9e418a743407d5ce3202da74426be078f",
+      "imports": [
+        "Formalism.StatementU"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.StatementU": "be8bc58622e2cb7035970fe5f890674411fd428b8dd7afb0d19969635abb74b3"
+      },
+      "objects": {
+        "ZetaNonvanishingGeneralWeights.olean": "ad250766bab4b72136218b4332c7950accb8b9f01a1715fd8e57d1c9de5e9410"
+      },
+      "checkpoint": "e2fc665d028ced4ed1ec90e039f1cedad8469497ba25942984ba6202cdcf6e6b",
+      "receiptSha256": "55479774a2de65bd17c1cb3f9a08a7a6678f29352c973558538aed0793050e68",
+      "replaySha256": "938635cb8970af84d5945697a11194dbb3b89d075ff324b8bdceb12c44470d56"
+    },
+    {
+      "module": "Formalism.ZetaNonvanishingChebyshevWeights",
+      "source": "src/Formalism/ZetaNonvanishingChebyshevWeights.lean",
+      "sourceSha256": "33f02f0a9087db6afe706c46a634b6b62ace5e38fc9e6d545065395cc93cff96",
+      "gitBlob": "b6ce4fd45c8e5256fdd47abd9933fbca8e07de44",
+      "imports": [
+        "Formalism.ZetaNonvanishingGeneralWeights"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZetaNonvanishingGeneralWeights": "e2fc665d028ced4ed1ec90e039f1cedad8469497ba25942984ba6202cdcf6e6b"
+      },
+      "objects": {
+        "ZetaNonvanishingChebyshevWeights.olean": "4bc7529c6cc97a2ab793fbb1223aa4cfb0420b7e1636ed70a7cbbee62a24ea4f"
+      },
+      "checkpoint": "4f79f645ff8bd7e5415f17177ceac46eb20ebe9a9d47456f6ac4a726d431e175",
+      "receiptSha256": "967eb40a7fd95e20785d6afb6c8d6a53f8f74061f727d5e01326c1cda1570959",
+      "replaySha256": "adbf02d550e4b3441f3ba87966985954bb56c37a676d74d149546b1b7a55b12e"
+    },
+    {
+      "module": "Formalism.StatementFL",
+      "source": "src/Formalism/StatementFL.lean",
+      "sourceSha256": "a8d866d97246f234ea6f2fc8aa53eb2ed3aef91eb430ca1a43227bb16fb212ea",
+      "gitBlob": "dc044005eb5db4e1c2a600cc70c8d8974c1aa8c9",
+      "imports": [
+        "Formalism.ZetaNonvanishingChebyshevWeights"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZetaNonvanishingChebyshevWeights": "4f79f645ff8bd7e5415f17177ceac46eb20ebe9a9d47456f6ac4a726d431e175"
+      },
+      "objects": {
+        "StatementFL.olean": "9dce5576b07384f256a4d982de8df66a86ca99a33dd9e9211d6bc82a23149196"
+      },
+      "checkpoint": "66c50d1b4cde2095354ca0a05bc642432117427c87cce0ba0d6fa2c26337c373",
+      "receiptSha256": "f5851411d2d4125976a44d2d7943ce780aafbb5385cbf6cdad800a06cc72520c",
+      "replaySha256": "53fa7310e1b04d5079cfd6ea0c3b4ac3c174978ea78fb4aec71e93e12fcf4369"
+    },
+    {
+      "module": "Formalism.LFunctionBounds.Statement",
+      "source": "src/Formalism/LFunctionBounds/Statement.lean",
+      "sourceSha256": "dfa61cf615914092fcbac4e69a1d67a9ca47464c464e1f652fab65c277198f3f",
+      "gitBlob": "d4824cd125418e41b0c6b57d457350787d84dea9",
+      "imports": [
+        "Formalism.StatementFL"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.StatementFL": "66c50d1b4cde2095354ca0a05bc642432117427c87cce0ba0d6fa2c26337c373"
+      },
+      "objects": {
+        "Statement.olean": "3b233c1fa48d5ea8ef54fca754d181581430d3d7af1f6d07188b89e06a90aa3c"
+      },
+      "checkpoint": "414871ea2b833f1efb937ba5f8edbc96fc771976a71c402fe5a01e2aa688ccb1",
+      "receiptSha256": "1fbc79639c6262cf6d68b89a1cfc56afabb2a3d79af073ca3d2d2afb03885cad",
+      "replaySha256": "9fe9af71be92ff9caf41edc0f4f966ad6e25368611022b284224619c0ae7da14"
+    },
+    {
+      "module": "Formalism.LFunctionBounds.PositivityBound",
+      "source": "src/Formalism/LFunctionBounds/PositivityBound.lean",
+      "sourceSha256": "3dbe3585652c017f2d02800ad8d40bd3564847b6845f659a0eb7dd78266a0085",
+      "gitBlob": "7d48f8e03bf36aeadd0d61776fda4e093e0e9146",
+      "imports": [
+        "Formalism.LFunctionBounds.Statement"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.LFunctionBounds.Statement": "414871ea2b833f1efb937ba5f8edbc96fc771976a71c402fe5a01e2aa688ccb1"
+      },
+      "objects": {
+        "PositivityBound.olean": "b95014745ad442e9ed3b474f1520f2daf98634a7443cd48575f8ebb21e005589"
+      },
+      "checkpoint": "599709edb3ca2d846325963b97c17914bacb15903638f6a7515368fb575e61c9",
+      "receiptSha256": "b8f020d07267f6903f32c261370ac89729bb3b4db0f58d6d95200d5a5b4f6baf",
+      "replaySha256": "68af2313e4b260f01795d7b46b5ebc907e82f1732067b0b96dccce3c46562356"
+    },
+    {
+      "module": "Formalism.LFunctionBounds.LFunctionBoundsProofs.LFunctionEqGOfOneLt",
+      "source": "src/Formalism/LFunctionBounds/LFunctionBoundsProofs/LFunctionEqGOfOneLt.lean",
+      "sourceSha256": "a0de79a9a1b6321a3241295dbd5125083ea6ab0172c8789f798c3413ec2007cb",
+      "gitBlob": "3c16302236a74301773f2594c50485e0c98f18c8",
+      "imports": [
+        "Formalism.LFunctionBounds.PositivityBound"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.LFunctionBounds.PositivityBound": "599709edb3ca2d846325963b97c17914bacb15903638f6a7515368fb575e61c9"
+      },
+      "objects": {
+        "LFunctionEqGOfOneLt.olean": "3ce0166f4bdaf69cb3cfdc51652685c73e7f139f465aeb3623494bd513e43704"
+      },
+      "checkpoint": "624c49e86c457a83816458b1e187fdf22f1953641a5f462147d64ff564da4742",
+      "receiptSha256": "399ff644cefe11674857347b0ff3a57775142c802053496df6e82a1cef07f8a8",
+      "replaySha256": "18d1842a4082c6cb7e75d545e240f73755720605582ed5261b48682fa7f6543b"
+    },
+    {
+      "module": "Formalism.LFunctionBounds.LFunctionBoundsProofs.LPartialSum",
+      "source": "src/Formalism/LFunctionBounds/LFunctionBoundsProofs/LPartialSum.lean",
+      "sourceSha256": "b4048c955b1c27abda40dada8a5b9f8e1eeb160f58184a3f5895f4d8714d95a5",
+      "gitBlob": "db6e45b4a147f792d0b00afd4521434ff8241fd5",
+      "imports": [
+        "Formalism.LFunctionBounds.PositivityBound",
+        "Formalism.LFunctionBounds.LFunctionBoundsProofs.LFunctionEqGOfOneLt"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.LFunctionBounds.PositivityBound": "599709edb3ca2d846325963b97c17914bacb15903638f6a7515368fb575e61c9",
+        "Formalism.LFunctionBounds.LFunctionBoundsProofs.LFunctionEqGOfOneLt": "624c49e86c457a83816458b1e187fdf22f1953641a5f462147d64ff564da4742"
+      },
+      "objects": {
+        "LPartialSum.olean": "2d3c49ecd0061c9de3bc99649cb686c414b5454aba145bdf1ac78996fc1f8afb"
+      },
+      "checkpoint": "2ebe75ca51ff6aabac15f92d69821628f1c87747c8911dc093e92f5eaa6fe81d",
+      "receiptSha256": "fc6dc34480805cba6e66b0c614ea7aea8900636a303f16d898b132a08ae9c168",
+      "replaySha256": "475320a93e0ff3698103c048cfbe08c32ef5b9dbc8b3f9d4d890c810ac71c3e3"
+    },
+    {
+      "module": "Formalism.LandauZeroFreeBounds.ExceptionalZeroBounds.LGrowth",
+      "source": "src/Formalism/LandauZeroFreeBounds/ExceptionalZeroBounds/LGrowth.lean",
+      "sourceSha256": "cd396940bb4deab7e61fb2504a50cb1e95e993b4c045bb929e0506033c22dff7",
+      "gitBlob": "8e86b85a127530b4383385e2d9d85b291187a893",
+      "imports": [
+        "Formalism.LandauZeroFreeBounds.NoZeroComplexOf",
+        "Formalism.LFunctionBounds.LFunctionBoundsProofs.LPartialSum"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.LandauZeroFreeBounds.NoZeroComplexOf": "ca2ed5d522ee13967f8dcbf57162f362ff1accd62079c56536f5c8d577953478",
+        "Formalism.LFunctionBounds.LFunctionBoundsProofs.LPartialSum": "2ebe75ca51ff6aabac15f92d69821628f1c87747c8911dc093e92f5eaa6fe81d"
+      },
+      "objects": {
+        "LGrowth.olean": "c84cce1c8d180a740221dfce0971760df6801286706d8334923fb860f1881b2a"
+      },
+      "checkpoint": "d86bfbd29c335209447938881e1477ac3a5d706dfc9cdec87c32cce9de856fd4",
+      "receiptSha256": "addba50c68928aa8683e40d5c3d5df86ef9a14222ec69577bfa87c26ffced456",
+      "replaySha256": "85569160905c38d5e8417e375e54c1a0babc1cbfdd2f5704aa5884b08a3ab74a"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaInvBound",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/ZetaInvBound.lean",
+      "sourceSha256": "952d891c2fdf5ab9212cc8cec5b259ec4042d6a665fc3bca0ec06697e39ff9ee",
+      "gitBlob": "75e21667bb344f430692a9fa172b48e3dcb1490c",
+      "imports": [
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv": "ee282d44b3a4d980efa2168ca9b30d84d77281655a9023443da7d712b327847c"
+      },
+      "objects": {
+        "ZetaInvBound.olean": "ada7a1ba216db628b4f6d97e5018db9831f8cf53cf6cbb8d8383148391cfb11c"
+      },
+      "checkpoint": "b39c5b4829109aeb2fce9468ae8421130f47854b77a4eac5cad4c0ea0013e39e",
+      "receiptSha256": "7870d009842d37bfc75eb665eba9c1bc446bf72d265cdd5aea730d9994bba903",
+      "replaySha256": "0535fd643b5a8e0adbbdc05a2af0de8b8183160a062d360fdefe87ec3ad740c5"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormLogDerivLeLamF",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/NormLogDerivLeLamF.lean",
+      "sourceSha256": "f923e81d87bc69edf0906d87f671a971bfd8e9bc9051f1fee16212b575a741cf",
+      "gitBlob": "419a13f4456dc3404dca3dffd24d8d92d3059baf",
+      "imports": [
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv": "ee282d44b3a4d980efa2168ca9b30d84d77281655a9023443da7d712b327847c"
+      },
+      "objects": {
+        "NormLogDerivLeLamF.olean": "d607b83bc211155e2ec077ed9c843e81acf6c3f70ba38053df7a19d9f79c8805"
+      },
+      "checkpoint": "b5ee0dd9ee77d0ea3b2644ec42eb76d6aa70c28b879cd941aeedfede7a94eeb3",
+      "receiptSha256": "fb8265f2fbe6f320a9021d88a728c42f408263802542897e2ec9612780f43b56",
+      "replaySha256": "605d369920da783fc9391930e209391a7159b2e1724dc05c5ef4054788da3a28"
+    },
+    {
+      "module": "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.LogDerivRight",
+      "source": "src/Formalism/ZeroFreeRegion/ZetaLogDerivativeBounds/LogDerivRight.lean",
+      "sourceSha256": "eef7a9d5e7e1ed4bb1f99d100e9161054c9b7fe6c8265b35b61ac0c596077190",
+      "gitBlob": "f7db2b8f4170ef250110e304e04daab97fea61f0",
+      "imports": [
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormLogDerivLeLamF"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.ZeroFreeRegion.SmallHeightLogDeriv": "ee282d44b3a4d980efa2168ca9b30d84d77281655a9023443da7d712b327847c",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormLogDerivLeLamF": "b5ee0dd9ee77d0ea3b2644ec42eb76d6aa70c28b879cd941aeedfede7a94eeb3"
+      },
+      "objects": {
+        "LogDerivRight.olean": "2615a0a7e075b88738b619f4de861134478972487bcc44cfd2942f622ed212b9"
+      },
+      "checkpoint": "945ed9c1cbca74ad8a6420005c4f0103922e5c36f1d5b358f5117ec37464075f",
+      "receiptSha256": "16801eda77611f64f319fd2e5190673f6f2a2f330230d36915a2e0eeff72037b",
+      "replaySha256": "a19a5691515ce0779dbfad32f29a0104cd619f91c0e83d62f455bc3be53e04bc"
+    },
+    {
+      "module": "Formalism.LandauZeroFreeBounds.ExceptionalZeroBounds.LRight",
+      "source": "src/Formalism/LandauZeroFreeBounds/ExceptionalZeroBounds/LRight.lean",
+      "sourceSha256": "45ec16b7324bbd7e8d784faf7e46750bedd52e5646e4367a8d1f320d67aff5cf",
+      "gitBlob": "682f77c48cf70f143b8cb9c538e0baed1766f25b",
+      "imports": [
+        "Formalism.LandauZeroFreeBounds.NoZeroComplexOf",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaInvBound",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.LogDerivRight"
+      ],
+      "dependencyCheckpoints": {
+        "Formalism.LandauZeroFreeBounds.NoZeroComplexOf": "ca2ed5d522ee13967f8dcbf57162f362ff1accd62079c56536f5c8d577953478",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaInvBound": "b39c5b4829109aeb2fce9468ae8421130f47854b77a4eac5cad4c0ea0013e39e",
+        "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.LogDerivRight": "945ed9c1cbca74ad8a6420005c4f0103922e5c36f1d5b358f5117ec37464075f"
+      },
+      "objects": {
+        "LRight.olean": "06d6e140c8a56233aa3c77b89cb9bd98ca9e250285c8f95017fc0c8f8914012d"
+      },
+      "checkpoint": "5b39b6ee1c2c839f8a0ec7c905fd053d9e4700695e8885838e77cc5ae507b280",
+      "receiptSha256": "51b1d7af9e22eab79ae25b3f31087554d9311c281b97852d3c11f4f447cb9166",
+      "replaySha256": "ddd3ee11f06d3824f31b62b6597df7b03f9d1e26424eee84a87800c6b31aa8c6"
+    }
+  ],
+  "replayCommands": [
+    "python verification/stable-discriminant23-frontier/fetch_landau.py --manifest verification/stable-gaussian-pair-upstream/source-inputs.json",
+    "lake build StableGaussianPairAlpogeFormalism"
+  ]
+}

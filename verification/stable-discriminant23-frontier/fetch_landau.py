@@ -1,4 +1,4 @@
-"""Fetch the pinned upstream Landau sources used by the stable sextic area proof."""
+"""Fetch authenticated source scopes from the pinned upstream checkout."""
 
 import argparse
 from hashlib import sha256
@@ -28,9 +28,17 @@ def original_bytes(source, checkout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, default=MANIFEST, help="Select a pinned proof source scope.")
     parser.add_argument("--from-checkout", type=Path, help="Reuse the original pinned Git objects locally.")
     options = parser.parse_args()
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    manifest = json.loads(options.manifest.read_text(encoding="utf-8"))
+    name_patterns = {
+        "landau": r"Development\.AutomorphicArithmetic\.DedekindLFunctions(?:\.[A-Za-z0-9_]+)+",
+        "gaussian-formalism": r"Formalism(?:\.[A-Za-z0-9_]+)+",
+    }
+    family = manifest.get("moduleFamily", "landau")
+    if family not in name_patterns:
+        raise ValueError("Unexpected pinned module family.")
     upstream = manifest["upstream"]
     if (upstream["repository"], upstream["commit"], upstream["sourceDir"]) != (
             UPSTREAM, PIN, ".lake/verified-source/landau"):
@@ -42,7 +50,7 @@ def main():
     names = set()
     for proof in manifest["upstreamProofs"]:
         name = proof["module"]
-        if not re.fullmatch(r"Development\.AutomorphicArithmetic\.DedekindLFunctions(?:\.[A-Za-z0-9_]+)+", name):
+        if not re.fullmatch(name_patterns[family], name):
             raise ValueError(f"Bad upstream module: {name}")
         relative = PurePosixPath(*name.split(".")).with_suffix(".lean")
         source = PurePosixPath("src") / relative
@@ -68,7 +76,8 @@ def main():
             temporary.replace(destination)
         finally:
             temporary.unlink(missing_ok=True)
-    print(f"Authenticated {len(ready)} pinned Landau sources.")
+    family_label = "Landau" if family == "landau" else "Alpöge Formalism"
+    print(f"Authenticated {len(ready)} pinned {family_label} sources.")
 
 
 if __name__ == "__main__":
