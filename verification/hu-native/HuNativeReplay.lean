@@ -27,7 +27,9 @@ private def stableStatement : Name := `HeckeSevenEighths.heckeL_zeroFreeStatemen
 private def adeleInstance : Name := `NumberField.instCommRingAdeleRing
 private def principalSubgroup : Name := `NumberField.IdeleGroup.principalSubgroup
 private def completionValuation : Name := `IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt
-private def instanceAnchors : Array Name := #[adeleInstance, principalSubgroup, completionValuation]
+private def completionHomomorphism : Name := `NumberField.IdeleClassGroup.ofAdicCompletion
+private def instanceAnchors : Array Name :=
+  #[adeleInstance, principalSubgroup, completionValuation, completionHomomorphism]
 private def standard : NameSet := .ofList [`propext, `Classical.choice, `Quot.sound]
 
 private def rename (moved : NameSet) (name : Name) : Name :=
@@ -194,9 +196,26 @@ private def verifyInstanceAnchors (env : Environment) (archive : Constants) (mov
     let some owner := env.getModuleIdxFor? name | throw (IO.userError s!"Missing stable instance owner: {name}")
     let expectedOwner := if name == completionValuation then `Mathlib.RingTheory.DedekindDomain.AdicValuation
       else `Mathlib.NumberTheory.NumberField.AdeleRing
-    unless env.allImportedModuleNames[owner.toNat]! == expectedOwner &&
-        compatible env (relocate moved original) stable do
-      throw (IO.userError s!"Original value of the checked instance anchor disagrees: {name}")
+    unless env.allImportedModuleNames[owner.toNat]! == expectedOwner do
+      throw (IO.userError s!"Unexpected native owner of checked anchor: {name}")
+    if name == completionHomomorphism then
+      let .defnInfo saved := original |
+        throw (IO.userError "The archived completion homomorphism is not transparent.")
+      let .defnInfo current := stable |
+        throw (IO.userError "The stable completion homomorphism is not transparent.")
+      unless compatible env original stable && saved.type == current.type && saved.value == current.value do
+        throw (IO.userError "The original completion homomorphism type or value changed.")
+      -- Recheck the original definition against the native dependencies and keep its public name.
+      let archived := relocate (.ofList [name]) original
+      let kernel ← env.toKernelEnv.replay (({} : Constants).insert archived.name archived)
+      let some issued := (Environment.ofKernelEnv kernel).find? archived.name |
+        throw (IO.userError "The stable kernel did not recheck the archived completion homomorphism.")
+      unless issued.type == archived.type && issued.value? == archived.value? do
+        throw (IO.userError "The replayed completion homomorphism changed its original type or proof value.")
+      IO.println s!"HU_NATIVE_EXACT_COMPLETION_HOMOMORPHISM {name}"
+    else
+      unless compatible env (relocate moved original) stable do
+        throw (IO.userError s!"Original value of the checked instance anchor disagrees: {name}")
     IO.println s!"HU_NATIVE_INSTANCE_ANCHOR {name}"
 
 private def canonicalOwner (env : Environment) (name : Name) : Bool :=
