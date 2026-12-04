@@ -498,6 +498,7 @@ roots = [
   "MellinFixedInterval",
   "MellinFixedFunctions",
   "MellinFixedIntervalSound",
+  "MellinFixedElementary",
 ]
 moreLeanArgs = ["-j1", "-M3500"]
 
@@ -520,5 +521,32 @@ roots = [
   "GaussianFixedPointHorner",
   "GaussianFixedPointFast",
   "DedekindIntegralGenerator",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldGaussIntervals"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindDiscriminant23GaussIntervals",
+  "Gauss23AmplitudeCache",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "DottieDyadicSharedGeometry"
+srcDir = "lean-ideal73"
+roots = [
+  "DottieDyadicGeometry",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldDottieMellinDisk"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DottieCompletedProductSign",
+  "DottieClassMellinBounds",
+  "Discriminant23DottieDisk",
 ]
 moreLeanArgs = ["-j1", "-M3500"]
