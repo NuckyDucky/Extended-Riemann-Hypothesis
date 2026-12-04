@@ -37,3 +37,5 @@ python verification/stable-field-results/replay.py replay --field FIELD_OBJECTS 
 
 The receipt records exact Windows proof objects and named axiom reports. A
 cold Linux rebuild of the combined field-supplier graph remains untested.
+
+[The fresh wrapper receipt](fresh-windows-replay.json) records the independent run of all seven modules. The object families and all 14 build and kernel logs matched the original accepted bytes.
