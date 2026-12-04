@@ -22,7 +22,8 @@ private def root : Name := `HeckeSevenEighths.heckeL_zeroFree
 private def stableStatement : Name := `HeckeSevenEighths.heckeL_zeroFreeStatement
 private def adeleInstance : Name := `NumberField.instCommRingAdeleRing
 private def principalSubgroup : Name := `NumberField.IdeleGroup.principalSubgroup
-private def instanceAnchors : Array Name := #[adeleInstance, principalSubgroup]
+private def completionValuation : Name := `IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt
+private def instanceAnchors : Array Name := #[adeleInstance, principalSubgroup, completionValuation]
 private def standard : NameSet := .ofList [`propext, `Classical.choice, `Quot.sound]
 
 private def rename (moved : NameSet) (name : Name) : Name :=
@@ -132,9 +133,9 @@ private def helperAgreement (env : Environment) (archive : Constants)
       throw (IO.userError s!"Native helper type or value differs: {name}; missing native references: {missing}")
     IO.println s!"HU_NATIVE_HELPER_AGREEMENT {name}"
 
-private def checkedInstanceSupport (env : Environment) (archive : Constants) :
+private def checkedInstanceSupport (env : Environment) (archive : Constants) (instanceName : Name) :
     IO (Environment × NameSet) := do
-  let some original := archive[adeleInstance]? | throw (IO.userError "Missing original adèle ring instance")
+  let some original := archive[instanceName]? | throw (IO.userError s!"Missing original instance {instanceName}")
   let recursors := recursorsFor archive
   let mut pending := signatureDeps original
   let mut offset := 0
@@ -142,8 +143,8 @@ private def checkedInstanceSupport (env : Environment) (archive : Constants) :
   while offset < pending.size do
     let name := pending[offset]!
     offset := offset + 1
-    if support.contains name || name == adeleInstance ||
-        ((env.find? name).isSome && !adeleInstance.isPrefixOf name) then continue
+    if support.contains name || name == instanceName ||
+        ((env.find? name).isSome && !instanceName.isPrefixOf name) then continue
     let some info := archive[name]? | throw (IO.userError s!"Missing archived instance dependency: {name}")
     if info.isUnsafe || info.isPartial then
       throw (IO.userError s!"Unsafe or partial instance dependency: {name}")
@@ -159,8 +160,14 @@ private def checkedInstanceSupport (env : Environment) (archive : Constants) :
     result.insert renamed.name renamed) {}
   let checked ← env.toKernelEnv.replay translated
   let native := Environment.ofKernelEnv checked
-  IO.println s!"HU_NATIVE_INSTANCE_SUPPORT declarations={support.size}"
+  IO.println s!"HU_NATIVE_INSTANCE_SUPPORT {instanceName} declarations={support.size}"
   return (native, moved)
+
+private def prepareInstanceAnchors (env : Environment) (archive : Constants) : IO (Environment × NameSet) := do
+  let (withAdele, adeleSupport) ← checkedInstanceSupport env archive adeleInstance
+  let (withValuation, valuationSupport) ← checkedInstanceSupport withAdele archive completionValuation
+  let support := valuationSupport.toList.foldl (fun names name => names.insert name) adeleSupport
+  return (withValuation, support)
 
 private def verifyInstanceAnchors (env : Environment) (archive : Constants) (moved : NameSet) : IO Unit := do
   for name in instanceAnchors do
@@ -169,9 +176,11 @@ private def verifyInstanceAnchors (env : Environment) (archive : Constants) (mov
     let some original := archive[name]? | throw (IO.userError s!"Missing original instance anchor: {name}")
     let some stable := env.find? name | throw (IO.userError s!"Missing stable instance anchor: {name}")
     let some owner := env.getModuleIdxFor? name | throw (IO.userError s!"Missing stable instance owner: {name}")
-    unless env.allImportedModuleNames[owner.toNat]! == `Mathlib.NumberTheory.NumberField.AdeleRing &&
+    let expectedOwner := if name == completionValuation then `Mathlib.RingTheory.DedekindDomain.AdicValuation
+      else `Mathlib.NumberTheory.NumberField.AdeleRing
+    unless env.allImportedModuleNames[owner.toNat]! == expectedOwner &&
         compatible env (relocate moved original) stable do
-      throw (IO.userError s!"Original value of the checked adèle ring anchor disagrees: {name}")
+      throw (IO.userError s!"Original value of the checked instance anchor disagrees: {name}")
     IO.println s!"HU_NATIVE_INSTANCE_ANCHOR {name}"
 
 private def canonicalOwner (env : Environment) (name : Name) : Bool :=
@@ -281,7 +290,7 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
   let base ← nativeEnvironment true
   IO.println s!"HU_NATIVE_MATHLIB_CONTEXT imports={base.allImportedModuleNames.size}"
   helperAgreement base exported.constMap
-  let (env, alreadyChecked) ← checkedInstanceSupport base exported.constMap
+  let (env, alreadyChecked) ← prepareInstanceAnchors base exported.constMap
   verifyInstanceAnchors env exported.constMap alreadyChecked
   let some (.thmInfo _) := exported.constMap[root]? | throw (IO.userError s!"Missing original proof {root}")
   let (selected, moved) ← closedDelta env exported.constMap (recursorsFor exported.constMap)
@@ -311,7 +320,7 @@ def run : List String → IO Unit
     let exported ← readExport source
     let base ← nativeEnvironment false
     helperAgreement base exported.constMap
-    let (checked, moved) ← checkedInstanceSupport base exported.constMap
+    let (checked, moved) ← prepareInstanceAnchors base exported.constMap
     verifyInstanceAnchors checked exported.constMap moved
     helperAgreement checked exported.constMap moved
     IO.println "HU_NATIVE_INTERFACE_AGREEMENT"

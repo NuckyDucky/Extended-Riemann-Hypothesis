@@ -29,7 +29,8 @@ SOLUTION = "HeckeSevenEighthsSolution"
 DELTA = "HuTransportedProof"
 THEOREM = "HeckeSevenEighths.heckeL_zeroFree"
 PROVIDERS = (CHALLENGE_OWNER, DELTA, SOLUTION)
-ANCHORS = ["NumberField.instCommRingAdeleRing", "NumberField.IdeleGroup.principalSubgroup"]
+ANCHORS = ["NumberField.instCommRingAdeleRing", "NumberField.IdeleGroup.principalSubgroup",
+           "IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt"]
 HELPERS = [f"HeckeSevenEighths.{name}" for name in ("HeckeCharacter", "IsUnramifiedAt", "primeValue", "coeff")]
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 AXIOMS = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
@@ -155,7 +156,7 @@ def issue(workspace):
     lines = full.read_text(encoding="utf-8").splitlines()
     expected_anchors = {"HU_NATIVE_INSTANCE_ANCHOR " + name for name in ANCHORS}
     require(expected_anchors <= set(data) and expected_anchors <= set(lines),
-            "The archived adèle-ring dependencies must agree in both checked contexts.")
+            "The archived instance anchors must agree in both checked contexts.")
     interfaces = {THEOREM: "HeckeSevenEighths.heckeL_zeroFreeStatement"}
     require(any(line.startswith(f"HU_NATIVE_PROOF_REPLAY HuArchived.{THEOREM} ") for line in lines)
             and f"HU_NATIVE_EXACT_TYPE HuArchived.{THEOREM} {interfaces[THEOREM]}" in lines,
