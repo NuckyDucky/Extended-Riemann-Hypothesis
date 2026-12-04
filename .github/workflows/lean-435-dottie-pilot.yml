@@ -56,6 +56,17 @@ jobs:
             lake build --no-build "+$module:deps" || exit 1
             lake build "+$module:olean" || exit 1
           done < module-order.txt | tee "$RUNNER_TEMP/dottie-evidence/support-build.log"
+          python3 "$GITHUB_WORKSPACE/tools/dottie-compute-pilot/prepare-stable-packed-replay.py" . --seal
+          support_evidence="$RUNNER_TEMP/dottie-support-evidence"
+          mkdir "$support_evidence"
+          cp support-receipt.json "$support_evidence/"
+          tar -C .lake/build/lib/lean -caf "$support_evidence/support-objects.tar.zst" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lean-435-dottie-production-pilot-support
+          path: ${{ runner.temp }}/dottie-support-evidence
+          if-no-files-found: error
+          retention-days: 1
       - name: Recreate and check the first two original signed rows
         working-directory: ${{ runner.temp }}/dottie-support
         run: |
@@ -66,11 +77,35 @@ jobs:
           export STABLE_DOTTIE_LEAN="$(lake env lean --print-prefix)/bin/lean"
           cat > "$scratch/lean" <<'SH'
           #!/usr/bin/env bash
-          exec "$STABLE_DOTTIE_LEAN" -M4500 "$@"
+          set -u
+          name=${!#}
+          case "$name" in
+            DottiePairedRow513.lean|DottiePairedRow514.lean) ;;
+            *) exit 2 ;;
+          esac
+          attempts="$RUNNER_TEMP/dottie-evidence/${name%.lean}"
+          sha256sum "$name" > "$attempts.source.sha256"
+          grep -F "  $name" "$RUNNER_TEMP/dottie-support/canary-sources.sha256" | sha256sum --check || exit 1
+          "$STABLE_DOTTIE_LEAN" -M4500 "$@" > "$attempts.4500.log" 2>&1
+          status=$?
+          if [[ $status == 1 ]] && grep -Fq '(kernel) excessive memory consumption detected' "$attempts.4500.log" &&
+              [[ $(grep -c 'error:' "$attempts.4500.log") -eq 1 ]]; then
+            "$STABLE_DOTTIE_LEAN" -M7000 "$@" > "$attempts.7000.log" 2>&1
+            status=$?
+            cat "$attempts.7000.log"
+          else
+            cat "$attempts.4500.log"
+          fi
+          exit "$status"
           SH
           chmod +x "$scratch/lean"
-          lake env node "$GITHUB_WORKSPACE/tools/dottie-compute-pilot/replay-paired-rows.mjs" \
-            "$scratch/candidates.csv" "$scratch" "$scratch/lean" 513 514 1024 --witness
+          if ! lake env env -u DOTTIE_CHECKPOINT_SPOOL node \
+              "$GITHUB_WORKSPACE/tools/dottie-compute-pilot/replay-paired-rows.mjs" \
+              "$scratch/candidates.csv" "$scratch" "$scratch/lean" 513 514 1024 --witness; then
+            find "$scratch" -maxdepth 1 -name 'DottiePairedRow*.log' -exec cp {} "$RUNNER_TEMP/dottie-evidence/" \;
+            find "$scratch" -maxdepth 1 -name 'DottiePairedRow*.log' -exec tail -n 20 {} \; | cut -c 1-600
+            exit 1
+          fi
           (
             cd "$scratch"
             sha256sum --check "$RUNNER_TEMP/dottie-support/canary-sources.sha256"
