@@ -172,7 +172,7 @@ def replay(repo, work, plan, inputs, memory):
     headers.write_text("".join(f"{name}\t{src}\t{' '.join(deps)}\n" for name, src, deps in header_sources),
                        encoding="utf-8", newline="\n")
     header_log = logs / "import-headers.log"
-    logged([lean, "-j1", "-M1000", "--run", HERE / "AuditImports.lean", headers], base, env, header_log)
+    logged([lean, "-j1", f"-M{memory}", "--run", HERE / "AuditImports.lean", headers], base, env, header_log)
     if header_log.read_text(encoding="utf-8").splitlines() != [f"CHECKED_IMPORT_HEADERS {len(header_sources)}"]:
         raise ValueError("Lean did not confirm the complete pinned import order.")
 
