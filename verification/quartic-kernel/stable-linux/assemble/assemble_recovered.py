@@ -39,7 +39,7 @@ GIB = 1024 ** 3
 STANDARD_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 COMPARATOR_INPUTS = {
     "OriginalQuarticChallenge.lean": "681fca4cba80e4a59f45f5acf586f0d6450a72972333da27eeca1e79bad7c1d9",
-    "PortedQuarticSolution.lean": "154d5a9954fd9f410bfb66fa3785ae4aa48f5dfec818ab2ad81f1e585e9ae9d7",
+    "PortedQuarticSolution.lean": "b302ee5ed0681a52faaddd5d287a0788c759ed7153a68b0afd645618bd5348e8",
     "comparator.json": "50be1ed87769582c9403abdc04dfd4e10b5a882a450249de04178f030f58940f",
     "quartic-old-statement-boundary.json": "7f305fcba89369845d5c55a64635945c99ef815a5bf42f5bd4f5c9935d1a5c20",
 }
