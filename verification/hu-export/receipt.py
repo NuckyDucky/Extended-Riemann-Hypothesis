@@ -127,10 +127,6 @@ def identity(path, receipt):
     return data
 
 
-def accepted(path, receipt):
-    require(identity(path, receipt)["accepted"] is True, "Stable acceptance is required to retain the export")
-
-
 def verdict(path, export_receipt, receipt, lean, code, checker_log):
     original = identity(path, export_receipt)
     log = Path(checker_log)
@@ -151,4 +147,4 @@ def verdict(path, export_receipt, receipt, lean, code, checker_log):
 if __name__ == "__main__":
     operation, *args = sys.argv[1:]
     {"phase": phase, "manifest": manifest, "restore": restore, "export": export,
-     "identity": identity, "accepted": accepted, "verdict": verdict}[operation](*args)
+     "identity": identity, "verdict": verdict}[operation](*args)

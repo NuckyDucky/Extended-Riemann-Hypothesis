@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-phase=${1:?Use export, replay, or package.}
+phase=${1:?Use export, checkpoint, or replay.}
 evidence=${PROBE_EVIDENCE:?Set PROBE_EVIDENCE to the evidence directory.}
 mkdir -p "$evidence"
 evidence=$(realpath "$evidence")
@@ -146,15 +146,16 @@ elif [[ "$phase" == replay ]]; then
   checker_status=0
   (cd "$scratch" &&
     /usr/bin/time -f 'Stable checker peak resident KiB=%M; elapsed=%e s' -a -o "$resources" \
-      env -u LEAN_PATH -u LEAN_SRC_PATH "$bin/leanchecker" --from-export "$export_file") \
+      timeout --kill-after=30s 145m env -u LEAN_PATH -u LEAN_SRC_PATH \
+      "$bin/leanchecker" --from-export "$export_file") \
     > "$scratch/checker.log" 2>&1 || checker_status=$?
   tail -n 12 "$scratch/checker.log"
   milestone=write-stable-kernel-verdict
   python3 "$script" verdict "$export_file" "$evidence/export-receipt.json" \
     "$evidence/stable-kernel-receipt.json" "$lean_version" "$checker_status" "$scratch/checker.log"
-elif [[ "$phase" == package ]]; then
-  milestone=validate-accepted-export
-  python3 "$script" accepted "$export_file" "$evidence/stable-kernel-receipt.json"
+elif [[ "$phase" == checkpoint ]]; then
+  milestone=validate-source-export
+  python3 "$script" identity "$export_file" "$evidence/export-receipt.json"
   milestone=compress-targeted-export
   preflight before-artifact-compression 2 2
   if ! (ulimit -f $((1024 * 1024)); zstd --quiet -T1 -7 -c "$export_file" > "$scratch/export.zst"); then
