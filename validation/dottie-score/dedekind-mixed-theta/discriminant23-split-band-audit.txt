@@ -1,0 +1,40 @@
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Discriminant23HybridBand.lean SHA-256 D08A0A9F26BF89EA3FB089D447F7A6A3472318F701AF56D3E78979504DF043B5
+def FieldTarget.HasDiscriminant23InnerDottieCover : ℝ → Prop :=
+fun κ =>
+  ∀ (w : ℂ),
+    1 / 2 < w.re →
+      w.re ≤ 1 / 2 + κ →
+        31 < w.im →
+          ∃ T n,
+            w ∈ Metric.closedBall (dottieScaledRightCenter T n) (dottieScaledRadius n) ∧
+              HasDottieCompletedCrossProductSamples ↥discriminant23QuadraticSubfield L23 T n
+discriminant23_dedekindRH_of_CM_and_split_band : (∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] [IsCMField K],
+    ∃ F, IsPoleRemovedDedekindZeta K F ∧ ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+  ∀ {κ δ : ℝ},
+    0 < κ →
+      κ ≤ 3 / 8 →
+        0 < δ →
+          (∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+            HasDiscriminant23InnerDottieCover κ → DedekindZetaRH L23
+discriminant23_dedekindRH_of_dirichlet_right_and_split_band : (∀ (χ : DirichletCharacter ℂ 23) (w : ℂ),
+    1 / 2 < w.re → χ ≠ 1 ∨ w ≠ 1 → DirichletCharacter.LFunction χ w ≠ 0) →
+  ∀ {κ δ : ℝ},
+    0 < κ →
+      κ ≤ 3 / 8 →
+        0 < δ →
+          (∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+            HasDiscriminant23InnerDottieCover κ → DedekindZetaRH L23
+'FieldTarget.discriminant23_quadratic_isCMField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_completedReading_eq_base_mul_character_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_relative_reading_eq_character_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_base_and_split_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_CM_and_split_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_dirichlet_right_and_split_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23HybridBand exit=0
