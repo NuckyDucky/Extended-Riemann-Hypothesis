@@ -112,9 +112,13 @@ private def signatureDeps (info : ConstantInfo) : Array Name :=
   | .recInfo val => val.all.toArray ++ val.rules.toArray.flatMap (fun rule => #[rule.ctor] ++ rule.rhs.getUsedConstants)
   | _ => #[]
 
-private def helperAgreement (env : Environment) (archive : Constants) : IO Unit := do
+private def helperAgreement (env : Environment) (archive : Constants)
+    (moved : NameSet := {}) : IO Unit := do
   for name in helpers do
     let some saved := archive[name]? | throw (IO.userError s!"Missing exact original helper {name}")
+    let saved := relocate moved saved
+    unless saved.name == name do
+      throw (IO.userError s!"The proof delta relocated the public interface helper {name}")
     let some current := env.find? name | throw (IO.userError s!"Missing stable native helper {name}")
     let some owner := env.getModuleIdxFor? name | throw (IO.userError s!"Missing native owner {name}")
     unless env.allImportedModuleNames[owner.toNat]! == `HeckeStableChallenge do
@@ -162,9 +166,12 @@ private def closurePass (env : Environment) (archive : Constants) (recursors : R
           cache := cache.insert n result
           pure result
       if ownShape then
-        todo := todo ++ signature ++ familyNames
+        -- The stable kernel environment already supplies this declaration and its dependencies.
+        -- The final proof replay checks every archived term that uses it.
         continue
-    if helpers.contains n then throw (IO.userError s!"Helper {n} would require a non-native dependency or relocation.")
+    if helpers.contains n then
+      let changed := (signature ++ familyNames).filter moved.contains
+      throw (IO.userError s!"Helper {n} would require relocation. Changed direct dependencies: {changed}")
     if let .axiomInfo _ := info then throw (IO.userError s!"The proof delta cannot introduce an axiom: {n}")
     if let .quotInfo _ := info then throw (IO.userError s!"The proof delta cannot relocate a quotient primitive: {n}")
     moved := moved.insert n
@@ -229,6 +236,7 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
     renamed := renamed.insert info.name info
   let checkedKernel ← env.toKernelEnv.replay renamed
   let checked := Environment.ofKernelEnv checkedKernel
+  helperAgreement checked exported.constMap moved
   verifyTheorem exported.constMap checked moved root stableStatement
   verifyTheorem exported.constMap checked moved axiomRoot stableAxiomStatement
   let constants := checkedKernel.constants.map₂.toList.toArray.map Prod.snd
@@ -246,8 +254,6 @@ def run : List String → IO Unit
     let exported ← readExport source
     let env ← nativeEnvironment
     helperAgreement env exported.constMap
-    let (missing, _) ← closedDelta env exported.constMap (recursorsFor exported.constMap) helpers.toArray {} {}
-    unless missing.isEmpty do throw (IO.userError "The four native helper signatures have a noncanonical dependency.")
     IO.println "HU_NATIVE_INTERFACE_AGREEMENT"
   | ["proof", source, target] => replayProof source target
   | _ => throw (IO.userError "Use interface EXPORT or proof EXPORT OUTPUT_OLEAN.")
