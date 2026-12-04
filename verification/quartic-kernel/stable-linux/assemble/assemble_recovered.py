@@ -73,6 +73,7 @@ FINAL_SOURCE_FIXES = {
     ),
 }
 COMPARATOR_INPUTS = {
+    "CompareQuarticExportData.lean": "775b01e02e42d3ec16a393df18952bbc0787ba0acb3367d842d19c485c896232",
     "OriginalQuarticChallenge.lean": "25cace23461481ab13fbcff13619828b55e502c03cd23ec6509546c2fe7e9bd9",
     "PortedQuarticSolution.lean": "b302ee5ed0681a52faaddd5d287a0788c759ed7153a68b0afd645618bd5348e8",
     "comparator.json": "50be1ed87769582c9403abdc04dfd4e10b5a882a450249de04178f030f58940f",
@@ -80,6 +81,11 @@ COMPARATOR_INPUTS = {
 }
 NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*")
 AXIOMS = re.compile(r"(?m)^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$")
+EXPORT_FILES = ("OriginalQuarticChallenge.ndjson", "PortedQuarticSolution.ndjson")
+EXPORT_SEAL = "export-seal.json"
+COMPARISON_LOG = "export-statements-and-axioms.log"
+KERNEL_LOG = "solution-export-kernel.log"
+LEAN_VERSION = "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)"
 
 
 def require(condition, message):
@@ -377,8 +383,79 @@ def assemble_final(repo, inputs, work, recovery_driver):
     write(work / "final-source-overlay.json", final_overlay_receipt(work))
 
 
-def comparator_receipt(plan, final_dir, compared, producer_receipt):
+def comparison_archive(final_dir, producer_receipt):
+    accepted = load(final_dir / "accepted.json")
+    producer = load(producer_receipt)
+    require(len(producer["ready"]) == producer["expectedProducerArtifacts"] == 45
+            and not producer["pending"] and not producer["failedProducers"]
+            and producer["planSha256"] == PLAN_SHA
+            and producer["producerSnapshotSha256"] == canonical({
+                key: value for key, value in producer.items() if key != "producerSnapshotSha256"
+            })
+            and accepted["modules"] == 7106 and accepted["roots"] == ROOTS
+            and accepted["mergedGraphSha256"] == canonical(accepted["mergedGraph"])
+            and accepted["mergedGraph"]["inputBundles"]["foundation"] == producer["foundationManifestSha256"]
+            and {entry["role"]: entry["manifestSha256"] for entry in producer["ready"] if entry["role"] != "foundation"}
+                == {role: h for role, h in accepted["mergedGraph"]["inputBundles"].items() if role != "foundation"},
+            "The final archive did not consume the exact verified producer bundle set.")
+    compatibility = final_dir / "final-source-overlay.json"
+    require(load(compatibility) == final_overlay_receipt(final_dir),
+            "The final checked compatibility receipt differs from its replayed object graph.")
+    return {"archiveAcceptedSha256": digest(final_dir / "accepted.json"),
+            "mergedGraphSha256": accepted["mergedGraphSha256"],
+            "producerSnapshotSha256": producer["producerSnapshotSha256"],
+            "finalSourceOverlaySha256": digest(compatibility)}
+
+
+def comparison_export_scope(plan, final_dir, compared, producer_receipt):
     targets = comparator_targets(plan)
+    archive = comparison_archive(final_dir, producer_receipt)
+    version = (compared / "export-lean-version.log").read_text(encoding="utf-8").strip()
+    require(version == LEAN_VERSION, "Wrong official Lean installation for the authored exports.")
+    binary_log = (compared / "export-toolchain-sha256.log").read_text(encoding="ascii").splitlines()
+    binaries = dict(tuple(reversed(line.split())) for line in binary_log
+                    if re.fullmatch(r"[0-9a-f]{64}  (?:lean|leanexport|leanchecker)", line))
+    require(len(binary_log) == 3 and set(binaries) == {"lean", "leanexport", "leanchecker"},
+            "The export and replay binaries do not have complete SHA-256 identities.")
+    return {**archive, "lean": version, "comparatorInputs": COMPARATOR_INPUTS,
+            "toolchainBinarySha256": binaries,
+            "theoremTargets": targets, "permittedAxioms": sorted(STANDARD_AXIOMS)}
+
+
+def export_file_identity(directory, name):
+    path = directory / name
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size > 0,
+            f"Expected the trusted nonempty authored export: {name}")
+    return {"bytes": path.stat().st_size, "sha256": digest(path)}
+
+
+def seal_exports(plan, final_dir, compared, producer_receipt):
+    seal = compared / EXPORT_SEAL
+    require(not seal.exists(), "Refusing to overwrite an existing export checkpoint.")
+    scope = comparison_export_scope(plan, final_dir, compared, producer_receipt)
+    exports = {name: export_file_identity(compared, name) for name in EXPORT_FILES}
+    write(seal, {**scope, "exports": exports})
+    for name in EXPORT_FILES:
+        (compared / name).chmod(stat.S_IRUSR)
+    print(f"Sealed {len(scope['theoremTargets'])} named targets in two authored exports.", flush=True)
+
+
+def check_exports(plan, final_dir, compared, producer_receipt, *, solution_only=False):
+    seal = load(compared / EXPORT_SEAL)
+    scope = comparison_export_scope(plan, final_dir, compared, producer_receipt)
+    require({key: val for key, val in seal.items() if key != "exports"} == scope
+            and set(seal["exports"]) == set(EXPORT_FILES),
+            "The export checkpoint scope differs from the exact checked archive and controls.")
+    names = EXPORT_FILES[1:] if solution_only else EXPORT_FILES
+    for name in names:
+        require(seal["exports"][name] == export_file_identity(compared, name),
+                f"The authenticated export bytes changed: {name}")
+    return seal
+
+
+def comparator_receipt(plan, final_dir, compared, producer_receipt):
+    seal = check_exports(plan, final_dir, compared, producer_receipt)
+    targets = seal["theoremTargets"]
     reports = {}
     for alias in ("OriginalQuarticChallenge", "PortedQuarticSolution"):
         report = AXIOMS.findall((compared / f"{alias}.axioms.log").read_text(encoding="utf-8"))
@@ -387,31 +464,34 @@ def comparator_receipt(plan, final_dir, compared, producer_receipt):
                 and all(set(facts) <= STANDARD_AXIOMS for facts in factors.values()),
                 f"Missing or nonstandard transitive axioms for {alias}.")
         reports[alias] = factors
-    accepted = load(final_dir / "accepted.json")
-    producer = load(producer_receipt)
-    require(accepted["modules"] == 7106 and accepted["roots"] == ROOTS
-            and accepted["mergedGraphSha256"] == canonical(accepted["mergedGraph"])
-            and accepted["mergedGraph"]["inputBundles"]["foundation"] == producer["foundationManifestSha256"]
-            and {entry["role"]: entry["manifestSha256"] for entry in producer["ready"] if entry["role"] != "foundation"}
-                == {role: h for role, h in accepted["mergedGraph"]["inputBundles"].items() if role != "foundation"},
-            "The final archive did not consume the exact verified producer bundle set.")
-    proof_files = ["OriginalQuarticChallenge.axioms.log", "PortedQuarticSolution.axioms.log",
-                   "OriginalQuarticChallenge.ndjson", "PortedQuarticSolution.ndjson", "comparator.log"]
-    compatibility = final_dir / "final-source-overlay.json"
-    require(load(compatibility) == final_overlay_receipt(final_dir),
-            "The final checked compatibility receipt differs from its replayed object graph.")
-    result = {"archiveAcceptedSha256": digest(final_dir / "accepted.json"),
-              "mergedGraphSha256": accepted["mergedGraphSha256"], "producerSnapshotSha256": producer["producerSnapshotSha256"],
-              "finalSourceOverlaySha256": digest(compatibility),
+    checks = {
+        "statementAndAxiomComparison": (COMPARISON_LOG, f"QUARTIC_EXPORT_STATEMENTS_AND_AXIOMS_OK {len(targets)}",
+                                        ["Lake.Check.compareAt", "Lake.Check.checkAxioms"]),
+        "solutionKernelReplay": (KERNEL_LOG, "QUARTIC_SOLUTION_EXPORT_KERNEL_OK",
+                                 ["leanchecker --silent --from-export"]),
+    }
+    verdicts = {}
+    for kind, (name, marker, entry_points) in checks.items():
+        path = compared / name
+        require(path.read_text(encoding="utf-8").splitlines().count(marker) == 1,
+                f"The exact successful data-check marker is missing: {kind}.")
+        verdicts[kind] = {"entryPoints": entry_points, "exitCode": 0, "logSha256": digest(path)}
+    verdicts["solutionKernelReplay"]["solutionExportSha256"] = seal["exports"][EXPORT_FILES[1]]["sha256"]
+    proof_files = [*EXPORT_FILES, "OriginalQuarticChallenge.axioms.log", "PortedQuarticSolution.axioms.log",
+                   COMPARISON_LOG, KERNEL_LOG]
+    result = {**comparison_archive(final_dir, producer_receipt),
               "comparatorInputs": COMPARATOR_INPUTS, "theorems": reports,
-              "proofFileSha256": {name: digest(compared / name) for name in proof_files},
-              "leanComparatorExitCode": 0}
+              "exportCheckpointSha256": digest(compared / EXPORT_SEAL), "sealedExports": seal["exports"],
+              "dataVerification": verdicts,
+              "proofFileSha256": {name: seal["exports"][name]["sha256"] if name in EXPORT_FILES
+                                  else digest(compared / name) for name in proof_files}}
     write(compared / "accepted-comparison.json", result)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["inspect", "fetch", "assemble", "targets", "comparison-receipt"])
+    parser.add_argument("action", choices=["inspect", "fetch", "assemble", "targets", "seal-exports",
+                                          "check-exports", "check-solution-export", "comparison-receipt"])
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--root", type=Path)
@@ -421,7 +501,8 @@ def main():
     parser.add_argument("--recovery-driver", type=Path)
     args = parser.parse_args()
     plan = checked_plan(args.plan)
-    if args.action in {"inspect", "fetch", "comparison-receipt"} and args.snapshot is None:
+    comparison_actions = {"seal-exports", "check-exports", "check-solution-export", "comparison-receipt"}
+    if args.action in {"inspect", "fetch", *comparison_actions} and args.snapshot is None:
         parser.error(f"{args.action} requires --snapshot")
     if args.action == "targets":
         print("\n".join(comparator_targets(plan)))
@@ -432,10 +513,16 @@ def main():
         require(args.plan.resolve(strict=True) == (repo / FULL / "plan.json").resolve(strict=True),
                 "Assembly must use the original checkout's pinned producer plan.")
         assemble_final(repo, args.root.resolve(strict=True), args.final.resolve(), args.recovery_driver)
-    elif args.action == "comparison-receipt":
+    elif args.action in comparison_actions:
         if args.final is None or args.compared is None:
-            parser.error("comparison-receipt requires --final and --compared")
-        comparator_receipt(plan, args.final, args.compared, args.snapshot)
+            parser.error(f"{args.action} requires --final and --compared")
+        if args.action == "seal-exports":
+            seal_exports(plan, args.final, args.compared, args.snapshot)
+        elif args.action == "comparison-receipt":
+            comparator_receipt(plan, args.final, args.compared, args.snapshot)
+        else:
+            check_exports(plan, args.final, args.compared, args.snapshot,
+                          solution_only=args.action == "check-solution-export")
     elif args.action == "inspect":
         data = selection(plan)
         write(args.snapshot, data)

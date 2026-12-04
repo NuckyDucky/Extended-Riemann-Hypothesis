@@ -94,7 +94,7 @@ jobs:
             ${{ runner.temp }}/quartic-final/final-objects
             ${{ runner.temp }}/quartic-final/receipts
             ${{ runner.temp }}/quartic-final/logs
-      - name: Compare 14 original theorem statements in the checked Linux environment
+      - name: Export the 14 exact theorem targets from the accepted archive
         shell: bash
         run: |
           set -euo pipefail
@@ -110,10 +110,8 @@ jobs:
           for library in "$original"/.lake/packages/*/.lake/build/lib/lean; do
             if [[ -d "$library" ]]; then LEAN_PATH="$LEAN_PATH:$library"; fi
           done
-          if ! command -v bwrap >/dev/null 2>&1; then
-            sudo apt-get update -q
-            sudo apt-get install -y --no-install-recommends bubblewrap
-          fi
+          "$LEAN_SYSROOT/bin/lean" --version | tee "$compared/export-lean-version.log"
+          (cd "$LEAN_SYSROOT/bin" && sha256sum lean leanexport leanchecker) > "$compared/export-toolchain-sha256.log"
           mapfile -t theorems < "$RUNNER_TEMP/quartic-compare-names.txt"
           test "${#theorems[@]}" -eq 14
           # Match the required built-in, axiom and primitive roots in Lean 4.35's
@@ -143,9 +141,61 @@ jobs:
             )
             test -s "$compared/$module.ndjson"
           done
-          "$LEAN_SYSROOT/bin/lake" comparator --config "$control/comparator.json" \
-            --challenge-from-export "$compared/OriginalQuarticChallenge.ndjson" \
-            --solution-from-export "$compared/PortedQuarticSolution.ndjson" 2>&1 | tee "$compared/comparator.log"
+          python3 "$control/assemble_recovered.py" seal-exports \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-comparator-export-seal-47307338355-47316141837
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/quartic-compared/export-seal.json
+            ${{ runner.temp }}/quartic-compared/export-lean-version.log
+            ${{ runner.temp }}/quartic-compared/export-toolchain-sha256.log
+      - name: Compare the sealed exports using the official Lake statement and axiom checks
+        timeout-minutes: 60
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          final="$RUNNER_TEMP/quartic-final"
+          compared="$RUNNER_TEMP/quartic-compared"
+          cd "$original"
+          sysroot="$(lean --print-prefix)"
+          (cd "$sysroot/bin" && sha256sum --check "$compared/export-toolchain-sha256.log")
+          python3 "$control/assemble_recovered.py" check-exports \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+          ulimit -v 13631488
+          /usr/bin/time -v -o "$compared/export-statements-and-axioms.resources.log" \
+            env -u LEAN_PATH -u LEAN_SRC_PATH LEAN_SYSROOT="$sysroot" LEAN_NUM_THREADS=1 \
+            "$sysroot/bin/lean" -j1 --tstack=65536 --run "$control/CompareQuarticExportData.lean" \
+            "$compared/OriginalQuarticChallenge.ndjson" "$compared/PortedQuarticSolution.ndjson" \
+            2>&1 | tee "$compared/export-statements-and-axioms.log"
+          grep -Fx 'QUARTIC_EXPORT_STATEMENTS_AND_AXIOMS_OK 14' "$compared/export-statements-and-axioms.log"
+      - name: Independently replay the sealed solution export in the official Lean kernel
+        timeout-minutes: 130
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          final="$RUNNER_TEMP/quartic-final"
+          compared="$RUNNER_TEMP/quartic-compared"
+          cd "$original"
+          sysroot="$(lean --print-prefix)"
+          (cd "$sysroot/bin" && sha256sum --check "$compared/export-toolchain-sha256.log")
+          python3 "$control/assemble_recovered.py" check-solution-export \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+          ulimit -v 13631488
+          /usr/bin/time -v -o "$compared/solution-export-kernel.resources.log" \
+            env -u LEAN_PATH -u LEAN_SRC_PATH LEAN_SYSROOT="$sysroot" LEAN_NUM_THREADS=1 \
+            "$sysroot/bin/leanchecker" --silent --from-export "$compared/PortedQuarticSolution.ndjson" \
+            2>&1 | tee "$compared/solution-export-kernel.log"
+          printf '%s\n' QUARTIC_SOLUTION_EXPORT_KERNEL_OK >> "$compared/solution-export-kernel.log"
           python3 "$control/assemble_recovered.py" comparison-receipt \
             --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
             --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
@@ -156,6 +206,7 @@ jobs:
           retention-days: 7
           path: |
             ${{ runner.temp }}/quartic-compared/accepted-comparison.json
+            ${{ runner.temp }}/quartic-compared/export-seal.json
             ${{ runner.temp }}/quartic-compared/*.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
@@ -167,4 +218,5 @@ jobs:
             ${{ runner.temp }}/quartic-registry.json
             ${{ runner.temp }}/quartic-inputs/verified-artifacts.json
             ${{ runner.temp }}/quartic-final/logs
+            ${{ runner.temp }}/quartic-compared/export-seal.json
             ${{ runner.temp }}/quartic-compared/*.log
