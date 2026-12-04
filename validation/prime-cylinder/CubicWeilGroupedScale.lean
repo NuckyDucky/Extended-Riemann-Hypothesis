@@ -1,4 +1,5 @@
 import Discriminant23FiniteWeil
+import Batteries.Tactic.OpenPrivate
 import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 
 /-! The paired intersection on the split cubic order when several labels

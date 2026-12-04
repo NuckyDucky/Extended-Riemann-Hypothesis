@@ -1,4 +1,5 @@
 import CubicWeilGroupedScale
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-! The split position action on the sextic coefficient lattice at three.
