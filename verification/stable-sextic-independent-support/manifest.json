@@ -3,7 +3,7 @@
   "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
   "pinnedPublicationBase": "473f089fe1143aab8cbb133397dda82e84e02aed",
   "originalQueueSourcePin": "05fc1887529ebfde2a41343792e1e83a3337546a",
-  "proofCount": 4,
+  "proofCount": 6,
   "proofs": [
     {
       "module": "DedekindRelativeNonsplitArea",
@@ -215,6 +215,79 @@
           "Quot.sound"
         ]
       }
+    },
+    {
+      "module": "Discriminant23PrimePowerMoebius",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimePowerMoebius.lean",
+      "sourceSha256": "047d056bcd2820c12aa716ab66b75f056a796b607b785432b5d6432f960c9730",
+      "archivedSource": "validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimePowerMoebius.lean",
+      "archiveSourceSha256": "047d056bcd2820c12aa716ab66b75f056a796b607b785432b5d6432f960c9730",
+      "sourceImports": [
+        "Discriminant23PaintedFrobenius",
+        "Mathlib.NumberTheory.ArithmeticFunction.Moebius"
+      ],
+      "dependencyCheckpoints": {
+        "Discriminant23PaintedFrobenius": "049b61c0b0821a7d4ee3e3b09e0f6ab9c260407653b0420636835a5f2d36b3c2"
+      },
+      "checkpoint": "97d7ac32d5efb88638d074e123fdf9820de5cddcb648831f25024da438fbf5b4",
+      "originalReceiptSha256": "aad50267411a0ed5efd7f86340b39422a4f9bcf22966d9fbea0794a37d450105",
+      "objectPartsSha256": {
+        "Discriminant23PrimePowerMoebius.olean": "68c03a3b9adacbbd334c6a07858f2d9364699dcdca4a74ec4deacab550ec19f9"
+      },
+      "stableCompiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "compileCapMiB": 3500,
+      "replayCapMiB": 3500,
+      "replayAndCompileThreadStackKiB": 65536,
+      "namedReplayLogSha256": "ddcde6ee212952acabe0093c9afb1bc9707e4f92558d42b0aa077ca17f536499",
+      "buildLogSha256": "602cfc003262b5b44c2fc50fd84fb96ab06ec59aedb5557cfd539687cb7ae046",
+      "reportedAxioms": {
+        "FieldTarget.s3_standardTrace_pow_quadratic": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "FieldTarget.s3_moebius_trace_quadratic": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "FieldTarget.discriminant23_eulerCoeff_moebius_quadratic": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23NormTwist",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23NormTwist.lean",
+      "sourceSha256": "9dfe3609cd0b6f49a6fbcd00f33d10f16cfa5121ffa761e401396d6f924fa81f",
+      "archivedSource": "validation/dottie-score/dedekind-mixed-theta/Discriminant23NormTwist.lean",
+      "archiveSourceSha256": "9dfe3609cd0b6f49a6fbcd00f33d10f16cfa5121ffa761e401396d6f924fa81f",
+      "sourceImports": [
+        "DedekindDiscriminant23EulerProduct"
+      ],
+      "dependencyCheckpoints": {
+        "DedekindDiscriminant23EulerProduct": "b928bdedc6171f073cf76b47ac359f7e15cf61acaef13cd635f94de672257fab"
+      },
+      "checkpoint": "2debbc2a0612ccfbe61baec26dc4e55e9a7554d5ffc185ce09352f392ee1090f",
+      "originalReceiptSha256": "efd7421af76b19bf19120d478f10367d571378a39485a31899837c276353ecd7",
+      "objectPartsSha256": {
+        "Discriminant23NormTwist.olean": "f68dbc6cc982f5398939dc6fc0270adae3f6e8e9e5a11a96fa78e5b0a9d3fd23"
+      },
+      "stableCompiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "compileCapMiB": 3500,
+      "replayCapMiB": 3500,
+      "replayAndCompileThreadStackKiB": 65536,
+      "namedReplayLogSha256": "2cae46af8f2694dbd03ddd7c10b030d0bc5e15811293dad31a58a7ce7dd04085",
+      "buildLogSha256": "08c5e5658f680393f6c511b071f98ba358883a7e1727bce6a2139aecda33fcfd",
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_classWeight_not_norm_composed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
     }
   ],
   "externalDirectOwners": {
@@ -269,7 +342,7 @@
     }
   },
   "publishedTransitiveOwnerDigestSha256": "6fd693a53301da9ecd7d0daab216c8f530982e00a12137ece71251af260a98b4",
-  "archiveIdenticalModules": 4,
+  "archiveIdenticalModules": 6,
   "newStableSourceOverlays": [],
   "namedImplication": {
     "name": "FieldTarget.dedekindZetaRH_of_dirichlet_and_relative_nonsplit_areas",
@@ -283,7 +356,39 @@
     "statement": "theorem dedekindZetaRH_of_dirichlet_and_relative_nonsplit_areas\n    (hD : ∀ (m : ℕ) [NeZero m] (χ : DirichletCharacter ℂ m), StripZerosOnLine χ.LFunction)\n    (hArea : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],\n      ¬ IsAbelianGalois ℚ L →\n        CofinalPositiveCellArea (relativeNonsplitPrimeCellScore\n          (IntermediateField.fixedField (commutator (L ≃ₐ[ℚ] L))) L)) : DedekindZetaRH K"
   },
   "axiomReportScope": "The archived source print commands are preserved.",
-  "reportedAxiomCount": 22,
+  "reportedAxiomCount": 26,
   "namedReplayLog": "verification/stable-sextic-independent-support/named-replays.log",
-  "normalizedAxiomLog": "verification/stable-sextic-independent-support/printed-axioms.log"
+  "normalizedAxiomLog": "verification/stable-sextic-independent-support/printed-axioms.log",
+  "moebiusNormTwistExtension": {
+    "pinnedPublicationBase": "8c482a0f68ec8ac9c734138c05e7ac81512fffa6",
+    "sourceOwner": "StableSexticIndependentSupport",
+    "originalSourceCommit": "2636a3adecd9f8a2f4802e239291e1aa0fd47dc6",
+    "exactModules": [
+      "Discriminant23PrimePowerMoebius",
+      "Discriminant23NormTwist"
+    ],
+    "auditedTrackedTransitiveSources": 952,
+    "publishedTransitiveOwnerDigestSha256": "f297a1f184d275c2170edef0d73a2e2ed803e24fbc94bb193008123312a8e684",
+    "checkedDirectOwners": {
+      "Discriminant23PaintedFrobenius": {
+        "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23PaintedFrobenius.lean",
+        "owner": "StableSexticIndependentSupport",
+        "publishedSourceSha256": "15b8fd83beeafc964cdebffb77f819023b7cb02839a287cb4b8dabe38b78c17c",
+        "checkpoint": "049b61c0b0821a7d4ee3e3b09e0f6ab9c260407653b0420636835a5f2d36b3c2"
+      },
+      "DedekindDiscriminant23EulerProduct": {
+        "source": "validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23EulerProduct.lean",
+        "owner": "StableDiscriminant23ClassProduct",
+        "publishedSourceSha256": "8597d92b504241667a32b4019cb7373486aa83ce2da98f45f241c907e7356bd6",
+        "checkpoint": "b928bdedc6171f073cf76b47ac359f7e15cf61acaef13cd635f94de672257fab"
+      }
+    },
+    "mathlibMoebius": {
+      "module": "Mathlib.NumberTheory.ArithmeticFunction.Moebius",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source": "Mathlib/NumberTheory/ArithmeticFunction/Moebius.lean",
+      "sourceSha256": "ef6545343bac108fd2544803adf513dc499712ea5918ce135052b45f6834a22e",
+      "checkedObjectSha256": "accd5c718905ebc33d2963e672850239ec259088669905e88b68dc00573636b4"
+    }
+  }
 }
