@@ -58,12 +58,26 @@ def main():
             raise ValueError(f"Unexpected or repeated source path: {name}")
         names.add(name)
         expected = proof["sourceSha256"]
+        compatibility = proof.get("compatibility")
+        stable_expected = compatibility["stableSha256"] if compatibility is not None else expected
         destination = folder / relative
         raw = destination.read_bytes() if destination.is_file() else None
+        if raw is not None and sha256(raw).hexdigest() == stable_expected:
+            ready.append((destination, raw))
+            continue
         if raw is None or sha256(raw).hexdigest() != expected:
             raw = original_bytes(str(source), options.from_checkout)
         if sha256(raw).hexdigest() != expected:
             raise ValueError(f"Upstream source digest mismatch: {source}")
+        if compatibility is not None:
+            for change in compatibility["replacements"]:
+                before = change["before"].encode("utf-8")
+                after = change["after"].encode("utf-8")
+                if not before or raw.count(before) != 1:
+                    raise ValueError(f"Expected one exact compatibility edit location: {source}")
+                raw = raw.replace(before, after, 1)
+            if sha256(raw).hexdigest() != stable_expected:
+                raise ValueError(f"Materialized compatibility digest mismatch: {source}")
         ready.append((destination, raw))
     for destination, raw in ready:
         if destination.is_file() and destination.read_bytes() == raw:
