@@ -1,0 +1,323 @@
+"""Select, authenticate and join the original Linux quartic producer receipts."""
+
+import argparse
+from datetime import datetime, timezone
+from hashlib import file_digest, sha256
+import json
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+from zipfile import ZipFile
+
+
+REPOSITORY = "NuckyDucky/Extended-Riemann-Hypothesis"
+REPOSITORY_ID = 1462104044
+ORIGIN = "54d1dcf9610e18b418ebc24e79a233cc03dbb877"
+ORIGIN_RUN = 47307338355
+RECOVERY = "8d45b236947e3e4a555b227b021ec2cce23fd5d9"
+RECOVERY_RUN = 47316141837
+RECOVERY_DRIVER = "601bbfbb1241f09a1860207eadb5eb91f0fb45a9166c5b6de7d613766c7f478e"
+FOUNDATION = 15828256045
+FOUNDATION_JOB = 144953576636
+FOUNDATION_DIGEST = "sha256:90982ac4077f8fe6efe799e8b73e271b9ba82bbbb253de9c998bf14aa9da1c7a"
+FAILED_JOB = 144957528909
+SHARD = "prefix-03"
+PLAN_SHA = "09918f38622fbe6e71850441695bb600463c149c73664d3968dbc105dcc62696"
+FULL = "verification/quartic-kernel/stable-linux/full"
+PREFIX = f"quartic-435-linux-shard-{ORIGIN}-"
+FOUNDATION_NAME = f"quartic-435-linux-foundation-{ORIGIN}"
+ROOTS = ["QuarticVerifiedKernel", "QuarticStageCertificate", "QuarticCrossAnalysis",
+         "StageAudit", "QuarticDirectSign", "Smoke"]
+COMMITMENTS = {
+    ORIGIN_RUN: (ORIGIN, ".github/workflows/quartic-435-linux-full.yml"),
+    RECOVERY_RUN: (RECOVERY, ".github/workflows/quartic-435-linux-recovery-prefix03.yml"),
+}
+DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
+GIB = 1024 ** 3
+STANDARD_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
+COMPARATOR_INPUTS = {
+    "OriginalQuarticChallenge.lean": "681fca4cba80e4a59f45f5acf586f0d6450a72972333da27eeca1e79bad7c1d9",
+    "PortedQuarticSolution.lean": "154d5a9954fd9f410bfb66fa3785ae4aa48f5dfec818ab2ad81f1e585e9ae9d7",
+    "comparator.json": "50be1ed87769582c9403abdc04dfd4e10b5a882a450249de04178f030f58940f",
+    "quartic-old-statement-boundary.json": "7f305fcba89369845d5c55a64635945c99ef815a5bf42f5bd4f5c9935d1a5c20",
+}
+NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*")
+AXIOMS = re.compile(r"(?m)^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write(path, data):
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def canonical(data):
+    return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def github(endpoint):
+    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPOSITORY}/actions/{endpoint}"]))
+
+
+def checked_plan(path):
+    require(digest(path) == PLAN_SHA, "The original Linux archive plan changed.")
+    plan = load(path)
+    shard_names = [row["id"] for row in plan["shards"]]
+    require(len(shard_names) == len(set(shard_names)) == 44 and SHARD in shard_names
+            and plan["final"]["roots"] == ROOTS, "Unexpected original matrix or final roots.")
+    return plan
+
+
+def run_inventory(run_id, api):
+    commit, workflow = COMMITMENTS[run_id]
+    run = api(f"runs/{run_id}")
+    require(run["id"] == run_id and run["head_sha"] == commit and run["path"] == workflow
+            and run["repository"]["id"] == REPOSITORY_ID and run["head_repository"]["id"] == REPOSITORY_ID
+            and run["run_attempt"] == 1, f"Unexpected run or attempt identity: {run_id}")
+    jobs = api(f"runs/{run_id}/attempts/1/jobs?per_page=100")
+    registry = api(f"runs/{run_id}/artifacts?per_page=100")
+    require(jobs["total_count"] == len(jobs["jobs"]) and registry["total_count"] == len(registry["artifacts"]),
+            f"Incomplete registry response: {run_id}")
+    by_job = {}
+    by_artifact = {}
+    for job in jobs["jobs"]:
+        name = job["name"]
+        require(name not in by_job and job["run_id"] == run_id and job["head_sha"] == commit
+                and job["run_attempt"] == 1, f"Unexpected job identity: {run_id}/{name}")
+        by_job[name] = job
+    for artifact in registry["artifacts"]:
+        name = artifact["name"]
+        require(name not in by_artifact, f"Duplicate artifact name: {run_id}/{name}")
+        by_artifact[name] = artifact
+    return {"run": run, "jobs": by_job, "artifacts": by_artifact}
+
+
+def accept_artifact(artifact, run_id, now):
+    origin = artifact["workflow_run"]
+    require(not artifact["expired"] and datetime.fromisoformat(artifact["expires_at"]) > now,
+            f"Artifact has expired: {artifact['name']}")
+    require(origin["id"] == run_id and origin["head_sha"] == COMMITMENTS[run_id][0]
+            and origin["repository_id"] == REPOSITORY_ID and origin["head_repository_id"] == REPOSITORY_ID,
+            f"Artifact belongs to a different checked run: {artifact['name']}")
+    require(isinstance(artifact["id"], int) and artifact["id"] > 0 and artifact["size_in_bytes"] > 0
+            and DIGEST.fullmatch(artifact["digest"] or ""), f"Missing artifact byte identity: {artifact['name']}")
+
+
+def selection(plan, api=github, now=None):
+    origin = run_inventory(ORIGIN_RUN, api)
+    recovery = run_inventory(RECOVERY_RUN, api)
+    now = now or datetime.now(timezone.utc)
+    required = [(ORIGIN_RUN, origin, "foundation", FOUNDATION_NAME, "foundation")]
+    for row in plan["shards"]:
+        name = row["id"]
+        if name == SHARD:
+            required.append((RECOVERY_RUN, recovery, "prefix-03", PREFIX + name, name))
+        else:
+            required.append((ORIGIN_RUN, origin, f"generated ({name})", PREFIX + name, name))
+    failed = origin["jobs"].get(f"generated ({SHARD})")
+    require(failed is not None and failed["id"] == FAILED_JOB and failed["conclusion"] == "failure",
+            "The original failed job did not match the recovered assignment.")
+    ready = []
+    pending = []
+    failed_producers = []
+    for run_id, inventory, job_name, artifact_name, role in required:
+        job = inventory["jobs"].get(job_name, {})
+        artifact = inventory["artifacts"].get(artifact_name)
+        completed = job.get("status") == "completed"
+        if completed and job.get("conclusion") != "success":
+            failed_producers.append({"role": role, "jobId": job["id"], "conclusion": job["conclusion"]})
+        elif completed and artifact:
+            accept_artifact(artifact, run_id, now)
+            ready.append({"role": role, "runId": run_id, "jobId": job["id"], "artifact": artifact})
+        else:
+            pending.append({"role": role, "jobId": job.get("id"), "status": job.get("status"),
+                            "artifactPresent": artifact is not None})
+    foundation = next((item for item in ready if item["role"] == "foundation"), None)
+    require(foundation is not None and foundation["jobId"] == FOUNDATION_JOB
+            and foundation["artifact"]["id"] == FOUNDATION and foundation["artifact"]["digest"] == FOUNDATION_DIGEST,
+            "The exact checked foundation receipt is missing.")
+    identifiers = [item["artifact"]["id"] for item in ready]
+    require(len(identifiers) == len(set(identifiers)), "A ZIP cannot provide two different assignments.")
+    return {"originalRun": ORIGIN_RUN, "originalCommit": ORIGIN, "recoveryRun": RECOVERY_RUN,
+            "recoveryCommit": RECOVERY, "planSha256": PLAN_SHA, "snapshotUtc": now.isoformat(),
+            "expectedProducerArtifacts": len(required), "ready": ready, "pending": pending,
+            "failedProducers": failed_producers,
+            "readyZipBytes": sum(item["artifact"]["size_in_bytes"] for item in ready),
+            "earliestReadyExpirationUtc": min(item["artifact"]["expires_at"] for item in ready)}
+
+
+def extract(zip_path, destination, artifact):
+    require(zip_path.stat().st_size == artifact["size_in_bytes"]
+            and "sha256:" + digest(zip_path) == artifact["digest"],
+            f"The downloaded ZIP differs from the GitHub registry: {artifact['name']}")
+    with ZipFile(zip_path) as archive:
+        rows = archive.infolist()
+        names = set()
+        for member in rows:
+            name = member.filename.removesuffix("/")
+            scope = name.split("/")
+            require(name not in names and not set(scope) & {"", ".", ".."}
+                    and "\\" not in name and ":" not in name
+                    and not stat.S_ISLNK(member.external_attr >> 16)
+                    and (scope[0] in {"objects", "logs", "receipts"} or
+                         (len(scope) == 1 and scope[0] in {"bundle.json", "recovery.json"})),
+                    f"Unexpected ZIP member: {name}")
+            names.add(name)
+        expanded_bytes = sum(member.file_size for member in rows)
+        require(shutil.disk_usage(destination.parent).free >= expanded_bytes + GIB,
+                f"Disk headroom is insufficient for {artifact['name']} ({expanded_bytes} bytes expanded).")
+        destination.mkdir()
+        archive.extractall(destination)
+    return expanded_bytes
+
+
+def fetch(snapshot, plan, root):
+    required = {item["id"] for item in plan["shards"]} | {"foundation"}
+    entries = snapshot["ready"]
+    require(len(entries) == 45 and {item["role"] for item in entries} == required
+            and not snapshot["pending"] and not snapshot["failedProducers"]
+            and snapshot["planSha256"] == PLAN_SHA and snapshot["originalRun"] == ORIGIN_RUN
+            and snapshot["originalCommit"] == ORIGIN and snapshot["recoveryRun"] == RECOVERY_RUN
+            and snapshot["recoveryCommit"] == RECOVERY, "Cannot fetch an incomplete producer set.")
+    root.mkdir()
+    (root / "shards").mkdir()
+    for entry in entries:
+        role = entry["role"]
+        run_id = RECOVERY_RUN if role == SHARD else ORIGIN_RUN
+        artifact = entry["artifact"]
+        accept_artifact(artifact, run_id, datetime.now(timezone.utc))
+        destination = root / "foundation" if role == "foundation" else root / "shards" / (PREFIX + role)
+        expected_name = FOUNDATION_NAME if role == "foundation" else destination.name
+        require(entry["runId"] == run_id and artifact["name"] == expected_name,
+                f"Unexpected artifact role: {role}")
+        if role == "foundation":
+            require(artifact["id"] == FOUNDATION and artifact["digest"] == FOUNDATION_DIGEST
+                    and entry["jobId"] == FOUNDATION_JOB, "The selected foundation changed.")
+        require(shutil.disk_usage(root).free >= artifact["size_in_bytes"] + GIB,
+                f"Disk headroom is insufficient for downloading {role}.")
+        zip_path = root / "artifact.zip"
+        with zip_path.open("xb") as output:
+            subprocess.run(["gh", "api", f"repos/{REPOSITORY}/actions/artifacts/{artifact['id']}/zip"],
+                           stdout=output, check=True)
+        entry["expandedBytes"] = extract(zip_path, destination, artifact)
+        zip_path.unlink()
+        print(f"Verified ZIP for {role}: {entry['expandedBytes']:,} bytes expanded", flush=True)
+        if role == "foundation":
+            write(root / "foundation-info.json", artifact)
+    require(len({entry["artifact"]["id"] for entry in entries}) == len(entries), "Duplicate input archives.")
+    foundation = load(root / "foundation" / "bundle.json")
+    for entry in entries:
+        role = entry["role"]
+        if role == "foundation":
+            continue
+        destination = root / "shards" / (PREFIX + role)
+        bundle = load(destination / "bundle.json")
+        require(bundle["role"] == role and bundle["identity"] == foundation["identity"]
+                and bundle["foundationManifestSha256"] == foundation["manifestSha256"],
+                f"Wrong producer role, identity or common foundation for {role}.")
+        entry["manifestSha256"] = bundle["manifestSha256"]
+        if role == SHARD:
+            record = load(destination / "recovery.json")
+            require(record["recoveryWorkflowCommit"] == RECOVERY and record["recoveryDriverSha256"] == RECOVERY_DRIVER
+                    and record["originRun"] == ORIGIN_RUN and record["recoveredShardManifestSha256"] == bundle["manifestSha256"],
+                    "Recovery metadata does not match the exact accepted run, driver and shard.")
+    snapshot["foundationManifestSha256"] = foundation["manifestSha256"]
+    snapshot["expandedBytes"] = sum(entry["expandedBytes"] for entry in entries)
+    snapshot["producerSnapshotSha256"] = canonical(snapshot)
+    write(root / "verified-artifacts.json", snapshot)
+
+
+def comparator_targets(plan):
+    base = Path(__file__).resolve().parent
+    for name, expected in COMPARATOR_INPUTS.items():
+        require(digest(base / name) == expected, f"The exact old-statement input changed: {name}")
+    config = load(base / "comparator.json")
+    statements = load(base / "quartic-old-statement-boundary.json")
+    rows = {row["path"]: row for phase in ("foundation", "final") for row in plan[phase]["modules"]}
+    targets = config["theorem_names"]
+    require(len(targets) == len(set(targets)) == 14 and all(NAME.fullmatch(name) for name in targets)
+            and targets == [row["compareAs"] for row in statements["originalTargets"]]
+            and set(config["permitted_axioms"]) == STANDARD_AXIOMS and not config["definition_names"]
+            and statements["sixWorkspaceImports"] == ROOTS and statements["archiveHash"] == plan["archive"]["sha256"],
+            "The comparator scope differs from the exact 14 original theorem declarations.")
+    for record in statements["originalTargets"]:
+        require(rows[record["source"]]["sourceSha256"] == record["archivedGitSourceSha256"]
+                and sha256(record["originalType"].encode()).hexdigest() == record["originalTypeSha256"],
+                f"Original proof source or statement bytes differ for {record['oldStatement']}.")
+    return targets
+
+
+def comparator_receipt(plan, final_dir, compared, producer_receipt):
+    targets = comparator_targets(plan)
+    reports = {}
+    for alias in ("OriginalQuarticChallenge", "PortedQuarticSolution"):
+        report = AXIOMS.findall((compared / f"{alias}.axioms.log").read_text(encoding="utf-8"))
+        factors = {name: sorted(raw.split(", ")) if raw else [] for name, raw in report}
+        require(set(factors) == set(targets) and len(report) == len(targets)
+                and all(set(facts) <= STANDARD_AXIOMS for facts in factors.values()),
+                f"Missing or nonstandard transitive axioms for {alias}.")
+        reports[alias] = factors
+    accepted = load(final_dir / "accepted.json")
+    producer = load(producer_receipt)
+    require(accepted["modules"] == 7106 and accepted["roots"] == ROOTS
+            and accepted["mergedGraphSha256"] == canonical(accepted["mergedGraph"])
+            and accepted["mergedGraph"]["inputBundles"]["foundation"] == producer["foundationManifestSha256"]
+            and {entry["role"]: entry["manifestSha256"] for entry in producer["ready"] if entry["role"] != "foundation"}
+                == {role: h for role, h in accepted["mergedGraph"]["inputBundles"].items() if role != "foundation"},
+            "The final archive did not consume the exact verified producer bundle set.")
+    proof_files = ["OriginalQuarticChallenge.axioms.log", "PortedQuarticSolution.axioms.log",
+                   "OriginalQuarticChallenge.ndjson", "PortedQuarticSolution.ndjson", "comparator.log"]
+    result = {"archiveAcceptedSha256": digest(final_dir / "accepted.json"),
+              "mergedGraphSha256": accepted["mergedGraphSha256"], "producerSnapshotSha256": producer["producerSnapshotSha256"],
+              "comparatorInputs": COMPARATOR_INPUTS, "theorems": reports,
+              "proofFileSha256": {name: digest(compared / name) for name in proof_files},
+              "leanComparatorExitCode": 0}
+    write(compared / "accepted-comparison.json", result)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["inspect", "fetch", "targets", "comparison-receipt"])
+    parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--snapshot", type=Path)
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--final", type=Path)
+    parser.add_argument("--compared", type=Path)
+    args = parser.parse_args()
+    plan = checked_plan(args.plan)
+    if args.action in {"inspect", "fetch", "comparison-receipt"} and args.snapshot is None:
+        parser.error(f"{args.action} requires --snapshot")
+    if args.action == "targets":
+        print("\n".join(comparator_targets(plan)))
+    elif args.action == "comparison-receipt":
+        if args.final is None or args.compared is None:
+            parser.error("comparison-receipt requires --final and --compared")
+        comparator_receipt(plan, args.final, args.compared, args.snapshot)
+    elif args.action == "inspect":
+        data = selection(plan)
+        write(args.snapshot, data)
+        print(f"{len(data['ready'])}/45 producer artifacts ready. "
+              f"{len(data['pending'])} pending, {len(data['failedProducers'])} producer failures.", flush=True)
+        require(not data["pending"] and not data["failedProducers"], "The pinned producer set is still incomplete.")
+    elif args.root is None:
+        parser.error("fetch requires a new --root")
+    else:
+        fetch(load(args.snapshot), plan, args.root)
+
+
+if __name__ == "__main__":
+    main()
