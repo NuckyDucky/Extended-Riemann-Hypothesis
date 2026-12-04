@@ -1,0 +1,260 @@
+name: Lean 4.35 Dottie production shards
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/lean-435-dottie-production.yml'
+      - 'tools/dottie-compute-pilot/stable-production-matrix.json'
+      - 'tools/dottie-compute-pilot/stable-production-rows.sha256'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: dottie-435-production-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  support:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Check the exact row partition
+        id: matrix
+        run: |
+          python3 - <<'PY'
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+
+          source = Path("tools/dottie-compute-pilot/replay-stable-packed-shard.py")
+          loader = importlib.util.spec_from_file_location("shard_plan", source)
+          module = importlib.util.module_from_spec(loader)
+          loader.loader.exec_module(module)
+          plan, _ = module.selected_shard(1, 1)
+          module.check_rows()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as target:
+              target.write("matrix=" + json.dumps({"include": plan["include"]}, separators=(",", ":")) + "\n")
+          PY
+      - name: Install the pinned Lean toolchain manager
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - name: Retrieve the sealed 4.35 pilot support
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          name: lean-435-dottie-production-pilot-support
+          path: ${{ runner.temp }}/previous-dottie-support
+          github-token: ${{ github.token }}
+          run-id: 47306127448
+      - name: Build and seal the exact shared Lean imports
+        run: |
+          support="$RUNNER_TEMP/dottie-support"
+          runner="$GITHUB_WORKSPACE/tools/dottie-compute-pilot/prepare-stable-packed-replay.py"
+          python3 "$runner" "$support"
+          cd "$support"
+          mapfile -t imports < mathlib-imports.txt
+          lake exe cache get "${imports[@]}"
+          prior="$RUNNER_TEMP/previous-dottie-support"
+          if [[ -f "$prior/support-receipt.json" && -f "$prior/support-objects.tar.zst" ]]; then
+            mkdir -p .lake/build/lib/lean
+            tar -C .lake/build/lib/lean -xaf "$prior/support-objects.tar.zst"
+            python3 "$runner" "$support" --seal
+            cmp support-receipt.json "$prior/support-receipt.json"
+            printf '%s\n' 'Restored the 92 exact support modules and checked their hashes.'
+          else
+            while IFS= read -r module; do
+              printf '%s\n' "$module"
+              lake build --no-build "+$module:deps"
+              lake build "+$module:olean"
+            done < module-order.txt
+            python3 "$runner" "$support" --seal
+          fi
+          mkdir "$RUNNER_TEMP/dottie-support-artifact"
+          cp support-receipt.json "$RUNNER_TEMP/dottie-support-artifact/"
+          tar -C .lake/build/lib/lean -caf "$RUNNER_TEMP/dottie-support-artifact/objects.tar.zst" .
+      - name: Verify the production importer on the original first two signed rows
+        run: |
+          python3 tools/dottie-compute-pilot/replay-stable-packed-shard.py \
+            "$RUNNER_TEMP/dottie-support" "$RUNNER_TEMP/dottie-matrix-canary" \
+            "$RUNNER_TEMP/dottie-matrix-canary-evidence" 1 1 --check-two
+          cp "$RUNNER_TEMP/dottie-matrix-canary-evidence/receipt.json" \
+            "$RUNNER_TEMP/dottie-support-artifact/shared-imports-canary.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-support
+          path: ${{ runner.temp }}/dottie-support-artifact
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  signed-rows:
+    name: Packet ${{ matrix.packet }} part ${{ matrix.part }}
+    needs: support
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.support.outputs.matrix) }}
+    env:
+      LEAN_NUM_THREADS: '1'
+      PACKET: ${{ matrix.packet }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain manager
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-support
+          path: ${{ runner.temp }}/dottie-support-artifact
+      - name: Restore and verify the shared Lean inputs
+        run: |
+          support="$RUNNER_TEMP/dottie-support"
+          python3 tools/dottie-compute-pilot/prepare-stable-packed-replay.py "$support"
+          cd "$support"
+          mapfile -t imports < mathlib-imports.txt
+          lake exe cache get "${imports[@]}"
+          mkdir -p .lake/build/lib/lean
+          tar -C .lake/build/lib/lean -xaf "$RUNNER_TEMP/dottie-support-artifact/objects.tar.zst"
+          cp "$RUNNER_TEMP/dottie-support-artifact/support-receipt.json" .
+      - name: Recreate and independently replay the exact shard
+        run: |
+          python3 tools/dottie-compute-pilot/replay-stable-packed-shard.py \
+            "$RUNNER_TEMP/dottie-support" "$RUNNER_TEMP/dottie-shard" "$RUNNER_TEMP/dottie-evidence" "$PACKET" "$PART"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-rows-${{ matrix.packet }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/dottie-evidence
+          if-no-files-found: error
+          retention-days: 1
+
+  prerequisites:
+    needs: support
+    runs-on: ubuntu-24.04
+    timeout-minutes: 270
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain manager
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-support
+          path: ${{ runner.temp }}/dottie-support-artifact
+      - name: Independently replay the original row-independent closeout
+        run: |
+          runner='tools/dottie-compute-pilot/replay-stable-dottie-closeout.py'
+          support="$RUNNER_TEMP/dottie-support-artifact"
+          mkdir "$support/objects"
+          tar -C "$support/objects" -xaf "$support/objects.tar.zst"
+          python3 "$runner" mathlib-imports > "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          mapfile -t imports < "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          lake exe cache get "${imports[@]}"
+          python3 "$runner" prerequisites --support "$support" --work "$RUNNER_TEMP/dottie-prerequisites"
+          tar -C "$RUNNER_TEMP/dottie-prerequisites" -caf "$RUNNER_TEMP/prerequisites.tar.zst" accepted.json logs objects
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-closeout-prerequisites
+          path: ${{ runner.temp }}/prerequisites.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  closeout:
+    needs: [support, signed-rows, prerequisites]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain manager
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-support
+          path: ${{ runner.temp }}/dottie-support-artifact
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: dottie-435-rows-*
+          path: ${{ runner.temp }}/dottie-shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-closeout-prerequisites
+          path: ${{ runner.temp }}/dottie-prerequisites-artifact
+      - name: Rebuild and independently replay the seven original endpoints
+        run: |
+          runner='tools/dottie-compute-pilot/replay-stable-dottie-closeout.py'
+          support="$RUNNER_TEMP/dottie-support-artifact"
+          mkdir "$support/objects"
+          tar -C "$support/objects" -xaf "$support/objects.tar.zst"
+          prerequisites="$RUNNER_TEMP/dottie-prerequisites-artifact"
+          tar -C "$prerequisites" -xaf "$prerequisites/prerequisites.tar.zst"
+          python3 "$runner" mathlib-imports > "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          mapfile -t imports < "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          lake exe cache get "${imports[@]}"
+          python3 "$runner" replay --downloads "$RUNNER_TEMP/dottie-shards" \
+            --support "$support" --work "$RUNNER_TEMP/dottie-closeout" --prerequisites "$prerequisites"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-verified-closeout
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/dottie-closeout/accepted.json
+            ${{ runner.temp }}/dottie-closeout/logs/DottieProduction*.log
+            ${{ runner.temp }}/dottie-closeout/logs/DottieERHCloseoutAudit.*.log
+            ${{ runner.temp }}/dottie-prerequisites-artifact/logs/DottieProductionJoinOnly.*.log
