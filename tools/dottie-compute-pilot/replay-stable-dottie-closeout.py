@@ -122,7 +122,7 @@ def restore_support(support, objects, sources, version):
     return restored, digest(receipt)
 
 
-def restore_rows(downloads, objects, version, proof, support_hash):
+def restore_rows(downloads, objects, version, proof, support_hash, source_commit):
     matrix = read_json(TOOLS / "stable-production-matrix.json")
     expected = row_hashes()
     accepted = set()
@@ -131,7 +131,7 @@ def restore_rows(downloads, objects, version, proof, support_hash):
         receipt = read_json(lane / "receipt.json")
         if (receipt["proofCommit"] != proof or receipt["mathlib"] != MATHLIB or receipt["compiler"] != version
                 or receipt.get("sharedImportsCanary") is not False
-                or receipt["sourceCommit"] != os.environ.get("GITHUB_SHA") or receipt["shard"] != part
+                or receipt["sourceCommit"] != source_commit or receipt["shard"] != part
                 or receipt["supportReceiptSha256"] != support_hash):
             raise ValueError(f"The current completed receipt differs from its original shard: {lane.name}.")
         if list(receipt["rows"]) != [f"DottiePairedRow{n}" for n in range(part["first"], part["last"] + 1)]:
@@ -216,7 +216,20 @@ def checked_process(args, log, *, cwd, env):
         result.check_returncode()
 
 
-def run(support, work, prerequisites=None, downloads=None):
+def check_axiom_reports(output, source, module):
+    printed = len(re.findall(rb"(?m)^[ \t]*#print axioms[ \t]+", source))
+    matches = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", output)
+    reports = {decl: [word.strip() for word in axioms.split(",") if word.strip()] for decl, axioms in matches}
+    if len(reports) != len(matches) or len(reports) != printed:
+        raise ValueError(f"Expected {printed} distinct axiom reports for the original module {module}.")
+    for declaration, axioms in reports.items():
+        unexpected = set(axioms) - FOUNDATION
+        if unexpected:
+            raise ValueError(f"{declaration} in {module} has nonstandard axioms: {sorted(unexpected)}.")
+    return reports
+
+
+def run(support, work, prerequisites=None, downloads=None, prerequisite_commit=None, row_commit=None):
     plan, sources, order = materials()
     before, after = partition(sources, order)
     prefix = subprocess.check_output(["lake", "env", "lean", "--print-prefix"], cwd=REPO, encoding="utf-8").strip()
@@ -239,8 +252,10 @@ def run(support, work, prerequisites=None, downloads=None):
         checked = {}
         tasks = before
     else:
-        checked = restore_prerequisites(prerequisites, objects, context, sources, before)
-        restore_rows(downloads, row_objects, version, plan["proofCommit"], support_hash)
+        prerequisite_context = {**context, "sourceCommit": prerequisite_commit or context["sourceCommit"]}
+        checked = restore_prerequisites(prerequisites, objects, prerequisite_context, sources, before)
+        restore_rows(downloads, row_objects, version, plan["proofCommit"], support_hash,
+                     row_commit or context["sourceCommit"])
         tasks = after
     libraries = sorted(p / ".lake/build/lib/lean" for p in packages.iterdir() if (p / ".lake/build/lib/lean").is_dir())
     env = dict(os.environ, LEAN_NUM_THREADS="1", LEAN_SYSROOT=prefix,
@@ -255,13 +270,11 @@ def run(support, work, prerequisites=None, downloads=None):
         source.write_bytes(sources[name][0])
         log, replay_log = logs / f"{name}.build.log", logs / f"{name}.replay.log"
         max_mb = "-M11000" if "Production" in name or name in plan["roots"] else "-M8000"
-        reports = []
+        reports = {}
         if name not in common:
             checked_process([lean, "-j1", max_mb, "--tstack=65536", f"--root={inputs}", "-o", obj, source],
                             log, cwd=work, env=env)
-            reports = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log.read_text(encoding="utf-8"))
-        if any(set(word for word in axioms.split(", ") if word) - FOUNDATION for _, axioms in reports):
-            raise ValueError(f"Nonstandard axiom in the original closeout module {name}.")
+            reports = check_axiom_reports(log.read_text(encoding="utf-8"), sources[name][0], name)
         checked_process([lean, "-j1", max_mb, "--tstack=65536", replay_driver], replay_log, cwd=work,
                         env=dict(env, ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(obj)))
         if f"KERNEL_REPLAY {name}" not in replay_log.read_text(encoding="utf-8").splitlines():
@@ -270,13 +283,15 @@ def run(support, work, prerequisites=None, downloads=None):
         checked[name] = {"sourceSha256": digest(source), "objectSha256": digest(obj),
                          "objects": {part.relative_to(objects).as_posix(): digest(part) for part in parts if part.is_file()},
                          "replaySha256": digest(replay_log),
-                         "axioms": {declaration: axioms.split(", ") for declaration, axioms in reports}}
+                         "axioms": reports}
     if prerequisites is None:
         evidence = {**context, "modules": checked}
     else:
         if set(checked) != set(order):
             raise ValueError("The two stages did not cover the exact original closeout.")
         evidence = {**context, "checkedModules": len(order), "signedRows": 16126,
+                    "prerequisiteSourceCommit": prerequisite_commit or context["sourceCommit"],
+                    "rowSourceCommit": row_commit or context["sourceCommit"],
                     "roots": {name: checked[name] for name in plan["roots"]}}
     (work / "accepted.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
 
@@ -288,11 +303,17 @@ if __name__ == "__main__":
     arg.add_argument("--support", type=Path)
     arg.add_argument("--work", type=Path)
     arg.add_argument("--prerequisites", type=Path)
+    arg.add_argument("--prerequisite-commit")
+    arg.add_argument("--row-commit")
     options = arg.parse_args()
     if options.action == "replay":
         if any(path is None for path in (options.downloads, options.support, options.work, options.prerequisites)):
             arg.error("replay requires --downloads, --support, --work and --prerequisites")
-        run(options.support.resolve(), options.work.resolve(), options.prerequisites.resolve(), options.downloads.resolve())
+        for source_commit in (options.prerequisite_commit, options.row_commit):
+            if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+                arg.error("Artifact source commits must be full Git hashes.")
+        run(options.support.resolve(), options.work.resolve(), options.prerequisites.resolve(),
+            options.downloads.resolve(), options.prerequisite_commit, options.row_commit)
     elif options.action == "prerequisites":
         if options.support is None or options.work is None:
             arg.error("prerequisites requires --support and --work")
