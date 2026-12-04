@@ -28,10 +28,8 @@ CHALLENGE_OWNER = "HeckeStableChallenge"
 SOLUTION = "HeckeSevenEighthsSolution"
 DELTA = "HuTransportedProof"
 THEOREM = "HeckeSevenEighths.heckeL_zeroFree"
-AXIOM_CHALLENGE = "AxiomDedekindStableChallenge"
-AXIOM_PROVIDER = "DedekindZetaZeroFree.Main"
-AXIOM_THEOREM = "DedekindZetaZeroFree.dedekindZeta_ne_zero"
-PROVIDERS = (CHALLENGE_OWNER, AXIOM_CHALLENGE, DELTA, SOLUTION, AXIOM_PROVIDER)
+PROVIDERS = (CHALLENGE_OWNER, DELTA, SOLUTION)
+ANCHORS = ["NumberField.instCommRingAdeleRing", "NumberField.IdeleGroup.principalSubgroup"]
 HELPERS = [f"HeckeSevenEighths.{name}" for name in ("HeckeCharacter", "IsUnramifiedAt", "primeValue", "coeff")]
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 AXIOMS = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
@@ -150,29 +148,29 @@ def issue(workspace):
     for name in PROVIDERS:
         require(named_replay(logs / f"{name}.replay.log", name), f"Missing named independent replay: {name}")
     data = interface.read_text(encoding="utf-8").splitlines()
+    expected_helpers = [f"HU_NATIVE_HELPER_AGREEMENT {name}" for name in HELPERS]
     require([line for line in data if line.startswith("HU_NATIVE_HELPER_AGREEMENT ")]
-            == [f"HU_NATIVE_HELPER_AGREEMENT {name}" for name in HELPERS]
-            and "HU_NATIVE_INTERFACE_AGREEMENT" in data, "The four exact native helper definitions did not agree.")
+            == expected_helpers * 2 and "HU_NATIVE_INTERFACE_AGREEMENT" in data,
+            "The four native helper definitions must agree before and after the exact instance replay.")
     lines = full.read_text(encoding="utf-8").splitlines()
-    interfaces = {THEOREM: "HeckeSevenEighths.heckeL_zeroFreeStatement",
-                  AXIOM_THEOREM: "AxiomDedekindStableChallenge.statement"}
-    for theorem, interface_name in interfaces.items():
-        require(any(line.startswith(f"HU_NATIVE_PROOF_REPLAY HuArchived.{theorem} ") for line in lines)
-                and f"HU_NATIVE_EXACT_TYPE HuArchived.{theorem} {interface_name}" in lines,
-                f"The stable transport is missing the actual theorem or exact native type: {theorem}")
-    formulas = {**theorem_axioms(logs / f"{SOLUTION}.build.log"),
-                **theorem_axioms(logs / f"{AXIOM_PROVIDER}.build.log")}
-    require(set(formulas) == {THEOREM, AXIOM_THEOREM} and all(set(used) == STANDARD for used in formulas.values()),
-            "A native solution theorem has an unexpected transitive axiom report.")
+    expected_anchors = {"HU_NATIVE_INSTANCE_ANCHOR " + name for name in ANCHORS}
+    require(expected_anchors <= set(data) and expected_anchors <= set(lines),
+            "The archived adèle-ring dependencies must agree in both checked contexts.")
+    interfaces = {THEOREM: "HeckeSevenEighths.heckeL_zeroFreeStatement"}
+    require(any(line.startswith(f"HU_NATIVE_PROOF_REPLAY HuArchived.{THEOREM} ") for line in lines)
+            and f"HU_NATIVE_EXACT_TYPE HuArchived.{THEOREM} {interfaces[THEOREM]}" in lines,
+            "The native transport lacks the real Hecke theorem or its exact original interface.")
+    formulas = theorem_axioms(logs / f"{SOLUTION}.build.log")
+    require(set(formulas) == {THEOREM} and set(formulas[THEOREM]) == STANDARD,
+            "The native Hecke solution has an unexpected transitive axiom report.")
     write(workspace / "native-proof-receipt.json", {
-        "accepted": True, "scope": "stable native proof provider",
+        "accepted": True, "scope": "Hecke seven-eighths native proof provider",
         "sourceExportSha256": EXPORT_SHA, "originalStableReceiptArtifact": VERDICT_ID,
         "stableLeanCommit": LEAN, "stableMathlibCommit": MATHLIB, "nativeDefinitionOwner": CHALLENGE_OWNER,
         "nativeHelpers": HELPERS, "originalTheorem": THEOREM,
-        "outerAxiomTheorem": AXIOM_THEOREM, "nativeTheoremInterfaces": interfaces, "axiomReports": formulas,
+        "instanceAnchors": ANCHORS, "nativeTheoremInterfaces": interfaces, "axiomReports": formulas,
         "sourceSha256": {filename: digest(HERE / filename) for filename in
-            ("HuNativeReplay.lean", "HeckeStableChallenge.lean", "HeckeSevenEighthsSolution.lean",
-             "AxiomDedekindStableChallenge.lean", "DedekindZetaZeroFree/Main.lean", "ReplayOne.lean")},
+            ("HuNativeReplay.lean", "HeckeStableChallenge.lean", "HeckeSevenEighthsSolution.lean", "ReplayOne.lean")},
         "helperAgreementLogSha256": digest(interface), "transportLogSha256": digest(full),
         "namedReplayLogs": {name: digest(logs / f"{name}.replay.log") for name in PROVIDERS},
         "objects": {name: objects(workspace / "objects", name) for name in PROVIDERS},

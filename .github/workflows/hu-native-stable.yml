@@ -1,4 +1,4 @@
-name: Native stable Hu proof provider
+name: Native Hecke seven-eighths proof on stable Lean
 
 on:
   push:
@@ -47,7 +47,8 @@ jobs:
           65a161f35aa265aebcd31f5cfe72aa51c89485fe22ff19d3f5c0ee53fb84bc80  hu-original-proof.zip
           28ad7ca231219e714fa276aec93430b63f83c87dbddde506ac3a7fe8080a954f  hu-stable-proof-receipts.zip
           SHAS
-      - name: Check the native interface and transport the original proof
+      - name: Replay the exact original Hecke theorem
+        timeout-minutes: 305
         shell: bash
         env:
           MODE: ${{ inputs.mode || 'native-proof' }}
