@@ -1,7 +1,8 @@
 """Build a named part of the stable Lake project and replay its public roots."""
 
 import argparse
-from hashlib import file_digest
+from contextlib import contextmanager
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,24 @@ TARGETS = {
     "field": ("FieldTarget", "DedekindEulerByRationalPrime", "DedekindMixedTheta",
               "DedekindDiscriminant23ThetaProfiles", "DedekindCyclotomicContinuation"),
 }
+
+
+@contextmanager
+def linux_memory_limits(config):
+    original = config.read_bytes()
+    # Keep the package, sources and proof options fixed. Linux's interpreter
+    # exceeded the older Windows per-module memory limit at FieldTarget.
+    effective = re.sub(
+        rb"(?m)^moreLeanArgs[ \t]*=[ \t]*\[[^\r\n]+\]",
+        lambda line: re.sub(rb'"-M[0-9]+"', b'"-M7000"', line.group(0)),
+        original,
+    )
+    config.write_bytes(effective)
+    try:
+        yield {"sourceSha256": sha256(original).hexdigest(), "effectiveSha256": sha256(effective).hexdigest(),
+               "perModuleMemoryMiB": 7000}
+    finally:
+        config.write_bytes(original)
 
 
 def digest(path):
@@ -99,7 +118,7 @@ def audit_axioms(log, expected):
     return accepted
 
 
-def build(repo, scope, evidence):
+def build(repo, scope, evidence, lake_config):
     sources, imports, audit = plan(repo, scope)
     evidence.mkdir(parents=True, exist_ok=False)
     version = subprocess.check_output(["lean", "--version"], cwd=repo, encoding="utf-8").strip()
@@ -167,7 +186,7 @@ def build(repo, scope, evidence):
         roots[root] = {"objectSha256": digest(obj), "replaySha256": digest(log)}
     result = {"sourceCommit": os.environ["GITHUB_SHA"], "scope": scope, "lean": version, "mathlib": mathlib,
               "lakeManifestSha256": digest(repo / "lake-manifest.json"), "auditSourceSha256": digest(audit),
-              "modules": records, "independentReplay": roots, "axioms": axioms}
+              "lakeConfiguration": lake_config, "modules": records, "independentReplay": roots, "axioms": axioms}
     (evidence / "accepted.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
@@ -184,4 +203,5 @@ if __name__ == "__main__":
     elif options.evidence is None:
         parser.error("replay requires --evidence")
     else:
-        build(project, options.scope, options.evidence.resolve())
+        with linux_memory_limits(project / "lakefile.toml") as lake_config:
+            build(project, options.scope, options.evidence.resolve(), lake_config)
