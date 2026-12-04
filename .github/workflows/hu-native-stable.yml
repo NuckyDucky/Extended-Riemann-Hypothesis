@@ -1,0 +1,84 @@
+name: Native stable Hu proof provider
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/hu-native-stable.yml'
+      - 'verification/hu-native/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Native interface only or full proof transport
+        type: choice
+        default: native-proof
+        options: [interface, native-proof]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hu-native-proof-47328804222
+  cancel-in-progress: false
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Fetch exact full-export and stable acceptance artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$base/jobs/145026803859" --jq '. | select(.run_id == 47328804222 and .conclusion == "success") | .id' |
+            grep -Fx '145026803859'
+          gh api "$base/artifacts/15839238982/zip" > "$RUNNER_TEMP/hu-original-proof.zip"
+          gh api "$base/artifacts/15843690701/zip" > "$RUNNER_TEMP/hu-stable-proof-receipts.zip"
+          cd "$RUNNER_TEMP"
+          sha256sum --check <<'SHAS'
+          65a161f35aa265aebcd31f5cfe72aa51c89485fe22ff19d3f5c0ee53fb84bc80  hu-original-proof.zip
+          28ad7ca231219e714fa276aec93430b63f83c87dbddde506ac3a7fe8080a954f  hu-stable-proof-receipts.zip
+          SHAS
+      - name: Check the native interface and transport the original proof
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode || 'native-proof' }}
+        run: |
+          set -euo pipefail
+          bash verification/hu-native/run-native-provider.sh "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/hu-original-proof.zip" "$RUNNER_TEMP/hu-stable-proof-receipts.zip" \
+            "$RUNNER_TEMP/hu-native-provider" "$MODE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: success() && (github.event_name == 'push' || inputs.mode == 'native-proof')
+        with:
+          name: hu-native-proof-provider-47328804222
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hu-native-provider/native-proof-receipt.json
+            ${{ runner.temp }}/hu-native-provider/objects
+            ${{ runner.temp }}/hu-native-provider/input/authenticated.json
+            ${{ runner.temp }}/hu-native-provider/interface.log
+            ${{ runner.temp }}/hu-native-provider/transport.log
+            ${{ runner.temp }}/hu-native-provider/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: hu-native-provider-diagnostics-47328804222
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/hu-native-provider/input/authenticated.json
+            ${{ runner.temp }}/hu-native-provider/phase.txt
+            ${{ runner.temp }}/hu-native-provider/lean-version.txt
+            ${{ runner.temp }}/hu-native-provider/interface.log
+            ${{ runner.temp }}/hu-native-provider/transport.log
+            ${{ runner.temp }}/hu-native-provider/logs
