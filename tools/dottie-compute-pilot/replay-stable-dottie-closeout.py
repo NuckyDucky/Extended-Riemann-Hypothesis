@@ -237,9 +237,12 @@ def verified_windows_inputs(bundle, plan, sources, before, common):
     if digest(manifest) != WINDOWS_INPUT_SHA256:
         raise ValueError("The checked Windows prerequisite manifest does not match the pinned transport.")
     data = read_json(manifest)
+    linux_support_ledger = (TOOLS / "stable-packed-support.json").read_bytes()
+    windows_support_ledger = linux_support_ledger.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    if data["supportSourceLedgerSha256"] != sha256(windows_support_ledger).hexdigest():
+        raise ValueError("The Windows source ledger differs from the exact CRLF representation of the Linux ledger.")
     if (data["schema"] != "dottie-windows-prerequisites-v1" or data["proofCommit"] != plan["proofCommit"]
             or data["mathlib"] != MATHLIB or data["windowsCompiler"] != WINDOWS_VERSION
-            or data["supportSourceLedgerSha256"] != digest(TOOLS / "stable-packed-support.json")
             or data["productionSourceArchiveSha256"] != digest(ARCHIVES / "production-assembly-sources.zip")):
         raise ValueError("The Windows source, kernel, or support graph differs.")
     records = data["modules"]
