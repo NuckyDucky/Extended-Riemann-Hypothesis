@@ -114,6 +114,18 @@ private def canonicalOwner (env : Environment) (name : Name) : Bool :=
     moduleName == `Batteries.Classes.RatCast ||
       [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
 
+-- Reusing the inductive name alone does not preserve the field types at projection indices.
+private def compatibleConstructors (env : Environment) (archive : Constants)
+    (familyNames : Array Name) : Bool :=
+  familyNames.all fun name =>
+    match archive[name]? with
+    | some (ConstantInfo.ctorInfo old) =>
+      match env.find? name with
+      | some (ConstantInfo.ctorInfo native) =>
+        canonicalOwner env name && compatible env (.ctorInfo old) (.ctorInfo native)
+      | _ => false
+    | _ => true
+
 private def closurePass (env : Environment) (archive : Constants) (recursors : Recursors)
     (targets : Array Name) (forced : NameSet) (memo : Std.HashMap Name Bool) :
     IO (Constants × NameSet × Std.HashMap Name Bool) := do
@@ -137,7 +149,11 @@ private def closurePass (env : Environment) (archive : Constants) (recursors : R
         | some result => pure result
         | none =>
           let result := match env.find? n with
-            | some native => canonicalOwner env n && compatible env info native
+            | some native =>
+              canonicalOwner env n && compatible env info native &&
+                (match info with
+                 | .inductInfo _ => compatibleConstructors env archive familyNames
+                 | _ => true)
             | none => false
           cache := cache.insert n result
           pure result
