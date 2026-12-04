@@ -2245,3 +2245,28 @@ globs = [
   "Gauss23PreciseHeight31Values",
 ]
 moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableCftRayHeckeBoundary"
+srcDir = "vendor/class-field-theory/Lean4"
+roots = []
+globs = [
+  "ClassFieldTheory.Definitions.LocalClassFieldTheory.FieldNormHom",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassSubgroupExistence",
+  "ClassFieldTheory.Definitions.LocalClassFieldTheory.FieldNormSubgroup",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassFieldReciprocity",
+  "ClassFieldTheory.Definitions.LocalClassFieldTheory.FiniteAbelianLocalExtension",
+]
+moreLeanArgs = ["-j1", "-M3500", "--tstack=65536"]
+
+[[lean_lib]]
+name = "StableAxiomRayHeckeBoundary"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = []
+globs = [
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.FiniteOrderAndNormBounds",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.AbelianFactorizationNonvanishingAtOne",
+  "DedekindZetaZeroFree.LFunctions.Hecke.EulerProducts.RayCharacterFiniteCorrection",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Reciprocity.RayCharacterGaloisRealization",
+]
+moreLeanArgs = ["-j1", "-M3500", "--tstack=65536"]
