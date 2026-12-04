@@ -1,0 +1,118 @@
+name: Recheck the transported Dottie prerequisites on Linux
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/lean-435-dottie-prerequisites-transport.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  exact-draft-asset:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && github.ref == 'refs/heads/refactor/lean-4.35'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      RELEASE_ID: '469287003'
+      ASSET_ID: '832567274'
+      DRAFT_TARGET: 6e56770ba57ae8e91ba66ab1dbaf16232e5744c8
+      ASSET_BYTES: '914568156'
+      ASSET_NAME: dottie-435-windows-prerequisites.tar.zst
+      ASSET_SHA256: c721992fab7f5a90854a1a5f4913d9816b27e73dbcf225c86beac724d46d163e
+    steps:
+      - name: Read the exact checked input from the unpublished draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ && "$ASSET_ID" =~ ^[0-9]+$ ]]
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY/releases"
+          headers=(-H "Authorization: Bearer $GH_TOKEN" -H 'X-GitHub-Api-Version: 2022-11-28')
+          curl --fail --silent --show-error --proto '=https' --retry 3 "${headers[@]}" \
+            -H 'Accept: application/vnd.github+json' "$api/$RELEASE_ID" > "$RUNNER_TEMP/dottie-draft.json"
+          jq -e --argjson release "$RELEASE_ID" --argjson asset "$ASSET_ID" \
+            --arg target "$DRAFT_TARGET" --arg name "$ASSET_NAME" \
+            --argjson bytes "$ASSET_BYTES" --arg sha "sha256:$ASSET_SHA256" \
+            '.id == $release and .target_commitish == $target and .draft == true and
+               ([.assets[] | select(.id == $asset and .name == $name and .state == "uploaded"
+                  and .size == $bytes and .digest == $sha)] | length == 1)' "$RUNNER_TEMP/dottie-draft.json"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 \
+            "${headers[@]}" -H 'Accept: application/octet-stream' "$api/assets/$ASSET_ID" \
+            -o "$RUNNER_TEMP/$ASSET_NAME"
+          test "$(stat -c %s "$RUNNER_TEMP/$ASSET_NAME")" = "$ASSET_BYTES"
+          printf '%s  %s\n' "$ASSET_SHA256" "$RUNNER_TEMP/$ASSET_NAME" | sha256sum --check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-unchecked-transport-input
+          path: ${{ runner.temp }}/dottie-435-windows-prerequisites.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  prerequisites:
+    needs: exact-draft-asset
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-unchecked-transport-input
+          path: ${{ runner.temp }}/dottie-windows-transport
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-support
+          path: ${{ runner.temp }}/dottie-support-artifact
+          github-token: ${{ github.token }}
+          run-id: 47309994118
+      - name: Independently kernel-replay the complete 596-module prerequisite closure
+        shell: bash
+        run: |
+          runner='tools/dottie-compute-pilot/replay-stable-dottie-closeout.py'
+          support="$RUNNER_TEMP/dottie-support-artifact"
+          bundle="$RUNNER_TEMP/dottie-windows-transport"
+          archive="$bundle/dottie-435-windows-prerequisites.tar.zst"
+          test "$(stat -c %s "$archive")" = 914568156
+          printf '%s  %s\n' c721992fab7f5a90854a1a5f4913d9816b27e73dbcf225c86beac724d46d163e "$archive" | sha256sum --check
+          mkdir "$support/objects"
+          tar -C "$support/objects" --extract --auto-compress --file "$support/objects.tar.zst"
+          tar -C "$bundle" --extract --auto-compress --file "$archive"
+          python3 "$runner" mathlib-imports > "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          mapfile -t imports < "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          lake exe cache get "${imports[@]}"
+          python3 "$runner" prerequisites --support "$support" --work "$RUNNER_TEMP/dottie-prerequisites" \
+            --windows-bundle "$bundle"
+          tar -C "$RUNNER_TEMP/dottie-prerequisites" -caf "$RUNNER_TEMP/prerequisites.tar.zst" accepted.json logs objects
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-closeout-prerequisites
+          path: ${{ runner.temp }}/prerequisites.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: dottie-435-transported-prerequisite-failure
+          path: ${{ runner.temp }}/dottie-prerequisites/logs
+          if-no-files-found: ignore
+          retention-days: 1

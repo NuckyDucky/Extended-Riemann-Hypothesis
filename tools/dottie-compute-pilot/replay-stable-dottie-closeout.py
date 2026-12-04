@@ -19,6 +19,9 @@ FOUNDATION = {"propext", "Classical.choice", "Quot.sound"}
 PACKAGES = {"Mathlib", "Lean", "Init", "Std", "Aesop", "Batteries", "Qq"}
 IMPORTS = re.compile(r"(?m)^(?:public |private )?import[ \t]+([^\r\n]+)")
 MODULE = re.compile(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*\Z")
+DECLARATION = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*\Z")
+WINDOWS_INPUT_SHA256 = "5a6c0e8e1157cdf381f81c579441cdc72298637c33bce6bba98c177c68368bd7"
+WINDOWS_VERSION = f"Lean (version 4.35.0, x86_64-w64-windows-gnu, commit {CORE}, Release)"
 
 
 def digest(path):
@@ -229,7 +232,65 @@ def check_axiom_reports(output, source, module):
     return reports
 
 
-def run(support, work, prerequisites=None, downloads=None, prerequisite_commit=None, row_commit=None):
+def verified_windows_inputs(bundle, plan, sources, before, common):
+    manifest = bundle / "windows-checkpoint.json"
+    if digest(manifest) != WINDOWS_INPUT_SHA256:
+        raise ValueError("The checked Windows prerequisite manifest does not match the pinned transport.")
+    data = read_json(manifest)
+    if (data["schema"] != "dottie-windows-prerequisites-v1" or data["proofCommit"] != plan["proofCommit"]
+            or data["mathlib"] != MATHLIB or data["windowsCompiler"] != WINDOWS_VERSION
+            or data["supportSourceLedgerSha256"] != digest(TOOLS / "stable-packed-support.json")
+            or data["productionSourceArchiveSha256"] != digest(ARCHIVES / "production-assembly-sources.zip")):
+        raise ValueError("The Windows source, kernel, or support graph differs.")
+    records = data["modules"]
+    if len(records) != data["exactModules"] or len(records) != 332 or not set(records) <= set(before) - common:
+        raise ValueError("The checkpoint is not the exact row-independent Windows closure.")
+    previous = {}
+    for name, row in data["windowsBoundary"].items():
+        if name in records or sha256(sources[name][0]).hexdigest() != row["sourceSha256"]:
+            raise ValueError(f"Wrong Windows boundary source for {name}.")
+        previous[name] = row["receiptSha256"]
+    seen_parts, size = set(), 0
+    for name, row in records.items():
+        source, imports, _ = sources[name]
+        files = {name + suffix for suffix in (".olean", ".olean.private", ".olean.server")}
+        if (row["sourceSha256"] != sha256(source).hexdigest()
+                or row["directImports"] != imports
+                or row["windowsDependencies"] != {dep: previous[dep] for dep in imports}
+                or not set(row["objects"]) <= files or name + ".olean" not in row["objects"]):
+            raise ValueError(f"Wrong exact Windows source, import, or object family for {name}.")
+        if (len(re.findall(rb"(?m)^[ \t]*#print axioms[ \t]+", source)) != len(row["axioms"])
+                or any(not DECLARATION.fullmatch(decl) or set(values) - FOUNDATION
+                       for decl, values in row["axioms"].items())):
+            raise ValueError(f"Wrong original axiom report list for {name}.")
+        for part, expected in row["objects"].items():
+            path = bundle / "objects" / part
+            if path.is_symlink() or digest(path) != expected:
+                raise ValueError(f"Incorrect transported object bytes: {part}.")
+            size += path.stat().st_size
+            seen_parts.add(part)
+        previous[name] = row["windowsCheckpointSha256"]
+    if seen_parts != {file.name for file in (bundle / "objects").iterdir()} or size != data["objectBytes"]:
+        raise ValueError("The Windows object payload is incomplete or contains extra inputs.")
+    return records
+
+
+def recheck_named_axioms(lean, flags, work, env, logs, name, original, windows):
+    if not windows:
+        return {}
+    audit = work / "TransportedDottieAxioms.lean"
+    body = [f"import {name}", *(f"#print axioms {decl}" for decl in windows)]
+    audit.write_text("\n".join(body) + "\n", encoding="utf-8")
+    log = logs / f"{name}.transport-axioms.log"
+    checked_process([lean, *flags, audit], log, cwd=work, env=env)
+    reports = check_axiom_reports(log.read_text(encoding="utf-8"), original, name)
+    if {decl: sorted(values) for decl, values in reports.items()} != windows:
+        raise ValueError(f"The Linux declarations disagree with the checked original axiom reports: {name}.")
+    return reports
+
+
+def run(support, work, prerequisites=None, downloads=None, prerequisite_commit=None, row_commit=None,
+        windows_bundle=None):
     plan, sources, order = materials()
     before, after = partition(sources, order)
     prefix = subprocess.check_output(["lake", "env", "lean", "--print-prefix"], cwd=REPO, encoding="utf-8").strip()
@@ -239,6 +300,9 @@ def run(support, work, prerequisites=None, downloads=None, prerequisite_commit=N
                                      encoding="utf-8").strip()
     if CORE not in version or mathlib != MATHLIB:
         raise ValueError("The assembled certificate requires the pinned 4.35 Linux compiler and Mathlib.")
+    if windows_bundle is not None and version != (
+            f"Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit {CORE}, Release)"):
+        raise ValueError("Transported proofs require the exact official x86_64 Linux release.")
     packages = (REPO / ".lake/packages").resolve()
     objects, inputs, logs = (work / piece for piece in ("objects", "sources", "logs"))
     for directory in (objects, inputs, logs):
@@ -246,6 +310,7 @@ def run(support, work, prerequisites=None, downloads=None, prerequisite_commit=N
     row_objects = work / "checked-rows"
     row_objects.mkdir()
     common, support_hash = restore_support(support, objects, sources, version)
+    transported = verified_windows_inputs(windows_bundle, plan, sources, before, common) if windows_bundle else {}
     context = {"sourceCommit": os.environ["GITHUB_SHA"], "lean": version, "mathlib": mathlib,
                "proofCommit": plan["proofCommit"], "supportReceiptSha256": support_hash}
     if prerequisites is None:
@@ -270,22 +335,37 @@ def run(support, work, prerequisites=None, downloads=None, prerequisite_commit=N
         source.write_bytes(sources[name][0])
         log, replay_log = logs / f"{name}.build.log", logs / f"{name}.replay.log"
         max_mb = "-M11000" if "Production" in name or name in plan["roots"] else "-M8000"
+        flags = ["-j1", max_mb, "--tstack=65536"]
         reports = {}
-        if name not in common:
-            checked_process([lean, "-j1", max_mb, "--tstack=65536", f"--root={inputs}", "-o", obj, source],
-                            log, cwd=work, env=env)
+        if name in transported:
+            for part in transported[name]["objects"]:
+                os.link(windows_bundle / "objects" / part, objects / part)
+        elif name not in common:
+            checked_process([lean, *flags, f"--root={inputs}", "-o", obj, source], log, cwd=work, env=env)
             reports = check_axiom_reports(log.read_text(encoding="utf-8"), sources[name][0], name)
-        checked_process([lean, "-j1", max_mb, "--tstack=65536", replay_driver], replay_log, cwd=work,
+        checked_process([lean, *flags, replay_driver], replay_log, cwd=work,
                         env=dict(env, ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(obj)))
         if f"KERNEL_REPLAY {name}" not in replay_log.read_text(encoding="utf-8").splitlines():
             raise ValueError(f"Independent replay did not report the exact closeout module {name}.")
+        if name in transported:
+            reports = recheck_named_axioms(lean, flags, work, env, logs, name, sources[name][0],
+                                            transported[name]["axioms"])
         parts = [obj, Path(str(obj) + ".private"), Path(str(obj) + ".server")]
         checked[name] = {"sourceSha256": digest(source), "objectSha256": digest(obj),
                          "objects": {part.relative_to(objects).as_posix(): digest(part) for part in parts if part.is_file()},
                          "replaySha256": digest(replay_log),
                          "axioms": reports}
+        if name in transported:
+            if checked[name]["objects"] != transported[name]["objects"]:
+                raise ValueError(f"The replayed Windows input was overwritten: {name}.")
+            checked[name]["windowsCheckpointSha256"] = transported[name]["windowsCheckpointSha256"]
+            if reports:
+                checked[name]["linuxAxiomLogSha256"] = digest(logs / f"{name}.transport-axioms.log")
     if prerequisites is None:
         evidence = {**context, "modules": checked}
+        if windows_bundle:
+            evidence["transport"] = {"windowsInputManifestSha256": WINDOWS_INPUT_SHA256,
+                                     "windowsCompiler": WINDOWS_VERSION, "linuxKernelReplayed": len(transported)}
     else:
         if set(checked) != set(order):
             raise ValueError("The two stages did not cover the exact original closeout.")
@@ -305,7 +385,10 @@ if __name__ == "__main__":
     arg.add_argument("--prerequisites", type=Path)
     arg.add_argument("--prerequisite-commit")
     arg.add_argument("--row-commit")
+    arg.add_argument("--windows-bundle", type=Path)
     options = arg.parse_args()
+    if options.windows_bundle and options.action != "prerequisites":
+        arg.error("--windows-bundle is only valid when creating a new Linux prerequisite receipt.")
     if options.action == "replay":
         if any(path is None for path in (options.downloads, options.support, options.work, options.prerequisites)):
             arg.error("replay requires --downloads, --support, --work and --prerequisites")
@@ -317,7 +400,8 @@ if __name__ == "__main__":
     elif options.action == "prerequisites":
         if options.support is None or options.work is None:
             arg.error("prerequisites requires --support and --work")
-        run(options.support.resolve(), options.work.resolve())
+        bundle = options.windows_bundle.resolve() if options.windows_bundle else None
+        run(options.support.resolve(), options.work.resolve(), windows_bundle=bundle)
     else:
         plan, sources, order = materials()
         if options.action == "mathlib-imports":
