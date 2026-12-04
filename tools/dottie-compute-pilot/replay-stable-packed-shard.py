@@ -92,17 +92,30 @@ def replay(support, scratch, evidence, packet, part, check_two=False):
     snapshot = scratch / "dottie.snap"
     common = scratch / "SharedImports.lean"
     common.write_text("import DottieWitnessPairBlocks\n", encoding="utf-8")
-    subprocess.run(["lake", "env", lean, "-j1", "-M4500", "--tstack=65536", f"--incr-header-save={snapshot}", common],
-                   cwd=support, check=True)
+    save_header = subprocess.run(["lake", "env", lean, "-j1", "-M7000", "--tstack=65536",
+                                  f"--incr-header-save={snapshot}", common], cwd=support,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
+    (evidence / "shared-imports.log").write_text(save_header.stdout, encoding="utf-8")
+    warm = save_header.returncode == 0
+    if warm:
+        if not snapshot.is_file():
+            raise ValueError("Lean reported success without producing the shared import snapshot.")
+    else:
+        print(save_header.stdout, flush=True)
+        memory_error = "excessive memory consumption detected at 'interpreter' (potential solution: increase memory consumption threshold)"
+        if save_header.returncode != 1 or save_header.stdout.strip() != memory_error:
+            save_header.check_returncode()
+        print("The snapshot hit Lean's memory cap. Continue with one separately loaded row at a time.", flush=True)
     wrapper = TOOLS / "run-stable-dottie-row.sh"
     row_hashes = scratch / "rows.sha256"
     row_hashes.write_text("".join(f"{expected[index]}  DottiePairedRow{index}.lean\n"
                                   for index in range(first, last + 1)), encoding="ascii")
     build_logs = scratch / "attempts"
     build_logs.mkdir()
-    env = dict(os.environ, STABLE_DOTTIE_LEAN=str(lean), STABLE_DOTTIE_HEADER=str(snapshot),
+    env = dict(os.environ, STABLE_DOTTIE_LEAN=str(lean), STABLE_DOTTIE_HEADER=str(snapshot) if warm else "",
                STABLE_DOTTIE_ROWS=str(row_hashes), STABLE_DOTTIE_RUN_LOGS=str(build_logs),
-               STABLE_DOTTIE_MEMORY_LIMIT="5000", STABLE_DOTTIE_RETRY_LIMIT="8000")
+               STABLE_DOTTIE_MEMORY_LIMIT="5000" if warm else "7000",
+               STABLE_DOTTIE_RETRY_LIMIT="8000" if warm else "9500")
     env.pop("DOTTIE_CHECKPOINT_SPOOL", None)
 
     def compile_range(lo, hi, folder):
@@ -119,9 +132,11 @@ def replay(support, scratch, evidence, packet, part, check_two=False):
 
     middle = (first + last) // 2
     groups = [(first, middle, scratch / "lower")]
-    if middle < last:
+    if warm and middle < last:
         groups.append((middle + 1, last, scratch / "upper"))
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    elif not warm:
+        groups = [(first, last, scratch / "cold")]
+    with ThreadPoolExecutor(max_workers=len(groups)) as pool:
         for task in [pool.submit(compile_range, *group) for group in groups]:
             task.result()
 
@@ -176,6 +191,7 @@ def replay(support, scratch, evidence, packet, part, check_two=False):
     (evidence / "receipt.json").write_text(json.dumps({"sourceCommit": os.environ.get("GITHUB_SHA"),
         "proofCommit": plan["productionProof"], "compiler": version, "mathlib": mathlib, "shard": entry,
         "sharedImportsCanary": check_two,
+        "compileMode": "shared-imports" if warm else "cold",
         "supportReceiptSha256": digest(support / "support-receipt.json"), "rows": checked,
         "seconds": round(time.monotonic() - start, 2)}, indent=2) + "\n", encoding="utf-8")
 
