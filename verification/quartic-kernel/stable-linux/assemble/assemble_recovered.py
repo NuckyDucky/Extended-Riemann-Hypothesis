@@ -57,6 +57,13 @@ FINAL_SOURCE_FIXES = {
         b"      Quaternion.mul_imJ, Quaternion.mul_imK] <;> ring",
         b"    simp [ij, ji, I, J, pack] <;> ring",
     ),
+    "QuarticHeightAssembly": (
+        "8c38b060e380a9d81078932a72722f29f27c197645b099294fabc17a72d33a7d",
+        "f5520271f199f6cd69982a8a632a078c8ab86e6bbbd5da45d33540a3a0dc4053",
+        "  have hgeom : ‖w - GaussianDiskCount.rightCenter T‖ ≤ 31 / 2048 := hw".encode("utf-8"),
+        ("  have hgeom : ‖w - GaussianDiskCount.rightCenter T‖ ≤ 31 / 2048 := by\n"
+         "    simpa only [dist_eq_norm] using Metric.mem_closedBall.mp hw").encode("utf-8"),
+    ),
 }
 COMPARATOR_INPUTS = {
     "OriginalQuarticChallenge.lean": "681fca4cba80e4a59f45f5acf586f0d6450a72972333da27eeca1e79bad7c1d9",
