@@ -958,3 +958,22 @@ srcDir = "validation/dottie-score/dedekind-mixed-theta"
 roots = []
 globs = ["Discriminant23Height100Heat"]
 moreLeanArgs = ["-j1", "-M3500"]
+
+[[require]]
+name = "GRH"
+git = "https://github.com/lsernau/grh-lean"
+rev = "72fead102f663d5c7a407964a13dc0cf9d977207"
+subDir = "grh-compact"
+
+[[lean_lib]]
+name = "StableCompactDirichlet"
+srcDir = "stable-ports/lean"
+roots = ["ERH.StableCompactDirichlet"]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableCompactFieldLink"
+srcDir = "stable-ports/validation/prime-cylinder"
+roots = []
+globs = ["CompactDirichletFieldStatements", "CompactDirichletFieldLink"]
+moreLeanArgs = ["-j1", "-M3500"]
