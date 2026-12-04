@@ -111,7 +111,8 @@ private def canonicalOwner (env : Environment) (name : Name) : Bool :=
   | none => false
   | some owner =>
     let moduleName := env.allImportedModuleNames[owner.toNat]!
-    [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
+    moduleName == `Batteries.Classes.RatCast ||
+      [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
 
 private def closurePass (env : Environment) (archive : Constants) (recursors : Recursors)
     (targets : Array Name) (forced : NameSet) (memo : Std.HashMap Name Bool) :
@@ -164,7 +165,8 @@ private partial def closedDelta (env : Environment) (archive : Constants) (recur
 
 private def nativeEnvironment : IO Environment := do
   initSearchPath (← findSysroot)
-  importModules #[{module := `AxiomDedekindStableChallenge}] {}
+  importModules #[{module := `AxiomDedekindStableChallenge},
+    {module := `Mathlib.Analysis.CStarAlgebra.Classes}] {}
 
 private def checkAxioms (env : Environment) (name : Name) : IO Unit := do
   let (axs, _) ← (Lean.collectAxioms name : CoreM (Array Name)).toIO
@@ -172,6 +174,14 @@ private def checkAxioms (env : Environment) (name : Name) : IO Unit := do
   unless axs.size == 3 && axs.all standard.contains do
     throw (IO.userError s!"The exact Main proof axioms differ: {axs}")
   IO.println s!"AXIOM_MAIN_AXIOMS {name} {axs}"
+
+private def requireExactStatement (env : Environment) (type : Expr) (target : Name)
+    (label : String) : IO Unit := do
+  match Kernel.isDefEq env {} type (mkConst target) with
+  | .ok true => pure ()
+  | .ok false => throw (IO.userError s!"{label}: exact stable statement differs: {target}")
+  | .error error =>
+    throw (IO.userError s!"{label}: {← (error.toMessageData {}).toString}")
 
 private def verifyTheorem (archive : Constants) (checked : Environment) (moved : NameSet)
     (originalName statement : Name) : IO Unit := do
@@ -183,26 +193,36 @@ private def verifyTheorem (archive : Constants) (checked : Environment) (moved :
     | throw (IO.userError s!"The stable kernel did not issue the transported theorem: {originalName}")
   unless transported.value == changeExpr moved original.value && transported.type == changeExpr moved original.type do
     throw (IO.userError s!"The accepted theorem differs from the original renamed proof term or type: {originalName}")
-  unless Kernel.isDefEqGuarded checked {} transported.type (mkConst statement) do
-    throw (IO.userError s!"The original transported theorem does not discharge the exact stable interface: {statement}")
+  requireExactStatement checked transported.type statement s!"Transported theorem {targetName}"
   checkAxioms checked targetName
   IO.println s!"AXIOM_MAIN_EXACT_TYPE {targetName} {statement}"
+
+private def checkOriginalType (original : TheoremVal) (env : Environment) : IO Unit := do
+  unless original.levelParams.isEmpty && original.value.getUsedConstants.contains quantitative do
+    throw (IO.userError "The original Main wrapper does not apply the exact quantitative theorem")
+  let missing := original.type.getUsedConstants.filter fun name => (env.find? name).isNone
+  unless missing.isEmpty do
+    throw (IO.userError s!"Missing native theorem-signature inputs: {missing}")
+  requireExactStatement env original.type statement "Original theorem signature"
+  IO.println s!"AXIOM_MAIN_ORIGINAL_NATIVE_TYPE {outer} {statement}"
 
 private def checkInterface (archive : Constants) (env : Environment) : IO Unit := do
   let some (.thmInfo original) := archive[outer]?
     | throw (IO.userError "Missing actual original Main theorem")
   let some (.thmInfo quantitativeProof) := archive[quantitative]?
     | throw (IO.userError "Missing actual original quantitative theorem")
-  unless original.type == quantitativeProof.type && original.levelParams.isEmpty &&
-      quantitativeProof.levelParams.isEmpty &&
-      original.value.getUsedConstants.contains quantitative do
-    throw (IO.userError "The original Main wrapper does not apply the exact quantitative theorem")
-  let missing := original.type.getUsedConstants.filter fun name => (env.find? name).isNone
-  unless missing.isEmpty do
-    throw (IO.userError s!"Missing native theorem-signature inputs: {missing}")
-  unless Kernel.isDefEqGuarded env {} original.type (mkConst statement) do
-    throw (IO.userError "The original expression does not match the exact stable Main statement")
-  IO.println s!"AXIOM_MAIN_ORIGINAL_NATIVE_TYPE {outer} {statement}"
+  unless original.type == quantitativeProof.type && quantitativeProof.levelParams.isEmpty do
+    throw (IO.userError "The original Main and quantitative theorem signatures differ")
+  checkOriginalType original env
+
+private def checkSignatureCapsule (path : System.FilePath) : IO Unit := do
+  let capsule ← IO.FS.withFile path .read fun handle =>
+    LeanExport.parseStream (IO.FS.Stream.ofHandle handle)
+  let some (.thmInfo original) := capsule.constMap[outer]?
+    | throw (IO.userError "The authenticated signature capsule has no original Main theorem")
+  unless capsule.constOrder == #[outer] do
+    throw (IO.userError "The signature capsule has unexpected declarations")
+  checkOriginalType original (← nativeEnvironment)
 
 private def replayProof (archive : Constants) (env : Environment) (target : System.FilePath) : IO Unit := do
   let some publicProof := archive[outer]? | throw (IO.userError "Missing original public Main proof")
@@ -234,10 +254,12 @@ private def replayProof (archive : Constants) (env : Environment) (target : Syst
     IO.println s!"AXIOM_MAIN_PROOF_REPLAY {rename moved name} declarations={constants.size}"
 
 def run (args : List String) : IO Unit := do
+  if let ["signature-capsule", path] := args then
+    return ← checkSignatureCapsule (System.FilePath.mk path)
   let target ← match args with
     | ["interface-stdin"] => pure none
     | ["proof-stdin", output] => pure (some (System.FilePath.mk output))
-    | _ => throw (IO.userError "Use interface-stdin or proof-stdin OUTPUT_OLEAN.")
+    | _ => throw (IO.userError "Use signature-capsule PATH, interface-stdin, or proof-stdin OUTPUT_OLEAN.")
   let exported ← LeanExport.parseStream (← IO.getStdin)
   IO.println s!"AXIOM_MAIN_PARSED declarations={exported.constMap.size}"
   let env ← nativeEnvironment
