@@ -168,7 +168,8 @@ private def closurePass (env : Environment) (archive : Constants) (recursors : R
           pure result
       if ownShape then
         -- The stable kernel environment already supplies this declaration and its dependencies.
-        -- The final proof replay checks every archived term that uses it.
+        -- Inspect their signatures so a relocated dependency can propagate.
+        todo := todo ++ signature
         continue
     if let .axiomInfo _ := info then throw (IO.userError s!"The proof delta cannot introduce an axiom: {n}")
     if let .quotInfo _ := info then throw (IO.userError s!"The proof delta cannot relocate a quotient primitive: {n}")
