@@ -116,6 +116,16 @@ jobs:
           fi
           mapfile -t theorems < "$RUNNER_TEMP/quartic-compare-names.txt"
           test "${#theorems[@]}" -eq 14
+          # Match the required built-in, axiom and primitive roots in Lean 4.35's
+          # Lake.CLI.Check.compareIt when supplying pre-exported environments.
+          quotients=(Quot Quot.mk Quot.lift Quot.ind)
+          axioms=(propext Quot.sound Classical.choice)
+          primitives=(
+            Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble
+            Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat
+            List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam
+          )
+          export_targets=("${quotients[@]}" "${theorems[@]}" "${axioms[@]}" "${primitives[@]}")
           ulimit -v 13631488
           for module in OriginalQuarticChallenge PortedQuarticSolution; do
             "$LEAN_SYSROOT/bin/lean" -j1 -M10000 --tstack=65536 "--root=$control" \
@@ -129,7 +139,7 @@ jobs:
               available="$(df -k --output=avail "$compared" | tail -1)"
               test "$available" -gt 1048576
               ulimit -f "$((available - 1048576))"
-              "$LEAN_SYSROOT/bin/leanexport" "$module" -- "${theorems[@]}" > "$compared/$module.ndjson" 2> "$compared/$module.export.log"
+              "$LEAN_SYSROOT/bin/leanexport" "$module" -- "${export_targets[@]}" > "$compared/$module.ndjson" 2> "$compared/$module.export.log"
             )
             test -s "$compared/$module.ndjson"
           done

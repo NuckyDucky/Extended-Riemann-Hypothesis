@@ -173,7 +173,14 @@ theorem portedOriginal_outer_circle_cross_analysis :
     {w : ℂ} (hw : w ∈ Metric.sphere (GaussianDiskCount.rightCenter T) (31 / 2048)),
     ∃ x : QuarticTurn.Input, x.val = w ∧
       |w.im - (T - 1 / 512)| ≤ 31 / 2048 ∧
-      let qm :=
+      let qm := reading (QuarticTurn.chart (ReflectedGaussianReading.reflectedInput x))
+      let q := reading (QuarticTurn.chart x)
+      (QuarticTurn.chart.symm (QuarticTurn.chart x)).val = w ∧
+      (spectralMatch (w / 2) ↔ riemannZeta w = 0) ∧
+      ij q - ji q = pack ⟨2 * (HiddenQuarticQuaternion.total w).im, 0⟩
+        ⟨0, 2 * (stageValue l w).re⟩ ∧
+      jk q - kj q = pack (2 * Complex.I * star (stageValue l w)) 0 ∧
+      (J * qm).imJ = (J * q).imJ ∧ (J * qm).imK = -(J * q).imK :=
   @_root_.SuperZeta.QuarticCrossAnalysis.outer_circle_cross_analysis
 end SuperZeta.QuarticCrossAnalysis
 end

@@ -73,10 +73,10 @@ FINAL_SOURCE_FIXES = {
     ),
 }
 COMPARATOR_INPUTS = {
-    "OriginalQuarticChallenge.lean": "681fca4cba80e4a59f45f5acf586f0d6450a72972333da27eeca1e79bad7c1d9",
+    "OriginalQuarticChallenge.lean": "25cace23461481ab13fbcff13619828b55e502c03cd23ec6509546c2fe7e9bd9",
     "PortedQuarticSolution.lean": "b302ee5ed0681a52faaddd5d287a0788c759ed7153a68b0afd645618bd5348e8",
     "comparator.json": "50be1ed87769582c9403abdc04dfd4e10b5a882a450249de04178f030f58940f",
-    "quartic-old-statement-boundary.json": "7f305fcba89369845d5c55a64635945c99ef815a5bf42f5bd4f5c9935d1a5c20",
+    "quartic-old-statement-boundary.json": "9fdf51d502204283d8a47abf14be7c7325c7784b23023359c66fe2b244b0504f",
 }
 NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*")
 AXIOMS = re.compile(r"(?m)^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$")

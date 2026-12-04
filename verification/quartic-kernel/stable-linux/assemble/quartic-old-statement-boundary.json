@@ -133,8 +133,8 @@
       "source": "verification/quartic-kernel/source/QuarticCrossAnalysis.lean",
       "sourceLine": 43,
       "archivedGitSourceSha256": "11cc2d51c0eaa31b1262e999b571c3f724553a5f84c7fa8d471bebc39544662c",
-      "originalType": "\u2200 (l : Launch) {T : \u211d} (hT : 203 \u2264 T)\n    {w : \u2102} (hw : w \u2208 Metric.sphere (GaussianDiskCount.rightCenter T) (31 / 2048)),\n    \u2203 x : QuarticTurn.Input, x.val = w \u2227\n      |w.im - (T - 1 / 512)| \u2264 31 / 2048 \u2227\n      let qm",
-      "originalTypeSha256": "61450489ce52792f775b5e168d559e4f3f5f53f1dba0e299bab05d000b767b95"
+      "originalType": "\u2200 (l : Launch) {T : \u211d} (hT : 203 \u2264 T)\n    {w : \u2102} (hw : w \u2208 Metric.sphere (GaussianDiskCount.rightCenter T) (31 / 2048)),\n    \u2203 x : QuarticTurn.Input, x.val = w \u2227\n      |w.im - (T - 1 / 512)| \u2264 31 / 2048 \u2227\n      let qm := reading (QuarticTurn.chart (ReflectedGaussianReading.reflectedInput x))\n      let q := reading (QuarticTurn.chart x)\n      (QuarticTurn.chart.symm (QuarticTurn.chart x)).val = w \u2227\n      (spectralMatch (w / 2) \u2194 riemannZeta w = 0) \u2227\n      ij q - ji q = pack \u27e82 * (HiddenQuarticQuaternion.total w).im, 0\u27e9\n        \u27e80, 2 * (stageValue l w).re\u27e9 \u2227\n      jk q - kj q = pack (2 * Complex.I * star (stageValue l w)) 0 \u2227\n      (J * qm).imJ = (J * q).imJ \u2227 (J * qm).imK = -(J * q).imK",
+      "originalTypeSha256": "cbadfb7ae7fdd04e6e2aa66a7fd59e41c2d860e7c545a30138753875c81d54b4"
     }
   ],
   "lean": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
