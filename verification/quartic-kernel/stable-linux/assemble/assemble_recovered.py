@@ -64,6 +64,13 @@ FINAL_SOURCE_FIXES = {
         ("  have hgeom : ‖w - GaussianDiskCount.rightCenter T‖ ≤ 31 / 2048 := by\n"
          "    simpa only [dist_eq_norm] using Metric.mem_closedBall.mp hw").encode("utf-8"),
     ),
+    "QuarticDirectSign": (
+        "8d4a153c5f471448384192e0fbccd8d82a45af09a525043e17f95b835d31e33a",
+        "c4f0bb4b523487c8e82e0c90312ac8785f764fb3e12d73f0dfc33c5213e742ec",
+        b"  convert Integrable.piecewise hmeas ha.integrableOn hb.integrableOn using 1",
+        ("  convert Integrable.piecewise (s := {x : ℝ | 27*x/100 ≤ 4})\n"
+         "    hmeas.nullMeasurableSet ha.integrableOn hb.integrableOn using 1").encode("utf-8"),
+    ),
 }
 COMPARATOR_INPUTS = {
     "OriginalQuarticChallenge.lean": "681fca4cba80e4a59f45f5acf586f0d6450a72972333da27eeca1e79bad7c1d9",
