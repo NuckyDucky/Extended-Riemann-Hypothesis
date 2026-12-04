@@ -1,0 +1,99 @@
+FINAL_QUARTIC_AXIOM_AUDIT 64
+QuarticKernel.actual_checked_shells_kernel : (∀ (j : ℕ), 0 < j → j ≤ 33554432 → 1 ≤ QuarticKernel.prefixSum j) ∧
+  QuarticKernel.BinsCorrect 0 QuarticKernel.actualBins ∧ QuarticKernel.prefixSum 33554432 = 17505
+'QuarticKernel.actual_checked_shells_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticKernel.actual_cells_kernel : QuarticKernel.checkCoreCells = true
+'QuarticKernel.actual_cells_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticKernel.actual_quartic_certificate_kernel : GaussianSideSign.Certificate QuarticKernel.completedQuarticKernel
+  QuarticKernel.kernel
+'QuarticKernel.actual_quartic_certificate_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@QuarticKernel.verified_quartic_direction_kernel : ∀ {a t : ℝ},
+  |a| ≤ 1 / 20 →
+    |t| ≤ 27 / 100 →
+      (QuarticKernel.completedQuarticKernel (GaussianSideSign.point a t)).im =
+          a * t * GaussianSideIntegral.slope QuarticKernel.kernel a t ∧
+        400000 < GaussianSideIntegral.slope QuarticKernel.kernel a t
+'QuarticKernel.verified_quartic_direction_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@QuarticKernel.verified_quartic_zero_on_line_kernel : ∀ {a t : ℝ},
+  |a| ≤ 1 / 20 →
+    |t| ≤ 27 / 100 →
+      QuarticKernel.completedQuarticKernel (GaussianSideSign.point a t) = 0 → (GaussianSideSign.point a t).re = 1 / 2
+'QuarticKernel.verified_quartic_zero_on_line_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticKernel.direct_mellin_reading : (∀ (t : ℝ),
+    0 < t → QuarticKernel.theta (t / QuarticKernel.scale) = t⁻¹ * QuarticKernel.theta (t⁻¹ / QuarticKernel.scale)) →
+  (∀ (j : ℕ), 0 < j → j ≤ 33554432 → 1 ≤ QuarticKernel.prefixSum j) →
+    400000 + 1 / 10 ^ 10 < ∫ (x : ℝ) in Set.Icc 0 18, QuarticKernel.mass x * (QuarticKernel.sineFloor x - 1 / 25) →
+      ∀ {a t : ℝ},
+        |a| ≤ 1 / 20 →
+          |t| ≤ 27 / 100 →
+            (mellin (fun x => ↑(QuarticKernel.theta (x / QuarticKernel.scale))) (GaussianSideSign.point a t)).im =
+                a * t * GaussianSideIntegral.slope QuarticKernel.kernel a t ∧
+              400000 < GaussianSideIntegral.slope QuarticKernel.kernel a t
+'QuarticKernel.direct_mellin_reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticUseCheck.right_reading : 1000 <
+  (QuarticKernel.completedQuarticKernel (GaussianSideSign.point (1 / 100) (1 / 4))).im
+'QuarticUseCheck.right_reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticUseCheck.left_reading : (QuarticKernel.completedQuarticKernel (GaussianSideSign.point (-1 / 100) (1 / 4))).im <
+  -1000
+'QuarticUseCheck.left_reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticUseCheck.center_reading : (QuarticKernel.completedQuarticKernel (GaussianSideSign.point 0 (1 / 4))).im = 0
+'QuarticUseCheck.center_reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+QuarticUseCheck.opposite_readings : (QuarticKernel.completedQuarticKernel
+      (GaussianSideSign.point (-1 / 100) (1 / 4))).im =
+  -(QuarticKernel.completedQuarticKernel (GaussianSideSign.point (1 / 100) (1 / 4))).im
+'QuarticUseCheck.opposite_readings' depends on axioms: [propext, Classical.choice, Quot.sound]
+SuperZeta.QuarticStageAxes.verified_stage_chain : ∃ l, SuperZeta.QuarticStageAxes.Verification l
+'SuperZeta.QuarticStageAxes.verified_stage_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+SuperZeta.QuarticHeightAssembly.spectral_matches_on_line_of_cofinal_counts : ∀ (T : ℕ → ℝ)
+  (zeros : ℕ → Finset { w // (0 < w.re ∧ w.re < 1) ∧ riemannZeta w = 0 }),
+  (∀ (t : ℝ), ∃ n, t ≤ T n) →
+    (∀ (w : { w // (0 < w.re ∧ w.re < 1) ∧ riemannZeta w = 0 }) (n : ℕ), |(↑w).im| ≤ T n → w ∈ zeros n) →
+      (∀ (n : ℕ), (zeros n).card = {w ∈ zeros n | (↑w).re = 1 / 2}.card) →
+        ∀ {s : ℂ}, 0 < s.re → s.re < 1 / 2 → SuperZeta.QuarticHeightAssembly.spectralMatch s → s.re = 1 / 4
+'SuperZeta.QuarticHeightAssembly.spectral_matches_on_line_of_cofinal_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@SuperZeta.QuarticHeightAssembly.field_strip_rh_of_ring_localization : ∀ {field G : ℂ → ℂ}
+  (l : SuperZeta.QuarticStageAxes.Launch),
+  SuperZeta.GaussianSpectralTransfer.FactorizationData field G →
+    Differentiable ℂ G →
+      (∀ (w : ℂ), 2 < w.re → G w = QuarticKernel.normSeries w) →
+        (∀ (w : ℂ), 0 < w.re → w.re < 1 → riemannZeta w = 0 → w.re = 1 / 2) →
+          (∀ (w : ℂ), 0 < w.re → w.re < 1 → SuperZeta.GaussianSpectralTransfer.beta w = 0 → w.re = 1 / 2) →
+            (∀ (w : ℂ),
+                0 < w.re →
+                  w.re < 1 →
+                    w.re ≠ 1 / 2 →
+                      G w = 0 →
+                        w ∈ SuperZeta.GaussianRingMidpoint.rightRing ∨
+                          SuperZeta.RingReversibility.mirror w ∈ SuperZeta.GaussianRingMidpoint.rightRing) →
+              (∀ w ∈ SuperZeta.GaussianRingMidpoint.rightRing,
+                  (SuperZeta.QuarticStageAxes.stageValue l w).re ≠ 0 ∨
+                    (SuperZeta.QuarticStageAxes.stageValue l w).im ≠ 0) →
+                ∀ (w : ℂ), 0 < w.re → w.re < 1 → field w = 0 → w.re = 1 / 2
+'SuperZeta.QuarticHeightAssembly.field_strip_rh_of_ring_localization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+SuperZeta.QuarticCrossAnalysis.outer_circle_cross_analysis : ∀ (l : SuperZeta.QuarticStageAxes.Launch) {T : ℝ},
+  203 ≤ T →
+    ∀ {w : ℂ},
+      w ∈ Metric.sphere (SuperZeta.GaussianDiskCount.rightCenter T) (31 / 2048) →
+        ∃ x,
+          ↑x = w ∧
+            |w.im - (T - 1 / 512)| ≤ 31 / 2048 ∧
+              have qm :=
+                SuperZeta.QuarticOrderedTurns.reading
+                  (SuperZeta.QuarticTurn.chart (SuperZeta.ReflectedGaussianReading.reflectedInput x));
+              have q := SuperZeta.QuarticOrderedTurns.reading (SuperZeta.QuarticTurn.chart x);
+              ↑(SuperZeta.QuarticTurn.chart.symm (SuperZeta.QuarticTurn.chart x)) = w ∧
+                (SuperZeta.QuarticHeightAssembly.spectralMatch (w / 2) ↔ riemannZeta w = 0) ∧
+                  SuperZeta.QuarticCrossAnalysis.ij q - SuperZeta.QuarticCrossAnalysis.ji q =
+                      SuperZeta.QuarticOrderedTurns.pack
+                        { re := 2 * (SuperZeta.HiddenQuarticQuaternion.total w).im, im := 0 }
+                        { re := 0, im := 2 * (SuperZeta.QuarticStageAxes.stageValue l w).re } ∧
+                    SuperZeta.QuarticOrderedTurns.jk q - SuperZeta.QuarticOrderedTurns.kj q =
+                        SuperZeta.QuarticOrderedTurns.pack
+                          (2 * Complex.I * star (SuperZeta.QuarticStageAxes.stageValue l w)) 0 ∧
+                      (SuperZeta.QuarticOrderedTurns.J * qm).imJ = (SuperZeta.QuarticOrderedTurns.J * q).imJ ∧
+                        (SuperZeta.QuarticOrderedTurns.J * qm).imK = -(SuperZeta.QuarticOrderedTurns.J * q).imK
+'SuperZeta.QuarticCrossAnalysis.outer_circle_cross_analysis' depends on axioms: [propext, Classical.choice, Quot.sound]
