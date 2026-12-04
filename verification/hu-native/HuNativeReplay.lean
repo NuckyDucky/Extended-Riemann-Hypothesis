@@ -180,6 +180,7 @@ private def canonicalOwner (env : Environment) (name : Name) : Bool :=
   | some owner =>
     let moduleName := env.allImportedModuleNames[owner.toNat]!
     (helpers.contains name && moduleName == `HeckeStableChallenge) ||
+      moduleName == `Batteries.Classes.RatCast ||
       [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
 
 private def closurePass (env : Environment) (archive : Constants) (recursors : Recursors)
