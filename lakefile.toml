@@ -7,6 +7,15 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
 [[lean_lib]]
+name = "StableSpectralUmbrella"
+srcDir = "lean"
+roots = []
+globs = [
+  "SuperZeta",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
 name = "Reciprocal"
 srcDir = "lean"
 roots = ["SuperZeta.Reciprocal"]
@@ -195,6 +204,8 @@ roots = [
   "SuperZeta.CapRecovery.DyadicCap",
   "SuperZeta.CapRecovery.DyadicWeights",
   "SuperZeta.CapRecovery.OrientationMark",
+  "SuperZeta.CorrectionKernel",
+  "SuperZeta.CylinderAdaptiveProjection",
   "SuperZeta.FactorialPell",
   "SuperZeta.FractionalTurnPower",
   "SuperZeta.FractionalTurnWinding",
@@ -203,6 +214,8 @@ roots = [
   "SuperZeta.GaussianSidePair",
   "SuperZeta.GaussianSideReal",
   "SuperZeta.GaussianSideSign",
+  "SuperZeta.MellinAdaptiveMarks",
+  "SuperZeta.MellinKernelSeries",
   "SuperZeta.Oriented.BranchInverse",
   "SuperZeta.Oriented.GrowthProduct",
   "SuperZeta.Oriented.HurwitzSpeedMoment",
@@ -214,6 +227,7 @@ roots = [
   "SuperZeta.QuarterLine.QuarterHorizontal",
   "SuperZeta.QuarterLine.QuarterLiftOrientation",
   "SuperZeta.QuartetRate",
+  "SuperZeta.Results",
   "SuperZeta.TwoRootMoments",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
@@ -268,6 +282,7 @@ roots = [
   "SuperZeta.HasseCover",
   "SuperZeta.HasseLocal",
   "SuperZeta.MarkedBranch",
+  "SuperZeta.MellinDottieRecovery",
   "SuperZeta.Meme",
   "SuperZeta.MemePrecision",
   "SuperZeta.Order",
