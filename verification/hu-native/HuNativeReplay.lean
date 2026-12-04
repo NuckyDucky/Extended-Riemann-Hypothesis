@@ -18,6 +18,10 @@ private def helpers : List Name :=
   [`HeckeSevenEighths.HeckeCharacter, `HeckeSevenEighths.IsUnramifiedAt,
     `HeckeSevenEighths.primeValue, `HeckeSevenEighths.coeff]
 
+private def coeffProofs : Array Name :=
+  #[`HeckeSevenEighths.coeff._proof_1, `HeckeSevenEighths.coeff._proof_2,
+    `HeckeSevenEighths.coeff._proof_3]
+
 private def root : Name := `HeckeSevenEighths.heckeL_zeroFree
 private def stableStatement : Name := `HeckeSevenEighths.heckeL_zeroFreeStatement
 private def adeleInstance : Name := `NumberField.instCommRingAdeleRing
@@ -64,7 +68,8 @@ private def compatible (env : Environment) (old native : ConstantInfo) : Bool :=
   sameExpr env old native old.type native.type &&
   match old, native with
   | .defnInfo a, .defnInfo b => sameExpr env old native a.value b.value
-  | .thmInfo _, .thmInfo _ => true
+  | .thmInfo a, .thmInfo b =>
+    !coeffProofs.contains a.name || (a.type == b.type && a.value == b.value)
   | .axiomInfo a, .axiomInfo b => standard.contains a.name && a.name == b.name
   | .quotInfo a, .quotInfo b => a.kind == b.kind
   | .opaqueInfo a, .opaqueInfo b => sameExpr env old native a.value b.value
@@ -132,6 +137,17 @@ private def helperAgreement (env : Environment) (archive : Constants)
       let missing := (signatureDeps saved).filter fun n => (env.find? n).isNone
       throw (IO.userError s!"Native helper type or value differs: {name}; missing native references: {missing}")
     IO.println s!"HU_NATIVE_HELPER_AGREEMENT {name}"
+  for name in coeffProofs do
+    let some (.thmInfo original) := archive[name]? |
+      throw (IO.userError s!"Missing exact original coefficient proof {name}")
+    let some (.thmInfo current) := env.find? name |
+      throw (IO.userError s!"Missing stable native coefficient proof {name}")
+    let some owner := env.getModuleIdxFor? name |
+      throw (IO.userError s!"Missing stable coefficient proof owner {name}")
+    unless !moved.contains name && env.allImportedModuleNames[owner.toNat]! == `HeckeStableChallenge &&
+        compatible env (relocate moved (.thmInfo original)) (.thmInfo current) do
+      throw (IO.userError s!"Original coefficient proof type, value, or native owner differs: {name}")
+    IO.println s!"HU_NATIVE_COEFF_PROOF_AGREEMENT {name}"
 
 private def checkedInstanceSupport (env : Environment) (archive : Constants) (instanceName : Name) :
     IO (Environment × NameSet) := do
@@ -188,7 +204,7 @@ private def canonicalOwner (env : Environment) (name : Name) : Bool :=
   | none => false
   | some owner =>
     let moduleName := env.allImportedModuleNames[owner.toNat]!
-    (helpers.contains name && moduleName == `HeckeStableChallenge) ||
+    ((helpers.contains name || coeffProofs.contains name) && moduleName == `HeckeStableChallenge) ||
       moduleName == `Batteries.Classes.RatCast ||
       [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
 
