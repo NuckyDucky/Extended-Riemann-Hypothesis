@@ -1,0 +1,72 @@
+Fresh rc3 split-band compilation and independent kernel replay
+The compiler rebuilt both source modules in an empty scratch directory. The imported dependencies came from the existing pinned rc3 libraries.
+
+Historical split-band module
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+Source SHA-256 d08a0a9f26bf89ea3fb089d447f7a6a3472318f701af56d3e78979504df043b5
+Fresh compiler: -j1 -s32768 -M6000 -DwarningAsError=true
+def FieldTarget.HasDiscriminant23InnerDottieCover : ℝ → Prop :=
+fun κ =>
+  ∀ (w : ℂ),
+    1 / 2 < w.re →
+      w.re ≤ 1 / 2 + κ →
+        31 < w.im →
+          ∃ T n,
+            w ∈ Metric.closedBall (dottieScaledRightCenter T n) (dottieScaledRadius n) ∧
+              HasDottieCompletedCrossProductSamples ↥discriminant23QuadraticSubfield L23 T n
+discriminant23_dedekindRH_of_CM_and_split_band : (∀ (K : Type) [inst : Field K] [inst_1 : NumberField K] [IsCMField K],
+    ∃ F, IsPoleRemovedDedekindZeta K F ∧ ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → F w ≠ 0) →
+  ∀ {κ δ : ℝ},
+    0 < κ →
+      κ ≤ 3 / 8 →
+        0 < δ →
+          (∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+            HasDiscriminant23InnerDottieCover κ → DedekindZetaRH L23
+discriminant23_dedekindRH_of_dirichlet_right_and_split_band : (∀ (χ : DirichletCharacter ℂ 23) (w : ℂ),
+    1 / 2 < w.re → χ ≠ 1 ∨ w ≠ 1 → DirichletCharacter.LFunction χ w ≠ 0) →
+  ∀ {κ δ : ℝ},
+    0 < κ →
+      κ ≤ 3 / 8 →
+        0 < δ →
+          (∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+            HasDiscriminant23InnerDottieCover κ → DedekindZetaRH L23
+'FieldTarget.discriminant23_quadratic_isCMField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_completedReading_eq_base_mul_character_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_relative_reading_eq_character_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_base_and_split_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_CM_and_split_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23_dedekindRH_of_dirichlet_right_and_split_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23HybridBand exit=0
+
+Separate LeanChecker process
+KERNEL_REPLAY Discriminant23HybridBand
+LeanChecker (Discriminant23HybridBand) exit=0
+
+Linked quadratic-base application
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Mathlib 0493595ecd5da8ef14742febab99728f98e948e8
+Discriminant23LinkedSplitBand.lean SHA-256 511bf03819b729648529334b33c446308f3d5ab7cf973dfe95560029bb1f0e6f
+Fresh compiler: -j1 -s32768 -M9000 -DwarningAsError=true
+@discriminant23_dedekindRH_of_linked_base_and_split_band : ∀ {κ δ : ℝ},
+  0 < κ →
+    κ ≤ 3 / 8 →
+      0 < δ →
+        (∀ (U₀ : ℝ), ∃ U ≥ U₀, discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) →
+          HasDiscriminant23InnerDottieCover κ → DedekindZetaRH Discriminant23GaloisField
+'FieldTarget.discriminant23_dedekindRH_of_linked_base_and_split_band' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Discriminant23LinkedSplitBand exit=0
+
+Lean (version 4.35.0-rc3, x86_64-w64-windows-gnu, commit 470d5ce1400764999581fd26d5d72b00d990b0f4, Release)
+Recompiled object SHA-256 ece98d9a0cc51ac97ec6ef652c99d1637ec43859e6f82f071d6633b3f72df8b6
+Independent LeanChecker.replayFromImports process on the freshly compiled object
+KERNEL_REPLAY Discriminant23LinkedSplitBand
+LeanChecker (Discriminant23LinkedSplitBand) exit=0
