@@ -1,0 +1,146 @@
+{
+  "baselineCommit": "2636a3adecd9f8a2f4802e239291e1aa0fd47dc6",
+  "archiveHash": "368b22e8d4b058a9af28675765e31ee8c9767db94dab00f4fc05779999bc70cc",
+  "sixWorkspaceImports": [
+    "QuarticVerifiedKernel",
+    "QuarticStageCertificate",
+    "QuarticCrossAnalysis",
+    "StageAudit",
+    "QuarticDirectSign",
+    "Smoke"
+  ],
+  "originalTargets": [
+    {
+      "oldStatement": "QuarticKernel.actual_checked_shells_kernel",
+      "compareAs": "QuarticKernel.portedOriginal_actual_checked_shells_kernel",
+      "source": "verification/quartic-kernel/source/QuarticCheckedShellKernel.lean",
+      "sourceLine": 922,
+      "archivedGitSourceSha256": "4c6ca335a8bf3cf8c5f0167b5d6bbc8479781175885f8eb538882c86af25e100",
+      "originalType": "(\u2200 j : \u2115, 0 < j \u2192 j \u2264 33554432 \u2192 1 \u2264 prefixSum j) \u2227\r\n      BinsCorrect 0 actualBins \u2227 prefixSum 33554432 = 17505",
+      "originalTypeSha256": "a5befeed330567c54fbf04f3e98b2a59aa73b62591581fdf9e42c5a46a4f9406"
+    },
+    {
+      "oldStatement": "QuarticKernel.actual_cells_kernel",
+      "compareAs": "QuarticKernel.portedOriginal_actual_cells_kernel",
+      "source": "verification/quartic-kernel/source/QuarticCheckedCellsKernel.lean",
+      "sourceLine": 70,
+      "archivedGitSourceSha256": "bfdd0b1ea564f21485414aacf186472a6b94be1ff9dd84b0f4efec5bc5d173d7",
+      "originalType": "checkCoreCells = true",
+      "originalTypeSha256": "c798866e28c3a38bf88b60e72612e8217e51afcfbfd83a2ec3c069eac6c72047"
+    },
+    {
+      "oldStatement": "QuarticKernel.actual_quartic_certificate_kernel",
+      "compareAs": "QuarticKernel.portedOriginal_actual_quartic_certificate_kernel",
+      "source": "verification/quartic-kernel/source/QuarticVerifiedKernel.lean",
+      "sourceLine": 12,
+      "archivedGitSourceSha256": "6c9d3ab2e63e134c5e8ec6df1e60b1883d8b404c1efb3bdb43b6746bae0f7cf3",
+      "originalType": "GaussianSideSign.Certificate completedQuarticKernel kernel",
+      "originalTypeSha256": "9f20ed4fd9735b6b79e163e54f9528e679a954a55bc2d137aa38ee3e6efdd717"
+    },
+    {
+      "oldStatement": "QuarticKernel.verified_quartic_direction_kernel",
+      "compareAs": "QuarticKernel.portedOriginal_verified_quartic_direction_kernel",
+      "source": "verification/quartic-kernel/source/QuarticVerifiedKernel.lean",
+      "sourceLine": 18,
+      "archivedGitSourceSha256": "6c9d3ab2e63e134c5e8ec6df1e60b1883d8b404c1efb3bdb43b6746bae0f7cf3",
+      "originalType": "\u2200 {a t : \u211d} (ha : |a| \u2264 1/20) (ht : |t| \u2264 27/100),\n    (completedQuarticKernel (GaussianSideSign.point a t)).im =\n      a*t*GaussianSideIntegral.slope kernel a t \u2227 400000 < GaussianSideIntegral.slope kernel a t",
+      "originalTypeSha256": "34c6625f524cf26dbd2d092ba7a49eafb8f09a891b0887362fc7b5a47da89fc4"
+    },
+    {
+      "oldStatement": "QuarticKernel.verified_quartic_zero_on_line_kernel",
+      "compareAs": "QuarticKernel.portedOriginal_verified_quartic_zero_on_line_kernel",
+      "source": "verification/quartic-kernel/source/QuarticVerifiedKernel.lean",
+      "sourceLine": 23,
+      "archivedGitSourceSha256": "6c9d3ab2e63e134c5e8ec6df1e60b1883d8b404c1efb3bdb43b6746bae0f7cf3",
+      "originalType": "\u2200 {a t : \u211d} (ha : |a| \u2264 1/20) (ht : |t| \u2264 27/100)\n    (hz : completedQuarticKernel (GaussianSideSign.point a t) = 0),\n    (GaussianSideSign.point a t).re = 1/2",
+      "originalTypeSha256": "262e03a77b66caffb59469239504419716c1f5f2b3c339b0a76936568d19c5d1"
+    },
+    {
+      "oldStatement": "QuarticKernel.direct_mellin_reading",
+      "compareAs": "QuarticKernel.portedOriginal_direct_mellin_reading",
+      "source": "verification/quartic-kernel/source/QuarticDirectSign.lean",
+      "sourceLine": 121,
+      "archivedGitSourceSha256": "8d4a153c5f471448384192e0fbccd8d82a45af09a525043e17f95b835d31e33a",
+      "originalType": "\u2200 (reflection : \u2200 t : \u211d, 0 < t \u2192 theta (t/scale) = t\u207b\u00b9 * theta (t\u207b\u00b9/scale))\n    (prefixPositive : \u2200 j : \u2115, 0 < j \u2192 j \u2264 33554432 \u2192 1 \u2264 prefixSum j)\n    (lower : 400000 + (1:\u211d)/10^10 < \u222b x in Icc (0:\u211d) 18, mass x * (sineFloor x - 1/25))\n    {a t : \u211d} (ha : |a| \u2264 1/20) (ht : |t| \u2264 27/100),\n    (mellin (fun x : \u211d => (theta (x/scale) : \u2102)) (GaussianSideSign.point a t)).im =\n      a*t*GaussianSideIntegral.slope kernel a t \u2227 400000 < GaussianSideIntegral.slope kernel a t",
+      "originalTypeSha256": "bf1fc6a2e4d1c8bdb131e5808f9ddb92b3449def1bcd220e7a0a877472756437"
+    },
+    {
+      "oldStatement": "QuarticUseCheck.right_reading",
+      "compareAs": "QuarticUseCheck.portedOriginal_right_reading",
+      "source": "verification/quartic-kernel/source/Smoke.lean",
+      "sourceLine": 7,
+      "archivedGitSourceSha256": "5daa268152c096fc11c467551765b3c83a3f1c4a550491f8245e09f1a5822a23",
+      "originalType": "1000 < (completedQuarticKernel (GaussianSideSign.point (1 / 100) (1 / 4))).im",
+      "originalTypeSha256": "4582abb8029df6406b00c8574322eb9776ae22210383ba3bdecef910e476b8d1"
+    },
+    {
+      "oldStatement": "QuarticUseCheck.left_reading",
+      "compareAs": "QuarticUseCheck.portedOriginal_left_reading",
+      "source": "verification/quartic-kernel/source/Smoke.lean",
+      "sourceLine": 15,
+      "archivedGitSourceSha256": "5daa268152c096fc11c467551765b3c83a3f1c4a550491f8245e09f1a5822a23",
+      "originalType": "(completedQuarticKernel (GaussianSideSign.point (-1 / 100) (1 / 4))).im < -1000",
+      "originalTypeSha256": "c036845281f29975778f27ce6ac72d1fa2df7e9f7e0789253cec3f9ef3fb82ca"
+    },
+    {
+      "oldStatement": "QuarticUseCheck.center_reading",
+      "compareAs": "QuarticUseCheck.portedOriginal_center_reading",
+      "source": "verification/quartic-kernel/source/Smoke.lean",
+      "sourceLine": 23,
+      "archivedGitSourceSha256": "5daa268152c096fc11c467551765b3c83a3f1c4a550491f8245e09f1a5822a23",
+      "originalType": "(completedQuarticKernel (GaussianSideSign.point 0 (1 / 4))).im = 0",
+      "originalTypeSha256": "362cbbb487822b7000055c8f6f1059e856eebd60f464788f3adcbe96d7794da1"
+    },
+    {
+      "oldStatement": "QuarticUseCheck.opposite_readings",
+      "compareAs": "QuarticUseCheck.portedOriginal_opposite_readings",
+      "source": "verification/quartic-kernel/source/Smoke.lean",
+      "sourceLine": 29,
+      "archivedGitSourceSha256": "5daa268152c096fc11c467551765b3c83a3f1c4a550491f8245e09f1a5822a23",
+      "originalType": "(completedQuarticKernel (GaussianSideSign.point (-1 / 100) (1 / 4))).im =\n      -(completedQuarticKernel (GaussianSideSign.point (1 / 100) (1 / 4))).im",
+      "originalTypeSha256": "423f7cd2d42ed3c88ef8855fd2e0789bf83f97ea37781a4e018d8f8199b5be8c"
+    },
+    {
+      "oldStatement": "SuperZeta.QuarticStageAxes.verified_stage_chain",
+      "compareAs": "SuperZeta.QuarticStageAxes.portedOriginal_verified_stage_chain",
+      "source": "verification/quartic-kernel/source/QuarticStageCertificate.lean",
+      "sourceLine": 73,
+      "archivedGitSourceSha256": "d29f1d3c87c478d256b4b3926cfd8c06822634c3daf64cdd9687bfd4e0a47c44",
+      "originalType": "\u2203 l : Launch, Verification l",
+      "originalTypeSha256": "28d00c9d778e84b1120a3b0c26f6da0fc42039785b76a1546e489de8699f227f"
+    },
+    {
+      "oldStatement": "SuperZeta.QuarticHeightAssembly.spectral_matches_on_line_of_cofinal_counts",
+      "compareAs": "SuperZeta.QuarticHeightAssembly.portedOriginal_spectral_matches_on_line_of_cofinal_counts",
+      "source": "verification/quartic-kernel/source/QuarticHeightAssembly.lean",
+      "sourceLine": 53,
+      "archivedGitSourceSha256": "8c38b060e380a9d81078932a72722f29f27c197645b099294fabc17a72d33a7d",
+      "originalType": "\u2200 (T : \u2115 \u2192 \u211d) (zeros : \u2115 \u2192 Finset {w : \u2102 // (0 < w.re \u2227 w.re < 1) \u2227 riemannZeta w = 0})\n    (cofinal : \u2200 t : \u211d, \u2203 n, t \u2264 T n)\n    (complete : \u2200 (w : {w : \u2102 // (0 < w.re \u2227 w.re < 1) \u2227 riemannZeta w = 0}) n,\n      |w.val.im| \u2264 T n \u2192 w \u2208 zeros n)\n    (counts : \u2200 n, (zeros n).card =\n      ((zeros n).filter (fun w => w.val.re = 1 / 2)).card)\n    {s : \u2102} (h\u2080 : 0 < s.re) (h\u2081 : s.re < 1 / 2) (hs : spectralMatch s),\n    s.re = 1 / 4",
+      "originalTypeSha256": "ceb1ea99806a92cfbc70c141caf4a00d04f2a5433e0464d31ada0e7c51fc5d35"
+    },
+    {
+      "oldStatement": "SuperZeta.QuarticHeightAssembly.field_strip_rh_of_ring_localization",
+      "compareAs": "SuperZeta.QuarticHeightAssembly.portedOriginal_field_strip_rh_of_ring_localization",
+      "source": "verification/quartic-kernel/source/QuarticHeightAssembly.lean",
+      "sourceLine": 247,
+      "archivedGitSourceSha256": "8c38b060e380a9d81078932a72722f29f27c197645b099294fabc17a72d33a7d",
+      "originalType": "\u2200 {field G : \u2102 \u2192 \u2102}\n    (l : Launch) (d : GaussianSpectralTransfer.FactorizationData field G)\n    (hG : Differentiable \u2102 G)\n    (hseries : \u2200 w : \u2102, 2 < w.re \u2192 G w = QuarticKernel.normSeries w)\n    (hR : \u2200 w : \u2102, 0 < w.re \u2192 w.re < 1 \u2192 riemannZeta w = 0 \u2192 w.re = 1 / 2)\n    (hB : \u2200 w : \u2102, 0 < w.re \u2192 w.re < 1 \u2192 GaussianSpectralTransfer.beta w = 0 \u2192 w.re = 1 / 2)\n    (locate : \u2200 w : \u2102, 0 < w.re \u2192 w.re < 1 \u2192 w.re \u2260 1 / 2 \u2192 G w = 0 \u2192\n      w \u2208 GaussianRingMidpoint.rightRing \u2228\n        RingReversibility.mirror w \u2208 GaussianRingMidpoint.rightRing)\n    (survives : \u2200 w \u2208 GaussianRingMidpoint.rightRing,\n      (stageValue l w).re \u2260 0 \u2228 (stageValue l w).im \u2260 0),\n    \u2200 w : \u2102, 0 < w.re \u2192 w.re < 1 \u2192 field w = 0 \u2192 w.re = 1 / 2",
+      "originalTypeSha256": "b2e3739ce6a61e4056517f3d28b639484b0b69cdd65c47e320692fad0e03e644"
+    },
+    {
+      "oldStatement": "SuperZeta.QuarticCrossAnalysis.outer_circle_cross_analysis",
+      "compareAs": "SuperZeta.QuarticCrossAnalysis.portedOriginal_outer_circle_cross_analysis",
+      "source": "verification/quartic-kernel/source/QuarticCrossAnalysis.lean",
+      "sourceLine": 43,
+      "archivedGitSourceSha256": "11cc2d51c0eaa31b1262e999b571c3f724553a5f84c7fa8d471bebc39544662c",
+      "originalType": "\u2200 (l : Launch) {T : \u211d} (hT : 203 \u2264 T)\n    {w : \u2102} (hw : w \u2208 Metric.sphere (GaussianDiskCount.rightCenter T) (31 / 2048)),\n    \u2203 x : QuarticTurn.Input, x.val = w \u2227\n      |w.im - (T - 1 / 512)| \u2264 31 / 2048 \u2227\n      let qm := reading (QuarticTurn.chart (ReflectedGaussianReading.reflectedInput x))\n      let q := reading (QuarticTurn.chart x)\n      (QuarticTurn.chart.symm (QuarticTurn.chart x)).val = w \u2227\n      (spectralMatch (w / 2) \u2194 riemannZeta w = 0) \u2227\n      ij q - ji q = pack \u27e82 * (HiddenQuarticQuaternion.total w).im, 0\u27e9\n        \u27e80, 2 * (stageValue l w).re\u27e9 \u2227\n      jk q - kj q = pack (2 * Complex.I * star (stageValue l w)) 0 \u2227\n      (J * qm).imJ = (J * q).imJ \u2227 (J * qm).imK = -(J * q).imK",
+      "originalTypeSha256": "cbadfb7ae7fdd04e6e2aa66a7fd59e41c2d860e7c545a30138753875c81d54b4"
+    }
+  ],
+  "lean": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "challengeSha256": "658e446c0026dafac70df49203d6f1bd9b0b8f46f912f2a5d6a0e830ab075ca2",
+  "solutionSha256": "76eaa7a04162858f7851f5ce7dcada2f1ebef5d49dc3663b24c20eaec32574d2",
+  "comparatorSha256": "3c6219ca67e99221451337e60e48293ebc014cfc69e6b38221230772c7c6109c",
+  "boundary": "Exact original source type skeletons and comparator inputs staged. Lean elaboration and comparator remain pending on the complete Linux graph."
+}

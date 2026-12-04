@@ -1,0 +1,3 @@
+# Dedekind zeta Euler-product and continuation sources
+
+These source files come from revision `09afbb4ce6570c1615d58509dc197fc9f0956b7d`. They cover `EulerProductRegrouping`, `PrimeIdealEulerProduct`, `HolomorphicContinuation`, `WeakPairPoleClearing`, `MixedPairGlobalSelfDuality`, and their source imports. The adjacent Apache 2.0 license is from the same revision. The field migration inventory records the original SHA-256 of each registered module. This overlay uses the stable project Mathlib pin. [AxiomMath source](https://github.com/AxiomMath/DedekindZetaZeroFree/tree/09afbb4ce6570c1615d58509dc197fc9f0956b7d)

@@ -1,0 +1,12 @@
+PrimeHorn.SexticRotation.sexticRH_of_marked_volumes : ∀ (h : ℝ) (m : ℕ → ℝ),
+  (∀ (p : ℕ), Real.pi < ↑p → |m p - 1| ≤ 2 * |h| * (Real.pi / (↑p - Real.pi))) →
+    PrimeHorn.SexticRotation.CofinalMarkedVolumes m →
+      ArtinPrimitiveRootsConjecture.DedekindZetaRH FieldTarget.Discriminant23GaloisField
+PrimeHorn.SexticRotation.eventual_marked_excess_of_rh_failure : ∀ (h : ℝ) (m : ℕ → ℝ),
+  (∀ (p : ℕ), Real.pi < ↑p → |m p - 1| ≤ 2 * |h| * (Real.pi / (↑p - Real.pi))) →
+    ¬ArtinPrimitiveRootsConjecture.DedekindZetaRH FieldTarget.Discriminant23GaloisField →
+      ∃ κ, 0 < κ ∧ κ < 1 / 2 ∧ ∀ δ > 0, ∃ U₀, ∀ U ≥ U₀, Real.exp (κ * U) < PrimeHorn.SexticRotation.markedVolume m δ U
+'PrimeHorn.SexticRotation.sexticRH_of_marked_volumes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeHorn.SexticRotation.eventual_marked_excess_of_rh_failure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

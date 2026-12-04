@@ -1,0 +1,121 @@
+name: Lean 4.35 all-ranks prime-cylinder replay
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/lean-435-prime-horn-all-ranks.yml'
+      - 'verification/stable-prime-horn-all-ranks/**'
+      - 'verification/stable-all-field-green-ranks/**'
+  workflow_dispatch:
+    inputs:
+      all_field:
+        description: Replay the all-field extension in this runner after Prime Horn
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      all_field:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the all-field extension
+        id: scope
+        shell: bash
+        env:
+          REQUESTED_ALL_FIELD: ${{ inputs.all_field }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          all_field=false
+          workflow_path=.github/workflows/lean-435-prime-horn-all-ranks.yml
+          if [[ "$REQUESTED_ALL_FIELD" == true ]]; then
+            all_field=true
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/$workflow_path@"* ]]; then
+            watched=(
+              "$workflow_path"
+              verification/stable-all-field-green-ranks/
+            )
+            if git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- "${watched[@]}")
+            else
+              # Branch creation and unavailable force-push bases have no local before tree.
+              changed=$(git ls-tree -r --name-only "$GITHUB_SHA" -- "${watched[@]}")
+            fi
+            if [[ -n "$changed" ]]; then
+              all_field=true
+            fi
+          fi
+          printf 'all_field=%s\n' "$all_field" >> "$GITHUB_OUTPUT"
+      - name: Check the all-field extension payload
+        if: ${{ steps.scope.outputs.all_field == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd verification/stable-all-field-green-ranks && sha256sum --check --quiet payload.sha256)
+          python3 -B verification/stable-all-field-green-ranks/replay.py check
+      - name: Install pinned elan and Lean 4.35
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check archive source parity and replay the exact area statements
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd verification/stable-prime-horn-all-ranks && sha256sum --check --quiet payload.sha256)
+          python3 -B verification/stable-prime-horn-all-ranks/replay.py check
+          python3 -Bu verification/stable-prime-horn-all-ranks/replay.py replay --work "$RUNNER_TEMP/prime-horn-all-ranks"
+      - name: Replay the original all-field green-rank statements
+        if: ${{ steps.scope.outputs.all_field == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -Bu verification/stable-all-field-green-ranks/replay.py replay \
+            --prime-work "$RUNNER_TEMP/prime-horn-all-ranks" \
+            --work "$RUNNER_TEMP/all-field-green-ranks"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lean-435-prime-horn-all-ranks-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/prime-horn-all-ranks/scoped-receipts.json
+            ${{ runner.temp }}/prime-horn-all-ranks/logs/Mathlib.log
+            ${{ runner.temp }}/prime-horn-all-ranks/logs/import-headers.log
+            ${{ runner.temp }}/prime-horn-all-ranks/logs/pinned-fetched-sources.log
+            ${{ runner.temp }}/prime-horn-all-ranks/logs/*.replay.log
+            ${{ runner.temp }}/prime-horn-all-ranks/logs/PrimeHornAllRanks.build.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ steps.scope.outputs.all_field == 'true' && !cancelled() }}
+        with:
+          name: lean-435-all-field-green-ranks-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/all-field-green-ranks/scoped-receipts.json
+            ${{ runner.temp }}/all-field-green-ranks/logs/extension-headers.log
+            ${{ runner.temp }}/all-field-green-ranks/logs/*.warm.log
+            ${{ runner.temp }}/all-field-green-ranks/logs/*.replay.log
+            ${{ runner.temp }}/all-field-green-ranks/logs/AllFieldGreenRanks.build.log

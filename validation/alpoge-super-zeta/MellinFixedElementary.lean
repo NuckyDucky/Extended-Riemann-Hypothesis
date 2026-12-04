@@ -1,6 +1,6 @@
 import MellinFixedFunctions
 import MellinFixedIntervalSound
-import Mathlib.Data.Real.Pi.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-! Taylor bounds and range reduction for the fixed-point exponentials and trigonometric functions. -/
 

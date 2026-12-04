@@ -1,0 +1,177 @@
+name: Replay the standalone AxiomMath Main proof on stable Lean
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/axiom-main-native.yml'
+      - 'verification/axiom-main-native/**'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Use the exact Main prefix or the original full stream with the same proof root
+        type: choice
+        default: main-prefix
+        options: [main-prefix, full-stream]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: axiom-main-native-47328804222
+  cancel-in-progress: false
+
+jobs:
+  standalone-main:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && github.ref == 'refs/heads/refactor/lean-4.35'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      LEAN_NUM_THREADS: '1'
+      CONTROL: verification/axiom-main-native
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Authenticate the accepted original export artifacts
+        timeout-minutes: 20
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$base/jobs/145026803859" --jq 'select(.run_id == 47328804222 and .conclusion == "success") | .id' |
+            grep -Fx 145026803859
+          check_artifact() {
+            local id=$1 name=$2 bytes=$3 sha=$4 output=$5
+            gh api "$base/artifacts/$id" |
+              jq -e --argjson id "$id" --arg name "$name" --argjson bytes "$bytes" --arg digest "sha256:$sha" '
+                .id == $id and .name == $name and .size_in_bytes == $bytes and .digest == $digest
+                and .expired == false and .workflow_run.id == 47328804222
+                and .workflow_run.head_sha == "b7e7434a20b2effc6db0db5395c26fc53ae43d52"
+              '
+            gh api "$base/artifacts/$id/zip" > "$output"
+            test "$(stat -c %s "$output")" = "$bytes"
+            printf '%s  %s\n' "$sha" "$output" | sha256sum --check
+          }
+          check_artifact 15839238982 hu-rc3-source-export-47328804222 587803310 \
+            65a161f35aa265aebcd31f5cfe72aa51c89485fe22ff19d3f5c0ee53fb84bc80 "$RUNNER_TEMP/axiom-original-proof.zip"
+          check_artifact 15843690701 hu-435-proof-receipts-47328804222 2897 \
+            28ad7ca231219e714fa276aec93430b63f83c87dbddde506ac3a7fe8080a954f "$RUNNER_TEMP/axiom-stable-verdict.zip"
+      - name: Check the exact source, original theorem records and artifact receipts
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          bash "$CONTROL/run-axiom-main.sh" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/axiom-original-proof.zip" "$RUNNER_TEMP/axiom-stable-verdict.zip" \
+            "$RUNNER_TEMP/axiom-main-preflight" preflight
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: axiom-main-original-input-preflight-47328804222
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/axiom-main-preflight/input/authenticated.json
+            verification/axiom-main-native/archived-main-preflight.json
+      - name: Install pinned elan and the official stable Lean release
+        timeout-minutes: 15
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the standalone replay driver without importing a proof
+        timeout-minutes: 5
+        shell: bash
+        run: lean -j1 -M1800 --tstack=65536 "$CONTROL/AxiomMainNativeReplay.lean"
+      - name: Cache the archived native signature dependencies
+        timeout-minutes: 10
+        shell: bash
+        run: lake exe cache get Mathlib.NumberTheory.NumberField.DedekindZeta Mathlib.Analysis.CStarAlgebra.Classes
+      - name: Check the authentic archived theorem signature against stable Lean
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          signature="$RUNNER_TEMP/axiom-main-signature-check"
+          mkdir "$signature"
+          printf '%s  %s\n' '259e7671386138c81f9845cfad5b5417a3df9b19f6b4b6bfc14555a46a80c32f' \
+            "$CONTROL/archived-main-signature.ndjson" | sha256sum --check
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          lean --version | grep -Fx 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)'
+          lake env lean -j1 -M4500 --tstack=65536 --root="$CONTROL" \
+            -o "$signature/AxiomDedekindStableChallenge.olean" "$CONTROL/AxiomDedekindStableChallenge.lean"
+          export LEAN_PATH="$signature"
+          for path in "$GITHUB_WORKSPACE"/.lake/packages/*/.lake/build/lib/lean; do
+            if [[ -d "$path" ]]; then LEAN_PATH="$LEAN_PATH:$path"; fi
+          done
+          lean -j1 -M4500 --tstack=65536 --run "$CONTROL/AxiomMainNativeReplay.lean" \
+            signature-capsule "$CONTROL/archived-main-signature.ndjson" 2>&1 | tee "$signature/kernel.log"
+          grep -Fx 'AXIOM_MAIN_ORIGINAL_NATIVE_TYPE DedekindZetaZeroFree.dedekindZeta_ne_zero AxiomDedekindStableChallenge.statement' \
+            "$signature/kernel.log"
+      - name: Transport the actual standalone proof and independently replay its object
+        id: transport
+        timeout-minutes: 235
+        shell: bash
+        env:
+          REQUESTED_SOURCE: ${{ inputs.source || 'main-prefix' }}
+        run: |
+          case "$REQUESTED_SOURCE" in
+            main-prefix) mode=transport-prefix ;;
+            full-stream) mode=transport-full ;;
+            *) exit 2 ;;
+          esac
+          bash "$CONTROL/run-axiom-main.sh" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/axiom-original-proof.zip" "$RUNNER_TEMP/axiom-stable-verdict.zip" \
+            "$RUNNER_TEMP/axiom-main-proof" "$mode"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: axiom-main-checked-transport-checkpoint-47328804222
+          retention-days: 1
+          compression-level: 1
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/axiom-main-proof/axiom-main-transport-checkpoint.json
+            ${{ runner.temp }}/axiom-main-proof/lean-version.txt
+            ${{ runner.temp }}/axiom-main-proof/input/authenticated.json
+            ${{ runner.temp }}/axiom-main-proof/objects/AxiomDedekindStableChallenge.olean*
+            ${{ runner.temp }}/axiom-main-proof/objects/AxiomDedekindTransportedProof.olean*
+            ${{ runner.temp }}/axiom-main-proof/logs
+      - name: Replay the quantitative entry and the unchanged upstream Main source
+        timeout-minutes: 40
+        shell: bash
+        run: |
+          bash "$CONTROL/run-axiom-main.sh" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/axiom-original-proof.zip" "$RUNNER_TEMP/axiom-stable-verdict.zip" \
+            "$RUNNER_TEMP/axiom-main-proof" finish
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: axiom-main-stable-provider-47328804222
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/axiom-main-proof/axiom-main-receipt.json
+            ${{ runner.temp }}/axiom-main-proof/axiom-main-transport-checkpoint.json
+            ${{ runner.temp }}/axiom-main-proof/lean-version.txt
+            ${{ runner.temp }}/axiom-main-proof/input/authenticated.json
+            ${{ runner.temp }}/axiom-main-proof/objects
+            ${{ runner.temp }}/axiom-main-proof/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: axiom-main-native-diagnostics-47328804222
+          retention-days: 3
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/axiom-main-proof/input/authenticated.json
+            ${{ runner.temp }}/axiom-main-proof/phase.txt
+            ${{ runner.temp }}/axiom-main-proof/lean-version.txt
+            ${{ runner.temp }}/axiom-main-proof/logs
+            ${{ runner.temp }}/axiom-main-signature-check/kernel.log

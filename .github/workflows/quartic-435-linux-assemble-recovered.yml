@@ -1,0 +1,222 @@
+name: Quartic Lean 4.35 Linux final recovered assembly
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/quartic-435-linux-assemble-recovered.yml'
+      - 'verification/quartic-kernel/stable-linux/assemble/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: quartic-final-47307338355-47316141837
+  cancel-in-progress: false
+
+env:
+  LEAN_NUM_THREADS: '1'
+
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.sha }}
+          path: assemble-control
+          sparse-checkout: verification/quartic-kernel/stable-linux/assemble
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: 54d1dcf9610e18b418ebc24e79a233cc03dbb877
+          path: original-proof
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: 8d45b236947e3e4a555b227b021ec2cce23fd5d9
+          path: recovery-control
+          sparse-checkout: verification/quartic-kernel/stable-linux/recovery
+          persist-credentials: false
+      - name: Require all successful producers from the two exact runs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          plan="$original/verification/quartic-kernel/stable-linux/full/plan.json"
+          recovery="$GITHUB_WORKSPACE/recovery-control"
+          test "$(git -C "$original" rev-parse HEAD)" = '54d1dcf9610e18b418ebc24e79a233cc03dbb877'
+          test "$(git -C "$recovery" rev-parse HEAD)" = '8d45b236947e3e4a555b227b021ec2cce23fd5d9'
+          (cd "$recovery" && echo '601bbfbb1241f09a1860207eadb5eb91f0fb45a9166c5b6de7d613766c7f478e  verification/quartic-kernel/stable-linux/recovery/recover_prefix03.py' | sha256sum --check)
+          python3 "$control/assemble_recovered.py" targets --plan "$plan" > "$RUNNER_TEMP/quartic-compare-names.txt"
+          python3 "$control/assemble_recovered.py" inspect --plan "$plan" --snapshot "$RUNNER_TEMP/quartic-registry.json"
+      - name: Restore exact dependencies and authenticate the 45 producer ZIPs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          full="$original/verification/quartic-kernel/stable-linux/full"
+          source "$full/setup.sh" "$original" final
+          df -h "$RUNNER_TEMP"
+          python3 "$control/assemble_recovered.py" fetch --plan "$full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-registry.json" --root "$RUNNER_TEMP/quartic-inputs"
+      - name: Join the Linux object graph and check the six archived roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          recovery="$GITHUB_WORKSPACE/recovery-control/verification/quartic-kernel/stable-linux/recovery"
+          inputs="$RUNNER_TEMP/quartic-inputs"
+          final="$RUNNER_TEMP/quartic-final"
+          python3 -B "$control/assemble_recovered.py" assemble --repo "$original" --root "$inputs" --final "$final" \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" --recovery-driver "$recovery/recover_prefix03.py"
+          git -C "$original" diff --exit-code -- lean-toolchain lake-manifest.json verification/quartic-kernel
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-archive-47307338355-47316141837
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/quartic-inputs/verified-artifacts.json
+            ${{ runner.temp }}/quartic-final/accepted.json
+            ${{ runner.temp }}/quartic-final/final-source-overlay.json
+            ${{ runner.temp }}/quartic-final/bundle.json
+            ${{ runner.temp }}/quartic-final/final-objects
+            ${{ runner.temp }}/quartic-final/receipts
+            ${{ runner.temp }}/quartic-final/logs
+      - name: Export the 14 exact theorem targets from the accepted archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          final="$RUNNER_TEMP/quartic-final"
+          compared="$RUNNER_TEMP/quartic-compared"
+          mkdir "$compared" "$compared/objects"
+          cd "$original"
+          export LEAN_SYSROOT
+          LEAN_SYSROOT="$(lean --print-prefix)"
+          export LEAN_PATH="$compared/objects:$final/objects:$LEAN_SYSROOT/lib/lean"
+          for library in "$original"/.lake/packages/*/.lake/build/lib/lean; do
+            if [[ -d "$library" ]]; then LEAN_PATH="$LEAN_PATH:$library"; fi
+          done
+          "$LEAN_SYSROOT/bin/lean" --version | tee "$compared/export-lean-version.log"
+          (cd "$LEAN_SYSROOT/bin" && sha256sum lean leanexport leanchecker) > "$compared/export-toolchain-sha256.log"
+          mapfile -t theorems < "$RUNNER_TEMP/quartic-compare-names.txt"
+          test "${#theorems[@]}" -eq 14
+          # Match the required built-in, axiom and primitive roots in Lean 4.35's
+          # Lake.CLI.Check.compareIt when supplying pre-exported environments.
+          quotients=(Quot Quot.mk Quot.lift Quot.ind)
+          axioms=(propext Quot.sound Classical.choice)
+          primitives=(
+            Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble
+            Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat
+            List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam
+          )
+          export_targets=("${quotients[@]}" "${theorems[@]}" "${axioms[@]}" "${primitives[@]}")
+          ulimit -v 13631488
+          for module in OriginalQuarticChallenge PortedQuarticSolution; do
+            "$LEAN_SYSROOT/bin/lean" -j1 -M10000 --tstack=65536 "--root=$control" \
+              -o "$compared/objects/$module.olean" "$control/$module.lean" > "$compared/$module.build.log" 2>&1
+            {
+              printf 'import %s\n' "$module"
+              printf '#print axioms %s\n' "${theorems[@]}"
+            } > "$compared/$module.Axioms.lean"
+            "$LEAN_SYSROOT/bin/lean" -j1 -M10000 --tstack=65536 "$compared/$module.Axioms.lean" > "$compared/$module.axioms.log" 2>&1
+            (
+              available="$(df -k --output=avail "$compared" | tail -1)"
+              test "$available" -gt 1048576
+              ulimit -f "$((available - 1048576))"
+              "$LEAN_SYSROOT/bin/leanexport" "$module" -- "${export_targets[@]}" > "$compared/$module.ndjson" 2> "$compared/$module.export.log"
+            )
+            test -s "$compared/$module.ndjson"
+          done
+          python3 "$control/assemble_recovered.py" seal-exports \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-comparator-export-seal-47307338355-47316141837
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/quartic-compared/export-seal.json
+            ${{ runner.temp }}/quartic-compared/export-lean-version.log
+            ${{ runner.temp }}/quartic-compared/export-toolchain-sha256.log
+      - name: Compare the sealed exports using the official Lake statement and axiom checks
+        timeout-minutes: 60
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          final="$RUNNER_TEMP/quartic-final"
+          compared="$RUNNER_TEMP/quartic-compared"
+          cd "$original"
+          sysroot="$(lean --print-prefix)"
+          (cd "$sysroot/bin" && sha256sum --check "$compared/export-toolchain-sha256.log")
+          python3 "$control/assemble_recovered.py" check-exports \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+          ulimit -v 13631488
+          /usr/bin/time -v -o "$compared/export-statements-and-axioms.resources.log" \
+            env -u LEAN_PATH -u LEAN_SRC_PATH LEAN_SYSROOT="$sysroot" LEAN_NUM_THREADS=1 \
+            "$sysroot/bin/lean" -j1 --tstack=65536 --run "$control/CompareQuarticExportData.lean" \
+            "$compared/OriginalQuarticChallenge.ndjson" "$compared/PortedQuarticSolution.ndjson" \
+            2>&1 | tee "$compared/export-statements-and-axioms.log"
+          grep -Fx 'QUARTIC_EXPORT_STATEMENTS_AND_AXIOMS_OK 14' "$compared/export-statements-and-axioms.log"
+      - name: Independently replay the sealed solution export in the official Lean kernel
+        timeout-minutes: 130
+        shell: bash
+        run: |
+          set -euo pipefail
+          original="$GITHUB_WORKSPACE/original-proof"
+          control="$GITHUB_WORKSPACE/assemble-control/verification/quartic-kernel/stable-linux/assemble"
+          final="$RUNNER_TEMP/quartic-final"
+          compared="$RUNNER_TEMP/quartic-compared"
+          cd "$original"
+          sysroot="$(lean --print-prefix)"
+          (cd "$sysroot/bin" && sha256sum --check "$compared/export-toolchain-sha256.log")
+          python3 "$control/assemble_recovered.py" check-solution-export \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+          ulimit -v 13631488
+          /usr/bin/time -v -o "$compared/solution-export-kernel.resources.log" \
+            env -u LEAN_PATH -u LEAN_SRC_PATH LEAN_SYSROOT="$sysroot" LEAN_NUM_THREADS=1 \
+            "$sysroot/bin/leanchecker" --silent --from-export "$compared/PortedQuarticSolution.ndjson" \
+            2>&1 | tee "$compared/solution-export-kernel.log"
+          printf '%s\n' QUARTIC_SOLUTION_EXPORT_KERNEL_OK >> "$compared/solution-export-kernel.log"
+          python3 "$control/assemble_recovered.py" comparison-receipt \
+            --plan "$original/verification/quartic-kernel/stable-linux/full/plan.json" \
+            --snapshot "$RUNNER_TEMP/quartic-inputs/verified-artifacts.json" --final "$final" --compared "$compared"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-old-statements-47307338355-47316141837
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/quartic-compared/accepted-comparison.json
+            ${{ runner.temp }}/quartic-compared/export-seal.json
+            ${{ runner.temp }}/quartic-compared/*.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-final-diagnostics-47307338355-47316141837
+          if-no-files-found: ignore
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/quartic-registry.json
+            ${{ runner.temp }}/quartic-inputs/verified-artifacts.json
+            ${{ runner.temp }}/quartic-final/logs
+            ${{ runner.temp }}/quartic-compared/export-seal.json
+            ${{ runner.temp }}/quartic-compared/*.log

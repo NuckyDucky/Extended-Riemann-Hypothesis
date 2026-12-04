@@ -1,0 +1,1266 @@
+{
+  "schemaVersion": 1,
+  "lean": "4.35.0",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "upstream": {
+    "repository": "Deicyde/riemann-hypothesis",
+    "commit": "ba2a065656ec7c638baa601994de3e0245ff6665",
+    "sourceDir": ".lake/verified-source/landau",
+    "flags": [
+      "--tstack=400000",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-DmaxSynthPendingDepth=3",
+      "-Dpp.unicode.fun=true",
+      "-DmaxHeartbeats=4000000"
+    ]
+  },
+  "upstreamProofs": [
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.CharFamily",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/CharFamily.lean",
+      "sourceSha256": "ca0ca8acb80ff4ffc36896204650f9ca16167193a22c36a140402b27cfc8c336",
+      "imports": [
+        "Mathlib"
+      ],
+      "checkpoint": "8d96b1225d243d2fd68bb7902f172a051596bfc22883b9eef2cccc7b745a5500",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "98254429a764bb494b71326c4b59a962aac35d276c23d5ef92c60b012e6cd00c",
+      "dependencyCheckpoints": {},
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauZeroFreeCriterion.lean",
+      "sourceSha256": "d4c5a8ba961bb0e91121212b697217904bf0ba56c2e89c00435fb7ee416a22d7",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.CharFamily"
+      ],
+      "checkpoint": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "0ffe10465fc858fe04c9a206f4af95f52bf88f651d72564dc532f9547dba0299",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.CharFamily": "8d96b1225d243d2fd68bb7902f172a051596bfc22883b9eef2cccc7b745a5500"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauCauchy.lean",
+      "sourceSha256": "fdd3d3cdebfe075a825bd3249713b362daef806e79e4a10341cdc1104a023b39",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "16216a31d02a9776cf439a33b48ccc0cb99f86f0e4395bacafae111b394f8829",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "8c093e8f85d1ebd6d7ff8beb2b9f95c8e1afc431f17f95ff4f9ffe692dab6948",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleAsym",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauPoleAsym.lean",
+      "sourceSha256": "c70dba4115698a4ee22654f0aaf213b886afe28a2d1d44a8e4370aec72fc3944",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy"
+      ],
+      "checkpoint": "ec2bba6447977148d0b25a780d6dc2602bb5b14990a98a260165db974c13c612",
+      "buildLogSha256": "2452fbf07933dd489f4525b242d2345b950ab727c37288ebd0adb3b6b9561ab4",
+      "replayLogSha256": "3684fc01f413afe836795ab1b6ff4f4da63d1313ce5751c9d79229dcb557f92f",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy": "16216a31d02a9776cf439a33b48ccc0cb99f86f0e4395bacafae111b394f8829"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.kernelIntegral",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/kernelIntegral.lean",
+      "sourceSha256": "b487d899307a350276d6c5fa1be392104f912a6ccd3e32f426828d7421030502",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "c72b8bb77a6ee58391c4160a0e26a2d70289cc46324ed8cd3977de47e4ee2137",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "f4012ca14e6a793e75a3889e7ae253f96ce26948af417a0d2d855dd08f6f5eaa",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauTails",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauTails.lean",
+      "sourceSha256": "5700277144d95eea3d90d3d4e2efa3743c3d892753ed41ed27f6f38a2e92708c",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.kernelIntegral"
+      ],
+      "checkpoint": "9bdee284b2ef7e447fa9df36a61c1d0ccec2b6d5ffdffd42f784c8358548c6ed",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "b3fa8aa21926f0ce071659d91b5fcb1a02acf6bc1f069f6aed4f75851cdb4510",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.kernelIntegral": "c72b8bb77a6ee58391c4160a0e26a2d70289cc46324ed8cd3977de47e4ee2137"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauKernelMax.lean",
+      "sourceSha256": "9fe6836f5bbab547e0b1d154ad4133a0b0d6aaf9ba8cde93b6310a49d5dd5259",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "a4d5bc86988a7a98a2cb532b3f9aa87ad2dcdede6ecdfb60247c882ded9dd564",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "c84e442d1b8bff184ea43e78f4b8a6011c31acc1b5e965316b9590bba4f09636",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindowIneq",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindowIneq.lean",
+      "sourceSha256": "e3d5d760bcefe1242d4f5b0ced44fc055f1fa8dfe048a2222cf2c39ae812e59c",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax"
+      ],
+      "checkpoint": "ab1c6fee58dbb4d75a4af692b367e6b2be2786811b8736ebd4f086d5846507a6",
+      "buildLogSha256": "c5a099859b4238dd5882129219be96deeb96bd341b95c37ba8f076ba4f14f90a",
+      "replayLogSha256": "83274320dc0b3d03cd3b0e53f99ff9cfff8cf2c6a9e9896b936f65695617ba22",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax": "a4d5bc86988a7a98a2cb532b3f9aa87ad2dcdede6ecdfb60247c882ded9dd564"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleReLe",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauPoleReLe.lean",
+      "sourceSha256": "da3615e42c27329c6b8ba7e948cba526d86b45c423225c8c111946cf409ef2ef",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "13ad302e6ef163c32353c0686b87515d56be6019d4a885fda43ee981668919d1",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "0af9ad294f44950ad689d251807179560f5ab53092abe8ad1f37da236502d67c",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.IteratedDerivLaplace",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/IteratedDerivLaplace.lean",
+      "sourceSha256": "3beee9b6dbdb25ae9e3c6fecb83e21cfee34c01e2065b5c5c383ce725f85189b",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "8965d8c9bf3df0ec240b3bafc11aee185a70763c90848421251a1ef1d812f747",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "38bd686b4bb9c4630b7f779aac29ddd5894d29f95985d720f8e01c074ae18957",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCoeff",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauCoeff.lean",
+      "sourceSha256": "e8bd6a4a51c2299ccdd213fd7b99a67c7a2968b14cd8752cf15ab3aa14874543",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.IteratedDerivLaplace"
+      ],
+      "checkpoint": "72b4ae2cf1e5c4d0213e0194d5dd3d515cf681208fc89e0dc706e14780a0e777",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "3588c4ab635a2c992abe8752ef2dc1c56ab6e052ae5b0a4134b52f2c2d893216",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.IteratedDerivLaplace": "8965d8c9bf3df0ec240b3bafc11aee185a70763c90848421251a1ef1d812f747"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauFinite.lean",
+      "sourceSha256": "1c24afcda94b779f176b3e46a2cad08e32414bd41aeee9d890e187391479129a",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "d0dea5521fc38d495b2f171212e68c45ffba1a6c30696e9f7448b95140b07da1",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "194c6a8082b66fb1524396a01f3e4f7c978795afd149f3105372393fa24664ac",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauNearest",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauNearest.lean",
+      "sourceSha256": "ae084dbb3f161d2dd369ff224f2117b818243b501ca596d3da2c92d83b65a67c",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite"
+      ],
+      "checkpoint": "865c63f13d0edc26a3de8176429b3d449f206a685ec78ef97c115339a2afbb25",
+      "buildLogSha256": "18720795d896cc4c968ec4d556c41038a9d2fe987512f582411487a5524f876d",
+      "replayLogSha256": "dbdfa8a87efa435374df751944f9225afca72485b07a48ce78396946b8e309b4",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite": "d0dea5521fc38d495b2f171212e68c45ffba1a6c30696e9f7448b95140b07da1"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauDichotomy",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauDichotomy.lean",
+      "sourceSha256": "f358ff8aecbe34019afe20224ae9a5890c99d55f6b6f7d838c1277e3b1d255ad",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite"
+      ],
+      "checkpoint": "f381c5528251476cc75324cae9a15283dc0ca6efe159c65121f4e3cc18800811",
+      "buildLogSha256": "aff55123a76ff86a2f0b304742c1df6acfdb225f79448c5078b2e24689e38d8a",
+      "replayLogSha256": "ba0c62b1412f807fa5a65ef8319c4c1a6bfcaa106da28e9349f079316810c50e",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite": "d0dea5521fc38d495b2f171212e68c45ffba1a6c30696e9f7448b95140b07da1"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauGrowthContra",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/LandauGrowthContra.lean",
+      "sourceSha256": "2f3e6d7a5d2e7b1cf2b0b92c82f50b2ebb661ab8fb519092795fcade18f88df5",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "8730cd5021b2e5f5707106f31e02265198b2e034f0ef990709b4692964dc7b1e",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "eee540b7bbfc2aafc589065d94aafb85a62a7967e2258ea39112cb7f7da3ca88",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindow",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindow.lean",
+      "sourceSha256": "57f49606e6ffd8cab45672d8d4b9c7ded6c0b6b0d140821cc51b5baeb4f67ab5",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleAsym",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauTails",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindowIneq",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleReLe",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCoeff",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauNearest",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauDichotomy",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauGrowthContra"
+      ],
+      "checkpoint": "260fc6f969e0b4b4efca8c403d1c00f8d45b8fe07c1a4f0d29a68a810c9bce7d",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "980481e7132ec99a6dd9ffbfbbe233088ae9f2d27ead17ddcb2819292378d5de",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy": "16216a31d02a9776cf439a33b48ccc0cb99f86f0e4395bacafae111b394f8829",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleAsym": "ec2bba6447977148d0b25a780d6dc2602bb5b14990a98a260165db974c13c612",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauTails": "9bdee284b2ef7e447fa9df36a61c1d0ccec2b6d5ffdffd42f784c8358548c6ed",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax": "a4d5bc86988a7a98a2cb532b3f9aa87ad2dcdede6ecdfb60247c882ded9dd564",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindowIneq": "ab1c6fee58dbb4d75a4af692b367e6b2be2786811b8736ebd4f086d5846507a6",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleReLe": "13ad302e6ef163c32353c0686b87515d56be6019d4a885fda43ee981668919d1",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCoeff": "72b4ae2cf1e5c4d0213e0194d5dd3d515cf681208fc89e0dc706e14780a0e777",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite": "d0dea5521fc38d495b2f171212e68c45ffba1a6c30696e9f7448b95140b07da1",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauNearest": "865c63f13d0edc26a3de8176429b3d449f206a685ec78ef97c115339a2afbb25",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauDichotomy": "f381c5528251476cc75324cae9a15283dc0ca6efe159c65121f4e3cc18800811",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauGrowthContra": "8730cd5021b2e5f5707106f31e02265198b2e034f0ef990709b4692964dc7b1e"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.MellinRamp",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/MellinRamp.lean",
+      "sourceSha256": "b3a4ff30ab74518685987e24c0617626b0ef698f1bae8ffa73dab3bc6944e948",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+        "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals"
+      ],
+      "checkpoint": "9d26e50fc8f4c78d776db2c5d61e75ff4ad9d51a3f3f6ca7b19d03a6e3b9ea06",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "d6b7f3fb35900c6dc5162d92d3b7b9a1cbab291949b549b7d0973f114921fbcc",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.GchiGrowth",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/GchiGrowth.lean",
+      "sourceSha256": "3943c2eba98d5ed2a2e521f4a1986281a8e031f9319e2acc3160de6d521db02e",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "a1a4978c513d7f754d7511c5782831d287cefd9b8445f9c806978fa67eec8494",
+      "buildLogSha256": "70735f3030cddf56c16ce043903fc3c19561f0836d61569494740d03c4b836c5",
+      "replayLogSha256": "a35e248f31f52c09f970cd72e1f812f94407b07421fd47a299caaadaf0c368c0",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    },
+    {
+      "module": "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.measurableGchi",
+      "source": "src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/measurableGchi.lean",
+      "sourceSha256": "4838a8a6154d8fa0fb87a4008feeb663bca977cdc66fcdb16b6294e3177d5e4b",
+      "imports": [
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "6b630d4c37aa0d6330aee994945976a65b9e38273a5ac21e856d0c2bacddae9e",
+      "buildLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replayLogSha256": "af6940165c4d8e46b14b03ff4a38165213afd3ff59e2d2417773530a11febb0a",
+      "dependencyCheckpoints": {
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {}
+    }
+  ],
+  "localProofs": [
+    {
+      "module": "DyadicPoleData",
+      "source": "validation/dottie-score/dedekind-mixed-theta/DyadicPoleData.lean",
+      "sourceSha256": "f58bbe270602396bba06275fa32290caabf5eea417cf84ad6db858eb6632142a",
+      "imports": [
+        "DyadicLogMellin",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion"
+      ],
+      "checkpoint": "57be2f35dd027e1fefbeea5ee958dbd932a9fcedd5d6fa7e7f45504faae61c98",
+      "buildLogSha256": "e0792ad1a62729567e95f821b138e1d7890f7a5c1cb3dd963e334b74d2cc3ffe",
+      "replayLogSha256": "f91d27857b7e13998e28312c88e0499519c3b2e8889e61be06011b3d08cd7ac2",
+      "dependencyCheckpoints": {
+        "DyadicLogMellin": "3779f30e3b1f04741689c3d30e87793d86d6f65b4d3c9b6460538565c0a3b0fb",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion": "3792decf8d89bee0a6ba5b5aa38423befbd0b8ab6ef87ad4f6ced4ed27a00eb4"
+      },
+      "reportedAxioms": {
+        "DyadicPrimeWindow.poleData_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "DyadicWindowArea",
+      "source": "validation/dottie-score/dedekind-mixed-theta/DyadicWindowArea.lean",
+      "sourceSha256": "48f8e4574e32ab7febca8cc01f5463737b65bf97f57379bb0efd44ce8bb02d40",
+      "imports": [
+        "DyadicPoleData",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindow"
+      ],
+      "checkpoint": "0dd7dabae687cfc2e02d1fb5e4e6d4056d648d3d7a4c7a3ac93ae90e124043c1",
+      "buildLogSha256": "4ec3dfa534aa675b4260874ce56770859cf1ca5731d73dff859fc04490439045",
+      "replayLogSha256": "77dcecf14f5b6ff8b8c00dbedaa1cc19fd69d9297b4ef462bd2e369365fb0d7a",
+      "dependencyCheckpoints": {
+        "DyadicPoleData": "57be2f35dd027e1fefbeea5ee958dbd932a9fcedd5d6fa7e7f45504faae61c98",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindow": "260fc6f969e0b4b4efca8c403d1c00f8d45b8fe07c1a4f0d29a68a810c9bce7d"
+      },
+      "reportedAxioms": {
+        "DyadicPrimeWindow.poleData_neg_of_no_real": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "DyadicPrimeWindow.windowPositiveArea_discount": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "DyadicPrimeWindow.windowHypU_of_cofinal_area": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "DyadicPrimeWindow.pole_forces_eventual_positive_area": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "RampLogMellin",
+      "source": "validation/dottie-score/dedekind-mixed-theta/RampLogMellin.lean",
+      "sourceSha256": "ab14694f0eff84202829155eb55880ad0ff07092e2f1e8e0f0e3aab9c68170d8",
+      "imports": [
+        "DyadicLogMellin",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.MellinRamp",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.GchiGrowth",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.measurableGchi"
+      ],
+      "checkpoint": "6fc9ff40c6f940014d4dadacdb3771597db0c53bfe063756c60df5ad337f58c0",
+      "buildLogSha256": "bde3981cd8d6c6111c79cbc834856127669f4b5f6c301e07dee02f20a9e8e7b6",
+      "replayLogSha256": "be70955e1df2665c9532c0f4a9b2180250fb29b1cb7428441e73b81d33fba5ec",
+      "dependencyCheckpoints": {
+        "DyadicLogMellin": "3779f30e3b1f04741689c3d30e87793d86d6f65b4d3c9b6460538565c0a3b0fb",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.MellinRamp": "9d26e50fc8f4c78d776db2c5d61e75ff4ad9d51a3f3f6ca7b19d03a6e3b9ea06",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.GchiGrowth": "a1a4978c513d7f754d7511c5782831d287cefd9b8445f9c806978fa67eec8494",
+        "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.measurableGchi": "6b630d4c37aa0d6330aee994945976a65b9e38273a5ac21e856d0c2bacddae9e"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.centeredRamp_eq_sum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.ramp_mellin_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.logCenteredRamp_laplace_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.logUncenteredRamp_laplace_integrable_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.logCenteredRamp_growth": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "TwoCutoffRamp",
+      "source": "validation/dottie-score/dedekind-mixed-theta/TwoCutoffRamp.lean",
+      "sourceSha256": "1a2484a0ff4fcf2e1c6769832eecdc58a2a09c64c45b3b83a6ff61ec0f95d6cb",
+      "imports": [
+        "RampLogMellin",
+        "Mathlib.Algebra.BigOperators.Module"
+      ],
+      "checkpoint": "64c4112f8ea82d73a9de342dfd8e7f9f9700826f9998f5bd22912468953385b1",
+      "buildLogSha256": "02bdfa2f2fbef03162f6e07c9195236ecd39843d85e970683fff2b59d62929b4",
+      "replayLogSha256": "789bfd58cc0cf81e07602a589f917761471d68bc509d1556ebbd9e9587b8dc8f",
+      "dependencyCheckpoints": {
+        "RampLogMellin": "6fc9ff40c6f940014d4dadacdb3771597db0c53bfe063756c60df5ad337f58c0"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.twoCutoffWeight_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_cancels_center": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.centeredRamp_vanish_before_two": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_eq_sum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_eq_prefix_average": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_le_of_window_prefix_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "TwoCutoffMellin",
+      "source": "validation/dottie-score/dedekind-mixed-theta/TwoCutoffMellin.lean",
+      "sourceSha256": "64c4ead2b9b574be8a6fc6b936e7ba04dbb77b26bd7758d29510a47b2e750ffc",
+      "imports": [
+        "TwoCutoffRamp"
+      ],
+      "checkpoint": "51cf0a7fd0eced1991595799e0bedcf8a1ebcf15f1ed12721b7f051f4f19a302",
+      "buildLogSha256": "6bb3eb2cbe1d136611b64cddccba290293bffd1b5887f741a1357387fe6e0429",
+      "replayLogSha256": "6ca5a9a158a424b69d62f1567533a972a710e1a9a8ff34d0bd31be7a125302a2",
+      "dependencyCheckpoints": {
+        "TwoCutoffRamp": "64c4112f8ea82d73a9de342dfd8e7f9f9700826f9998f5bd22912468953385b1"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.logTwoCutoffRamp_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.logTwoCutoffRamp_growth": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.logTwoCutoffRamp_laplace_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "TwoCutoffContourInversion",
+      "source": "validation/dottie-score/dedekind-mixed-theta/TwoCutoffContourInversion.lean",
+      "sourceSha256": "ca82db546037afff6a06a611477edc55c8f7ade40d74c565eb52ace172c8f5a5",
+      "imports": [
+        "TwoCutoffMellin",
+        "Mathlib.Analysis.Fourier.Inversion",
+        "Mathlib.Analysis.SpecialFunctions.JapaneseBracket"
+      ],
+      "checkpoint": "e3af3f10d6ecefb47ac355bf1fb71dd7fa1ea3ea8c1ad8e6307764132e28b5bd",
+      "buildLogSha256": "d0c3af85ce00f720c93304efd7d01cf53686b766bc6a2afb770573e1b2752245",
+      "replayLogSha256": "982b1fba3dd91f396a3866a04d51d7d31f233f77d21e47e05d106d73835af26d",
+      "dependencyCheckpoints": {
+        "TwoCutoffMellin": "51cf0a7fd0eced1991595799e0bedcf8a1ebcf15f1ed12721b7f051f4f19a302"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.twoCutoffRamp_eq_contour": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "RampWindowPoleData",
+      "source": "validation/dottie-score/dedekind-mixed-theta/RampWindowPoleData.lean",
+      "sourceSha256": "266a247cf6ebfd0c512130b1afbea45641bb0615f3d92d1fe1dd41d55e9ca1c9",
+      "imports": [
+        "RampLogMellin",
+        "DyadicWindowArea"
+      ],
+      "checkpoint": "480b1b46c49b5ff370c6fcd0580a71fbe36589284960fd50b80ed5aac88b99b8",
+      "buildLogSha256": "fdc5d95bcafe844fbbbdb1043a0bbc6ad1fbef4445f8111312d630f4ec38a161",
+      "replayLogSha256": "b73aab4cae4b02b1430f0717d499067bdc3c6509a33c5081a3ca096d06d043d0",
+      "dependencyCheckpoints": {
+        "RampLogMellin": "6fc9ff40c6f940014d4dadacdb3771597db0c53bfe063756c60df5ad337f58c0",
+        "DyadicWindowArea": "0dd7dabae687cfc2e02d1fb5e4e6d4056d648d3d7a4c7a3ac93ae90e124043c1"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.center_eq_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.transform_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.poleData_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.nonzero_right_of_cofinal_ramp_areas": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "TwoCutoffPoleData",
+      "source": "validation/dottie-score/dedekind-mixed-theta/TwoCutoffPoleData.lean",
+      "sourceSha256": "1dbf09ef3e3c5f488657d7ce90cfbf4def5f464c043ef7bc31f4eb10647d2fd6",
+      "imports": [
+        "TwoCutoffMellin",
+        "RampWindowPoleData"
+      ],
+      "checkpoint": "9d98c835084f882479ef08dc0c5b937eafb089a1d287b79368f394be5e57b376",
+      "buildLogSha256": "73b564c23e59e3794af7fd29b193f2ef2ef7e7dc410279312cc7dcff03629ae5",
+      "replayLogSha256": "5fe7db872957f6c893e0616655a80ec6b15455c3aa60a5d9d3302bce686f155f",
+      "dependencyCheckpoints": {
+        "TwoCutoffMellin": "51cf0a7fd0eced1991595799e0bedcf8a1ebcf15f1ed12721b7f051f4f19a302",
+        "RampWindowPoleData": "480b1b46c49b5ff370c6fcd0580a71fbe36589284960fd50b80ed5aac88b99b8"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.twoCutoffMultiplier_ne_zero": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffMultiplier_real_pos": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffTransform_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffPoleData_of_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.nonzero_right_of_cofinal_two_cutoff_areas": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "TwoCutoffPrefixArea",
+      "source": "validation/dottie-score/dedekind-mixed-theta/TwoCutoffPrefixArea.lean",
+      "sourceSha256": "9f379188d13b08f962f6d28235afa4ae28bbde0a124a9dc91eff85d29288bb82",
+      "imports": [
+        "TwoCutoffPoleData"
+      ],
+      "checkpoint": "e9a6c5b681a3061badfc12a2a0998fc3aa13cfc8d383f49ec53334ebddb08e48",
+      "buildLogSha256": "0443caa449773db7f4ed1cc467044ea668314d7e9b14531e2d8123e5bec5b4cc",
+      "replayLogSha256": "22606b1646a2d440580c563efa2c98f79d196f112f94b84a55edb744a89e60df",
+      "dependencyCheckpoints": {
+        "TwoCutoffPoleData": "9d98c835084f882479ef08dc0c5b937eafb089a1d287b79368f394be5e57b376"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.logTwoCutoffRamp_le_of_prefix_power_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.cofinalTwoCutoffRampArea_of_window_prefix_upper_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "FactorialTwoCutoffIndex",
+      "source": "validation/dottie-score/dedekind-mixed-theta/FactorialTwoCutoffIndex.lean",
+      "sourceSha256": "170682afb85339ce4e4aeeb94ebd2343f0f7e71674feebcd814d949f5a40acd4",
+      "imports": [
+        "TwoCutoffRamp",
+        "Mathlib.Data.Nat.Factorization.Basic",
+        "Mathlib.Data.Nat.Prime.Factorial",
+        "Mathlib.NumberTheory.Padics.PadicVal.Basic"
+      ],
+      "checkpoint": "9183a154d381f9b1281de140398a3100f2edc6c3a9b181254168af80443e1723",
+      "buildLogSha256": "c9f61acc0440ea2c09a438cee12ce481de5fe637c6e5b8c616acd1a387b69bf7",
+      "replayLogSha256": "110894a7a07827225fb8ae888dd6f0940c87f3f85909aa9128045d5eb43238d9",
+      "dependencyCheckpoints": {
+        "TwoCutoffRamp": "64c4112f8ea82d73a9de342dfd8e7f9f9700826f9998f5bd22912468953385b1"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.nestedGcdIndex_mul": [
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.nestedGcdIndex_factorization": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.nonsplitBase_eq_product": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.factorial_capped_gain": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.factorialTwoCutoffIndex_eq_product": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.factorialTwoCutoffIndex_rounding": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.factorialTwoCutoffIndex_normalized_rounding": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "LiuCutoffTelescope",
+      "source": "validation/dottie-score/dedekind-mixed-theta/LiuCutoffTelescope.lean",
+      "sourceSha256": "f804763f99403540e6756a6837c46f8edc3167ee2feb9099e9c0c57b0db800ad",
+      "imports": [
+        "TwoCutoffRamp",
+        "Mathlib.Algebra.Field.GeomSum"
+      ],
+      "checkpoint": "aa982e2578fb07ddd5300a12ceb0853d0d8772c27bbcbb0d4a06f3fb89637b76",
+      "buildLogSha256": "671d2a09c48366cc59a0df41d40bdeaccfd76999c2f6099aa15f54d2c18f3c5a",
+      "replayLogSha256": "5fdd2d4c75dfc11984a946fddb07955179a1e4fbad59b40d07a53feeff398df2",
+      "dependencyCheckpoints": {
+        "TwoCutoffRamp": "64c4112f8ea82d73a9de342dfd8e7f9f9700826f9998f5bd22912468953385b1"
+      },
+      "reportedAxioms": {
+        "RampPrimeWindow.weightedRemainder_sum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.normalizedCenteredRamp_eq_sum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.normalizedCenteredRamp_path": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_div_eq_sub": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_dyadic_sum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.twoCutoffRamp_dyadic_sub_le": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "RampPrimeWindow.sum_dyadic_log_div": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23RationalEulerLog",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23RationalEulerLog.lean",
+      "sourceSha256": "adc5f7912fa6ef6b1abe984e41a08256ecba127937f6257f6dffd0f71fef4318",
+      "imports": [
+        "DedekindDiscriminant23EulerProduct",
+        "DedekindDiscriminant23Integers"
+      ],
+      "checkpoint": "ecdd003278b9ef9aa86504aa2a4bd96e050095dbebc92c442a3d172981a3f767",
+      "buildLogSha256": "9b4d2fee09999b70aa3ab38bd837cbcca77eacb34ef95bdda7a3579d48cad035",
+      "replayLogSha256": "7c9a2b26a250e6e644c0edb8a9c39416aaa10aadcdc4ddbbf4d348278f2c7741",
+      "dependencyCheckpoints": {
+        "DedekindDiscriminant23EulerProduct": "b928bdedc6171f073cf76b47ac359f7e15cf61acaef13cd635f94de672257fab",
+        "DedekindDiscriminant23Integers": "5b4113a98ae579165c0ef359d0d7c88c1a1cc21dbfbb5dd676459f2a8355fe88"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_pairedClassLogWeight_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_rationalEulerLogCoeff_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23RationalFrobenius",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23RationalFrobenius.lean",
+      "sourceSha256": "103d073484b7511589b350ab5711d9c5fd4c4065b43024151b1dc70547f4310b",
+      "imports": [
+        "S3QuadraticSign",
+        "DedekindDiscriminant23Hilbert",
+        "Mathlib.RingTheory.Ideal.NatInt"
+      ],
+      "checkpoint": "b8342d1547a22e91be22285be350dfd9ce60c70606113feb5b601627336ff67b",
+      "buildLogSha256": "c97d39e9e2e5bdbfd602ab1146a340158f466b1ad1be735e2734e099390fa20b",
+      "replayLogSha256": "e5a1404bad2aa6d2d67d3bb4d670b65415ef60efce2198bc05e94d94235fcca5",
+      "dependencyCheckpoints": {
+        "S3QuadraticSign": "776902824ef3dae55689f9cc9fffcdad0c67d8d83db862571def1f731dc9da6e",
+        "DedekindDiscriminant23Hilbert": "a9caa7adc52c357f12fa6cfda404b77384db31c110ed565e87b5a3b499ccd0c5"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_galois_unramified_at_rat_prime": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_quadratic_unramified_at_rat_prime": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.orderOf_isArithFrobAt_eq_inertiaDeg": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23RationalFrobenius_isArith": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23RationalFrobenius_isConj": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_orderOf_frobenius_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_frobenius_pow_fixes_quadratic_iff": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_sign_frobenius_pow_eq_one_iff": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_frobenius_trace_pow_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23EulerFrobenius",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23EulerFrobenius.lean",
+      "sourceSha256": "be08a97b7d8688de283967ac6fbc8ef0f3fb72814518dafef402c913b87ddaa2",
+      "imports": [
+        "Discriminant23RationalEulerLog",
+        "Discriminant23RationalFrobenius"
+      ],
+      "checkpoint": "76adf20ce459be6ee33d1a016b946c4d087c740de4a0d0346f2cf582029b7c72",
+      "buildLogSha256": "979fdd9390726f86d10e1935027186ff06262d83984e534154610cdd839b92d8",
+      "replayLogSha256": "432a712e7cd6f884cbd634948578efaf7a5753ccc314fc5d60e0ec2063e21f42",
+      "dependencyCheckpoints": {
+        "Discriminant23RationalEulerLog": "ecdd003278b9ef9aa86504aa2a4bd96e050095dbebc92c442a3d172981a3f767",
+        "Discriminant23RationalFrobenius": "b8342d1547a22e91be22285be350dfd9ce60c70606113feb5b601627336ff67b"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_rationalEulerLogCoeff_eq_trace": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_rational_eulerLog_sum_eq_trace_sum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_rationalEulerLogCoeff_norm_le": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23PrimePowerRemainder",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimePowerRemainder.lean",
+      "sourceSha256": "b3ae04ac96d21f01e7a03b76ff72f9391f2e28f65c8f37ae831774965f7e6fb0",
+      "imports": [
+        "Discriminant23EulerFrobenius",
+        "RationalPrimePowers"
+      ],
+      "checkpoint": "25c5ef672a6336fb56d1cc889a1c03144eef5250a3bd3c8d4fa79cc9db0d53de",
+      "buildLogSha256": "9787f7b073df9ae6ea2cb46332f4ad2504ea364ecbf4666bb72a804feed684f0",
+      "replayLogSha256": "876df090adb7da388b5804995cfef9418113366caf1b8f4cca7bfebe74ca24a7",
+      "dependencyCheckpoints": {
+        "Discriminant23EulerFrobenius": "76adf20ce459be6ee33d1a016b946c4d087c740de4a0d0346f2cf582029b7c72",
+        "RationalPrimePowers": "e7c2c17739b1bd85c216f628ec71dbbdc18ebfe6c288f1223726aaa21b7744c4"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_unramifiedLogDerivCoeff_bound": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramifiedPrimePowerCorrection_analytic": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramifiedPrime_hasSum_sub_correction": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23RamifiedPrime",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23RamifiedPrime.lean",
+      "sourceSha256": "37df259224c801a16e062647105bdddbe125dde12d003376a634511db4788c2b",
+      "imports": [
+        "Discriminant23RationalEulerLog",
+        "Mathlib.Analysis.SpecificLimits.Normed",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Deriv"
+      ],
+      "checkpoint": "77235214a457fa01e44083243a26b480b1dabc9307d691d9cee07166948bc097",
+      "buildLogSha256": "c5187338d728cac9a48139d877ec66e0f4ae2f3f1cf3ecfe9410c25c1b87d090",
+      "replayLogSha256": "fd6ed60d20865400647f7c40554e570422ebacdc9138eae39c7d18e2800d6831",
+      "dependencyCheckpoints": {
+        "Discriminant23RationalEulerLog": "ecdd003278b9ef9aa86504aa2a4bd96e050095dbebc92c442a3d172981a3f767"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_ramifiedGenerator_sq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedPrime_absNorm": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_rationalPrime23_absNorm": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_map_rationalPrime23": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedPrime_liesOver": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_primesOver_twenty_three": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedPrime_inertiaDeg": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classWeight_at_ramifiedPrime": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_rationalEulerLogCoeff_at_twenty_three": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedLogDeriv_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedLogDeriv_hasDerivAt": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23RationalLogRegroup",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23RationalLogRegroup.lean",
+      "sourceSha256": "58c3f8cf6629d6e145b3143a579b23fccca14d46624488f279bc14c3bc02b89c",
+      "imports": [
+        "Discriminant23PrimePowerRemainder",
+        "Discriminant23RamifiedPrime",
+        "Mathlib.Analysis.Complex.CauchyIntegral",
+        "Mathlib.Topology.Algebra.InfiniteSum.Constructions"
+      ],
+      "checkpoint": "efc4f4a9d4e66d212aa5e4d3b3ca70f32f9af72dcbbbd4448cfa2bb1884dc228",
+      "buildLogSha256": "f393893a72c3a240951cca23168937697fbca906ee6a882d9893e8b823c12229",
+      "replayLogSha256": "2b61631a201e110926ced2c01528b573ced7c1ba603f0d356d47f5cb76880be4",
+      "dependencyCheckpoints": {
+        "Discriminant23PrimePowerRemainder": "25c5ef672a6336fb56d1cc889a1c03144eef5250a3bd3c8d4fa79cc9db0d53de",
+        "Discriminant23RamifiedPrime": "77235214a457fa01e44083243a26b480b1dabc9307d691d9cee07166948bc097"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_idealPrimePowerNorm_eq": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_idealPrimePowerNorm_isPrimePow": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_idealPrimePowerNorm_eq_iff": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_idealPrimePowerFiberEquiv": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_fullLogDerivCoeff_primePower": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_fullLogDerivCoeff_of_not_primePower": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_idealLogDeriv_fiber_primePower": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_idealLogDeriv_fiber": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_idealLogDeriv_hasSum_rational": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedLogDeriv_hasLSeriesSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_ramifiedLogDeriv_analytic": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramified_hasSum_sub_ramified": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramifiedPrime_hasSum_sub_corrections": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_rationalEulerLogCoeff_im": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramifiedLogDerivCoeff_im": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramifiedPrimeCoefficients_im": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_unramifiedPrimeLSeries_im": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23ClassLogDerivative",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23ClassLogDerivative.lean",
+      "sourceSha256": "70592a4c02f8fa40c82672d05489d90a6a2a283a3ac02fb148b158834775bdae",
+      "imports": [
+        "DedekindDiscriminant23CompletedProduct",
+        "DedekindFieldInputs",
+        "Discriminant23RationalLogRegroup",
+        "EulerFactorLogDerivative",
+        "DedekindZetaZeroFree.Arithmetic.Ideals.Counting.NormSeries",
+        "DedekindZetaZeroFree.LFunctions.Dedekind.ReciprocalGammaFactor"
+      ],
+      "checkpoint": "c5d44599184424da0408497ec9f4371659b1a9493fd7cda6965062d725d10d43",
+      "buildLogSha256": "34049c36544a94c47d8359bc111fcd43019ca036cdece559ffbd3432f4885743",
+      "replayLogSha256": "538bb1b5dfc63d0694d7f7e5cc35f49cbf570fd4d26043fc9759093db90e2e69",
+      "dependencyCheckpoints": {
+        "DedekindDiscriminant23CompletedProduct": "6a6ef94dff2d7b043a86902ae574ea6708f262087c00732b056778ab857dcbc4",
+        "DedekindFieldInputs": "850fc8c9ce75e3adc1c1d88a3c5a690d17afa2bc1f901ab704ac840fa812440e",
+        "Discriminant23RationalLogRegroup": "efc4f4a9d4e66d212aa5e4d3b3ca70f32f9af72dcbbbd4448cfa2bb1884dc228",
+        "EulerFactorLogDerivative": "2ac26bacf18329d56d8f3b6fab912740f016307e8dba479f9cb24a6a3906ebc9",
+        "DedekindZetaZeroFree.Arithmetic.Ideals.Counting.NormSeries": "265354889dfb7275afaa3bdc684e11b41db4d62605b08f610e671927fb27c936",
+        "DedekindZetaZeroFree.LFunctions.Dedekind.ReciprocalGammaFactor": "b135eb43da94f2f2e8059d0aa9817a8f02bfa88fbf4c797b350ecb8cf939ba4c"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_classFactor_entire": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_zero_iff_fold": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_eq_classSeries": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_ne_zero_and_logDeriv_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_pairedLogDeriv_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_rationalLogDeriv_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23RealFold",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23RealFold.lean",
+      "sourceSha256": "3768303b740bb545af5a8889f2111e65cd2961e2bfd45a7a7d0915a08de0d9e1",
+      "imports": [
+        "Discriminant23ClassLogDerivative",
+        "Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap"
+      ],
+      "checkpoint": "90680bfd99e318357221df9e94dfc801734f224bb534dcccaac7406ec7a2bc80",
+      "buildLogSha256": "1a7e8c885693bb28dfe36f6c36a0c72b16b4581859524b1b3c91df558ddb74b2",
+      "replayLogSha256": "fe6fef45b4af527eebbc579c1f30ca6db7fdc91fcb5836d5587bb8b1c59bf3f3",
+      "dependencyCheckpoints": {
+        "Discriminant23ClassLogDerivative": "c5d44599184424da0408497ec9f4371659b1a9493fd7cda6965062d725d10d43"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_characterFold_re_pos_ofReal": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_ne_zero_of_real": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23PrimeMellin",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimeMellin.lean",
+      "sourceSha256": "5cd9b4e63636a860e8b03001657fb5a8c6c10f443252c8f29a660656217c64e8",
+      "imports": [
+        "Discriminant23ClassLogDerivative",
+        "DyadicPoleData"
+      ],
+      "checkpoint": "53f620f5a1ace2eece43635821735e1f1cb397180a2a28eede510be9e0757334",
+      "buildLogSha256": "04427adc27e83d0a1c185351df0f56cd37ee366e80952854795f706719d5506a",
+      "replayLogSha256": "1d2b3ec8960c655b3517bb61ce38d9d129a4cea5181ad900475b1a20490ded7a",
+      "dependencyCheckpoints": {
+        "Discriminant23ClassLogDerivative": "c5d44599184424da0408497ec9f4371659b1a9493fd7cda6965062d725d10d43",
+        "DyadicPoleData": "57be2f35dd027e1fefbeea5ee958dbd932a9fcedd5d6fa7e7f45504faae61c98"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_primeLogCorrection_analytic": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_primeLogDeriv_hasSum": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFactor_primeWindow_poleData": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "module": "Discriminant23PrimeArea",
+      "source": "validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimeArea.lean",
+      "sourceSha256": "f1a15a6db73d949e4c396418bb43619a5f89367fab8247441dd2e56034d710fc",
+      "imports": [
+        "Discriminant23RealFold",
+        "Discriminant23PrimeMellin",
+        "DyadicWindowArea"
+      ],
+      "checkpoint": "5bbef03fab59899ae03fb3ad7b32454ca8dc8cb27f6997a4ddb8d4829bcc865b",
+      "buildLogSha256": "a9359d742d01a5ac00a02ea2f9a8b53b8bb432096f2ce2e0edf6b2b4c4ac30b8",
+      "replayLogSha256": "9011c3ab770e3e5681ff607181f976467b729c44588dc9b096e8813118d769bc",
+      "dependencyCheckpoints": {
+        "Discriminant23RealFold": "90680bfd99e318357221df9e94dfc801734f224bb534dcccaac7406ec7a2bc80",
+        "Discriminant23PrimeMellin": "53f620f5a1ace2eece43635821735e1f1cb397180a2a28eede510be9e0757334",
+        "DyadicWindowArea": "0dd7dabae687cfc2e02d1fb5e4e6d4056d648d3d7a4c7a3ac93ae90e124043c1"
+      },
+      "reportedAxioms": {
+        "FieldTarget.discriminant23_offline_zero_forces_both_prime_areas": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.discriminant23_classFold_ne_zero_of_cofinal_prime_area": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    }
+  ],
+  "landauAxioms": {
+    "Deduction.landau_window": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Deduction.mellin_ramp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Deduction.Gchi_growth_ramp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Deduction.measurable_Gchi_ramp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "landauAuditLogSha256": "d2a8011a4300f540537cef59580a952813765a99528ae45e7f44d246990139d5"
+}

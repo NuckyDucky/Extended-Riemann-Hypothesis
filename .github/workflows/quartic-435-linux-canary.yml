@@ -1,0 +1,73 @@
+name: Quartic Lean 4.35 Linux canary
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/quartic-435-linux-canary.yml'
+      - 'verification/quartic-kernel/stable-linux/replay.py'
+      - 'verification/quartic-kernel/stable-linux/ReplayOne.lean'
+      - 'verification/quartic-kernel/stable-linux/CanaryExpected.lean'
+      - 'verification/quartic-kernel/stable-linux/plan-canary.json'
+      - 'verification/quartic-kernel/stable-linux/source-overlays.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quartic-435-linux-canary-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify frozen canary plan
+        run: python3 verification/quartic-kernel/stable-linux/replay.py plan --repo "$GITHUB_WORKSPACE"
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore scoped Mathlib and independently replay the exact canary
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner='verification/quartic-kernel/stable-linux/replay.py'
+          python3 "$runner" mathlib-imports --repo "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/quartic-mathlib-imports.txt"
+          mapfile -t imports < "$RUNNER_TEMP/quartic-mathlib-imports.txt"
+          [[ ${#imports[@]} -gt 0 ]]
+          lake exe cache get "${imports[@]}"
+          python3 "$runner" run --repo "$GITHUB_WORKSPACE" --work "$RUNNER_TEMP/quartic-435-linux-canary"
+          git diff --exit-code -- lean-toolchain lake-manifest.json verification/quartic-kernel/generated-sources.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-canary-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/quartic-435-linux-canary/accepted.json
+            ${{ runner.temp }}/quartic-435-linux-canary/objects
+            ${{ runner.temp }}/quartic-435-linux-canary/receipts
+            ${{ runner.temp }}/quartic-435-linux-canary/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-canary-failure-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/quartic-435-linux-canary/receipts
+            ${{ runner.temp }}/quartic-435-linux-canary/logs
