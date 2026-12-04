@@ -2270,3 +2270,47 @@ globs = [
   "DedekindZetaZeroFree.Arithmetic.RayClasses.Reciprocity.RayCharacterGaloisRealization",
 ]
 moreLeanArgs = ["-j1", "-M3500", "--tstack=65536"]
+
+[[lean_lib]]
+name = "StableHeight31Continuation"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "Gauss23StripReflection",
+  "DedekindDiscriminant23CountFromSigns",
+  "DedekindDiscriminant23ReadingIntervals",
+  "DedekindDiscriminant23ReadingCells",
+  "DedekindDiscriminant23ReadingCover",
+  "DedekindDiscriminant23CountCertificate",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight31ContinuationTables"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23CharacterSparse",
+  "DedekindDiscriminant23CharacterMoments",
+  "DedekindDiscriminant23AmplitudeData",
+  "DedekindDiscriminant23CoefficientData",
+  "DedekindDiscriminant23AboveCellSigns",
+  "DedekindDiscriminant23BelowCellSigns",
+  "DedekindDiscriminant23SlopeCellSigns",
+  "DedekindDiscriminant23HigherPanel",
+  "DedekindDiscriminant23EightError",
+  "DedekindDiscriminant23EightSigns",
+  "DedekindDiscriminant23GaussPilotArithmetic",
+  "DedekindDiscriminant23NineteenHalvesCellChecks",
+  "DedekindDiscriminant23NineteenHalvesError",
+]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableHeight31ContinuationTailPort"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23ReadingTail",
+]
+moreLeanArgs = ["-j1", "-M5500"]
