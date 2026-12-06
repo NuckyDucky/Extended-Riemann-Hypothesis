@@ -43,6 +43,22 @@ CONCRETE_NAMES = (
     "discriminant23ClassWeight_prime_eq_circleCharacter",
     "discriminant23ClassSeries_hasProd_circleCharacter",
 )
+FINITE_IDELE_NAMES = (
+    'discriminant23FiniteIdeleDivisor',
+    'discriminant23FiniteIdeleDivisor_principal',
+    'discriminant23FiniteIdeleDivisor_atUnif',
+    'discriminant23FiniteIdeleClass',
+    'discriminant23FiniteIdeleClass_principal',
+    'discriminant23FiniteIdeleClass_atUnif',
+    'discriminant23FiniteIdeleCharacter',
+    'discriminant23FiniteIdeleCharacter_apply',
+    'discriminant23FiniteIdeleCharacter_cube',
+    'discriminant23FiniteIdeleCharacter_principal',
+    'discriminant23FiniteIdeleCharacter_atUnif',
+    'discriminant23ClassWeight_prime_eq_finiteIdeleCharacter',
+    'discriminant23ClassSeries_hasProd_finiteIdeleCharacter',
+)
+
 STAGES = (
     ("AbstractCharacter", "ThetaClassCharacterBridge",
      tuple(ABSTRACT_PREFIX + name for name in ABSTRACT_NAMES),
@@ -50,6 +66,11 @@ STAGES = (
     ("Discriminant23Character", "Discriminant23ThetaCharacter",
      tuple("FieldTarget." + name for name in CONCRETE_NAMES),
      ("FieldTarget.discriminant23CircleCharacter",)),
+    ("Discriminant23FiniteIdeleCharacter", "Discriminant23FiniteIdeleCharacter",
+     tuple("FieldTarget." + name for name in FINITE_IDELE_NAMES),
+     ("FieldTarget.discriminant23FiniteIdeleDivisor",
+      "FieldTarget.discriminant23FiniteIdeleClass",
+      "FieldTarget.discriminant23FiniteIdeleCharacter")),
 )
 UNREQUESTED_PROOF_ROOTS = {
     "Main", "SpectralDirichletApplication", "HuTransportedProof", "HeckeSevenEighthsSolution",
@@ -61,7 +82,8 @@ class ThetaAudit(shared.SpectralBuild):
     def __init__(self, options):
         self.started = time.monotonic()
         self.options = options
-        self.selected = (STAGES[0] if options.stage == "abstract" else STAGES[1],)
+        stages_by_option = dict(zip(("abstract", "concrete", "finite-idele"), STAGES))
+        self.selected = (stages_by_option[options.stage],)
         evidence = options.evidence.resolve()
         if evidence.is_dir():
             permitted = {"map-validation.json", "map-validation.log"}
@@ -89,8 +111,8 @@ class ThetaAudit(shared.SpectralBuild):
     def setup(self):
         if bool(self.options.checkpoint_zip) != bool(self.options.checkpoint_receipt):
             raise ValueError("A checkpoint ZIP and its authenticated download receipt are both required.")
-        if self.options.stage == "concrete" and not self.options.checkpoint_zip and not self.options.allow_fresh:
-            raise ValueError("The concrete job requires a checkpoint; explicitly allow a fresh build to override.")
+        if self.options.stage != "abstract" and not self.options.checkpoint_zip and not self.options.allow_fresh:
+            raise ValueError("The selected non-abstract job requires a checkpoint; explicitly allow a fresh build to override.")
         self.resume_provenance = None
         if self.options.checkpoint_zip:
             self.resume_provenance = json.loads(self.options.checkpoint_receipt.read_text())
@@ -282,7 +304,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("repo", "changes", "evidence", "objects"):
         parser.add_argument("--" + option, type=Path, required=True)
-    parser.add_argument("--stage", choices=("abstract", "concrete"), required=True)
+    parser.add_argument("--stage", choices=("abstract", "concrete", "finite-idele"), required=True)
     parser.add_argument("--checkpoint-zip", type=Path)
     parser.add_argument("--checkpoint-receipt", type=Path)
     parser.add_argument("--allow-fresh", action="store_true")
@@ -296,3 +318,4 @@ if __name__ == "__main__":
         audit.state("incomplete")
         (audit.evidence / "failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
         raise
+

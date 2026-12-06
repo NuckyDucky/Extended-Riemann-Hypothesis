@@ -53,6 +53,12 @@ jobs:
             outer_limit: 75m
             budget_seconds: 4200
             reserve_seconds: 600
+          - stage: finite-idele
+            label: Discriminant-23 finite-idele character
+            job_minutes: 150
+            outer_limit: 135m
+            budget_seconds: 7200
+            reserve_seconds: 900
     env:
       LEAN_NUM_THREADS: '1'
       AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
@@ -79,7 +85,7 @@ jobs:
             --out "$RUNNER_TEMP/theta-evidence/map-validation.json" \
             2>&1 | tee "$RUNNER_TEMP/theta-evidence/map-validation.log"
       - name: Fetch an authenticated completed-dependency checkpoint
-        if: matrix.stage == 'concrete' && inputs.allow_fresh_concrete != true
+        if: matrix.stage != 'abstract' && inputs.allow_fresh_concrete != true
         id: checkpoint
         env:
           GH_TOKEN: ${{ github.token }}
@@ -148,3 +154,4 @@ jobs:
           retention-days: 30
           compression-level: 0
           path: ${{ runner.temp }}/theta-checkpoint-export
+
