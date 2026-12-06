@@ -127,7 +127,7 @@
     },
     {
       "id": "hu-native-provider",
-      "status": "interface-unresolved",
+      "status": "latest-attempt-memory-limited-native-interface-open",
       "field": "Every number field and unitary Hecke character",
       "runId": 47635869850,
       "workId": "hu-interface-continuation",
@@ -140,7 +140,28 @@
         "independent object and entry replays",
         "native provider receipt"
       ],
-      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850"
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850",
+      "latestAttempt": {
+        "runId": 47644302412,
+        "jobId": 146065571459,
+        "status": "completed",
+        "conclusion": "failure",
+        "failureClass": "Lean memory ceiling before kernel replay",
+        "leanMemoryArgument": "-M13000",
+        "elapsed": "32:10.93",
+        "maximumResidentSetKiB": 13312452,
+        "exitCode": 1,
+        "kernelReplayCompleted": false,
+        "kernelReplayStartMarkerPresent": false,
+        "candidatePresentInPublishedObjectsArtifact": false,
+        "providerPresentInPublishedObjectsArtifact": false,
+        "objectsArtifactId": 15986553471,
+        "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-continuation-final/provenance.json",
+        "exactNativeComparisonReached": false,
+        "candidateSaved": false,
+        "providerIssued": false
+      },
+      "scope": "The earlier run 47635869850 retains its completed in-memory replay/root identity. The latest continuation stopped after closure selection and raw-statement export, before kernel replay; it supplies no new exact-interface verdict or candidate for reuse."
     },
     {
       "id": "dottie-common",
@@ -232,18 +253,25 @@
     },
     {
       "id": "axiom-relocated-candidate",
-      "status": "kernel-replay-and-root-identity-passed",
+      "status": "independent-candidate-replay-passed-native-interface-open",
       "field": "Every number field, in the transported signature",
       "runId": 47628758082,
       "declarations": 113343,
       "artifactId": 15982458325,
       "evidence": "../../verification/bridge-status-20261206/evidence/axiom/quarantine/candidate-checkpoint.json",
-      "scope": "Explicitly unaccepted saved candidate; independent candidate replay later timed out.",
-      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47628758082"
+      "scope": "The original in-memory transport and root identity passed. Fresh independent replay of the exact saved candidate subsequently passed in 1,470.55 seconds with exit 0. The 113,343 count belongs to the original checkpoint; no fresh count is printed. Both native-statement comparisons remain mismatches and no provider is issued.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47628758082",
+      "initialTransportRunId": 47628758082,
+      "independentReplayRunId": 47644316753,
+      "independentReplayJobId": 146065724119,
+      "independentReplayEvidence": "../../verification/bridge-status-20261206/evidence/axiom-continuation-replay/provenance.json",
+      "independentReplayRoot": "AxiomDedekindTransportedCandidate",
+      "candidateObjectSha256": "5b5e42b2cc61e903a39c1ecc0a8e1d69bf1c51f03c96fa10192968688596021d",
+      "declarationCountSource": "authenticated original candidate checkpoint; fresh replay log prints the exact module marker but no declaration count"
     },
     {
       "id": "axiom-native-provider",
-      "status": "confirmed-native-statement-definitional-mismatch",
+      "status": "confirmed-native-statement-mismatch-candidate-replay-passed",
       "field": "Every number field",
       "runId": 47644316753,
       "workId": "axiom-candidate-continuation",
@@ -255,7 +283,6 @@
       ],
       "acceptancePending": [
         "an exact native-interface match or an explicit checked compatibility bridge",
-        "independent candidate replay still running in job 146065724119",
         "full native provider/entry replay and final axiom/receipt gates"
       ],
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753",
@@ -289,7 +316,11 @@
         "AxiomMainArchived.DedekindZetaZeroFree.dedekindZeta_ne_zero",
         "AxiomMainArchived.DedekindZetaZeroFree.Quantitative.dedekindZeta_ne_zero"
       ],
-      "nextBoundedObligation": "Inspect archived/native HasFDerivWithinAt prerequisites and exact complex topology expressions, then prove an adapter to the unchanged native statement. These observed paths are not established as the sole cause; no small repair is yet proved."
+      "nextBoundedObligation": "Inspect archived/native HasFDerivWithinAt prerequisites and exact complex topology expressions, then prove an adapter to the unchanged native statement. These observed paths are not established as the sole cause; no small repair is yet proved.",
+      "independentCandidateReplayPassed": true,
+      "summaryJobId": 146073122706,
+      "summaryConclusion": "failure",
+      "summaryFailureCause": "The previously completed native-statement mismatches; independent replay passed."
     }
   ],
   "edges": [
@@ -374,8 +405,8 @@
     {
       "from": "axiom-relocated-candidate",
       "to": "axiom-native-provider",
-      "status": "confirmed-interface-mismatch-replay-pending",
-      "meaning": "The preserved candidate now has two completed negative native-statement comparisons and standard-three axiom reports; independent replay remains running. A checked compatibility repair is required before provider issuance."
+      "status": "candidate-replay-passed-interface-mismatch-remains",
+      "meaning": "Fresh independent replay passed, and both candidate root axiom reports are standard three. The native-statement comparisons remain genuine mismatches; a checked compatibility repair is still required."
     }
   ],
   "activeWork": [
@@ -419,13 +450,22 @@
       "sourceCommit": "bdf089653059697660553312327173ffc680f8df",
       "initialRunId": 47644019422,
       "runId": 47644302412,
-      "status": "running",
-      "purpose": "Preserve an unaccepted candidate after checked replay/root identity, distinguish false from comparison error, and compare the native interface in a fresh process.",
+      "status": "completed",
+      "purpose": "Attempt native Hu replay and explicit interface diagnostics; this attempt stopped before replay of the relocated proof and produced no reusable candidate.",
       "acceptanceScope": "Exact target, axiom, independent replay and provider gates remain required.",
       "previousFailure": "The initial cheap Lean smoke rejected the reserved local name matches. It was renamed isExact before export download or heavy replay.",
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644302412",
-      "acceptance": "pending",
-      "observed": "Cheap Lean smoke passed; authenticated inputs were preserved and full native replay is running."
+      "acceptance": "not-issued",
+      "observed": "Lean hit -M13000 after 32:10.93 with maximum RSS 13,312,452 KiB and exit 1. Helper/anchor checks and all twelve selection passes completed, followed by layout/raw-statement output. Replay of the relocated Hu proof had not started; no candidate or provider is present in the authenticated objects artifact.",
+      "conclusion": "failure",
+      "jobId": 146065571459,
+      "kernelReplayCompleted": false,
+      "candidateAvailableForReuse": false,
+      "providerIssued": false,
+      "failureClass": "memory-limit-before-kernel-replay",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-continuation-final/provenance.json",
+      "candidateSaved": false,
+      "exactNativeComparisonReached": false
     },
     {
       "id": "axiom-candidate-continuation",
@@ -433,13 +473,13 @@
       "sourceCommit": "570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7",
       "initialRunId": 47644032095,
       "runId": 47644316753,
-      "status": "interface-failed-independent-replay-running",
+      "status": "completed",
       "purpose": "Authenticate the existing saved candidate; run independent replay and two fresh interface probes separately without repeating original full transport.",
       "acceptanceScope": "A probe is diagnostic and does not issue the native provider.",
       "previousFailure": "The initial cheap Lean smoke rejected the reserved local name matches. It was renamed isExact before export download or heavy replay.",
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753",
       "acceptance": "not-issued",
-      "observed": "Both fresh interface probes completed genuine definitional mismatches in about 21 seconds each. Both candidate root axiom reports are the standard three. Interface job failed; independent candidate replay is still running. No provider issued.",
+      "observed": "Independent candidate replay job 146065724119 passed in 1,470.55 seconds with exit 0. Both interface comparisons had already returned genuine mismatches. Summary job 146073122706 failed on those mismatches; it is not another replay failure. No provider issued.",
       "interfaceJob": {
         "id": 146065724049,
         "status": "completed",
@@ -451,14 +491,26 @@
       },
       "independentReplayJob": {
         "id": 146065724119,
-        "status": "in_progress"
+        "status": "completed",
+        "conclusion": "success",
+        "seconds": 1470.55,
+        "exitCode": 0
       },
       "candidateAxioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "providerIssued": false
+      "providerIssued": false,
+      "conclusion": "failure",
+      "summaryJob": {
+        "id": 146073122706,
+        "status": "completed",
+        "conclusion": "failure",
+        "cause": "Existing exact-interface mismatches"
+      },
+      "independentCandidateReplayPassed": true,
+      "continuationGatesPassed": false
     },
     {
       "id": "spectral-application-continuation",
@@ -497,6 +549,52 @@
       "jobId": 146070809038,
       "smokeJobId": 146070682742,
       "observedAtUTC": "2026-12-06T11:51:46Z"
+    },
+    {
+      "id": "axiom-native-component-probes",
+      "pr": 183,
+      "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "runId": 47648330927,
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47648330927",
+      "status": "main-job-running-smoke-passed",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "priorRootObligationDischarged": false,
+      "fullNativeInterfaceProved": false,
+      "purpose": "Inspect the exact topology expressions derived from the actual authenticated roots and the archived/native differentiability components identified by the completed interface mismatches.",
+      "sourceEvidenceRunId": 47644316753,
+      "sourceEvidenceArtifactId": 15985109165,
+      "sourceEvidenceArtifactZipSha256": "0759318da0f5dfcf343d2bb07e1efb9a3002921b1da722d2d1381259fc72ae6f",
+      "bounds": {
+        "maxDefinitionPairs": 7,
+        "maxPrerequisiteLevels": 2,
+        "maxFreshComparisons": 16,
+        "comparisonBudgetSeconds": 75,
+        "maxSeparatelyKernelCheckedEqualityAttempts": 3
+      },
+      "reuse": "Authenticated saved candidate and the root-expression hashes from the completed mismatch; no new transport or independent replay.",
+      "executionIsolation": "Separate workflow paths and concurrency leave the running continuation jobs untouched.",
+      "validationBeforePublication": {
+        "pythonTestsPassed": 18,
+        "staticChecksPassed": true,
+        "independentReviewPassed": true,
+        "localLeanExecuted": false
+      },
+      "observed": "Cheap smoke job 146078378433 passed all 18 hosted fixtures, the protected source gate and full Lean driver elaboration. Main job 146078517273 is authenticating the existing candidate; component comparisons have not yet been reached.",
+      "acceptanceScope": "Diagnostic component comparisons and separately checked equality attempts only. Every output retains accepted=false, providerIssued=false, priorRootObligationDischarged=false and fullNativeInterfaceProved=false.",
+      "mapUpdateScope": "Subsequent queue annotation after published map commit 584b84b587e813dfe8713d14477b0ed34858dacb; no mathematical theorem node or edge is added.",
+      "initialRunId": 47648133174,
+      "previousFailure": "The cheap Lean smoke rejected reserved pattern binder prefix at ComponentProbe.lean lines 59\u201360. The heavy job was skipped; no candidate was downloaded.",
+      "initialSourceCommit": "29ef289a01b975ed73010ec0649b3b673e8f68b0",
+      "previousRunId": 47648133174,
+      "smokeJobId": 146078378433,
+      "jobId": 146078517273,
+      "hostedFixturesPassed": 18,
+      "protectedSourceGatePassed": true,
+      "leanDriverElaborationPassed": true,
+      "candidateAuthenticationStatus": "in_progress",
+      "componentComparisonsReached": false
     }
   ],
   "broaderAnalyticConnections": [
@@ -978,11 +1076,347 @@
         "github-observation.json",
         "next-obligation.md"
       ]
+    },
+    "axiom-continuation-replay": {
+      "schema": "authenticated-artifact-retention-v1",
+      "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+      "repositoryId": 1462104044,
+      "runId": 47644316753,
+      "runAttempt": 1,
+      "jobId": 146065724119,
+      "summaryJobId": 146073122706,
+      "sourceCommit": "570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7",
+      "artifactId": 15986730864,
+      "artifactZipSha256": "eef319757e0be9dc095ff81ef2d20bb76271d01bc4a9570683f7fa450e8ff647",
+      "artifactZipBytes": 47426,
+      "summaryArtifactId": 15986626651,
+      "summaryArtifactZipSha256": "724a2b9d6fc503dd2850329c43cf20ea13617ad1ca55a5b912eb4eb14886fb71",
+      "summaryArtifactZipBytes": 816,
+      "candidateObjectSha256": "5b5e42b2cc61e903a39c1ecc0a8e1d69bf1c51f03c96fa10192968688596021d",
+      "exactReplayMarker": "KERNEL_REPLAY AxiomDedekindTransportedCandidate",
+      "exactReplayMarkerCount": 1,
+      "replayedModules": [
+        "AxiomDedekindTransportedCandidate"
+      ],
+      "originalSelectedDeclarations": 113343,
+      "originalSavedDeclarations": 113343,
+      "declarationCountSource": "authenticated original candidate checkpoint; fresh replay log prints the exact module marker but no declaration count",
+      "validation": {
+        "artifactRepositoryRunHeadBytesAndDigestsMatched": true,
+        "rawReplayLogAndResourceHashesMatched": true,
+        "originalCandidateAndDriverHashesMatched": true,
+        "originalReplaySourceHashMatched": true,
+        "summaryResultHashesMatchedBothInterfaceAndReplay": true,
+        "combinedSummaryRecomputedUsingUnchangedDriver": true,
+        "independentCandidateReplayPassed": true,
+        "exactInterfacesAndAxiomsPassed": false,
+        "continuationGatesPassed": false,
+        "accepted": false,
+        "providerIssued": false,
+        "localLeanExecuted": false
+      },
+      "files": {
+        "continuation-summary.json": "1d3729648c3dcda62b30dc98e8692cfdc2b5163e66d85b7526a76fd5c92f74a8",
+        "download-receipt.json": "96d39aa823346b57e4775d9e7d7bc096724ca3402c6951474b70f2ec58cf2d5f",
+        "github-observation.json": "1e2b09b78519547c40d321dead6b3046588ab411e500822cb4b28acbfd20734a",
+        "independent-candidate-replay.log": "02ca7901fb3aa608761d8f4e9433bada3afb196b1a7ef5157d7f74e8cc5537c1",
+        "independent-candidate-replay.resources.txt": "4cf0ea752a1f4f3c2bdd5fc4addd076fb0985af58d968dea3881b3397ce57118",
+        "lake-manifest.json": "3cb1f8cd0b6af6bf1a5f7c9d11f5dd726eaf6cf2c23c5218db431f9f29037ac5",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "original-candidate-checkpoint.json": "8428df316c6391713985f40fee8ee8f22063f7f6f1baf01b2f759ce7ba3148e4",
+        "original-hygiene-manifest.json": "0e12c2ab46d905c1c7444786d7b0ebcec7680f179a05179345e339d90dfb539e",
+        "result.json": "a039ea9750970bc5fead45da84e402ecb06cce2bf7a3199bd5a0cda8a97a4ee2",
+        "source/CandidateInterface.lean": "c2d4f15597dcd0b34fb9e583212729853582e090f2c0d8f111c7bf098e35d7d3",
+        "source/ReplayOne.lean": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+        "source/candidate_inputs.py": "f5e44535a34bf720124e28d6094c317fd74591359d3068794cc3f4c9a3d62296",
+        "source/continue_candidate.py": "8f128bbbc6fdd996da7697e8393e1dbb1eb0490e6b73f5d483b35498f5fc4fed",
+        "README.md": "c975833f7b5d28a0ac8fa85be1e6dc4874c2c8701f2af484fa0f1ffc2f32b82f"
+      },
+      "scope": "Fresh independent exact-object candidate replay succeeded. The existing completed root-interface mismatches remain unresolved, so the combined run correctly refuses native-provider acceptance.",
+      "generatedFiles": [
+        "README.md",
+        "github-observation.json"
+      ]
+    },
+    "hu-continuation-final": {
+      "schemaVersion": 1,
+      "kind": "Compact authenticated Hu diagnostic evidence; no provider acceptance",
+      "acceptedTheoremClaim": false,
+      "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+      "repositoryId": 1462104044,
+      "sourceCommit": "bdf089653059697660553312327173ffc680f8df",
+      "sourceBranch": "audit/hu-native-hygiene-20261206",
+      "runId": 47644302412,
+      "runAttempt": 1,
+      "jobId": 146065571459,
+      "sourceArtifacts": [
+        {
+          "id": 15987235730,
+          "name": "hu-native-hygiene-evidence-bdf089653059697660553312327173ffc680f8df-1",
+          "bytes": 251385,
+          "sha256": "464a854b50880bc8d567c70955f013d490d40e4b94f5f226f1bcc2855527186b",
+          "sourceWorkflowRun": {
+            "id": 47644302412,
+            "repository_id": 1462104044,
+            "head_repository_id": 1462104044,
+            "head_branch": "audit/hu-native-hygiene-20261206",
+            "head_sha": "bdf089653059697660553312327173ffc680f8df"
+          },
+          "expiresAt": "2027-01-05T12:08:00Z",
+          "archiveBytesAuthenticated": true
+        },
+        {
+          "id": 15986553471,
+          "name": "hu-native-hygiene-objects-bdf089653059697660553312327173ffc680f8df-1",
+          "bytes": 37118,
+          "sha256": "c21046fa89f355b484bfd5ca1db14f832f039298e171d8e5ae31aa7b50cad23f",
+          "sourceWorkflowRun": {
+            "id": 47644302412,
+            "repository_id": 1462104044,
+            "head_repository_id": 1462104044,
+            "head_branch": "audit/hu-native-hygiene-20261206",
+            "head_sha": "bdf089653059697660553312327173ffc680f8df"
+          },
+          "expiresAt": "2027-01-05T12:08:02Z",
+          "archiveBytesAuthenticated": true
+        }
+      ],
+      "exactOriginalMembers": {
+        "run-manifest.json": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-evidence/run-manifest.json",
+          "bytes": 2087,
+          "sha256": "dbcfefee0e5527c18d38eaaa0bb6758aa42fd0b4ea0727b8dc047a39f1cfb423",
+          "preservation": "exact original bytes"
+        },
+        "early-driver-smoke.log": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-evidence/early-driver-smoke.log",
+          "bytes": 20,
+          "sha256": "e0d7bd7f7367d6c2680133789a0ee03440906f46b86fee2a55a5d67b2e15554e",
+          "preservation": "exact original bytes"
+        },
+        "lean-version.txt": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-evidence/lean-version.txt",
+          "bytes": 106,
+          "sha256": "eb22144228dd41cd51a0c84af4f976cd0cef473102dcf99b60be756b11f2b95a",
+          "preservation": "exact original bytes"
+        },
+        "transport.log": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/transport.log",
+          "bytes": 2257,
+          "sha256": "7656e3efa2ed9021895e532708f95f9bcc0ac535117433bcaf435694e7e517a7",
+          "preservation": "exact original bytes"
+        },
+        "interface.log": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/interface.log",
+          "bytes": 2162,
+          "sha256": "24acc47984b39d7b8a31d71415c294a4616cad0e3f3e939b802d03ee3b01cfb2",
+          "preservation": "exact original bytes"
+        },
+        "phase.txt": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/phase.txt",
+          "bytes": 495,
+          "sha256": "81e468875fad4e36475cffc12ed162929075ef7b8723d61062341840ebc108b5",
+          "preservation": "exact original bytes"
+        },
+        "replay-status.json": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/diagnostics/replay-status.json",
+          "bytes": 320,
+          "sha256": "fa043c5634c3b31b29af94d04ce51a11aa3bb06baa78cded418a0ab8a84a02c3",
+          "preservation": "exact original bytes"
+        },
+        "transport.resources.txt": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/logs/transport.resources.txt",
+          "bytes": 1089,
+          "sha256": "4e40216d163ab460ab3ee3f1722f19824ed0258cbd6c1215d04298b3269b6b26",
+          "preservation": "exact original bytes"
+        },
+        "interface.resources.txt": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/logs/interface.resources.txt",
+          "bytes": 956,
+          "sha256": "817d256afdf62c1f69a070cd8a6f10cfd6ea29598ab23acdc72ae7b4267a93c5",
+          "preservation": "exact original bytes"
+        },
+        "HeckeStableChallenge.replay.log": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/logs/HeckeStableChallenge.replay.log",
+          "bytes": 35,
+          "sha256": "4b200097b9d833c89cd0223fccf883245317ab008b8ed24cde31648b9959e9ce",
+          "preservation": "exact original bytes"
+        },
+        "authenticated-input.json": {
+          "archiveId": 15987235730,
+          "originalArchiveMember": "hu-hygiene-provider/input/authenticated.json",
+          "bytes": 1712,
+          "sha256": "4ee98c1f4022f2dbc18f27a4fbc4bf368e702b43ad92536e6c904bcfc107b90f",
+          "preservation": "exact original bytes"
+        }
+      },
+      "sourceExcerpt": {
+        "originalArchiveMember": "hu-hygiene-evidence/source/HuNativeReplay.lean",
+        "originalFileBytes": 38102,
+        "originalFileSha256": "9ee4631deb12d7745b29a6e46151cb67f0e1fecc5055af820867844dc78281bb",
+        "sourceLinesInclusive": [
+          594,
+          628
+        ],
+        "originalExcerptBytes": 1939,
+        "originalExcerptSha256": "4bf185e5e98659ecb8f42cea82bdfd5205229a650f623d84b06539e11b0137ff",
+        "headingAdded": true
+      },
+      "jobLogExcerpt": {
+        "path": "job-log-excerpt.txt",
+        "sourceJobId": 146065571459,
+        "fullRetrievedLogBytes": 51473,
+        "fullRetrievedLogSha256": "5cc12d8d6a0a145aa508b733f0332a302746954d9f71b11c97393f0916ea9f98",
+        "lineRanges": [
+          {
+            "startLine": 489,
+            "endLineInclusive": 499,
+            "originalChunkSha256": "326f740cd3fce26042e7332355217ec20923b872c3dbf0d36fa1b0a65b88e123"
+          },
+          {
+            "startLine": 500,
+            "endLineInclusive": 514,
+            "originalChunkSha256": "f49c4dbd8fc688abd3580c6ea99e195bd4f3761de8995a7176cf40ce6b26a453"
+          },
+          {
+            "startLine": 529,
+            "endLineInclusive": 529,
+            "originalChunkSha256": "30ac0162a15d192d5a2e4f95d3a154ce4c4b51b6d2687949b6e92dde19a14865"
+          },
+          {
+            "startLine": 544,
+            "endLineInclusive": 544,
+            "originalChunkSha256": "eac4620155f9d438966b703221f1a2143169ef6b8aa94d354d67056dfc76fdbd"
+          }
+        ],
+        "source": "Separate GitHub job-log retrieval, not the diagnostic archive"
+      },
+      "observedStop": {
+        "class": "Lean interpreter memory threshold",
+        "memoryLimitMiB": 13000,
+        "elapsedSeconds": 1930.93,
+        "maximumResidentKiB": 13312452,
+        "exitCode": 1,
+        "selectedDeclarations": 139353,
+        "relocatedNames": 139392,
+        "selectedLayoutSaved": true,
+        "originalStatementSaved": true,
+        "kernelReplayStartCheckpointReached": false,
+        "kernelReplayCompleted": false,
+        "exactNativeComparisonReached": false,
+        "candidateSaved": false,
+        "providerIssued": false
+      },
+      "stageInference": "Persisted selection and statement outputs precede relocated-map construction and the absent kernel-replay-started checkpoint. Exact final allocation is unobserved.",
+      "retainedOriginalInputsArtifact": {
+        "id": 15985781086,
+        "bytes": 587812208,
+        "sha256": "03389680df62147ee146978ec4f74be2a335a495c271cb48be7a877748d46dcc",
+        "metadataOnly": true,
+        "downloadedDuringThisReview": false
+      },
+      "files": {
+        "HeckeStableChallenge.replay.log": {
+          "bytes": 35,
+          "sha256": "4b200097b9d833c89cd0223fccf883245317ab008b8ed24cde31648b9959e9ce",
+          "kind": "exact original archive member"
+        },
+        "README.md": {
+          "bytes": 3117,
+          "sha256": "3bff54bb585732cbe30cb7f71302b2edf176f9df57bed623af9ac160442c727d",
+          "kind": "explanatory note or selected API observation"
+        },
+        "authenticated-input.json": {
+          "bytes": 1712,
+          "sha256": "4ee98c1f4022f2dbc18f27a4fbc4bf368e702b43ad92536e6c904bcfc107b90f",
+          "kind": "exact original archive member"
+        },
+        "early-driver-smoke.log": {
+          "bytes": 20,
+          "sha256": "e0d7bd7f7367d6c2680133789a0ee03440906f46b86fee2a55a5d67b2e15554e",
+          "kind": "exact original archive member"
+        },
+        "interface.log": {
+          "bytes": 2162,
+          "sha256": "24acc47984b39d7b8a31d71415c294a4616cad0e3f3e939b802d03ee3b01cfb2",
+          "kind": "exact original archive member"
+        },
+        "interface.resources.txt": {
+          "bytes": 956,
+          "sha256": "817d256afdf62c1f69a070cd8a6f10cfd6ea29598ab23acdc72ae7b4267a93c5",
+          "kind": "exact original archive member"
+        },
+        "job-log-excerpt.txt": {
+          "bytes": 2518,
+          "sha256": "c4bb8f9c4603e1b55f7296d293e1634225e64f34d4cdb790f6f7f712bc17624d",
+          "kind": "labelled derived excerpt or inventory"
+        },
+        "job-observation.json": {
+          "bytes": 2946,
+          "sha256": "9521c66fb96c4ebbaef1409e3f26326a990a53457ba30cc2bc7e8654bfaf10cc",
+          "kind": "explanatory note or selected API observation"
+        },
+        "lean-version.txt": {
+          "bytes": 106,
+          "sha256": "eb22144228dd41cd51a0c84af4f976cd0cef473102dcf99b60be756b11f2b95a",
+          "kind": "exact original archive member"
+        },
+        "objects-archive-inventory.json": {
+          "bytes": 1364,
+          "sha256": "17aa6252895c3ad0f4e3272c026e55010dfec215f5fc41834ca39d8651611e7c",
+          "kind": "labelled derived excerpt or inventory"
+        },
+        "phase.txt": {
+          "bytes": 495,
+          "sha256": "81e468875fad4e36475cffc12ed162929075ef7b8723d61062341840ebc108b5",
+          "kind": "exact original archive member"
+        },
+        "pre-replay-source-excerpt.lean.txt": {
+          "bytes": 2031,
+          "sha256": "bbe2be4566069328463b4d671fcb1cf2847b858544baa6dde0b3620e1ee95d6a",
+          "kind": "labelled derived excerpt or inventory"
+        },
+        "replay-status.json": {
+          "bytes": 320,
+          "sha256": "fa043c5634c3b31b29af94d04ce51a11aa3bb06baa78cded418a0ab8a84a02c3",
+          "kind": "exact original archive member"
+        },
+        "run-manifest.json": {
+          "bytes": 2087,
+          "sha256": "dbcfefee0e5527c18d38eaaa0bb6758aa42fd0b4ea0727b8dc047a39f1cfb423",
+          "kind": "exact original archive member"
+        },
+        "selection-and-stage-excerpt.json": {
+          "bytes": 2227,
+          "sha256": "189b6a45d15b3eb232694a4aec67b06eef9ff971cb0d812aeb674fc4abd4083f",
+          "kind": "labelled derived excerpt or inventory"
+        },
+        "transport.log": {
+          "bytes": 2257,
+          "sha256": "7656e3efa2ed9021895e532708f95f9bcc0ac535117433bcaf435694e7e517a7",
+          "kind": "exact original archive member"
+        },
+        "transport.resources.txt": {
+          "bytes": 1089,
+          "sha256": "4e40216d163ab460ab3ee3f1722f19824ed0258cbd6c1215d04298b3269b6b26",
+          "kind": "exact original archive member"
+        }
+      }
     }
   },
   "nextWorkOrder": [
     "Complete the separate actual spectral application-control continuation; conditional Dottie and algebraic finite-idele bridges are now accepted.",
-    "Resolve Hu native comparison and construct a checked Axiom native-statement compatibility repair from the now-completed mismatch diagnostics; do not repeat the original full Axiom transport.",
+    "Resolve the Hu memory limit before another relocated-proof replay, while retaining every identity/interface/provider gate. Use the completed Axiom candidate replay and current component probe to pursue a checked compatibility repair; do not repeat unchanged full transport.",
     "When a native Hu provider is accepted, resume original Dottie FiniteClass/Height 31/Complete from authenticated completed inputs.",
     "Complete actual finite-to-full-idele/HeckeChar compatibility before consuming the accepted cubic adapter.",
     "Treat the signed sextic complement and cofinal Gaussian/sextic bounds as separate analytic obligations."
@@ -990,17 +1424,45 @@
   "localLeanExecuted": false,
   "observationScope": "Snapshot at review handoff: active work can change after this document. Completed acceptance records are retained separately from current source preparation and queued/running diagnostics.",
   "latestQueueObservation": {
-    "observedAtUTC": "2026-12-06T11:51:46Z",
+    "observedDuring": "Latest failure-email review",
     "selectedActiveWorkflowRuns": [
+      47645913062,
+      47648330927
+    ],
+    "newlyCompletedWorkflowRuns": [
       47644302412,
-      47644316753,
-      47645913062
+      47644316753
     ],
-    "recentlyCompletedWorkflowRuns": [
-      47644625153,
-      47645204731
-    ],
-    "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
-    "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
-  }
+    "noNewQueuesRequested": true,
+    "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
+  },
+  "subsequentQueueAnnotations": [
+    {
+      "afterPublishedMapCommit": "584b84b587e813dfe8713d14477b0ed34858dacb",
+      "workId": "axiom-native-component-probes",
+      "runId": 47648330927,
+      "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "status": "main-job-running-smoke-passed",
+      "scope": "A bounded diagnostic continuation; existing nodes, edges and acceptance records are unchanged.",
+      "initialRunId": 47648133174,
+      "smokeJobId": 146078378433,
+      "jobId": 146078517273
+    }
+  ],
+  "queueObservationHistory": [
+    {
+      "observedAtUTC": "2026-12-06T11:51:46Z",
+      "selectedActiveWorkflowRuns": [
+        47644302412,
+        47644316753,
+        47645913062
+      ],
+      "recentlyCompletedWorkflowRuns": [
+        47644625153,
+        47645204731
+      ],
+      "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
+      "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
+    }
+  ]
 }

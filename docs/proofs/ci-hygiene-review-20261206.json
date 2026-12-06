@@ -3674,31 +3674,54 @@
       "id": 47644302412,
       "sourceCommit": "bdf089653059697660553312327173ffc680f8df",
       "scope": "Preserve an unaccepted candidate after checked replay/root identity, distinguish false from comparison error, and compare the native interface in a fresh process.",
-      "observedStatus": "running",
+      "observedStatus": "completed",
       "acceptedNativeProvider": false,
-      "acceptance": "pending",
+      "acceptance": "not-issued",
       "claimLimit": "Exact target, axiom, independent replay and provider gates remain required.",
-      "observed": "Cheap Lean smoke passed; authenticated inputs were preserved and full native replay is running.",
+      "observed": "Lean memory ceiling -M13000 reached after selection/layout/raw-statement output and before kernel replay started. Twelve closure passes selected 139,353 declarations and 139,392 relocated names. No Hu candidate or provider in the published objects artifact.",
       "previousRunId": null,
       "previousFailure": "The initial cheap Lean smoke rejected the reserved local name matches. It was renamed isExact before export download or heavy replay.",
-      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644302412"
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644302412",
+      "priorObservations": [
+        {
+          "observedStatus": "running",
+          "observed": "Cheap Lean smoke passed; authenticated inputs were preserved and full native replay is running."
+        }
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "failureClass": "memory-limit-before-kernel-replay",
+      "leanMemoryArgument": "-M13000",
+      "elapsed": "32:10.93",
+      "maximumResidentSetKiB": 13312452,
+      "exitCode": 1,
+      "kernelReplayCompleted": false,
+      "candidateAvailableForReuse": false,
+      "objectsArtifactId": 15986553471,
+      "provenancePath": "verification/bridge-status-20261206/evidence/hu-continuation-final/provenance.json",
+      "diagnosticArtifactId": 15987235730,
+      "diagnosticArtifactBytes": 251385,
+      "diagnosticArtifactZipSha256": "464a854b50880bc8d567c70955f013d490d40e4b94f5f226f1bcc2855527186b",
+      "objectsArtifactZipSha256": "c21046fa89f355b484bfd5ca1db14f832f039298e171d8e5ae31aa7b50cad23f",
+      "candidateSaved": false,
+      "exactNativeComparisonReached": false
     },
     {
       "id": 47644316753,
       "sourceCommit": "570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7",
       "scope": "Authenticate the existing saved candidate; run independent replay and two fresh interface probes separately without repeating original full transport.",
-      "observedStatus": "interface-failed-independent-replay-running",
+      "observedStatus": "completed-independent-replay-passed-interface-mismatch-remains",
       "acceptedNativeProvider": false,
       "acceptance": "not-issued",
       "claimLimit": "A probe is diagnostic and does not issue the native provider.",
-      "observed": "Main and quantitative fresh comparisons each completed status=mismatch/comparisonCompleted=true/matches=false in about 21 seconds without comparison error/OOM/timeout. Both candidate axiom reports exactly the standard three. Independent replay continues.",
+      "observed": "Fresh exact-object candidate replay passed in 1470.55 seconds with exit 0. Both native-interface comparisons remain completed mismatches. The final summary failed because of those existing interface mismatches; it does not record another replay failure.",
       "previousRunId": null,
       "previousFailure": "The initial cheap Lean smoke rejected the reserved local name matches. It was renamed isExact before export download or heavy replay.",
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753",
       "interfaceJobId": 146065724049,
       "interfaceJobConclusion": "failure",
       "independentReplayJobId": 146065724119,
-      "independentReplayStatus": "in_progress",
+      "independentReplayStatus": "completed",
       "candidateAxioms": [
         "propext",
         "Classical.choice",
@@ -3709,7 +3732,25 @@
       "diagnosticArtifactBytes": 61697,
       "diagnosticArtifactZipSha256": "0759318da0f5dfcf343d2bb07e1efb9a3002921b1da722d2d1381259fc72ae6f",
       "provenancePath": "verification/bridge-status-20261206/evidence/axiom-continuation-interface/provenance.json",
-      "nextObligationPath": "verification/bridge-status-20261206/evidence/axiom-continuation-interface/next-obligation.md"
+      "nextObligationPath": "verification/bridge-status-20261206/evidence/axiom-continuation-interface/next-obligation.md",
+      "priorObservations": [
+        {
+          "observedStatus": "interface-failed-independent-replay-running",
+          "observed": "Main and quantitative fresh comparisons each completed status=mismatch/comparisonCompleted=true/matches=false in about 21 seconds without comparison error/OOM/timeout. Both candidate axiom reports exactly the standard three. Independent replay continues.",
+          "independentReplayStatus": "in_progress"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "independentReplayConclusion": "success",
+      "independentReplaySeconds": 1470.55,
+      "independentReplayExitCode": 0,
+      "summaryJobId": 146073122706,
+      "summaryConclusion": "failure",
+      "independentCandidateReplayPassed": true,
+      "exactInterfacesAndAxiomsPassed": false,
+      "continuationGatesPassed": false,
+      "replayProvenancePath": "verification/bridge-status-20261206/evidence/axiom-continuation-replay/provenance.json"
     },
     {
       "id": 47643811021,
@@ -3786,6 +3827,80 @@
       "leanAuditorSmokePassed": true,
       "inputAuthenticationPassed": true,
       "inputPreservationPassed": true
+    },
+    {
+      "id": 47648133174,
+      "sourceCommit": "29ef289a01b975ed73010ec0649b3b673e8f68b0",
+      "status": "completed",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "priorRootObligationDischarged": false,
+      "fullNativeInterfaceProved": false,
+      "scope": "Inspect the exact topology expressions derived from the actual authenticated roots and the archived/native differentiability components identified by the completed interface mismatches.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47648133174",
+      "sourceEvidenceRunId": 47644316753,
+      "sourceEvidenceArtifactId": 15985109165,
+      "sourceEvidenceArtifactZipSha256": "0759318da0f5dfcf343d2bb07e1efb9a3002921b1da722d2d1381259fc72ae6f",
+      "bounds": {
+        "maxDefinitionPairs": 7,
+        "maxPrerequisiteLevels": 2,
+        "maxFreshComparisons": 16,
+        "comparisonBudgetSeconds": 75,
+        "maxSeparatelyKernelCheckedEqualityAttempts": 3
+      },
+      "reuse": "Authenticated saved candidate and the root-expression hashes from the completed mismatch; no new transport or independent replay.",
+      "executionIsolation": "Separate workflow paths and concurrency leave the running continuation jobs untouched.",
+      "validationBeforePublication": {
+        "pythonTestsPassed": 18,
+        "staticChecksPassed": true,
+        "independentReviewPassed": true,
+        "localLeanExecuted": false
+      },
+      "observed": "Only cheap smoke ran. The reserved binder is being renamed parentName for a narrow retry; no component comparison ran.",
+      "claimLimit": "Diagnostic component comparisons and separately checked equality attempts only. Every output retains accepted=false, providerIssued=false, priorRootObligationDischarged=false and fullNativeInterfaceProved=false.",
+      "afterPublishedMapCommit": "584b84b587e813dfe8713d14477b0ed34858dacb",
+      "conclusion": "failure",
+      "failurePhase": "cheap-lean-smoke",
+      "failure": "ComponentProbe.lean lines 59\u201360 use the reserved pattern binder prefix.",
+      "heavyJobSkipped": true,
+      "candidateDownloaded": false,
+      "followupRunId": 47648330927,
+      "followupCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "followup": "The narrow binder rename passed the next hosted smoke; the component job is now authenticating the candidate."
+    },
+    {
+      "id": 47648330927,
+      "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "status": "in_progress",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "priorRootObligationDischarged": false,
+      "fullNativeInterfaceProved": false,
+      "scope": "Inspect the exact topology expressions derived from the actual authenticated roots and the archived/native differentiability components identified by the completed interface mismatches.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47648330927",
+      "bounds": {
+        "maxDefinitionPairs": 7,
+        "maxPrerequisiteLevels": 2,
+        "maxFreshComparisons": 16,
+        "comparisonBudgetSeconds": 75,
+        "maxSeparatelyKernelCheckedEqualityAttempts": 3
+      },
+      "reuse": "Authenticated saved candidate and the root-expression hashes from the completed mismatch; no new transport or independent replay.",
+      "executionIsolation": "Separate workflow paths and concurrency leave the running continuation jobs untouched.",
+      "observed": "Cheap smoke job 146078378433 passed all 18 hosted fixtures, the protected source gate and full Lean driver elaboration. Main job 146078517273 is authenticating the existing candidate; component comparisons have not yet been reached.",
+      "previousRunId": 47648133174,
+      "previousFailure": "The cheap Lean smoke rejected reserved pattern binder prefix at ComponentProbe.lean lines 59\u201360. The heavy job was skipped; no candidate was downloaded.",
+      "claimLimit": "Diagnostic component comparisons and separately checked equality attempts only. Every output retains accepted=false, providerIssued=false, priorRootObligationDischarged=false and fullNativeInterfaceProved=false.",
+      "afterPublishedMapCommit": "584b84b587e813dfe8713d14477b0ed34858dacb",
+      "smokeJobId": 146078378433,
+      "jobId": 146078517273,
+      "hostedFixturesPassed": 18,
+      "protectedSourceGatePassed": true,
+      "leanDriverElaborationPassed": true,
+      "candidateAuthenticationStatus": "in_progress",
+      "componentComparisonsReached": false
     }
   ],
   "completedComponentsObservedDuringReview": {
@@ -4093,17 +4208,49 @@
   },
   "bridgeStatusMap": "bridge-status-map-20261206.json",
   "latestQueueObservation": {
-    "observedAtUTC": "2026-12-06T11:51:46Z",
+    "observedDuring": "Latest failure-email review",
     "selectedActiveWorkflowRuns": [
+      47645913062,
+      47648330927
+    ],
+    "newlyCompletedWorkflowRuns": [
       47644302412,
-      47644316753,
-      47645913062
+      47644316753
     ],
-    "recentlyCompletedWorkflowRuns": [
-      47644625153,
-      47645204731
-    ],
-    "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
-    "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
+    "noNewQueuesRequested": true,
+    "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
+  },
+  "queueObservationHistory": [
+    {
+      "observedAtUTC": "2026-12-06T11:51:46Z",
+      "selectedActiveWorkflowRuns": [
+        47644302412,
+        47644316753,
+        47645913062
+      ],
+      "recentlyCompletedWorkflowRuns": [
+        47644625153,
+        47645204731
+      ],
+      "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
+      "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
+    }
+  ],
+  "completedContinuationChecks": {
+    "axiomCandidateIndependentReplay": {
+      "runId": 47644316753,
+      "jobId": 146065724119,
+      "root": "AxiomDedekindTransportedCandidate",
+      "candidateObjectSha256": "5b5e42b2cc61e903a39c1ecc0a8e1d69bf1c51f03c96fa10192968688596021d",
+      "seconds": 1470.55,
+      "exitCode": 0,
+      "accepted": false,
+      "providerIssued": false,
+      "independentCandidateReplayPassed": true,
+      "continuationGatesPassed": false,
+      "declarationCountSource": "authenticated original candidate checkpoint; fresh replay log prints the exact module marker but no declaration count",
+      "provenancePath": "verification/bridge-status-20261206/evidence/axiom-continuation-replay/provenance.json",
+      "scope": "Exact saved candidate replay only. Native-interface comparisons remain mismatches."
+    }
   }
 }
