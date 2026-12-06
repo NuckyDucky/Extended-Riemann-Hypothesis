@@ -56,6 +56,8 @@ jobs:
           key: gaussian-closure-linux-435-388230f-v1
       - name: Build only the imported proof dependencies, in order
         shell: bash
+        env:
+          PROOF_CACHE_HIT: ${{ steps.proof-cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
           python3 -u - <<'PY'
@@ -119,10 +121,17 @@ jobs:
           ], indent=2) + "\n")
           print(f"Building {len(ordered)} imported modules sequentially.", flush=True)
           with linux_memory_limits(repo / "lakefile.toml", MEMORY_MIB["field"]):
-              for index, (name, (_, package)) in enumerate(ordered.items(), 1):
-                  print(f"[{index}/{len(ordered)}] {package or 'ERH'} {name}", flush=True)
-                  target = f"@{package}/+{name}:olean" if package else f"+{name}:olean"
-                  run_logged(["lake", "build", target], repo, logdir / f"{name}.log", timed=True)
+              if os.environ.get("PROOF_CACHE_HIT") == "true":
+                  print("Validating the complete cached dependency closure.", flush=True)
+                  run_logged([
+                      "lake", "build", "+GaussianPrimeOnlyWindow:olean",
+                      "+CompactDirichletFieldLink:olean"
+                  ], repo, logdir / "cached-targets.log", timed=True)
+              else:
+                  for index, (name, (_, package)) in enumerate(ordered.items(), 1):
+                      print(f"[{index}/{len(ordered)}] {package or 'ERH'} {name}", flush=True)
+                      target = f"@{package}/+{name}:olean" if package else f"+{name}:olean"
+                      run_logged(["lake", "build", target], repo, logdir / f"{name}.log", timed=True)
           PY
           git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
