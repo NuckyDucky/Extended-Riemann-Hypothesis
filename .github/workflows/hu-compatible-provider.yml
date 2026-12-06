@@ -1,0 +1,220 @@
+name: Issue checked Hu compatibility provider
+
+on:
+  push:
+    branches: ['audit/hu-native-hygiene-*']
+    paths:
+      - '.github/workflows/hu-compatible-provider.yml'
+      - 'verification/hu-compatible-provider/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hu-compatible-provider-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/hu-native-hygiene-')
+    name: Cheap provider source and dependency smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      source_set_sha256: ${{ steps.compile.outputs.source_set_sha256 }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Check exact original sources and provider rejection fixtures
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          python3 -m unittest discover -s verification/hu-compatible-provider/tests -p 'test_*.py' -v
+          python3 verification/hu-compatible-provider/provider.py --verify-sources "$GITHUB_WORKSPACE"
+      - name: Install the exact compiler without project dependencies
+        timeout-minutes: 5
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Smoke the exact auditor and bind all provider sources before artifact downloads
+        id: compile
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          repo = Path(os.environ['GITHUB_WORKSPACE'])
+          source = repo / 'verification/hu-compatible-provider/AuditProvider.lean'
+          spec = importlib.util.spec_from_file_location('provider_smoke', source.with_name('provider.py'))
+          provider = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(provider)
+          provider.E.load_protected(repo)
+          binding = provider.source_binding(repo)
+          out = Path(os.environ['RUNNER_TEMP']) / 'hu-compatible-provider-smoke'
+          out.mkdir()
+          for relative in provider.SOURCE_FILES:
+              target = out / 'source' / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(repo / relative, target)
+          toolchain = '+leanprover/lean4:v4.35.0'
+          version = subprocess.check_output(['lean', toolchain, '--version'], text=True).strip()
+          expected = 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)'
+          if version != expected:
+              raise RuntimeError('Unexpected provider smoke compiler: ' + version)
+          prefix = Path(subprocess.check_output(['lean', toolchain, '--print-prefix'], text=True).strip())
+          manifest = {'accepted': False, 'providerIssued': False, 'sourceBinding': binding,
+                      'lean': version, 'currentCommit': os.environ['GITHUB_SHA'],
+                      'projectDependenciesFetched': False, 'artifactsDownloaded': False,
+                      'nativeEntryElaborationPerformed': False,
+                      'scope': 'exact auditor elaboration and checked True-theorem dependency fixture'}
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          env = dict(os.environ, LEAN_PATH='', LEAN_SYSROOT=str(prefix))
+          env.pop('LEAN_SRC_PATH', None)
+          log = out / 'smoke.log'
+          with log.open('w') as stream:
+              result = subprocess.run([prefix / 'bin/lean', '-j1', '-M4000', '--tstack=65536',
+                                       '-DwarningAsError=true', '--run', source, 'smoke'], cwd=repo,
+                                      env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=240)
+          print(log.read_text(), end='')
+          expected_markers = ['HU_COMPATIBLE_PROVIDER_AUDIT_DRIVER_OK',
+              'HU_COMPATIBLE_PROVIDER_SEMANTIC_SMOKE exact-type=1 mismatch=1 direct-chain=1 missing-dependency-rejection=1']
+          if result.returncode != 0 or any(log.read_text().splitlines().count(m) != 1 for m in expected_markers):
+              raise RuntimeError('Exact provider auditor smoke failed; preserve compiler log.')
+          if provider.source_binding(repo) != binding:
+              raise RuntimeError('Provider sources changed during smoke.')
+          manifest.update(smokePassed=True, logSha256=sha256(log.read_bytes()).hexdigest())
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              stream.write('source_set_sha256=' + binding['sourceSetSha256'] + '\n')
+          PY
+      - name: Preserve the cheap source-bound smoke
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-compatible-provider-smoke-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hu-compatible-provider-smoke
+
+  provider:
+    name: Issue exact Hu compatibility provider
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      LEAN_NUM_THREADS: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Authenticate completed original gates and successful adapter before the large candidate download
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          python3 verification/hu-compatible-provider/provider.py --fetch-evidence \
+            --repo "$GITHUB_WORKSPACE" --inputs "$RUNNER_TEMP/hu-compatible-provider-inputs"
+      - name: Install the exact compiler
+        timeout-minutes: 10
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Authenticate the existing candidate using the unchanged original verifier
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          python3 verification/hu-declaration-probe/candidate_inputs.py \
+            "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hu-compatible-provider-candidate"
+      - name: Restore the actual saved candidate Mathlib import base
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          lake exe cache get Mathlib
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+      - name: Compile audit and independently replay the exact canonical native entry
+        timeout-minutes: 35
+        shell: bash
+        env:
+          EXPECTED_SOURCE_SET_SHA256: ${{ needs.smoke.outputs.source_set_sha256 }}
+        run: |
+          python3 verification/hu-compatible-provider/provider.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --work "$RUNNER_TEMP/hu-compatible-provider-candidate/bundle" \
+            --inputs "$RUNNER_TEMP/hu-compatible-provider-inputs" \
+            --stage "$RUNNER_TEMP/hu-compatible-provider-staged-objects" \
+            --out "$RUNNER_TEMP/hu-compatible-provider-evidence" \
+            --expected-source-set-sha256 "$EXPECTED_SOURCE_SET_SHA256"
+      - name: Preserve exact sources and carried authenticated receipts even on failure
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+
+          repo = Path(os.environ['GITHUB_WORKSPACE'])
+          temporary = Path(os.environ['RUNNER_TEMP'])
+          out = temporary / 'hu-compatible-provider-evidence'
+          (out / 'source').mkdir(parents=True, exist_ok=True)
+          for source in (repo / 'verification/hu-compatible-provider').rglob('*'):
+              if source.is_file() and '__pycache__' not in source.parts:
+                  destination = out / 'source' / source.relative_to(repo / 'verification/hu-compatible-provider')
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copyfile(source, destination)
+          shutil.copyfile(repo / '.github/workflows/hu-compatible-provider.yml', out / 'source/workflow.yml')
+          for name in ['lean-toolchain', 'lakefile.toml', 'lake-manifest.json']:
+              shutil.copyfile(repo / name, out / name)
+          provenance = out / 'provenance'
+          provenance.mkdir(exist_ok=True)
+          inputs = temporary / 'hu-compatible-provider-inputs'
+          for name in ['original.zip', 'adapter.zip', 'original-download.json', 'adapter-download.json', 'completed-inputs-checked.json']:
+              if (inputs / name).is_file():
+                  shutil.copyfile(inputs / name, provenance / name)
+          candidate = temporary / 'hu-compatible-provider-candidate'
+          if (candidate / 'download-receipt.json').is_file():
+              shutil.copyfile(candidate / 'download-receipt.json', provenance / 'candidate-download.json')
+          staged = temporary / 'hu-compatible-provider-staged-objects'
+          (out / 'objects').mkdir(exist_ok=True)
+          if staged.is_dir():
+              for obj in staged.iterdir():
+                  if obj.is_file() and not obj.name.startswith('HuTransportedCandidate.'):
+                      shutil.copyfile(obj, out / 'objects' / obj.name)
+          PY
+      - name: Retain new provider objects complete manifest and exact evidence
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-compatible-provider-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hu-compatible-provider-evidence
