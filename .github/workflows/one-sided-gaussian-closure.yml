@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: one-sided-gaussian-closure
@@ -151,6 +152,41 @@ jobs:
           lake env lean -j1 -M11000 --tstack=65536 --root=verification/one-sided-field \
             -o "$RUNNER_TEMP/one-sided-field/OneSidedFieldClosure.olean" "$source" \
             2>&1 | tee "$RUNNER_TEMP/one-sided-field/lean-verdict.log"
+      - name: Read the previous Hu transport diagnostics
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: hu-native-provider-diagnostics-47328804222
+          path: ${{ runner.temp }}/one-sided-field/prior-diagnostics/hu
+          github-token: ${{ github.token }}
+          run-id: 47407847312
+      - name: Read the previous AxiomMath transport diagnostics
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: axiom-main-native-diagnostics-47328804222
+          path: ${{ runner.temp }}/one-sided-field/prior-diagnostics/axiommath
+          github-token: ${{ github.token }}
+          run-id: 47408593069
+      - name: Show the recorded transport errors
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'one-sided-field/prior-diagnostics'
+          for provider in ('hu', 'axiommath'):
+              logs = sorted((root / provider).rglob('transport.log'))
+              if not logs:
+                  print(f'{provider}: transport.log was not downloaded.')
+              for path in logs:
+                  print(f'::group::{provider}: {path.relative_to(root)}')
+                  print(path.read_text(encoding='utf-8', errors='replace')[-30000:])
+                  print('::endgroup::')
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
