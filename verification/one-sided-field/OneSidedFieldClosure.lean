@@ -170,6 +170,7 @@ theorem quartic_rh_from_existing_results :
   apply quartic_rh_of_archived_gaussian_prime_error
     rational_dirichlet_control
   intro θ hθlo hθhi
+  trace_state
   first
   | exact?
   | aesop
