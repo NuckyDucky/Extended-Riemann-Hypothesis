@@ -197,9 +197,10 @@ def run(repo, work, output, expected_proof_sha256, expected_audit_sha256):
         "protectedFrontierSourcesSha256": PROTECTED,
         "originalCandidateChanged": False, "originalRootDefinitionalMismatchesRechecked": False,
         "independentAdapterReplayPassed": False, "exactNativeWrappersAndAxiomsPassed": False,
-        "remainingProviderGates": ["Native provider object issuance and exact-object replay",
-            "Unchanged quantitative entry and upstream Main compilation/replay",
-            "Original axiom_main_gate.py provider issuance"],
+        "remainingProviderGates": [
+            "Design and verify an explicit compatibility-aware provider protocol; the original direct-definitional-equality issuer is unchanged and remains failed",
+            "Retain original source-identity, exact native target, transitive axiom, saved-object hash and independent object/entry replay obligations under that protocol",
+            "Freshly compile/replay the unchanged quantitative entry and upstream Main and issue a source-bound compatibility-provider receipt only after every obligation is accounted for"],
         "executions": {},
     }
     write(output / "compatibility-result.json", receipt)

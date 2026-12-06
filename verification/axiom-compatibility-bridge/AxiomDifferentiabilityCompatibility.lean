@@ -23,7 +23,7 @@ theorem hasFDerivAtFilter_iff (f : ℂ → ℂ) (f' : ℂ →L[ℂ] ℂ)
 theorem hasFDerivWithinAt_iff (f : ℂ → ℂ) (f' : ℂ →L[ℂ] ℂ)
     (s : Set ℂ) (x : ℂ) :
     AxiomMainArchived.HasFDerivWithinAt f f' s x ↔ HasFDerivWithinAt f f' s x :=
-  hasFDerivAtFilter_iff f f' (Filter.prod (nhdsWithin x s) (pure x))
+  hasFDerivAtFilter_iff f f' (SProd.sprod (nhdsWithin x s) (pure x : Filter ℂ))
 
 theorem differentiableWithinAt_iff (f : ℂ → ℂ) (s : Set ℂ) (x : ℂ) :
     AxiomMainArchived.DifferentiableWithinAt ℂ f s x ↔ DifferentiableWithinAt ℂ f s x :=

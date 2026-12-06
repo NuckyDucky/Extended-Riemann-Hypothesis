@@ -7,6 +7,26 @@ The original transported candidate and every original provider gate remain
 unchanged. New hosted verification is required before this adapter is accepted
 within its scope.
 
+## Hosted compiler/API correction
+
+The first adapter attempt [47692679118](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47692679118),
+source `ded28003f4c20f0d652016562fcd30d0e68729b6`, job `146218657992`,
+stopped during compilation after 2.674 seconds. At source line 26, column 42,
+`Filter.prod (nhdsWithin x s)` resolved to `Function.prod`; Lean expected a
+dependent function and received `Filter ℂ`. This is a compiler/API error. The
+native-wrapper audit and independent adapter replay were not reached, and no
+adapter or provider was accepted.
+
+The retry changes only that proof expression to
+`SProd.sprod (nhdsWithin x s) (pure x : Filter ℂ)`. This uses the exact product
+head `SProd.sprod`, `Filter.instSProd`, and `Filter.instPure` present in the
+actual pinned native `HasFDerivWithinAt` definition; the explicit annotation
+fixes the second argument's type. All six theorem statements and the native
+target are unchanged. The failed attempt's evidence is artifact `16004898628`,
+ZIP SHA-256 `919b87101ee7d33789c723a119f682908e4e09f114e0667c9ca709ab484f83d5`.
+The corrected proof still requires its own hosted compilation, exact audits,
+and independent replay.
+
 ## Mathematical justification and exact scope
 
 The new frontier inspection records that both archived and native
@@ -92,7 +112,12 @@ relocated roots remain definitionally mismatched; their proofs are used through
 checked wrappers. `accepted` and `providerIssued` stay false because this
 workflow does not run the original native-provider issuance protocol.
 
-The remaining provider work is explicit: emit and independently replay the
-actual native provider object, compile/replay the unchanged quantitative entry
-and upstream Main, and satisfy the original `axiom_main_gate.py` issuance gate.
-No partial object or component equality substitutes for those gates.
+The remaining provider work needs an explicit compatibility-aware protocol.
+The original direct-definitional-equality issuer is unchanged and remains
+blocked by the original root mismatch; this adapter does not make that issuer
+pass. A protocol using the checked wrapper must retain the original source
+identity, exact native target, transitive axioms, saved-object hashes and
+independent object/entry replay obligations, then freshly compile/replay the
+unchanged quantitative entry and upstream Main before any source-bound provider
+receipt. No partial object or component equality substitutes for these gates,
+and the unchanged failed issuer must not be blindly rerun.
