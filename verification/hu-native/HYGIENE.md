@@ -1,4 +1,4 @@
-# Hu native transport: constructor-layout repair and diagnostic scope
+# Hu native transport: constructor layout, helper proofs, and diagnostic scope
 
 This hygiene change repairs a specific native-environment selection defect exposed by
 [run 47407847312](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47407847312).
@@ -44,6 +44,47 @@ These guards follow the existing constructor-family safeguards in
 expose another downstream disagreement. Successful native theorem acceptance remains
 an execution result to obtain, rather than a conclusion of this source change.
 
+## Follow-up: exact helper auxiliary proofs
+
+[Run 47629735642](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47629735642),
+at source `b6c6298f430df9e84eb0e2cfae4bd6d40de00ccd`, passed the existing helper,
+coefficient-proof, and instance-anchor checks, then stopped during closure selection:
+
+```text
+HU_NATIVE_CLOSURE pass=1 selected=122048 relocated=122088
+uncaught exception: Helper HeckeSevenEighths.HeckeCharacter would require relocation. Changed direct dependencies: #[HeckeSevenEighths.HeckeCharacter._proof_1]
+```
+
+The signature traversal reached the generated theorem
+`HeckeSevenEighths.HeckeCharacter._proof_1`. The previous native-owner filter allowed
+the four public helpers and three coefficient auxiliaries but omitted this generated
+helper theorem. That forced relocation of the auxiliary, after which closure selection
+correctly refused to relocate the fixed public helper. This is the observed new stop;
+the run did not reach the kernel replay that previously rejected the projection.
+
+The follow-up discovers only direct `_proof_*` children of the four exact public helper
+names. Each must be a theorem in both environments, retain the stable
+`HeckeStableChallenge` owner, remain unrelocated, and have exactly equal universe
+parameters, type expressions, and proof expressions after the permitted renaming.
+These checks run before closure selection and again after kernel replay. The original
+coefficient checks remain present; their universe-parameter comparison is also exact.
+Only these checked helper auxiliaries become eligible for native reuse. A missing
+declaration, changed body, changed type, wrong owner, wrong kind, or moved auxiliary
+still fails the run. The actual original/native equalities remain checks for the next
+GitHub execution, not a result asserted by this repair.
+
+Provider issuance additionally requires helper-proof agreement markers before and after
+both the interface and full proof replays, with the same discovered set in both logs.
+It requires the already identified `HeckeCharacter._proof_1` and three coefficient
+proofs and rejects names outside the four exact helper scopes.
+
+The authenticated failed-run evidence is artifact `15980602599`, ZIP SHA-256
+`557f3fe38919116491a77593b053bc81f096266aa6fbd3269a20d727788989e3`.
+Its transport measurement records 41:01.71 elapsed, peak RSS 12,297,616 KiB, and exit 1.
+The recorded failure was the closure exception above, not an out-of-memory or timeout
+termination. No accepted native provider was issued. The constructor-layout repair
+still requires execution through the old rejection point and all subsequent gates.
+
 ## Execution order and acceptance
 
 The isolated hygiene workflow first runs the small driver check:
@@ -73,8 +114,10 @@ The existing acceptance chain remains in force:
    axiom reports, and independent replay markers before writing
    `native-proof-receipt.json` with `accepted: true`.
 
-The helper, anchor, target, axiom, and provider gates are unchanged. The hygiene workflow
-uses its own trigger and concurrency group so it does not restart the AxiomMain work.
+The existing helper, anchor, target, axiom, and provider requirements remain in force;
+the follow-up adds exact helper-auxiliary checks and receipt evidence. The hygiene
+workflow uses its own trigger and concurrency group so it does not restart the
+AxiomMain work.
 
 ## Diagnostic files
 
@@ -84,6 +127,8 @@ Setting `HU_NATIVE_DIAGNOSTICS` to a writable directory enables these reports:
 | --- | --- |
 | `constructor-layout-before.json` | Original and native `MulEquivClass`/`AddEquivClass` families before closure selection. |
 | `constructor-layout-selected.json` | The same declarations after closure selection, with selected/relocated flags and original, native, and renamed types. |
+| `helper-proofs-interface-before.json`, `helper-proofs-interface-after.json` | Exact original, native, and renamed helper-auxiliary expressions and equality flags around the interface replay. |
+| `helper-proofs-proof-before.json`, `helper-proofs-proof-after.json` | The same helper-auxiliary evidence around the full proof replay. |
 | `replay-status.json` | Last recorded replay stage, whether in-memory kernel replay completed, whether all post-replay gates completed, and an error string where available. |
 
 Declaration reports retain universe parameters, full raw type/proof expressions, and
@@ -100,7 +145,8 @@ measurements, and logs for 30 days.
 If kernel replay itself fails, the driver cannot promise a completed `.olean` checkpoint:
 the replay API has not returned a checked environment. The diagnostic files preserve
 the selection and mismatch evidence for that case. They are never treated as accepted
-proof inputs.
+proof inputs. Closure-selection exceptions now also record their exact error text in
+`replay-status.json` before the run fails.
 
 ## Validation scope
 
@@ -109,3 +155,9 @@ preservation of the existing gates. Local preparation compared the protected dec
 bodies with the pinned failed driver and found them unchanged. No local Lean build or
 kernel replay was performed during preparation. The workflow's cheap driver check and
 subsequent receipts provide the execution evidence for the published revision.
+
+The helper-auxiliary follow-up is prepared without a local Lean run. Python checks
+exercise receipt-marker acceptance and rejection, and source comparisons preserve the
+constructor, instance-anchor, theorem-identity, exact stable-type, standard-axiom, and
+independent replay gates. Passing these preparation checks does not certify that the
+archived helper auxiliaries equal the native ones or that the full replay succeeds.

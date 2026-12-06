@@ -32,6 +32,8 @@ PROVIDERS = (CHALLENGE_OWNER, DELTA, SOLUTION)
 ANCHORS = ["NumberField.instCommRingAdeleRing", "NumberField.IdeleGroup.principalSubgroup",
            "IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt"]
 HELPERS = [f"HeckeSevenEighths.{name}" for name in ("HeckeCharacter", "IsUnramifiedAt", "primeValue", "coeff")]
+REQUIRED_HELPER_PROOFS = {"HeckeSevenEighths.HeckeCharacter._proof_1",
+                         *(f"HeckeSevenEighths.coeff._proof_{index}" for index in range(1, 4))}
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 AXIOMS = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
 
@@ -140,6 +142,20 @@ def theorem_axioms(log):
             for name, bits in AXIOMS.findall(log.read_text(encoding="utf-8"))}
 
 
+def helper_proof_agreements(lines):
+    prefix = "HU_NATIVE_HELPER_PROOF_AGREEMENT "
+    names = [line.removeprefix(prefix) for line in lines if line.startswith(prefix)]
+    unique = set(names)
+    require(REQUIRED_HELPER_PROOFS <= unique,
+            "The native helper auxiliary proofs lack their exact type-and-body checks.")
+    require(all(name.rpartition(".")[0] in HELPERS
+                and name.rpartition(".")[2].startswith("_proof_") for name in unique),
+            "A helper proof agreement names a declaration outside the exact helper scope.")
+    require(all(names.count(name) == 2 for name in unique),
+            "Every helper auxiliary proof must agree before and after replay.")
+    return sorted(unique)
+
+
 def issue(workspace):
     interface = workspace / "interface.log"
     full = workspace / "transport.log"
@@ -154,6 +170,9 @@ def issue(workspace):
             == expected_helpers * 2 and "HU_NATIVE_INTERFACE_AGREEMENT" in data,
             "The four native helper definitions must agree before and after the exact instance replay.")
     lines = full.read_text(encoding="utf-8").splitlines()
+    helper_proofs = helper_proof_agreements(data)
+    require(helper_proof_agreements(lines) == helper_proofs,
+            "The helper auxiliary proof sets differ between the interface and full proof replay.")
     expected_anchors = {"HU_NATIVE_INSTANCE_ANCHOR " + name for name in ANCHORS}
     require(expected_anchors <= set(data) and expected_anchors <= set(lines),
             "The archived instance anchors must agree in both checked contexts.")
@@ -169,6 +188,7 @@ def issue(workspace):
         "sourceExportSha256": EXPORT_SHA, "originalStableReceiptArtifact": VERDICT_ID,
         "stableLeanCommit": LEAN, "stableMathlibCommit": MATHLIB, "nativeDefinitionOwner": CHALLENGE_OWNER,
         "nativeHelpers": HELPERS, "originalTheorem": THEOREM,
+        "nativeHelperProofs": helper_proofs,
         "instanceAnchors": ANCHORS, "nativeTheoremInterfaces": interfaces, "axiomReports": formulas,
         "sourceSha256": {filename: digest(HERE / filename) for filename in
             ("HuNativeReplay.lean", "HeckeStableChallenge.lean", "HeckeSevenEighthsSolution.lean", "ReplayOne.lean")},

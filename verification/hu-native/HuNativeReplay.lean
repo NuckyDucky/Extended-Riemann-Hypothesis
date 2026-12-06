@@ -22,6 +22,12 @@ private def coeffProofs : Array Name :=
   #[`HeckeSevenEighths.coeff._proof_1, `HeckeSevenEighths.coeff._proof_2,
     `HeckeSevenEighths.coeff._proof_3]
 
+-- These auxiliaries occur in the elaborated helper definitions. Reusing their
+-- names is permitted only after checking their original theorem types and bodies.
+private def isHelperProof : Name → Bool
+  | .str parent leaf => helpers.contains parent && leaf.startsWith "_proof_"
+  | _ => false
+
 private def root : Name := `HeckeSevenEighths.heckeL_zeroFree
 private def stableStatement : Name := `HeckeSevenEighths.heckeL_zeroFreeStatement
 private def adeleInstance : Name := `NumberField.instCommRingAdeleRing
@@ -71,7 +77,8 @@ private def compatible (env : Environment) (old native : ConstantInfo) : Bool :=
   match old, native with
   | .defnInfo a, .defnInfo b => sameExpr env old native a.value b.value
   | .thmInfo a, .thmInfo b =>
-    !coeffProofs.contains a.name || (a.type == b.type && a.value == b.value)
+    !(coeffProofs.contains a.name || isHelperProof a.name) ||
+      (a.levelParams == b.levelParams && a.type == b.type && a.value == b.value)
   | .axiomInfo a, .axiomInfo b => standard.contains a.name && a.name == b.name
   | .quotInfo a, .quotInfo b => a.kind == b.kind
   | .opaqueInfo a, .opaqueInfo b => sameExpr env old native a.value b.value
@@ -150,6 +157,18 @@ private def helperAgreement (env : Environment) (archive : Constants)
         compatible env (relocate moved (.thmInfo original)) (.thmInfo current) do
       throw (IO.userError s!"Original coefficient proof type, value, or native owner differs: {name}")
     IO.println s!"HU_NATIVE_COEFF_PROOF_AGREEMENT {name}"
+  for (name, info) in archive do
+    if !isHelperProof name then continue
+    let .thmInfo original := info |
+      throw (IO.userError s!"Original helper auxiliary is not a theorem: {name}")
+    let some (.thmInfo current) := env.find? name |
+      throw (IO.userError s!"Missing stable native helper proof {name}")
+    let some owner := env.getModuleIdxFor? name |
+      throw (IO.userError s!"Missing stable helper proof owner {name}")
+    unless !moved.contains name && env.allImportedModuleNames[owner.toNat]! == `HeckeStableChallenge &&
+        compatible env (relocate moved (.thmInfo original)) (.thmInfo current) do
+      throw (IO.userError s!"Original helper proof universe parameters, type, value, or native owner differs: {name}")
+    IO.println s!"HU_NATIVE_HELPER_PROOF_AGREEMENT {name}"
 
 private def checkedInstanceSupport (env : Environment) (archive : Constants) (instanceName : Name) :
     IO (Environment × NameSet) := do
@@ -223,7 +242,10 @@ private def canonicalOwner (env : Environment) (name : Name) : Bool :=
   | none => false
   | some owner =>
     let moduleName := env.allImportedModuleNames[owner.toNat]!
-    ((helpers.contains name || coeffProofs.contains name) && moduleName == `HeckeStableChallenge) ||
+    ((helpers.contains name || coeffProofs.contains name ||
+        (isHelperProof name && match env.find? name with
+          | some (.thmInfo _) => true
+          | _ => false)) && moduleName == `HeckeStableChallenge) ||
       moduleName == `Batteries.Classes.RatCast ||
       [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
 
@@ -373,6 +395,33 @@ private def declarationDiagnostic (info : ConstantInfo) : Json :=
       | some value => toJson (reprStr value)
       | none => Json.null)]
 
+private def saveHelperProofDiagnostics (env : Environment) (archive : Constants)
+    (moved : NameSet) (phase : String) : IO Unit := do
+  let mut declarations : Array Json := #[]
+  for (name, original) in archive do
+    if !isHelperProof name then continue
+    let saved := relocate moved original
+    let native := env.find? name
+    let owner := (env.getModuleIdxFor? name).map fun index =>
+      env.allImportedModuleNames[index.toNat]!.toString
+    declarations := declarations.push <| Json.mkObj [
+      ("name", toJson name.toString),
+      ("relocated", toJson (moved.contains name)),
+      ("nativeOwner", toJson owner),
+      ("exactLevelParameters", toJson (native.any fun info => saved.levelParams == info.levelParams)),
+      ("exactType", toJson (native.any fun info => saved.type == info.type)),
+      ("exactValue", toJson (native.any fun info => saved.value? == info.value?)),
+      ("original", declarationDiagnostic original),
+      ("native", match native with
+        | some info => declarationDiagnostic info
+        | none => Json.null),
+      ("renamed", declarationDiagnostic saved)]
+  writeDiagnostic s!"helper-proofs-{phase}.json" <| Json.mkObj [
+    ("schema", toJson "hu-helper-proof-agreement-v1"),
+    ("accepted", toJson false),
+    ("phase", toJson phase),
+    ("declarations", Json.arr declarations)]
+
 private def saveLayoutDiagnostics (env : Environment) (archive : Constants)
     (recursors : Recursors) (selected : Constants) (moved : NameSet) (phase : String) : IO Unit := do
   let parents : Array Name := #[`MulEquivClass, `AddEquivClass]
@@ -436,6 +485,7 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
   IO.println s!"HU_NATIVE_PARSED declarations={exported.constMap.size}"
   let base ← nativeEnvironment true
   IO.println s!"HU_NATIVE_MATHLIB_CONTEXT imports={base.allImportedModuleNames.size}"
+  saveHelperProofDiagnostics base exported.constMap {} "proof-before"
   helperAgreement base exported.constMap
   let (env, alreadyChecked) ← prepareInstanceAnchors base exported.constMap
   verifyInstanceAnchors env exported.constMap alreadyChecked
@@ -443,8 +493,12 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
   let recursors := recursorsFor exported.constMap
   saveLayoutDiagnostics env exported.constMap recursors {} alreadyChecked "before"
   saveReplayStatus "closure-selection" false false
-  let (selected, moved) ← closedDelta env exported.constMap recursors
-    (#[root] ++ helpers.toArray) (alreadyChecked.insert root) alreadyChecked {}
+  let (selected, moved) ← try
+    closedDelta env exported.constMap recursors
+      (#[root] ++ helpers.toArray) (alreadyChecked.insert root) alreadyChecked {}
+  catch error =>
+    saveReplayStatus "closure-selection-failed" false false (toString error)
+    throw error
   saveLayoutDiagnostics env exported.constMap recursors selected moved "selected"
   let mut renamed : Constants := {}
   for (_, originalInfo) in selected do
@@ -462,6 +516,7 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
   let checked := Environment.ofKernelEnv checkedKernel
   try
     verifyInstanceAnchors checked exported.constMap moved
+    saveHelperProofDiagnostics checked exported.constMap moved "proof-after"
     helperAgreement checked exported.constMap moved
     verifyTheorem exported.constMap checked moved root stableStatement
   catch error =>
@@ -483,9 +538,11 @@ def run : List String → IO Unit
   | ["interface", source] => do
     let exported ← readExport source
     let base ← nativeEnvironment false
+    saveHelperProofDiagnostics base exported.constMap {} "interface-before"
     helperAgreement base exported.constMap
     let (checked, moved) ← prepareInstanceAnchors base exported.constMap
     verifyInstanceAnchors checked exported.constMap moved
+    saveHelperProofDiagnostics checked exported.constMap moved "interface-after"
     helperAgreement checked exported.constMap moved
     IO.println "HU_NATIVE_INTERFACE_AGREEMENT"
   | ["proof", source, target] => replayProof source target
