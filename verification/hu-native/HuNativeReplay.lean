@@ -546,12 +546,12 @@ private def requireExactStatement (env : Environment) (type : Expr)
   writeJson report <| Json.mkObj (fields ++ [
     ("comparisonCompleted", toJson false), ("status", toJson "comparison-started")])
   match Kernel.isDefEq env {} type (mkConst stableStatement) with
-  | .ok matches =>
+  | .ok isExact =>
     writeJson report <| Json.mkObj (fields ++ [
       ("comparisonCompleted", toJson true),
-      ("status", toJson (if matches then "match" else "mismatch")),
-      ("matches", toJson matches)])
-    unless matches do
+      ("status", toJson (if isExact then "match" else "mismatch")),
+      ("matches", toJson isExact)])
+    unless isExact do
       throw (IO.userError s!"The original transported theorem has a completed exact-interface mismatch: {stableStatement}")
   | .error error =>
     let message ← (error.toMessageData {}).toString
