@@ -1,0 +1,596 @@
+{
+  "archiveCommit": "2636a3adecd9f8a2f4802e239291e1aa0fd47dc6",
+  "publishedInputs": {
+    "verification/stable-prime-horn-all-ranks/plan.json": "5af1a681d7215f454a7f46d14b9e31b17f34f4b08335005cd082f3e8a520a98e",
+    "verification/stable-prime-horn-all-ranks/replay.py": "369529c9183dfc7e38e6d23fe75d5676120cb8e8a3a959a53b132116332239f2",
+    "verification/stable-prime-horn-all-ranks/ReplayOne.lean": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+    "verification/stable-sextic-root-window/plan.json": "fa0cc2b00360e918e0dd9e0233424536fd5cc459f28c94c919dae47df3378043",
+    "verification/stable-sextic-root-window/replay.py": "25d2e9313d8446931cffcc5f33e255312ddbb354968a667bce339086b8b9f2fb",
+    "verification/stable-cylinder-readouts/plan.json": "f6977b33dcf89b139fb976eafbe1ca33d7bb899734ef52c79dad644e55bebb0d",
+    "verification/stable-all-field-green-ranks/plan.json": "d0bb4f06680b9ffaa9d9040efa87a55f51decc89e48c1aff9ab04a0e80d38b52",
+    "stable-ports/validation/prime-cylinder/CompactDirichletFieldStatements.lean": "494915fc14f2f57be6cb2e1fcdf18ce515be58f4a235f936b5e342aaaddba081",
+    "stable-ports/validation/prime-cylinder/CompactDirichletFieldLink.lean": "b97aa3e69ecce9919c603d6bfc11a08af3e8d9d86c8953553cb6d670e142aee0",
+    "stable-ports/validation/prime-cylinder/DirectAbelianScope.lean": "79600525cef8544919faad780522a5d1a24807720e6f26b8fbd1b9430faecb95"
+  },
+  "verifiedInputs": {
+    "PrimeHornAllRanks": {
+      "owner": "field",
+      "checkpoint": "6d49183e52259f2713bef3b24cd06ac7dc9aa93cd2a35b29f21ed0ecf5f8b77c",
+      "objects": {
+        "PrimeHornAllRanks.olean": "f75689bdb311bc0a008e7e2e4cc219632cad3c7bb0ae225424d9f60c496f96fc"
+      }
+    },
+    "PrimeHornRankArrivals": {
+      "owner": "field",
+      "checkpoint": "00c4174560464a057f720e8829356a000fd6ca0d5735e67c179e6abd3db18ee9",
+      "objects": {
+        "PrimeHornRankArrivals.olean": "bb7c5343cb396961d6bdcca4f2eae5805405ba514ea55aad95bb1e38839b2886"
+      }
+    },
+    "SexticRootWindowAnalyticBridge": {
+      "owner": "field",
+      "checkpoint": "9ef6a07ff380364ebd4917313637e9ff58d7ab6f861e10f68228eea8c078d0cb",
+      "objects": {
+        "SexticRootWindowAnalyticBridge.olean": "24fa4885743c3b701a5d2b36a79889c868a242156fca2481b15b258a27814c1e"
+      }
+    },
+    "CylinderPrimePairArithmetic": {
+      "owner": "field",
+      "checkpoint": "f3aad602bd77f7c3449566bf77771b057670de1abaff6b6a09f791f816e75df0",
+      "objects": {
+        "CylinderPrimePairArithmetic.olean": "fb84a51a3350bac24b1f8a1d62e322e43f5d998dad9c68f87754e63c38e08f06"
+      }
+    },
+    "ERH.StableCompactDirichlet": {
+      "owner": "compact",
+      "checkpoint": "1e5f11a2280852aaa3cccd82c98a5b8f73521fb7ac6974cd7a11540c93ec5b55",
+      "objects": {
+        "StableCompactDirichlet.olean": "7ef126f602bc63debaa2291ef20017ad00bcdbdcdab229152e8eb1edc73e259c"
+      }
+    },
+    "CompactDirichletFieldStatements": {
+      "owner": "field",
+      "checkpoint": "da16e191318aad0f777d0cf23c1ab39b2f3bc05911357662957333bf315dae2f",
+      "objects": {
+        "CompactDirichletFieldStatements.olean": "9a39b5f204d573027ce1372cc6c4579b9dc0d72265067faa347015f9d150cd25"
+      }
+    },
+    "DirectAbelianScope": {
+      "owner": "field",
+      "checkpoint": "937c04a8b096661e79bc253aa276337c37470c1de29d769406695df1b505e2e2",
+      "objects": {
+        "DirectAbelianScope.olean": "89329a3780645eea3617e792bdd57329ae8fa9d7e11a06a8ed8383cfc9798d07"
+      }
+    },
+    "NonCMFieldDescent": {
+      "owner": "field",
+      "checkpoint": "ebe1bad7ddf28d4493ba3a32413a0aff79ce39b11d4e497751f80d56fe26c48e",
+      "objects": {
+        "NonCMFieldDescent.olean": "41f587805bd82e2b4a0cf88aa0bc6162f7df056de0ea36527c75f37faf046afb"
+      }
+    },
+    "AllFieldGreenRanks": {
+      "owner": "field",
+      "checkpoint": "eee67884b3ca6bcdc05a262a116f015e8427692d3cbe9fee11b949b552fd448c",
+      "objects": {
+        "AllFieldGreenRanks.olean": "733e7c3a1640de08450e4045806fa4043ea9d68a1c64ee09831e073c3ef1550d"
+      }
+    },
+    "DedekindRelativeNonsplitArea": {
+      "owner": "field",
+      "checkpoint": "32ecb84b2c3b1747e5c1ce79a2af80fc53833222e4aefae9185deb589cc02006",
+      "objects": {
+        "DedekindRelativeNonsplitArea.olean": "fb7a823a58253f6d738701c36a7bf190787b1853cdefceb880768d9c943e48ee"
+      }
+    },
+    "CompactDirichletFieldLink": {
+      "owner": "field",
+      "checkpoint": "080cb67c4d4ff133a586829b2d8bff832a868f716c124f8478d8f071e9a639a1",
+      "objects": {
+        "CompactDirichletFieldLink.olean": "c18903be71d51a4692ffd2933edfa399a80d895033bab79e2cf1bdfa5351bd3a"
+      }
+    },
+    "CylinderStabilizedAxis": {
+      "owner": "field",
+      "checkpoint": "46d5ccce8a4b529393084ce27af0bfa6612e63e2810fa301a569850be1d5d159",
+      "objects": {
+        "CylinderStabilizedAxis.olean": "9599b08740a4f97eba9fd48730fbfad919f8f2db53d413de62444665a222f124"
+      }
+    },
+    "CylinderPrimePairOverlap": {
+      "owner": "field",
+      "checkpoint": "f54e9d0d98519196c4551fe89b3ca3d9e6036b78eb13fdd704b0edff33641848",
+      "objects": {
+        "CylinderPrimePairOverlap.olean": "5fa4ed4648922cb7f288bc1d1579141d866b699e12772830eb19004c1b190d00"
+      }
+    }
+  },
+  "objectOwners": {
+    "field": {
+      "files": 3797,
+      "objectFamilies": 1443,
+      "sha256": "23687eac0a75325ecc2f689ef1adc3948bff53186bb22c81bdfddc8f0d3f7e0f"
+    },
+    "compact": {
+      "files": 795,
+      "objectFamilies": 795,
+      "sha256": "5503a747ddb843ee14aced12fd0116d248691cf42c86c784b089cb10bd047c55"
+    }
+  },
+  "originalAcceptedSha256": {
+    "field-results-rank-and-tensor-435": "b493bc41951e41f2a1c463cc135bf4d0212fbb066dee0118933d4969be3aa0b6",
+    "field-results-index-435": "6d563e8baf5d4e294cd8ee957653078bbc27d251bf6b1170cf01f0ed913af734"
+  },
+  "modules": [
+    {
+      "module": "CylinderRankAreaCriterion",
+      "sourceSha256": "456ab396e1db9b0522ce8c491a64c0434a4b68e5b5b56b4854f18ad0f4544179",
+      "imports": [
+        "PrimeHornAllRanks",
+        "SexticRootWindowAnalyticBridge"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/PrimeCylinderAudit.lean",
+          "archiveSha256": "0672ceaf8dc5ef14de1806a071cd774e458e43f67e0ae4debc7fad24a2c324c7",
+          "originalOffset": 13112,
+          "length": 347,
+          "bodySha256": "58658fa0ad4932bd2e3d44abbfa61f656f1913ee8d2bb9a299052cebb12de4ca",
+          "effectiveOffset": 146
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "PrimeHorn.CylinderAudit.sexticRH_of_rational_dirichlet_and_rank_area": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "6e4d246214e6d340d5a2635463d2302b49075ae89d4f414d9b82d3d3b850f3b0",
+      "originalReceiptSha256": "7786d38d433dcbbf3c133115d87c3313220204feaa05c347361f755b70661014",
+      "windowsProof": {
+        "module": "CylinderRankAreaCriterion",
+        "key": "a914b62da1ad4f0e396e3f45c3d66f02148dcadc5177a5b56952680b0fb1a05f",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "CylinderRankAreaCriterion",
+          "sourceSha256": "456ab396e1db9b0522ce8c491a64c0434a4b68e5b5b56b4854f18ad0f4544179",
+          "dependencies": {
+            "PrimeHornAllRanks": "6d49183e52259f2713bef3b24cd06ac7dc9aa93cd2a35b29f21ed0ecf5f8b77c",
+            "SexticRootWindowAnalyticBridge": "9ef6a07ff380364ebd4917313637e9ff58d7ab6f861e10f68228eea8c078d0cb"
+          }
+        },
+        "checkpoint": "d31560d14e13228a0ae6d2c116eea1bf9603937a15d9b05e08ce86bdc7881879",
+        "objects": {
+          "CylinderRankAreaCriterion.olean": "72f5b43a66685a5bd87ab4ac6a8a3cbdc90b2f00d478edf87bea05271fa9fddc"
+        },
+        "logSha256": "08e5cbaab55a100bf8cab58a9bf762194fb90a9881840a10e143cc93cff9fff4",
+        "seconds": 66.92,
+        "time": "2026-12-04T19:03:44+00:00"
+      }
+    },
+    {
+      "module": "CylinderTraceConjugate",
+      "sourceSha256": "94a9e84209967ff17b1f02ca3a33330da5e1625ca02d31d4e5e8ebc5ee16402d",
+      "imports": [
+        "PrimeHornRankArrivals"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/PrimeHornRankArrivals.lean",
+          "archiveSha256": "c2421270bb6fd37285be156abb1f5f1b66e034f5290daa94f532c36d26d33f64",
+          "originalOffset": 5860,
+          "length": 357,
+          "bodySha256": "546813aa5dd5fc4103fb39f038aa29d126645da2978d56d8511480db361390ba",
+          "effectiveOffset": 68
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "PrimeHorn.trace_conjugate_square": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "97864dc0cd06dfbb120d55cecca6364fdd1471caa482a3f5cfc09dba2cf50e00",
+      "originalReceiptSha256": "724f5ab93c71e21798329502544e7da0dd31186e0d3d5a03cae9e70e532e9a89",
+      "windowsProof": {
+        "module": "CylinderTraceConjugate",
+        "key": "aed776d433452241fe604e5fef4d356b3a102b0d3a1ba4282a8254387e2af913",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "CylinderTraceConjugate",
+          "sourceSha256": "94a9e84209967ff17b1f02ca3a33330da5e1625ca02d31d4e5e8ebc5ee16402d",
+          "dependencies": {
+            "PrimeHornRankArrivals": "00c4174560464a057f720e8829356a000fd6ca0d5735e67c179e6abd3db18ee9"
+          }
+        },
+        "checkpoint": "d18a2ff5d38f1546cfb7c6e4e4b5e2df445f0d8bc30213fe22bbd312ce9a38ea",
+        "objects": {
+          "CylinderTraceConjugate.olean": "4f378acec1410e80e3b5f1ae59028ec7100b244407b2f7e6c43675d568955d7d"
+        },
+        "logSha256": "9044acf574a90fcf072e132f85a443c153158116696d61e4e5dfd710f602954d",
+        "seconds": 80.45,
+        "time": "2026-12-04T19:05:05+00:00"
+      }
+    },
+    {
+      "module": "CylinderTensorWeight",
+      "sourceSha256": "5e5f606d711b785fe0c8de5208942d504889fee1796abd80392bdb284aaa1ea3",
+      "imports": [
+        "PrimeHornRankArrivals",
+        "CylinderTraceConjugate",
+        "CylinderPrimePairArithmetic"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/CylinderTensorWeight.lean",
+          "archiveSha256": "333d5abb2873753211c9f581e7924d878868bda0ba4f849ff66a830989b8c639",
+          "originalOffset": 29,
+          "length": 1485,
+          "bodySha256": "052e55aff2223be3f71c286adffb6cb0d18dde28e91739f25cd403587e70f982",
+          "effectiveOffset": 94
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "FieldTarget.CylinderWindows.baseline_sub_tensor": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.painted_baseline_sub_tensor": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "62b0aebbeca741d1ef9251e582482d59be0622048699c8537c899453590e5b2b",
+      "originalReceiptSha256": "3643b976b73f5fa050902b8c00d19d5e1550caeab2ec5868b95bd4f9540c7b7f",
+      "windowsProof": {
+        "module": "CylinderTensorWeight",
+        "key": "754dbe69a4cc028f305167a4bef2bd768d5574a8e823c9b5e86247906560076d",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "CylinderTensorWeight",
+          "sourceSha256": "5e5f606d711b785fe0c8de5208942d504889fee1796abd80392bdb284aaa1ea3",
+          "dependencies": {
+            "PrimeHornRankArrivals": "00c4174560464a057f720e8829356a000fd6ca0d5735e67c179e6abd3db18ee9",
+            "CylinderTraceConjugate": "d18a2ff5d38f1546cfb7c6e4e4b5e2df445f0d8bc30213fe22bbd312ce9a38ea",
+            "CylinderPrimePairArithmetic": "f3aad602bd77f7c3449566bf77771b057670de1abaff6b6a09f791f816e75df0"
+          }
+        },
+        "checkpoint": "6a4b8931dca1a2ac32e853661dd3d32fad6e770986a0ce1457c2648fbc5314ef",
+        "objects": {
+          "CylinderTensorWeight.olean": "0ef6a9ae370a2f60c4a84d60b22f5177a2aa620a4d523e54e962e1b2dd203aef"
+        },
+        "logSha256": "d00cc6652d1304cefb92397ec2a44545d9ff9f0546f51808cc70aecf613cf1d3",
+        "seconds": 62.67,
+        "time": "2026-12-04T19:06:07+00:00"
+      }
+    },
+    {
+      "module": "NonCMFieldRelativeArea",
+      "sourceSha256": "2a6126d831dbc9142ea22e921b776fffb15d7980957df4e5e3b3d889f60bba7b",
+      "imports": [
+        "NonCMFieldDescent",
+        "DedekindRelativeNonsplitArea"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/NonCMFieldDescent.lean",
+          "archiveSha256": "f817be4eeb27927410e2ac6932d5d565015fbd08b53f6c024788a5cd45c8bbff",
+          "originalOffset": 5846,
+          "length": 975,
+          "bodySha256": "b025ab32decf825554c6e86c31d2298d6f5a35e26447c9f61a87fbb2cfb9dce9",
+          "effectiveOffset": 265
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "FieldTarget.allRH_of_dirichlet_and_twelfth_root_sextic_relative_area": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "4f049e34f0554ae7a4a63ccb1b523857cd54e3cee3cab52cbf20e87e06361926",
+      "originalReceiptSha256": "a86ceb98b78bec13b271eaf3fad664a50fb60ad3882d889f06a87ab14e4e2cd2",
+      "windowsProof": {
+        "module": "NonCMFieldRelativeArea",
+        "key": "7c52b42c23e1edfd7b13fe675434b59adc60ee453354982bcf843fa7adb5bd35",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "NonCMFieldRelativeArea",
+          "sourceSha256": "2a6126d831dbc9142ea22e921b776fffb15d7980957df4e5e3b3d889f60bba7b",
+          "dependencies": {
+            "NonCMFieldDescent": "ebe1bad7ddf28d4493ba3a32413a0aff79ce39b11d4e497751f80d56fe26c48e",
+            "DedekindRelativeNonsplitArea": "32ecb84b2c3b1747e5c1ce79a2af80fc53833222e4aefae9185deb589cc02006"
+          }
+        },
+        "checkpoint": "216209186bc5af2effa3a19776387bd9a67e106cddf14604fa0ae70d9f672b3d",
+        "objects": {
+          "NonCMFieldRelativeArea.olean": "68d5e28401f683f30befe04301dee39772dc0513b05d4292afb67968a84fb40e"
+        },
+        "logSha256": "b80698ee04e5a29795bc67611a1209069299480032048c84c4be799487bc088a",
+        "seconds": 61.67,
+        "time": "2026-12-04T19:07:13+00:00"
+      }
+    },
+    {
+      "module": "DirichletFieldApplications",
+      "sourceSha256": "57b414c3c4f796eab2fd6138ebfe6b5d4bcf93b60e2be098b9e31b94f1284ee2",
+      "imports": [
+        "CompactDirichletFieldLink",
+        "CylinderRankAreaCriterion",
+        "NonCMFieldRelativeArea"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/DirichletFieldApplications.lean",
+          "archiveSha256": "368dbdaa93bd0333ec3b2dff122e2d35bfaa9e94caf9cfffdc388911b38e5a31",
+          "originalOffset": 1847,
+          "length": 954,
+          "bodySha256": "91bdf9c19d3da99ea288ff18e99e4fd26eb6df742b97b0a03c364f5983b70989",
+          "effectiveOffset": 192
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "FieldTarget.compactLFunction_eq_field_off_one": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.publishedDirichletOnFieldPin": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.sexticRH_of_all_green_areas": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.allRH_of_twelfth_root_sextic_relative_area": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "20233946a4970cf32ae434ce893847b2111a9585b30f15b984361fcecaf3361f",
+      "originalReceiptSha256": "22936c13bd298d8e188e910bb55c5f5679a46ef68f7165544a9979cc1cd9b042",
+      "windowsProof": {
+        "module": "DirichletFieldApplications",
+        "key": "0e1dfb57180492f80d6b5aa14dc5d0289a3992f0a541f64cf4f82de2da2544c3",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "DirichletFieldApplications",
+          "sourceSha256": "57b414c3c4f796eab2fd6138ebfe6b5d4bcf93b60e2be098b9e31b94f1284ee2",
+          "dependencies": {
+            "CompactDirichletFieldLink": "080cb67c4d4ff133a586829b2d8bff832a868f716c124f8478d8f071e9a639a1",
+            "CylinderRankAreaCriterion": "d31560d14e13228a0ae6d2c116eea1bf9603937a15d9b05e08ce86bdc7881879",
+            "NonCMFieldRelativeArea": "216209186bc5af2effa3a19776387bd9a67e106cddf14604fa0ae70d9f672b3d"
+          }
+        },
+        "checkpoint": "d2be9f89230a09cda03419287feac019653d669b02acf48411b02c1788bb09e5",
+        "objects": {
+          "DirichletFieldApplications.olean": "a18818b67e05b152a3826046a32a12b8732de3871b93512953691e5b8c461071"
+        },
+        "logSha256": "20e19b21b426a981f2b066ad4c101367553aeb6899bf3fc463d65305e6548867",
+        "seconds": 62.76,
+        "time": "2026-12-04T19:08:15+00:00"
+      }
+    },
+    {
+      "module": "CylinderDyadicWindows",
+      "sourceSha256": "e39040d2683b359f6ed0fed5477c65809e4c1c0b8212fd1e6e0580b288349634",
+      "imports": [
+        "DirichletFieldApplications",
+        "AllFieldGreenRanks",
+        "CylinderTensorWeight"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/CylinderDyadicWindows.lean",
+          "archiveSha256": "e39040d2683b359f6ed0fed5477c65809e4c1c0b8212fd1e6e0580b288349634",
+          "originalOffset": 0,
+          "length": 6411,
+          "bodySha256": "e39040d2683b359f6ed0fed5477c65809e4c1c0b8212fd1e6e0580b288349634",
+          "effectiveOffset": 0
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "FieldTarget.CylinderWindows.windowBudget_of_dyadicBudget": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.dyadicBudget_of_windowBudget": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.sextic_dyadic_iff": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.sexticRH_of_dyadic_cylinder": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.allRH_of_field_dyadic_cylinders": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "51f19e028786ea01dbd9902f2855dfc72e8b12812b25c74b767e8d9ef9785340",
+      "originalReceiptSha256": "5005d25d63699d9bb917648ea1fee5afc78a0438bfbcb2a44efff3f4b27c7c99",
+      "windowsProof": {
+        "module": "CylinderDyadicWindows",
+        "key": "603b8eb641143191059e491dfcadba4c313f702478e36d45de6259b8c139fc4e",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "CylinderDyadicWindows",
+          "sourceSha256": "e39040d2683b359f6ed0fed5477c65809e4c1c0b8212fd1e6e0580b288349634",
+          "dependencies": {
+            "DirichletFieldApplications": "d2be9f89230a09cda03419287feac019653d669b02acf48411b02c1788bb09e5",
+            "AllFieldGreenRanks": "eee67884b3ca6bcdc05a262a116f015e8427692d3cbe9fee11b949b552fd448c",
+            "CylinderTensorWeight": "6a4b8931dca1a2ac32e853661dd3d32fad6e770986a0ce1457c2648fbc5314ef"
+          }
+        },
+        "checkpoint": "16bc379b0a739a6222f894ced9338d94714deeed226a688b642c441dc48280fb",
+        "objects": {
+          "CylinderDyadicWindows.olean": "30f1d24e32e7152e6f28072d704e7d517f5244916e3241f6b7f9796cef2e21ab"
+        },
+        "logSha256": "19fd15847bf5249fcf74630a9b06840dff7e990027235e09ca103c479d1413e5",
+        "seconds": 63.41,
+        "time": "2026-12-04T19:09:19+00:00"
+      }
+    },
+    {
+      "module": "FieldResults",
+      "sourceSha256": "c2c88d5aa8da4bde98331bd513f999da340980a061bb54160b491660a45eadb6",
+      "imports": [
+        "DirectAbelianScope",
+        "CylinderStabilizedAxis",
+        "CylinderDyadicWindows",
+        "CylinderPrimePairOverlap"
+      ],
+      "retainedBlocks": [
+        {
+          "path": "validation/prime-cylinder/FieldResults.lean",
+          "archiveSha256": "c2c88d5aa8da4bde98331bd513f999da340980a061bb54160b491660a45eadb6",
+          "originalOffset": 0,
+          "length": 2951,
+          "bodySha256": "c2c88d5aa8da4bde98331bd513f999da340980a061bb54160b491660a45eadb6",
+          "effectiveOffset": 0
+        }
+      ],
+      "memoryMiB": 5500,
+      "namedAxioms": {
+        "FieldTarget.linked_abelian_result": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.linked_discriminant23_base": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.shell_from_normal_and_corner": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "PrimeHorn.PrimePair.area_add_overlap_le": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "PrimeHorn.PrimePair.strict_saving_47_59": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.Results.sexticRH_of_pair_budget": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "FieldTarget.CylinderWindows.allRH_of_field_dyadic_cylinders": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "buildLogSha256": "6671980b356aa2761d71fdd70a0727ee4eeedd083ca2f76267d25518154a2ae2",
+      "originalReceiptSha256": "85594bd7275de41d3f931bc298867073f1d68ff8931a5b41b8a2ec604f8ca26b",
+      "windowsProof": {
+        "module": "FieldResults",
+        "key": "0ff710e26d5c21b31defa144c5602424db91e3ca7e4932315178f08019998884",
+        "verifiedInputs": {
+          "compiler": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+          "compilerSha256": "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea",
+          "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "manifestSha256": "f93357bfedb0039021389e8fd73a6775d2420b85bae7416de3ce2277c63cd62c",
+          "driverSha256": "a5d176344f37d521dc43b7d467406db7fb14da58b8b00d92a88ba210e33f903a",
+          "checkerSha256": "35b3db82889aeded65b652cf2ad86a0e0c0ffdc62746b7bd7ece151c072bb56f",
+          "upstreamLeanArgs": [
+            "--tstack=65536"
+          ],
+          "module": "FieldResults",
+          "sourceSha256": "c2c88d5aa8da4bde98331bd513f999da340980a061bb54160b491660a45eadb6",
+          "dependencies": {
+            "DirectAbelianScope": "937c04a8b096661e79bc253aa276337c37470c1de29d769406695df1b505e2e2",
+            "CylinderStabilizedAxis": "46d5ccce8a4b529393084ce27af0bfa6612e63e2810fa301a569850be1d5d159",
+            "CylinderDyadicWindows": "16bc379b0a739a6222f894ced9338d94714deeed226a688b642c441dc48280fb",
+            "CylinderPrimePairOverlap": "f54e9d0d98519196c4551fe89b3ca3d9e6036b78eb13fdd704b0edff33641848"
+          }
+        },
+        "checkpoint": "71a9c863b0224ad867860742afa77100a58c6257510075dc9af72e532997317c",
+        "objects": {
+          "FieldResults.olean": "f6dc80af87546f86add512fba56c14340af7e88f5392158e1d79caee1a6f8faa"
+        },
+        "logSha256": "6909db989ba304974676fb9195e20239918c76228fa4812077b532670508794f",
+        "seconds": 66.22,
+        "time": "2026-12-04T19:10:25+00:00"
+      }
+    }
+  ]
+}

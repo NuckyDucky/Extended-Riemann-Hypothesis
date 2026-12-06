@@ -1,0 +1,2593 @@
+{
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean": "4.35.0",
+  "proofCommit": "bb333dc2511ba979a53f19b14f4212ab3f198bc3",
+  "roots": [
+    "DottieERHCloseoutAudit",
+    "DottieProductionAudit",
+    "DottieProductionBounds",
+    "DottieProductionField",
+    "DottieProductionJoinOnly",
+    "DottieProductionJoined",
+    "DottieProductionReferenceTight"
+  ],
+  "modules": [
+    {
+      "module": "IdealPrimePowerExponents",
+      "source": "lean-ideal73/IdealPrimePowerExponents.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c3824f8cc4a627d3a39491bd5566301c7c249f5f8a46cc966c8db3d076fa2d23",
+      "imports": []
+    },
+    {
+      "module": "PrimeIdealCoefficient",
+      "source": "lean-ideal73/PrimeIdealCoefficient.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "033b740cdd9b9732fd53cb345739bd82c4247cd13099217e8795f93d6844e68b",
+      "imports": []
+    },
+    {
+      "module": "QuarticModel",
+      "source": "lean-ideal73/QuarticModel.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "aa18e1b4912ad0dd115668ea42b15acb3fab4dc2c403b8e83f68e14d00db12f5",
+      "imports": [
+        "PrimeIdealCoefficient"
+      ]
+    },
+    {
+      "module": "GoodPrime",
+      "source": "lean-ideal73/GoodPrime.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "798347a0fcf89a1e5ceaa98d015de1be5091106a5dfff021b7ff963dab46df80",
+      "imports": []
+    },
+    {
+      "module": "QuarticAt73",
+      "source": "lean-ideal73/QuarticAt73.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a7c38b35f63fc535ceceefae2e3e134514b3b70458e2aeb2b7ca725f9194ce18",
+      "imports": [
+        "QuarticModel",
+        "GoodPrime"
+      ]
+    },
+    {
+      "module": "RelativeQuartic",
+      "source": "lean-ideal73/RelativeQuartic.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "17f053261b76d2aa74fdf42f826eb68e2dae53def0d89ba83ec3142678b95525",
+      "imports": [
+        "QuarticAt73"
+      ]
+    },
+    {
+      "module": "RelativeGaussianBase",
+      "source": "lean-ideal73/RelativeGaussianBase.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d170600e07856f68e1b4748886b1b57c8584ad19c34a6ae2517456adaa8df58f",
+      "imports": [
+        "RelativeQuartic"
+      ]
+    },
+    {
+      "module": "RelativeQuarticIntegerBasis",
+      "source": "stable-ports/lean-ideal73/RelativeQuarticIntegerBasis.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5e9ef765674a14a744e80cfef8f28e9769da7e07f92edf107c92c14bc6ca569a",
+      "imports": [
+        "RelativeGaussianBase"
+      ]
+    },
+    {
+      "module": "GaussianIntegralBasis",
+      "source": "stable-ports/lean-ideal73/GaussianIntegralBasis.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "3f7c8543fc965798f4621bb800570491ef987ec3d929f62225b5255e8f87de4a",
+      "imports": []
+    },
+    {
+      "module": "RelativeQuarticPrimeNorms",
+      "source": "lean-ideal73/RelativeQuarticPrimeNorms.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e08fc0ce83ed278ebe0ab7596c6ba18c4ff09cfc133bae55b948a0e33ab80315",
+      "imports": [
+        "RelativeQuarticIntegerBasis",
+        "GaussianIntegralBasis"
+      ]
+    },
+    {
+      "module": "RelativeQuarticSplitting",
+      "source": "lean-ideal73/RelativeQuarticSplitting.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5ffe4b3b799ec3d19ae99979591a91962fec7df92ed89c6cf3a1a5d9b2f13e9b",
+      "imports": [
+        "RelativeQuarticPrimeNorms"
+      ]
+    },
+    {
+      "module": "RelativeQuarticNormCharacter",
+      "source": "lean-ideal73/RelativeQuarticNormCharacter.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "304db1ce54d6e9fcaf9e7ab9ad19a8ce1b5c6efbcee1c8ebfb5552d578911572",
+      "imports": [
+        "RelativeQuarticSplitting"
+      ]
+    },
+    {
+      "module": "RelativeQuarticSplitPrimes",
+      "source": "lean-ideal73/RelativeQuarticSplitPrimes.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "12d844556365f5b215ef0a0ddc61981d1ecd16de601a35be9db095e8c0612134",
+      "imports": [
+        "RelativeQuarticNormCharacter"
+      ]
+    },
+    {
+      "module": "RelativeQuarticConductorPrimes",
+      "source": "lean-ideal73/RelativeQuarticConductorPrimes.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c39c7bd44beae0814c24537d2fc174da81b6dd71de1be30cdff3f95f673d9ac8",
+      "imports": [
+        "RelativeQuarticSplitPrimes",
+        "RelativeQuarticPrimeNorms"
+      ]
+    },
+    {
+      "module": "ArchivedGaussianIdealCharacter",
+      "source": "lean-ideal73/ArchivedGaussianIdealCharacter.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bf45f69d2687463c534dee55170b565c04b3ea1f35d6bf69c52d6b9adc184bf0",
+      "imports": [
+        "RelativeQuarticConductorPrimes"
+      ]
+    },
+    {
+      "module": "PrimePowerExponents",
+      "source": "lean-ideal73/PrimePowerExponents.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "951b6a7dc855746cca6973f25515bd7722439a0f62988385c242be45a05c6355",
+      "imports": [
+        "IdealPrimePowerExponents"
+      ]
+    },
+    {
+      "module": "FieldTarget",
+      "source": "lean-ideal73/FieldTarget.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6d28c1fad4b93b3284c5dd484ed1cbce65c96754452136c29b2df4389a5a5583",
+      "imports": []
+    },
+    {
+      "module": "FieldCoefficientTransfer",
+      "source": "lean-ideal73/FieldCoefficientTransfer.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7781a3e823c1880ea402df5f668eef207ff30f551ad4173cfc897cec200579c8",
+      "imports": [
+        "FieldTarget",
+        "QuarticModel"
+      ]
+    },
+    {
+      "module": "PrimePowerEulerSeries",
+      "source": "lean-ideal73/PrimePowerEulerSeries.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "1d5c91af2fd31477690c23439aef2f0025bfac8c1d9076a7925f807edd654081",
+      "imports": [
+        "PrimePowerExponents",
+        "FieldCoefficientTransfer"
+      ]
+    },
+    {
+      "module": "QuarticEulerTower",
+      "source": "lean-ideal73/QuarticEulerTower.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "18bd25e463cc826462161544caeef95f70d922d668ad0d406738bb9e9daaa634",
+      "imports": [
+        "RelativeQuarticSplitting",
+        "PrimePowerEulerSeries"
+      ]
+    },
+    {
+      "module": "GaussianBaseEuler",
+      "source": "lean-ideal73/GaussianBaseEuler.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "487ce79b289cf2e907f01655d7162e481b3067018364fb80fec21aa1505290f5",
+      "imports": [
+        "QuarticEulerTower",
+        "RelativeQuarticConductorPrimes"
+      ]
+    },
+    {
+      "module": "QuarticEulerFactorization",
+      "source": "lean-ideal73/QuarticEulerFactorization.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "9ad974841803088f92dbc61b609f951eade6880f455fe6ffedd8b95c672dcaa5",
+      "imports": [
+        "GaussianBaseEuler"
+      ]
+    },
+    {
+      "module": "RelativeQuarticDyadicSign",
+      "source": "lean-ideal73/RelativeQuarticDyadicSign.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "48821a2107a9a3e7b13e473b49006c3f063246b5e9f3b79f4cee1e213ac1b2a7",
+      "imports": [
+        "QuarticEulerFactorization"
+      ]
+    },
+    {
+      "module": "RelativeQuarticInertSign",
+      "source": "lean-ideal73/RelativeQuarticInertSign.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "42dcb6b19867d73398d224d6ad1d5398fbebc922bbd284603f1bcad7bc322727",
+      "imports": [
+        "QuarticEulerFactorization",
+        "RelativeQuarticNormCharacter"
+      ]
+    },
+    {
+      "module": "RelativeQuarticSplitEuler",
+      "source": "lean-ideal73/RelativeQuarticSplitEuler.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "4648144bb5ec3142ab8ada8f6d976653ad97c806fce6f77a1d645ae04fb3c91f",
+      "imports": [
+        "QuarticEulerFactorization"
+      ]
+    },
+    {
+      "module": "GaussianReciprocityNorm",
+      "source": "lean-ideal73/GaussianReciprocityNorm.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8a2499fe6b292a1955f241efdef1b1953a95c62d8cdff82fef70ee3f03227973",
+      "imports": []
+    },
+    {
+      "module": "RelativeQuarticSplitSign",
+      "source": "lean-ideal73/RelativeQuarticSplitSign.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2e83059bb0eb6b1d4e5b3731ac3727b349b938e4abe6ab1ef846be9f4d26d61c",
+      "imports": [
+        "RelativeQuarticSplitEuler",
+        "GaussianReciprocityNorm"
+      ]
+    },
+    {
+      "module": "QuarticArchivedEuler",
+      "source": "lean-ideal73/QuarticArchivedEuler.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8c2830ae47985a03712be09dec28effd6e03a6e71db36e779c51dcde50287c37",
+      "imports": [
+        "ArchivedGaussianIdealCharacter",
+        "RelativeQuarticDyadicSign",
+        "RelativeQuarticInertSign",
+        "RelativeQuarticSplitSign"
+      ]
+    },
+    {
+      "module": "QuarticArchivedPrimePowers",
+      "source": "lean-ideal73/QuarticArchivedPrimePowers.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0280a5a9c1110ff26a476a5b3967436c6628aa5ba81b93474a81006ed3937648",
+      "imports": [
+        "QuarticArchivedEuler"
+      ]
+    },
+    {
+      "module": "GaussianPrimePowerCoefficients",
+      "source": "lean-ideal73/GaussianPrimePowerCoefficients.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "edd9e6db64036e4679ea88fac13e5cd739fbe5a5653f7eabf8c529d97fb22af8",
+      "imports": [
+        "IdealPrimePowerExponents",
+        "QuarticArchivedPrimePowers"
+      ]
+    },
+    {
+      "module": "GaussianQuarterLattice",
+      "source": "lean-ideal73/GaussianQuarterLattice.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "500b906b28525d915f00f9a507be44cd108a8e402bbe9c1af25da9e7b315a5fb",
+      "imports": [
+        "GaussianPrimePowerCoefficients"
+      ]
+    },
+    {
+      "module": "QuarticArchivedCoefficients",
+      "source": "lean-ideal73/QuarticArchivedCoefficients.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6109529a62c8a23bf6619a593903263ae86b7ef96c360b301724048035e587af",
+      "imports": [
+        "GaussianPrimePowerCoefficients"
+      ]
+    },
+    {
+      "module": "IdealNormCoprime",
+      "source": "stable-ports/lean-ideal73/IdealNormCoprime.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e3fc2496f39c09405d6294e2f0bf23ebbcdccc2933cfde3c3e75260446232bc8",
+      "imports": []
+    },
+    {
+      "module": "IdealMul",
+      "source": "lean-ideal73/IdealMul.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bf49c2f878e7c836d2ff114ceb2d2a1ed0c23fea3daf6a6934524cd841f9a8e7",
+      "imports": [
+        "FieldCoefficientTransfer",
+        "IdealNormCoprime"
+      ]
+    },
+    {
+      "module": "QuarticSignedMultiplicativity",
+      "source": "lean-ideal73/QuarticSignedMultiplicativity.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "460fb9af588cb1008f4223e91ffd98cd5ed840c1700bc241e11b3b5d4c4576f7",
+      "imports": [
+        "QuarticArchivedCoefficients",
+        "IdealNormCoprime",
+        "IdealMul"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticLatticeCoefficients",
+      "source": "lean-ideal73/ArchivedQuarticLatticeCoefficients.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8e74021d6d0a5e568bebed4ccc413c498141d13688117799ff0678a213b50abe",
+      "imports": [
+        "GaussianQuarterLattice",
+        "QuarticSignedMultiplicativity"
+      ]
+    },
+    {
+      "module": "DottieRowSign",
+      "source": "stable-ports/lean-ideal73/DottieRowSign.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "00d18f6666bbfff1154489ebb3dc3e7ff6b56421a923e051934ca91da373bddf",
+      "imports": [
+        "RelativeQuarticConductorPrimes"
+      ]
+    },
+    {
+      "module": "DottieTriangleScore",
+      "source": "lean-ideal73/DottieTriangleScore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "4488996901d5db6be51762f8fd83d8c46a0d2c6a671360522b3481d6a1de52db",
+      "imports": [
+        "ArchivedQuarticLatticeCoefficients",
+        "DottieRowSign"
+      ]
+    },
+    {
+      "module": "DottieSymmetricScore",
+      "source": "lean-ideal73/DottieSymmetricScore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "515119ef6a2b4cc73c1722e47ead76eb09d5dd75158fbb4a632db8d00bd938b6",
+      "imports": [
+        "DottieTriangleScore"
+      ]
+    },
+    {
+      "module": "DottieNormLog",
+      "source": "lean-ideal73/DottieNormLog.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "02c2f75467cd029b0fb825586145939e2d5d8ada1f9f5ac332c16bcc5382ea02",
+      "imports": []
+    },
+    {
+      "module": "ArchivedDottieHeight",
+      "source": "lean-ideal73/ArchivedDottieHeight.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c1679abd487345045161a92fa48298b434feacbfe9ab5666593ef30736d24211",
+      "imports": []
+    },
+    {
+      "module": "QuarticFiniteFourier",
+      "source": "lean-ideal73/QuarticFiniteFourier.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ec65035ebb31a688573873af1ed3ea5a14c7ec17f9517f0510cffa1f71f91e35",
+      "imports": []
+    },
+    {
+      "module": "QuarticPrimitive",
+      "source": "lean-ideal73/QuarticPrimitive.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "87b8503dfae6ec5d5ec3347b95e397d48e7b5fe61ab1ae65d80793781fddd6ee",
+      "imports": [
+        "QuarticFiniteFourier"
+      ]
+    },
+    {
+      "module": "GenThetaFE",
+      "source": "lean-ideal73/GenThetaFE.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8a0ed291975d90346899934190124974cd0c9c2f673ec1406c1890b4f331de5b",
+      "imports": []
+    },
+    {
+      "module": "GaussQuad",
+      "source": "lean-ideal73/GaussQuad.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "1f3355e3f3573c06da91b0001775bbf10a760a27cb9ac8bf05949e07436690b4",
+      "imports": [
+        "GenThetaFE"
+      ]
+    },
+    {
+      "module": "GaussPrime",
+      "source": "lean-ideal73/GaussPrime.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b139e39f5a4482976b9164124691c322dc9a4dc2b1b1ff5d6e4ad0ef11db9070",
+      "imports": [
+        "GaussQuad"
+      ]
+    },
+    {
+      "module": "GaussCRT",
+      "source": "lean-ideal73/GaussCRT.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a48a0b3f94d3ae367ba3e443522ec5d570c6f068ecb29e8b49bddfc7e83bc968",
+      "imports": [
+        "GaussPrime"
+      ]
+    },
+    {
+      "module": "MurphyOddStep",
+      "source": "lean-ideal73/MurphyOddStep.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "72d09d4723014343ce7dde589305145118205a01b70a6a6a95f51018c1cbd962",
+      "imports": [
+        "QuarticPrimitive",
+        "GaussCRT"
+      ]
+    },
+    {
+      "module": "QuarticDualArithmetic",
+      "source": "lean-ideal73/QuarticDualArithmetic.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ee6f8806cd2c75ea5fe37c7b4be845ea6b02c9cbdb9299da6416594afa7c2341",
+      "imports": [
+        "ArchivedGaussianIdealCharacter"
+      ]
+    },
+    {
+      "module": "QuarticPoisson",
+      "source": "lean-ideal73/QuarticPoisson.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bfbec94e6c1d8def88b221ceaa7e5a183e639857f6ca4acac46dd515b0220712",
+      "imports": [
+        "QuarticPrimitive",
+        "QuarticDualArithmetic"
+      ]
+    },
+    {
+      "module": "QuarticDualIndex",
+      "source": "lean-ideal73/QuarticDualIndex.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bba430dff676290b18fe330fe7d1a8b358660e3617f7384151a627c4effcb2c7",
+      "imports": [
+        "QuarticPoisson"
+      ]
+    },
+    {
+      "module": "QuarticLatticeTransform",
+      "source": "lean-ideal73/QuarticLatticeTransform.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d22a5826aa8bfd91b6e18ab2495deed6327d9622deae5d0e33adb11af09576b7",
+      "imports": [
+        "QuarticDualIndex"
+      ]
+    },
+    {
+      "module": "QuarticQuadrants",
+      "source": "lean-ideal73/QuarticQuadrants.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "01093b5177e0cb54d7fda6787e7ba991e2bc86ee95b83d7fede7ce6480a191ef",
+      "imports": [
+        "QuarticLatticeTransform"
+      ]
+    },
+    {
+      "module": "ArchivedGaussianSeries",
+      "source": "lean-ideal73/ArchivedGaussianSeries.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5194f9a8e35d08800833d8da117a626fc2682e33795672da8ca21bfe64400996",
+      "imports": [
+        "ArchivedQuarticLatticeCoefficients"
+      ]
+    },
+    {
+      "module": "ArchivedGaussianMellin",
+      "source": "lean-ideal73/ArchivedGaussianMellin.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f0429663166c19a9dcd879b8107a8aeddfb4632a6a7773bc2ac2611b3c77bcdd",
+      "imports": [
+        "ArchivedGaussianSeries"
+      ]
+    },
+    {
+      "module": "ArchivedThetaBounds",
+      "source": "lean-ideal73/ArchivedThetaBounds.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a056a9ed136828ad1571c3881d3928f1b7d4804908eecf8956861d01e33488a9",
+      "imports": [
+        "ArchivedGaussianMellin"
+      ]
+    },
+    {
+      "module": "ArchivedGaussianContinuation",
+      "source": "lean-ideal73/ArchivedGaussianContinuation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b9a0f42f3de8ba366beecce837839aac5112a6d029e3c84a7e798d866d5fbd75",
+      "imports": [
+        "ArchivedThetaBounds"
+      ]
+    },
+    {
+      "module": "ArchivedThetaPoisson",
+      "source": "lean-ideal73/ArchivedThetaPoisson.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "865e3fc0cb5786220e658d013e692579eec8d72550883a031f465411776eae5f",
+      "imports": [
+        "QuarticQuadrants",
+        "ArchivedGaussianContinuation"
+      ]
+    },
+    {
+      "module": "QuarticConductorSign",
+      "source": "lean-ideal73/QuarticConductorSign.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "009a72dd92986d8e632ba9043955022c56b9dfdb9512ba6c3c3fe5598766b97a",
+      "imports": [
+        "MurphyOddStep",
+        "ArchivedThetaPoisson"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticZeroTransport",
+      "source": "lean-ideal73/ArchivedQuarticZeroTransport.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b3baeef74581d769f254b948be2cf011f7f38d8dff49f406c80429bd0918fbf2",
+      "imports": [
+        "QuarticConductorSign"
+      ]
+    },
+    {
+      "module": "ArchivedDottieRing",
+      "source": "lean-ideal73/ArchivedDottieRing.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c68b0b7b15b7dbb897abc948694c9d1ef4773011cb4d77263a0e1f82945b27f4",
+      "imports": [
+        "ArchivedDottieHeight",
+        "ArchivedQuarticZeroTransport"
+      ]
+    },
+    {
+      "module": "ArchivedDottieTailPartition",
+      "source": "lean-ideal73/ArchivedDottieTailPartition.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f9ecb30ab42e82136d832df58d6bcc4a47643f0f9f215f019cdc44fad64bbf5c",
+      "imports": [
+        "ArchivedDottieRing",
+        "ArchivedQuarticLatticeCoefficients"
+      ]
+    },
+    {
+      "module": "DottieLogTrapezoid",
+      "source": "lean-ideal73/DottieLogTrapezoid.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b31da16f345d7424863bc4b144f67daace5a14097e82dfbfbff6fab616d62a9f",
+      "imports": []
+    },
+    {
+      "module": "DottieGammaPhase",
+      "source": "lean-ideal73/DottieGammaPhase.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ce2bdfbe36046fcd19214585153cc31dc7f4113778a2e46de168d2547658466e",
+      "imports": [
+        "DottieLogTrapezoid"
+      ]
+    },
+    {
+      "module": "DottieReferencePhase",
+      "source": "lean-ideal73/DottieReferencePhase.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f4e33eb6c08f4738ac4227f4b5e286b893576ed64a614c35b2a23592cad8f182",
+      "imports": [
+        "ArchivedDottieHeight",
+        "DottieGammaPhase"
+      ]
+    },
+    {
+      "module": "DottieReferencePhaseEnclosure",
+      "source": "lean-ideal73/DottieReferencePhaseEnclosure.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e0988b54e08533ba71a6a9bad380a398e4a18715cc0d6fcf5c0f16e0dec5b1d5",
+      "imports": [
+        "DottieReferencePhase"
+      ]
+    },
+    {
+      "module": "DottieReferenceMoment",
+      "source": "lean-ideal73/DottieReferenceMoment.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "66b47fdb8a4da25fad66ae018c93426a080d6ffe4e25e3ffe41c486cf814ef78",
+      "imports": [
+        "ArchivedDottieTailPartition",
+        "DottieReferencePhaseEnclosure"
+      ]
+    },
+    {
+      "module": "DottieSignedMoments",
+      "source": "lean-ideal73/DottieSignedMoments.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a872eb7631ed857231dc59c87233def09a1fa9a255fb26bbe68dea1e5dd427ef",
+      "imports": [
+        "DottieReferenceMoment"
+      ]
+    },
+    {
+      "module": "DottieCompletedReferencePhase",
+      "source": "lean-ideal73/DottieCompletedReferencePhase.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "60da8ccd24e56b002d424627e55e2ebba207fdb37b8861ae3f56506d42c94316",
+      "imports": [
+        "DottieSignedMoments"
+      ]
+    },
+    {
+      "module": "DottieMomentMass",
+      "source": "lean-ideal73/DottieMomentMass.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0c87d082a0fb00f9df88837b55d5c095d12424f9eb9b063d477e9d85f7a18bcd",
+      "imports": [
+        "DottieSignedMoments"
+      ]
+    },
+    {
+      "module": "DottieHeightPerturbation",
+      "source": "lean-ideal73/DottieHeightPerturbation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a07e26ca5685f9a7fa44f26021d867ac6ab2e3602dc68decdd6622a240a38a6f",
+      "imports": [
+        "DottieMomentMass"
+      ]
+    },
+    {
+      "module": "DottieRationalProjection",
+      "source": "lean-ideal73/DottieRationalProjection.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b566d5dfa0b4d83be9ae52b54df647ab0b9e60557cc74cfd03e273233382f593",
+      "imports": [
+        "DottieCompletedReferencePhase",
+        "DottieHeightPerturbation"
+      ]
+    },
+    {
+      "module": "DottieNormPhase",
+      "source": "lean-ideal73/DottieNormPhase.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f111c3bd1867e717f9e9fb1e54f68dd472f0ad6119db60f8375283b48c3101b5",
+      "imports": [
+        "DottieNormLog",
+        "DottieRationalProjection"
+      ]
+    },
+    {
+      "module": "DottieAngleTicks",
+      "source": "lean-ideal73/DottieAngleTicks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "660b1e7cc84f660cd22122487b76a450ce23222cb7b64b4f85e757189862041c",
+      "imports": [
+        "DottieNormPhase"
+      ]
+    },
+    {
+      "module": "DottieFixedCos",
+      "source": "lean-ideal73/DottieFixedCos.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "92b23c17e86a688820e92a227e6efc1e883219874da5002c2350ec334ea376c7",
+      "imports": []
+    },
+    {
+      "module": "DottieCosRescale",
+      "source": "lean-ideal73/DottieCosRescale.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "480709a395b3284a2e50e1f2810040821ef33310d7f5f3919a75543e3cec5b18",
+      "imports": [
+        "DottieAngleTicks",
+        "DottieFixedCos"
+      ]
+    },
+    {
+      "module": "DottieReferenceWeights",
+      "source": "lean-ideal73/DottieReferenceWeights.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b008438eadceaa730d4ce4b50c6b3f5eab46266cc494c903c777f22f3b4ab225",
+      "imports": [
+        "DottieNormPhase",
+        "DottieCosRescale"
+      ]
+    },
+    {
+      "module": "DottieReferenceScore",
+      "source": "lean-ideal73/DottieReferenceScore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "cb0bf5b496683add9d0eb639fb1ce8d26878654b36f0d6a466095362db95b88e",
+      "imports": [
+        "DottieReferenceWeights",
+        "DottieTriangleScore"
+      ]
+    },
+    {
+      "module": "DottieGenericScore",
+      "source": "lean-ideal73/DottieGenericScore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "4d628200de33b9f293a1a12b84f3ec5cdbe79011cedc1db1334d1b4e0156f061",
+      "imports": [
+        "DottieReferenceScore"
+      ]
+    },
+    {
+      "module": "DottieQuickLog",
+      "source": "stable-ports/lean-ideal73/DottieQuickLog.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2a500e7bf3971a01c13c5dd69ba707af9b29efe27f3f8b199fbf8b744d7ed9c7",
+      "imports": [
+        "DottieNormLog"
+      ]
+    },
+    {
+      "module": "DottieLogMantissaTicks",
+      "source": "lean-ideal73/DottieLogMantissaTicks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "06da9297e49c7715befa2a7f3718a8f2646a075f050d166241ee676a1bc20189",
+      "imports": [
+        "DottieNormLog"
+      ]
+    },
+    {
+      "module": "DottieCachedLog",
+      "source": "lean-ideal73/DottieCachedLog.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f69bf4f2ccbf1cd7a1ca70f02ff00b10448364c1fdbe404d63e4e20c18308c51",
+      "imports": [
+        "DottieQuickLog",
+        "DottieLogMantissaTicks"
+      ]
+    },
+    {
+      "module": "DottieQuickWeights",
+      "source": "lean-ideal73/DottieQuickWeights.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a8f8ffb2f4caaca74a14f3d648db4a3e9a8372e47ec975f5581818630352c051",
+      "imports": [
+        "DottieCachedLog",
+        "DottieReferenceScore"
+      ]
+    },
+    {
+      "module": "DottieScoreChunks",
+      "source": "lean-ideal73/DottieScoreChunks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ffc2b939c9dd103524ac34b1b5e1851c77eba698a3c96c2158d4fd2cb0c6cffa",
+      "imports": [
+        "DottieReferenceScore"
+      ]
+    },
+    {
+      "module": "DottieQuickScore",
+      "source": "lean-ideal73/DottieQuickScore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "88e426a511158dfcdb1f02cac5f0fe3a838eebb547f532b52354b27936a8a494",
+      "imports": [
+        "DottieGenericScore",
+        "DottieQuickWeights",
+        "DottieScoreChunks"
+      ]
+    },
+    {
+      "module": "DottieSymmetricChunks",
+      "source": "lean-ideal73/DottieSymmetricChunks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "316fd1119857f397c7c961fc381ca42de19b684389e79fa7164a33389fdefdc8",
+      "imports": [
+        "DottieSymmetricScore",
+        "DottieQuickScore"
+      ]
+    },
+    {
+      "module": "DottiePairedRows",
+      "source": "lean-ideal73/DottiePairedRows.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d2b218797ef87a1e4de1b7a40cfb3d8475ef808971833efb912f61ba354158b8",
+      "imports": [
+        "DottieSymmetricChunks"
+      ]
+    },
+    {
+      "module": "DottieReferenceCandidate",
+      "source": "lean-ideal73/DottieReferenceCandidate.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5a977bdb14fd5723528f41eb7dadb4901cd3387c0066d490f9bbcb5327e6f3de",
+      "imports": [
+        "DottiePairedRows"
+      ]
+    },
+    {
+      "module": "DottieProductionJoinOnly",
+      "source": "validation/dottie-score/DottieProductionJoinOnly.lean",
+      "kind": "production-entry",
+      "sha256": "1003c0c5c3929ac3b9dcc28e5d438a45cecd79c19ba22216d6e9bfdb69558765",
+      "imports": [
+        "DottieReferenceCandidate"
+      ]
+    },
+    {
+      "module": "DottieStructuralJacobi",
+      "source": "lean-ideal73/DottieStructuralJacobi.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c179ca0ecd945094190bc4bda79a496228cb9f9a960429d6cee6b6f8c7db78f0",
+      "imports": [
+        "DottieRowSign"
+      ]
+    },
+    {
+      "module": "DottieStructuralPairBlocks",
+      "source": "lean-ideal73/DottieStructuralPairBlocks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5667fc578d47e4e5ae939716d0975978aabb32abe164b0d021a99e2c39c1ea26",
+      "imports": [
+        "DottieStructuralJacobi",
+        "DottiePairedRows"
+      ]
+    },
+    {
+      "module": "DottieLargeSignWitness",
+      "source": "lean-ideal73/DottieLargeSignWitness.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5dc396cf1faa0951b4829e0cb3a1e6475dade95b6ff27c7d24b8cbfc59965249",
+      "imports": [
+        "DottieStructuralJacobi"
+      ]
+    },
+    {
+      "module": "DottieWitnessPairBlocks",
+      "source": "lean-ideal73/DottieWitnessPairBlocks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b1b3fdca474bb09f67fad9332fa8432ae7cc7ef721fb0aa7f46b53dd87d17edd",
+      "imports": [
+        "DottieLargeSignWitness",
+        "DottieStructuralPairBlocks"
+      ]
+    },
+    {
+      "module": "DottieProductionJoined",
+      "source": "validation/dottie-score/DottieProductionJoined.lean",
+      "kind": "production-entry",
+      "sha256": "597cbfdf7cbf3c7bb90657d5bf7cfbdcb236e9279c592c5274dae4d96481b361",
+      "imports": [
+        "DottieProductionJoinOnly",
+        "DottiePairedRowsThrough512",
+        "DottieProductionRows513Through2509",
+        "DottieProductionRows2510Through3511",
+        "DottieProductionRows3512Through4285",
+        "DottieProductionRows4286Through4939",
+        "DottieProductionRows4940Through5516",
+        "DottieProductionRows5517Through6038",
+        "DottieProductionRows6039Through6518",
+        "DottieProductionRows6519Through6966",
+        "DottieProductionRows6967Through7386",
+        "DottieProductionRows7387Through7783",
+        "DottieProductionRows7784Through8162",
+        "DottieProductionRows8163Through8523",
+        "DottieProductionRows8524Through8870",
+        "DottieProductionRows8871Through9204",
+        "DottieProductionRows9205Through9526",
+        "DottieProductionRows9527Through9837",
+        "DottieProductionRows9838Through10139",
+        "DottieProductionRows10140Through10432",
+        "DottieProductionRows10433Through10718",
+        "DottieProductionRows10719Through10995",
+        "DottieProductionRows10996Through11266",
+        "DottieProductionRows11267Through11531",
+        "DottieProductionRows11532Through11790",
+        "DottieProductionRows11791Through12049",
+        "DottieProductionRows12050Through12316",
+        "DottieProductionRows12317Through12589",
+        "DottieProductionRows12590Through12870",
+        "DottieProductionRows12871Through13161",
+        "DottieProductionRows13162Through13464",
+        "DottieProductionRows13465Through13779",
+        "DottieProductionRows13780Through14112",
+        "DottieProductionRows14113Through14466",
+        "DottieProductionRows14467Through14849",
+        "DottieProductionRows14850Through15276",
+        "DottieProductionRows15277Through15783",
+        "DottieProductionRows15784Through16638"
+      ]
+    },
+    {
+      "module": "DottieGammaRatio",
+      "source": "stable-ports/lean-ideal73/DottieGammaRatio.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "76813ff9566a53ab7a057d14a038a24b6c24ad1f3ee700d7f92f67e24b15b81e",
+      "imports": [
+        "DottieGammaPhase"
+      ]
+    },
+    {
+      "module": "DottieHighGammaLocal",
+      "source": "lean-ideal73/DottieHighGammaLocal.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ebf9a59d4a9bd858c7e2e26575d2239e572619633500ec159cc53c4fcf047748",
+      "imports": [
+        "ArchivedDottieHeight",
+        "DottieGammaRatio"
+      ]
+    },
+    {
+      "module": "DottieReferenceGammaLower",
+      "source": "lean-ideal73/DottieReferenceGammaLower.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "92dc328003afd8b71ce48849edfb8d7f482d82202801af7a15c2ce69af0334b3",
+      "imports": [
+        "DottieHighGammaLocal",
+        "DottieReferenceMoment"
+      ]
+    },
+    {
+      "module": "DottieHighGammaTail",
+      "source": "lean-ideal73/DottieHighGammaTail.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e88c6871ef8afc55804d883ac69de897ace69e3a5926ed37e61cf9800549336f",
+      "imports": []
+    },
+    {
+      "module": "DottiePowerTailMass",
+      "source": "lean-ideal73/DottiePowerTailMass.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b7468bde178d3f131d7f8bbec7a0b19bfeeb2c8c76eae336b74009b01e56ced3",
+      "imports": [
+        "DottieMomentMass"
+      ]
+    },
+    {
+      "module": "ArchivedDottieContourSum",
+      "source": "lean-ideal73/ArchivedDottieContourSum.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2b2241ad9a6e00b6d68a986d13df0810c2474a92f82c55dafec0bc3107e6eb99",
+      "imports": [
+        "ArchivedDottieTailPartition"
+      ]
+    },
+    {
+      "module": "ArchivedDottieContourShift",
+      "source": "lean-ideal73/ArchivedDottieContourShift.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2186c689c334dae4239cd40b34b4d8d543cc86941559d2a4d0564e07d5841da8",
+      "imports": [
+        "ArchivedDottieContourSum"
+      ]
+    },
+    {
+      "module": "ArchivedGaussianHalfMellin",
+      "source": "lean-ideal73/ArchivedGaussianHalfMellin.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "32454999392d817b74746fbb16ae019599e1e2db7f86e83a82a838ac7f7f298c",
+      "imports": [
+        "QuarticConductorSign"
+      ]
+    },
+    {
+      "module": "ArchivedGaussianStripBound",
+      "source": "lean-ideal73/ArchivedGaussianStripBound.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c730b3f33f96cbf03939e37a811113766160dd039c83a7aaff5d49dc4c1c7a06",
+      "imports": [
+        "ArchivedGaussianHalfMellin"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticTotal",
+      "source": "lean-ideal73/ArchivedQuarticTotal.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6c8cd1cb7f18102cc2c8d95f14f34b6340d505104bff0c42d92347eef729cf82",
+      "imports": [
+        "ArchivedDottieRing"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticOrders",
+      "source": "lean-ideal73/ArchivedQuarticOrders.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "94b76a3a1faffe68fb439134f40ce96ad5156d8e81ab7d128017abed871db512",
+      "imports": [
+        "ArchivedQuarticTotal"
+      ]
+    },
+    {
+      "module": "ArchivedDottieSmoothedIdentity",
+      "source": "lean-ideal73/ArchivedDottieSmoothedIdentity.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "3e59ebc3e5807bddf140a0d78bbd933f777c09a236e03dd3c9756bbd8d477fe5",
+      "imports": [
+        "ArchivedDottieContourShift",
+        "ArchivedGaussianStripBound",
+        "ArchivedQuarticOrders"
+      ]
+    },
+    {
+      "module": "ArchivedDottieFiniteSums",
+      "source": "lean-ideal73/ArchivedDottieFiniteSums.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "69252eddf3ed9a4c1c2024e26cc1f0620d79177c714c1f2f8a51c0254483578c",
+      "imports": [
+        "ArchivedDottieSmoothedIdentity"
+      ]
+    },
+    {
+      "module": "ArchivedDottieRangeIntegral",
+      "source": "lean-ideal73/ArchivedDottieRangeIntegral.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "10ce482827be434f4fe20c03deb07b6caaea9f03b51f343793205f66c51f0ca6",
+      "imports": [
+        "ArchivedDottieFiniteSums"
+      ]
+    },
+    {
+      "module": "DottieRangeContourLocal",
+      "source": "lean-ideal73/DottieRangeContourLocal.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "3b395ce48f106e40dd6c71ca672c67431097274153804001c1a3554fe1efa0eb",
+      "imports": [
+        "ArchivedDottieRangeIntegral"
+      ]
+    },
+    {
+      "module": "DottieRangeDomination",
+      "source": "lean-ideal73/DottieRangeDomination.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "526026603b303eb95603af7aa17882fef0bb1d13adf88888aa25f16fc106217f",
+      "imports": [
+        "ArchivedDottieRangeIntegral"
+      ]
+    },
+    {
+      "module": "DottieRangeDifferentiation",
+      "source": "lean-ideal73/DottieRangeDifferentiation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "3f85c38d8e76eeebef77df4c1aa10c24977a043a503b39ebd4220c0aed5a5e89",
+      "imports": [
+        "DottieRangeDomination",
+        "DottieRangeContourLocal"
+      ]
+    },
+    {
+      "module": "ArchivedDottieOmittedBudget",
+      "source": "lean-ideal73/ArchivedDottieOmittedBudget.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "78785e90a29c79ac7a7bb2699211d1b232258a18995e64fd9745a21dac935247",
+      "imports": [
+        "ArchivedDottieFiniteSums"
+      ]
+    },
+    {
+      "module": "DottieRightContourShift",
+      "source": "lean-ideal73/DottieRightContourShift.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "81da944a1a671bdf175d6f8a70100c59103f421abcc63226447c095968ff4f01",
+      "imports": [
+        "DottieRangeContourLocal",
+        "DottieRangeDifferentiation",
+        "ArchivedDottieContourShift",
+        "ArchivedDottieOmittedBudget"
+      ]
+    },
+    {
+      "module": "DottieFarScalarBound",
+      "source": "lean-ideal73/DottieFarScalarBound.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "368b682eed026dd159a63cffbeb304278517c37ebb42f196f6abb4289284fc09",
+      "imports": [
+        "DottiePowerTailMass",
+        "DottieRightContourShift"
+      ]
+    },
+    {
+      "module": "DottieFarGammaEnvelope",
+      "source": "lean-ideal73/DottieFarGammaEnvelope.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8641963e739e038fd983f29b7d0ab0b79fbc1b1eafe423af2da2dd76c6e91fcb",
+      "imports": [
+        "DottieHighGammaLocal",
+        "DottieHighGammaTail",
+        "DottieFarScalarBound"
+      ]
+    },
+    {
+      "module": "DottieFarNumeric",
+      "source": "lean-ideal73/DottieFarNumeric.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "13e6913a925f84b266361fd1fcdac9815f8a4a00d47dea9abdb5b7723fe020d7",
+      "imports": [
+        "DottieFarGammaEnvelope"
+      ]
+    },
+    {
+      "module": "DottieReferenceQuantitative",
+      "source": "lean-ideal73/DottieReferenceQuantitative.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "04a1f427e0f58c64523c3124c97df64d65855a2d75158f143a346f04c4c79994",
+      "imports": [
+        "DottieReferenceCandidate",
+        "DottieReferenceGammaLower",
+        "DottieFarNumeric"
+      ]
+    },
+    {
+      "module": "DottieProductionBounds",
+      "source": "validation/dottie-score/DottieProductionBounds.lean",
+      "kind": "production-entry",
+      "sha256": "113b7a6bf751232aa12159db406335fb1997db3e0a66fc0a1fbc10941e81f694",
+      "imports": [
+        "DottieProductionJoined",
+        "DottieReferenceQuantitative"
+      ]
+    },
+    {
+      "module": "DottieLowerContourData",
+      "source": "lean-ideal73/DottieLowerContourData.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c986d9a90feea15916727cc820fbdc95e7d107ea65d04e555747b82ac2e2715c",
+      "imports": [
+        "DottieRightContourShift"
+      ]
+    },
+    {
+      "module": "DottieRectangleResidue",
+      "source": "lean-ideal73/DottieRectangleResidue.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "18da27af54c1dbfd7d3e2138bc8722f0089a10661b0f7f4973cc41aba59b2254",
+      "imports": []
+    },
+    {
+      "module": "DottieLowerContourShift",
+      "source": "lean-ideal73/DottieLowerContourShift.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "70e21a138c2343ae23486544ce8e3c6e63dd35289cf52b75d63842cf224af564",
+      "imports": [
+        "DottieLowerContourData",
+        "DottieRectangleResidue"
+      ]
+    },
+    {
+      "module": "DottieLeftGammaLocal",
+      "source": "lean-ideal73/DottieLeftGammaLocal.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0e6340d1654b32c6678583c74754e06a65c166b4cc855c8eaa583b498ddee88d",
+      "imports": [
+        "DottieHighGammaLocal"
+      ]
+    },
+    {
+      "module": "DottieLowerLeftBound",
+      "source": "lean-ideal73/DottieLowerLeftBound.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "460be5405cd7a25f02d118f916c8496006f97dfa01bc96986a630327b3ef944c",
+      "imports": [
+        "DottieLowerContourShift",
+        "DottieLeftGammaLocal",
+        "DottieMomentMass"
+      ]
+    },
+    {
+      "module": "DottieLowerGammaHorizontal",
+      "source": "lean-ideal73/DottieLowerGammaHorizontal.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6b21b1d61c40da54b4d9d916cf213336ec3822ba85488847f52dc0ca6892f33f",
+      "imports": [
+        "DottieHighGammaTail",
+        "DottieLeftGammaLocal"
+      ]
+    },
+    {
+      "module": "DottieLowerHorizontalBound",
+      "source": "lean-ideal73/DottieLowerHorizontalBound.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7f65981d5260bd4ff724a2b3b865cc28a68b43e3830f96e2ae7a91a09b19d30e",
+      "imports": [
+        "DottieLowerLeftBound",
+        "DottieLowerGammaHorizontal",
+        "DottieFarNumeric"
+      ]
+    },
+    {
+      "module": "DottieLowerGammaRightTail",
+      "source": "stable-ports/lean-ideal73/DottieLowerGammaRightTail.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5d9a886578f373516ce523fb23067d4ae2a611e65c275ac6aad298d8377f721c",
+      "imports": [
+        "ArchivedDottieHeight",
+        "DottieHighGammaTail"
+      ]
+    },
+    {
+      "module": "DottieLowerRightBound",
+      "source": "lean-ideal73/DottieLowerRightBound.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "05767b2335b4cc3bf6e8a014767e567cb6664f2a2fad380dfa9bc451491de491",
+      "imports": [
+        "DottieLowerGammaRightTail",
+        "DottieLowerLeftBound"
+      ]
+    },
+    {
+      "module": "ArchivedDottieRetainedBudget",
+      "source": "lean-ideal73/ArchivedDottieRetainedBudget.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e60a0ab6b012342a2dae7681f05717e3c9ae544e5aea7428266eae2913cbbd88",
+      "imports": [
+        "ArchivedDottieSmoothedIdentity"
+      ]
+    },
+    {
+      "module": "DottieLowerFullBudget",
+      "source": "lean-ideal73/DottieLowerFullBudget.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2b5b31c9bdc7828768324817d429dc56f2b513da55c1fa17bc03944bf8c82c05",
+      "imports": [
+        "DottieLowerHorizontalBound",
+        "DottieLowerRightBound",
+        "DottieReferenceQuantitative",
+        "ArchivedDottieRetainedBudget"
+      ]
+    },
+    {
+      "module": "SuperZeta.Spectrum",
+      "source": "stable-ports/lean-ideal73/SuperZeta/Spectrum.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c50dd2b90772365ea29394d130921306550ec936f38f599b3ac3e73249c6fb45",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.Reference",
+      "source": "lean-ideal73/SuperZeta/Reference.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "76a84d79f919f663f19a2b009030ddd7adb162a8d13daefdabf17bcaf5528223",
+      "imports": [
+        "SuperZeta.Spectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.Kernel",
+      "source": "lean-ideal73/SuperZeta/Kernel.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "500c49f397b6328cf2f0f6cc7d214df8cc13d651ba0ce6413ce26d1cc98bba36",
+      "imports": [
+        "SuperZeta.Reference"
+      ]
+    },
+    {
+      "module": "SuperZeta.MellinStep",
+      "source": "lean-ideal73/SuperZeta/MellinStep.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "da0f27943e80d15cc54098d5c31404e63a00431698d5e916b744de8f4d60cc79",
+      "imports": [
+        "SuperZeta.Kernel"
+      ]
+    },
+    {
+      "module": "SuperZeta.TaylorKernel",
+      "source": "lean-ideal73/SuperZeta/TaylorKernel.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8e081a86312e77311ae40d76d1001725faa7d3330591aa0a9522504f90ab0909",
+      "imports": [
+        "SuperZeta.Reference"
+      ]
+    },
+    {
+      "module": "SuperZeta.MellinContinuation",
+      "source": "lean-ideal73/SuperZeta/MellinContinuation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "217504e06946180f97d4cbbc61d271d03bf1a475fe6f79f99063b523af48d9a1",
+      "imports": [
+        "SuperZeta.MellinStep",
+        "SuperZeta.TaylorKernel"
+      ]
+    },
+    {
+      "module": "SuperZeta.Stieltjes",
+      "source": "lean-ideal73/SuperZeta/Stieltjes.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f9ff86d38d5d94fec4505c7a52c4f167034a3d08a357b2dce9a67095063f32d0",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.ReferenceProduct",
+      "source": "lean-ideal73/SuperZeta/ReferenceProduct.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a2041fd5be4231e9cc9df8f6579fbf7031a630ec0ca01218c92d92c95db3f012",
+      "imports": [
+        "SuperZeta.Reference"
+      ]
+    },
+    {
+      "module": "SuperZeta.ReferenceResolvent",
+      "source": "lean-ideal73/SuperZeta/ReferenceResolvent.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d30f68747a9cc2f20b314cfb64726a1e23d1ac3decec8b04535591d8fda4720d",
+      "imports": [
+        "SuperZeta.ReferenceProduct"
+      ]
+    },
+    {
+      "module": "SuperZeta.Barnes",
+      "source": "lean-ideal73/SuperZeta/Barnes.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8a22d9a8ee8e844cf207eae2afa7db64284a2a934414da109e97f950bc8384b9",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.Reciprocal",
+      "source": "lean/SuperZeta/Reciprocal.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "3b7937a3bc15be996aa1ba02fe8b5d35b18a005697c6f87273cd5619df75bd79",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.Quartet",
+      "source": "lean-ideal73/SuperZeta/Quartet.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "4297ae6a56242919b1b85833a56a6938dad49f6e73acbfed1ad9561c196218aa",
+      "imports": [
+        "SuperZeta.Reciprocal"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuartetRadius",
+      "source": "lean-ideal73/SuperZeta/QuartetRadius.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ea51c1725db2b265ef000207f36ff54960e63646bce653eb39bb5a27bb9256ee",
+      "imports": [
+        "SuperZeta.Barnes",
+        "SuperZeta.Quartet"
+      ]
+    },
+    {
+      "module": "SuperZeta.RootBounds",
+      "source": "lean-ideal73/SuperZeta/RootBounds.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "726622763b7b32dcbd53bd5d40607126ca4caba13715c90dd88f26b5a38ee4cb",
+      "imports": [
+        "SuperZeta.QuartetRadius",
+        "SuperZeta.Stieltjes"
+      ]
+    },
+    {
+      "module": "SuperZeta.Ray",
+      "source": "lean-ideal73/SuperZeta/Ray.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "4c38e132fb81f677e9d579a945924989943158672d7f1dc42830f7474fcbb8ce",
+      "imports": [
+        "SuperZeta.MellinContinuation",
+        "SuperZeta.Stieltjes",
+        "SuperZeta.ReferenceResolvent",
+        "SuperZeta.RootBounds"
+      ]
+    },
+    {
+      "module": "SuperZeta.Dottie",
+      "source": "lean-ideal73/SuperZeta/Dottie.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c319389d19cf9b8d841e8fbcd252b8567ecf1c96127dd11f07833b21aa7a490a",
+      "imports": [
+        "SuperZeta.Reciprocal"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuartetLevels",
+      "source": "lean-ideal73/SuperZeta/QuartetLevels.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f3326d8495624edc3b32e3d254cb3e85f569f208bc9a21d5a8a3ef31fa20e3d9",
+      "imports": [
+        "SuperZeta.RootBounds",
+        "SuperZeta.Dottie"
+      ]
+    },
+    {
+      "module": "SuperZeta.CoupledDeterminant",
+      "source": "lean-ideal73/SuperZeta/CoupledDeterminant.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "10d37f3f7ecef1a4bcc1a94ddbb799092457408202cd6a4d524930023451edbc",
+      "imports": [
+        "SuperZeta.QuartetLevels",
+        "SuperZeta.Spectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.CoupledProduct",
+      "source": "lean-ideal73/SuperZeta/CoupledProduct.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2258df2196172b1cc95c590fad102739939e9a2ee8671bcb8cca9d5ac4792059",
+      "imports": [
+        "SuperZeta.Ray",
+        "SuperZeta.CoupledDeterminant"
+      ]
+    },
+    {
+      "module": "SuperZeta.DiskGrowth",
+      "source": "lean-ideal73/SuperZeta/DiskGrowth.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "79d76073292861447bb1ad93ea2f0f0ab349c00414b5b935197b2ae63d2585c7",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.DiskProductLimit",
+      "source": "lean-ideal73/SuperZeta/DiskProductLimit.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f1d012b757249bd3eccda12d694dda124cb43c621927becc156f7ee310bcb4ce",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.DiskRemoval",
+      "source": "stable-ports/lean-ideal73/SuperZeta/DiskRemoval.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "af5f6b9d4d3231d207376d5516df083fa6d03a396887fc7c0bf82401122eed70",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.DiskLog",
+      "source": "lean-ideal73/SuperZeta/DiskLog.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7e631e14614c4290042516df9855e7ccd351947dd99c80bc212892c1472fdf65",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.DiskRigidity",
+      "source": "lean-ideal73/SuperZeta/DiskRigidity.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f96b7a832ca16716be6b39180ebe754d725cb786df9cd5b325bef5f37f98530a",
+      "imports": [
+        "SuperZeta.DiskLog"
+      ]
+    },
+    {
+      "module": "SuperZeta.DeterminantProduct",
+      "source": "lean-ideal73/SuperZeta/DeterminantProduct.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "4047234c78137f4e1e783ce86eae82238f7c18e9e65097ac3f62c85df1a7379f",
+      "imports": [
+        "SuperZeta.CoupledProduct",
+        "SuperZeta.DiskGrowth",
+        "SuperZeta.DiskProductLimit",
+        "SuperZeta.DiskRemoval",
+        "SuperZeta.DiskRigidity"
+      ]
+    },
+    {
+      "module": "SuperZeta.Multiplicity",
+      "source": "lean-ideal73/SuperZeta/Multiplicity.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7373ce9cc16065ab0ee42ff63ebd50c34a98a13fc6b64484c282cc2ad605b60d",
+      "imports": [
+        "SuperZeta.Spectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.UnitSpectrum",
+      "source": "lean-ideal73/SuperZeta/UnitSpectrum.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "9ddb50cf6ccbf52b211479689b5206302e53251559f5bbe83988bb7d41cee83f",
+      "imports": [
+        "SuperZeta.DeterminantProduct",
+        "SuperZeta.Multiplicity"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetShiftBounds",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetShiftBounds.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "58bb4855331784308e88fcc0b61dc913d33f7342761675ea9722625fbc0bc084",
+      "imports": [
+        "SuperZeta.UnitSpectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetShiftBoundsSeries",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetShiftBoundsSeries.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0da3e07a4a0dcd7c637bbd3c86b755d645922fdc639c58419473f367bda1a6aa",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetShiftBounds"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetShiftContinuation",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetShiftContinuation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "99548ab3357f7170c31c86272cbb234f977442cfd7de25573cb74d28149cd234",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetShiftBoundsSeries",
+        "SuperZeta.UnitSpectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetLeading",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetLeading.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "9a09d30927d5519d762b0c720691273b6c3d55525b1f9d37888ea9210fc6f038",
+      "imports": [
+        "SuperZeta.UnitSpectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetBandCauchy",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetBandCauchy.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "26109e8f680dfa7211390b1aa6949ff85a0a15ab6e5381a5fee335897ed9c1d8",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetShiftContinuation",
+        "SuperZeta.QuarterLine.QuartetLeading"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetLeadingParts",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetLeadingParts.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7206550e52bf5e20c258a13c283ab0890681c8553b1633764e19268aa4cc4bc3",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetLeading"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuarterEuler",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuarterEuler.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "9d40c80c82aa07dfaed54f9bf10e1ce4c589dfa898a6d0f8cd0c2b02c4b4ab18",
+      "imports": [
+        "SuperZeta.UnitSpectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetBandParts",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetBandParts.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "57503ada9c38bea629fd24b0cf8071116760fbe99eb78a03801f976a7a246793",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetLeadingParts",
+        "SuperZeta.QuarterLine.QuarterEuler"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetBandTail",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetBandTail.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "fae6f56aa898e32702f6942c1939c5ab9c81ea80e5813909e056a025876fecda",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetShiftContinuation"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuarterScalar",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuarterScalar.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "69d957e4bfee2385c7a7dfbb8331d9505558fd1e02bfb1940ab74e8b5bbccfe1",
+      "imports": [
+        "SuperZeta.UnitSpectrum"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetBandDominance",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetBandDominance.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a62eaf20cbcdee0147bf12607214d1bc12c0d3ed00c8bcc8a1184042259df144",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetBandParts",
+        "SuperZeta.QuarterLine.QuartetBandTail",
+        "SuperZeta.QuarterLine.QuarterScalar"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetActualSpiral",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetActualSpiral.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "244d444ce668ea3bb85d06306b1d2023b78cffeee188ad2b77ec547dae9aeeba",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetBandCauchy",
+        "SuperZeta.QuarterLine.QuartetBandDominance"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuarterUnivalent",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuarterUnivalent.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "330d882e0fc047a6da4183c2d27721868118a81ac49c87ca5f968969d219c1df",
+      "imports": []
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuartetSpiral",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuartetSpiral.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "258acf08a66614b245c21a012fdb5f64ce44ca963e505df94e1d7a146e49a80c",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetLeading"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuarterOriginalUnivalent",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuarterOriginalUnivalent.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7f3984d4c9224fccdce1e8a38ed17c1cd572b7ebf614fd9dd9b8220d5ffda360",
+      "imports": [
+        "SuperZeta.QuarterLine.QuartetActualSpiral",
+        "SuperZeta.QuarterLine.QuarterUnivalent",
+        "SuperZeta.QuarterLine.QuartetSpiral"
+      ]
+    },
+    {
+      "module": "SuperZeta.QuarterLine.QuarticTurn",
+      "source": "lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "62eca3fa468cc7adeece94e46e294b359c947a5fd59f5564b539c30759fc35dc",
+      "imports": [
+        "SuperZeta.QuarterLine.QuarterOriginalUnivalent"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticSpectralAddress",
+      "source": "lean-ideal73/ArchivedQuarticSpectralAddress.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a4cbfbd2c9261427c1be2a32f175f8d6c25ad9001bbfefb1410a8dd4150fb134",
+      "imports": [
+        "ArchivedDottieSmoothedIdentity",
+        "SuperZeta.QuarterLine.QuarticTurn"
+      ]
+    },
+    {
+      "module": "DottieShorterOmittedBudget",
+      "source": "lean-ideal73/DottieShorterOmittedBudget.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "fef24545ee7c6eb2ea17065e6910be3877206c030d206f06f6d414dccb158d70",
+      "imports": [
+        "DottieReferenceQuantitative",
+        "DottieLowerFullBudget",
+        "ArchivedQuarticSpectralAddress"
+      ]
+    },
+    {
+      "module": "DottieProductionReferenceTight",
+      "source": "validation/dottie-score/DottieProductionReferenceTight.lean",
+      "kind": "production-entry",
+      "sha256": "dc6f520edc96685ac7e91581805ee62704598f926677612a821056c333985b0b",
+      "imports": [
+        "DottieProductionBounds",
+        "DottieShorterOmittedBudget"
+      ]
+    },
+    {
+      "module": "DottieFixedIntervals",
+      "source": "lean-ideal73/DottieFixedIntervals.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ad9822bb5d72d13fba091ff7f11d15ead04b4e536e63b247e1e3f016e458f59f",
+      "imports": []
+    },
+    {
+      "module": "DottieSharpCircleMoments",
+      "source": "lean-ideal73/DottieSharpCircleMoments.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8cf62593de544e58c4f8fbddb95462db44628c2a487c90f82e1824dcf2d4bc41",
+      "imports": [
+        "DottieMomentMass",
+        "ArchivedDottieRetainedBudget"
+      ]
+    },
+    {
+      "module": "DottieSharpRelativeCircle",
+      "source": "lean-ideal73/DottieSharpRelativeCircle.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "75e1aa973867ae238402007c641e9e2b086b90c6c3ca4181e2be0b080fb2c3eb",
+      "imports": [
+        "DottieSharpCircleMoments",
+        "DottieGammaRatio",
+        "DottieCompletedReferencePhase"
+      ]
+    },
+    {
+      "module": "DottieSharpAffineExponent",
+      "source": "lean-ideal73/DottieSharpAffineExponent.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "1b080a5e66b8f0b6afc2d171fdb1d0f7ca52a729aa6b4ab23aaef27f2d89182b",
+      "imports": [
+        "DottieSharpRelativeCircle"
+      ]
+    },
+    {
+      "module": "DottieDividedSinh",
+      "source": "lean-ideal73/DottieDividedSinh.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "cf63d21f0f09cf782fb2b3a21d7d04361a9065eddb4857c1ce582449aee7bcab",
+      "imports": []
+    },
+    {
+      "module": "DottieSharpFactoredProjection",
+      "source": "lean-ideal73/DottieSharpFactoredProjection.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "742808ebd127dd6be801870633307882897afb815408d581756c55cbcabc6617",
+      "imports": [
+        "DottieSharpAffineExponent",
+        "DottieDividedSinh"
+      ]
+    },
+    {
+      "module": "DottieFixedTaylor",
+      "source": "lean-ideal73/DottieFixedTaylor.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5cbb08a1d6c7ece28cf977f7025e0f9857b215ca18cedf506479c43064914e4b",
+      "imports": [
+        "DottieFixedIntervals",
+        "DottieSharpFactoredProjection"
+      ]
+    },
+    {
+      "module": "DottieSharpArcCaps",
+      "source": "lean-ideal73/DottieSharpArcCaps.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "43d983e980ff854cddc50865148582ef77428419715f7107888a761a08c51e86",
+      "imports": [
+        "DottieSharpRelativeCircle"
+      ]
+    },
+    {
+      "module": "DottieFixedCircle",
+      "source": "lean-ideal73/DottieFixedCircle.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "9c8115edded6290fa0fb42e24c14395cb8de570fc9b9983c415735841161c370",
+      "imports": [
+        "DottieFixedTaylor",
+        "DottieSharpArcCaps"
+      ]
+    },
+    {
+      "module": "DottieSharpFactoredArcs",
+      "source": "lean-ideal73/DottieSharpFactoredArcs.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "af7faeeb7e98bc8b0a56f2def037b78f5fad74f15492dcb6bc82dccf4ff12597",
+      "imports": [
+        "DottieSharpArcCaps",
+        "DottieSharpFactoredProjection"
+      ]
+    },
+    {
+      "module": "DottieFixedSharpEvaluation",
+      "source": "lean-ideal73/DottieFixedSharpEvaluation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "35efa2c34808c92ac64a4d2aad8484ae2d6203d32961a4e50ed6e2b8b6c3e397",
+      "imports": [
+        "DottieFixedCircle",
+        "DottieSharpFactoredArcs"
+      ]
+    },
+    {
+      "module": "DottieFixedSharpModel",
+      "source": "lean-ideal73/DottieFixedSharpModel.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "046815bfe829ab2db19a39d04c713f9b4205c897e1adb1fca1c805b73dc8e3d7",
+      "imports": [
+        "DottieFixedSharpEvaluation"
+      ]
+    },
+    {
+      "module": "DottieFixedMomentTail",
+      "source": "lean-ideal73/DottieFixedMomentTail.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "da8c22cdc8d246941a17415d2d01f5349b9b5c3368eb157d38a6dafa9a7fa91b",
+      "imports": [
+        "DottieFixedIntervals",
+        "DottieHeightPerturbation",
+        "DottieSharpCircleMoments"
+      ]
+    },
+    {
+      "module": "DottieFixedArcInputs",
+      "source": "lean-ideal73/DottieFixedArcInputs.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d4c12a04f1a5bb3c165e2a45006e1472b3bbea0b57b34533c59d8f2cad1ecdbb",
+      "imports": [
+        "DottieFixedSharpEvaluation",
+        "DottieFixedMomentTail"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel0",
+      "source": "lean-ideal73/DottieFixedArcKernel0.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8db897b6acf97651e3e7258090fedbdb12f235224bb2c1522da170d655492a97",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel1",
+      "source": "lean-ideal73/DottieFixedArcKernel1.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "372ac03cd0697e124944c2ff24b5d9447656dc76890b9adb9daea8aaa41c88d7",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel2",
+      "source": "lean-ideal73/DottieFixedArcKernel2.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f08bea2b291ac948aa71d93b78fcd2561e8cfe9ad3b8d02e766c36a9eb9ac0f0",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel3",
+      "source": "lean-ideal73/DottieFixedArcKernel3.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d076fc29798d79c680b4bcd2f7c1850327f50dba44ae8f77ef65c45445ac5e49",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel4",
+      "source": "lean-ideal73/DottieFixedArcKernel4.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "db4d6dee8ad561a7c01b62fb584649a4d32030609ae0bf911d781c69d70c8b7d",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel5",
+      "source": "lean-ideal73/DottieFixedArcKernel5.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "520b777d5502a65e14454cb0163887cbf34fff2d5c2096801b51b9441802b68b",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel6",
+      "source": "lean-ideal73/DottieFixedArcKernel6.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bc4eb5ae774226d9a5ca20359b16de29d73d91338679da46759bed0e0d44cb66",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel7",
+      "source": "lean-ideal73/DottieFixedArcKernel7.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f94f96d82149641a9a78536b7f8cb968f98c640406a00de97a7e0c2a9979b9dd",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel8",
+      "source": "lean-ideal73/DottieFixedArcKernel8.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0884f739f91bf1f87062539caf997ca06cad368ad34de825f135ae053bbc4c9a",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel9",
+      "source": "lean-ideal73/DottieFixedArcKernel9.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b92ac2669a698b8e3a0c8616dc4ec3d350cc4a13ca310acf09941779abda5832",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel10",
+      "source": "lean-ideal73/DottieFixedArcKernel10.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "c4678bee07af3f05dfa704158994f03c711f9704b8685c5c1d5491b81ec76049",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel11",
+      "source": "lean-ideal73/DottieFixedArcKernel11.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f5751d156a88bacf6f2396eba9ef62388ecbef9749bf98af04a2717f18cae13b",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel12",
+      "source": "lean-ideal73/DottieFixedArcKernel12.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0a0f770cbfe44d74085a152fa8fa08cd20dbd7e208b45fa4b2c49a3d5d177039",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel13",
+      "source": "lean-ideal73/DottieFixedArcKernel13.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f7606dac390cf6a8202a67dc4b07e00be01a23cf50691ea49f2e1cd567ffa0d3",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel14",
+      "source": "lean-ideal73/DottieFixedArcKernel14.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6f9239c852addc94df510b4d53761503922e4739120551595a7be8eacedc6b3d",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel15",
+      "source": "lean-ideal73/DottieFixedArcKernel15.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0fadad512fb23c3fa99c9786e83f48d08e522c15cfcabe0f977dac72177aea26",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel16",
+      "source": "lean-ideal73/DottieFixedArcKernel16.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b7983019788437eb11a9fa819b5f4f74232c6d36b3633e236914e2d099f02be3",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel17",
+      "source": "lean-ideal73/DottieFixedArcKernel17.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "914e54cd69b9f0eeac06cb09d3dc8092973cd9085f3831c5abfdb16a172ae5f1",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel18",
+      "source": "lean-ideal73/DottieFixedArcKernel18.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "90ae50ad51d96a79a69aef6a0b7ee7c151b1127fa2154771bd3589d480a46de9",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel19",
+      "source": "lean-ideal73/DottieFixedArcKernel19.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "28e0c5a96815e91d9d8f93e613d8bd66e8f66609cc13d10b8fa0fcda062e4cf9",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel20",
+      "source": "lean-ideal73/DottieFixedArcKernel20.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e3f24b73624b39b01548386bf4b3f58bfbfd4dbd34e4642a8b246539dfcf7795",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel21",
+      "source": "lean-ideal73/DottieFixedArcKernel21.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "1d3d6f718e8f9dd30fcc3d0ec78eb863a85431a0b970f1c86b43b876a025659e",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel22",
+      "source": "lean-ideal73/DottieFixedArcKernel22.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "07e0b9b3f7f54ac16d0fe22288cb989811ef253c710c144485796702c43f1da3",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel23",
+      "source": "lean-ideal73/DottieFixedArcKernel23.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a0ef3819cd4604e3aba1ca857a25283fb8a163051267763d322f4f33ea63ef2b",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel24",
+      "source": "lean-ideal73/DottieFixedArcKernel24.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "0a31c3f1cd7e79f41c69715a6d341cda3a6d6676c6f188d5f6c67bd8f6dfc030",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel25",
+      "source": "lean-ideal73/DottieFixedArcKernel25.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "09dedcf8f473d3bb9251f29d8ec63cab03c2fa1a7abd4271f9a878d8ec7e8b49",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel26",
+      "source": "lean-ideal73/DottieFixedArcKernel26.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "654251b97ff0dfd07a0ee7bf8dd9fefbb71220408cc0c9ea97895d0c8f64b71b",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel27",
+      "source": "lean-ideal73/DottieFixedArcKernel27.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "432bd5a55538dc23d74539aaf5c1ff9336f9c40c519aadffe2c29895e1594e44",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel28",
+      "source": "lean-ideal73/DottieFixedArcKernel28.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "49a88ebf49fcad90d4e12a34e38563be2b54ce8a8491a4a92e17267923af7d7c",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel29",
+      "source": "lean-ideal73/DottieFixedArcKernel29.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bcbd4e5dfe7ee7dbb5495fe36fd7468c61516c2b8f00f4058fe2060716002d22",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel30",
+      "source": "lean-ideal73/DottieFixedArcKernel30.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d3b89b2255fd09d0d840bb6c8b64bb79ecd17e37dea7cd45cb7f8a65b3f13d91",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel31",
+      "source": "lean-ideal73/DottieFixedArcKernel31.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f4f1d7d589258dfc3b8307a759c0b350cf540a2aa0ae7deae4ab807a86be8ac1",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel32",
+      "source": "lean-ideal73/DottieFixedArcKernel32.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "3cb49f41a391ec6a2b9a7c977fb2f5be8297495fbd5ceac4179ad9c898bb7f65",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedArcKernel33",
+      "source": "lean-ideal73/DottieFixedArcKernel33.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "7aac83540f1db4be299b059a66a100888b2805b5a7b6aaf99be0401f3b181b21",
+      "imports": [
+        "DottieFixedArcInputs"
+      ]
+    },
+    {
+      "module": "DottieFixedSharpData",
+      "source": "lean-ideal73/DottieFixedSharpData.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "1d9899263b4e2bdef31b77d606e666d7955f01c900803482319bc88d726ecc34",
+      "imports": [
+        "DottieFixedArcKernel0",
+        "DottieFixedArcKernel1",
+        "DottieFixedArcKernel2",
+        "DottieFixedArcKernel3",
+        "DottieFixedArcKernel4",
+        "DottieFixedArcKernel5",
+        "DottieFixedArcKernel6",
+        "DottieFixedArcKernel7",
+        "DottieFixedArcKernel8",
+        "DottieFixedArcKernel9",
+        "DottieFixedArcKernel10",
+        "DottieFixedArcKernel11",
+        "DottieFixedArcKernel12",
+        "DottieFixedArcKernel13",
+        "DottieFixedArcKernel14",
+        "DottieFixedArcKernel15",
+        "DottieFixedArcKernel16",
+        "DottieFixedArcKernel17",
+        "DottieFixedArcKernel18",
+        "DottieFixedArcKernel19",
+        "DottieFixedArcKernel20",
+        "DottieFixedArcKernel21",
+        "DottieFixedArcKernel22",
+        "DottieFixedArcKernel23",
+        "DottieFixedArcKernel24",
+        "DottieFixedArcKernel25",
+        "DottieFixedArcKernel26",
+        "DottieFixedArcKernel27",
+        "DottieFixedArcKernel28",
+        "DottieFixedArcKernel29",
+        "DottieFixedArcKernel30",
+        "DottieFixedArcKernel31",
+        "DottieFixedArcKernel32",
+        "DottieFixedArcKernel33"
+      ]
+    },
+    {
+      "module": "DottieFixedSharpArchive",
+      "source": "lean-ideal73/DottieFixedSharpArchive.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2cd20d81e64d3b443adcf14565325c4195b6e05b49b8776a3816bff11798c9a1",
+      "imports": [
+        "DottieFixedSharpModel",
+        "DottieFixedSharpData"
+      ]
+    },
+    {
+      "module": "DottieIntervalWidths",
+      "source": "stable-ports/lean-ideal73/DottieIntervalWidths.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6e2cf65330b23f2ffca7576b6c117615510355b814eae5344bd12e2d78a30726",
+      "imports": [
+        "DottieFixedIntervals"
+      ]
+    },
+    {
+      "module": "DottieMomentWidthConstants",
+      "source": "lean-ideal73/DottieMomentWidthConstants.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "624ecae67374b4cc800d13cc7695d6d12b92eb52dc6385dce4fb71ea9008e38d",
+      "imports": [
+        "DottieFixedTaylor"
+      ]
+    },
+    {
+      "module": "DottiePreciseHeight",
+      "source": "lean-ideal73/DottiePreciseHeight.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a57be6f3f4d14c9f5c9423e34bcac9c6a3fb27430342e35dca4df2bc9a2b4cf2",
+      "imports": [
+        "ArchivedDottieHeight"
+      ]
+    },
+    {
+      "module": "DottiePreciseMomentHeight",
+      "source": "lean-ideal73/DottiePreciseMomentHeight.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "96eda6d389d6281fb23e2491056be0e3ee649671378dc0a73930ebf68dec00e0",
+      "imports": [
+        "DottiePreciseHeight",
+        "DottieHeightPerturbation",
+        "DottieSharpCircleMoments"
+      ]
+    },
+    {
+      "module": "DottieMomentPhase",
+      "source": "lean-ideal73/DottieMomentPhase.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6b9332d3dae701be3b57d7a5fcae52b01b0f08251e77e96538fbb1614babaac5",
+      "imports": [
+        "DottieQuickLog",
+        "DottiePreciseMomentHeight"
+      ]
+    },
+    {
+      "module": "DottieFixedMomentWeights",
+      "source": "lean-ideal73/DottieFixedMomentWeights.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "68d2096d01541b6c387f0c6a25daffa979beddd97fe85e574831ad3f33300540",
+      "imports": [
+        "DottieFixedCircle",
+        "DottieMomentPhase",
+        "DottieReferenceWeights"
+      ]
+    },
+    {
+      "module": "DottieUniformPhaseWidth",
+      "source": "lean-ideal73/DottieUniformPhaseWidth.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bd8c77e2252991c0f62a7b4400e099f6e9cd466d48a411cb1abb7f840388e7f0",
+      "imports": [
+        "DottieIntervalWidths",
+        "DottieMomentWidthConstants",
+        "DottieFixedMomentWeights"
+      ]
+    },
+    {
+      "module": "DottieNormalizedMomentScore",
+      "source": "lean-ideal73/DottieNormalizedMomentScore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "246173fb0feb61cf99d59dcd279b54a16b177d6b3a3b9c9f51fb4af8fde80672",
+      "imports": [
+        "DottieFixedMomentWeights",
+        "DottiePairedRows"
+      ]
+    },
+    {
+      "module": "DottieUniformMomentWidth",
+      "source": "lean-ideal73/DottieUniformMomentWidth.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "1ef39a6627b71734cd2c9707ed1b550fbfd3ba1248b54b6b1fe457590c715000",
+      "imports": [
+        "DottieUniformPhaseWidth",
+        "DottieNormalizedMomentScore"
+      ]
+    },
+    {
+      "module": "DottieRetainedCore",
+      "source": "lean-ideal73/DottieRetainedCore.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "fb85fbc7efd66397398f0ae4eea300adace6a2cbe4fd9ae6cc71459f8f4fc0f3",
+      "imports": [
+        "DottieLowerRightBound"
+      ]
+    },
+    {
+      "module": "DottieRetainedFarTail",
+      "source": "lean-ideal73/DottieRetainedFarTail.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "944dc1b7f99134050f8153eb47bfe9fe8745f0855a81fea11efefbe84bd5e2bb",
+      "imports": [
+        "DottieFarNumeric"
+      ]
+    },
+    {
+      "module": "DottieRetainedBands",
+      "source": "lean-ideal73/DottieRetainedBands.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "aa842294ce9210b6113f5a1724fc514a66b9bddff933bb9f0013c81bdcdf90ca",
+      "imports": [
+        "DottieRetainedFarTail",
+        "DottieLowerFullBudget"
+      ]
+    },
+    {
+      "module": "DottieSignedBlockVariation",
+      "source": "lean-ideal73/DottieSignedBlockVariation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "778dda60a321238c79228e1b1ba29db16b13d6a9a7851a19dbcc0bab443b5685",
+      "imports": []
+    },
+    {
+      "module": "DottieBandVariation",
+      "source": "lean-ideal73/DottieBandVariation.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "8267ac131a0efb3cafec8b4f5d5b67549ca726d7ecab45cc36f23ca347ff12df",
+      "imports": [
+        "DottieSignedBlockVariation",
+        "ArchivedDottieRangeIntegral"
+      ]
+    },
+    {
+      "module": "DottieRetainedBandBounds",
+      "source": "lean-ideal73/DottieRetainedBandBounds.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a10c33a063a53bc41b6eb0e75af7aff5c5fe0e5defe5bd896d7fa204ff0378e6",
+      "imports": [
+        "DottieRetainedCore",
+        "DottieRetainedBands",
+        "DottieBandVariation"
+      ]
+    },
+    {
+      "module": "DottieMomentArchiveScores",
+      "source": "lean-ideal73/DottieMomentArchiveScores.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "822622d73b9c5f0139962a3eccd2b9f3db1cdc15ff4102c663e1304399c29e70",
+      "imports": [
+        "DottieFixedSharpArchive",
+        "DottieUniformMomentWidth",
+        "DottieRetainedBandBounds",
+        "DottieShorterOmittedBudget"
+      ]
+    },
+    {
+      "module": "DottieBandPrimality",
+      "source": "lean-ideal73/DottieBandPrimality.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e89bc724ea15939fef3c3eb01dc373966a42d9d932bc727d7a318f56c513eed0",
+      "imports": []
+    },
+    {
+      "module": "DottieBandLucasCheck",
+      "source": "lean-ideal73/DottieBandLucasCheck.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "64384153887c2d25db691deb627766d40a9f5b0a05247018570d36a80e7a5f87",
+      "imports": [
+        "DottieBandPrimality"
+      ]
+    },
+    {
+      "module": "DottieDyadicCoefficient",
+      "source": "lean-ideal73/DottieDyadicCoefficient.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "5f4a71ae5272bf0f9bee947ec193d13cc57090608ef1fd22461ba636fde6b308",
+      "imports": [
+        "ArchivedQuarticLatticeCoefficients"
+      ]
+    },
+    {
+      "module": "DottieBandCoefficientChecks",
+      "source": "lean-ideal73/DottieBandCoefficientChecks.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e6c5e0720cddac29fab7c0acadfd2f8a1ea5f609f9ac47eab4f039c56e4a8121",
+      "imports": [
+        "DottieDyadicCoefficient",
+        "DottieSymmetricScore",
+        "DottieWitnessPairBlocks"
+      ]
+    },
+    {
+      "module": "DottieBandPrimePowers",
+      "source": "lean-ideal73/DottieBandPrimePowers.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "b311a5def07e0a2e6b2b9e9f7e0975f626b7e0f84f7e5b89c496d9244885e90c",
+      "imports": [
+        "ArchivedQuarticLatticeCoefficients",
+        "DottieBandPrimality",
+        "DottieRowSign",
+        "DottieBandCoefficientChecks",
+        "DottieRetainedBandBounds"
+      ]
+    },
+    {
+      "module": "DottieBandFactorCheck",
+      "source": "lean-ideal73/DottieBandFactorCheck.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "bce58a7f1c05fe7c9593284b64197eecd74f082a5f135ffa464cea783ef2010f",
+      "imports": [
+        "DottieBandPrimePowers",
+        "DottieStructuralJacobi"
+      ]
+    },
+    {
+      "module": "DottieBandChunkReplay",
+      "source": "lean-ideal73/DottieBandChunkReplay.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "19a12660cc8fff166fc19fea8afdc33756e707a46de6fba4016e84325364b151",
+      "imports": [
+        "DottieBandCoefficientChecks",
+        "DottieBandFactorCheck",
+        "DottieRetainedBandBounds"
+      ]
+    },
+    {
+      "module": "DottieBandArchivedShort4096",
+      "source": "lean-ideal73/DottieBandArchivedShort4096.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ee6a5ebd77222e8a570e937a4785e4d2cce6c7796737e7aa85f414d20629060e",
+      "imports": [
+        "DottieBandLucasCheck",
+        "DottieBandChunkReplay"
+      ]
+    },
+    {
+      "module": "DottieBandArchivedShort2",
+      "source": "lean-ideal73/DottieBandArchivedShort2.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "db7544235984fbc2e8ff2f8d9a93551ab50bc0b50092661749059371cff53bd5",
+      "imports": [
+        "DottieBandLucasCheck",
+        "DottieBandChunkReplay"
+      ]
+    },
+    {
+      "module": "DottieBandArchivedShort3",
+      "source": "lean-ideal73/DottieBandArchivedShort3.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "075d753c03aba157aade00865c4050375db566ffe2c278c4d451abb6f1542fdb",
+      "imports": [
+        "DottieBandLucasCheck",
+        "DottieBandChunkReplay"
+      ]
+    },
+    {
+      "module": "DottieRetainedLongBandJoin",
+      "source": "lean-ideal73/DottieRetainedLongBandJoin.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "a313f8e6b594430ff5d4bb2b26cbaaccb360d5d8ed73c2bd64bfcc4d7a9adadc",
+      "imports": [
+        "DottieBandArchivedShort4096",
+        "DottieBandArchivedShort2",
+        "DottieBandArchivedShort3"
+      ]
+    },
+    {
+      "module": "DottieQuarterCombinedCertificate",
+      "source": "tools/dottie-compute-pilot/DottieQuarterCombinedCertificate.lean",
+      "kind": "production-entry",
+      "sha256": "81e841eb927042474f2fdbaf522356fc800287a21dc6f52aac1ab6070a5206b1",
+      "imports": [
+        "DottieRetainedLongBandJoin",
+        "DottieLongBand1Assembly"
+      ]
+    },
+    {
+      "module": "DottieHalfCombinedCertificate",
+      "source": "tools/dottie-compute-pilot/DottieHalfCombinedCertificate.lean",
+      "kind": "production-entry",
+      "sha256": "7977b00478cf6488544f32da362f8b5d19329f984b886fcd298e782c866b364c",
+      "imports": [
+        "DottieRetainedLongBandJoin",
+        "DottieLongBand2Assembly"
+      ]
+    },
+    {
+      "module": "DottieProductionField",
+      "source": "validation/dottie-score/DottieProductionField.lean",
+      "kind": "production-entry",
+      "sha256": "9343c2aa0a348d051cdf134e8a2f572a9fb3f74d91f75a9e896d316233c4ce88",
+      "imports": [
+        "DottieProductionReferenceTight",
+        "DottieMomentArchiveScores",
+        "DottieQuarterCombinedCertificate",
+        "DottieHalfCombinedCertificate",
+        "DottieLongBand3Assembly"
+      ]
+    },
+    {
+      "module": "DerivativeRectangle",
+      "source": "lean-ideal73/DerivativeRectangle.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "96f08d2a8868a655eac9e6b72a7e204bc798f12d262a9b138daf0482f6b7c87d",
+      "imports": []
+    },
+    {
+      "module": "StripCover",
+      "source": "lean-ideal73/StripCover.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "d25ee4a374323bb68cb69c3a813332a69cc07a945e320018a98600b5685c0e5c",
+      "imports": [
+        "FieldTarget"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticCertificates",
+      "source": "lean-ideal73/ArchivedQuarticCertificates.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "e5b94bb6cf767d2b0cddaff581d83fd17cc3b496f8f8a1ce55d37fe31fda2521",
+      "imports": [
+        "ArchivedQuarticZeroTransport",
+        "DerivativeRectangle",
+        "StripCover"
+      ]
+    },
+    {
+      "module": "ArchivedQuarticSignedPatchCover",
+      "source": "lean-ideal73/ArchivedQuarticSignedPatchCover.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "886ad764b52d22b031b78bbfe50e5bc7907400f086ebaa69c9f625d1218ebb92",
+      "imports": [
+        "ArchivedQuarticCertificates"
+      ]
+    },
+    {
+      "module": "DottieHeightCalibration",
+      "source": "lean-ideal73/DottieHeightCalibration.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "9a5ac564021f6f0cc787d336cb0fe4d3f6616f157922a097bde0a8dd21ef0352",
+      "imports": [
+        "ArchivedDottieHeight",
+        "ArchivedQuarticZeroTransport"
+      ]
+    },
+    {
+      "module": "DottieModulusStrip",
+      "source": "lean-ideal73/DottieModulusStrip.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "11a191c1cb8bebd226f95f40d3ae57b85541c2731c4be8b92a9db3939c0bbb57",
+      "imports": [
+        "DottieHeightCalibration"
+      ]
+    },
+    {
+      "module": "DottieHeightTransport",
+      "source": "lean-ideal73/DottieHeightTransport.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "69acb904aa8038ce2ed5d93a7265e6d523d04619a8f3861ac7667036d4dfc380",
+      "imports": [
+        "DottieModulusStrip"
+      ]
+    },
+    {
+      "module": "DottieMarkedHeight",
+      "source": "lean-ideal73/DottieMarkedHeight.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "6ab4f37a0da1d64fda7133083d777a4438b992375be0aedb274c3f10bf64fa4a",
+      "imports": [
+        "DottieHeightTransport",
+        "SuperZeta.Reciprocal"
+      ]
+    },
+    {
+      "module": "CrossleyQuarterWindow",
+      "source": "lean-ideal73/CrossleyQuarterWindow.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "2de5362e7c441b27a96e73522d067999fc74ced936bb659e923ccfe13c26c70a",
+      "imports": []
+    },
+    {
+      "module": "CrossleySignedTail",
+      "source": "lean-ideal73/CrossleySignedTail.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "de60461a8ab849a1f14ab0b315db51752e707ef960a3b92beac266ca8c5bc2a7",
+      "imports": [
+        "CrossleyQuarterWindow",
+        "ArchivedQuarticZeroTransport"
+      ]
+    },
+    {
+      "module": "DedekindDottieSetup",
+      "source": "stable-ports/lean-ideal73/DedekindDottieSetup.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "f5fbbfe038722b85da2bb6991f186ebfee0f71bdbb90f63ab53ac06f3cf1ca8d",
+      "imports": [
+        "FieldTarget"
+      ]
+    },
+    {
+      "module": "DottieHeightVerification",
+      "source": "lean-ideal73/DottieHeightVerification.lean",
+      "kind": "tracked-prerequisite",
+      "sha256": "ce29f18654c6064243825e9482264688ff1fcd726207a9fbb8e939c558754989",
+      "imports": [
+        "DottieMarkedHeight",
+        "CrossleySignedTail",
+        "DedekindDottieSetup"
+      ]
+    },
+    {
+      "module": "DottieERHCloseoutAudit",
+      "source": "validation/dottie-score/DottieERHCloseoutAudit.lean",
+      "kind": "production-entry",
+      "sha256": "096d464c56bc6d716e3a791bfb59222cb4ffb0c9d648ecef5922ce35101dcf20",
+      "imports": [
+        "DottieProductionField",
+        "ArchivedQuarticSignedPatchCover",
+        "DottieHeightVerification"
+      ]
+    },
+    {
+      "module": "DottieProductionAudit",
+      "source": "validation/dottie-score/DottieProductionAudit.lean",
+      "kind": "production-entry",
+      "sha256": "1dd98367d8179c92dfd7826c4b61c075aeb7ec69d048f3c96491ecbd4f9f34ab",
+      "imports": [
+        "DottieProductionJoined"
+      ]
+    }
+  ]
+}

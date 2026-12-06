@@ -1,0 +1,64 @@
+name: Replay the Dottie closeout prerequisites
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/lean-435-dottie-prerequisites.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prerequisites:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 270
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dottie-435-support
+          path: ${{ runner.temp }}/dottie-support-artifact
+          github-token: ${{ github.token }}
+          run-id: 47309994118
+      - name: Independently replay the exact prerequisites beside the running signed rows
+        shell: bash
+        run: |
+          runner='tools/dottie-compute-pilot/replay-stable-dottie-closeout.py'
+          support="$RUNNER_TEMP/dottie-support-artifact"
+          mkdir "$support/objects"
+          tar -C "$support/objects" -xaf "$support/objects.tar.zst"
+          python3 "$runner" mathlib-imports > "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          mapfile -t imports < "$RUNNER_TEMP/dottie-closeout-mathlib.txt"
+          lake exe cache get "${imports[@]}"
+          python3 "$runner" prerequisites --support "$support" --work "$RUNNER_TEMP/dottie-prerequisites"
+          tar -C "$RUNNER_TEMP/dottie-prerequisites" -caf "$RUNNER_TEMP/prerequisites.tar.zst" accepted.json logs objects
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-435-closeout-prerequisites
+          path: ${{ runner.temp }}/prerequisites.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: dottie-435-closeout-failure
+          path: ${{ runner.temp }}/dottie-prerequisites/logs
+          if-no-files-found: ignore
+          retention-days: 1

@@ -1,0 +1,167 @@
+name: Quartic Lean 4.35 Linux archive
+
+on:
+  push:
+    branches: [refactor/lean-4.35]
+    paths:
+      - '.github/workflows/quartic-435-linux-full.yml'
+      - 'verification/quartic-kernel/stable-linux/full/FinalExpected.lean'
+      - 'verification/quartic-kernel/stable-linux/full/plan.json'
+      - 'verification/quartic-kernel/stable-linux/full/replay_shards.py'
+      - 'verification/quartic-kernel/stable-linux/full/setup.sh'
+      - 'verification/quartic-kernel/stable-linux/full/source-overlays.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quartic-435-linux-full-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  LEAN_NUM_THREADS: '1'
+  QUARTIC_RUNNER: verification/quartic-kernel/stable-linux/full/replay_shards.py
+  QUARTIC_SETUP: verification/quartic-kernel/stable-linux/full/setup.sh
+
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      matrix: ${{ steps.manifest.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify the exact archive and matrix manifest
+        id: manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '09918f38622fbe6e71850441695bb600463c149c73664d3968dbc105dcc62696  verification/quartic-kernel/stable-linux/full/plan.json' | sha256sum --check
+          python3 "$QUARTIC_RUNNER" plan --repo "$GITHUB_WORKSPACE"
+          assignments=$(python3 "$QUARTIC_RUNNER" matrix --repo "$GITHUB_WORKSPACE")
+          echo "matrix=$assignments" >> "$GITHUB_OUTPUT"
+      - name: Build and independently replay the common Linux foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$QUARTIC_SETUP" "$GITHUB_WORKSPACE" foundation
+          python3 "$QUARTIC_RUNNER" foundation --repo "$GITHUB_WORKSPACE" --work "$RUNNER_TEMP/quartic-foundation"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-foundation-${{ github.sha }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/quartic-foundation/bundle.json
+            ${{ runner.temp }}/quartic-foundation/objects
+            ${{ runner.temp }}/quartic-foundation/receipts
+            ${{ runner.temp }}/quartic-foundation/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-foundation-failure-${{ github.sha }}
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 1
+          path: ${{ runner.temp }}/quartic-foundation/logs
+
+  generated:
+    needs: foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.foundation.outputs.matrix) }}
+    env:
+      SHARD_ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: quartic-435-linux-foundation-${{ github.sha }}
+          path: ${{ runner.temp }}/quartic-foundation-input
+      - name: Build and independently replay the assigned archive members
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$QUARTIC_SETUP" "$GITHUB_WORKSPACE" shard "$SHARD_ID"
+          python3 "$QUARTIC_RUNNER" shard --repo "$GITHUB_WORKSPACE" --shard "$SHARD_ID" \
+            --foundation "$RUNNER_TEMP/quartic-foundation-input" --work "$RUNNER_TEMP/quartic-shard"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-shard-${{ github.sha }}-${{ matrix.id }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/quartic-shard/bundle.json
+            ${{ runner.temp }}/quartic-shard/objects
+            ${{ runner.temp }}/quartic-shard/receipts
+            ${{ runner.temp }}/quartic-shard/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-failure-${{ github.sha }}-${{ matrix.id }}
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 1
+          path: ${{ runner.temp }}/quartic-shard/logs
+
+  final:
+    needs: [foundation, generated]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: quartic-435-linux-foundation-${{ github.sha }}
+          path: ${{ runner.temp }}/quartic-foundation-input
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: quartic-435-linux-shard-${{ github.sha }}-*
+          path: ${{ runner.temp }}/quartic-shard-inputs
+          merge-multiple: false
+      - name: Validate the combined Linux receipt graph and check all six archived roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$QUARTIC_SETUP" "$GITHUB_WORKSPACE" final
+          python3 "$QUARTIC_RUNNER" final --repo "$GITHUB_WORKSPACE" \
+            --foundation "$RUNNER_TEMP/quartic-foundation-input" --shards "$RUNNER_TEMP/quartic-shard-inputs" \
+            --work "$RUNNER_TEMP/quartic-final"
+          git diff --exit-code -- lean-toolchain lake-manifest.json verification/quartic-kernel/generated-sources.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quartic-435-linux-final-${{ github.sha }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/quartic-final/accepted.json
+            ${{ runner.temp }}/quartic-final/bundle.json
+            ${{ runner.temp }}/quartic-final/final-objects
+            ${{ runner.temp }}/quartic-final/receipts
+            ${{ runner.temp }}/quartic-final/logs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: quartic-435-linux-final-failure-${{ github.sha }}
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 1
+          path: |
+            ${{ runner.temp }}/quartic-final/receipts
+            ${{ runner.temp }}/quartic-final/logs

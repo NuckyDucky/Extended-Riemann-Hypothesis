@@ -1,0 +1,29 @@
+import FieldTarget
+import DedekindEulerByRationalPrime
+import DedekindMixedTheta
+import DedekindDiscriminant23ThetaProfiles
+import DedekindCyclotomicContinuation
+
+#check @FieldTarget.continuation_eq_off_one
+#print axioms FieldTarget.continuation_eq_off_one
+
+#check @FieldTarget.dedekindZetaRH_iff_third_factor
+#print axioms FieldTarget.dedekindZetaRH_iff_third_factor
+
+#check @FieldTarget.dedekindZeta_eq_eulerProduct_rationalPrimes
+#print axioms FieldTarget.dedekindZeta_eq_eulerProduct_rationalPrimes
+
+#check @FieldTarget.exists_dedekind_continuation_with_functionalEquation
+#print axioms FieldTarget.exists_dedekind_continuation_with_functionalEquation
+
+#check @FieldTarget.exists_dedekind_continuation_with_reflection
+#print axioms FieldTarget.exists_dedekind_continuation_with_reflection
+
+#check @FieldTarget.discriminant23_classPair_primal
+#print axioms FieldTarget.discriminant23_classPair_primal
+
+#check @FieldTarget.discriminant23_classPair_dual
+#print axioms FieldTarget.discriminant23_classPair_dual
+
+#check @FieldTarget.cyclotomic_dedekindZetaRH_iff_dirichlet
+#print axioms FieldTarget.cyclotomic_dedekindZetaRH_iff_dirichlet

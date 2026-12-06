@@ -1,5 +1,6 @@
 import CubicWeilGroupedVacuum
 import DyadicPrimeBox
+import Batteries.Tactic.OpenPrivate
 
 /-! Compare the rule which scales the first two positions by the rational
 prime itself against two Frobenius coefficients in the same moving box. -/

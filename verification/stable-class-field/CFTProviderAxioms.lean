@@ -1,0 +1,9 @@
+import ClassFieldTheory.Theorems.FrobeniusAndHilbertClassFields.SmallHilbertClassFieldExists
+import ClassFieldTheory.Theorems.FrobeniusAndHilbertClassFields.SmallHilbertClassFieldPrimeSplitting
+import ClassFieldTheory.KroneckerWeber.Core
+import DedekindZetaZeroFree.LFunctions.Dedekind.EntireAbelianQuotient
+
+#print axioms ClassFieldTheory.exists_smallHilbertClassField
+#print axioms ClassFieldTheory.finitePrime_splitsCompletelyInSmallHilbertClassField_iff_principal
+#print axioms KroneckerWeber.exists_cyclotomicEmbedding
+#print axioms DedekindZetaZeroFree.dedekindAbelianQuotient
