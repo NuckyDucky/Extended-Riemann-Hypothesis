@@ -55,3 +55,19 @@ The pretty-print option call now uses `Options.set` with `(160 : Nat)`, matching
 While integrating the character bridge, source review found that the shared serial builder omitted the upstream package's `src` directory. The [pinned GRH Lake configuration](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/lakefile.toml) declares `srcDir = "src"`. The owner resolver now reads that configuration, uses its source directory, preserves the declared Lean options (including dotted TOML keys), and records the configuration hash and arguments. An explicit upstream thread-stack argument is honored; the builder's default applies only when none is supplied. CPU-thread and memory ceilings remain recorded per process.
 
 A pure-Python source-owner fixture verified the actual directory shape, option flattening and rejection of a missing source. This is an orchestration repair, not a new mathematical acceptance. The character runner and the rerun of this spectral audit use the corrected shared builder.
+
+## Command-scope repair and prerequisite compilation
+
+Both jobs of [run 47620317479](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47620317479) stopped at the same remaining metaprogram error: `MonadWithOptions CommandElabM` could not be synthesized. The earlier option-setter correction had exposed this second API mismatch. These failures occurred during the auditor's smoke compilation, before the mathematical proof roots or declaration graph were checked.
+
+The command wrapper now uses `Lean.Elab.Command.withScope` and changes the active scope's `opts`. The [pinned implementation](https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/Lean/Elab/Command.lean#L1067-L1075) accepts `CommandElabM` directly and restores the prior scope in `finally`. Full pretty-printing remains enabled. No graph traversal, target, axiom, private-proof, or application-control condition was removed.
+
+An independent source review checked the replacement against that pinned API. A separate Lean-only prerequisite job now compiles the current auditor once before either Mathlib/proof setup starts. It records the checkout, compiler, source/object/log hashes, and the matrix jobs require its successful source hash. Both matrix jobs retain their own smoke compilation and all subsequent acceptance gates. The prerequisite receipt explicitly makes no project-proof or independent-replay claim.
+
+Python, YAML, Bash and embedded Python syntax checks passed. Fresh Lean compilation of this repair is delegated to GitHub; no local Lean execution was performed.
+
+| Repaired file | SHA-256 |
+|---|---|
+| `SpectralDependencyAudit.lean` | `906db3d521303bd417385847b6c772b3a3c4dae1aa7599a3be76a8ab9340d44f` |
+| `build_and_audit.py` | `a086bbde8fe51253fb42d104b4f478566f233264ee684a6d9360bca6f60cd852` |
+| `spectral-provenance.yml` | `f7d37c2ae1e6d34171b0c845dae29ae8212f41a79276787e2c6c63718bb2009a` |

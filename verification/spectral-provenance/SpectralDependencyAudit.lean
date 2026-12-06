@@ -318,7 +318,10 @@ elab "#spectral_dependency_audit" output:str mode:ident : command => do
     | `core => pure false
     | `with_application => pure true
     | _ => throwError "Expected `core` or `with_application`."
-  withOptions (fun opts => (opts.setBool `pp.all true).set `pp.width (160 : Nat)) do
+  -- CommandElabM stores options in its active scope, not MonadWithOptions.
+  -- Lean.Elab.Command.withScope restores that scope even if the audit throws.
+  withScope (fun scope =>
+      { scope with opts := (scope.opts.setBool `pp.all true).set `pp.width (160 : Nat) }) do
     run output.getString includeApplication
 
 end SpectralDependencyAudit

@@ -31,6 +31,12 @@ class SpectralBuild(serial.Audit):
     def __init__(self, options):
         super().__init__(options)
         self.mode = options.mode
+        expected_smoke_source = getattr(options, "expected_auditor_sha256", None)
+        if expected_smoke_source is not None:
+            actual_source = serial.digest(HERE / "SpectralDependencyAudit.lean")
+            if expected_smoke_source != actual_source:
+                raise ValueError("The current auditor differs from the prerequisite Lean-only smoke source.")
+            self.context["prerequisiteAuditorSmokeSourceSha256"] = actual_source
         self.roots = (*CORE_ROOTS, APPLICATION_ROOT) if self.mode == "with-application" else CORE_ROOTS
         self.context.update(
             audit="spectral declaration provenance", mode=self.mode,
@@ -184,6 +190,8 @@ if __name__ == "__main__":
     for option in ("repo", "changes", "evidence", "objects"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--mode", choices=("core", "with-application"), required=True)
+    parser.add_argument("--expected-auditor-sha256",
+                        help="Bind this job to the auditor source compiled by the prerequisite smoke job.")
     audit = SpectralBuild(parser.parse_args())
     try:
         audit.run()

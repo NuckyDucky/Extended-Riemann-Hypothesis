@@ -130,6 +130,8 @@ The blacklist is deliberately a recorded, reviewable boundary. The result establ
 
 ## Separate-job integration
 
+The GitHub workflow first compiles the audit metaprogram in a small Lean-only prerequisite job. It installs the exact pinned compiler, fetches no Mathlib cache, and builds no project proofs. Both proof jobs require that compilation to succeed and verify their auditor source hash against its receipt. The prerequisite's success establishes that the audit implementation compiles; source builds, root replay, and execution of the actual dependency audit remain required in each proof job.
+
 Use the existing pinned serial owner/closure builder. **Do not build the default repository target.**
 
 For the core audit, prepare:
