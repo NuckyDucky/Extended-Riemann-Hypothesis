@@ -548,7 +548,15 @@
       "observed": "All 26 hosted Python fixtures/source gates and Lean auditor smoke passed. The main job authenticated and preserved the original input for 30 days, and is resuming remaining modules/full replays/audit. No application acceptance issued.",
       "jobId": 146070809038,
       "smokeJobId": 146070682742,
-      "observedAtUTC": "2026-12-06T11:51:46Z"
+      "observedAtUTC": "2026-12-06T11:51:46Z",
+      "latestMetadataObservation": {
+        "observedAtUTC": "2026-12-06T12:56:41Z",
+        "jobId": 146070809038,
+        "status": "in_progress",
+        "smokeJobId": 146070682742,
+        "smokeConclusion": "success",
+        "applicationAcceptanceIssued": false
+      }
     },
     {
       "id": "axiom-native-component-probes",
@@ -556,7 +564,7 @@
       "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
       "runId": 47648330927,
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47648330927",
-      "status": "main-job-running-smoke-passed",
+      "status": "completed",
       "acceptance": "not-issued",
       "accepted": false,
       "providerIssued": false,
@@ -581,11 +589,11 @@
         "independentReviewPassed": true,
         "localLeanExecuted": false
       },
-      "observed": "Cheap smoke job 146078378433 passed all 18 hosted fixtures, the protected source gate and full Lean driver elaboration. Main job 146078517273 is authenticating the existing candidate; component comparisons have not yet been reached.",
+      "observed": "All eight component comparisons completed without error or timeout: five matches and three mismatches. The two actual-root topology terms and all three derivative declaration types match; all three derivative definition values mismatch. Separate kernel-checked equality witnesses were produced for indices 0, 1 and 6. No native interface or provider was accepted.",
       "acceptanceScope": "Diagnostic component comparisons and separately checked equality attempts only. Every output retains accepted=false, providerIssued=false, priorRootObligationDischarged=false and fullNativeInterfaceProved=false.",
       "mapUpdateScope": "Subsequent queue annotation after published map commit 584b84b587e813dfe8713d14477b0ed34858dacb; no mathematical theorem node or edge is added.",
       "initialRunId": 47648133174,
-      "previousFailure": "The cheap Lean smoke rejected reserved pattern binder prefix at ComponentProbe.lean lines 59\u201360. The heavy job was skipped; no candidate was downloaded.",
+      "previousFailure": "The cheap Lean smoke rejected reserved pattern binder prefix at ComponentProbe.lean lines 59–60. The heavy job was skipped; no candidate was downloaded.",
       "initialSourceCommit": "29ef289a01b975ed73010ec0649b3b673e8f68b0",
       "previousRunId": 47648133174,
       "smokeJobId": 146078378433,
@@ -593,8 +601,70 @@
       "hostedFixturesPassed": 18,
       "protectedSourceGatePassed": true,
       "leanDriverElaborationPassed": true,
-      "candidateAuthenticationStatus": "in_progress",
-      "componentComparisonsReached": false
+      "candidateAuthenticationStatus": "passed",
+      "componentComparisonsReached": true,
+      "conclusion": "success",
+      "diagnosticsCompleted": true,
+      "completedMatches": 5,
+      "completedMismatches": 3,
+      "comparisonErrorsOrTimeouts": 0,
+      "kernelCheckedWitnessIndices": [
+        0,
+        1,
+        6
+      ],
+      "independentReplayPerformed": false,
+      "artifactId": 15987506273,
+      "artifactBytes": 121629,
+      "artifactZipSha256": "983da754359b882500be675631514d1876ec6856a3ec9ce4e4a23a1276684658",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/axiom-component-probe/provenance.json",
+      "provenanceSha256": "68e2cab1fee2592e020edf235119ea90eb4ce1c364ffd20a4c41d17ec8d7d3f5",
+      "frontierLimit": "HasFDerivAtFilter was omitted as not a pair of safe total definition/opaque bodies. This alone establishes neither declaration kind nor the sole mismatch cause. No complete transitive equivalence is claimed.",
+      "scopeLimit": "Witness 6 checks equality of declaration types, not definition values. Prior whole-root mismatches remain unresolved."
+    },
+    {
+      "id": "hu-memory-lifetime-repair",
+      "pr": 184,
+      "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "runId": 47652015879,
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47652015879",
+      "status": "hosted-smoke-passed-main-started",
+      "observedAtUTC": "2026-12-06T12:56:41Z",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "purpose": "Reduce simultaneous retention before the unchanged one-shot kernel replay by releasing the full archive, retaining the complete witness capsule, and consuming selected originals through a name-only loop.",
+      "memoryDesign": {
+        "fullArchivedDeclarations": 255014,
+        "selectedOriginalDeclarations": 139353,
+        "fullArchiveReleasedBeforeRelocation": true,
+        "completeWitnessCapsuleRetained": true,
+        "nameOnlyConsumingLoop": true,
+        "oneShotKernelReplayUnchanged": true,
+        "measuredMemoryReductionEstablished": false
+      },
+      "smokeJobId": 146089992534,
+      "jobId": 146090129672,
+      "hostedFixturesPassed": 43,
+      "hostedFixtureGroups": [
+        31,
+        12
+      ],
+      "sourceAndConfigurationChecksPassed": true,
+      "leanDriverElaborationPassed": true,
+      "kernelRelocationSmokePassed": true,
+      "smokeArtifactUploadPassed": true,
+      "observed": "Cheap smoke passed all source/configuration checks, 43 fixtures, full driver elaboration, kernel relocation smoke and artifact upload. The main job checked out the exact source, passed source/configuration checks, and is installing the compiler. Original-export authentication/download and full replay remain pending at this observation.",
+      "exportAuthenticationReached": false,
+      "exportDownloaded": false,
+      "kernelReplayCompleted": false,
+      "memoryReductionMeasured": false,
+      "exactNativeComparisonReached": false,
+      "acceptanceScope": "Source-lifetime changes only. Original root, helper, anchor, axiom, exact-interface, independent replay and provider gates remain required; no theorem or provider acceptance is claimed.",
+      "initialRunId": 47651851346,
+      "initialSourceCommit": "7b12486ffd66460d0a421cbc327297ba745687fd",
+      "previousFailure": "The first attempt passed the 31 and 12 hosted fixture groups and all pins, then Lean rejected a partial application of row.startsWith at HuNativeReplay.lean:600:40. The provider job was skipped before original-export download.",
+      "retryChange": "Only the memory logger predicate was changed to an explicit String lambda; replay and acceptance gates are unchanged."
     }
   ],
   "broaderAnalyticConnections": [
@@ -602,7 +672,7 @@
       "id": "sextic_complement",
       "label": "Exact complementary signed cutoff change",
       "field_scope": "The actual L23 prime-only coefficients versus rational lambdaClass d M",
-      "quantifiers": "For d prime, M\u22600 and every x>0, P(x)\u2212P(2x)=R_d,M(2x)+complementaryChange d M x; the complement retains \u2212R_d,M(x), prime-power differences, and centering.",
+      "quantifiers": "For d prime, M≠0 and every x>0, P(x)−P(2x)=R_d,M(2x)+complementaryChange d M x; the complement retains −R_d,M(x), prime-power differences, and centering.",
       "declarations": [
         "SuperZetaResearch.Discriminant23SplitMass.sextic_drop_from_primeError",
         "SuperZetaResearch.Discriminant23SplitMass.class_drop_eq_endpoint_add_complement",
@@ -618,7 +688,7 @@
       "id": "sextic_window",
       "label": "Cofinal sextic cutoff or smaller-volume bound",
       "field_scope": "L23, not QuarticModel.K",
-      "quantifiers": "Reduced-scale cutoff: \u2200q\u2208(1/2,1), \u2200\u03b5\u2208(0,q/100), \u2203\u03b4>0, \u2203C>0, \u2200U\u2080, \u2203U\u2265U\u2080, \u2200u\u2208[U,(1+\u03b4)U], P(exp u)\u2212P(2exp u)\u2264C exp((5\u03b5\u2212q/2)u). Smaller-volume criterion: \u2200\u03ba\u2208(0,1/2), \u2203\u03b4>0, \u2200t, \u2203U\u2265t, V(\u03b4,U)\u2264exp(\u03baU).",
+      "quantifiers": "Reduced-scale cutoff: ∀q∈(1/2,1), ∀ε∈(0,q/100), ∃δ>0, ∃C>0, ∀U₀, ∃U≥U₀, ∀u∈[U,(1+δ)U], P(exp u)−P(2exp u)≤C exp((5ε−q/2)u). Smaller-volume criterion: ∀κ∈(0,1/2), ∃δ>0, ∀t, ∃U≥t, V(δ,U)≤exp(κU).",
       "declarations": [
         "SuperZetaResearch.Discriminant23SplitMass.CofinalReducedScaleDrop",
         "SuperZetaResearch.Discriminant23SplitMass.cofinalReducedScaleDrop_iff_cutoff",
@@ -635,7 +705,7 @@
       "id": "gaussian_window",
       "label": "Gaussian prime-only ramp criterion",
       "field_scope": "Gaussian base and the distinct target QuarticModel.K",
-      "quantifiers": "\u2200\u03b8\u2208(1/2,1), \u2203\u03b4>0, \u2203C\u22650, \u2200Y\u2080, \u2203Y\u2265Y\u2080, \u2200y\u2208[Y,Y^(1+\u03b4)], ramp(y)\u2264C y^\u03b8. A stronger sufficient input is eventually primeError(x)\u2264C x^(\u03b8\u22121) for every \u03b8.",
+      "quantifiers": "∀θ∈(1/2,1), ∃δ>0, ∃C≥0, ∀Y₀, ∃Y≥Y₀, ∀y∈[Y,Y^(1+δ)], ramp(y)≤C y^θ. A stronger sufficient input is eventually primeError(x)≤C x^(θ−1) for every θ.",
       "declarations": [
         "AlpogeSuperZeta.ArchivedGaussianPrimeOnlyWindowBound",
         "AlpogeSuperZeta.archivedGaussianPrimeOnlyRamp_error",
@@ -649,8 +719,8 @@
     {
       "id": "sextic_result",
       "label": "Sextic Dedekind conclusion",
-      "field_scope": "L23=SplittingField(X\u00b3\u2212X\u22121)",
-      "quantifiers": "Requires the corresponding cofinal bound. The two-scale consumer requires both the rational donor estimate and the signed complementary estimate for all q,\u03b5 in the stated ranges; the linked Dirichlet theorem supplies the quadratic-base input.",
+      "field_scope": "L23=SplittingField(X³−X−1)",
+      "quantifiers": "Requires the corresponding cofinal bound. The two-scale consumer requires both the rational donor estimate and the signed complementary estimate for all q,ε in the stated ranges; the linked Dirichlet theorem supplies the quadratic-base input.",
       "declarations": [
         "SuperZetaResearch.Discriminant23SplitMass.sexticRH_of_reducedScaleDrop",
         "SuperZetaResearch.Discriminant23SplitMass.sexticRH_of_two_scale_comparison"
@@ -679,7 +749,7 @@
       "id": "painted_gram",
       "label": "Paired determinant comparison in ordered coordinates",
       "field_scope": "Generic finite matrices; intended theta/sextic instantiations retain their arithmetic data",
-      "quantifiers": "L\u00b7U=1, K\u00b7V=1, rows>0, rows\u2264d, height\u22650, and lower/upper estimates for the identical selected-column Gram determinant imply gain\u2264loss+(3d\u00b7loss+2index)/rows.",
+      "quantifiers": "L·U=1, K·V=1, rows>0, rows≤d, height≥0, and lower/upper estimates for the identical selected-column Gram determinant imply gain≤loss+(3d·loss+2index)/rows.",
       "declarations": [
         "SuperZetaResearch.Discriminant23SplitMass.painted_collective_comparison"
       ],
@@ -693,8 +763,8 @@
     {
       "id": "ordered_paint",
       "label": "Ordered quaternion marks reconstruct sextic weights",
-      "field_scope": "L23=SplittingField(X\u00b3\u2212X\u22121), with ramified prime23 omitted",
-      "quantifiers": "At every unramified prime the trace weight is \u22122log p, +log p, or0 according to the actual Frobenius type. 101 and193 collide for the single d=23 quadratic reading, for every M, but have different sextic weights.",
+      "field_scope": "L23=SplittingField(X³−X−1), with ramified prime23 omitted",
+      "quantifiers": "At every unramified prime the trace weight is −2log p, +log p, or0 according to the actual Frobenius type. 101 and193 collide for the single d=23 quadratic reading, for every M, but have different sextic weights.",
       "declarations": [
         "SuperZetaResearch.Discriminant23SplitMass.square_nine_weights",
         "SuperZetaResearch.Discriminant23SplitMass.no_sextic_score_from_quadratic_reading",
@@ -710,7 +780,7 @@
       "id": "spectral_marks",
       "label": "Mellin-root marks and uniform sextic volume error",
       "field_scope": "Model roots used to mark the actual L23 prime cylinder",
-      "quantifiers": "For p>\u03c0, |v(p)\u2212log p|\u2264\u03c0/(p\u2212\u03c0); for every g, h(g)^2\u2264g; \u03b4,U\u22650 and exp U\u22654\u03c0. Then |markedVolume\u2212sexticSmallerDiskVolume|\u226464\u03c0\u00b2(U+2)exp(\u2212U/2), uniformly in the permitted schedule and width.",
+      "quantifiers": "For p>π, |v(p)−log p|≤π/(p−π); for every g, h(g)^2≤g; δ,U≥0 and exp U≥4π. Then |markedVolume−sexticSmallerDiskVolume|≤64π²(U+2)exp(−U/2), uniformly in the permitted schedule and width.",
       "declarations": [
         "SuperZeta.MellinCylinderRotation.nearest_root_bound",
         "SuperZeta.MellinCylinderRotation.adaptive_root_marks",
@@ -1412,11 +1482,27 @@
           "kind": "exact original archive member"
         }
       }
+    },
+    "axiom-component-probe": {
+      "path": "../../verification/bridge-status-20261206/evidence/axiom-component-probe/",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/axiom-component-probe/provenance.json",
+      "provenanceSha256": "68e2cab1fee2592e020edf235119ea90eb4ce1c364ffd20a4c41d17ec8d7d3f5",
+      "sourceRun": 47648330927,
+      "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "artifactId": 15987506273,
+      "artifactBytes": 121629,
+      "artifactZipSha256": "983da754359b882500be675631514d1876ec6856a3ec9ce4e4a23a1276684658",
+      "retainedFiles": 51,
+      "retainedBytes": 391534,
+      "scope": "All eight component comparisons completed without error or timeout: five matches and three mismatches. The two actual-root topology terms and all three derivative declaration types match; all three derivative definition values mismatch. Separate kernel-checked equality witnesses were produced for indices 0, 1 and 6. No native interface or provider was accepted.",
+      "rawEvidenceAndLabelledExcerptsDistinguished": true,
+      "accepted": false,
+      "providerIssued": false
     }
   },
   "nextWorkOrder": [
     "Complete the separate actual spectral application-control continuation; conditional Dottie and algebraic finite-idele bridges are now accepted.",
-    "Resolve the Hu memory limit before another relocated-proof replay, while retaining every identity/interface/provider gate. Use the completed Axiom candidate replay and current component probe to pursue a checked compatibility repair; do not repeat unchanged full transport.",
+    "Complete the queued Hu memory-lifetime repair through unchanged replay/interface/provider gates first. Afterwards use the completed Axiom component evidence to inspect the actual archived/native HasFDerivAtFilter declarations and pursue a checked compatibility proof; no Axiom repair or unchanged full transport is queued.",
     "When a native Hu provider is accepted, resume original Dottie FiniteClass/Height 31/Complete from authenticated completed inputs.",
     "Complete actual finite-to-full-idele/HeckeChar compatibility before consuming the accepted cubic adapter.",
     "Treat the signed sextic complement and cofinal Gaussian/sextic bounds as separate analytic obligations."
@@ -1424,17 +1510,18 @@
   "localLeanExecuted": false,
   "observationScope": "Snapshot at review handoff: active work can change after this document. Completed acceptance records are retained separately from current source preparation and queued/running diagnostics.",
   "latestQueueObservation": {
-    "observedDuring": "Latest failure-email review",
+    "observedAtUTC": "2026-12-06T12:56:41Z",
+    "observedDuring": "Subsequent handoff update after published map 9767040305a30acb7e7b3a6a3b092eb6c6dc5ab0",
     "selectedActiveWorkflowRuns": [
       47645913062,
-      47648330927
+      47652015879
     ],
     "newlyCompletedWorkflowRuns": [
-      47644302412,
-      47644316753
+      47648330927,
+      47651851346
     ],
-    "noNewQueuesRequested": true,
-    "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
+    "scope": "Selected workflow/job metadata refreshed for the handoff. Hu smoke passed and its main job has started; spectral main job 146070809038 remains in progress and smoke job 146070682742 remains successful. This is not a new repository-wide census.",
+    "furtherChecksRecordedSeparately": true
   },
   "subsequentQueueAnnotations": [
     {
@@ -1447,6 +1534,41 @@
       "initialRunId": 47648133174,
       "smokeJobId": 146078378433,
       "jobId": 146078517273
+    },
+    {
+      "afterPublishedMapCommit": "9767040305a30acb7e7b3a6a3b092eb6c6dc5ab0",
+      "reviewDate": "2026-12-06",
+      "workId": "axiom-native-component-probes",
+      "runId": 47648330927,
+      "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "status": "diagnostics-completed-success",
+      "completedMatches": 5,
+      "completedMismatches": 3,
+      "kernelCheckedWitnessIndices": [
+        0,
+        1,
+        6
+      ],
+      "accepted": false,
+      "providerIssued": false,
+      "fullNativeInterfaceProved": false,
+      "priorRootObligationDischarged": false,
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/axiom-component-probe/provenance.json",
+      "scope": "Execution-status update only; no mathematical node or dependency edge added."
+    },
+    {
+      "afterPublishedMapCommit": "9767040305a30acb7e7b3a6a3b092eb6c6dc5ab0",
+      "reviewDate": "2026-12-06",
+      "workId": "hu-memory-lifetime-repair",
+      "runId": 47652015879,
+      "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "status": "hosted-smoke-passed-main-started",
+      "observedAtUTC": "2026-12-06T12:56:41Z",
+      "smokeJobId": 146089992534,
+      "jobId": 146090129672,
+      "accepted": false,
+      "providerIssued": false,
+      "scope": "Memory-lifetime repair with the same proof obligations; full export/replay and native acceptance remain pending."
     }
   ],
   "queueObservationHistory": [
@@ -1463,6 +1585,19 @@
       ],
       "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
       "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
+    },
+    {
+      "observedDuring": "Latest failure-email review",
+      "selectedActiveWorkflowRuns": [
+        47645913062,
+        47648330927
+      ],
+      "newlyCompletedWorkflowRuns": [
+        47644302412,
+        47644316753
+      ],
+      "noNewQueuesRequested": true,
+      "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
     }
   ]
 }

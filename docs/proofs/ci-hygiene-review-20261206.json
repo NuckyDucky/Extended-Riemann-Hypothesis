@@ -3826,7 +3826,15 @@
       "hostedFixturesPassed": 26,
       "leanAuditorSmokePassed": true,
       "inputAuthenticationPassed": true,
-      "inputPreservationPassed": true
+      "inputPreservationPassed": true,
+      "latestMetadataObservation": {
+        "observedAtUTC": "2026-12-06T12:56:41Z",
+        "jobId": 146070809038,
+        "status": "in_progress",
+        "smokeJobId": 146070682742,
+        "smokeConclusion": "success",
+        "applicationAcceptanceIssued": false
+      }
     },
     {
       "id": 47648133174,
@@ -3862,17 +3870,17 @@
       "afterPublishedMapCommit": "584b84b587e813dfe8713d14477b0ed34858dacb",
       "conclusion": "failure",
       "failurePhase": "cheap-lean-smoke",
-      "failure": "ComponentProbe.lean lines 59\u201360 use the reserved pattern binder prefix.",
+      "failure": "ComponentProbe.lean lines 59–60 use the reserved pattern binder prefix.",
       "heavyJobSkipped": true,
       "candidateDownloaded": false,
       "followupRunId": 47648330927,
       "followupCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
-      "followup": "The narrow binder rename passed the next hosted smoke; the component job is now authenticating the candidate."
+      "followup": "The narrow binder rename passed hosted smoke and the component diagnostic retry completed successfully; native-interface acceptance remains false."
     },
     {
       "id": 47648330927,
       "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
-      "status": "in_progress",
+      "status": "completed",
       "acceptance": "not-issued",
       "accepted": false,
       "providerIssued": false,
@@ -3889,9 +3897,9 @@
       },
       "reuse": "Authenticated saved candidate and the root-expression hashes from the completed mismatch; no new transport or independent replay.",
       "executionIsolation": "Separate workflow paths and concurrency leave the running continuation jobs untouched.",
-      "observed": "Cheap smoke job 146078378433 passed all 18 hosted fixtures, the protected source gate and full Lean driver elaboration. Main job 146078517273 is authenticating the existing candidate; component comparisons have not yet been reached.",
+      "observed": "All eight component comparisons completed without error or timeout: five matches and three mismatches. The two actual-root topology terms and all three derivative declaration types match; all three derivative definition values mismatch. Separate kernel-checked equality witnesses were produced for indices 0, 1 and 6. No native interface or provider was accepted.",
       "previousRunId": 47648133174,
-      "previousFailure": "The cheap Lean smoke rejected reserved pattern binder prefix at ComponentProbe.lean lines 59\u201360. The heavy job was skipped; no candidate was downloaded.",
+      "previousFailure": "The cheap Lean smoke rejected reserved pattern binder prefix at ComponentProbe.lean lines 59–60. The heavy job was skipped; no candidate was downloaded.",
       "claimLimit": "Diagnostic component comparisons and separately checked equality attempts only. Every output retains accepted=false, providerIssued=false, priorRootObligationDischarged=false and fullNativeInterfaceProved=false.",
       "afterPublishedMapCommit": "584b84b587e813dfe8713d14477b0ed34858dacb",
       "smokeJobId": 146078378433,
@@ -3899,8 +3907,92 @@
       "hostedFixturesPassed": 18,
       "protectedSourceGatePassed": true,
       "leanDriverElaborationPassed": true,
-      "candidateAuthenticationStatus": "in_progress",
-      "componentComparisonsReached": false
+      "candidateAuthenticationStatus": "passed",
+      "componentComparisonsReached": true,
+      "conclusion": "success",
+      "diagnosticsCompleted": true,
+      "completedMatches": 5,
+      "completedMismatches": 3,
+      "comparisonErrorsOrTimeouts": 0,
+      "kernelCheckedWitnessIndices": [
+        0,
+        1,
+        6
+      ],
+      "independentReplayPerformed": false,
+      "artifactId": 15987506273,
+      "artifactBytes": 121629,
+      "artifactZipSha256": "983da754359b882500be675631514d1876ec6856a3ec9ce4e4a23a1276684658",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/axiom-component-probe/provenance.json",
+      "provenanceSha256": "68e2cab1fee2592e020edf235119ea90eb4ce1c364ffd20a4c41d17ec8d7d3f5",
+      "frontierLimit": "HasFDerivAtFilter was omitted as not a pair of safe total definition/opaque bodies. This alone establishes neither declaration kind nor the sole mismatch cause. No complete transitive equivalence is claimed.",
+      "scopeLimit": "Witness 6 checks equality of declaration types, not definition values. Prior whole-root mismatches remain unresolved."
+    },
+    {
+      "id": 47651851346,
+      "sourceCommit": "7b12486ffd66460d0a421cbc327297ba745687fd",
+      "status": "completed",
+      "conclusion": "failure",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "failurePhase": "cheap-lean-smoke",
+      "failure": "The first attempt passed the 31 and 12 hosted fixture groups and all pins, then Lean rejected a partial application of row.startsWith at HuNativeReplay.lean:600:40. The provider job was skipped before original-export download.",
+      "hostedFixtureGroupsPassed": [
+        31,
+        12
+      ],
+      "sourceAndConfigurationPinsPassed": true,
+      "heavyJobSkipped": true,
+      "originalExportDownloaded": false,
+      "followupRunId": 47652015879,
+      "followupCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "scope": "Memory repair driver elaboration failure before export or proof replay."
+    },
+    {
+      "pr": 184,
+      "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47652015879",
+      "status": "hosted-smoke-passed-main-started",
+      "observedAtUTC": "2026-12-06T12:56:41Z",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "purpose": "Reduce simultaneous retention before the unchanged one-shot kernel replay by releasing the full archive, retaining the complete witness capsule, and consuming selected originals through a name-only loop.",
+      "memoryDesign": {
+        "fullArchivedDeclarations": 255014,
+        "selectedOriginalDeclarations": 139353,
+        "fullArchiveReleasedBeforeRelocation": true,
+        "completeWitnessCapsuleRetained": true,
+        "nameOnlyConsumingLoop": true,
+        "oneShotKernelReplayUnchanged": true,
+        "measuredMemoryReductionEstablished": false
+      },
+      "smokeJobId": 146089992534,
+      "jobId": 146090129672,
+      "hostedFixturesPassed": 43,
+      "hostedFixtureGroups": [
+        31,
+        12
+      ],
+      "sourceAndConfigurationChecksPassed": true,
+      "leanDriverElaborationPassed": true,
+      "kernelRelocationSmokePassed": true,
+      "smokeArtifactUploadPassed": true,
+      "observed": "Cheap smoke passed all source/configuration checks, 43 fixtures, full driver elaboration, kernel relocation smoke and artifact upload. The main job checked out the exact source, passed source/configuration checks, and is installing the compiler. Original-export authentication/download and full replay remain pending at this observation.",
+      "exportAuthenticationReached": false,
+      "exportDownloaded": false,
+      "kernelReplayCompleted": false,
+      "memoryReductionMeasured": false,
+      "exactNativeComparisonReached": false,
+      "acceptanceScope": "Source-lifetime changes only. Original root, helper, anchor, axiom, exact-interface, independent replay and provider gates remain required; no theorem or provider acceptance is claimed.",
+      "initialRunId": 47651851346,
+      "initialSourceCommit": "7b12486ffd66460d0a421cbc327297ba745687fd",
+      "previousFailure": "The first attempt passed the 31 and 12 hosted fixture groups and all pins, then Lean rejected a partial application of row.startsWith at HuNativeReplay.lean:600:40. The provider job was skipped before original-export download.",
+      "retryChange": "Only the memory logger predicate was changed to an explicit String lambda; replay and acceptance gates are unchanged.",
+      "id": 47652015879,
+      "workId": "hu-memory-lifetime-repair",
+      "scope": "Reduce simultaneous retention before the unchanged one-shot kernel replay by releasing the full archive, retaining the complete witness capsule, and consuming selected originals through a name-only loop."
     }
   ],
   "completedComponentsObservedDuringReview": {
@@ -4208,17 +4300,18 @@
   },
   "bridgeStatusMap": "bridge-status-map-20261206.json",
   "latestQueueObservation": {
-    "observedDuring": "Latest failure-email review",
+    "observedAtUTC": "2026-12-06T12:56:41Z",
+    "observedDuring": "Subsequent handoff update after published map 9767040305a30acb7e7b3a6a3b092eb6c6dc5ab0",
     "selectedActiveWorkflowRuns": [
       47645913062,
-      47648330927
+      47652015879
     ],
     "newlyCompletedWorkflowRuns": [
-      47644302412,
-      47644316753
+      47648330927,
+      47651851346
     ],
-    "noNewQueuesRequested": true,
-    "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
+    "scope": "Selected workflow/job metadata refreshed for the handoff. Hu smoke passed and its main job has started; spectral main job 146070809038 remains in progress and smoke job 146070682742 remains successful. This is not a new repository-wide census.",
+    "furtherChecksRecordedSeparately": true
   },
   "queueObservationHistory": [
     {
@@ -4234,6 +4327,19 @@
       ],
       "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
       "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
+    },
+    {
+      "observedDuring": "Latest failure-email review",
+      "selectedActiveWorkflowRuns": [
+        47645913062,
+        47648330927
+      ],
+      "newlyCompletedWorkflowRuns": [
+        47644302412,
+        47644316753
+      ],
+      "noNewQueuesRequested": true,
+      "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
     }
   ],
   "completedContinuationChecks": {
@@ -4251,6 +4357,38 @@
       "declarationCountSource": "authenticated original candidate checkpoint; fresh replay log prints the exact module marker but no declaration count",
       "provenancePath": "verification/bridge-status-20261206/evidence/axiom-continuation-replay/provenance.json",
       "scope": "Exact saved candidate replay only. Native-interface comparisons remain mismatches."
+    },
+    "axiomNativeComponentProbe": {
+      "status": "completed",
+      "conclusion": "success",
+      "acceptance": "not-issued",
+      "accepted": false,
+      "providerIssued": false,
+      "priorRootObligationDischarged": false,
+      "fullNativeInterfaceProved": false,
+      "observed": "All eight component comparisons completed without error or timeout: five matches and three mismatches. The two actual-root topology terms and all three derivative declaration types match; all three derivative definition values mismatch. Separate kernel-checked equality witnesses were produced for indices 0, 1 and 6. No native interface or provider was accepted.",
+      "candidateAuthenticationStatus": "passed",
+      "componentComparisonsReached": true,
+      "diagnosticsCompleted": true,
+      "completedMatches": 5,
+      "completedMismatches": 3,
+      "comparisonErrorsOrTimeouts": 0,
+      "kernelCheckedWitnessIndices": [
+        0,
+        1,
+        6
+      ],
+      "independentReplayPerformed": false,
+      "artifactId": 15987506273,
+      "artifactBytes": 121629,
+      "artifactZipSha256": "983da754359b882500be675631514d1876ec6856a3ec9ce4e4a23a1276684658",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/axiom-component-probe/provenance.json",
+      "provenanceSha256": "68e2cab1fee2592e020edf235119ea90eb4ce1c364ffd20a4c41d17ec8d7d3f5",
+      "frontierLimit": "HasFDerivAtFilter was omitted as not a pair of safe total definition/opaque bodies. This alone establishes neither declaration kind nor the sole mismatch cause. No complete transitive equivalence is claimed.",
+      "scopeLimit": "Witness 6 checks equality of declaration types, not definition values. Prior whole-root mismatches remain unresolved.",
+      "runId": 47648330927,
+      "sourceCommit": "fc7ce377f654eac6d903624aac3d062375a41a4f",
+      "jobId": 146078517273
     }
   }
 }
