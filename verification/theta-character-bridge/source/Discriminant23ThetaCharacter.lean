@@ -30,7 +30,7 @@ local notation "C23" => ClassGroup (𝓞 F23)
 the unit circle using its proved cube identity. -/
 def discriminant23CircleCharacter : C23 →* Circle where
   toFun g := ⟨discriminant23ClassCharacter g,
-    Metric.mem_sphere_zero_iff_norm.mpr
+    _root_.mem_sphere_zero_iff_norm.mpr
       (Complex.norm_eq_one_of_pow_eq_one (discriminant23ClassCharacter_cube g)
         (by decide))⟩
   map_one' := Circle.ext (map_one discriminant23ClassCharacter)
