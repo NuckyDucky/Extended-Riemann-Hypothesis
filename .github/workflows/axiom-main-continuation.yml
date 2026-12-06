@@ -1,0 +1,163 @@
+name: Continue the preserved AxiomMath candidate
+
+on:
+  push:
+    branches: ['audit/axiom-main-hygiene-*']
+    paths:
+      - '.github/workflows/axiom-main-continuation.yml'
+      - 'verification/axiom-main-continuation/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: axiom-main-candidate-continuation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/axiom-main-hygiene-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Check continuation authentication and receipt rejection cases
+        run: python3 -m unittest discover -s verification/axiom-main-continuation/tests -p 'test_*.py'
+      - name: Install the exact Lean compiler
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the lightweight interface driver before fetching a candidate
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/axiom-candidate-smoke"
+          lean --version | tee "$RUNNER_TEMP/axiom-candidate-smoke/lean-version.txt"
+          grep -Fx 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)' \
+            "$RUNNER_TEMP/axiom-candidate-smoke/lean-version.txt"
+          lean -j1 -M1800 --tstack=65536 -DwarningAsError=true --run \
+            verification/axiom-main-continuation/CandidateInterface.lean smoke \
+            2>&1 | tee "$RUNNER_TEMP/axiom-candidate-smoke/driver.log"
+          grep -Fx AXIOM_CONTINUATION_DRIVER_OK "$RUNNER_TEMP/axiom-candidate-smoke/driver.log"
+      - name: Preserve the driver smoke result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: axiom-candidate-driver-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/axiom-candidate-smoke
+
+  continue:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - mode: interface
+            stepMinutes: 70
+          - mode: replay
+            stepMinutes: 130
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Install the exact Lean compiler
+        timeout-minutes: 15
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Authenticate and restore the exact preserved candidate
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 verification/axiom-main-continuation/candidate_inputs.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/axiom-candidate-input"
+      - name: Fetch only the unchanged native import closure
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          lake exe cache get Mathlib.NumberTheory.NumberField.DedekindZeta Mathlib.Analysis.CStarAlgebra.Classes
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+      - name: Run the isolated ${{ matrix.mode }} check
+        timeout-minutes: ${{ matrix.stepMinutes }}
+        env:
+          CONTINUATION_MODE: ${{ matrix.mode }}
+        run: |
+          python3 verification/axiom-main-continuation/continue_candidate.py run "$CONTINUATION_MODE" \
+            "$GITHUB_WORKSPACE" "$RUNNER_TEMP/axiom-candidate-input/bundle" \
+            "$RUNNER_TEMP/axiom-continuation-evidence"
+      - name: Preserve exact source and authenticated input provenance
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/axiom-continuation-evidence"
+          cp -R verification/axiom-main-continuation "$RUNNER_TEMP/axiom-continuation-evidence/source"
+          cp lean-toolchain lakefile.toml lake-manifest.json "$RUNNER_TEMP/axiom-continuation-evidence/"
+          if [[ -f "$RUNNER_TEMP/axiom-candidate-input/download-receipt.json" ]]; then
+            cp "$RUNNER_TEMP/axiom-candidate-input/download-receipt.json" "$RUNNER_TEMP/axiom-continuation-evidence/"
+          fi
+          if [[ -f "$RUNNER_TEMP/axiom-candidate-input/bundle/quarantine/hygiene-manifest.json" ]]; then
+            cp "$RUNNER_TEMP/axiom-candidate-input/bundle/quarantine/hygiene-manifest.json" \
+              "$RUNNER_TEMP/axiom-continuation-evidence/original-hygiene-manifest.json"
+          fi
+      - name: Retain this check's result independently of the other check
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: axiom-candidate-continuation-${{ matrix.mode }}-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/axiom-continuation-evidence
+
+  summarize:
+    if: always() && needs.smoke.result == 'success'
+    needs: [smoke, continue]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: axiom-candidate-continuation-*-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/axiom-continuation-results
+          merge-multiple: false
+      - name: Join only matching replay and exact-interface evidence
+        run: |
+          python3 verification/axiom-main-continuation/continue_candidate.py summarize \
+            "$RUNNER_TEMP/axiom-continuation-results" "$RUNNER_TEMP/axiom-continuation-summary"
+      - name: Preserve the combined diagnostic verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: axiom-candidate-summary-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/axiom-continuation-summary
