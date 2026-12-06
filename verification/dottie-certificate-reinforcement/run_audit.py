@@ -32,6 +32,21 @@ ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 IMPORT = re.compile(r"(?m)^(?:(?:public|private|meta) )*import[ \t]+([^\n]+)")
 REPORT = re.compile(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)")
 EXTERNAL = {"Mathlib", "Batteries", "Aesop", "Qq", "Lean", "Init", "Std", "LeanChecker"}
+
+
+def lean_option_flags(options, prefix=""):
+    """Preserve pinned package options, including TOML's dotted option keys."""
+    result = []
+    for key, value in options.items():
+        name = f"{prefix}.{key}" if prefix else key
+        if isinstance(value, dict):
+            result.extend(lean_option_flags(value, name))
+        elif isinstance(value, (bool, int, float, str)):
+            rendered = str(value).lower() if isinstance(value, bool) else str(value)
+            result.append(f"-D{name}={rendered}")
+        else:
+            raise ValueError(f"Unsupported pinned Lean option value: {name}")
+    return result
 NEW_MODULES = (
     "DottieReinforcementCore", "DottieHeight100Reinforcement",
     "DottieHeight31Reinforcement", "DottieCertificateReinforcement",
@@ -322,11 +337,25 @@ class Audit:
             revision = self.capture(["git", "-C", grh, "rev-parse", "HEAD"])
             if revision != GRH_COMMIT:
                 raise ValueError("Unexpected compact Dirichlet source revision.")
-            root = grh / "grh-compact"
+            package = grh / "grh-compact"
+            package_config = package / "lakefile.toml"
+            config = tomllib.loads(package_config.read_text(encoding="utf-8"))
+            root = (package / config.get("srcDir", ".")).resolve()
+            if not root.is_relative_to(package.resolve()):
+                raise ValueError("The pinned GRH source directory escapes its package.")
             source = (root / Path(*name.split("."))).with_suffix(".lean")
             if source.is_file():
-                self.add(name, source, root, "pinned-GRH-source")
+                args = [*config.get("moreLeanArgs", []),
+                        *lean_option_flags(config.get("leanOptions", {}))]
+                self.add(name, source, root, "pinned-GRH-source", args)
                 self.context["GRH"] = GRH_COMMIT
+                self.context["GRHSourceConfiguration"] = {
+                    "path": str(package_config), "sha256": digest(package_config),
+                    "srcDir": config.get("srcDir", "."),
+                    "leanOptions": config.get("leanOptions", {}),
+                    "moreLeanArgs": config.get("moreLeanArgs", []),
+                    "effectivePackageArguments": args,
+                }
                 return self.owners[name]
         raise ValueError(f"No explicitly supported source owner for {name}; no proof/source substitution was attempted.")
 
@@ -446,7 +475,9 @@ class Audit:
         obj = (self.objects / Path(*name.split("."))).with_suffix(".olean")
         obj.parent.mkdir(parents=True, exist_ok=True)
         flags = [arg for arg in entry["args"] if not re.match(r"^-[jM]\d+$", arg)]
-        args = [self.lean, *flags, "-j1", f"-M{self.memory_mib}", "--tstack=65536"]
+        stack = [] if any(arg == "--tstack" or arg.startswith("--tstack=")
+                          for arg in flags) else ["--tstack=65536"]
+        args = [self.lean, *flags, "-j1", f"-M{self.memory_mib}", *stack]
         if entry["kind"] == "new-adapter":
             args.append("-DwarningAsError=true")
         args += [f"--root={entry['root']}", "-o", obj, entry["source"]]
