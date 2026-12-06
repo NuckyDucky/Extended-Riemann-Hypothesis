@@ -1,0 +1,95 @@
+name: Preserve completed Dottie proof artifacts
+
+on:
+  push:
+    branches: [compute/dottie-cloud-recovery]
+    paths:
+      - '.github/workflows/preserve-dottie-proof-artifacts.yml'
+      - 'verification/dottie-cloud-recovery/artifact-intake.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: preserve-dottie-proof-artifacts
+  cancel-in-progress: false
+
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Preserve exact completed row archives without rebuilding Lean
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          
+          source = Path('verification/dottie-cloud-recovery/artifact-intake.json')
+          plan = json.loads(source.read_text(encoding='utf-8'))
+          repo = os.environ['GITHUB_REPOSITORY']
+          if repo != plan['repository'] or plan['sourceRun'] != 47309994118:
+              raise SystemExit('Unexpected source repository or workflow run.')
+          destination = Path(os.environ['RUNNER_TEMP']) / 'preserved-dottie-proofs'
+          destination.mkdir()
+          (destination / 'artifact-intake.json').write_bytes(source.read_bytes())
+          report = {
+              'schema': plan['schema'],
+              'sourceRun': plan['sourceRun'],
+              'sourceCommit': plan['sourceCommit'],
+              'preservationRun': os.environ['GITHUB_RUN_ID'],
+              'preserved': [],
+              'failed': [],
+          }
+          for item in plan['artifacts']:
+              path = destination / (item['name'] + '-' + str(item['id']) + '.zip')
+              try:
+                  metadata = json.loads(subprocess.check_output(
+                      ['gh', 'api', f"repos/{repo}/actions/artifacts/{item['id']}"],
+                      text=True, timeout=60))
+                  origin = metadata['workflow_run']
+                  if (metadata['id'] != item['id'] or metadata['name'] != item['name']
+                      or metadata['size_in_bytes'] != item['size'] or metadata['digest'] != item['digest']
+                      or metadata['expired'] or origin['id'] != plan['sourceRun']
+                      or origin['head_sha'] != plan['sourceCommit']):
+                      raise ValueError('Artifact metadata does not match the pinned successful source run.')
+                  with path.open('wb') as stream:
+                      subprocess.run(['gh', 'api', f"repos/{repo}/actions/artifacts/{item['id']}/zip"],
+                                     stdout=stream, check=True, timeout=180)
+                  with path.open('rb') as stream:
+                      digest = 'sha256:' + hashlib.file_digest(stream, 'sha256').hexdigest()
+                  if path.stat().st_size != item['size'] or digest != item['digest']:
+                      raise ValueError('Downloaded archive size or SHA-256 differs from the pinned artifact.')
+                  report['preserved'].append({**item, 'file': path.name})
+                  print('PRESERVED ' + item['name'], flush=True)
+              except Exception as error:
+                  path.unlink(missing_ok=True)
+                  report['failed'].append({'id': item['id'], 'name': item['name'], 'error': str(error)})
+                  print('UNAVAILABLE ' + item['name'] + ': ' + str(error), flush=True)
+              (destination / 'preservation-report.json').write_text(
+                  json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(f"Preserved {len(report['preserved'])}/{len(plan['artifacts'])} original proof archives.", flush=True)
+          if report['failed']:
+              sys.exit(1)
+          PY
+      - name: Keep the original proof archives and preservation report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preserved-dottie-rows-47309994118
+          path: ${{ runner.temp }}/preserved-dottie-proofs
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
