@@ -2,7 +2,7 @@
 
 I use three complex coordinates. The parameter $L$ chooses an exponential orbit, the argument $s$ reads a spectrum of squared roots, and $w=2s$ is the input to an ordinary or a field zeta function. The Dottie fold is a theorem about $L$. A marked orbit selects one height in the $w$-plane. To exclude a field zero at that height I also need bounds for the particular field on a complete measuring circle.
 
-[The Dottie theorem](#the-dottie-theorem) · [The spectral identity](#the-super-zeta-spectrum) · [Ordered exponentials](#ordered-exponentials) · [Gaussian quartic](#the-gaussian-quartic) · [Quaternion primes](#quaternion-primes) · [Sextic prime windows](#sextic-primes) · [Arbitrary fields](#all-number-fields)
+[The Dottie theorem](#the-dottie-theorem) · [The spectral identity](#the-super-zeta-spectrum) · [Ordered exponentials](#ordered-exponentials) · [Gaussian quartic](#the-gaussian-quartic) · [Quaternion primes](#quaternion-primes) · [Sextic prime windows](#sextic-primes) · [Arbitrary fields](#all-number-fields) · [Theta lifts and reinforcement map](theta-lift-reinforcement-map.md)
 
 ## Proof status
 
@@ -148,3 +148,4 @@ $$
 Good windows and widths may depend on the field. The finite-sum version clips both endpoint cells and groups the positive contributions exactly by the count of completely split primes through each cutoff. There is also a relative version replacing the cell score by $[F_L:\mathbb Q]C_{F_L}(m)-d_L C_L(m)$ for $F_L$ the maximal abelian subfield. The linked rational Dirichlet theorem supplies the abelian input to this relative reduction. [Centered cells](../../validation/dottie-score/dedekind-mixed-theta/DedekindCenteredPrimeArea.lean) · [Centered all-rank theorem](../../validation/prime-cylinder/AllFieldGreenRanks.lean) · [Relative theorem](../../validation/prime-cylinder/DirichletFieldApplications.lean)
 
 Given an arbitrary number field, form a finite rational normal overfield containing it, the sextic and the twelfth roots. The estimate gives Dedekind RH upstairs and Galois descent gives it for the original field. Each such overfield surjects onto $S_3$ in Galois groups and is nonabelian and non-CM. Its split-prime input must be computed there. At $p=59$ the cubic has all three roots $4,13,42$ modulo $59$, yet no field containing the twelfth roots can split completely there: a residue of $\zeta_{12}^3$ would square to $-1$ in $\mathbb F_{59}$. This single prime illustrates why even a future sextic area bound would require a further field argument to reach ERH. [Non-CM family and descent](../../validation/prime-cylinder/NonCMFieldDescent.lean) · [Prime 59](../../validation/prime-cylinder/SplitAt59.lean)
+

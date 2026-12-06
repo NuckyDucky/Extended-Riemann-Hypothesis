@@ -1,0 +1,129 @@
+# Theta lifts and the project's reinforcement map
+
+This map locates the supplied theta-lift survey inside the project's existing proofs. It credits the Alpöge–Claude argument, Sernau's compact Lean edition, and Alex Grant's two-scale refinement. The survey is a navigation lead; the linked source declarations support the mathematical statements.
+
+**Snapshot:** project `383de2f0771fe18afb7c41dd9aade50b642d4a12`; upstream `72fead102f663d5c7a407964a13dc0cf9d977207`. The survey discusses `grh/`; this project uses `grh-compact/`. Compare the [original main inequality][u_original] with the [compact main file][u_main]. New character modules use checkout-relative links because they are published with this map.
+
+The [machine-readable map](theta-lift-reinforcement-map.json) records every node's field, quantifiers, source and verification status. **Proved connection** means a theorem is present with the stated premises; **proposed adapter**, **required bound**, and **independent tool** identify the other relationships. Source inspection, historical replay, and fresh acceptance remain separate statuses. The new character modules and provenance audit require their own successful execution evidence.
+
+## 1. Where the theta argument supplies the star inequality
+
+The upstream chain concerns actual admissible `Data P`, including auxiliary CM fields, levels, congruences and scales.
+
+| Part | Supplied statement | Role |
+|---|---|---|
+| Upper comparison | `Data.seesaw`, `short_forms`, `enough_forms` | Identify the lift with a finite class sum and produce a short, almost-spanning family with bounded index. |
+| Nonvanishing | `volume_iota_eq_prod_liftVolume` | Express the chain volume as a product of lift volumes and prove it nonzero for every twist. |
+| Lower comparison | `exists_isFitFamily`, `heightLe_liftVolume_ratio`, `integral_forms_long` | Supply fitting twists and arithmetic height control for the same family. |
+
+[Seesaw][u_seesaw] · [Local norm/divisibility losses][u_local] · [Short and enough forms][u_short] · [Nonzero volumes][u_row] · [Fitting twists][u_fit] · [Height comparison][u_height]
+
+Writing $d$ for row dimension and $L=\mathrm{logB}\cdot\mathrm{budget}$, the [upper and lower estimates][u_long] compare
+$d(H-3L)$ with the covolume exponent plus twice the index cost. The upper exponent contains $H-m\,\mathrm{remainder}+L$. Cancelling $H$, with missing dimensions and index losses accounted for, gives
+$m\,\mathrm{remainder}\le\mathrm{logB}^{2}\mathrm{budget}$ for every admissible datum. Here $\mathrm{budget}=fa\log^{3}b$.
+
+The [same main file][u_main] then proves the one-sided rational bound
+$R(x)\le x^{8\varepsilon-1/2}$ eventually, for each admissible parameter set and $0<\varepsilon<1/100$. The remainder includes quadratic twisting, a progression condition and von Mangoldt prime powers. Landau's criterion and modulus enlargement yield `New.grh`; the [local abelian descent][p_abelian] applies that imported theorem to rational abelian Galois fields.
+
+## 2. The actual character bridge
+
+The project already has a [faithful cubic class character][p_classchar] on $F_{23}=\mathbb Q(\sqrt{-23})$. The prepared [Discriminant23ThetaCharacter][new_actual] restricts this same character to `Circle`, preserves the actual ideal weights, and rewrites its Euler product on the proved domain $\Re w>1$.
+
+The prepared [ThetaClassCharacterBridge][new_generic] uses upstream's actual `HeckeChar`, `AutChar` and `baseChange`. For an anticyclotomic Hecke character $\psi$ satisfying $\psi(x)^3=1$ for every idele, restricting $\psi^2$ to norm-one ideles gives an automorphic character whose base change equals $\psi$. Consequently every finite uniformizer value agrees. The theorem permits the trivial character; its separate nontriviality theorem retains $\psi\ne1$.
+
+The next arithmetic adapter can reuse upstream's existing [finite-idele divisor and class maps][u_adele], composed with the finite projection of a full idele. It must establish continuity, principal-idele triviality, and conjugation acting as inverse class for the actual $F_{23}$ character. The relevant uniformizer orientation and coefficient equality are explicit checks. Applying the lift estimates then also requires the intended CM field, twists, levels and full [admissible data][u_data].
+
+### Connection map
+
+Solid arrows are existing source connections with their stated premises; dotted arrows are the proposed arithmetic and quantitative adapters. The prepared Circle module still needs execution acceptance. The signed complementary bound is a required input.
+
+```mermaid
+flowchart TD
+  C["Existing cubic class character"] --> P["Circle and prime coefficients (prepared)"]
+  P -. "Adelic realization" .-> H["Actual adelic Hecke / U1 input"]
+  H -. "Quantitative theta comparison" .-> B["Signed complementary bound"]
+  B --> J["Sextic cofinal criterion"]
+  R["Grant rational donor"] --> J
+  I["Exact cutoff identity"] --> J
+  J --> T["Sextic Dedekind RH"]
+  Q["Quadratic-base theorem"] --> T
+```
+
+[Character source][p_classchar] · [Prepared coefficient adapter][new_actual] · [Existing idele interface][u_adele] · [Exact identity][p_weights] · [Two-scale consumer][p_twoscale]
+
+## 3. Painting already connects to the two-scale comparison
+
+[TwoScalePrimeWeights][p_weights] proves an exact identity at every positive cutoff:
+$P(x)-P(2x)=R(2x)+\operatorname{complementaryChange}(x)$.
+The complementary term retains the smaller-endpoint reading, centering and prime-power differences. [TwoScalePaint][p_paint] recovers the sextic coefficients from ordered quaternion marks in both sums. Its primes 101 and 193 show why the single quadratic reading at auxiliary prime 23 cannot recover all sextic scores; this result concerns that specified reading.
+
+[TwoScaleSextic][p_twoscale] also contains `painted_collective_comparison`. The paired matrix transport places upper and lower estimates in the **same selected-column Gram determinant**. With the stated inverse identities, positive row parameter, dimension bound and nonnegative height, it yields Grant's scalar gain/loss comparison. Both estimates remain inputs to an arithmetic instantiation.
+
+The existing `sexticRH_of_two_scale_comparison` combines the rational donor estimate with a signed bound for `complementaryChange`. For every $1/2<q<1$ and $0<\varepsilon<q/100$, it needs $\delta,C>0$ such that arbitrarily late windows $[U,(1+\delta)U]$ satisfy the complementary bound
+$C\exp((5\varepsilon-q/2)u)$ **at every point**. Width and constant precede the window threshold. This is the concrete remaining analytic connection for a theta-based supplier. [Grant's estimate][g_exit] · [Existing local replay receipt][p_replay]
+
+## 4. Keep the field targets explicit
+
+| Route | Actual remaining input | Existing consumer |
+|---|---|---|
+| Gaussian/quartic | For every $1/2<\theta<1$, fixed $\delta>0,C\ge0$ and arbitrarily large $Y$ with the actual prime-only ramp $\le Cy^\theta$ throughout $[Y,Y^{1+\delta}]$. | [GaussianPrimeOnlyWindow][p_gaussian] transfers the bound to Dedekind RH for `QuarticModel.K`, with the Dirichlet input. |
+| Discriminant−23 sextic | Cofinal reduced-scale drops above, or the corresponding smaller-volume criterion: for every $0<\kappa<1/2$, some fixed $\delta>0$ gives arbitrarily late volumes $\le e^{\kappa U}$. | [TwoScaleSextic][p_twoscale] and [SexticRootWindow][p_rootwindow], for the splitting field of $X^3-X-1$. |
+
+The Gaussian file already controls the higher-prime-power error. The sextic route already reconstructs its signed coefficients. Each estimate must retain its own field and normalization.
+
+## 5. Finite suppliers feed Dottie certificates
+
+The [low-height reinforcement][p_low] uses supplied signed bounds on $0<\Re w<1$, $|\Im w|\le7/6$ to construct weighted certificates for every fitting disk:
+$|T-1/512|+r_n\le7/6$.
+The [height 100 reinforcement][p_h100] uses a local strip band; $(|T-1/512-100|+r_n)^2\le5/64$ suffices. Every depth works at $T=100+1/512$.
+
+The [finite class exclusion][p_finite] uses the supplied count 42 on both the full strip and critical line through height 31. It proves that sextic off-line zeros and their multiplicity counts through height 31 are inherited exactly from the quadratic base. Its [existing Hecke 7/8 supplier remains visible][p_finite_status].
+
+These are real finite inputs to the [weighted certificate interface][p_dottie]. The coefficient records use proved finite existence and classical choice. Their finite height or shrinking-disk scope remains explicit; a global coverage statement has additional quantifiers.
+
+## 6. Super Zeta contributes construction and quantitative marks
+
+[UnitSpectrum][p_unit] supplies the determinant product, the actual root-series identity on $1/2<\Re s<1$, and contact/multiplicity transport on $0<\Re s<1/2$. [MellinRootPeeling][p_peeling] recovers each fixed-rank nonreal model root from successive Mellin readings.
+
+The [nearest-root estimate][p_shell] supplies $|v(p)-\log p|\le\pi/(p-\pi)$ for $p>\pi$. Together with $h(g)^2\le g$, it gives the [green-rotation error][p_green]
+$64\pi^2(U+2)e^{-U/2}$ when $\delta,U\ge0$ and $e^U\ge4\pi$. The proved `adaptive_green_iff` therefore connects permitted spectral marks to the actual sextic cofinal-volume criterion.
+
+The [quarter-line contact application][p_app] explicitly uses imported RH. The separate [declaration audit][p_audit_status] checks whether construction proofs transitively use such zero-location declarations; its prepared source is not an acceptance result.
+
+## Next Lean gate
+
+Compile the two character modules, then construct the actual $F_{23}$ `HeckeChar` through the existing idele map. Verify its principal, conjugation and uniformizer identities and instantiate `baseChange_cubicAutChar`. This provides an attributable arithmetic interface for testing the theta comparison below the final RH theorem. The subsequent gate is the same-row, same-normalization estimate for the already defined `complementaryChange`.
+
+[u_original]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/MainInequality.lean
+[u_main]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Main.lean
+[u_seesaw]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Seesaw/SeesawTheorem.lean
+[u_local]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Columns/LocalStatement.lean
+[u_short]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Endgame/ShortAndEnough.lean
+[u_row]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/RowVolume.lean
+[u_fit]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Selmer/FitTwistsExist.lean
+[u_height]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Rows/LiftVolumeHeight.lean
+[u_long]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Endgame/LongForms.lean
+[p_abelian]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/stable-ports/validation/prime-cylinder/DirectAbelianScope.lean
+[p_classchar]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23EulerProduct.lean
+[new_actual]: ../../verification/theta-character-bridge/source/Discriminant23ThetaCharacter.lean
+[new_generic]: ../../verification/theta-character-bridge/source/ThetaClassCharacterBridge.lean
+[u_adele]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/ClassField/Places/AdeleNorm.lean
+[u_data]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/AdmissibleData.lean
+[p_weights]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/TwoScalePrimeWeights.lean
+[p_paint]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/TwoScalePaint.lean
+[p_twoscale]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/TwoScaleSextic.lean
+[g_exit]: https://github.com/grantaj/math/blob/b2ede9d2215c9b9a5b9c5228b0cc47e759e193d7/papers/two-scale/src/Exit.lean
+[p_replay]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/two-scale-replay.txt
+[p_gaussian]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/alpoge-super-zeta/gaussian-prime-windows/GaussianPrimeOnlyWindow.lean
+[p_rootwindow]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/SexticRootWindow.lean
+[p_low]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/dottie-certificate-reinforcement/source/DottieLowHeightReinforcement.lean
+[p_h100]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/dottie-certificate-reinforcement/source/DottieHeight100Reinforcement.lean
+[p_finite]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/dottie-certificate-reinforcement/source/Discriminant23FiniteClassExclusion.lean
+[p_finite_status]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/dottie-certificate-reinforcement/FINITE-SUPPLIERS.md
+[p_dottie]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/dottie-certificate-reinforcement/source/DottieReinforcementCore.lean
+[p_unit]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/lean-ideal73/SuperZeta/UnitSpectrum.lean
+[p_peeling]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/stable-ports/lean/SuperZeta/MellinRootPeeling.lean
+[p_shell]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/lean/SuperZeta/MellinCylinderShell.lean
+[p_green]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/SexticGreenRotations.lean
+[p_app]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/stable-ports/validation/alpoge-super-zeta/SpectralDirichletApplication.lean
+[p_audit_status]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/spectral-provenance/README.md

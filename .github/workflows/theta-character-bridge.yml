@@ -1,0 +1,86 @@
+name: Theta character bridge
+
+on:
+  push:
+    branches: ['proof/theta-character-map-*']
+    paths:
+      - '.github/workflows/theta-character-bridge.yml'
+      - 'verification/theta-character-bridge/**'
+      - 'docs/proofs/theta-lift-reinforcement-map.md'
+      - 'docs/proofs/theta-lift-reinforcement-map.json'
+      - 'tools/check_reinforcement_map.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theta-character-bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: '1'
+      AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
+    steps:
+      - name: Check out the character bridge and map
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check the map structure and links
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/theta-evidence"
+          python3 changes/tools/check_reinforcement_map.py \
+            --repo "$GITHUB_WORKSPACE/changes" \
+            --map docs/proofs/theta-lift-reinforcement-map.json \
+            --out "$RUNNER_TEMP/theta-evidence/map-validation.json" \
+            2>&1 | tee "$RUNNER_TEMP/theta-evidence/map-validation.log"
+      - name: Check out the pinned proof-source project
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ${{ env.AUDITED_COMMIT }}
+          path: audited
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile, inspect, and independently replay the actual bridge
+        shell: bash
+        run: |
+          timeout --signal=TERM --kill-after=30s 80m python3 \
+            changes/verification/theta-character-bridge/run_audit.py \
+            --repo "$GITHUB_WORKSPACE/audited" \
+            --changes "$GITHUB_WORKSPACE/changes" \
+            --evidence "$RUNNER_TEMP/theta-evidence" \
+            --objects "$RUNNER_TEMP/theta-objects"
+      - name: Preserve all completed stages and raw diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: theta-character-bridge-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/theta-evidence
+      - name: Preserve partial dependency objects
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: theta-character-bridge-checkpoint-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/theta-objects
+            ${{ runner.temp }}/theta-evidence/build-records.json
+            ${{ runner.temp }}/theta-evidence/manifest.json
