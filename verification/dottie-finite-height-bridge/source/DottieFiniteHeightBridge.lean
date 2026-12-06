@@ -34,7 +34,6 @@ theorem DottieFiniteHeightInput.ofCount {H : ℝ} (f : NonzeroEntireFunction)
   character_on_line := by
     intro w h0 h1 hH hz
     apply (f.stripCounts_equal_iff H).mp hCount w h0 h1 hH
-    change f.toFun w = 0
     rw [hf]
     exact hz
 
