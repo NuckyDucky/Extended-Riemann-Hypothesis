@@ -24,6 +24,9 @@ SOURCE_COMMIT = "388230f992d2b49255e26b648716bc497be9a781"
 LEAN_COMMIT = "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
 MATHLIB_COMMIT = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 GRH_COMMIT = "72fead102f663d5c7a407964a13dc0cf9d977207"
+HU_EXPORT_SHA256 = "0b5d603685aa6785090d5cd192cc658f36910579b30da7d9bf787737059603ee"
+HU_CHECKPOINT_SHA256 = "65a161f35aa265aebcd31f5cfe72aa51c89485fe22ff19d3f5c0ee53fb84bc80"
+HU_RECEIPT_SHA256 = "28ad7ca231219e714fa276aec93430b63f83c87dbddde506ac3a7fe8080a954f"
 WEIGHTED_PLAN_SHA256 = "8a7ee44181a98abca4bbc4e7fb9dc2d9a8e5b330e62dba80280a095a0722dc3d"
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 IMPORT = re.compile(r"(?m)^(?:(?:public|private|meta) )*import[ \t]+([^\n]+)")
@@ -306,6 +309,98 @@ class Audit:
                 return self.owners[name]
         raise ValueError(f"No explicitly supported source owner for {name}; no proof/source substitution was attempted.")
 
+    def prepare_hu(self):
+        """Materialize the required generated owner with the existing pinned recipe.
+
+        The original exported proof is replayed afresh; its old receipt is an
+        authenticated input, not a substitute for this run's kernel checks.
+        """
+        control = self.repo / "verification/hu-native"
+        checkpoint = self.objects.parent / "hu-original-proof.zip"
+        receipt_zip = self.objects.parent / "hu-stable-proof-receipts.zip"
+        if not checkpoint.is_file() or not receipt_zip.is_file():
+            raise ValueError("The pinned Hu proof-provider ZIP inputs are unavailable; the completed height100 stage remains separate.")
+        if digest(checkpoint) != HU_CHECKPOINT_SHA256 or digest(receipt_zip) != HU_RECEIPT_SHA256:
+            raise ValueError("The downloaded Hu provider ZIP bytes do not match the authenticated inputs.")
+        work = self.objects.parent / "reinforcement-hu-provider"
+        if work.exists():
+            raise ValueError("Hu provider preparation requires a fresh, absent work directory.")
+        target = self.evidence / "hu-provider"
+        target.mkdir()
+        self.context["HuProviderResourcePolicy"] = {
+            "originalRecipeUnchanged": True, "proofCompilerMemoryMiB": 13000,
+            "requiredAvailableMemoryGiBBeforeProof": 13,
+            "boundedByOverallWorkflowTimeout": True,
+        }
+        self.state("preparing the original Hu proof provider")
+        try:
+            self.command(["bash", control / "run-native-provider.sh", self.repo,
+                          checkpoint, receipt_zip, work, "native-proof"],
+                         "Hu-native-provider", timed=True)
+        finally:
+            # Retain the failed phase and raw evidence even when the bounded
+            # overall run is interrupted inside the producer.
+            for relative in ("phase.txt", "lean-version.txt", "interface.log", "transport.log",
+                             "native-proof-receipt.json", "input/authenticated.json"):
+                source = work / relative
+                if source.is_file():
+                    output = target / relative
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, output)
+            if (work / "logs").is_dir():
+                shutil.copytree(work / "logs", target / "logs")
+        receipt = json.loads((work / "native-proof-receipt.json").read_text())
+        theorem = "HeckeSevenEighths.heckeL_zeroFree"
+        providers = ("HeckeStableChallenge", "HuTransportedProof", "HeckeSevenEighthsSolution")
+        if (receipt.get("accepted") is not True or receipt["sourceExportSha256"] != HU_EXPORT_SHA256
+                or receipt["stableLeanCommit"] != LEAN_COMMIT
+                or receipt["stableMathlibCommit"] != MATHLIB_COMMIT
+                or receipt["originalStableReceiptArtifact"] != 15843690701
+                or receipt["originalTheorem"] != theorem
+                or set(receipt["axiomReports"]) != {theorem}
+                or set(receipt["axiomReports"][theorem]) != ALLOWED_AXIOMS):
+            raise ValueError("The freshly generated Hu provider lacks the required accepted proof receipt.")
+        for filename, expected in receipt["sourceSha256"].items():
+            if Path(filename).name != filename or digest(control / filename) != expected:
+                raise ValueError("Hu producer source identity changed during preparation.")
+            source_out = target / "source" / filename
+            source_out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(control / filename, source_out)
+        for module in providers:
+            replay = work / "logs" / f"{module}.replay.log"
+            if (digest(replay) != receipt["namedReplayLogs"][module]
+                    or f"KERNEL_REPLAY {module}" not in replay.read_text().splitlines()):
+                raise ValueError(f"Missing fresh independent provider replay: {module}")
+            objects = receipt["objects"][module]
+            if f"{module}.olean" not in objects:
+                raise ValueError(f"Provider object missing: {module}")
+            for filename, expected in objects.items():
+                if filename not in {f"{module}.olean", f"{module}.olean.private", f"{module}.olean.server"}:
+                    raise ValueError("Unexpected provider object filename.")
+                source = work / "objects" / filename
+                if digest(source) != expected:
+                    raise ValueError(f"Fresh provider object hash mismatch: {filename}")
+                shutil.copyfile(source, self.objects / filename)
+                output = self.evidence / "objects" / filename
+                output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, output)
+            self.records[module] = {
+                "kind": "freshly-kernel-replayed-Hu-provider",
+                "sourceExportSha256": HU_EXPORT_SHA256,
+                "producer": "verification/hu-native/run-native-provider.sh",
+                "producerSha256": digest(control / "run-native-provider.sh"),
+                "objects": objects, "replayLogSha256": digest(replay),
+            }
+        self.context["HuProvider"] = {
+            "accepted": True, "generatedOwner": "HuTransportedProof",
+            "freshProviderReceiptSha256": digest(work / "native-proof-receipt.json"),
+            "originalExportSha256": HU_EXPORT_SHA256,
+            "note": "native denotes original-proof transport; no native_decide trust exception is granted",
+        }
+        self.type_audit("HuProvider", ["HeckeSevenEighthsSolution"], [theorem])
+        self.completed.append("HuProvider")
+        self.state("passed fresh Hu provider preparation")
+
     def closure(self, roots):
         planned, visiting = {}, set()
         def visit(name):
@@ -420,6 +515,7 @@ class Audit:
             raise ValueError("The common build did not compile all 65 weighted public inputs.")
         self.stage("Height100", ["DottieHeight100Reinforcement"], HEIGHT100_TARGETS,
                    ["DottieHeight100Reinforcement"])
+        self.prepare_hu()
         self.stage("Height31", ["DottieHeight31Reinforcement"], HEIGHT31_TARGETS,
                    ["DottieHeight31Reinforcement"])
         self.stage("Complete", ["DottieCertificateReinforcement", "WeightedDottieForwardAudit"],
