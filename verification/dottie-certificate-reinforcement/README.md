@@ -2,7 +2,7 @@
 
 ## Status and source pin
 
-The four adapter modules, scoped finite-count sources, and audit workflow are published on [`audit/paper-certificate-boundary-20261205`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/audit/paper-certificate-boundary-20261205). The audit uses mathematical input sources pinned at `388230f992d2b49255e26b648716bc497be9a781` and compiles the adapters from the audit branch. No Lean execution has been performed locally.
+The reinforcement modules, scoped finite-count sources, and audit workflow are published on [`audit/paper-certificate-boundary-20261205`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/audit/paper-certificate-boundary-20261205). The audit uses mathematical input sources pinned at `388230f992d2b49255e26b648716bc497be9a781` and compiles the adapters from the audit branch. No Lean execution has been performed locally.
 
 [GitHub run 47615311154](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47615311154), at audit commit `ec5d4d722fe263682385b25a12fa89e6c1c62bf2`, compiled all 65 pinned public inputs and the three existing scoped weighted modules. It then stopped in `DottieReinforcementCore.lean`: two triangle-inequality steps used the unavailable identifier `abs_add`. This revision replaces those two references with `abs_add_le`, the additive theorem generated from `mabs_mul_le` in [the pinned Mathlib source](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean). The mathematical inequalities and certificate statements are unchanged.
 
@@ -14,13 +14,16 @@ The source review found no mathematical obstruction for the supplied regions. A 
 
 1. Compile the 65 pinned public inputs, then `DedekindWeightedDottieSamples`, `DedekindWeightedDottieCompleteness`, and `WeightedDottieForwardAudit` from `verification/stable-weighted-dottie-scope/source`, preserving those module names.
 2. Compile `DottieReinforcementCore.lean`.
-3. Compile `DottieHeight100Reinforcement.lean`.
-4. Materialize and independently check the required Hu proof provider using `verification/hu-native/run-native-provider.sh` and the exact authenticated original export. `HuTransportedProof` is a generated proof module, not an ordinary source-file owner.
-5. Compile the census-specific dependency closure for `DedekindDiscriminant23ThirtyOneCount`, using the nine documented count-only scoped files and retaining registered stable owners for shared imports.
-6. Compile `DottieHeight31Reinforcement.lean`.
-7. Compile `DottieCertificateReinforcement.lean`.
+3. Compile `DottieLowHeightReinforcement.lean`, using the supplied signed bound through height `7/6` before either the Hu or linked quadratic-RH stages.
+4. Compile `DottieHeight100Reinforcement.lean`.
+5. Materialize and independently check the required Hu proof provider using `verification/hu-native/run-native-provider.sh` and the exact authenticated original export. `HuTransportedProof` is a generated proof module, not an ordinary source-file owner.
+6. Compile the census-specific dependency closure for `DedekindDiscriminant23ThirtyOneCount`, using the nine documented count-only scoped files, then compile `Discriminant23FiniteClassExclusion.lean`. This stage does not use the linked quadratic-RH theorem.
+7. Compile `DottieHeight31Reinforcement.lean`, including its actual linked quadratic supplier.
+8. Compile `DottieCertificateReinforcement.lean`, which imports all four finite-region/exclusion modules.
 
 This order allows the height-100 connection to be checked before a census-specific source-port issue could block the entire integration.
+
+Every completed stage receives its own immutable `stage-acceptance/<stage>.json`, containing exact axiom reports, replay hashes, object hashes, and compiled input records. For example, a completed `LowHeight` stage remains documented if a later provider or linked stage fails. These records apply only to their named stage; whole-run `accepted.json` still requires every stage to succeed.
 
 ## Exact source ownership
 
@@ -32,6 +35,12 @@ This order allows the height-100 connection to be checked before a census-specif
 Use the scoped weighted modules here, not the originals with additional global zero-free imports. The scoped versions retain exactly the local certificate and completeness required for these adapters.
 
 The finite full-strip count itself still requires `discriminant23_character_ne_zero_above_seven_eighths` and its underlying continuation nonvanishing supplier. Those dependencies are retained and separately included in the axiom audit. Omitting the weighted global reverse-equivalence tail does not omit this required finite-count input. The producer name “native” refers to original-proof transport; it does not grant a `native_decide` or extra-axiom exception.
+
+## Additional finite-region results
+
+`DottieLowHeightReinforcement.lean` uses the existing explicit signed bound on `0 < Re w < 1`, `|Im w| ≤ 7/6`. It derives quadratic-base nonvanishing on that same region, combines it with the existing sextic nonvanishing theorem, and constructs both weighted certificate records for every fitting disk. At `T_n = 7/6 - r_n + 1/512`, each disk reaches the supplied upper height `7/6`. The derivation does not call the linked Dirichlet/quadratic RH result or the Hu outer-strip theorem. Its new exports remain subject to the fresh compiler, axiom, and replay gates.
+
+`Discriminant23FiniteClassExclusion.lean` uses the existing complete height-31 class-factor census to show that each off-critical-line sextic zero in that finite region is exactly a quadratic-base zero. It also proves that the class factor's off-line multiplicity count is zero, that the sextic and quadratic off-line multiplicity counts agree, and that their total-minus-line count excesses agree. It retains the census's required outer-strip supplier, but does not assume or invoke quadratic-base RH. It therefore isolates precisely what the finite class-factor computation contributes before the later linked-base stage.
 
 ## Height-100 connection
 
@@ -64,6 +73,8 @@ Named objects:
 - `discriminant23ThirtyOneCertificate`
 - `discriminant23QuadraticWeightedCertificate`
 - `discriminant23ThirtyOneBoundaryCertificate`
+- `discriminant23LowBoundaryCertificate`
+- `discriminant23QuadraticLowBoundaryCertificate`
 
 These objects select finite rational data noncomputably using `Classical.choose` from the proved existence theorem. A successful Lean compilation certifies existence, selection, and validity. It does not evaluate a numerical coefficient table or establish bounds on coefficient count, cutoff, sample count, or runtime.
 

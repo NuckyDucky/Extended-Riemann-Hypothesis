@@ -1,5 +1,7 @@
 import DottieHeight100Reinforcement
 import DottieHeight31Reinforcement
+import DottieLowHeightReinforcement
+import Discriminant23FiniteClassExclusion
 
 /-!
 Reinforcement: independently supplied results inhabit the existing rational

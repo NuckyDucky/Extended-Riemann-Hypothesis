@@ -35,6 +35,7 @@ EXTERNAL = {"Mathlib", "Batteries", "Aesop", "Qq", "Lean", "Init", "Std", "LeanC
 NEW_MODULES = (
     "DottieReinforcementCore", "DottieHeight100Reinforcement",
     "DottieHeight31Reinforcement", "DottieCertificateReinforcement",
+    "DottieLowHeightReinforcement", "Discriminant23FiniteClassExclusion",
 )
 BASE_TARGETS = (
     "FieldTarget.dottie_disk_nonzero_of_local_signed_boundary",
@@ -57,6 +58,24 @@ HEIGHT100_TARGETS = (
     "FieldTarget.discriminant23_height100_certificate_valid",
     "FieldTarget.discriminant23_height100_weighted_samples",
     "FieldTarget.discriminant23_height100_nonzero_via_weighted_samples",
+)
+LOW_HEIGHT_TARGETS = (
+    "FieldTarget.discriminant23_dedekind_ne_zero_to_seven_sixths",
+    "FieldTarget.re_discriminant23_signed_base_le_on_wide_strip",
+    "FieldTarget.discriminant23_quadratic_ne_zero_to_seven_sixths",
+    "FieldTarget.discriminant23_low_boundary_weighted_samples",
+    "FieldTarget.discriminant23_low_boundary_nonzero_via_weighted_samples",
+)
+FINITE_CLASS_TARGETS = (
+    "FieldTarget.discriminant23_character_ne_zero_above_seven_eighths",
+    "FieldTarget.mixedThetaContinuation_ne_zero_above_seven_eighths",
+    "FieldTarget.discriminant23_character_counts_at_thirty_one",
+    "FieldTarget.discriminant23_character_line_through_thirty_one",
+    "FieldTarget.discriminant23_field_counts_at_thirty_one_add_eighty_four",
+    "FieldTarget.discriminant23_zero_iff_base_through_thirty_one_off_line",
+    "FieldTarget.discriminant23_character_off_line_count_through_thirty_one_eq_zero",
+    "FieldTarget.discriminant23_off_line_count_through_thirty_one_eq_base",
+    "FieldTarget.discriminant23_count_excess_through_thirty_one_eq_base",
 )
 HEIGHT31_TARGETS = (
     "FieldTarget.discriminant23_character_ne_zero_above_seven_eighths",
@@ -255,12 +274,14 @@ class Audit:
         shutil.copytree(scope / "source", self.evidence / "weighted-source")
         self.context["scope"] = {
             "weighted": "65 pinned public inputs and the three published scoped modules",
+            "lowHeight": "existing signed strip bound through 7/6 supplies sextic and quadratic certificates before the Hu/linked-RH stages",
             "height100": "existing full-strip local band, followed by new disk/certificate adapters",
+            "finiteClass": "complete height31 class count supplies off-line zero and multiplicity identities before the linked quadratic-RH stage",
             "height31": "complete class-factor count plus the actual linked quadratic result",
             "certificate": "noncomputably selected finite rational data and a proof of the existing certificate predicate",
             "notComputed": "no explicit numerical coefficient table is evaluated by this audit",
             "excludedReverseDirection": "the global weighted-cover-to-RH equivalence tail is scoped away; the outer-strip nonvanishing supplier required by the finite height31 count remains in its dependency closure and is separately axiom-gated",
-            "completion": "accepted.json exists only after both height adapters, final entry point, exact axiom audits and independent replays succeed",
+            "completion": "accepted.json exists only after all four finite-region/exclusion stages, the final entry point, exact axiom audits and independent replays succeed; stage-acceptance/*.json records only the separately completed stages",
         }
         self.state("fetching pinned dependency cache")
         self.command(["lake", "exe", "cache", "get", "Mathlib"], "Mathlib-cache")
@@ -400,6 +421,7 @@ class Audit:
         self.type_audit("HuProvider", ["HeckeSevenEighthsSolution"], [theorem])
         self.completed.append("HuProvider")
         self.state("passed fresh Hu provider preparation")
+        self.accept_stage("HuProvider", ["HeckeSevenEighthsSolution"], providers)
 
     def closure(self, roots):
         planned, visiting = {}, set()
@@ -491,6 +513,23 @@ class Audit:
             raise ValueError(f"Independent exact-object replay marker missing for {module}")
         self.records[module]["replayLogSha256"] = digest(log)
 
+    def accept_stage(self, name, roots, replay_roots):
+        """Keep an immutable receipt for a stage even if a later stage fails."""
+        targets = self.context["auditedDeclarations"][name]
+        save(self.evidence / "stage-acceptance" / f"{name}.json", {
+            "accepted": True, "stage": name, "roots": list(roots),
+            "auditedCommit": SOURCE_COMMIT,
+            "auditBranchCommit": self.context["auditBranchCommit"],
+            "lean": self.context["lean"], "mathlib": self.context["mathlib"],
+            "axioms": {target: self.axioms[target] for target in targets},
+            "independentReplay": {
+                module: {"objects": self.records[module]["objects"],
+                         "replayLogSha256": self.records[module]["replayLogSha256"]}
+                for module in replay_roots},
+            "compiledInputsAtStage": self.records,
+            "wholeRunAcceptance": "Separate: accepted.json is written only after every stage succeeds.",
+        })
+
     def stage(self, name, roots, targets, replay_roots):
         self.state(f"planning {name}")
         planned = self.closure(roots)
@@ -506,6 +545,7 @@ class Audit:
             self.replay(module)
         self.completed.append(name)
         self.state(f"passed {name}")
+        self.accept_stage(name, roots, replay_roots)
 
     def run(self):
         self.setup()
@@ -513,13 +553,17 @@ class Audit:
                    ["DottieReinforcementCore", "WeightedDottieForwardAudit"])
         if not self.weighted_public_names <= self.records.keys():
             raise ValueError("The common build did not compile all 65 weighted public inputs.")
+        self.stage("LowHeight", ["DottieLowHeightReinforcement"], LOW_HEIGHT_TARGETS,
+                   ["DottieLowHeightReinforcement"])
         self.stage("Height100", ["DottieHeight100Reinforcement"], HEIGHT100_TARGETS,
                    ["DottieHeight100Reinforcement"])
         self.prepare_hu()
+        self.stage("FiniteClass", ["Discriminant23FiniteClassExclusion"], FINITE_CLASS_TARGETS,
+                   ["Discriminant23FiniteClassExclusion"])
         self.stage("Height31", ["DottieHeight31Reinforcement"], HEIGHT31_TARGETS,
                    ["DottieHeight31Reinforcement"])
         self.stage("Complete", ["DottieCertificateReinforcement", "WeightedDottieForwardAudit"],
-                   BASE_TARGETS + HEIGHT100_TARGETS + HEIGHT31_TARGETS,
+                   BASE_TARGETS + LOW_HEIGHT_TARGETS + HEIGHT100_TARGETS + FINITE_CLASS_TARGETS + HEIGHT31_TARGETS,
                    ["DottieCertificateReinforcement"])
         self.command(["git", "diff", "--exit-code", "--", "lean-toolchain", "lake-manifest.json", "lakefile.toml"],
                      "fixed-config-unchanged")
