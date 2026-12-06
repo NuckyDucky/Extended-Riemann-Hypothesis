@@ -26,6 +26,11 @@ jobs:
           ref: ad3a3d72eae88eed7826c0e63edd4f48dbed147c
           path: pinned-source
           persist-credentials: false
+      - name: Install ripgrep for the complete source scan
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ripgrep
       - name: Search every tracked and archive-embedded Lean source
         shell: bash
         run: |
