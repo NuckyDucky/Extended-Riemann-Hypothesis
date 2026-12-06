@@ -2,7 +2,7 @@
 
 This integration makes a reusable part of the upstream theta-character machinery available to the project's actual discriminant-23 coefficients. The [reinforcement map](../../docs/proofs/theta-lift-reinforcement-map.md) places these files beside the existing two-scale identity, ordered painting, cylinder criteria, finite Dottie certificates, and spectral construction.
 
-**Status at publication:** the new source has been independently reviewed and is queued for fresh Lean compilation and replay. The mathematical acceptance is the GitHub job's exact source-bound stage receipt. Source review and the map's structural check do not replace that receipt.
+**Recorded result, December 6, 2026:** the abstract character module passed compilation, all twelve type/axiom reports, and independent kernel replay in [run 47620596036](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47620596036), at source commit `1fb0057206383cd84297a98b2cd80655ae3023f1`. The concrete discriminant-23 stage subsequently timed out during dependency compilation and remains incomplete. The [preserved original stage receipt](receipts/run-47620596036/stage-acceptance/AbstractCharacter.json), [exact printed types](receipts/run-47620596036/logs/AbstractCharacter-types-and-axioms.log), [replay log](receipts/run-47620596036/logs/replay-ThetaClassCharacterBridge.log), and [hash provenance](receipts/run-47620596036/provenance.json) are retained in this repository. These records establish the abstract statements with their stated hypotheses; they do not accept the unfinished concrete stage.
 
 ## Two supplied source modules
 
@@ -50,26 +50,39 @@ The compact API's `HeckeChar` and `AutChar` names are global. Their counterparts
 
 The root Lake configuration registers the two modules as the `ThetaCharacterBridge` library. A prepared project environment can build this explicit target with `lake build ThetaCharacterBridge`; downstream files can import either module by name. The focused GitHub audit below additionally preserves exact types, source/object identities and replay evidence.
 
-The focused job runs the inexpensive map check first, then compiles and independently replays two stages in order:
+The workflow exposes two independent jobs, with fail-fast disabled:
 
-1. `AbstractCharacter`: the generic upstream character construction.
-2. `Discriminant23Character`: the actual class-character and Euler-coefficient integration.
+1. **Abstract character:** rebuilds its small source closure and runs all twelve declaration checks and the root replay.
+2. **Discriminant-23 character:** restores authenticated completed dependencies, builds the remaining closure, and runs all nine declaration checks and the root replay.
 
-A completed first-stage receipt remains available if the second stage fails. Whole-run `accepted.json` is written only after both stages succeed. Each stage includes exact printed types, an axiom gate allowing only `propext`, `Classical.choice`, and `Quot.sound`, fresh source/object hashes, and LeanChecker replay of the exact newly produced root object. Failed compilation stops that stage and preserves its diagnostic log.
+Each job writes `accepted.json` only for its selected stage, with `allThetaStagesCheckedInThisJob: false`. Both jobs must pass to accept the combined integration. A success in one job remains visible when the other stops. Each stage retains exact printed types, the axiom gate allowing only `propext`, `Classical.choice`, and `Quot.sound`, source/object hashes, and LeanChecker replay of its exact newly built root object.
 
-The runner reuses pinned source-owner initialization and serial build/replay methods. It invokes neither the spectral dependency audit nor the finite-certificate/Hu-provider pipeline. It rejects unexpected terminal proof roots in this character-only closure. That build-scope guard is separate from the declaration-level provenance audit documented elsewhere.
+### Continuing completed work
 
-The workflow has a 90-minute job limit and an 80-minute bounded compiler pipeline. Those are resource ceilings, not runtime forecasts. Evidence artifacts are retained for 30 days; partial dependency objects from a failure are retained for three days. Use fresh evidence and object directories for a standalone rerun. The evidence directory may initially contain the map-validation report and log produced by the first workflow step.
+The concrete job defaults to the newest available checkpoint from a completed push or manual run of this workflow on the same repository and branch. The first continuation uses the authenticated checkpoint from run `47620596036`. The downloader checks GitHub's run identity and artifact SHA-256; the restore gate then checks compiler/version pins, source configuration, actual current source hashes, imports, compiler arguments, completed transitive dependency records and object hashes. Only completed library modules are restored. The interrupted module and both new adapter objects are excluded. Earlier acceptance receipts and replay markers are not imported.
 
-In the prepared GitHub environment:
+The historical checkpoint includes IR sidecars whose bytes are authenticated by its full ZIP digest. New checkpoints record individual hashes for those sidecars as well as the Lean objects. A restored dependency is marked as compiled in its original run; each selected adapter, type/axiom report and exact-root replay is executed afresh.
+
+The concrete job fails early if no usable checkpoint is available. A manual dispatch may explicitly select an artifact/digest or permit a fresh build. It does not silently restart the full dependency chain after a missing or invalid checkpoint.
+
+### Budgets and evidence
+
+The abstract job has a 25-minute GitHub cap and a 15-minute internal budget, reserving three minutes before starting another module. The concrete job has a 90-minute cap and a 70-minute internal budget, reserving ten minutes before starting another module. Outer process limits and post-run artifact steps retain time for checkpointing. These are resource ceilings, not completion forecasts. The preflight reports the exact restored/pending module counts and the previously measured compilation time recovered.
+
+Completed dependency records are packaged after success or failure, and evidence/checkpoint artifacts request 30-day retention. A timeout leaves verification incomplete and preserves completed work; it never emits theorem acceptance. The runner invokes neither the spectral audit nor the finite-certificate/Hu-provider pipeline, and keeps its guard against unrelated terminal proof roots.
+
+For a prepared GitHub environment, the abstract stage is:
 
 ```sh
 python3 changes/verification/theta-character-bridge/run_audit.py \
   --repo /path/to/pinned-source-checkout \
   --changes /path/to/this-change-checkout \
   --evidence /path/to/fresh-evidence \
-  --objects /path/to/fresh-objects
+  --objects /path/to/fresh-objects \
+  --stage abstract --time-budget-seconds 900 --reserve-seconds 180
 ```
+
+The concrete invocation adds `--stage concrete`, `--checkpoint-zip` and `--checkpoint-receipt` using the downloader's authenticated outputs. Every invocation starts with empty object and proof-evidence directories; verified checkpoint recovery happens only after pinned setup. The evidence directory may initially contain the map-validation report and log.
 
 The [map checker](../../tools/check_reinforcement_map.py) checks node/edge references, allowed immutable source pins, and current checkout-relative sources. Its receipt explicitly says `kernel_verification_performed: false` and `mathematical_statuses_promoted: false`. Historical source URLs remain attributed to their recorded commits; remote contents are not re-fetched by that inexpensive structural check.
 

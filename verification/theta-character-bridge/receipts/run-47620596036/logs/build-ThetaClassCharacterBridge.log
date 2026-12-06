@@ -1,0 +1,43 @@
+def ERH.ThetaCharacterBridge.IsAnticyclotomic.{u_1} : {E : Type u_1} →
+  [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → Prop :=
+fun {E} [Field E] [CMType E] ψ => ∀ (x : (𝔸 E)ˣ), ↑ψ (star x) = (↑ψ x)⁻¹
+def ERH.ThetaCharacterBridge.restrictToNormOne.{u_1} : {E : Type u_1} →
+  [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → AutChar E :=
+fun {E} [Field E] [CMType E] ψ => ⟨(↑ψ).comp { toMonoidHom := Unitary.toUnits, continuous_toFun := ⋯ }, ⋯⟩
+def ERH.ThetaCharacterBridge.cubicAutChar.{u_1} : {E : Type u_1} →
+  [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → AutChar E :=
+fun {E} [Field E] [CMType E] ψ => restrictToNormOne (ψ ^ 2)
+@IsAnticyclotomic : {E : Type u_2} → [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → Prop
+@restrictToNormOne : {E : Type u_2} → [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → AutChar E
+@restrictToNormOne_apply : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E)
+  (u : ↥(unitary (𝔸 E))), ↑(restrictToNormOne ψ) u = ↑ψ (Unitary.toUnits u)
+@toUnits_divStar : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (x : (𝔸 E)ˣ),
+  Unitary.toUnits (divStar x) = x * (star x)⁻¹
+@baseChange_restrictToNormOne : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E),
+  IsAnticyclotomic ψ → AutChar.baseChange (restrictToNormOne ψ) = ψ ^ 2
+@square_square_of_cube_eq_one : ∀ {G : Type u_2} [inst : Monoid G] (a : G), a ^ 3 = 1 → (a ^ 2) ^ 2 = a
+@cubicAutChar : {E : Type u_2} → [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → AutChar E
+@cubicAutChar_apply : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E) (u : ↥(unitary (𝔸 E))),
+  ↑(cubicAutChar ψ) u = ↑ψ (Unitary.toUnits u) ^ 2
+@baseChange_cubicAutChar : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E),
+  IsAnticyclotomic ψ → (∀ (x : (𝔸 E)ˣ), ↑ψ x ^ 3 = 1) → AutChar.baseChange (cubicAutChar ψ) = ψ
+@finPart_cubicAutChar : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E),
+  IsAnticyclotomic ψ →
+    (∀ (x : (𝔸 E)ˣ), ↑ψ x ^ 3 = 1) → HeckeChar.finPart (AutChar.baseChange (cubicAutChar ψ)) = HeckeChar.finPart ψ
+@atUnif_cubicAutChar : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E),
+  IsAnticyclotomic ψ →
+    (∀ (x : (𝔸 E)ˣ), ↑ψ x ^ 3 = 1) → ∀ (w : FinPlace E), (AutChar.baseChange (cubicAutChar ψ)).atUnif w = ψ.atUnif w
+@cubicAutChar_ne_one : ∀ {E : Type u_2} [inst : Field E] [inst_1 : CMType E] (ψ : HeckeChar E),
+  IsAnticyclotomic ψ → (∀ (x : (𝔸 E)ˣ), ↑ψ x ^ 3 = 1) → ψ ≠ 1 → cubicAutChar ψ ≠ 1
+'ERH.ThetaCharacterBridge.IsAnticyclotomic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.restrictToNormOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.restrictToNormOne_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.toUnits_divStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.baseChange_restrictToNormOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.square_square_of_cube_eq_one' does not depend on any axioms
+'ERH.ThetaCharacterBridge.cubicAutChar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.cubicAutChar_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.baseChange_cubicAutChar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.finPart_cubicAutChar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.atUnif_cubicAutChar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ERH.ThetaCharacterBridge.cubicAutChar_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound]

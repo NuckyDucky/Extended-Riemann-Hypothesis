@@ -1,4 +1,4 @@
-"""Fresh exact-source Lean audit of the abstract and concrete theta characters.
+"""Stage-scoped Lean audit with authenticated dependency checkpoint reuse.
 
 Only common pinned setup and the serial compiler/replay implementation are
 reused. Neither the spectral auditor nor the reinforcement/Hu pipeline runs.
@@ -13,8 +13,12 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import time
 import tomllib
 import traceback
+import zipfile
+
+import checkpoint
 
 
 HERE = Path(__file__).resolve().parent
@@ -55,6 +59,9 @@ UNREQUESTED_PROOF_ROOTS = {
 
 class ThetaAudit(shared.SpectralBuild):
     def __init__(self, options):
+        self.started = time.monotonic()
+        self.options = options
+        self.selected = (STAGES[0] if options.stage == "abstract" else STAGES[1],)
         evidence = options.evidence.resolve()
         if evidence.is_dir():
             permitted = {"map-validation.json", "map-validation.log"}
@@ -67,15 +74,38 @@ class ThetaAudit(shared.SpectralBuild):
             raise ValueError("Use an empty object directory; previous project objects cannot be reused.")
         options.mode = "theta-character-bridge"
         super().__init__(options)
-        self.roots = tuple(module for _, module, _, _ in STAGES)
+        self.roots = tuple(module for _, module, _, _ in self.selected)
         self.context.update(
             audit="theta character bridge", mode="theta-character-bridge",
             requestedRoots=list(self.roots),
             commonSetupSha256=serial.digest(SHARED_SETUP),
             thetaRunnerSha256=serial.digest(Path(__file__)),
+            checkpointHelperSha256=serial.digest(HERE / "checkpoint.py"),
+            selectedStage=options.stage,
+            timeBudgetSeconds=options.time_budget_seconds,
+            finalVerificationReserveSeconds=options.reserve_seconds,
         )
 
     def setup(self):
+        if bool(self.options.checkpoint_zip) != bool(self.options.checkpoint_receipt):
+            raise ValueError("A checkpoint ZIP and its authenticated download receipt are both required.")
+        if self.options.stage == "concrete" and not self.options.checkpoint_zip and not self.options.allow_fresh:
+            raise ValueError("The concrete job requires a checkpoint; explicitly allow a fresh build to override.")
+        self.resume_provenance = None
+        if self.options.checkpoint_zip:
+            self.resume_provenance = json.loads(self.options.checkpoint_receipt.read_text())
+            expected = self.resume_provenance.get("checkpoint_sha256")
+            if not expected or checkpoint.digest(self.options.checkpoint_zip) != expected:
+                raise ValueError("The downloaded checkpoint does not match its authenticated receipt.")
+            with zipfile.ZipFile(self.options.checkpoint_zip) as archive:
+                expanded = sum(item.file_size for item in archive.infolist())
+            required_free = 2 * expanded + 1024 ** 3
+            if shutil.disk_usage(self.objects).free < required_free:
+                raise ValueError("Insufficient space for verified restore, remaining objects, and a new checkpoint.")
+            self.context["checkpointCapacityPreflight"] = {
+                "expandedBytes": expanded, "requiredFreeBytes": required_free,
+                "availableBytes": shutil.disk_usage(self.objects).free,
+            }
         actual_changes = self.capture(["git", "-C", self.changes, "rev-parse", "HEAD"])
         declared_changes = self.context["auditBranchCommit"]
         if declared_changes is not None and actual_changes != declared_changes:
@@ -107,13 +137,15 @@ class ThetaAudit(shared.SpectralBuild):
         }
         shutil.copyfile(compact_config, self.evidence / "GRH-compact-lakefile.toml")
         self.context["scope"] = {
-            "proofs": "actual dependency closures of the two named new character modules",
+            "proofs": "actual dependency closure of the selected character stage",
             "sourcePin": serial.SOURCE_COMMIT,
             "compactCharacterAPI": "Lib.ClassField.HeckeCharacter.CharacterDefs at " + serial.GRH_COMMIT,
             "acceptance": "exact printed Lean statements, source/object hashes, standard-three axiom gate, and independent exact-object replay",
             "assumptions": "order-three and anticyclotomic hypotheses remain explicit in the abstract theorem types",
             "claimLimit": "no assertion that the concrete ideal-class character has already been identified with the abstract adelic input; no RH result is claimed",
             "mapValidation": "structural and link validation only, separate from Lean theorem acceptance",
+            "dependencyReuse": "only authenticated completed records with exact source, imports, compiler arguments and pins; no old target acceptance receipts",
+            "freshTargets": "new adapter objects are never restored; selected theorem/axiom/kernel-replay gates run afresh",
         }
         extension = self.changes / "verification/theta-character-bridge"
         source_dir = extension / "source"
@@ -128,6 +160,7 @@ class ThetaAudit(shared.SpectralBuild):
                 raise ValueError("Unexpected audit declaration syntax.")
         shutil.copytree(source_dir, self.evidence / "bridge-source")
         shutil.copyfile(Path(__file__), self.evidence / "theta-runner.py")
+        shutil.copyfile(HERE / "checkpoint.py", self.evidence / "checkpoint-helper.py")
         for relative in ("docs/proofs/theta-lift-reinforcement-map.json",
                          "docs/proofs/theta-lift-reinforcement-map.md"):
             source = self.changes / relative
@@ -135,9 +168,69 @@ class ThetaAudit(shared.SpectralBuild):
                 raise ValueError(f"The published character map is missing: {relative}")
             shutil.copyfile(source, self.evidence / source.name)
             self.context[relative + "Sha256"] = serial.digest(source)
-        self.state("ready for abstract character source closure")
+        planned = self.closure(self.roots)
+        serial.save(self.evidence / "full-source-plan.json", {
+            name: {"source": str(entry["source"]), "sourceSha256": serial.digest(entry["source"]),
+                   "kind": entry["kind"], "imports": serial.imports(entry["source"])}
+            for name, entry in planned.items()})
+        unexpected = UNREQUESTED_PROOF_ROOTS.intersection(planned)
+        unexpected.update(name for name in planned if name.startswith("ERH.StableCompactDirichlet"))
+        if unexpected:
+            raise ValueError(f"This character-only job unexpectedly reached other proof roots: {sorted(unexpected)}")
+        if self.options.checkpoint_zip:
+            restored, report = checkpoint.restore(
+                self.options.checkpoint_zip, self.resume_provenance["checkpoint_sha256"],
+                self.resume_provenance, planned, self.context, self.objects, self.memory_mib, serial.imports)
+            self.records.update(restored)
+            serial.save(self.evidence / "checkpoint-restoration.json", report)
+            self.context.update(checkpointRestoration=report, reusedProjectObjects=bool(restored),
+                                freshRepoBuild=not bool(restored))
+        pending = [name for name in planned if name not in self.records]
+        self.context["buildPreflight"] = {
+            "totalModules": len(planned), "restoredModules": len(self.records),
+            "pendingModules": len(pending), "pendingOrder": pending,
+            "priorCompletedCompileSecondsReused": sum(float(r.get("seconds", 0)) for r in self.records.values()),
+            "timingInterpretation": "prior measured work preserved; not a prediction of remaining theorem complexity",
+        }
+        print(f"{self.options.stage}: {len(planned)} total, {len(self.records)} authenticated cached, "
+              f"{len(pending)} pending modules", flush=True)
+        self.state("source and checkpoint preflight passed")
+
+    def require_budget(self, action):
+        remaining = self.options.time_budget_seconds - (time.monotonic() - self.started)
+        if remaining < self.options.reserve_seconds:
+            raise TimeoutError(f"Checkpoint boundary before {action}: {remaining:.1f}s remain; "
+                               "completed modules are preserved, no theorem acceptance is issued.")
+
+    def compile(self, name, entry):
+        self.require_budget(f"compiling {name}")
+        obj = self.objects / checkpoint.module_path(name, ".olean")
+        obj.parent.mkdir(parents=True, exist_ok=True)
+        arguments = checkpoint.compiler_arguments(name, entry, self.objects, self.memory_mib)
+        start = time.monotonic()
+        log = self.command([self.lean, *arguments], f"build-{name}", timed=True)
+        parts = [obj, Path(str(obj) + ".private"), Path(str(obj) + ".server"),
+                 self.objects / checkpoint.module_path(name, ".ir"),
+                 self.objects / checkpoint.module_path(name, ".ir.sig")]
+        if not obj.is_file():
+            raise ValueError(f"Lean did not produce {obj}")
+        self.records[name] = {
+            "source": str(entry["source"]), "sourceSha256": serial.digest(entry["source"]),
+            "kind": entry["kind"], "imports": serial.imports(entry["source"]),
+            "compilerArguments": arguments, "seconds": time.monotonic() - start,
+            "compilerLogSha256": serial.digest(log), "compiledInCurrentRun": True,
+            "objects": {str(p.relative_to(self.objects)): checkpoint.digest(p) for p in parts if p.is_file()},
+        }
+        if entry["kind"] == "new-adapter":
+            for part in parts:
+                if part.is_file():
+                    destination = self.evidence / "objects" / part.relative_to(self.objects)
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(part, destination)
+        self.state(f"compiled {name}")
 
     def type_audit(self, stage, modules, targets):
+        self.require_budget(f"fresh type/axiom audit {stage}")
         # The shared implementation prints every exact type and rejects any
         # axiom beyond propext, Classical.choice, and Quot.sound.
         super().type_audit(stage, modules, targets)
@@ -154,7 +247,7 @@ class ThetaAudit(shared.SpectralBuild):
 
     def run(self):
         self.setup()
-        for stage, module, targets, _ in STAGES:
+        for stage, module, targets, _ in self.selected:
             planned = self.closure([module])
             unexpected = UNREQUESTED_PROOF_ROOTS.intersection(planned)
             unexpected.update(name for name in planned if name.startswith("ERH.StableCompactDirichlet"))
@@ -169,10 +262,13 @@ class ThetaAudit(shared.SpectralBuild):
             "auditBranchCommit": self.context["auditBranchCommit"],
             "lean": self.context["lean"], "mathlib": self.context["mathlib"],
             "GRH": self.context.get("GRH"),
-            "targets": {stage: list(targets) for stage, _, targets, _ in STAGES},
+            "selectedStage": self.options.stage,
+            "allThetaStagesCheckedInThisJob": False,
+            "unselectedStageConclusion": "not evaluated by this independent job",
+            "targets": {stage: list(targets) for stage, _, targets, _ in self.selected},
             "axioms": self.axioms, "independentReplayRoots": list(self.roots),
             "stageReceipts": {stage: serial.digest(self.evidence / "stage-acceptance" / f"{stage}.json")
-                              for stage, _, _, _ in STAGES},
+                              for stage, _, _, _ in self.selected},
             "definitionReports": self.context["definitionReports"],
             "manifestSha256": serial.digest(self.evidence / "manifest.json"),
             "claimLimit": self.context["scope"]["claimLimit"],
@@ -186,6 +282,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("repo", "changes", "evidence", "objects"):
         parser.add_argument("--" + option, type=Path, required=True)
+    parser.add_argument("--stage", choices=("abstract", "concrete"), required=True)
+    parser.add_argument("--checkpoint-zip", type=Path)
+    parser.add_argument("--checkpoint-receipt", type=Path)
+    parser.add_argument("--allow-fresh", action="store_true")
+    parser.add_argument("--time-budget-seconds", type=int, default=4200)
+    parser.add_argument("--reserve-seconds", type=int, default=600)
     audit = ThetaAudit(parser.parse_args())
     try:
         audit.run()

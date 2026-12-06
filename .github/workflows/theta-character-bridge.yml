@@ -10,37 +10,88 @@ on:
       - 'docs/proofs/theta-lift-reinforcement-map.json'
       - 'tools/check_reinforcement_map.py'
   workflow_dispatch:
+    inputs:
+      checkpoint_artifact_id:
+        description: 'Optional exact checkpoint artifact; otherwise newest retained concrete checkpoint'
+        type: string
+        default: ''
+      checkpoint_sha256:
+        description: 'Optional expected outer artifact SHA-256, checked against GitHub metadata'
+        type: string
+        default: ''
+      allow_fresh_concrete:
+        description: 'Explicitly permit a concrete dependency build without a checkpoint'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: theta-character-bridge-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  bridge:
+  character:
+    name: ${{ matrix.label }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stage: abstract
+            label: Abstract character
+            job_minutes: 25
+            outer_limit: 20m
+            budget_seconds: 900
+            reserve_seconds: 180
+          - stage: concrete
+            label: Discriminant-23 character
+            job_minutes: 90
+            outer_limit: 75m
+            budget_seconds: 4200
+            reserve_seconds: 600
     env:
       LEAN_NUM_THREADS: '1'
       AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
+      STAGE: ${{ matrix.stage }}
+      BUDGET_SECONDS: ${{ matrix.budget_seconds }}
+      RESERVE_SECONDS: ${{ matrix.reserve_seconds }}
+      OUTER_LIMIT: ${{ matrix.outer_limit }}
     steps:
       - name: Check out the character bridge and map
+        id: checkout
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           path: changes
           persist-credentials: false
-      - name: Check the map structure and links
+      - name: Validate navigation and checkpoint rejection cases before Lean setup
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/theta-evidence"
+          python3 -m unittest discover -s changes/verification/theta-character-bridge/tests -p 'test_*.py'
           python3 changes/tools/check_reinforcement_map.py \
             --repo "$GITHUB_WORKSPACE/changes" \
             --map docs/proofs/theta-lift-reinforcement-map.json \
             --out "$RUNNER_TEMP/theta-evidence/map-validation.json" \
             2>&1 | tee "$RUNNER_TEMP/theta-evidence/map-validation.log"
+      - name: Fetch an authenticated completed-dependency checkpoint
+        if: matrix.stage == 'concrete' && inputs.allow_fresh_concrete != true
+        id: checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKPOINT_ARTIFACT_ID: ${{ inputs.checkpoint_artifact_id }}
+          CHECKPOINT_SHA256: ${{ inputs.checkpoint_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--repository "$GITHUB_REPOSITORY" --branch "$GITHUB_REF_NAME" --out "$RUNNER_TEMP/theta-resume")
+          if [[ -n "$CHECKPOINT_ARTIFACT_ID" ]]; then args+=(--artifact-id "$CHECKPOINT_ARTIFACT_ID"); fi
+          if [[ -n "$CHECKPOINT_SHA256" ]]; then args+=(--sha256 "$CHECKPOINT_SHA256"); fi
+          python3 changes/verification/theta-character-bridge/fetch_checkpoint.py "${args[@]}"
       - name: Check out the pinned proof-source project
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
@@ -51,36 +102,49 @@ jobs:
         working-directory: ${{ runner.temp }}
         shell: bash
         run: |
+          set -euo pipefail
           curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
           echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
           tar -xzf elan.tar.gz
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Compile, inspect, and independently replay the actual bridge
+      - name: Compile the selected stage and run fresh theorem and kernel gates
+        env:
+          RESUME_ZIP: ${{ steps.checkpoint.outputs.checkpoint_zip }}
+          RESUME_RECEIPT: ${{ steps.checkpoint.outputs.checkpoint_receipt }}
+          ALLOW_FRESH: ${{ inputs.allow_fresh_concrete }}
         shell: bash
         run: |
-          timeout --signal=TERM --kill-after=30s 80m python3 \
-            changes/verification/theta-character-bridge/run_audit.py \
-            --repo "$GITHUB_WORKSPACE/audited" \
-            --changes "$GITHUB_WORKSPACE/changes" \
-            --evidence "$RUNNER_TEMP/theta-evidence" \
-            --objects "$RUNNER_TEMP/theta-objects"
-      - name: Preserve all completed stages and raw diagnostics
+          set -euo pipefail
+          args=(--repo "$GITHUB_WORKSPACE/audited" --changes "$GITHUB_WORKSPACE/changes"
+                --evidence "$RUNNER_TEMP/theta-evidence" --objects "$RUNNER_TEMP/theta-objects"
+                --stage "$STAGE" --time-budget-seconds "$BUDGET_SECONDS" --reserve-seconds "$RESERVE_SECONDS")
+          if [[ -n "$RESUME_ZIP" ]]; then args+=(--checkpoint-zip "$RESUME_ZIP" --checkpoint-receipt "$RESUME_RECEIPT"); fi
+          if [[ "$ALLOW_FRESH" == 'true' ]]; then args+=(--allow-fresh); fi
+          timeout --signal=TERM --kill-after=30s "$OUTER_LIMIT" python3 \
+            changes/verification/theta-character-bridge/run_audit.py "${args[@]}"
+      - name: Package only completed dependency records
+        if: always() && steps.checkout.conclusion == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 changes/verification/theta-character-bridge/checkpoint.py \
+            --evidence "$RUNNER_TEMP/theta-evidence" --objects "$RUNNER_TEMP/theta-objects" \
+            --out "$RUNNER_TEMP/theta-checkpoint-export/theta-dependencies.zip"
+      - name: Preserve completed-stage verdicts and raw diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: theta-character-bridge-${{ github.sha }}
+          name: theta-character-bridge-${{ matrix.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 30
           path: ${{ runner.temp }}/theta-evidence
-      - name: Preserve partial dependency objects
-        if: failure()
+      - name: Preserve resumable dependency work after success or failure
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: theta-character-bridge-checkpoint-${{ github.sha }}
+          name: theta-character-dependencies-${{ matrix.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: ignore
-          retention-days: 3
-          path: |
-            ${{ runner.temp }}/theta-objects
-            ${{ runner.temp }}/theta-evidence/build-records.json
-            ${{ runner.temp }}/theta-evidence/manifest.json
+          retention-days: 30
+          compression-level: 0
+          path: ${{ runner.temp }}/theta-checkpoint-export

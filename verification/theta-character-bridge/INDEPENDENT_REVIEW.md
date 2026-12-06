@@ -236,3 +236,17 @@ including their explicit character assumptions and the Euler-product domain
 `1 < w.re`. It will not construct an unmentioned adelic realization of the
 discriminant-23 class character, supply a missing prime bound, or establish
 another RH conclusion. The navigation map retains those separate steps.
+
+
+## Subsequent execution evidence — December 6, 2026
+
+The source review above records the state before the first execution. GitHub run `47620596036`, job `145990591958`, subsequently accepted `AbstractCharacter` at commit `1fb0057206383cd84297a98b2cd80655ae3023f1`. The original [stage receipt](receipts/run-47620596036/stage-acceptance/AbstractCharacter.json) and its [preservation provenance](receipts/run-47620596036/provenance.json) are copied from artifact `15977922421`. The artifact ZIP SHA-256 was checked against GitHub metadata; source, root-object, definition-log and replay-log hashes were verified before preserving the selected entries byte-for-byte.
+
+The run's manifest lists only `AbstractCharacter` as completed and records a timeout during the concrete stage. It contains 850 completed source-module records. No concrete-stage acceptance is inferred from those records. The map's single status promotion concerns the generic cubic adapter; its existing anticyclotomic/cubic premises are unchanged. No Lean execution was performed locally to preserve this evidence.
+
+
+## Resumable verification hygiene review
+
+The [checkpoint and workflow review](HYGIENE_REVIEW.md) records the subsequent split into independent abstract/concrete jobs and the exact dependency-reuse gates. Twelve pure-Python integrity tests passed. The actual historical ZIP passed all 2,508 recorded object hashes; a complete offline recorded-plan fixture restored 849 library modules and 4,165 object/IR files. This fixture validates the archive layout, flags and payload bytes; it does not substitute for the current-source byte comparisons performed in GitHub. No new adapter object or old target acceptance receipt is restored.
+
+The source of both mathematical adapters remains unchanged from the recorded abstract-stage result. Fresh acceptance of the concrete stage still requires the new GitHub execution.

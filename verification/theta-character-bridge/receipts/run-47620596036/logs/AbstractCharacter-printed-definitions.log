@@ -1,0 +1,9 @@
+def ERH.ThetaCharacterBridge.IsAnticyclotomic.{u_1} : {E : Type u_1} →
+  [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → Prop :=
+fun {E} [Field E] [CMType E] ψ => ∀ (x : (𝔸 E)ˣ), ↑ψ (star x) = (↑ψ x)⁻¹
+def ERH.ThetaCharacterBridge.restrictToNormOne.{u_1} : {E : Type u_1} →
+  [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → AutChar E :=
+fun {E} [Field E] [CMType E] ψ => ⟨(↑ψ).comp { toMonoidHom := Unitary.toUnits, continuous_toFun := ⋯ }, ⋯⟩
+def ERH.ThetaCharacterBridge.cubicAutChar.{u_1} : {E : Type u_1} →
+  [inst : Field E] → [inst_1 : CMType E] → HeckeChar E → AutChar E :=
+fun {E} [Field E] [CMType E] ψ => ERH.ThetaCharacterBridge.restrictToNormOne (ψ ^ 2)
