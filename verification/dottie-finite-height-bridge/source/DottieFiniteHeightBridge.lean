@@ -24,7 +24,7 @@ structure DottieFiniteHeightInput (H : ℝ) : Prop where
 
 /-- A complete class-factor census supplies the second input. `hf` identifies
 the counted function with the project's actual class-character fold. -/
-def DottieFiniteHeightInput.ofCount {H : ℝ} (f : NonzeroEntireFunction)
+theorem DottieFiniteHeightInput.ofCount {H : ℝ} (f : NonzeroEntireFunction)
     (hf : f.toFun = discriminant23CharacterFold)
     (hBase : ∀ (w : ℂ), 1 / 2 < w.re → w.re < 1 → |w.im| ≤ H →
       mixedThetaContinuation (discriminant23QuadraticSubfield : Type) w ≠ 0)
@@ -39,7 +39,7 @@ def DottieFiniteHeightInput.ofCount {H : ℝ} (f : NonzeroEntireFunction)
     exact hz
 
 /-- The same supplied facts remain usable at every lower height. -/
-def DottieFiniteHeightInput.restrict {H H' : ℝ} (h : DottieFiniteHeightInput H)
+theorem DottieFiniteHeightInput.restrict {H H' : ℝ} (h : DottieFiniteHeightInput H)
     (hHeight : H' ≤ H) : DottieFiniteHeightInput H' where
   base_nonzero := fun w h0 h1 hH => h.base_nonzero w h0 h1 (hH.trans hHeight)
   character_on_line := fun w h0 h1 hH hz =>

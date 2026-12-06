@@ -14,7 +14,7 @@ namespace FieldTarget
 open Complex
 open SuperZeta.StirlingCorrection
 
-def discriminant23Height31InputViaCompleteCounts : DottieFiniteHeightInput 31 :=
+theorem discriminant23Height31InputViaCompleteCounts : DottieFiniteHeightInput 31 :=
   DottieFiniteHeightInput.ofCount discriminant23CharacterCountingFunction rfl
     (fun _ hRight hOne _ => discriminant23_quadratic_nonzero_right hRight hOne)
     (discriminant23_character_counts_at_thirty_one.1.trans
