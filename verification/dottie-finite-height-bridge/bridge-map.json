@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "scope": "Dottie finite-height integration and its explicit supplier boundary",
+  "nodes": [
+    {"id": "weighted-core", "status": "accepted", "run": 47617111445, "stage": "Common", "declarations": 18},
+    {"id": "low-height", "status": "accepted", "run": 47617111445, "stage": "LowHeight", "declarations": 13},
+    {"id": "height100", "status": "accepted", "run": 47617111445, "stage": "Height100", "declarations": 10},
+    {"id": "complete-class-census-31", "status": "blocked-on-hu-provider", "sourceModule": "DedekindDiscriminant23ThirtyOneCount", "requiredSupplier": "FieldTarget.discriminant23_character_ne_zero_above_seven_eighths"},
+    {"id": "conditional-finite-height-bridge", "status": "prepared-for-hosted-verification", "sourceModule": "DottieFiniteHeightBridge", "targets": 10, "analyticInputsSupplied": false},
+    {"id": "actual-height31-bridge-input", "status": "prepared-but-blocked-on-hu-provider", "sourceModule": "DottieHeight31BridgeIntegration", "selectedByIndependentJob": false},
+    {"id": "original-finite-class-exclusion", "status": "not-reached", "sourceModule": "Discriminant23FiniteClassExclusion"},
+    {"id": "original-height31-certificates", "status": "not-reached", "sourceModule": "DottieHeight31Reinforcement"},
+    {"id": "original-complete-integration", "status": "not-reached", "sourceModule": "DottieCertificateReinforcement"}
+  ],
+  "edges": [
+    {"from": "weighted-core", "to": "low-height", "status": "accepted-instantiation"},
+    {"from": "weighted-core", "to": "height100", "status": "accepted-instantiation"},
+    {"from": "weighted-core", "to": "conditional-finite-height-bridge", "status": "new-target-needs-hosted-verification"},
+    {"from": "complete-class-census-31", "to": "actual-height31-bridge-input", "status": "supplier-and-consumer-verification-pending"},
+    {"from": "conditional-finite-height-bridge", "to": "actual-height31-bridge-input", "status": "prepared-connection-not-yet-compiled"},
+    {"from": "complete-class-census-31", "to": "original-finite-class-exclusion", "status": "blocked-on-hu-provider"},
+    {"from": "complete-class-census-31", "to": "original-height31-certificates", "status": "blocked-on-hu-provider-and-linked-quadratic-stage"},
+    {"from": "original-height31-certificates", "to": "original-complete-integration", "status": "pending"},
+    {"from": "original-finite-class-exclusion", "to": "original-complete-integration", "status": "pending"}
+  ],
+  "claimLimits": [
+    "The conditional bridge does not provide a proof of its analytic inputs.",
+    "No unconditional height31 acceptance follows from the independent bridge job.",
+    "Original unconditional source modules and their acceptance gates remain unchanged.",
+    "No numerical polynomial coefficient table is computed; the certificate data are selected from proved existence."
+  ]
+}

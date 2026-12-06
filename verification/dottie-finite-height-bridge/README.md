@@ -1,0 +1,72 @@
+# Finite-height Dottie bridge
+
+This job checks the reusable connection between complete class-factor counts and
+the existing rational weighted Dottie certificate interface. Its analytic inputs
+are explicit. The existing unconditional height-31 integration and its Hu provider
+requirements remain unchanged.
+
+## What is already accepted
+
+[Run 47617111445](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47617111445)
+accepted the Common, LowHeight and Height100 stages: 41 declaration audits and four
+independent root replays. It then failed in the older Hu projection transport before
+FiniteClass, Height31 or Complete. The latter three stages did not execute.
+
+The full height-31 census genuinely needs the outer-strip nonvanishing supplier:
+`DedekindDiscriminant23ThirtyOneCount` reaches
+`DedekindDiscriminant23SevenEighths` and `DedekindSevenEighthsCoverage`.
+Reordering the remaining stages cannot remove this dependency.
+
+## The independent bridge
+
+`DottieFiniteHeightBridge.lean` imports the checked Dottie certificate core, the
+actual discriminant-23 factorization, and the finite-strip multiplicity-count
+definitions. It does not import the Hu provider or the height-31 census.
+
+The two inputs are finite-height nonvanishing of the actual quadratic continuation
+and location of the actual class-character zeros on the critical line. The latter
+can be obtained from equality of the complete count and the critical-line count
+for an entire function explicitly identified with `discriminant23CharacterFold`.
+Factorization then gives finite-height sextic nonvanishing. The existing geometric
+disk bound and rational approximation theorem produce finite rational certificate
+data, which passes through the existing weighted-certificate soundness theorem.
+
+The new job freshly compiles this module, prints exact types and axioms for all ten
+public declarations, and independently replays its exact emitted object. It only
+writes `accepted-conditional-bridge.json` after these checks pass. Such a receipt
+does not supply the input at height 31 or accept the full original integration.
+
+`DottieHeight31BridgeIntegration.lean` is the prepared supplier connection: it uses
+the actual complete count at 31 and the already linked quadratic result, then
+feeds them to the new bridge. It is **not selected by this independent job**. Its
+fresh compilation and replay remain blocked by the Hu-dependent count supplier.
+
+## Completed dependencies are reused with authentication
+
+The job pins archive 15981995440 from the failed run above, at source
+`f8ae4cd572e3d82591fd401023fb642fac98715c`:
+
+- ZIP SHA-256: `8a87764d656c1729a22cc1591f5254b741ea368d1f32c702467d4fde507fe24a`.
+- Original theorem-source checkout: `388230f992d2b49255e26b648716bc497be9a781`.
+- Lean commit: `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`.
+- Mathlib commit: `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+
+Before reuse, the job checks GitHub artifact/run/repository identity, the fixed ZIP
+digest, completed-record and environment manifest digests, current source bytes,
+imports, semantic compiler options, object hashes and project dependency closure.
+The old record format did not individually hash IR sidecars; their bytes are bound
+by the authenticated whole-archive digest, and their individual hashes are recorded
+in the new restoration report. Only sidecars of eligible completed modules are
+restored. Unrecorded objects, including incomplete provider objects, are excluded.
+
+Old acceptance receipts are not used to accept the new target, and no new bridge
+object is restored. The job refuses a large rebuild if the expected continuation
+cannot be recovered. It preserves authenticated input bytes and all new diagnostic
+artifacts for 30 days. It does not invoke the old failing Hu transport.
+
+## Preparation and execution status
+
+Preparation uses static source checks and Python authentication/restoration tests.
+No local Lean execution is performed. A source-level bridge is not reported as
+kernel-verified until the new GitHub job's exact receipt is available. The queued
+job and the blocked supplier integration are separate entries in `bridge-map.json`.
