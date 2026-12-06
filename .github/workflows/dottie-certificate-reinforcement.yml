@@ -1,0 +1,74 @@
+name: Dottie certificate reinforcement
+
+on:
+  push:
+    branches: ['audit/paper-certificate-boundary-*']
+    paths:
+      - '.github/workflows/dottie-certificate-reinforcement.yml'
+      - 'verification/dottie-certificate-reinforcement/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dottie-certificate-reinforcement-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  reinforce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: '1'
+      AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
+    steps:
+      - name: Check out the new adapter and audit driver
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out the pinned proof sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ${{ env.AUDITED_COMMIT }}
+          path: audited
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the supplied proofs and the new reinforcement
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/reinforcement-evidence"
+          timeout --signal=TERM --kill-after=30s 78m python3 \
+            changes/verification/dottie-certificate-reinforcement/run_audit.py \
+            --repo "$GITHUB_WORKSPACE/audited" \
+            --changes "$GITHUB_WORKSPACE/changes" \
+            --evidence "$RUNNER_TEMP/reinforcement-evidence" \
+            --objects "$RUNNER_TEMP/reinforcement-objects"
+      - name: Upload raw evidence, including incomplete attempts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-certificate-reinforcement-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/reinforcement-evidence
+      - name: Preserve built dependency objects for a bounded continuation
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-certificate-reinforcement-checkpoint-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/reinforcement-objects
+            ${{ runner.temp }}/reinforcement-evidence/build-records.json
+            ${{ runner.temp }}/reinforcement-evidence/manifest.json

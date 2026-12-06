@@ -1,0 +1,29 @@
+import DottieHeight100Reinforcement
+import DottieHeight31Reinforcement
+
+/-!
+Reinforcement: independently supplied results inhabit the existing rational
+weighted finite-sample certificate interface. The certificate records are
+noncomputably selected, proved finite data, not numerically evaluated tables.
+-/
+
+#check @FieldTarget.discriminant23_height100_weighted_samples
+#check @FieldTarget.discriminant23_height100_certificate_valid
+#check @FieldTarget.discriminant23Height100Certificate
+#check @FieldTarget.discriminant23QuadraticHeight100Certificate
+#check @FieldTarget.discriminant23_thirty_one_weighted_samples
+#check @FieldTarget.discriminant23_thirty_one_certificate_valid
+#check @FieldTarget.discriminant23ThirtyOneCertificate
+#check @FieldTarget.discriminant23ThirtyOneBoundaryCertificate
+#check @FieldTarget.discriminant23_thirty_one_boundary_weighted_samples
+#check @FieldTarget.discriminant23_height100_nonzero_via_weighted_samples
+#check @FieldTarget.discriminant23_thirty_one_boundary_nonzero_via_weighted_samples
+
+#print axioms FieldTarget.discriminant23_height100_weighted_samples
+#print axioms FieldTarget.discriminant23_height100_certificate_valid
+#print axioms FieldTarget.discriminant23_thirty_one_weighted_samples
+#print axioms FieldTarget.discriminant23_thirty_one_certificate_valid
+#print axioms FieldTarget.discriminant23_thirty_one_boundary_weighted_samples
+#print axioms FieldTarget.discriminant23_height100_nonzero_via_weighted_samples
+#print axioms FieldTarget.discriminant23_thirty_one_boundary_nonzero_via_weighted_samples
+
