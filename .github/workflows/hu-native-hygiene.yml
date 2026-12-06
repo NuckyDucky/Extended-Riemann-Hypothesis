@@ -1,0 +1,138 @@
+name: Check the Hu native constructor-layout repair
+
+on:
+  push:
+    branches: ['audit/hu-native-hygiene-*']
+    paths:
+      - '.github/workflows/hu-native-hygiene.yml'
+      - 'verification/hu-native/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hu-native-hygiene-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-provider:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/hu-native-hygiene-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: '1'
+      CONTROL: verification/hu-native
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Record the exact source, configurations, and input-helper provenance
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/hu-hygiene-evidence"
+          cp -R "$CONTROL" "$RUNNER_TEMP/hu-hygiene-evidence/source"
+          cp lean-toolchain lakefile.toml lake-manifest.json "$RUNNER_TEMP/hu-hygiene-evidence/"
+          # Unmodified helper published in the Axiom hygiene branch:
+          # https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fcd88b3c6002cd59b7a299378faf1ec61576ee72/verification/axiom-main-native/fetch_hygiene_inputs.py
+          printf '%s  %s\n' 'e6b63c6815d2c577c77121b382c1fbdb6debf59099a17710beca55c20555a3b8' \
+            "$CONTROL/fetch_hygiene_inputs.py" | sha256sum --check
+          python3 - <<'PY'
+          from hashlib import file_digest
+          import json, os
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'hu-hygiene-evidence'
+          def digest(path):
+              with path.open('rb') as source:
+                  return file_digest(source, 'sha256').hexdigest()
+          files = {str(path.relative_to(evidence)): digest(path)
+                   for path in evidence.rglob('*') if path.is_file()}
+          (evidence / 'run-manifest.json').write_text(json.dumps({
+              'accepted': False,
+              'scope': 'fresh Hu native replay with constructor-layout diagnostics; provider acceptance remains gated',
+              'auditBranchCommit': os.environ['GITHUB_SHA'],
+              'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'inputHelperCopiedUnmodifiedFrom': 'fcd88b3c6002cd59b7a299378faf1ec61576ee72',
+              'inputHelperOriginalPath': 'verification/axiom-main-native/fetch_hygiene_inputs.py',
+              'files': files}, indent=2) + '\n')
+          PY
+      - name: Install pinned elan and Lean before downloading any proof export
+        timeout-minutes: 15
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the repaired driver and run its Lean-only smoke command
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          lean --version | tee "$RUNNER_TEMP/hu-hygiene-evidence/lean-version.txt"
+          grep -Fx 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)' \
+            "$RUNNER_TEMP/hu-hygiene-evidence/lean-version.txt"
+          lean -j1 -M1800 --tstack=65536 -DwarningAsError=true --run "$CONTROL/HuNativeReplay.lean" smoke \
+            2>&1 | tee "$RUNNER_TEMP/hu-hygiene-evidence/early-driver-smoke.log"
+          grep -Fx HU_NATIVE_DRIVER_OK "$RUNNER_TEMP/hu-hygiene-evidence/early-driver-smoke.log"
+          printf 'HU_NATIVE_PINNED_SYSROOT=%s\n' "$(lean --print-prefix)" >> "$GITHUB_ENV"
+          sha256sum "$CONTROL/HuNativeReplay.lean" \
+            > "$RUNNER_TEMP/hu-hygiene-evidence/early-driver-source.sha256"
+      - name: Authenticate the preserved original full-export input bytes
+        timeout-minutes: 20
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$CONTROL/fetch_hygiene_inputs.py" "$RUNNER_TEMP/hu-hygiene-inputs"
+      - name: Preserve authenticated original inputs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-native-original-inputs-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hu-hygiene-inputs
+      - name: Replay the original proof with all exact provider gates
+        timeout-minutes: 305
+        shell: bash
+        run: |
+          bash "$CONTROL/run-native-provider.sh" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/hu-hygiene-inputs/hu-original-proof.zip" \
+            "$RUNNER_TEMP/hu-hygiene-inputs/hu-stable-proof-receipts.zip" \
+            "$RUNNER_TEMP/hu-hygiene-provider" native-proof
+          test -f "$RUNNER_TEMP/hu-hygiene-provider/native-proof-receipt.json"
+      - name: Preserve raw diagnostics and provider receipt when issued
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-native-hygiene-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hu-hygiene-evidence
+            ${{ runner.temp }}/hu-hygiene-provider/diagnostics
+            ${{ runner.temp }}/hu-hygiene-provider/logs
+            ${{ runner.temp }}/hu-hygiene-provider/phase.txt
+            ${{ runner.temp }}/hu-hygiene-provider/lean-version.txt
+            ${{ runner.temp }}/hu-hygiene-provider/interface.log
+            ${{ runner.temp }}/hu-hygiene-provider/transport.log
+            ${{ runner.temp }}/hu-hygiene-provider/input/authenticated.json
+            ${{ runner.temp }}/hu-hygiene-provider/native-proof-receipt.json
+      - name: Retain emitted objects without promoting an incomplete run
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-native-hygiene-objects-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/hu-hygiene-provider/objects
+            ${{ runner.temp }}/hu-hygiene-provider/native-proof-receipt.json
+            ${{ runner.temp }}/hu-hygiene-provider/input/authenticated.json

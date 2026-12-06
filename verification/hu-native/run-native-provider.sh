@@ -12,7 +12,8 @@ mode="${5:-native-proof}"
 [[ "$(cat "$repo/lean-toolchain")" == 'leanprover/lean4:v4.35.0' ]]
 mkdir "$work"
 work=$(realpath "$work")
-mkdir "$work/logs" "$work/objects"
+mkdir "$work/logs" "$work/objects" "$work/diagnostics"
+export HU_NATIVE_DIAGNOSTICS="$work/diagnostics"
 phase="$work/phase.txt"
 
 preflight() {
@@ -26,22 +27,33 @@ preflight() {
 
 export LEAN_NUM_THREADS=1
 unset LEAN_PATH LEAN_SRC_PATH
-preflight before-stable-toolchain 8 9
-mkdir "$work/elan"
-curl --fail --silent --show-error --location --retry 3 \
-  -o "$work/elan/elan.tar.gz" https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
-(cd "$work/elan" && echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check)
-tar -xzf "$work/elan/elan.tar.gz" -C "$work/elan"
-export ELAN_HOME="$work/elan-home"
-"$work/elan/elan-init" -y --no-modify-path --default-toolchain none
-"$ELAN_HOME/bin/elan" toolchain install leanprover/lean4:v4.35.0
-cd "$repo"
 export LEAN_SYSROOT
-LEAN_SYSROOT=$("$ELAN_HOME/bin/lean" --print-prefix)
+preflight before-stable-toolchain 8 9
+if [[ -n "${HU_NATIVE_PINNED_SYSROOT:-}" ]]; then
+  # The isolated workflow already installed and smoke-checked this release.
+  # Version identity is still checked below before any proof/cache operation.
+  LEAN_SYSROOT=$(realpath "$HU_NATIVE_PINNED_SYSROOT")
+  [[ -x "$LEAN_SYSROOT/bin/lean" && -x "$LEAN_SYSROOT/bin/lake" ]]
+else
+  mkdir "$work/elan"
+  curl --fail --silent --show-error --location --retry 3 \
+    -o "$work/elan/elan.tar.gz" https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+  (cd "$work/elan" && echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check)
+  tar -xzf "$work/elan/elan.tar.gz" -C "$work/elan"
+  export ELAN_HOME="$work/elan-home"
+  "$work/elan/elan-init" -y --no-modify-path --default-toolchain none
+  "$ELAN_HOME/bin/elan" toolchain install leanprover/lean4:v4.35.0
+  cd "$repo"
+  LEAN_SYSROOT=$("$ELAN_HOME/bin/lean" --print-prefix)
+fi
+cd "$repo"
 export PATH="$LEAN_SYSROOT/bin:$PATH"
 lean --version | tee "$work/lean-version.txt"
-grep -F 'version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc,' "$work/lean-version.txt"
+grep -Fx 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)' "$work/lean-version.txt"
 (cd "$control" && echo '0d42698e5a89be15ed15ca0eb76d4300f7d82a18ee85b5327bcfcb92125c5a55  HeckeStableChallenge.lean' | sha256sum --check)
+lean -j1 -M1800 --tstack=65536 -DwarningAsError=true --run "$control/HuNativeReplay.lean" smoke \
+  > "$work/logs/driver-smoke.log" 2>&1
+grep -Fx HU_NATIVE_DRIVER_OK "$work/logs/driver-smoke.log"
 
 preflight before-exact-mathlib-imports 7 9
 mapfile -t imports < <(awk '/^public import Mathlib\./{print $3}' "$control/HeckeStableChallenge.lean")
@@ -97,3 +109,4 @@ lean -j1 -M5000 --tstack=65536 "--root=$control" -o "$work/objects/HeckeSevenEig
 preflight before-independent-native-entry-replay 2 10
 named_replay HeckeSevenEighthsSolution 12000
 python3 "$control/native_gate.py" issue "$work"
+
