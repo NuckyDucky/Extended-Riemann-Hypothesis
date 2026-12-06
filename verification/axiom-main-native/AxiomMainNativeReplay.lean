@@ -308,9 +308,9 @@ private def saveDiagnosticInput (archive : Constants) (recursors : Recursors) (e
 
 private def exactMatchReport (env : Environment) (type : Expr) : IO (Bool × Json) := do
   match Kernel.isDefEq env {} type (mkConst statement) with
-  | .ok matches => pure (matches, Json.mkObj [
-      ("status", toJson (if matches then "match" else "mismatch")),
-      ("matches", toJson matches)])
+  | .ok isExact => pure (isExact, Json.mkObj [
+      ("status", toJson (if isExact then "match" else "mismatch")),
+      ("matches", toJson isExact)])
   | .error error => pure (false, Json.mkObj [
       ("status", toJson "kernel-comparison-error"),
       ("matches", toJson false),
@@ -327,8 +327,8 @@ private def saveStatementDiagnostics (env : Environment)
     let targetName := `AxiomMainArchived ++ originalName
     let some (.thmInfo info) := env.find? targetName
       | throw (IO.userError s!"Missing quarantined theorem: {targetName}")
-    let (matches, comparison) ← exactMatchReport env info.type
-    allMatch := allMatch && matches
+    let (isExact, comparison) ← exactMatchReport env info.type
+    allMatch := allMatch && isExact
     targets := targets.push <| Json.mkObj [
       ("originalName", toJson originalName.toString),
       ("transportedName", toJson targetName.toString),
