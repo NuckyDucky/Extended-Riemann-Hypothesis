@@ -51,10 +51,7 @@ theorem discriminant23FiniteIdeleClass_principal (x : F23ˣ) :
     (discriminant23FiniteIdeleDivisor (principalIdele x)) = 1
   rw [discriminant23FiniteIdeleDivisor_principal]
   apply (ClassGroup.equiv F23).injective
-  have hx : toPrincipalIdeal (𝓞 F23) F23 x ∈
-      (toPrincipalIdeal (𝓞 F23) F23).range := ⟨x, rfl⟩
-  simpa [FractionalIdeal.canonicalEquiv_self] using
-    (QuotientGroup.eq_one_iff.mpr hx)
+  simp [FractionalIdeal.canonicalEquiv_self]
 
 theorem discriminant23FiniteIdeleClass_atUnif (v : FinPlace F23) :
     discriminant23FiniteIdeleClass (locIdele v (uniformizer v)) =

@@ -24,6 +24,7 @@ BOOTSTRAP_BRANCH = "proof/theta-character-map-20261206"
 BOOTSTRAP_SHA = "7b227764c712e89dad5ed1948db9f347a0f84fc8cf6023136e87482199b5d394"
 WORKFLOW_PATH = ".github/workflows/theta-character-bridge.yml"
 PREFIX = "theta-character-dependencies-concrete-"
+PREFIXES = (PREFIX, "theta-character-dependencies-finite-idele-")
 
 
 def api(path):
@@ -37,7 +38,7 @@ def choose(repo, branch, artifact_id=None):
         candidates = []
         for page in range(1, 21):
             batch = api(f"repos/{repo}/actions/artifacts?per_page=100&page={page}")["artifacts"]
-            candidates.extend(item for item in batch if item["name"].startswith(PREFIX)
+            candidates.extend(item for item in batch if item["name"].startswith(PREFIXES)
                               and item.get("workflow_run", {}).get("head_branch") == branch)
             if len(batch) < 100:
                 break

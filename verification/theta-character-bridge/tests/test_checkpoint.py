@@ -154,9 +154,12 @@ class CheckpointTests(unittest.TestCase):
             if path.endswith("runs/789"):
                 return run
             self.fail("Unexpected API query, including expired bootstrap: " + path)
-        with patch.object(fetch_checkpoint, "api", side_effect=fake_api):
-            found, _ = fetch_checkpoint.choose("owner/repo", "branch")
-        self.assertEqual(found["id"], 456)
+        for prefix in fetch_checkpoint.PREFIXES:
+            with self.subTest(prefix=prefix):
+                artifact["name"] = prefix + "new"
+                with patch.object(fetch_checkpoint, "api", side_effect=fake_api):
+                    found, _ = fetch_checkpoint.choose("owner/repo", "branch")
+                self.assertEqual(found["id"], 456)
 
     def test_fork_and_pull_request_artifacts_rejected(self):
         artifact = {"id": 456, "name": fetch_checkpoint.PREFIX + "new", "expired": False,
