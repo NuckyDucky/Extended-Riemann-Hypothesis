@@ -161,3 +161,94 @@ exercise receipt-marker acceptance and rejection, and source comparisons preserv
 constructor, instance-anchor, theorem-identity, exact stable-type, standard-axiom, and
 independent replay gates. Passing these preparation checks does not certify that the
 archived helper auxiliaries equal the native ones or that the full replay succeeds.
+
+
+## Follow-up: exact statement diagnostics and a preserved candidate
+
+[Run 47635869850](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850),
+at `cf63a199dd22cd534aa12082b310b02d684ffa14`, passed the five generated-helper
+proof checks, completed closure selection of 139,353 declarations, and completed the
+full in-memory kernel replay. The previously failing `MulEquivClass.map_mul` was selected
+and relocated successfully. Post-replay helper and instance-anchor checks and exact
+original-renamed root proof/type identity also passed.
+
+The next gate did not establish
+`HeckeSevenEighths.heckeL_zeroFreeStatement`. That driver used
+`Kernel.isDefEqGuarded`, which returns false both for a completed negative comparison
+and for a kernel exception. The retained diagnostic therefore does not establish which
+kind of comparison failure occurred. The run exited 1 after 1:04:30, with peak RSS
+13,288,824 KiB. Its retained log contains no explicit timeout or memory error; those
+measurements do not resolve the guarded-comparison ambiguity.
+
+The authenticated diagnostic artifact is `15984740325`, 278,292 bytes, SHA-256
+`92896804e6e65a772cd83794bb4d51d301846b90f0e452212846e344b5c6b945`.
+No final native object or accepted provider was issued. The transitive root axiom gate
+and independent final-object/entry replays were not reached.
+
+### What this follow-up changes
+
+The final target check uses `Kernel.isDefEq` directly and records one of `match`,
+`mismatch`, or `kernel-comparison-error`. An error has `matches: null` and
+`comparisonCompleted: false`; it is never relabelled as a completed mismatch. A
+`comparison-started` record is written first so that interruption remains visible.
+The acceptance condition is still an exact positive kernel comparison with the unchanged
+native public statement.
+
+Before replay, `original-statement.json` retains the raw original theorem type, its
+permitted renaming, the expanded native statement, directly relocated constants in the
+public signature, and the original/native/renamed declarations and moved dependencies
+of those constants. These are diagnostic expressions, not new equivalence proofs.
+
+After kernel replay, all post-replay helper and instance checks and exact source
+proof/type identity must pass before saving `HuTransportedCandidate.olean`. The candidate
+has its own module name and lives under `quarantine/`; it is not written to
+`objects/HuTransportedProof.olean`. Its checkpoint explicitly says `accepted: false`,
+`exactTargetChecked: false`, `axiomCheckCompleted: false`, and
+`independentReplayCompleted: false`. The ordinary accepted-provider path still requires
+the exact target, transitive axioms, independent native object replay, independently
+replayed solution entry, and the unchanged `native_gate.py issue` requirements.
+
+The prior run did not save this candidate. The next run therefore needs to perform the
+transport once to create the reusable checkpoint; its earlier successful in-memory state
+cannot be recovered from the diagnostic JSON alone.
+
+### Fresh-process diagnosis and continuation integrity
+
+After a failed provider attempt, the workflow preserves hashes for the candidate and
+challenge object families, original input provenance, compiler and Mathlib pins, exact
+project configurations, original source files, and existing logs. Later restoration from
+GitHub must additionally authenticate the artifact ZIP against GitHub's published digest;
+the internal manifest is an integrity record, not an independent proof of origin.
+
+The workflow then runs two separately bounded diagnostic processes against the retained
+candidate: a fresh-process axiom/target inspection and an independent exact-object kernel
+replay. The inspection gets a 20-minute process budget; candidate replay gets 90 minutes.
+A timeout terminates the entire process group, including Lean under `/usr/bin/time`.
+Neither operation issues an accepted provider or changes the earlier provider result.
+In particular, a successful fresh diagnostic comparison does not automatically promote
+the candidate. Both outcomes are recorded with `accepted: false` and
+`providerIssued: false`.
+
+The fresh inspection explicitly imports the challenge and candidate with `importAll := true`,
+retaining private proof bodies. Only the authenticated challenge object is copied into the diagnostic native-import
+path; partially emitted provider objects are not import sources for this inspection.
+The verifier requires the same native challenge and independent checker, rejects changed
+candidate bytes, omitted hashes, changed configurations, unsafe paths and extra
+quarantined Lean objects, and records original/current diagnostic-driver hashes.
+
+The workflow uploads the sealed candidate bundle immediately after sealing, before
+fresh inspection or the longer independent candidate replay. Later diagnostic failures
+therefore do not postpone preservation of that completed work. Both the small diagnostic
+reports and the separate candidate bundle request 30-day retention. Successful native provider issuance skips redundant candidate diagnosis and
+candidate replay. The ordinary public statement, helper sources, axiom policy, runner,
+and provider-issuance code are unchanged.
+
+### Preparation checks
+
+Twelve Python fixture tests exercise checkpoint-integrity rejection, using explicitly
+inert bytes rather than compiled Lean objects. They do not claim theorem acceptance.
+The workflow runs those checks and its Lean-only driver smoke before downloading the
+large original export. Static review checks preservation of the existing helper,
+constructor, anchor, source identity, axiom, independent replay, and provider gates.
+No local Lean run is used during preparation; the hosted smoke remains the first actual
+compiler check for the revised driver.

@@ -1,4 +1,4 @@
-name: Check the Hu native constructor-layout repair
+name: Check Hu replay and diagnose its exact statement
 
 on:
   push:
@@ -52,13 +52,17 @@ jobs:
                    for path in evidence.rglob('*') if path.is_file()}
           (evidence / 'run-manifest.json').write_text(json.dumps({
               'accepted': False,
-              'scope': 'fresh Hu native replay with constructor-layout diagnostics; provider acceptance remains gated',
+              'scope': 'fresh Hu replay, exact-statement diagnostics, and quarantined continuation; provider acceptance remains gated',
               'auditBranchCommit': os.environ['GITHUB_SHA'],
               'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
               'inputHelperCopiedUnmodifiedFrom': 'fcd88b3c6002cd59b7a299378faf1ec61576ee72',
               'inputHelperOriginalPath': 'verification/axiom-main-native/fetch_hygiene_inputs.py',
               'files': files}, indent=2) + '\n')
           PY
+      - name: Check candidate rejection cases before Lean setup
+        timeout-minutes: 3
+        shell: bash
+        run: python3 -m unittest discover -s "$CONTROL/tests" -p 'test_*.py'
       - name: Install pinned elan and Lean before downloading any proof export
         timeout-minutes: 15
         working-directory: ${{ runner.temp }}
@@ -99,7 +103,7 @@ jobs:
           if-no-files-found: error
           path: ${{ runner.temp }}/hu-hygiene-inputs
       - name: Replay the original proof with all exact provider gates
-        timeout-minutes: 305
+        timeout-minutes: 180
         shell: bash
         run: |
           bash "$CONTROL/run-native-provider.sh" "$GITHUB_WORKSPACE" \
@@ -107,6 +111,60 @@ jobs:
             "$RUNNER_TEMP/hu-hygiene-inputs/hu-stable-proof-receipts.zip" \
             "$RUNNER_TEMP/hu-hygiene-provider" native-proof
           test -f "$RUNNER_TEMP/hu-hygiene-provider/native-proof-receipt.json"
+      - name: Seal the separately named unaccepted candidate when available
+        id: candidate-seal
+        if: always()
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/hu-hygiene-provider"
+          if test -f "$work/quarantine/candidate-checkpoint.json"; then
+            python3 "$CONTROL/hygiene_checkpoint.py" seal "$GITHUB_WORKSPACE" "$work"
+            echo 'candidate_ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No post-kernel candidate was produced; original failure remains authoritative.'
+          fi
+      - name: Preserve the quarantined candidate and exact continuation inputs
+        if: always() && steps.candidate-seal.outputs.candidate_ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-native-hygiene-candidate-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/hu-hygiene-provider/quarantine
+            ${{ runner.temp }}/hu-hygiene-provider/objects/HeckeStableChallenge.olean*
+            ${{ runner.temp }}/hu-hygiene-provider/logs
+            ${{ runner.temp }}/hu-hygiene-provider/phase.txt
+            ${{ runner.temp }}/hu-hygiene-provider/lean-version.txt
+            ${{ runner.temp }}/hu-hygiene-provider/interface.log
+            ${{ runner.temp }}/hu-hygiene-provider/transport.log
+            ${{ runner.temp }}/hu-hygiene-provider/input/authenticated.json
+      - name: Diagnose the exact statement in a fresh process
+        if: always()
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/hu-hygiene-provider"
+          if test -f "$work/quarantine/hygiene-manifest.json" && ! test -f "$work/native-proof-receipt.json"; then
+            python3 "$CONTROL/hygiene_checkpoint.py" inspect "$GITHUB_WORKSPACE" "$work" \
+              --out "$work/diagnostics/fresh-candidate-inspection"
+          else
+            echo 'No unaccepted sealed candidate requires fresh statement diagnosis.'
+          fi
+      - name: Independently replay the retained candidate without issuing a provider
+        if: always()
+        timeout-minutes: 95
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/hu-hygiene-provider"
+          if test -f "$work/quarantine/hygiene-manifest.json" && ! test -f "$work/native-proof-receipt.json"; then
+            python3 "$CONTROL/hygiene_checkpoint.py" replay "$GITHUB_WORKSPACE" "$work" \
+              --out "$work/diagnostics/candidate-independent-replay"
+          else
+            echo 'No unaccepted sealed candidate requires independent diagnostic replay.'
+          fi
       - name: Preserve raw diagnostics and provider receipt when issued
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -117,6 +175,7 @@ jobs:
           path: |
             ${{ runner.temp }}/hu-hygiene-evidence
             ${{ runner.temp }}/hu-hygiene-provider/diagnostics
+            ${{ runner.temp }}/hu-hygiene-provider/quarantine/*.json
             ${{ runner.temp }}/hu-hygiene-provider/logs
             ${{ runner.temp }}/hu-hygiene-provider/phase.txt
             ${{ runner.temp }}/hu-hygiene-provider/lean-version.txt
@@ -136,3 +195,4 @@ jobs:
             ${{ runner.temp }}/hu-hygiene-provider/objects
             ${{ runner.temp }}/hu-hygiene-provider/native-proof-receipt.json
             ${{ runner.temp }}/hu-hygiene-provider/input/authenticated.json
+

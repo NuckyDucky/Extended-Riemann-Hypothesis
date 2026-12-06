@@ -343,8 +343,8 @@ private def checkAxioms (env : Environment) (name : Name) : IO Unit := do
   unless axs.all standard.contains do throw (IO.userError s!"Nonstandard transitive native proof axioms: {axs}")
   IO.println s!"HU_NATIVE_AXIOMS {name} {axs}"
 
-private def verifyTheorem (archive : Constants) (checked : Environment) (moved : NameSet)
-    (originalName statement : Name) : IO Unit := do
+private def verifyRenamedIdentity (archive : Constants) (checked : Environment) (moved : NameSet)
+    (originalName : Name) : IO TheoremVal := do
   let some (.thmInfo original) := archive[originalName]?
     | throw (IO.userError s!"Missing actual original theorem {originalName}")
   unless original.levelParams.isEmpty do throw (IO.userError s!"Unexpected theorem level parameters: {originalName}")
@@ -353,10 +353,7 @@ private def verifyTheorem (archive : Constants) (checked : Environment) (moved :
     | throw (IO.userError s!"The stable kernel did not issue the transported theorem: {originalName}")
   unless transported.value == changeExpr moved original.value && transported.type == changeExpr moved original.type do
     throw (IO.userError s!"The accepted theorem differs from the original renamed proof term or type: {originalName}")
-  unless Kernel.isDefEqGuarded checked {} transported.type (mkConst statement) do
-    throw (IO.userError s!"The original transported theorem does not discharge the exact stable interface: {statement}")
-  checkAxioms checked targetName
-  IO.println s!"HU_NATIVE_EXACT_TYPE {targetName} {statement}"
+  pure transported
 
 private def exactModuleImports (env : Environment) (data : Array ConstantInfo) : Array Import := Id.run do
   let mut owners : NameSet := .ofList [`HeckeStableChallenge]
@@ -480,6 +477,120 @@ private def saveReplayStatus (phase : String) (kernelCompleted gatesCompleted : 
     ("detail", toJson detail),
     ("scope", toJson "Diagnostic only; native provider acceptance still requires the independent object and entry replays and native_gate.py issue.")]
 
+-- A separately named checkpoint is never an accepted native provider.
+private def candidateModule : Name := `HuTransportedCandidate
+
+private def writeJson (path : System.FilePath) (value : Json) : IO Unit :=
+  IO.FS.writeFile path (value.pretty ++ "\n")
+
+private def readJson (path : System.FilePath) : IO Json := do
+  match Json.parse (← IO.FS.readFile path) with
+  | .ok value => pure value
+  | .error message => throw (IO.userError s!"Invalid diagnostic JSON at {path}: {message}")
+
+private def expectedStatement (env : Environment) : IO Expr := do
+  let some info := env.find? stableStatement |
+    throw (IO.userError s!"Missing exact native statement: {stableStatement}")
+  let some value := info.value? (allowOpaque := true) |
+    throw (IO.userError s!"The exact native statement has no definition body: {stableStatement}")
+  pure value
+
+-- Retain raw expressions before archive relocation. This does not execute a
+-- second definitional-equality check or assert that the expressions agree.
+private def saveStatementInput (archive : Constants) (env : Environment)
+    (moved : NameSet) (directory : System.FilePath) : IO Unit := do
+  IO.FS.createDirAll directory
+  let some original := archive[root]? |
+    throw (IO.userError s!"Missing original diagnostic theorem: {root}")
+  let movedSignature := original.type.getUsedConstants.filter moved.contains
+  let mut declarations : Array Json := #[]
+  for name in movedSignature do
+    let some archived := archive[name]? |
+      throw (IO.userError s!"Missing moved signature declaration: {name}")
+    declarations := declarations.push <| Json.mkObj [
+      ("name", toJson name.toString),
+      ("original", declarationDiagnostic archived),
+      ("renamed", declarationDiagnostic (relocate moved archived)),
+      ("native", match env.find? name with
+        | some native => declarationDiagnostic native
+        | none => Json.null),
+      ("movedDirectDependencies", toJson (((signatureDeps archived).filter moved.contains).map Name.toString))]
+  writeJson (directory / "original-statement.json") <| Json.mkObj [
+    ("schema", toJson "hu-original-statement-v1"),
+    ("accepted", toJson false),
+    ("originalTheorem", toJson root.toString),
+    ("transportedTheorem", toJson (rename moved root).toString),
+    ("originalTypeExpr", toJson (reprStr original.type)),
+    ("renamedTypeExpr", toJson (reprStr (changeExpr moved original.type))),
+    ("originalTypeConstants", toJson (original.type.getUsedConstants.map Name.toString)),
+    ("expectedStatementName", toJson stableStatement.toString),
+    ("nativeExpandedTypeExpr", toJson (reprStr (← expectedStatement env))),
+    ("movedSignatureConstants", toJson (movedSignature.map Name.toString)),
+    ("movedSignatureDeclarations", Json.arr declarations)]
+
+-- Kernel.isDefEqGuarded conflates a completed false comparison with an
+-- exception. Preserve the actual result while requiring exactly the same match.
+private def requireExactStatement (env : Environment) (type : Expr)
+    (directory : System.FilePath) (phase : String) : IO Unit := do
+  IO.FS.createDirAll directory
+  let fields : List (String × Json) := [
+    ("schema", toJson "hu-exact-statement-v1"),
+    ("accepted", toJson false),
+    ("phase", toJson phase),
+    ("transportedTheorem", toJson (`HuArchived ++ root).toString),
+    ("expectedStatementName", toJson stableStatement.toString),
+    ("transportedTypeExpr", toJson (reprStr type)),
+    ("transportedTypeConstants", toJson (type.getUsedConstants.map Name.toString)),
+    ("nativeExpandedTypeExpr", toJson (reprStr (← expectedStatement env)))]
+  let report := directory / "exact-statement.json"
+  writeJson report <| Json.mkObj (fields ++ [
+    ("comparisonCompleted", toJson false), ("status", toJson "comparison-started")])
+  match Kernel.isDefEq env {} type (mkConst stableStatement) with
+  | .ok matches =>
+    writeJson report <| Json.mkObj (fields ++ [
+      ("comparisonCompleted", toJson true),
+      ("status", toJson (if matches then "match" else "mismatch")),
+      ("matches", toJson matches)])
+    unless matches do
+      throw (IO.userError s!"The original transported theorem has a completed exact-interface mismatch: {stableStatement}")
+  | .error error =>
+    let message ← (error.toMessageData {}).toString
+    writeJson report <| Json.mkObj (fields ++ [
+      ("comparisonCompleted", toJson false),
+      ("status", toJson "kernel-comparison-error"),
+      ("matches", Json.null), ("error", toJson message)])
+    throw (IO.userError s!"Exact stable interface comparison could not complete: {message}")
+
+private def verifyTheorem (archive : Constants) (checked : Environment) (moved : NameSet)
+    (originalName statement : Name) (directory : System.FilePath) : IO Unit := do
+  unless statement == stableStatement do
+    throw (IO.userError "Unexpected exact native statement")
+  let transported ← verifyRenamedIdentity archive checked moved originalName
+  let targetName := rename moved originalName
+  requireExactStatement checked transported.type directory "initial-transport"
+  checkAxioms checked targetName
+  IO.println s!"HU_NATIVE_EXACT_TYPE {targetName} {statement}"
+
+-- The caller authenticates the saved source/object hashes. This command only
+-- diagnoses a separately named candidate; it never saves an accepted provider.
+private def inspectCandidate (candidate directory : System.FilePath) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let resolved ← IO.FS.realPath (← findOLean candidateModule)
+  let requested ← IO.FS.realPath candidate
+  unless resolved == requested do
+    throw (IO.userError s!"Candidate resolved to {resolved}, expected {requested}")
+  let env ← importModules #[{module := `HeckeStableChallenge, importAll := true},
+    {module := candidateModule, importAll := true}] {}
+  let targetName := `HuArchived ++ root
+  let some (.thmInfo info) := env.find? targetName |
+    throw (IO.userError s!"Missing quarantined theorem: {targetName}")
+  IO.FS.createDirAll directory
+  let original ← readJson ((candidate.parent.getD ".") / "original-statement.json")
+  writeJson (directory / "original-statement.json") original
+  checkAxioms env targetName
+  requireExactStatement env info.type directory "fresh-process-candidate-inspection"
+  IO.println "HU_NATIVE_CANDIDATE_INSPECTION exact-target-match; diagnostic-only; accepted=false"
+
 private def replayProof (source target : System.FilePath) : IO Unit := do
   let exported ← readExport source
   IO.println s!"HU_NATIVE_PARSED declarations={exported.constMap.size}"
@@ -500,6 +611,8 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
     saveReplayStatus "closure-selection-failed" false false (toString error)
     throw error
   saveLayoutDiagnostics env exported.constMap recursors selected moved "selected"
+  let quarantine := (target.parent.getD ".") / ".." / "quarantine"
+  saveStatementInput exported.constMap env moved quarantine
   let mut renamed : Constants := {}
   for (_, originalInfo) in selected do
     let info := relocate moved originalInfo
@@ -518,7 +631,33 @@ private def replayProof (source target : System.FilePath) : IO Unit := do
     verifyInstanceAnchors checked exported.constMap moved
     saveHelperProofDiagnostics checked exported.constMap moved "proof-after"
     helperAgreement checked exported.constMap moved
-    verifyTheorem exported.constMap checked moved root stableStatement
+    let _ ← verifyRenamedIdentity exported.constMap checked moved root
+    let candidateConstants := checkedKernel.constants.map₂.toList.toArray.map Prod.snd
+    unless candidateConstants.any (·.name == rename moved root) do
+      throw (IO.userError s!"The candidate payload is missing the replayed theorem {root}")
+    let candidate := quarantine / "HuTransportedCandidate.olean"
+    saveModuleData candidate candidateModule {
+      isModule := false, imports := exactModuleImports base candidateConstants,
+      constNames := candidateConstants.map (·.name), constants := candidateConstants,
+      extraConstNames := #[], entries := #[]}
+    writeJson (quarantine / "candidate-checkpoint.json") <| Json.mkObj [
+      ("schema", toJson "hu-quarantined-candidate-v1"),
+      ("accepted", toJson false),
+      ("scope", toJson "diagnostic-only candidate; not a native Hu provider"),
+      ("candidateModule", toJson candidateModule.toString),
+      ("kernelReplayCompleted", toJson true),
+      ("sourceIdentityChecksPassed", toJson true),
+      ("postReplayHelperAndAnchorChecksPassed", toJson true),
+      ("exactTargetChecked", toJson false),
+      ("axiomCheckCompleted", toJson false),
+      ("independentReplayCompleted", toJson false),
+      ("expectedStatementName", toJson stableStatement.toString),
+      ("selectedDeclarations", toJson selected.size),
+      ("relocatedDeclarations", toJson moved.size),
+      ("savedDeclarations", toJson candidateConstants.size)]
+    saveReplayStatus "candidate-saved-before-exact-target" true false
+    IO.println s!"HU_NATIVE_QUARANTINED_CANDIDATE {candidateModule} accepted=false"
+    verifyTheorem exported.constMap checked moved root stableStatement quarantine
   catch error =>
     saveReplayStatus "post-replay-validation-failed" true false (toString error)
     throw error
@@ -546,7 +685,8 @@ def run : List String → IO Unit
     helperAgreement checked exported.constMap moved
     IO.println "HU_NATIVE_INTERFACE_AGREEMENT"
   | ["proof", source, target] => replayProof source target
-  | _ => throw (IO.userError "Use smoke, interface EXPORT, or proof EXPORT OUTPUT_OLEAN.")
+  | ["inspect-candidate", candidate, directory] => inspectCandidate candidate directory
+  | _ => throw (IO.userError "Use smoke, interface EXPORT, proof EXPORT OUTPUT_OLEAN, or inspect-candidate CANDIDATE_OLEAN REPORT_DIR.")
 
 end HuNative
 
