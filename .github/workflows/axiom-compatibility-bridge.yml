@@ -1,0 +1,192 @@
+name: Check exact AxiomMath compatibility wrappers
+
+on:
+  push:
+    branches: ['audit/axiom-main-hygiene-*']
+    paths:
+      - '.github/workflows/axiom-compatibility-bridge.yml'
+      - 'verification/axiom-compatibility-bridge/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: axiom-compatibility-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Auditor smoke and exact proof source binding
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      audit_sha256: ${{ steps.compile.outputs.audit_sha256 }}
+      proof_sha256: ${{ steps.compile.outputs.proof_sha256 }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Check diagnostic boundaries and protected original source
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          python3 -m unittest discover -s verification/axiom-compatibility-bridge/tests -p 'test_*.py' -v
+          python3 verification/axiom-compatibility-bridge/bridge.py --verify-sources "$GITHUB_WORKSPACE"
+      - name: Install the exact compiler without project dependencies
+        timeout-minutes: 5
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the complete auditor and bind the proof source before any candidate download
+        id: compile
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          repo = Path(os.environ['GITHUB_WORKSPACE'])
+          out = Path(os.environ['RUNNER_TEMP']) / 'axiom-compatibility-smoke'
+          out.mkdir()
+          source = repo / 'verification/axiom-compatibility-bridge/AuditCompatibility.lean'
+          toolchain = '+leanprover/lean4:v4.35.0'
+          expected = 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)'
+          version = subprocess.check_output(['lean', toolchain, '--version'], text=True).strip()
+          if version != expected:
+              raise RuntimeError('Unexpected smoke compiler: ' + version)
+          prefix = Path(subprocess.check_output(['lean', toolchain, '--print-prefix'], text=True).strip())
+          source_hash = sha256(source.read_bytes()).hexdigest()
+          proof = source.with_name('AxiomDifferentiabilityCompatibility.lean')
+          proof_hash = sha256(proof.read_bytes()).hexdigest()
+          shutil.copyfile(proof, out / proof.name)
+          shutil.copyfile(source, out / source.name)
+          manifest = {'accepted': False, 'providerIssued': False, 'scope': 'auditor elaboration; exact proof bytes bound for later candidate compilation',
+                      'sourceSha256': source_hash, 'proofSourceSha256': proof_hash,
+                      'proofElaborationPerformed': False, 'lean': version, 'currentCommit': os.environ['GITHUB_SHA'],
+                      'projectDependenciesFetched': False, 'candidateDownloaded': False}
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          env = dict(os.environ, LEAN_PATH='', LEAN_SYSROOT=str(prefix))
+          log = out / 'smoke.log'
+          with log.open('w') as stream:
+              result = subprocess.run([prefix / 'bin/lean', '-j1', '-M4000', '--tstack=65536',
+                                       '-DwarningAsError=true', '--run', source, 'smoke'],
+                                      cwd=repo, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=240)
+          print(log.read_text(), end='')
+          if result.returncode != 0 or log.read_text().splitlines().count('AXIOM_COMPATIBILITY_AUDIT_DRIVER_OK') != 1:
+              raise RuntimeError('Compatibility auditor Lean smoke failed; exact compiler log preserved.')
+          manifest.update(smokePassed=True, logSha256=sha256(log.read_bytes()).hexdigest())
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              stream.write('audit_sha256=' + source_hash + '\n')
+              stream.write('proof_sha256=' + proof_hash + '\n')
+          PY
+      - name: Preserve the cheap smoke result
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: axiom-compatibility-smoke-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/axiom-compatibility-smoke
+
+  bridge:
+    name: Compile exact wrappers, audit both types and replay the adapter
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Install the exact compiler
+        timeout-minutes: 10
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Authenticate the existing candidate using the unchanged original verifier
+        timeout-minutes: 10
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 verification/axiom-compatibility-bridge/bridge.py --verify-sources "$GITHUB_WORKSPACE"
+          python3 verification/axiom-main-continuation/candidate_inputs.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/axiom-compatibility-input"
+      - name: Preserve the authenticated candidate before further diagnostics
+        timeout-minutes: 8
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: axiom-compatibility-authenticated-input-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/axiom-compatibility-input/original-candidate.zip
+            ${{ runner.temp }}/axiom-compatibility-input/download-receipt.json
+      - name: Fetch only the native challenge and complex instance import closure
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          lake exe cache get Mathlib.NumberTheory.NumberField.DedekindZeta Mathlib.Analysis.CStarAlgebra.Classes
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+      - name: Compile the compatibility proof, audit both exact native wrappers and replay the fresh module
+        timeout-minutes: 65
+        shell: bash
+        env:
+          EXPECTED_AUDIT_SHA256: ${{ needs.smoke.outputs.audit_sha256 }}
+          EXPECTED_PROOF_SHA256: ${{ needs.smoke.outputs.proof_sha256 }}
+        run: |
+          python3 verification/axiom-compatibility-bridge/bridge.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --work "$RUNNER_TEMP/axiom-compatibility-input/bundle" \
+            --out "$RUNNER_TEMP/axiom-compatibility-evidence" \
+            --expected-proof-sha256 "$EXPECTED_PROOF_SHA256" \
+            --expected-audit-sha256 "$EXPECTED_AUDIT_SHA256"
+      - name: Preserve exact source, fixed configuration, and authenticated provenance
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/axiom-compatibility-evidence/source"
+          cp verification/axiom-compatibility-bridge/*.lean verification/axiom-compatibility-bridge/bridge.py verification/axiom-compatibility-bridge/README.md "$RUNNER_TEMP/axiom-compatibility-evidence/source/"
+          cp lean-toolchain lakefile.toml lake-manifest.json "$RUNNER_TEMP/axiom-compatibility-evidence/"
+          if [[ -f "$RUNNER_TEMP/axiom-compatibility-input/download-receipt.json" ]]; then
+            cp "$RUNNER_TEMP/axiom-compatibility-input/download-receipt.json" "$RUNNER_TEMP/axiom-compatibility-evidence/"
+          fi
+          if [[ -f "$RUNNER_TEMP/axiom-compatibility-input/bundle/quarantine/hygiene-manifest.json" ]]; then
+            cp "$RUNNER_TEMP/axiom-compatibility-input/bundle/quarantine/hygiene-manifest.json" "$RUNNER_TEMP/axiom-compatibility-evidence/original-hygiene-manifest.json"
+          fi
+      - name: Retain exact source, both native type receipts, axiom and independent adapter replay evidence
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: axiom-compatibility-diagnostics-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/axiom-compatibility-evidence
+
