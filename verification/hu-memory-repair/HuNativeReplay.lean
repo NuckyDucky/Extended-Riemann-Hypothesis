@@ -597,7 +597,7 @@ private def memorySnapshot (phase : String) (originalCount selectedCount
     remainingOriginals relocatedCount : Nat) : IO Unit := do
   let raw ← try IO.FS.readFile "/proc/self/status" catch _ => pure "process status unavailable"
   let rows := (raw.splitOn "\n").filter fun row =>
-    ["VmRSS:", "VmHWM:", "VmSize:"].any row.startsWith
+    ["VmRSS:", "VmHWM:", "VmSize:"].any (fun (tag : String) => row.startsWith tag)
   let report := Json.mkObj [
     ("schema", toJson "hu-memory-progress-v1"), ("accepted", toJson false),
     ("phase", toJson phase), ("originalDeclarations", toJson originalCount),
