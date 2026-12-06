@@ -1,0 +1,31 @@
+[
+  {
+    "label": "compile-auditor",
+    "command": [
+      "/home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean",
+      "-j1",
+      "-M11000",
+      "--tstack=65536",
+      "--root=/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-memory-repair",
+      "-o",
+      "/home/runner/work/_temp/spectral-memory-evidence/declaration-audit/audit-objects/SpectralDependencyAudit.olean",
+      "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-memory-repair/SpectralDependencyAudit.lean"
+    ],
+    "exitCode": 0,
+    "seconds": 2.140251715000005,
+    "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "run-audit",
+    "command": [
+      "/home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean",
+      "-j1",
+      "-M11000",
+      "--tstack=65536",
+      "/home/runner/work/_temp/spectral-memory-evidence/declaration-audit/RunSpectralDependencyAudit.lean"
+    ],
+    "exitCode": 0,
+    "seconds": 180.89626530200002,
+    "logSha256": "1c5f556062df7be9e0ed2e6826594ce77979c624fe3235835c37e57061982bca"
+  }
+]

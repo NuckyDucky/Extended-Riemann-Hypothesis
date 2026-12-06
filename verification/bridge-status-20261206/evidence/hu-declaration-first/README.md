@@ -1,0 +1,3 @@
+# Hu declaration diagnostic: missing candidate import dependency
+
+Run47690361385 at6de3a667d6d4f91d6fe0a831346d5736c1135957 passed hosted smoke job146211197061. Main job146211345094 authenticated and reuploaded the exact complete unaccepted candidate, then discovery exited1 after1.918414748999993 seconds because Mathlib.LinearAlgebra.Matrix.Determinant.Misc.olean was absent. No declaration comparison was reached. This is a cache/import closure infrastructure error, not a proof rejection or another native-interface mismatch. The retry must fetch the actual original candidate import base from pinned source while leaving diagnostic/provider gates unchanged. Exact logs and provenance are retained here.
