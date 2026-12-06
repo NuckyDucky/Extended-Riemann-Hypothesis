@@ -87,7 +87,7 @@ private def inspect (label : String) (candidate challenge directory : System.Fil
   unless axiomsOK do
     throw (IO.userError s!"The original three-axiom gate rejected {targetName}: {axioms}")
   IO.println s!"AXIOM_CONTINUATION_AXIOMS {targetName} {axioms}"
-  let (matches, comparison) ← match Kernel.isDefEq env {} target.type (mkConst statement) with
+  let (isExact, comparison) ← match Kernel.isDefEq env {} target.type (mkConst statement) with
     | .ok result => pure (result, Json.mkObj [
         ("status", toJson (if result then "match" else "mismatch")),
         ("comparisonCompleted", toJson true), ("matches", toJson result)])
@@ -101,7 +101,7 @@ private def inspect (label : String) (candidate challenge directory : System.Fil
     ("target", toJson targetName.toString), ("expectedStatement", toJson statement.toString),
     ("standardAxiomsOnly", toJson axiomsOK),
     ("kernelExactComparison", comparison)]
-  unless matches do
+  unless isExact do
     throw (IO.userError s!"Exact native interface unresolved for {targetName}; see comparison.json")
   IO.println s!"AXIOM_CONTINUATION_EXACT_TYPE {targetName} {statement}"
 
