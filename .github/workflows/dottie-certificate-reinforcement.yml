@@ -1,0 +1,112 @@
+name: Dottie certificate reinforcement
+
+on:
+  push:
+    branches: ['audit/paper-certificate-boundary-*']
+    paths:
+      - '.github/workflows/dottie-certificate-reinforcement.yml'
+      - 'verification/dottie-certificate-reinforcement/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dottie-certificate-reinforcement-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reinforce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: '1'
+      AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
+    steps:
+      - name: Check out the new adapter and audit driver
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out the pinned proof sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ${{ env.AUDITED_COMMIT }}
+          path: audited
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the exact Hu provider inputs before the longer builds
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/reinforcement-evidence/hu-inputs"
+          base="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$base/jobs/145026803859" > "$RUNNER_TEMP/reinforcement-evidence/hu-inputs/original-job.json"
+          python3 - "$RUNNER_TEMP/reinforcement-evidence/hu-inputs/original-job.json" <<'PY'
+          import json,sys
+          job=json.load(open(sys.argv[1]))
+          assert job['id']==145026803859 and job['run_id']==47328804222 and job['conclusion']=='success'
+          PY
+          gh api "$base/artifacts/15839238982" > "$RUNNER_TEMP/reinforcement-evidence/hu-inputs/original-artifact.json"
+          gh api "$base/artifacts/15843690701" > "$RUNNER_TEMP/reinforcement-evidence/hu-inputs/receipt-artifact.json"
+          gh api "$base/artifacts/15839238982/zip" > "$RUNNER_TEMP/hu-original-proof.zip"
+          gh api "$base/artifacts/15843690701/zip" > "$RUNNER_TEMP/hu-stable-proof-receipts.zip"
+          cd "$RUNNER_TEMP"
+          sha256sum --check <<'SHAS'
+          65a161f35aa265aebcd31f5cfe72aa51c89485fe22ff19d3f5c0ee53fb84bc80  hu-original-proof.zip
+          28ad7ca231219e714fa276aec93430b63f83c87dbddde506ac3a7fe8080a954f  hu-stable-proof-receipts.zip
+          SHAS
+      - name: Build the supplied proofs and the new reinforcement
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/reinforcement-evidence"
+          timeout --signal=TERM --kill-after=30s 340m python3 \
+            changes/verification/dottie-certificate-reinforcement/run_audit.py \
+            --repo "$GITHUB_WORKSPACE/audited" \
+            --changes "$GITHUB_WORKSPACE/changes" \
+            --evidence "$RUNNER_TEMP/reinforcement-evidence" \
+            --objects "$RUNNER_TEMP/reinforcement-objects"
+      - name: Upload raw evidence, including incomplete attempts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-certificate-reinforcement-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/reinforcement-evidence
+      - name: Preserve built dependency objects for a bounded continuation
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-certificate-reinforcement-checkpoint-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/reinforcement-objects
+            ${{ runner.temp }}/reinforcement-evidence/build-records.json
+            ${{ runner.temp }}/reinforcement-evidence/manifest.json
+            ${{ runner.temp }}/reinforcement-hu-provider/objects
+            ${{ runner.temp }}/reinforcement-hu-provider/native-proof-receipt.json
+      - name: Preserve the downloaded provider input bytes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-reinforcement-hu-inputs-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hu-original-proof.zip
+            ${{ runner.temp }}/hu-stable-proof-receipts.zip
+            ${{ runner.temp }}/reinforcement-evidence/hu-inputs

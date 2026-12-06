@@ -1,0 +1,178 @@
+name: Spectral declaration provenance
+
+on:
+  push:
+    branches: ['audit/spectral-provenance-*']
+    paths:
+      - '.github/workflows/spectral-provenance.yml'
+      - 'verification/spectral-provenance/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spectral-provenance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auditor-smoke:
+    name: Auditor Lean-only smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      source_sha256: ${{ steps.compile.outputs.source_sha256 }}
+    env:
+      LEAN_TOOLCHAIN: 'leanprover/lean4:v4.35.0'
+      LEAN_EXPECTED_COMMIT: 'eb6cafb7290e8bd5f2937522d8d804f58f02bafc'
+    steps:
+      - name: Check out the current auditor
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Install pinned elan and Lean without project dependencies
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$LEAN_TOOLCHAIN"
+      - name: Compile the auditor before either proof job
+        id: compile
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          changes = Path(os.environ["GITHUB_WORKSPACE"]) / "changes"
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "spectral-smoke"
+          evidence.mkdir()
+          source = changes / "verification/spectral-provenance/SpectralDependencyAudit.lean"
+          digest = lambda path: sha256(path.read_bytes()).hexdigest()
+          head = subprocess.check_output(["git", "-C", str(changes), "rev-parse", "HEAD"], text=True).strip()
+          if head != os.environ["GITHUB_SHA"]:
+              raise RuntimeError("The auditor checkout does not match this workflow commit.")
+          toolchain = os.environ["LEAN_TOOLCHAIN"]
+          version = subprocess.check_output(["lean", "+" + toolchain, "--version"], text=True).strip()
+          if ("Lean (version 4.35.0, x86_64-unknown-linux-gnu," not in version
+                  or os.environ["LEAN_EXPECTED_COMMIT"] not in version):
+              raise RuntimeError("Unexpected smoke-check compiler: " + version)
+          prefix = Path(subprocess.check_output(["lean", "+" + toolchain, "--print-prefix"], text=True).strip())
+          obj = evidence / "SpectralDependencyAudit.olean"
+          log = evidence / "compile.log"
+          args = [str(prefix / "bin/lean"), "-j1", "-M4000", "--tstack=65536",
+                  "-DwarningAsError=true", "--root=" + str(source.parent), "-o", str(obj), str(source)]
+          manifest = {
+              "audit": "spectral-auditor-lean-only-smoke", "auditBranchCommit": head,
+              "runId": os.environ.get("GITHUB_RUN_ID"), "runAttempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+              "lean": version, "sourceSha256": digest(source), "compilerArguments": args,
+              "projectDependenciesFetched": False, "projectProofsBuilt": False,
+              "kernelReplayPerformed": False,
+          }
+          shutil.copyfile(source, evidence / source.name)
+          (evidence / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          env = dict(os.environ, LEAN_PATH="", LEAN_SYSROOT=str(prefix))
+          with log.open("w") as output:
+              result = subprocess.run(args, cwd=changes, env=env, stdout=output,
+                                      stderr=subprocess.STDOUT, timeout=300)
+          print(log.read_text(), end="")
+          if result.returncode != 0 or not obj.is_file():
+              raise RuntimeError("Lean-only auditor smoke failed; see the preserved compiler log.")
+          receipt = dict(manifest, accepted=True, objectSha256=digest(obj), logSha256=digest(log))
+          (evidence / "accepted.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("source_sha256=" + manifest["sourceSha256"] + "\n")
+          PY
+      - name: Preserve auditor smoke source and compiler evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spectral-auditor-smoke-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/spectral-smoke
+  audit:
+    name: ${{ matrix.label }}
+    needs: auditor-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: core
+            label: Core spectral construction
+            minutes: 90
+            command_limit: 80m
+          - mode: with-application
+            label: Imported RH positive control
+            minutes: 180
+            command_limit: 170m
+    env:
+      LEAN_NUM_THREADS: '1'
+      AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
+    steps:
+      - name: Check out the audit code
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out the pinned theorem sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ${{ env.AUDITED_COMMIT }}
+          path: audited
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Smoke-check auditor, build exact sources, replay roots, and inspect dependencies
+        shell: bash
+        env:
+          SPECTRAL_MODE: ${{ matrix.mode }}
+          COMMAND_LIMIT: ${{ matrix.command_limit }}
+          EXPECTED_AUDITOR_SHA256: ${{ needs.auditor-smoke.outputs.source_sha256 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/spectral-evidence"
+          timeout --signal=TERM --kill-after=30s "$COMMAND_LIMIT" python3 \
+            changes/verification/spectral-provenance/build_and_audit.py \
+            --repo "$GITHUB_WORKSPACE/audited" \
+            --changes "$GITHUB_WORKSPACE/changes" \
+            --evidence "$RUNNER_TEMP/spectral-evidence" \
+            --objects "$RUNNER_TEMP/spectral-objects" \
+            --mode "$SPECTRAL_MODE" \
+            --expected-auditor-sha256 "$EXPECTED_AUDITOR_SHA256"
+      - name: Preserve exact proof and dependency evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spectral-provenance-${{ matrix.mode }}-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/spectral-evidence
+      - name: Preserve partial dependency objects
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spectral-provenance-checkpoint-${{ matrix.mode }}-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/spectral-objects
+            ${{ runner.temp }}/spectral-evidence/build-records.json
+            ${{ runner.temp }}/spectral-evidence/manifest.json
