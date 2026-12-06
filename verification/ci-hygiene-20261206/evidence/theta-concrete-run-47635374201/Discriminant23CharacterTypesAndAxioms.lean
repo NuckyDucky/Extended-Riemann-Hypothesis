@@ -1,0 +1,21 @@
+import Discriminant23ThetaCharacter
+
+#check @FieldTarget.discriminant23CircleCharacter
+#print axioms FieldTarget.discriminant23CircleCharacter
+#check @FieldTarget.coe_discriminant23CircleCharacter
+#print axioms FieldTarget.coe_discriminant23CircleCharacter
+#check @FieldTarget.discriminant23CircleCharacter_injective
+#print axioms FieldTarget.discriminant23CircleCharacter_injective
+#check @FieldTarget.discriminant23CircleCharacter_cube
+#print axioms FieldTarget.discriminant23CircleCharacter_cube
+#check @FieldTarget.discriminant23CircleCharacter_inv_coe
+#print axioms FieldTarget.discriminant23CircleCharacter_inv_coe
+#check @FieldTarget.discriminant23CircleCharacter_recovery
+#print axioms FieldTarget.discriminant23CircleCharacter_recovery
+#check @FieldTarget.discriminant23ClassWeight_eq_circleCharacter
+#print axioms FieldTarget.discriminant23ClassWeight_eq_circleCharacter
+#check @FieldTarget.discriminant23ClassWeight_prime_eq_circleCharacter
+#print axioms FieldTarget.discriminant23ClassWeight_prime_eq_circleCharacter
+#check @FieldTarget.discriminant23ClassSeries_hasProd_circleCharacter
+#print axioms FieldTarget.discriminant23ClassSeries_hasProd_circleCharacter
+

@@ -1,0 +1,43 @@
+def FieldTarget.discriminant23CircleCharacter : ClassGroup (𝓞 ↥discriminant23QuadraticSubfield) →* Circle :=
+{ toFun := fun g => ⟨discriminant23ClassCharacter g, ⋯⟩, map_one' := discriminant23CircleCharacter._proof_4,
+  map_mul' := discriminant23CircleCharacter._proof_6 }
+discriminant23CircleCharacter : ClassGroup (𝓞 ↥discriminant23QuadraticSubfield) →* Circle
+coe_discriminant23CircleCharacter : ∀ (g : ClassGroup (𝓞 ↥discriminant23QuadraticSubfield)),
+  ↑(discriminant23CircleCharacter g) = discriminant23ClassCharacter g
+discriminant23CircleCharacter_injective : Function.Injective ⇑discriminant23CircleCharacter
+discriminant23CircleCharacter_cube : ∀ (g : ClassGroup (𝓞 ↥discriminant23QuadraticSubfield)),
+  discriminant23CircleCharacter g ^ 3 = 1
+discriminant23CircleCharacter_inv_coe : ∀ (g : ClassGroup (𝓞 ↥discriminant23QuadraticSubfield)),
+  ↑(discriminant23CircleCharacter g⁻¹) = star (discriminant23ClassCharacter g)
+discriminant23CircleCharacter_recovery : ∀ (g : ClassGroup (𝓞 ↥discriminant23QuadraticSubfield)),
+  discriminant23CircleCharacter (g / g⁻¹) ^ 2 = discriminant23CircleCharacter g
+discriminant23ClassWeight_eq_circleCharacter : ∀ (k : ℕ) (I : Ideal (𝓞 ↥discriminant23QuadraticSubfield)) (hI : I ≠ ⊥),
+  discriminant23ClassWeight k I = ↑(discriminant23CircleCharacter (ClassGroup.mk0 ⟨I, ⋯⟩)) ^ k
+discriminant23ClassWeight_prime_eq_circleCharacter : ∀ (k : ℕ)
+  (v : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield)),
+  discriminant23ClassWeight k v.asIdeal =
+    ↑(discriminant23CircleCharacter ((ClassGroup.mk ↥discriminant23QuadraticSubfield) (finitePrimeFractionalIdeal v))) ^
+      k
+discriminant23ClassSeries_hasProd_circleCharacter : ∀ (k : ℕ) {w : ℂ},
+  1 < w.re →
+    HasProd
+      (fun v =>
+        (1 -
+            ↑(discriminant23CircleCharacter
+                    ((ClassGroup.mk ↥discriminant23QuadraticSubfield) (finitePrimeFractionalIdeal v))) ^
+                k *
+              ↑(Ideal.absNorm v.asIdeal) ^ (-w))⁻¹)
+      (discriminant23ClassSeries k w)
+'FieldTarget.discriminant23CircleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.coe_discriminant23CircleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23CircleCharacter_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23CircleCharacter_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23CircleCharacter_inv_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23CircleCharacter_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23ClassWeight_eq_circleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.discriminant23ClassWeight_prime_eq_circleCharacter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.discriminant23ClassSeries_hasProd_circleCharacter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
