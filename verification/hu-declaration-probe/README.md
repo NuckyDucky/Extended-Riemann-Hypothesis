@@ -33,6 +33,39 @@ new driver using pinned Lean 4.35, checks actual built-in inductive/constructor/
 recursor kinds, and binds the driver SHA256 passed to the diagnostic. No project
 dependencies or candidate are downloaded before this smoke succeeds.
 
+## Observed import prerequisite and repair
+
+The first declaration workflow,
+[run 47690361385](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47690361385),
+source `6de3a667d6d4f91d6fe0a831346d5736c1135957`, passed its hosted driver
+smoke and authenticated and preserved the candidate. Main job `146211345094`
+then stopped during discovery, before any component comparison, because
+`Mathlib.LinearAlgebra.Matrix.Determinant.Misc.olean` was absent. The process
+exited 1 after 1.918414748999993 seconds without timing out. This is an import
+prerequisite failure; it supplies no new mathematical verdict.
+
+The retained diagnostic artifact is `16005375284`, 79488 bytes, ZIP SHA256
+`ffa2e35c303a330994fcfc0d134f14e0b9ddaaea6a8ca283e99c967f5f362855`.
+Its exact `discover.log` SHA256 is
+`4c3f74e61eebf11a3dd7f2d09c310ee466b360b6756166df71b4090ac909d096`.
+
+The saved repaired driver at SHA256
+`a597b23c4ad999389109fdd9f13113e19029cfa5831e4f4ac878a5db7eb5e44c`
+calls `nativeEnvironment true` in `prepareReplay`; that environment imports
+`HeckeStableChallenge` and the `Mathlib` umbrella. The authenticated original
+`run-native-provider.sh`, SHA256
+`2068bcc4a0ba903d3d254e4e045d8cb6641649685aaf416c08a29037f3ce11d3`,
+already restores `lake exe cache get Mathlib` for this native-proof mode.
+The original source/configuration pins and sealed manifest establish these
+import roots before any diagnostic runs.
+
+The follow-up workflow now restores that same complete pinned Mathlib cache
+and requires `Mathlib.olean` to exist. The authenticated challenge object is
+still supplied separately. This fixes the candidate's actual import base;
+it does not append individual missing modules after each failure. The Lean
+diagnostic driver, comparison bounds, statements and original proof/provider
+gates are unchanged. Follow-up hosted results remain to be observed.
+
 ## Bounded observations
 
 The driver imports the authenticated candidate and native challenge with private

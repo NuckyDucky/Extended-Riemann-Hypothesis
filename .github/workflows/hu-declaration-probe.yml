@@ -141,11 +141,16 @@ jobs:
           path: |
             ${{ runner.temp }}/hu-declaration-input/original-candidate.zip
             ${{ runner.temp }}/hu-declaration-input/download-receipt.json
-      - name: Fetch only the exact native challenge import closure
+      - name: Restore the actual candidate Mathlib import base
         timeout-minutes: 10
         shell: bash
         run: |
-          lake exe cache get Mathlib.Analysis.Analytic.Basic Mathlib.Analysis.Calculus.FDeriv.Defs Mathlib.Analysis.Complex.Circle Mathlib.Analysis.SpecialFunctions.Pow.Complex Mathlib.NumberTheory.NumberField.AdeleRing Mathlib.RingTheory.Ideal.Norm.AbsNorm
+          # The authenticated saved driver calls nativeEnvironment true:
+          # its base imports HeckeStableChallenge AND the Mathlib umbrella.
+          # The challenge object is authenticated above; the candidate also
+          # requires the umbrella's full pinned dependency closure.
+          lake exe cache get Mathlib
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
           git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
       - name: Run bounded fresh-process component comparisons and checked equality attempts
