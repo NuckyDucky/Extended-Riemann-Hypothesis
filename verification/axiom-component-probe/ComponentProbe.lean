@@ -56,8 +56,8 @@ private def isDefinition (info : ConstantInfo) : Bool :=
 
 private def unarchive : Name → Option Name
   | .str .anonymous "AxiomMainArchived" => some .anonymous
-  | .str prefix field => (unarchive prefix).map fun n => .str n field
-  | .num prefix index => (unarchive prefix).map fun n => .num n index
+  | .str parentName field => (unarchive parentName).map fun n => .str n field
+  | .num parentName index => (unarchive parentName).map fun n => .num n index
   | _ => none
 
 private partial def applications (wanted : Name) (expr : Expr) : Array Expr :=
