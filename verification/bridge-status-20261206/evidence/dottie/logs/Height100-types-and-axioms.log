@@ -1,0 +1,60 @@
+@FieldTarget.discriminant23_height100_ne_zero_strip_band : ∀ {w : ℂ},
+  0 < w.re →
+    w.re < 1 →
+      (|w.im| - 100) ^ 2 ≤ 5 / 64 →
+        FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0 ∧
+          FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w ≠ 0 ∧
+            FieldTarget.discriminant23CharacterFold w ≠ 0
+'FieldTarget.discriminant23_height100_ne_zero_strip_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23Height100Certificate : (n : ℕ) →
+  FieldTarget.DottieRationalWeightedCertificate FieldTarget.Discriminant23GaloisField (100 + 1 / 512) n
+'FieldTarget.discriminant23Height100Certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23QuadraticHeight100Certificate : (n : ℕ) →
+  FieldTarget.DottieRationalWeightedCertificate (↥FieldTarget.discriminant23QuadraticSubfield) (100 + 1 / 512) n
+'FieldTarget.discriminant23QuadraticHeight100Certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23_height100_certificate_valid : ∀ (n : ℕ),
+  FieldTarget.IsDottieCompletedWeightedSampleCertificate FieldTarget.Discriminant23GaloisField (100 + 1 / 512) n
+    (FieldTarget.dottieRationalWeight (SuperZeta.StirlingCorrection.dottieScaledRightCenter (100 + 1 / 512) n)
+      (FieldTarget.discriminant23Height100Certificate n).coefficients)
+'FieldTarget.discriminant23_height100_certificate_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23_height100_weighted_samples : ∀ (n : ℕ),
+  FieldTarget.HasDottieCompletedWeightedSamples FieldTarget.Discriminant23GaloisField (100 + 1 / 512) n ∧
+    FieldTarget.HasDottieCompletedWeightedSamples (↥FieldTarget.discriminant23QuadraticSubfield) (100 + 1 / 512) n
+'FieldTarget.discriminant23_height100_weighted_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23_height100_nonzero_via_weighted_samples : ∀ (n : ℕ) {w : ℂ},
+  w ∈
+      Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter (100 + 1 / 512) n)
+        (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+    FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0
+'FieldTarget.discriminant23_height100_nonzero_via_weighted_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.discriminant23_height100_disk_nonzero_of_fit : ∀ {T : ℝ} {n : ℕ},
+  (|T - 1 / 512 - 100| + SuperZeta.StirlingCorrection.dottieScaledRadius n) ^ 2 ≤ 5 / 64 →
+    ∀ {w : ℂ},
+      w ∈
+          Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+            (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+        FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0 ∧
+          FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w ≠ 0 ∧
+            FieldTarget.discriminant23CharacterFold w ≠ 0
+'FieldTarget.discriminant23_height100_disk_nonzero_of_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23Height100CertificateOfFit : (T : ℝ) →
+  (n : ℕ) →
+    (|T - 1 / 512 - 100| + SuperZeta.StirlingCorrection.dottieScaledRadius n) ^ 2 ≤ 5 / 64 →
+      FieldTarget.DottieRationalWeightedCertificate FieldTarget.Discriminant23GaloisField T n
+'FieldTarget.discriminant23Height100CertificateOfFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23QuadraticHeight100CertificateOfFit : (T : ℝ) →
+  (n : ℕ) →
+    (|T - 1 / 512 - 100| + SuperZeta.StirlingCorrection.dottieScaledRadius n) ^ 2 ≤ 5 / 64 →
+      FieldTarget.DottieRationalWeightedCertificate (↥FieldTarget.discriminant23QuadraticSubfield) T n
+'FieldTarget.discriminant23QuadraticHeight100CertificateOfFit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.discriminant23_height100_weighted_samples_of_fit : ∀ (T : ℝ) (n : ℕ),
+  (|T - 1 / 512 - 100| + SuperZeta.StirlingCorrection.dottieScaledRadius n) ^ 2 ≤ 5 / 64 →
+    FieldTarget.HasDottieCompletedWeightedSamples FieldTarget.Discriminant23GaloisField T n ∧
+      FieldTarget.HasDottieCompletedWeightedSamples (↥FieldTarget.discriminant23QuadraticSubfield) T n
+'FieldTarget.discriminant23_height100_weighted_samples_of_fit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

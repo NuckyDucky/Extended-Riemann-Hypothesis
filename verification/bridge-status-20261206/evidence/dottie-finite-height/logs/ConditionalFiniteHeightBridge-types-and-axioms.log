@@ -1,0 +1,69 @@
+FieldTarget.DottieFiniteHeightInput : ℝ → Prop
+'FieldTarget.DottieFiniteHeightInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.ofCount : ∀ {H : ℝ} (f : FieldTarget.NonzeroEntireFunction),
+  f.toFun = FieldTarget.discriminant23CharacterFold →
+    (∀ (w : ℂ),
+        1 / 2 < w.re →
+          w.re < 1 →
+            |w.im| ≤ H → FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w ≠ 0) →
+      ((f.stripZeroCount H fun x => True) = f.stripZeroCount H fun w => w.re = 1 / 2) →
+        FieldTarget.DottieFiniteHeightInput H
+'FieldTarget.DottieFiniteHeightInput.ofCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.restrict : ∀ {H H' : ℝ},
+  FieldTarget.DottieFiniteHeightInput H → H' ≤ H → FieldTarget.DottieFiniteHeightInput H'
+'FieldTarget.DottieFiniteHeightInput.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.field_nonzero : ∀ {H : ℝ},
+  FieldTarget.DottieFiniteHeightInput H →
+    ∀ {w : ℂ},
+      1 / 2 < w.re →
+        w.re < 1 → |w.im| ≤ H → FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0
+'FieldTarget.DottieFiniteHeightInput.field_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.zero_iff_base_off_line : ∀ {H : ℝ},
+  FieldTarget.DottieFiniteHeightInput H →
+    ∀ {w : ℂ},
+      0 < w.re →
+        w.re < 1 →
+          |w.im| ≤ H →
+            w.re ≠ 1 / 2 →
+              (FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w = 0 ↔
+                FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w = 0)
+'FieldTarget.DottieFiniteHeightInput.zero_iff_base_off_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.fieldCertificate : {H : ℝ} →
+  FieldTarget.DottieFiniteHeightInput H →
+    (T : ℝ) →
+      (n : ℕ) →
+        |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ H →
+          FieldTarget.DottieRationalWeightedCertificate FieldTarget.Discriminant23GaloisField T n
+'FieldTarget.DottieFiniteHeightInput.fieldCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.baseCertificate : {H : ℝ} →
+  FieldTarget.DottieFiniteHeightInput H →
+    (T : ℝ) →
+      (n : ℕ) →
+        |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ H →
+          FieldTarget.DottieRationalWeightedCertificate (↥FieldTarget.discriminant23QuadraticSubfield) T n
+'FieldTarget.DottieFiniteHeightInput.baseCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.fieldCertificate_valid : ∀ {H : ℝ} (h : FieldTarget.DottieFiniteHeightInput H)
+  (T : ℝ) (n : ℕ) (hFit : |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ H),
+  FieldTarget.IsDottieCompletedWeightedSampleCertificate FieldTarget.Discriminant23GaloisField T n
+    (FieldTarget.dottieRationalWeight (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+      (h.fieldCertificate T n hFit).coefficients)
+'FieldTarget.DottieFiniteHeightInput.fieldCertificate_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.weighted_samples : ∀ {H : ℝ},
+  FieldTarget.DottieFiniteHeightInput H →
+    ∀ (T : ℝ) (n : ℕ),
+      |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ H →
+        FieldTarget.HasDottieCompletedWeightedSamples FieldTarget.Discriminant23GaloisField T n ∧
+          FieldTarget.HasDottieCompletedWeightedSamples (↥FieldTarget.discriminant23QuadraticSubfield) T n
+'FieldTarget.DottieFiniteHeightInput.weighted_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieFiniteHeightInput.nonzero_via_weighted_samples : ∀ {H : ℝ},
+  FieldTarget.DottieFiniteHeightInput H →
+    ∀ (T : ℝ) (n : ℕ),
+      |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ H →
+        ∀ {w : ℂ},
+          w ∈
+              Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+            FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0
+'FieldTarget.DottieFiniteHeightInput.nonzero_via_weighted_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

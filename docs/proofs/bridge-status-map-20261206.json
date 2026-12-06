@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-06",
+  "userTimezone": "America/Chicago",
+  "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+  "purpose": "Status overlay for verified inputs, newly queued connections, and remaining analytic/transport gates. This map does not issue proof acceptance.",
+  "sourcePins": {
+    "proofSources": "388230f992d2b49255e26b648716bc497be9a781",
+    "Lean": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+    "Mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "GRH": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "broaderMap": {
+    "url": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/1fb0057206383cd84297a98b2cd80655ae3023f1/docs/proofs/theta-lift-reinforcement-map.md",
+    "nodes": 23,
+    "role": "Broader mathematical argument map; this status overlay updates selected results and adds concrete bridge tasks without promoting its other source-reviewed entries."
+  },
+  "fields": {
+    "F23": "The actual discriminant-23 quadratic subfield, Q(sqrt(-23)).",
+    "L23": "Discriminant23GaloisField, the sextic splitting field of X^3-X-1.",
+    "QuarticModel.K": "The separate Gaussian quartic target; not interchangeable with L23.",
+    "modelSpectrum": "The unit-coupling cosine model with ordinary zeta(2s) reconstruction."
+  },
+  "statusRules": {
+    "accepted": "Source-bound compiler/type/axiom checks and specified independent root replay recorded. Hypotheses and field/height scope remain part of the result.",
+    "kernel-replay-and-root-identity-passed": "A partial transport gate passed; exact native target and later provider requirements may remain.",
+    "hosted-verification-pending": "Source and job exist; no accepted result is claimed.",
+    "prepared-unselected-blocked": "Connection is written but excluded from the independent job until its required supplier is available.",
+    "required_not_supplied": "The stated all-height/cofinal analytic input is still an input rather than a supplied proof."
+  },
+  "nodes": [
+    {
+      "id": "spectral-core",
+      "status": "accepted-scoped-audit",
+      "field": "modelSpectrum",
+      "runId": 47627313172,
+      "jobId": 146011749005,
+      "targets": 18,
+      "roots": [
+        "SuperZeta.UnitSpectrum",
+        "SuperZeta.MellinRootPeeling"
+      ],
+      "evidence": "../../verification/ci-hygiene-20261206/evidence/spectral-core/accepted.json",
+      "scope": "No transitive type/value path from the recorded targets to the specified named RH/GRH boundary; constructor/recursor edges included. Not a universal semantic-independence claim.",
+      "quantifierLimit": "Fixed-rank Mellin recovery; no new uniform-in-rank claim.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47627313172"
+    },
+    {
+      "id": "spectral-application-control",
+      "status": "application-continuation-running",
+      "field": "modelSpectrum",
+      "runId": 47645913062,
+      "scope": "The old application job exhausted 170 minutes after 510/838 modules before the actual application graph. The new continuation authenticates cached work and retains all three fresh root replays, the full 19-target private dependency graph and actual imported-RH positive control. No new application acceptance yet.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062",
+      "continuation": "Application-only continuation running; separate original core workflow matrix is not dispatched.",
+      "failedRunId": 47627313172,
+      "failedJobId": 146011749004,
+      "sourceCommit": "c5bbff4f44405150c8f041d274a9f7a1b1caa79f",
+      "workId": "spectral-application-continuation",
+      "jobId": 146070809038,
+      "smokeJobId": 146070682742,
+      "observedAtUTC": "2026-12-06T11:51:46Z",
+      "hostedSmokePassed": true,
+      "inputAuthenticationPassed": true,
+      "inputPreservationPassed": true,
+      "priorTimeoutEvidence": "../../verification/bridge-status-20261206/evidence/spectral-application-timeout/provenance.json"
+    },
+    {
+      "id": "theta-circle-character",
+      "status": "accepted",
+      "field": "F23",
+      "runId": 47635374201,
+      "targets": 9,
+      "root": "Discriminant23ThetaCharacter",
+      "evidence": "../../verification/ci-hygiene-20261206/evidence/theta-concrete-run-47635374201/accepted.json",
+      "quantifiers": "All ideal classes and powers k; exact prime-ideal weights; Euler product on Re(w)>1.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635374201"
+    },
+    {
+      "id": "theta-abstract-cubic-adapter",
+      "status": "accepted-conditional-adapter",
+      "field": "Any CM field E with the supplied Hecke character",
+      "runId": 47629327305,
+      "targets": 12,
+      "root": "ThetaClassCharacterBridge",
+      "evidence": "../../verification/ci-hygiene-20261206/evidence/theta-abstract/accepted.json",
+      "quantifiers": "A HeckeChar with pointwise cube=1 and star-to-inverse compatibility; preserved nontriviality when supplied.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47629327305"
+    },
+    {
+      "id": "theta-finite-idele-character",
+      "status": "accepted-algebraic-finite-idele-bridge",
+      "field": "F23",
+      "workId": "finite-idele-bridge",
+      "targets": 13,
+      "quantifiers": "Every finite idele, principal idele and finite-place uniformizer; exact local coefficients and Euler product on Re(w)>1.",
+      "remaining": [
+        "continuity",
+        "full-idele extension",
+        "star-to-inverse compatibility",
+        "nontriviality where the next consumer requires it",
+        "identification with the upstream HeckeChar input"
+      ],
+      "runId": 47645204731,
+      "sourceCommit": "baa7784727ebf8c3e2560d4d04a4349331ef53f8",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645204731",
+      "jobId": 146068428569,
+      "root": "Discriminant23FiniteIdeleCharacter",
+      "evidence": "../../verification/bridge-status-20261206/evidence/theta-finite-idele/accepted.json",
+      "scope": "Actual finite-idele divisor/class/Circle construction, principal and uniformizer identities, pointwise cube=1, exact prime weights and Euler product for Re(w)>1. No full Hecke/topological identification."
+    },
+    {
+      "id": "theta-full-hecke-realization",
+      "status": "unsupplied-connection",
+      "field": "F23 and the CM fields required by intended theta data",
+      "quantifiers": "The actual character must satisfy the full topological, principal, conjugation and local-coefficient interface before applying the abstract cubic adapter."
+    },
+    {
+      "id": "hu-relocated-proof",
+      "status": "kernel-replay-and-root-identity-passed",
+      "field": "Every number field and its unitary Hecke characters, in the transported signature",
+      "runId": 47635869850,
+      "declarations": 139353,
+      "evidence": "../../verification/bridge-status-20261206/evidence/hu/diagnostics/replay-status.json",
+      "scope": "Five helper auxiliaries plus public helpers, anchors and original renamed root identity passed. No post-interface axiom/provider acceptance yet.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850"
+    },
+    {
+      "id": "hu-native-provider",
+      "status": "interface-unresolved",
+      "field": "Every number field and unitary Hecke character",
+      "runId": 47635869850,
+      "workId": "hu-interface-continuation",
+      "quantifiers": "Continuation with at most one simple pole on Re(s)=1; correct Dirichlet coefficients for Re(s)>1; nonvanishing for Re(s)>7/8 away from that pole.",
+      "comparisonClassification": "Old final gate used isDefEqGuarded, which maps both false and exceptions to false. The failure does not distinguish mismatch from comparison error.",
+      "acceptancePending": [
+        "exact native statement",
+        "transitive root axiom gate",
+        "accepted object save",
+        "independent object and entry replays",
+        "native provider receipt"
+      ],
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850"
+    },
+    {
+      "id": "dottie-common",
+      "status": "accepted",
+      "field": "General number fields and fitting Dottie disks",
+      "runId": 47617111445,
+      "targets": 18,
+      "roots": [
+        "DottieReinforcementCore",
+        "WeightedDottieForwardAudit"
+      ],
+      "evidence": "../../verification/bridge-status-20261206/evidence/dottie/Common-stage-receipt-excerpt.json",
+      "scope": "Existing weighted certificate soundness/completeness interface and geometric conversion lemmas. Finite rational data are selected noncomputably.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47617111445"
+    },
+    {
+      "id": "dottie-low-height",
+      "status": "accepted",
+      "field": "L23 and F23",
+      "runId": 47617111445,
+      "targets": 13,
+      "root": "DottieLowHeightReinforcement",
+      "evidence": "../../verification/bridge-status-20261206/evidence/dottie/LowHeight-stage-receipt-excerpt.json",
+      "quantifiers": "0<Re(w)<1 and |Im(w)|<=7/6; fitting disks satisfy |T-1/512|+r_n<=7/6.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47617111445"
+    },
+    {
+      "id": "dottie-height100-band",
+      "status": "accepted",
+      "field": "L23 and F23",
+      "runId": 47617111445,
+      "targets": 10,
+      "root": "DottieHeight100Reinforcement",
+      "evidence": "../../verification/bridge-status-20261206/evidence/dottie/Height100-stage-receipt-excerpt.json",
+      "quantifiers": "The local strip band (|Im(w)|-100)^2<=5/64 and fitting disks (|T-1/512-100|+r_n)^2<=5/64; all n at T=100+1/512. Not all heights through 100.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47617111445"
+    },
+    {
+      "id": "dottie-conditional-finite-height",
+      "status": "accepted-conditional-bridge",
+      "field": "L23 and F23",
+      "workId": "conditional-dottie-bridge",
+      "targets": 10,
+      "quantifiers": "For each real H, actual quadratic right-strip nonvanishing through H plus a complete class-factor count/line premise yields certificates on disks with |T-1/512|+r_n<=H.",
+      "analyticInputsSupplied": false,
+      "runId": 47644625153,
+      "jobId": 146066588612,
+      "sourceCommit": "b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf",
+      "root": "DottieFiniteHeightBridge",
+      "evidence": "../../verification/bridge-status-20261206/evidence/dottie-finite-height/accepted-conditional-bridge.json",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644625153",
+      "conditionalBridgeOnly": true,
+      "height31InputsSupplied": false,
+      "originalUnconditionalIntegrationAccepted": false
+    },
+    {
+      "id": "dottie-complete-class-census31",
+      "status": "blocked-on-native-hu-provider",
+      "field": "Actual class factor of L23/F23",
+      "quantifiers": "The intended supplied census gives total count=critical-line count=42 through |Im(w)|<=31; the complete-strip argument retains its >7/8 supplier.",
+      "module": "DedekindDiscriminant23ThirtyOneCount"
+    },
+    {
+      "id": "dottie-linked-quadratic-input",
+      "status": "existing-source-connection-consumer-pending",
+      "field": "F23",
+      "scope": "The existing linked quadratic theorem supplies the base right-half-strip input; the new full height 31 consumer has not yet run."
+    },
+    {
+      "id": "dottie-actual-height31-bridge",
+      "status": "prepared-unselected-blocked",
+      "field": "L23 and F23",
+      "module": "DottieHeight31BridgeIntegration",
+      "quantifiers": "Actual count at 31 plus linked quadratic nonvanishing instantiate the conditional bridge; same geometric hFit bound.",
+      "selectedByIndependentJob": false
+    },
+    {
+      "id": "dottie-original-complete-integration",
+      "status": "not-reached",
+      "field": "L23 and F23",
+      "runId": 47617111445,
+      "remainingStages": [
+        "FiniteClass",
+        "Height31",
+        "Complete"
+      ],
+      "scope": "The three accepted early stages do not issue the original whole-run receipt.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47617111445"
+    },
+    {
+      "id": "axiom-relocated-candidate",
+      "status": "kernel-replay-and-root-identity-passed",
+      "field": "Every number field, in the transported signature",
+      "runId": 47628758082,
+      "declarations": 113343,
+      "artifactId": 15982458325,
+      "evidence": "../../verification/bridge-status-20261206/evidence/axiom/quarantine/candidate-checkpoint.json",
+      "scope": "Explicitly unaccepted saved candidate; independent candidate replay later timed out.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47628758082"
+    },
+    {
+      "id": "axiom-native-provider",
+      "status": "confirmed-native-statement-definitional-mismatch",
+      "field": "Every number field",
+      "runId": 47644316753,
+      "workId": "axiom-candidate-continuation",
+      "quantifiers": "Specified continuation agrees with Dedekind zeta on Re(s)>1; nonvanishing on Re(s)>31/32 with s!=1. This target is not critical-line RH.",
+      "comparisonClassification": "Both fresh main and quantitative comparisons completed: status=mismatch, comparisonCompleted=true, matches=false. About 21 seconds each; no exception, memory exhaustion or timeout.",
+      "observedDifferences": [
+        "relocated DifferentiableOn through DifferentiableWithinAt",
+        "C-star-derived versus normed-field-derived complex topology in the expressions"
+      ],
+      "acceptancePending": [
+        "an exact native-interface match or an explicit checked compatibility bridge",
+        "independent candidate replay still running in job 146065724119",
+        "full native provider/entry replay and final axiom/receipt gates"
+      ],
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753",
+      "jobId": 146065724049,
+      "sourceCommit": "570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7",
+      "candidateAxiomReports": {
+        "main": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "quantitative": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "providerIssued": false,
+      "comparisonHistory": [
+        {
+          "runId": 47408593069,
+          "status": "completed definitional comparison false"
+        },
+        {
+          "runId": 47628758082,
+          "status": "both diagnostic comparisons exhausted memory; separate candidate replay timed out"
+        }
+      ],
+      "evidence": "../../verification/bridge-status-20261206/evidence/axiom-continuation-interface/provenance.json",
+      "comparedRoots": [
+        "AxiomMainArchived.DedekindZetaZeroFree.dedekindZeta_ne_zero",
+        "AxiomMainArchived.DedekindZetaZeroFree.Quantitative.dedekindZeta_ne_zero"
+      ],
+      "nextBoundedObligation": "Inspect archived/native HasFDerivWithinAt prerequisites and exact complex topology expressions, then prove an adapter to the unchanged native statement. These observed paths are not established as the sole cause; no small repair is yet proved."
+    }
+  ],
+  "edges": [
+    {
+      "from": "spectral-core",
+      "to": "spectral-application-control",
+      "status": "application-continuation-running-positive-control-pending",
+      "meaning": "The construction and actual imported-RH application have different dependency claims."
+    },
+    {
+      "from": "theta-circle-character",
+      "to": "theta-finite-idele-character",
+      "status": "accepted-algebraic-connection",
+      "meaning": "Compose divisor, ideal class and the actual Circle character; preserve coefficients."
+    },
+    {
+      "from": "theta-finite-idele-character",
+      "to": "theta-full-hecke-realization",
+      "status": "additional-inputs-required",
+      "meaning": "Continuity, full ideles and conjugation compatibility remain to be supplied."
+    },
+    {
+      "from": "theta-full-hecke-realization",
+      "to": "theta-abstract-cubic-adapter",
+      "status": "producer-missing-consumer-accepted",
+      "meaning": "The abstract adapter is checked with its explicit hypotheses; this actual producer is unfinished."
+    },
+    {
+      "from": "hu-relocated-proof",
+      "to": "hu-native-provider",
+      "status": "exact-interface-and-later-gates-pending",
+      "meaning": "A checked renamed proof is not yet the native provider."
+    },
+    {
+      "from": "hu-native-provider",
+      "to": "dottie-complete-class-census31",
+      "status": "blocked",
+      "meaning": "The count retains the genuine outer-strip nonvanishing supplier."
+    },
+    {
+      "from": "dottie-common",
+      "to": "dottie-low-height",
+      "status": "accepted-connection",
+      "meaning": "The supplied low-strip result inhabits the weighted certificate format."
+    },
+    {
+      "from": "dottie-common",
+      "to": "dottie-height100-band",
+      "status": "accepted-connection",
+      "meaning": "The supplied local height 100 band inhabits the same format on fitting disks."
+    },
+    {
+      "from": "dottie-common",
+      "to": "dottie-conditional-finite-height",
+      "status": "accepted-conditional-connection",
+      "meaning": "Fresh count/base-to-weighted-certificate bridge checked with its explicit lower-level premises; no height 31 premise supplied."
+    },
+    {
+      "from": "dottie-complete-class-census31",
+      "to": "dottie-actual-height31-bridge",
+      "status": "blocked",
+      "meaning": "Actual complete count supplies the class-factor premise."
+    },
+    {
+      "from": "dottie-linked-quadratic-input",
+      "to": "dottie-actual-height31-bridge",
+      "status": "consumer-not-reached",
+      "meaning": "Existing quadratic result supplies the base premise."
+    },
+    {
+      "from": "dottie-conditional-finite-height",
+      "to": "dottie-actual-height31-bridge",
+      "status": "prepared-not-compiled",
+      "meaning": "The prepared supplier instantiation is deliberately excluded from the independent job."
+    },
+    {
+      "from": "dottie-actual-height31-bridge",
+      "to": "dottie-original-complete-integration",
+      "status": "not-substitution",
+      "meaning": "The new bridge supplements the original integration; original stages and exact gates remain required."
+    },
+    {
+      "from": "axiom-relocated-candidate",
+      "to": "axiom-native-provider",
+      "status": "confirmed-interface-mismatch-replay-pending",
+      "meaning": "The preserved candidate now has two completed negative native-statement comparisons and standard-three axiom reports; independent replay remains running. A checked compatibility repair is required before provider issuance."
+    }
+  ],
+  "activeWork": [
+    {
+      "id": "finite-idele-bridge",
+      "pr": 182,
+      "sourceCommit": "baa7784727ebf8c3e2560d4d04a4349331ef53f8",
+      "initialRunId": 47643719654,
+      "runId": 47645204731,
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645204731",
+      "status": "completed",
+      "purpose": "13 declaration targets connecting the actual class character to finite ideles, including principal/uniformizer and exact prime/Euler identities.",
+      "acceptanceScope": "Selected finite-idele stage only; full HeckeChar realization is separate.",
+      "observed": "All 13 selected targets passed type/axiom audits and exact-root replay. 977 eligible libraries restored; all 3 adapters freshly compiled. Abstract and concrete companion jobs also passed. Full Hecke/topological realization remains unsupplied.",
+      "acceptance": "accepted-algebraic-finite-idele-bridge",
+      "previousRunId": 47643719654,
+      "previousFailure": "Finite-idele source line 56: simp already closes the goal, elevated by warningAsError. All 20 extra library modules had compiled. Existing abstract and concrete jobs passed again.",
+      "conclusion": "success",
+      "jobId": 146068428569
+    },
+    {
+      "id": "conditional-dottie-bridge",
+      "pr": 186,
+      "sourceCommit": "b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf",
+      "initialRunId": 47643811021,
+      "runId": 47644625153,
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644625153",
+      "status": "completed",
+      "purpose": "10 targets connecting actual count/base premises to finite-height weighted certificates; two fresh source modules after authenticated dependency recovery.",
+      "acceptanceScope": "Conditional bridge only; no height 31 supplier or full integration is supplied.",
+      "previousRunId": 47644245457,
+      "previousFailure": "Run 47643811021 rejected proposition-valued def declarations. Run 47644245457 passed that correction and rejected a redundant change tactic under warningAsError. Retry removes only that redundant tactic; hypotheses and proof obligations are unchanged.",
+      "acceptance": "accepted-conditional-bridge",
+      "conclusion": "success",
+      "jobId": 146066588612,
+      "observed": "Ten declaration targets passed standard-three-axiom audits and exact-root replay. 1032 eligible dependencies restored; DedekindFiniteStripCounts and DottieFiniteHeightBridge freshly compiled. Height 31 inputs and original complete integration remain unaccepted."
+    },
+    {
+      "id": "hu-interface-continuation",
+      "pr": 184,
+      "sourceCommit": "bdf089653059697660553312327173ffc680f8df",
+      "initialRunId": 47644019422,
+      "runId": 47644302412,
+      "status": "running",
+      "purpose": "Preserve an unaccepted candidate after checked replay/root identity, distinguish false from comparison error, and compare the native interface in a fresh process.",
+      "acceptanceScope": "Exact target, axiom, independent replay and provider gates remain required.",
+      "previousFailure": "The initial cheap Lean smoke rejected the reserved local name matches. It was renamed isExact before export download or heavy replay.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644302412",
+      "acceptance": "pending",
+      "observed": "Cheap Lean smoke passed; authenticated inputs were preserved and full native replay is running."
+    },
+    {
+      "id": "axiom-candidate-continuation",
+      "pr": 183,
+      "sourceCommit": "570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7",
+      "initialRunId": 47644032095,
+      "runId": 47644316753,
+      "status": "interface-failed-independent-replay-running",
+      "purpose": "Authenticate the existing saved candidate; run independent replay and two fresh interface probes separately without repeating original full transport.",
+      "acceptanceScope": "A probe is diagnostic and does not issue the native provider.",
+      "previousFailure": "The initial cheap Lean smoke rejected the reserved local name matches. It was renamed isExact before export download or heavy replay.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753",
+      "acceptance": "not-issued",
+      "observed": "Both fresh interface probes completed genuine definitional mismatches in about 21 seconds each. Both candidate root axiom reports are the standard three. Interface job failed; independent candidate replay is still running. No provider issued.",
+      "interfaceJob": {
+        "id": 146065724049,
+        "status": "completed",
+        "conclusion": "failure",
+        "comparisonCompleted": true,
+        "mainStatus": "mismatch",
+        "quantitativeStatus": "mismatch",
+        "comparisonError": false
+      },
+      "independentReplayJob": {
+        "id": 146065724119,
+        "status": "in_progress"
+      },
+      "candidateAxioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "providerIssued": false
+    },
+    {
+      "id": "spectral-application-continuation",
+      "pr": 181,
+      "sourceCommit": "c5bbff4f44405150c8f041d274a9f7a1b1caa79f",
+      "runId": 47645913062,
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062",
+      "status": "running",
+      "acceptance": "pending",
+      "purpose": "Resume the actual spectral application audit using authenticated completed dependencies, with the full 19-target graph and actual imported-RH positive control.",
+      "previousRunId": 47627313172,
+      "previousFailedJobId": 146011749004,
+      "previousFailure": "170-minute dependency budget after 510/838 modules; Lib.GaloisRep.BaseChange.BaseChangeEigenchar incomplete and application graph not reached.",
+      "inputArtifactId": 15984611450,
+      "inputArtifactBytes": 486442404,
+      "inputArtifactZipSha256": "b627d361da627a985bec2f5f6a152846f6404e8b5d2ae8d281a15c3e1e48aaaa",
+      "eligibleCachedModuleCount": 510,
+      "remainingModulesBeforeValidation": 328,
+      "sourceValidationRequired": true,
+      "inputRetentionDays": 30,
+      "commandBudgetMinutes": 300,
+      "jobBudgetMinutes": 360,
+      "requiredAcceptanceGates": [
+        "all three fresh exact-root replays",
+        "full 19-target private dependency graph",
+        "actual imported-RH positive control",
+        "existing type/axiom/source/object gates"
+      ],
+      "acceptanceScope": "The existing18-target core receipt remains separate; the new application receipt still requires all its own gates.",
+      "validationBeforePublication": {
+        "pythonIntegrityAndRejectionTests": 26,
+        "staticChecks": 19,
+        "independentReview": true
+      },
+      "observed": "All 26 hosted Python fixtures/source gates and Lean auditor smoke passed. The main job authenticated and preserved the original input for 30 days, and is resuming remaining modules/full replays/audit. No application acceptance issued.",
+      "jobId": 146070809038,
+      "smokeJobId": 146070682742,
+      "observedAtUTC": "2026-12-06T11:51:46Z"
+    }
+  ],
+  "broaderAnalyticConnections": [
+    {
+      "id": "sextic_complement",
+      "label": "Exact complementary signed cutoff change",
+      "field_scope": "The actual L23 prime-only coefficients versus rational lambdaClass d M",
+      "quantifiers": "For d prime, M\u22600 and every x>0, P(x)\u2212P(2x)=R_d,M(2x)+complementaryChange d M x; the complement retains \u2212R_d,M(x), prime-power differences, and centering.",
+      "declarations": [
+        "SuperZetaResearch.Discriminant23SplitMass.sextic_drop_from_primeError",
+        "SuperZetaResearch.Discriminant23SplitMass.class_drop_eq_endpoint_add_complement",
+        "SuperZetaResearch.Discriminant23SplitMass.complementaryChange"
+      ],
+      "verification_status": "source_reviewed",
+      "source_refs": [
+        "p_weights",
+        "p_paint"
+      ]
+    },
+    {
+      "id": "sextic_window",
+      "label": "Cofinal sextic cutoff or smaller-volume bound",
+      "field_scope": "L23, not QuarticModel.K",
+      "quantifiers": "Reduced-scale cutoff: \u2200q\u2208(1/2,1), \u2200\u03b5\u2208(0,q/100), \u2203\u03b4>0, \u2203C>0, \u2200U\u2080, \u2203U\u2265U\u2080, \u2200u\u2208[U,(1+\u03b4)U], P(exp u)\u2212P(2exp u)\u2264C exp((5\u03b5\u2212q/2)u). Smaller-volume criterion: \u2200\u03ba\u2208(0,1/2), \u2203\u03b4>0, \u2200t, \u2203U\u2265t, V(\u03b4,U)\u2264exp(\u03baU).",
+      "declarations": [
+        "SuperZetaResearch.Discriminant23SplitMass.CofinalReducedScaleDrop",
+        "SuperZetaResearch.Discriminant23SplitMass.cofinalReducedScaleDrop_iff_cutoff",
+        "PrimeHorn.SexticRotation.CofinalChoiceOfGreenRotations"
+      ],
+      "verification_status": "required_not_supplied",
+      "source_refs": [
+        "p_twoscale",
+        "p_rootwindow",
+        "p_green"
+      ]
+    },
+    {
+      "id": "gaussian_window",
+      "label": "Gaussian prime-only ramp criterion",
+      "field_scope": "Gaussian base and the distinct target QuarticModel.K",
+      "quantifiers": "\u2200\u03b8\u2208(1/2,1), \u2203\u03b4>0, \u2203C\u22650, \u2200Y\u2080, \u2203Y\u2265Y\u2080, \u2200y\u2208[Y,Y^(1+\u03b4)], ramp(y)\u2264C y^\u03b8. A stronger sufficient input is eventually primeError(x)\u2264C x^(\u03b8\u22121) for every \u03b8.",
+      "declarations": [
+        "AlpogeSuperZeta.ArchivedGaussianPrimeOnlyWindowBound",
+        "AlpogeSuperZeta.archivedGaussianPrimeOnlyRamp_error",
+        "AlpogeSuperZeta.archivedGaussianPrimeWindowBound_iff_prime_only"
+      ],
+      "verification_status": "required_not_supplied",
+      "source_refs": [
+        "p_gaussian"
+      ]
+    },
+    {
+      "id": "sextic_result",
+      "label": "Sextic Dedekind conclusion",
+      "field_scope": "L23=SplittingField(X\u00b3\u2212X\u22121)",
+      "quantifiers": "Requires the corresponding cofinal bound. The two-scale consumer requires both the rational donor estimate and the signed complementary estimate for all q,\u03b5 in the stated ranges; the linked Dirichlet theorem supplies the quadratic-base input.",
+      "declarations": [
+        "SuperZetaResearch.Discriminant23SplitMass.sexticRH_of_reducedScaleDrop",
+        "SuperZetaResearch.Discriminant23SplitMass.sexticRH_of_two_scale_comparison"
+      ],
+      "verification_status": "source_reviewed",
+      "source_refs": [
+        "p_twoscale",
+        "p_abelian"
+      ]
+    },
+    {
+      "id": "quartic_result",
+      "label": "Gaussian quartic Dedekind conclusion",
+      "field_scope": "QuarticModel.K",
+      "quantifiers": "The theorem consumes DirichletLZerosOnLine plus the actual Gaussian prime-only window bound, or the stronger eventual normalized-error bound.",
+      "declarations": [
+        "AlpogeSuperZeta.quartic_rh_of_archived_gaussian_prime_only_windows",
+        "AlpogeSuperZeta.quartic_rh_of_archived_gaussian_prime_error"
+      ],
+      "verification_status": "source_reviewed",
+      "source_refs": [
+        "p_gaussian"
+      ]
+    },
+    {
+      "id": "painted_gram",
+      "label": "Paired determinant comparison in ordered coordinates",
+      "field_scope": "Generic finite matrices; intended theta/sextic instantiations retain their arithmetic data",
+      "quantifiers": "L\u00b7U=1, K\u00b7V=1, rows>0, rows\u2264d, height\u22650, and lower/upper estimates for the identical selected-column Gram determinant imply gain\u2264loss+(3d\u00b7loss+2index)/rows.",
+      "declarations": [
+        "SuperZetaResearch.Discriminant23SplitMass.painted_collective_comparison"
+      ],
+      "verification_status": "source_reviewed",
+      "source_refs": [
+        "p_twoscale",
+        "p_gram",
+        "g_scalar"
+      ]
+    },
+    {
+      "id": "ordered_paint",
+      "label": "Ordered quaternion marks reconstruct sextic weights",
+      "field_scope": "L23=SplittingField(X\u00b3\u2212X\u22121), with ramified prime23 omitted",
+      "quantifiers": "At every unramified prime the trace weight is \u22122log p, +log p, or0 according to the actual Frobenius type. 101 and193 collide for the single d=23 quadratic reading, for every M, but have different sextic weights.",
+      "declarations": [
+        "SuperZetaResearch.Discriminant23SplitMass.square_nine_weights",
+        "SuperZetaResearch.Discriminant23SplitMass.no_sextic_score_from_quadratic_reading",
+        "SuperZetaResearch.Discriminant23SplitMass.sextic_drop_from_ordered_paint"
+      ],
+      "verification_status": "source_reviewed",
+      "source_refs": [
+        "p_paint",
+        "p_weights"
+      ]
+    },
+    {
+      "id": "spectral_marks",
+      "label": "Mellin-root marks and uniform sextic volume error",
+      "field_scope": "Model roots used to mark the actual L23 prime cylinder",
+      "quantifiers": "For p>\u03c0, |v(p)\u2212log p|\u2264\u03c0/(p\u2212\u03c0); for every g, h(g)^2\u2264g; \u03b4,U\u22650 and exp U\u22654\u03c0. Then |markedVolume\u2212sexticSmallerDiskVolume|\u226464\u03c0\u00b2(U+2)exp(\u2212U/2), uniformly in the permitted schedule and width.",
+      "declarations": [
+        "SuperZeta.MellinCylinderRotation.nearest_root_bound",
+        "SuperZeta.MellinCylinderRotation.adaptive_root_marks",
+        "PrimeHorn.SexticRotation.green_rotation_window_error",
+        "PrimeHorn.SexticRotation.adaptive_green_iff"
+      ],
+      "verification_status": "source_reviewed",
+      "source_refs": [
+        "p_shell",
+        "p_marks",
+        "p_green"
+      ]
+    }
+  ],
+  "preservedEvidence": {
+    "hu": {
+      "schema": "authenticated-artifact-retention-v1",
+      "runId": 47635869850,
+      "artifactId": 15984740325,
+      "artifactZipSha256": "92896804e6e65a772cd83794bb4d51d301846b90f0e452212846e344b5c6b945",
+      "artifactZipBytes": 278292,
+      "files": {
+        "diagnostics/replay-status.json": "60726f5e1ea3aa3e5f8282fd001151290d8a38893d22322b1a244da64f6ae1cf",
+        "interface.log": "24acc47984b39d7b8a31d71415c294a4616cad0e3f3e939b802d03ee3b01cfb2",
+        "logs/transport.resources.txt": "2577a65683a75c579f89ad60accf9d7f8161a1e2873d27e27bddc201bc57dbee",
+        "transport.log": "d2d2399a66457e453187a53dbdc4cbe753621a66ed0304831dbcb58423485dd0"
+      },
+      "scope": "Raw logs and diagnostics retained byte-for-byte; stage receipt excerpts are labelled and bind their complete original receipt hash. This document issues no new proof acceptance."
+    },
+    "axiom": {
+      "schema": "authenticated-artifact-retention-v1",
+      "runId": 47628758082,
+      "artifactId": 15982647985,
+      "artifactZipSha256": "7d10df15be1b7b80183014c0112dbc93d918b70d7700fb433a6be36cb16b256e",
+      "artifactZipBytes": 3682169,
+      "files": {
+        "logs/transport.log": "f6e55f76f1483a709295c4f8492a304bf067f088e203c73e43d4269bdf32bb17",
+        "logs/transport.resources.txt": "693a3bc3a202b8ab741b24c680ee119573a604c7ec8efec1ac6df9626e251986",
+        "quarantine/candidate-checkpoint.json": "8428df316c6391713985f40fee8ee8f22063f7f6f1baf01b2f759ce7ba3148e4",
+        "quarantine/candidate-independent-replay.json": "647c8b3429b471bb8e5c214364746023691c9b55c0ef90f763ca3df4806262e3",
+        "quarantine/statement-diagnostics.json": "961fe4f7ed38d0f8a31f6c0cfa31ecf729eb656aa7c4d5d13e95d9c906bb20bb"
+      },
+      "scope": "Raw logs and diagnostics retained byte-for-byte; stage receipt excerpts are labelled and bind their complete original receipt hash. This document issues no new proof acceptance."
+    },
+    "dottie": {
+      "schema": "authenticated-artifact-retention-v1",
+      "runId": 47617111445,
+      "artifactId": 15981408599,
+      "artifactZipSha256": "bf27649ada824294bcad47941dc907e453a187239e67b83a0a62a6bc0b865b98",
+      "artifactZipBytes": 2880074,
+      "files": {
+        "Common-stage-receipt-excerpt.json": "b84dc63154f25d30a1d8ac75788cdeaff368039536c201b7efed840bfa93437f",
+        "CommonTypesAndAxioms.lean": "9e0affe8a73f7125e0c2ca340f735001a1274671d965b0c3f26d2a37f742b129",
+        "Height100-stage-receipt-excerpt.json": "b99387a89067e588e4466250fda6bcf06109fb1b55141bb731bc599b51ce8c18",
+        "Height100TypesAndAxioms.lean": "8edf1b28961ad0cbfd7c01e0fb63a64fb015d51db56ceebbf46f3d06ba14767c",
+        "LowHeight-stage-receipt-excerpt.json": "0cbe60c62fd3c49fe6fd79c9db703795f0f5b25fdf53fcc1210e473c807f1595",
+        "LowHeightTypesAndAxioms.lean": "eeccece027eec4b14eaa820b35eee662ccb112ed0b118bc354acc5537757010a",
+        "hu-provider/logs/transport.resources.txt": "b5b922feb3088d4489b006de43c4e9262626a4eb1e199e7d537825f02c80e01d",
+        "hu-provider/transport.log": "94218bfdc1eba9b07b92a5985b7150bcee346cc58fca9722eaa1146fdfb26651",
+        "logs/Common-types-and-axioms.log": "2870d42931d710dfea3c9284e0b430bf03fde8bfbc19fe47d76a394444500543",
+        "logs/Common-types-and-axioms.resources.txt": "251dc66ba8c6ad657faea549c4c9448804384986afea20a33d81971041ecddfa",
+        "logs/Height100-types-and-axioms.log": "77a4fdeb1e12be140bb0c00f47c21a537fbee225f16ce9d20b9066b89fc88496",
+        "logs/Height100-types-and-axioms.resources.txt": "d3ebe1ceeceac6c9ddde42821a7bd679f891738f6f5bad8ebfa9b52f3a565fcd",
+        "logs/LowHeight-types-and-axioms.log": "c55ba8f24eb5893188d6641119085a3246b20bbf3c5691df16e903f0f757724e",
+        "logs/LowHeight-types-and-axioms.resources.txt": "ccb05060435fb4da91669532349cf3381c13ef7d75091819ae29973a7a013a56",
+        "logs/replay-DottieHeight100Reinforcement.log": "c4dfb9ce856c8ee1b6a9f045addfe40efda89d0a5535737dd080eb27eb4e6a57",
+        "logs/replay-DottieHeight100Reinforcement.resources.txt": "17a443e7db7dec0892687b398b4bbb0751e1da8d7cc13b5f8fbdc2ee33cfa95f",
+        "logs/replay-DottieLowHeightReinforcement.log": "ba8af6307a9f16d6aacad747ad81b605f0510a5702c78cb59fb66c7c5a6483cc",
+        "logs/replay-DottieLowHeightReinforcement.resources.txt": "0936968adca5ff2e3df47029008d247fd354f967149ad98d8c1e3c17c68cadd0",
+        "logs/replay-DottieReinforcementCore.log": "f1083247c181251140fe350e1f09f64bc6ed1de69e8a9227608e5400ecdd6f4a",
+        "logs/replay-DottieReinforcementCore.resources.txt": "fd80a9f897b00af047a471162243a2a58c9a8a154e4749521a3da33f287caf0b",
+        "logs/replay-WeightedDottieForwardAudit.log": "40da51116b1deb435db4bfe782710d021069bea40467b8c9ad861a8d661667d7",
+        "logs/replay-WeightedDottieForwardAudit.resources.txt": "0476f1b6a07a0dc54ea369ff3933f8ffe7f3e05f226516f17e727f5026c50338"
+      },
+      "scope": "Raw logs and diagnostics retained byte-for-byte; stage receipt excerpts are labelled and bind their complete original receipt hash. This document issues no new proof acceptance."
+    },
+    "dottie-finite-height": {
+      "schema": "authenticated-artifact-retention-v1",
+      "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+      "repositoryId": 1462104044,
+      "runId": 47644625153,
+      "jobId": 146066588612,
+      "sourceCommit": "b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf",
+      "artifactId": 15986065532,
+      "artifactZipSha256": "366fa1b875cc12110cbe96203923c89d42934a26728a04d8718c6cce0ee9a454",
+      "artifactZipBytes": 769854,
+      "sourceSha256": "1b53476220a87f6a583f0879cad550946296ea6f8652c630fa6b949669dc2b57",
+      "objectSha256": "fa6ab38b01ff79e5ec882ca236c80a5ad13a5a4c410379e326ea87873a042f39",
+      "stageReceiptSha256": "beacb0ab5d8f576dc16c2d353d72bd99b5fff8ab3c0bf2990f24fbb70f8f4244",
+      "files": {
+        "ConditionalFiniteHeightBridge-plan.json": "660f4be191f9581a735d613f27cc3fa62a5e25ebccd51f8b6a0312936b52e1a6",
+        "ConditionalFiniteHeightBridgeTypesAndAxioms.lean": "a74fa28817aa18479054362c534c9c026dfe9930693a9b6ea9c83d95fd89895a",
+        "accepted-conditional-bridge.json": "832bfdc4b93ed973fde66233763a65f4ea8280808edbff6e0dc65a69f09e9704",
+        "axioms.json": "4b37e626918cc5c0cc1d51d0348d38ec95c0220f57b0cb2c5a4f6d3bda914c6b",
+        "bridge-source/DottieFiniteHeightBridge.lean": "1b53476220a87f6a583f0879cad550946296ea6f8652c630fa6b949669dc2b57",
+        "bridge-source/DottieHeight31BridgeIntegration.lean": "5844d199b1ff99378a042f8a258fcb4f46181861738630179840999ddc0aa1cb",
+        "checkpoint-restoration-excerpt.json": "4f2915b31ed520438941dfebccff785931a93896cd48f065064931dd7abfff82",
+        "fresh-build-records-excerpt.json": "8fe4531f9bb63a11cebcec3531cc953912e76f22f615ad9f0b2512cbaf0ba816",
+        "github-observation.json": "3006b7598ef475d7e8147c9df6ebb325ff902251fbd2e49326c2229abcce7fb4",
+        "lake-manifest.json": "3cb1f8cd0b6af6bf1a5f7c9d11f5dd726eaf6cf2c23c5218db431f9f29037ac5",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "logs/ConditionalFiniteHeightBridge-types-and-axioms.log": "624ca6a9f8ec683b0bb24c3db579c4da98a28f2aea3e13fd04da6960efe722be",
+        "logs/ConditionalFiniteHeightBridge-types-and-axioms.resources.txt": "c248a6df30914bf9d99ebd4adc885f0e695b21a259f39cb07228c4df6ef3bb33",
+        "logs/build-DedekindFiniteStripCounts.log": "948c0d7b69a35cad192f6cea86c994348fb0a1aa4a8c4dbe0dc161a2397c42a1",
+        "logs/build-DedekindFiniteStripCounts.resources.txt": "c58366da32407d1d4e830346762b7df80364dec89971ca197c03a20edf18c056",
+        "logs/build-DottieFiniteHeightBridge.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/build-DottieFiniteHeightBridge.resources.txt": "b592068b2afaa857683c12339a1e4b2ec027bad6bbce27206311569aafbe56c4",
+        "logs/replay-DottieFiniteHeightBridge.log": "3eb4b73e1439dc612933b2f9aa751bcab022b5c7401e494bc318d84391e8b327",
+        "logs/replay-DottieFiniteHeightBridge.resources.txt": "73f2ed22b589734b9367ae6f63932fb19b022a5ee7788e6669b80d34904146a4",
+        "manifest.json": "54cf8aa5a700a1104703269739e7a3f188a9290c9de6b73cd10a90e2105ec19d",
+        "stage-receipt-excerpt.json": "845af88f42b8846f181382386a5c2ce602499c200ffdcd1b1336c74fbe2382f4"
+      },
+      "validation": {
+        "githubRepositoryRunHeadAndArtifactDigestMatched": true,
+        "archiveBytesAndSha256Matched": true,
+        "newSourceObjectAndStageReceiptHashesMatched": true,
+        "allTenTargetsHaveStandardThreeAxioms": true,
+        "freshModuleBuildsAndAuditAndRootReplayExitedZero": true,
+        "restoredDependencyCount": 1032,
+        "newBridgeRestored": false,
+        "oldAcceptanceReceiptsUsed": false,
+        "root": "DottieFiniteHeightBridge",
+        "conditionalBridgeOnly": true,
+        "height31InputsSupplied": false,
+        "originalUnconditionalIntegrationAccepted": false
+      },
+      "scope": "Retained exact receipt, source, type/axiom and replay logs with labelled excerpts for bulk records. Artifact and object hashes authenticated; no local Lean replay performed."
+    },
+    "theta-finite-idele": {
+      "schema": "authenticated-artifact-retention-v1",
+      "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+      "repositoryId": 1462104044,
+      "runId": 47645204731,
+      "jobId": 146068428569,
+      "sourceCommit": "baa7784727ebf8c3e2560d4d04a4349331ef53f8",
+      "artifactId": 15985877585,
+      "artifactZipSha256": "9b585bcfdc48e13eab8bda4c80241ff90ca91596b8fb33cdb56ef5916b64d565",
+      "artifactZipBytes": 1082656,
+      "sourceSha256": "d617c729166370a9b148f178b960605857ede2a2e48465bf25d9e6fee0231e40",
+      "objectSha256": "4b1fd177dd20b9a24f881ad09f695eeab7db8a09c71ed35be421d7628a77a779",
+      "stageReceiptSha256": "bde705ad220420048d8b892f066986216486efc85acb9a646a7a8d3b7e9959d8",
+      "files": {
+        "Discriminant23FiniteIdeleCharacter-plan.json": "b2d44ea53f44ae8a55eb8ae57751cb9132b253033d283e5972019c2cd1c4d610",
+        "Discriminant23FiniteIdeleCharacterDefinitions.lean": "8e061978a6fff9c424857a7e5e1d56bed28471805469e618a66a92ab08d14a3b",
+        "Discriminant23FiniteIdeleCharacterTypesAndAxioms.lean": "97ee9f00bff54c918779fd0c6f0ac7a3b6af183ded31e4d1753e06d9c7ab14af",
+        "accepted.json": "5ef9d5f8037f1c3152ce3cdb6b072152053dbbb7c99498dc39227388307d3da5",
+        "axioms.json": "bd6188e8aa3b8116b34593577d37a6be4077a06d76f79ab6a204e4dca1f9c255",
+        "bridge-source/Discriminant23FiniteIdeleCharacter.lean": "d617c729166370a9b148f178b960605857ede2a2e48465bf25d9e6fee0231e40",
+        "bridge-source/Discriminant23ThetaCharacter.lean": "58c4e535105db1a0d03c2902cd590bc1bd35394c9cce20ae40b30fa242ba028f",
+        "bridge-source/ThetaClassCharacterBridge.lean": "e830e726533d6435b1ed496f7408f9349af7f62c36d6ad506d8b1b62bac19555",
+        "checkpoint-restoration.json": "6a4cd5e068cca88c41c61b00801d431ef60fecaf7b9de0863ce2ad36cf030e05",
+        "fresh-build-records-excerpt.json": "db35d99342f9d6c83ee2ccfb7ed65a3d318682b1190ea8329c77841376d8ac9a",
+        "github-observation.json": "d86ecb9da7cfd77b7576826d36db8362e9f6ff88ab41de6dec341b9814812b51",
+        "lake-manifest.json": "3cb1f8cd0b6af6bf1a5f7c9d11f5dd726eaf6cf2c23c5218db431f9f29037ac5",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "logs/Discriminant23FiniteIdeleCharacter-printed-definitions.log": "c2e37f8f85ec2d747f5ee9a6df5d1b4b90ff63d84b45118025c0a4f8cb4a6ca8",
+        "logs/Discriminant23FiniteIdeleCharacter-printed-definitions.resources.txt": "5ee27cbcc69a79859ae054a321a1ef7868c10038621fbfc77bf6260a5d32d69b",
+        "logs/Discriminant23FiniteIdeleCharacter-types-and-axioms.log": "bc789fbc5d2c587365342e9a0263d7a712c696083151185780da6b32a2825b03",
+        "logs/Discriminant23FiniteIdeleCharacter-types-and-axioms.resources.txt": "2283923d4b4ade8a518239d680fe980ac2a31fd25b53affc51bd06c65066f02c",
+        "logs/build-Discriminant23FiniteIdeleCharacter.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "logs/build-Discriminant23FiniteIdeleCharacter.resources.txt": "be882d0927f00d4f1a282158293def0f0548c986ea9619e789beb972d898756e",
+        "logs/build-Discriminant23ThetaCharacter.log": "3b4af83b066feec443665fe7b8a751330070aa572594dda40aa1de9a6eddf976",
+        "logs/build-Discriminant23ThetaCharacter.resources.txt": "00085f035557a54e2b7d000d825fce7b0d4df06fd370c47c302b062e83cc3184",
+        "logs/build-ThetaClassCharacterBridge.log": "43581ab72224214cbeb32448ef79e055dd14e139c1fcd5bc7429ecae4f8d02f9",
+        "logs/build-ThetaClassCharacterBridge.resources.txt": "888415252a7dabcc72d001053ff6c030a722531963884f2af22e172053885ede",
+        "logs/replay-Discriminant23FiniteIdeleCharacter.log": "54b9989c94befac7dda6dbdd6113d5d2ada06753dcbb172c70f7239cc9a349a7",
+        "logs/replay-Discriminant23FiniteIdeleCharacter.resources.txt": "0c4d3107fb3ccaaeab3f4c0a029012f3f09d9cc35e5cd9e10463fafc95bdc159",
+        "manifest.json": "b77e0ea6febb419c74b0a97c8b5963c3c18de33107a5c7163090cbe06d8a4863",
+        "stage-receipt-excerpt.json": "d4f4d4639ab8e388d689f07ed23046c62e37e09f70041eedcf9b9560d1decbc0"
+      },
+      "validation": {
+        "githubRepositoryRunHeadAndArtifactDigestMatched": true,
+        "archiveBytesAndSha256Matched": true,
+        "sourceObjectStageReceiptAndManifestHashesMatched": true,
+        "allThirteenTargetsHaveStandardThreeAxioms": true,
+        "threeFreshAdapterBuildsAndAuditAndDefinitionsAndRootReplayExitedZero": true,
+        "restoredDependencyCount": 977,
+        "newAdapterObjectsRestored": false,
+        "oldAcceptanceReceiptsUsed": false,
+        "root": "Discriminant23FiniteIdeleCharacter",
+        "selectedStage": "finite-idele",
+        "allThetaStagesCheckedInThisJob": false
+      },
+      "scope": "Accepted algebraic finite-idele character and exact local coefficient/Euler identities. No continuity, full-idele, anticyclotomic, upstream HeckeChar identification or RH conclusion. Labelled excerpts omit bulk records while retaining their complete original hashes. No local Lean replay."
+    },
+    "spectral-application-timeout": {
+      "schemaVersion": 1,
+      "kind": "Compact preserved diagnostic evidence and explicitly labelled excerpts",
+      "acceptedTheoremClaim": false,
+      "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+      "repositoryId": 1462104044,
+      "sourceCommit": "1a7f794b8a5cac8a31b92d4314e088ee5bd789b2",
+      "sourceBranch": "audit/spectral-provenance-20261206",
+      "workflow": ".github/workflows/spectral-provenance.yml",
+      "runId": 47627313172,
+      "runAttempt": 1,
+      "jobId": 146011749004,
+      "sourceArtifact": {
+        "id": 15985075185,
+        "name": "spectral-provenance-with-application-1a7f794b8a5cac8a31b92d4314e088ee5bd789b2",
+        "bytes": 1052124,
+        "sha256": "35d121cb7313b307a1639a2cd324ac123e13277f9fd75801d2d1ac827270ac8c",
+        "archiveBytesAuthenticated": true,
+        "url": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47627313172/artifacts/15985075185"
+      },
+      "originalArchiveMembers": {
+        "manifest.json": {
+          "originalArchiveMember": "manifest.json",
+          "bytes": 7326,
+          "sha256": "3808adc8d68bd7e400dbb0d1eded115fd3fe40f0f2433e4e476c036f2b531941",
+          "preservation": "exact original bytes"
+        },
+        "failure.txt": {
+          "originalArchiveMember": "failure.txt",
+          "bytes": 2197,
+          "sha256": "75edabec7c701e39918b449d170bae0256e8754c1cb7fcc15fbc3670f064b93b",
+          "preservation": "exact original bytes"
+        },
+        "logs/build-Lib.GaloisRep.BaseChange.BaseChangeLevel.resources.txt": {
+          "originalArchiveMember": "logs/build-Lib.GaloisRep.BaseChange.BaseChangeLevel.resources.txt",
+          "bytes": 1321,
+          "sha256": "1269accdff9787e6c3b1e07fbd1ec6c5bb4069c77ed667c7ffc4d22dda445bc1",
+          "preservation": "exact original bytes"
+        }
+      },
+      "derivedJsonExcerpt": {
+        "path": "completed-records-and-plan-excerpt.json",
+        "method": "Parse original JSON members, count dictionary entries, retain the last completed record and first uncompleted source-plan entry; inspect exact archived paths for acceptance/replay outputs. Full original member hashes are included in the excerpt."
+      },
+      "jobLogExcerpt": {
+        "path": "job-log-excerpt.txt",
+        "sourceJobUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47627313172/job/146011749004",
+        "retrieval": "GitHub workflow job log connector; separate from the diagnostic artifact",
+        "fullRetrievedLogBytes": 162614,
+        "fullRetrievedLogSha256": "3d4740970238939d6a787e5b0dd27162f294a73d8f7c0421a46e16aa9fd13245",
+        "sourceLineCount": 926,
+        "ranges": [
+          {
+            "startLine": 225,
+            "endLineInclusive": 245,
+            "originalBytes": 1836,
+            "originalChunkSha256": "e3c500382028a8f244779146c74c9f3e4dc3193e476c418827927518408d375c"
+          },
+          {
+            "startLine": 752,
+            "endLineInclusive": 787,
+            "originalBytes": 4425,
+            "originalChunkSha256": "00ffdfd604245a80813776addcbe387833e5a2e2a2c915658f5cd469703a779c"
+          },
+          {
+            "startLine": 808,
+            "endLineInclusive": 814,
+            "originalBytes": 855,
+            "originalChunkSha256": "1a1e02d4e13f071b7003a6cf32184e85c591f2b29cac85b05655ff2b8cb0df2d"
+          }
+        ],
+        "format": "Original source lines are unchanged. Added EXCERPT headings identify each included line range."
+      },
+      "observedVerdict": {
+        "failureClass": "bounded execution timeout",
+        "commandLimitMinutes": 170,
+        "commandExitCode": 124,
+        "completedModuleRecords": 510,
+        "plannedModules": 838,
+        "finalRootReplayReached": false,
+        "applicationPositiveControlReached": false,
+        "separateCoreResultUnaffected": true
+      },
+      "continuation": {
+        "commit": "c5bbff4f44405150c8f041d274a9f7a1b1caa79f",
+        "runId": 47645913062,
+        "applicationAcceptance": "pending"
+      },
+      "files": {
+        "README.md": {
+          "bytes": 1970,
+          "sha256": "bfa6279eea28a8e03d28b7cbfba89c5315ddf22ccffbd185138ad8367236f5a6",
+          "kind": "explanatory preservation note"
+        },
+        "completed-records-and-plan-excerpt.json": {
+          "bytes": 3643,
+          "sha256": "42422e1482bdde8d241ff54b6e394c87d1d216adc70b21c3c7e9242f39460fe3",
+          "kind": "derived excerpt"
+        },
+        "failure.txt": {
+          "bytes": 2197,
+          "sha256": "75edabec7c701e39918b449d170bae0256e8754c1cb7fcc15fbc3670f064b93b",
+          "kind": "exact original archive member"
+        },
+        "job-log-excerpt.txt": {
+          "bytes": 7278,
+          "sha256": "3f308b2fd8cee2ce865e970d2fd2e9abbd2c414e6f0e062e89a36c0aec94a47d",
+          "kind": "derived excerpt"
+        },
+        "logs/build-Lib.GaloisRep.BaseChange.BaseChangeLevel.resources.txt": {
+          "bytes": 1321,
+          "sha256": "1269accdff9787e6c3b1e07fbd1ec6c5bb4069c77ed667c7ffc4d22dda445bc1",
+          "kind": "exact original archive member"
+        },
+        "manifest.json": {
+          "bytes": 7326,
+          "sha256": "3808adc8d68bd7e400dbb0d1eded115fd3fe40f0f2433e4e476c036f2b531941",
+          "kind": "exact original archive member"
+        }
+      }
+    },
+    "axiom-continuation-interface": {
+      "schema": "authenticated-artifact-retention-v1",
+      "repository": "NuckyDucky/Extended-Riemann-Hypothesis",
+      "repositoryId": 1462104044,
+      "runId": 47644316753,
+      "runAttempt": 1,
+      "jobId": 146065724049,
+      "sourceCommit": "570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7",
+      "artifactId": 15985109165,
+      "artifactZipSha256": "0759318da0f5dfcf343d2bb07e1efb9a3002921b1da722d2d1381259fc72ae6f",
+      "artifactZipBytes": 61697,
+      "files": {
+        "download-receipt.json": "96d39aa823346b57e4775d9e7d7bc096724ca3402c6951474b70f2ec58cf2d5f",
+        "github-observation.json": "d6cb8cbaaa985c2514a53ea1cbc8a02b7a61b9595c6dca7e2648109e1b39ef9b",
+        "interface-main.log": "b49eda9ac845d8330ee875df0d4609eb4117d020263853a87deb3f1310c9142c",
+        "interface-main.resources.txt": "4c10f6fc30784c88982eb975523644da640a4860fbe589dc473a0f9003bdf59a",
+        "interface-quantitative.log": "14dcf2803fa43a43f90884154d9c726b046a5b8645eb3588bdfaf243e52ae8f2",
+        "interface-quantitative.resources.txt": "6224c27d4ce738512b1d7a356ebbf5ec3cc4a56f4c72f172382ccf253641342c",
+        "lake-manifest.json": "3cb1f8cd0b6af6bf1a5f7c9d11f5dd726eaf6cf2c23c5218db431f9f29037ac5",
+        "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+        "main/axioms.json": "93025e31ca641baf6c20614251e2dae262a3f6067c0cac817c17a8d69bef3abd",
+        "main/comparison.json": "4637192356f1cc90905b0c746c161c4f665e8d0f80e83e6699810d44078337df",
+        "main/types.json": "216c0b59c8375ad0538f88f7c1f6d1b3dd3455ae57afab21ac9d93ac3b4ed152",
+        "original-hygiene-manifest.json": "0e12c2ab46d905c1c7444786d7b0ebcec7680f179a05179345e339d90dfb539e",
+        "quantitative/axioms.json": "780715778c09f95d09120de8fe4f9a08b3f750a1007a99924fbb25548fec4f21",
+        "quantitative/comparison.json": "871827fe203cb067912c89563238e57b35d8b7ea8b703765fa9bb8446daf6b13",
+        "quantitative/types.json": "7bc51ecb121eec5ab100c7f4c141a17d373d17c5c26d63c6f0e3d58683910f96",
+        "result.json": "524bfd7ce322774d8bba1f3e28a91be4c13d9b72a645d708c8ca3ad76bd17bc6",
+        "source/CandidateInterface.lean": "c2d4f15597dcd0b34fb9e583212729853582e090f2c0d8f111c7bf098e35d7d3",
+        "source/candidate_inputs.py": "f5e44535a34bf720124e28d6094c317fd74591359d3068794cc3f4c9a3d62296",
+        "source/continue_candidate.py": "8f128bbbc6fdd996da7697e8393e1dbb1eb0490e6b73f5d483b35498f5fc4fed",
+        "next-obligation.md": "73200956d7815eb15f7801a8d0b766d6e219bc70f38462f0c3d8adcce7b75bef"
+      },
+      "validation": {
+        "githubRunRepositoryCommitArtifactMatched": true,
+        "archiveBytesAndSha256Matched": true,
+        "driverSourceHashesMatchedResult": true,
+        "bothComparisonReceiptsMatchedResult": true,
+        "bothRawLogsAndResourcesMatchedResult": true,
+        "bothComparisonsCompletedMismatch": true,
+        "bothStandardThreeAxiomsOnly": true,
+        "privateImportsRequested": true,
+        "accepted": false,
+        "providerIssued": false,
+        "independentReplayCheckedByThisJob": false,
+        "independentReplayJobAtObservation": "in_progress",
+        "localLeanExecuted": false
+      },
+      "omittedArtifactFiles": [
+        "lakefile.toml",
+        "source/README.md",
+        "source/__pycache__/candidate_inputs.cpython-312.pyc",
+        "source/tests/test_continuation.py"
+      ],
+      "scope": "Exact completed native-interface comparison evidence for one authenticated candidate. It does not issue a provider or replace the independently running replay. Full raw type expressions are retained.",
+      "generatedFiles": [
+        "github-observation.json",
+        "next-obligation.md"
+      ]
+    }
+  },
+  "nextWorkOrder": [
+    "Complete the separate actual spectral application-control continuation; conditional Dottie and algebraic finite-idele bridges are now accepted.",
+    "Resolve Hu native comparison and construct a checked Axiom native-statement compatibility repair from the now-completed mismatch diagnostics; do not repeat the original full Axiom transport.",
+    "When a native Hu provider is accepted, resume original Dottie FiniteClass/Height 31/Complete from authenticated completed inputs.",
+    "Complete actual finite-to-full-idele/HeckeChar compatibility before consuming the accepted cubic adapter.",
+    "Treat the signed sextic complement and cofinal Gaussian/sextic bounds as separate analytic obligations."
+  ],
+  "localLeanExecuted": false,
+  "observationScope": "Snapshot at review handoff: active work can change after this document. Completed acceptance records are retained separately from current source preparation and queued/running diagnostics.",
+  "latestQueueObservation": {
+    "observedAtUTC": "2026-12-06T11:51:46Z",
+    "selectedActiveWorkflowRuns": [
+      47644302412,
+      47644316753,
+      47645913062
+    ],
+    "recentlyCompletedWorkflowRuns": [
+      47644625153,
+      47645204731
+    ],
+    "scope": "Handoff observations for the named continuations; not a new complete repository census. The historical1057-run baseline remains unchanged.",
+    "laterAxiomOutcome": "Interface job 146065724049 completed two genuine mismatches; independent replay job 146065724119 remains running."
+  }
+}

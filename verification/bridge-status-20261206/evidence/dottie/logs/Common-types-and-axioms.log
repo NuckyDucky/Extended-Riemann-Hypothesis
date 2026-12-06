@@ -1,0 +1,208 @@
+@FieldTarget.dottie_disk_nonzero_of_local_signed_boundary : ∀ {H : ℂ → ℂ} {T margin : ℝ} {n : ℕ},
+  DifferentiableOn ℂ H
+      (Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+        (SuperZeta.StirlingCorrection.dottieScaledRadius n)) →
+    0 < margin →
+      (∀
+          z ∈
+            Metric.sphere (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+              (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+          (H z).im ≤ -margin) →
+        ∀ {w : ℂ},
+          w ∈
+              Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+            H w ≠ 0
+'FieldTarget.dottie_disk_nonzero_of_local_signed_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.mixedTheta_weighted_boundary_of_rational_samples : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K]
+  {W : ℂ → ℂ} {T R M margin tail : ℝ} {n m : ℕ},
+  1 ≤ R →
+    0 < m →
+      0 ≤ M →
+        (∀
+            z ∈
+              Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+            DifferentiableAt ℂ (W * FieldTarget.mixedThetaCompletedReading K) z) →
+          (∀
+              z ∈
+                Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                  (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+              ‖deriv (W * FieldTarget.mixedThetaCompletedReading K) z‖ ≤ M) →
+            2 *
+                  ∫ (t : ℝ) in Set.Ioi R,
+                    ‖(DedekindZetaZeroFree.AbelianQuotient.Theta.mixedThetaPair K).f t -
+                        (DedekindZetaZeroFree.AbelianQuotient.Theta.mixedThetaPair K).f₀‖ ≤
+                tail →
+              (∀ a ∈ SuperZeta.StirlingCorrection.contourQuarterTurns,
+                  ∀ j ≤ m,
+                    have v :=
+                      SuperZeta.StirlingCorrection.rationalContourSample
+                        (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                        (SuperZeta.StirlingCorrection.dottieScaledRadius n) a m j;
+                    (W v * FieldTarget.mixedThetaCompletedTruncation K R v).im +
+                          M * (2 * SuperZeta.StirlingCorrection.dottieScaledRadius n / ↑m) +
+                        ‖W v‖ * tail ≤
+                      -margin) →
+                ∀
+                  z ∈
+                    Metric.sphere (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                      (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+                  (W z * FieldTarget.mixedThetaCompletedReading K z).im ≤ -margin
+'FieldTarget.mixedTheta_weighted_boundary_of_rational_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.exists_dottieRationalWeightedSamples_of_nonzero : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K]
+  (T : ℝ) (n : ℕ),
+  (∀
+      z ∈
+        Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+          (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+      FieldTarget.mixedThetaContinuation K z ≠ 0) →
+    ∃ N a,
+      FieldTarget.IsDottieCompletedWeightedSampleCertificate K T n
+        (FieldTarget.dottieRationalWeight (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n) a)
+'FieldTarget.exists_dottieRationalWeightedSamples_of_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.dottie_completed_weighted_samples_iff_nonzero : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K]
+  (T : ℝ) (n : ℕ),
+  FieldTarget.HasDottieCompletedWeightedSamples K T n ↔
+    ∀
+      z ∈
+        Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+          (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+      FieldTarget.mixedThetaContinuation K z ≠ 0
+'FieldTarget.dottie_completed_weighted_samples_iff_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.mixedTheta_ne_zero_of_dottie_weighted_samples : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K]
+  {T : ℝ} {n : ℕ},
+  FieldTarget.HasDottieCompletedWeightedSamples K T n →
+    ∀ {w : ℂ},
+      w ∈
+          Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+            (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+        FieldTarget.mixedThetaContinuation K w ≠ 0
+'FieldTarget.mixedTheta_ne_zero_of_dottie_weighted_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.IsDottieCompletedWeightedSampleCertificate : (K : Type) →
+  [inst : Field K] → [NumberField K] → ℝ → ℕ → (ℂ → ℂ) → Prop
+'FieldTarget.IsDottieCompletedWeightedSampleCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.HasDottieCompletedWeightedSamplesToSevenEighths : (K : Type) → [inst : Field K] → [NumberField K] → Prop
+'FieldTarget.HasDottieCompletedWeightedSamplesToSevenEighths' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.weighted_dottie_cover_forward_audit : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K],
+  ArtinPrimitiveRootsConjecture.DedekindZetaRH K → FieldTarget.HasDottieCompletedWeightedSamplesToSevenEighths K
+'FieldTarget.weighted_dottie_cover_forward_audit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieRationalWeightedCertificate.ofExists : {K : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      {T : ℝ} →
+        {n : ℕ} →
+          (∃ N a,
+              FieldTarget.IsDottieCompletedWeightedSampleCertificate K T n
+                (FieldTarget.dottieRationalWeight (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n) a)) →
+            FieldTarget.DottieRationalWeightedCertificate K T n
+'FieldTarget.DottieRationalWeightedCertificate.ofExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieRationalWeightedCertificate.hasSamples : ∀ {K : Type} [inst : Field K] [inst_1 : NumberField K]
+  {T : ℝ} {n : ℕ} (c : FieldTarget.DottieRationalWeightedCertificate K T n),
+  FieldTarget.HasDottieCompletedWeightedSamples K T n
+'FieldTarget.DottieRationalWeightedCertificate.hasSamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.DottieRationalWeightedCertificate.nonzero : ∀ {K : Type} [inst : Field K] [inst_1 : NumberField K] {T : ℝ}
+  {n : ℕ} (c : FieldTarget.DottieRationalWeightedCertificate K T n) {w : ℂ},
+  w ∈
+      Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+        (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+    FieldTarget.mixedThetaContinuation K w ≠ 0
+'FieldTarget.DottieRationalWeightedCertificate.nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.reinforcement_dottie_height100_fit : ∀ (n : ℕ),
+  (|100 + 1 / 512 - 1 / 512 - 100| + SuperZeta.StirlingCorrection.dottieScaledRadius n) ^ 2 ≤ 5 / 64
+'FieldTarget.reinforcement_dottie_height100_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.DottieRationalWeightedCertificate : (K : Type) → [inst : Field K] → [NumberField K] → ℝ → ℕ → Type
+'FieldTarget.DottieRationalWeightedCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.reinforcement_dottie_radius_nonneg : ∀ (n : ℕ), 0 ≤ SuperZeta.StirlingCorrection.dottieScaledRadius n
+'FieldTarget.reinforcement_dottie_radius_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.reinforcement_dottie_radius_le : ∀ (n : ℕ), SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ 31 / 128
+'FieldTarget.reinforcement_dottie_radius_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.reinforcement_dottie_height_error : ∀ {T : ℝ} {n : ℕ} {w : ℂ},
+  w ∈
+      Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+        (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+    |w.im - (T - 1 / 512)| ≤ SuperZeta.StirlingCorrection.dottieScaledRadius n
+'FieldTarget.reinforcement_dottie_height_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.reinforcement_dottie_abs_height_le : ∀ {T : ℝ} {n : ℕ} {w : ℂ},
+  w ∈
+      Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+        (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+    |w.im| ≤ |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n
+'FieldTarget.reinforcement_dottie_abs_height_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.reinforcement_dottie_height100_band : ∀ {T : ℝ} {n : ℕ},
+  (|T - 1 / 512 - 100| + SuperZeta.StirlingCorrection.dottieScaledRadius n) ^ 2 ≤ 5 / 64 →
+    ∀ {w : ℂ},
+      w ∈
+          Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+            (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+        (|w.im| - 100) ^ 2 ≤ 5 / 64
+'FieldTarget.reinforcement_dottie_height100_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+def FieldTarget.IsDottieCompletedWeightedSampleCertificate : (K : Type) →
+  [inst : Field K] → [NumberField K] → ℝ → ℕ → (ℂ → ℂ) → Prop :=
+fun K [Field K] [NumberField K] T n W =>
+  ∃ R M margin tail m,
+    1 ≤ R ∧
+      0 < m ∧
+        0 ≤ M ∧
+          0 < margin ∧
+            (∀
+                z ∈
+                  Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                    (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+                DifferentiableAt ℂ (W * FieldTarget.mixedThetaCompletedReading K) z) ∧
+              (∀
+                  z ∈
+                    Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                      (SuperZeta.StirlingCorrection.dottieScaledRadius n),
+                  ‖deriv (W * FieldTarget.mixedThetaCompletedReading K) z‖ ≤ M) ∧
+                2 *
+                      ∫ (t : ℝ) in Set.Ioi R,
+                        ‖(DedekindZetaZeroFree.AbelianQuotient.Theta.mixedThetaPair K).f t -
+                            (DedekindZetaZeroFree.AbelianQuotient.Theta.mixedThetaPair K).f₀‖ ≤
+                    tail ∧
+                  ∀ a ∈ SuperZeta.StirlingCorrection.contourQuarterTurns,
+                    ∀ j ≤ m,
+                      have v :=
+                        SuperZeta.StirlingCorrection.rationalContourSample
+                          (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+                          (SuperZeta.StirlingCorrection.dottieScaledRadius n) a m j;
+                      (W v * FieldTarget.mixedThetaCompletedTruncation K R v).im +
+                            M * (2 * SuperZeta.StirlingCorrection.dottieScaledRadius n / ↑m) +
+                          ‖W v‖ * tail ≤
+                        -margin
+def FieldTarget.HasDottieCompletedWeightedSamples : (K : Type) → [inst : Field K] → [NumberField K] → ℝ → ℕ → Prop :=
+fun K [Field K] [NumberField K] T n => ∃ W, FieldTarget.IsDottieCompletedWeightedSampleCertificate K T n W
+def FieldTarget.HasDottieCompletedWeightedSamplesToSevenEighths : (K : Type) →
+  [inst : Field K] → [NumberField K] → Prop :=
+fun K [Field K] [NumberField K] =>
+  ∀ (t : ℝ),
+    0 ≤ t →
+      ∃ l u,
+        t ∈ Set.Icc l u ∧
+          ∀ (ε : ℝ),
+            0 < ε →
+              ∀ (w : ℂ),
+                w.im ∈ Set.Icc l u →
+                  1 / 2 + ε ≤ w.re →
+                    w.re ≤ 7 / 8 →
+                      ∃ a,
+                        w ∈
+                            Metric.ball (SuperZeta.StirlingCorrection.dottieScaledRightCenter (↑a).1 (↑a).2)
+                              (SuperZeta.StirlingCorrection.dottieScaledRadius (↑a).2) ∧
+                          FieldTarget.HasDottieCompletedWeightedSamples K (↑a).1 (↑a).2
+structure FieldTarget.DottieRationalWeightedCertificate (K : Type) [Field K] [NumberField K] (T : ℝ) (n : ℕ) : Type
+number of parameters: 5
+fields:
+  FieldTarget.DottieRationalWeightedCertificate.coefficientCount : ℕ
+  FieldTarget.DottieRationalWeightedCertificate.coefficients : Fin self.coefficientCount → ℚ × ℚ
+  FieldTarget.DottieRationalWeightedCertificate.valid : FieldTarget.IsDottieCompletedWeightedSampleCertificate K T n
+      (FieldTarget.dottieRationalWeight (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n) self.coefficients)
+constructor:
+  FieldTarget.DottieRationalWeightedCertificate.mk {K : Type} [Field K] [NumberField K] {T : ℝ} {n : ℕ}
+    (coefficientCount : ℕ) (coefficients : Fin coefficientCount → ℚ × ℚ)
+    (valid :
+      FieldTarget.IsDottieCompletedWeightedSampleCertificate K T n
+        (FieldTarget.dottieRationalWeight (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n) coefficients)) :
+    FieldTarget.DottieRationalWeightedCertificate K T n

@@ -1,0 +1,24 @@
+NonzeroEntireFunction.stripZeroCount_factor_square : ∀ (f g c : NonzeroEntireFunction),
+  f.toFun = g.toFun * c.toFun ^ 2 →
+    ∀ (T : ℝ) (P : ℂ → Prop), f.stripZeroCount T P = g.stripZeroCount T P + 2 * c.stripZeroCount T P
+dedekindZetaRH_iff_cofinal_mixedTheta_counts : ∀ (K : Type) [inst : Field K] [inst_1 : NumberField K],
+  DedekindZetaRH K ↔
+    ∀ (H : ℝ),
+      ∃ T,
+        H ≤ T ∧
+          ((mixedThetaCountingFunction K).stripZeroCount T fun x => True) =
+            (mixedThetaCountingFunction K).stripZeroCount T fun w => w.re = 1 / 2
+'FieldTarget.NonzeroEntireFunction.finite_stripZeroSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.NonzeroEntireFunction.orderNat_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.NonzeroEntireFunction.stripZerosOnLine_iff_cofinalCounts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.NonzeroEntireFunction.orderNat_eq_factor_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.NonzeroEntireFunction.stripZeroCount_factor_square' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.mixedThetaEntireReading_orderNat_eq_continuation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FieldTarget.mixedThetaEntireReading_ne_zero_at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.dedekindZetaRH_iff_cofinal_mixedTheta_counts' depends on axioms: [propext, Classical.choice, Quot.sound]

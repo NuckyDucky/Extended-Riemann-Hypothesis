@@ -1,0 +1,149 @@
+# Bridge status map — 6 December 2026
+
+**The project now has accepted construction and finite-certificate components, focused continuation jobs, and explicit records of the connections still missing.** This document maps those boundaries. A running job or a prepared proof is not promoted to an accepted result.
+
+[Machine-readable map](bridge-status-map-20261206.json) · [Full CI review and historical census](ci-hygiene-review-20261206.md) · [Broader 23-node theta/prime-cylinder map](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/1fb0057206383cd84297a98b2cd80655ae3023f1/docs/proofs/theta-lift-reinforcement-map.md)
+
+The broader map records the arithmetic theta construction, ordered quaternion weights, prime cylinders, Mellin marks and the cofinal analytic criteria. This document updates selected execution states and adds concrete bridge tasks. It does not change the status of every source-reviewed result in that broader map.
+
+## 1. Established results and current checks
+
+| Workstream | Recorded result | Current continuation or remaining gate |
+|---|---|---|
+| New conditional Dottie bridge | **Ten declarations and the exact `DottieFiniteHeightBridge` root accepted** in [47644625153](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644625153). | The accepted statement retains the actual quadratic nonvanishing and class-factor count/line premises. It supplies neither premise at height 31. |
+| Spectral construction | **18 configured targets accepted**, with independent replay of `SuperZeta.UnitSpectrum` and `SuperZeta.MellinRootPeeling`. The audited graph has no path to the specified RH/GRH boundary. | The separate [application positive control](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47627313172/job/146011749004) exhausted its 170-minute dependency-build budget after 510/838 modules. Its actual graph check was not reached; [application-only continuation 47645913062](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062) is running. |
+| New finite-idele character bridge | **Thirteen declarations and exact root accepted** in [47645204731](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645204731). Actual class character → finite-idele character preserves principal/uniformizer identities and prime/Euler coefficients. | Continuity, full ideles, conjugation and identification with the required Hecke-character input remain unsupplied. |
+| Abstract theta adapter | **12 declarations accepted**, retaining the cubic, anticyclotomic and nontriviality hypotheses required by their statements. | The actual class character must still be supplied as the required full Hecke character. |
+| Concrete discriminant-23 character | **Nine declarations accepted**: the actual Circle-valued character, class/prime coefficients and Euler product. | The actual character is now connected to finite ideles by the independently accepted thirteen-target bridge below. |
+| Existing finite Dottie reinforcement | **41 declarations accepted across Common, LowHeight and Height100**, with four independent root replays. | The original FiniteClass, Height31 and Complete stages still require the native Hu provider and have no whole-run acceptance. |
+| Native Hu transport | **139,353 declarations completed in-memory kernel replay**; post-replay helpers/anchors and original renamed root identity passed. | Exact native-interface acceptance is unresolved. [47644302412](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644302412) adds explicit comparison outcomes, candidate preservation and fresh-process probes. |
+| Native AxiomMath transport | **113,343 declarations completed initial in-memory replay**, original renamed root identity passed, and an unaccepted candidate was saved. Fresh main/quantitative candidate axiom reports contain the ordinary three axioms. | Both fresh native-statement comparisons in [47644316753](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753) completed with **genuine definitional mismatches**. Independent candidate replay is still running; no provider is accepted. |
+
+“Accepted” above refers to the named source-bound compiler, type/axiom and independent-root checks. The printed hypotheses and exact field/height scope remain part of each theorem. A successful transitive axiom report alone does not establish independence from a proved imported RH theorem; the spectral graph audit addresses that separate question. [Spectral receipt](../../verification/ci-hygiene-20261206/evidence/spectral-core/accepted.json), [abstract receipt](../../verification/ci-hygiene-20261206/evidence/theta-abstract/accepted.json), [concrete receipt](../../verification/ci-hygiene-20261206/evidence/theta-concrete-run-47635374201/accepted.json)
+
+## 2. Theta: the actual character is being connected to the accepted abstract adapter
+
+Here `F23` is the actual quadratic field of discriminant −23. The verified source uses the upstream finite-idele divisor homomorphism, then the ideal-class map, then the project's already verified Circle character. It checks principal-idele triviality, values at every finite-place uniformizer, the cubic identity, and the exact prime coefficients and Euler product. The Euler-product statement retains **Re(w) > 1**.
+
+| Connection | Status and exact boundary |
+|---|---|
+| Actual complex class character → Circle character | Accepted, including preservation of actual ideal and prime weights. |
+| Finite idele → divisor → ideal class → actual Circle value | **Accepted:** all 13 declaration targets, printed definitions and exact-root replay. Principal and uniformizer identities retain the exact project coefficients. |
+| Finite-idele character → full adelic/Hecke character | Still requires the topological and full-idele construction, star-to-inverse compatibility, and any nontriviality/field-transfer input required by the intended consumer. |
+| Supplied cubic anticyclotomic Hecke character → norm-one `AutChar` adapter | Already accepted as a theorem with those hypotheses. It does not supply the missing actual Hecke character. |
+| Character adapter → theta estimates for the intended sextic arithmetic data | Matching the actual fields, local coefficients and quantitative data remains an additional connection. |
+
+The accepted algebraic step connects an actual project character to the upstream finite-idele language. The [authenticated receipt](../../verification/bridge-status-20261206/evidence/theta-finite-idele/accepted.json) records thirteen targets, each with the ordinary three axioms, and independent replay of `Discriminant23FiniteIdeleCharacter`. Its job restored 977 authenticated libraries and freshly compiled all three adapters; no new adapter objects or earlier acceptance receipts were reused. The abstract and concrete companion jobs also passed separately. [Exact type/axiom output](../../verification/bridge-status-20261206/evidence/theta-finite-idele/logs/Discriminant23FiniteIdeleCharacter-types-and-axioms.log), [provenance](../../verification/bridge-status-20261206/evidence/theta-finite-idele/provenance.json). It does not assert continuity or silently treat a finite-idele homomorphism as a complete Hecke character. [Repaired source at `baa77847`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/baa7784727ebf8c3e2560d4d04a4349331ef53f8/verification/theta-character-bridge/source/Discriminant23FiniteIdeleCharacter.lean), [PR 182](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/182)
+
+## 3. Dottie: separate the checked certificate interface from the remaining suppliers
+
+Here `L23` is `Discriminant23GaloisField`, the sextic splitting field of `X³ − X − 1`; its quadratic subfield is `F23`.
+
+| Accepted stage | Audited declarations / replay roots | Region and certificate scope |
+|---|---|---|
+| Common | 18 / `DottieReinforcementCore`, `WeightedDottieForwardAudit` | Existing weighted certificate predicates, soundness/completeness and geometric conversion lemmas. |
+| LowHeight | 13 / `DottieLowHeightReinforcement` | `0 < Re(w) < 1`, `\|Im(w)\| ≤ 7/6`; disks satisfy `\|T − 1/512\| + rₙ ≤ 7/6`. |
+| Height100 | 10 / `DottieHeight100Reinforcement` | A **local band around height 100**, with `(\|Im(w)\| − 100)² ≤ 5/64`; disk fit is `(\|T − 1/512 − 100\| + rₙ)² ≤ 5/64`. This is not coverage of every height through 100. |
+
+The three stage receipts retain their original hashes. Their small retained forms are explicitly labelled excerpts; raw type/axiom and replay logs are included. The omitted bulk compiled-input records remain bound by the authenticated original artifact. [Common excerpt](../../verification/bridge-status-20261206/evidence/dottie/Common-stage-receipt-excerpt.json), [LowHeight excerpt](../../verification/bridge-status-20261206/evidence/dottie/LowHeight-stage-receipt-excerpt.json), [Height100 excerpt](../../verification/bridge-status-20261206/evidence/dottie/Height100-stage-receipt-excerpt.json), [provenance](../../verification/bridge-status-20261206/evidence/dottie/provenance.json)
+
+### The new independent connection
+
+For a real height `H`, the conditional bridge takes two actual lower-level inputs: quadratic right-strip nonvanishing through `H`, and a complete class-factor count or equivalent critical-line location statement through `H`. The counted entire function must be explicitly identified with the project's actual `discriminant23CharacterFold`.
+
+Factorization gives sextic nonvanishing; the existing disk geometry then gives the existing rational weighted certificate on every disk satisfying
+
+`|T − 1/512| + rₙ ≤ H`.
+
+The job **freshly compiled and independently replayed this bridge successfully**. All ten configured declarations passed their type/axiom audits with only `propext`, `Classical.choice` and `Quot.sound`. The exact [accepted receipt](../../verification/bridge-status-20261206/evidence/dottie-finite-height/accepted-conditional-bridge.json) records `conditionalBridgeOnly: true`, `height31InputsSupplied: false` and `originalUnconditionalIntegrationAccepted: false`. It restored 1,032 authenticated dependencies, then freshly compiled `DedekindFiniteStripCounts` and `DottieFiniteHeightBridge`; neither the new bridge object nor old acceptance receipts were reused. It supplies neither input at `H = 31`. The finite rational data are selected from an existence proof; the job does not evaluate a numerical coefficient table. [Source and scope at `b3aea1e2`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf/verification/dottie-finite-height-bridge/README.md), [PR 186](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/186)
+
+`DottieHeight31BridgeIntegration.lean` makes the intended next connection explicit using the actual complete count at 31 and linked quadratic result. It is deliberately **unselected** by the independent job because its count import still needs the Hu-derived outer-strip supplier.
+
+### The original supplier-dependent path
+
+```mermaid
+flowchart TD
+    Hu["Native Hu provider: pending"] --> Count["Complete class count at 31: blocked"]
+    Count --> Exclusion["Finite class exclusion: not reached"]
+    Count --> Height["Original height-31 certificates: not reached"]
+    Base["Linked quadratic input"] --> Height
+    Core["Weighted certificate core: accepted"] --> Height
+    Exclusion --> Complete["Original complete integration: not reached"]
+    Height --> Complete
+```
+
+The complete class census states total count = critical-line count = 42 through `|Im(w)| ≤ 31`, and retains the nonvanishing supplier above `7/8`. The old run stopped before the FiniteClass, Height31 and Complete stages. The new conditional bridge supplements this path; it does not remove a supplier or replace any original acceptance gate.
+
+## 4. Native transport: a checked renamed proof still needs the native interface
+
+### Hu
+
+[47635869850](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850) passed both earlier obstructions: generated-helper eligibility and the constructor/projection replay. It completed the 139,353-declaration in-memory replay, checked all five helper auxiliaries before and after replay, passed public-helper/anchor checks, and matched the transported root's proof and type to the permitted renaming of the original.
+
+It then stopped at `HeckeSevenEighths.heckeL_zeroFreeStatement`. That old gate used `Kernel.isDefEqGuarded`, which turns either a completed negative comparison or an exception into `false`. Its log therefore does not distinguish an actual mismatch from a hidden comparison error. It stopped before the final root axiom gate, accepted-object save and independent provider replays. [Raw log](../../verification/bridge-status-20261206/evidence/hu/transport.log), [status](../../verification/bridge-status-20261206/evidence/hu/diagnostics/replay-status.json), [provenance](../../verification/bridge-status-20261206/evidence/hu/provenance.json)
+
+The new job separates those outcomes and retains an explicitly unaccepted candidate for fresh-process comparisons. The unchanged native target concerns unitary Hecke characters of every number field, continuation with at most one simple pole on `Re(s)=1`, the specified coefficients on `Re(s)>1`, and nonvanishing on `Re(s)>7/8` away from that pole. All remaining exact-target, axiom and provider gates stay required. [PR 184](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/184)
+
+### AxiomMath
+
+[47628758082](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47628758082) completed the initial 113,343-declaration replay and original renamed root checks, then saved the unaccepted candidate. Both diagnostic target comparisons exhausted memory; the separate independent candidate replay reached its 30-minute limit. Those `matches: false` fields accompany **comparison errors**, not completed negative equality verdicts. [Candidate checkpoint](../../verification/bridge-status-20261206/evidence/axiom/quarantine/candidate-checkpoint.json), [comparison diagnostics](../../verification/bridge-status-20261206/evidence/axiom/quarantine/statement-diagnostics.json), [independent replay result](../../verification/bridge-status-20261206/evidence/axiom/quarantine/candidate-independent-replay.json)
+
+The older [47408593069](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47408593069) did return a completed negative definitional comparison. That obligation remains open. The new evidence exposes differences involving relocated `DifferentiableOn`/`DifferentiableWithinAt` and the complex topology expressions; it does not establish that their mathematical contents cannot be connected by a checked theorem.
+
+The fresh interface job in [47644316753](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753/job/146065724049) has now completed **both main and quantitative comparisons**. Each records `status: mismatch`, `comparisonCompleted: true`, and `matches: false`, in about 21 seconds. Neither comparison timed out or exhausted memory. Both actual candidate-root axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. Lean has therefore confirmed a definitional mismatch with the required native statements. A proved compatibility bridge remains a possible repair; these comparisons do not establish that the mathematical propositions are incompatible. The [independent candidate replay](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753/job/146065724119) is still running, and `accepted`/`providerIssued` remain false.
+
+The continuation reuses the authenticated saved candidate and separates independent replay from two fresh interface probes. It does not repeat full original transport or issue a provider merely because a probe finishes. The native target is the specified all-number-field continuation with nonvanishing on **Re(s) > 31/32**, apart from `s = 1`; it is not a critical-line RH conclusion. [PR 183](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/183)
+
+**The AxiomMath and Hu continuations are separate tasks.** This map records no AxiomMath→Hu or AxiomMath→Dottie provider dependency. The observed dependency for the original height-31 Dottie stages is Hu→outer-strip supplier→complete class census.
+
+## 5. All-height analytic inputs remain their own nodes
+
+The original map already records the relevant ordered-paint, determinant, Mellin-mark and prime-cylinder connections. The finite bridges above do not by themselves supply the following quantified estimates:
+
+| Input | Field and exact outstanding shape |
+|---|---|
+| Signed sextic complement | Actual `L23` prime coefficients versus the rational `lambdaClass` donor. The exact decomposition retains the signed endpoint remainder, prime-power differences and centering; its needed bound must be supplied. |
+| Sextic cofinal cutoff | For every `q∈(1/2,1)` and `ε∈(0,q/100)`, choose fixed `δ>0`, `C>0`, then find arbitrarily late `U` on which the bound holds for **every** `u∈[U,(1+δ)U]`. The smaller-volume form similarly chooses `δ` before the cofinal height quantifier. |
+| Gaussian prime-only window | For the separate `QuarticModel.K` target: for every `θ∈(1/2,1)`, choose fixed `δ>0`, `C≥0`; for every `Y₀`, find `Y≥Y₀` such that the ramp bound holds for all `y∈[Y,Y^(1+δ)]`. |
+
+The two fields and their windows are not interchangeable. A finite-height certificate, a local band, or an algebraic character adapter does not fill an all-height/cofinal input merely by being verified. The exact declarations, source pins and quantifier text are retained in the JSON's `broaderAnalyticConnections`, copied from the existing map. [Broader map and source links](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/1fb0057206383cd84297a98b2cd80655ae3023f1/docs/proofs/theta-lift-reinforcement-map.md)
+
+## 6. Completed bridge and next decisions
+
+| Workflow | Published source | Result or next decision |
+|---|---|---|
+| [Finite-idele bridge 47645204731](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645204731) | `baa7784727ebf8c3e2560d4d04a4349331ef53f8` | **Accepted:** thirteen declaration targets and exact-root replay; full Hecke/topological realization remains separate. |
+| [Spectral application continuation 47645913062](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062) | `c5bbff4f44405150c8f041d274a9f7a1b1caa79f` | Running with authenticated dependency recovery; all three fresh root replays, full nineteen-target graph and actual imported-RH positive control remain required. |
+| [Conditional Dottie 47644625153](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644625153) | `b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf` | **Accepted:** all ten targets and exact-root replay, with explicit finite-height inputs retained. |
+| [Hu continuation 47644302412](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644302412) | `bdf089653059697660553312327173ffc680f8df` | Whether the final interface matches or reports a distinct mismatch/error, with preserved work for further comparison. |
+| [Axiom continuation 47644316753](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644316753) | `570d4a570abc34ec38b1d79c7d9818ec9fc4f7e7` | Both interface comparisons finished with genuine mismatches; independent candidate replay remains running. No provider issued. |
+
+The first Dottie attempt reached its new source and rejected two proposition-valued `def` declarations under `warningAsError`; the retry changes their declaration kind to `theorem`, and makes the same correction in the unselected integration input. The initial Hu/Axiom attempts stopped in their cheap Lean smoke because `matches` was used as a local identifier; their retries rename it `isExact`. Those smoke failures occurred before export downloads or heavy transport. These corrections do not supply any mathematical premise or weaken the gates.
+
+Once Hu issues an accepted native provider, resume the original Dottie FiniteClass/Height31/Complete stages using authenticated completed work. Until then, the independent conditional bridge gives a useful integration verdict without rebuilding the known failing provider. For theta, the finite-idele algebraic stage is now accepted; the next connection is the missing topological, full-idele and conjugation realization. For AxiomMath, use the isolated comparison evidence to choose an exact interface repair rather than repeat an undiagnosed full replay.
+
+The theorem-source checkout is `388230f992d2b49255e26b648716bc497be9a781`, with Lean `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`, and GRH `72fead102f663d5c7a407964a13dc0cf9d977207`. New adapter/driver commits are listed separately above. No Lean execution was performed locally for this map.
+
+### Latest queue observations
+
+Hu retry 47644302412 passed Lean smoke and authenticated/preserved its inputs; full native replay is running. Axiom retry 47644316753 passed its shared Lean smoke and candidate authentication. Its interface job then completed both comparisons with genuine mismatches; the independent replay job remains running. The first attempts stopped before expensive export work on a reserved identifier and are retained as smoke failures.
+
+Dottie run 47643811021 failed only on two proposition-valued declarations using `def`; after their correction to `theorem`, run 47644245457 rejected a redundant `change` tactic. Commit `b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf` removes that tactic and passed in 47644625153. These repairs leave the stated premises and proof obligations intact.
+
+The initial finite-idele job failed under `warningAsError` at source line 56: `simp already closes the goal`. All 20 additional library modules compiled. The repair uses plain `simp` and extends checkpoint selection to the saved finite-idele libraries, retaining source/options/import/object/dependency-closure checks and fresh adapter/audit/replay gates. Retry 47645204731 at `baa7784727ebf8c3e2560d4d04a4349331ef53f8` passed all three jobs. Its finite-idele acceptance is documented above; the twelve checkpoint tests also passed.
+
+The spectral application-control job exhausted the 170-minute budget after 510 of 838 modules. `Lib.GaloisRep.BaseChange.BaseChangeEigenchar` was the next incomplete module; the actual application graph was not reached. [Application-only continuation 47645913062](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062) is running. The separate original core workflow matrix is not dispatched; the continuation still requires its own fresh root replays and complete graph/control gates. Existing abstract/concrete theta receipts and the spectral core receipt remain valid within their scopes.
+
+The approximate 11:45 UTC queue observation found the theta, Hu and AxiomMath continuations active, with no queued workflow and the spectral continuation then still being prepared. Theta subsequently completed successfully and spectral continuation 47645913062 was published. This is a historical queue observation, not a replacement census.
+
+### Application continuation and bounded work
+
+[The published application continuation](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062) at `c5bbff4f44405150c8f041d274a9f7a1b1caa79f` reuses eligible work from the original application attempt. Its 486,442,404-byte input artifact `15984611450` is bound by SHA-256 `b627d361da627a985bec2f5f6a152846f6404e8b5d2ae8d281a15c3e1e48aaaa` and preserved for 30 days before long compilation. The plan has 510 cached and 328 remaining modules, with each recovered entry still subject to fresh source and dependency validation. The command and job budgets are 300 and 360 minutes.
+
+The continuation retains all three fresh root replays, the complete nineteen-target private dependency graph, and the actual imported-RH application positive control. Twenty-six integrity/rejection tests and nineteen static checks passed before publication. These preparation checks do not replace the hosted application acceptance. Its workflow excludes the old core matrix, while the already accepted eighteen-target core receipt remains separately recorded.
+
+As of 11:51:46 UTC on 6 December, [spectral smoke job 146070682742](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062/job/146070682742) had passed all 26 hosted Python fixtures/source gates and the Lean auditor smoke. [Main job 146070809038](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062/job/146070809038) had authenticated the input and preserved it for 30 days; remaining compilation, fresh root replays and the actual application audit were running. No new application acceptance is recorded.
+
+The prior application timeout is supported by [retained evidence and scope](../../verification/bridge-status-20261206/evidence/spectral-application-timeout/README.md) and [artifact/file provenance](../../verification/bridge-status-20261206/evidence/spectral-application-timeout/provenance.json). Exact original failure/manifest/resource bytes and labelled record/job-log excerpts establish exit 124 after 170 minutes, 510/838 completed modules, and no application positive-control or final-root acceptance.
+
+The latest AxiomMath interface result is retained with [exact artifact/file provenance](../../verification/bridge-status-20261206/evidence/axiom-continuation-interface/provenance.json), both [main](../../verification/bridge-status-20261206/evidence/axiom-continuation-interface/main/comparison.json) and [quantitative](../../verification/bridge-status-20261206/evidence/axiom-continuation-interface/quantitative/comparison.json) comparison records, and a [bounded next obligation](../../verification/bridge-status-20261206/evidence/axiom-continuation-interface/next-obligation.md). The inspected definition chain runs from archived/native `DifferentiableOn` through `DifferentiableWithinAt` to `HasFDerivWithinAt`; the complex topology expressions also differ. Those paths identify concrete components for a checked compatibility proof. The current diagnostics do not establish them as the sole cause, or establish a small repair. No unchanged full-transport rerun is queued.

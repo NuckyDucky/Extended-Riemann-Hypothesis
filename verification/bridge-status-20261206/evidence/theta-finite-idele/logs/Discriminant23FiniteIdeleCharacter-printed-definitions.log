@@ -1,0 +1,9 @@
+def FieldTarget.discriminant23FiniteIdeleDivisor : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ →*
+  (FractionalIdeal (nonZeroDivisors (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield))
+      ↥FieldTarget.discriminant23QuadraticSubfield)ˣ :=
+FieldTarget.discriminant23FiniteIdeleDivisor._proof_6.choose
+def FieldTarget.discriminant23FiniteIdeleClass : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ →*
+  ClassGroup (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield) :=
+(ClassGroup.mk ↥FieldTarget.discriminant23QuadraticSubfield).comp FieldTarget.discriminant23FiniteIdeleDivisor
+def FieldTarget.discriminant23FiniteIdeleCharacter : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ →* Circle :=
+FieldTarget.discriminant23CircleCharacter.comp FieldTarget.discriminant23FiniteIdeleClass

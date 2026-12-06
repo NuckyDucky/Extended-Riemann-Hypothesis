@@ -1,0 +1,70 @@
+EXCERPT: original job log lines 225-245 (inclusive).
+2026-12-06T08:20:32.2913788Z ##[group]Run mkdir -p "$RUNNER_TEMP/spectral-evidence"
+2026-12-06T08:20:32.2914122Z [36;1mmkdir -p "$RUNNER_TEMP/spectral-evidence"[0m
+2026-12-06T08:20:32.2914450Z [36;1mtimeout --signal=TERM --kill-after=30s "$COMMAND_LIMIT" python3 \[0m
+2026-12-06T08:20:32.2914857Z [36;1m  changes/verification/spectral-provenance/build_and_audit.py \[0m
+2026-12-06T08:20:32.2915178Z [36;1m  --repo "$GITHUB_WORKSPACE/audited" \[0m
+2026-12-06T08:20:32.2915433Z [36;1m  --changes "$GITHUB_WORKSPACE/changes" \[0m
+2026-12-06T08:20:32.2915702Z [36;1m  --evidence "$RUNNER_TEMP/spectral-evidence" \[0m
+2026-12-06T08:20:32.2916002Z [36;1m  --objects "$RUNNER_TEMP/spectral-objects" \[0m
+2026-12-06T08:20:32.2916250Z [36;1m  --mode "$SPECTRAL_MODE" \[0m
+2026-12-06T08:20:32.2916512Z [36;1m  --expected-auditor-sha256 "$EXPECTED_AUDITOR_SHA256"[0m
+2026-12-06T08:20:32.2956639Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T08:20:32.2956950Z env:
+2026-12-06T08:20:32.2957146Z   LEAN_NUM_THREADS: 1
+2026-12-06T08:20:32.2957370Z   AUDITED_COMMIT: 388230f992d2b49255e26b648716bc497be9a781
+2026-12-06T08:20:32.2957634Z   SPECTRAL_MODE: with-application
+2026-12-06T08:20:32.2957835Z   COMMAND_LIMIT: 170m
+2026-12-06T08:20:32.2958143Z   EXPECTED_AUDITOR_SHA256: 906db3d521303bd417385847b6c772b3a3c4dae1aa7599a3be76a8ab9340d44f
+2026-12-06T08:20:32.2958653Z ##[endgroup]
+2026-12-06T08:20:32.3789131Z Mathlib-cache: lake exe cache get Mathlib
+2026-12-06T08:22:16.2370786Z early-auditor-smoke: /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean -j1 -M11000 --tstack=65536 --root=/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance -o
+2026-12-06T08:22:19.2677911Z Spectral with-application: 838 selected source modules
+
+EXCERPT: original job log lines 752-787 (inclusive).
+2026-12-06T11:08:40.9344404Z build-Lib.GaloisRep.LocalGlobal.LocalTranslates: /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true
+2026-12-06T11:09:00.7451149Z build-Lib.GaloisRep.BaseChange.TwistedTraceSum: /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true
+2026-12-06T11:09:19.8641173Z build-Lib.GaloisRep.BaseChange.BaseChangeWeight: /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true
+2026-12-06T11:09:51.5868757Z build-Lib.GaloisRep.BaseChange.BaseChangeLevel: /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true
+2026-12-06T11:10:09.2914898Z build-Lib.GaloisRep.BaseChange.BaseChangeEigenchar: /home/runner/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true
+2026-12-06T11:10:32.4247972Z Traceback (most recent call last):
+2026-12-06T11:10:32.4249401Z   File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 197, in <module>
+2026-12-06T11:10:32.4250427Z     audit.run()
+2026-12-06T11:10:32.4251345Z   File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 136, in run
+2026-12-06T11:10:32.4252359Z     self.compile(name, entry)
+2026-12-06T11:10:32.4253403Z   File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/dottie-certificate-reinforcement/run_audit.py", line 485, in compile
+2026-12-06T11:10:32.4254489Z     self.command(args, f"build-{name}", timed=True)
+2026-12-06T11:10:32.4255577Z   File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/dottie-certificate-reinforcement/run_audit.py", line 200, in command
+2026-12-06T11:10:32.4256715Z     result = subprocess.run(args, cwd=self.repo, env=env or self.env,
+2026-12-06T11:10:32.4257258Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T11:10:32.4258177Z   File "/usr/lib/python3.12/subprocess.py", line 550, in run
+2026-12-06T11:10:32.4258890Z     stdout, stderr = process.communicate(input, timeout=timeout)
+2026-12-06T11:10:32.4259342Z                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T11:10:32.4259807Z   File "/usr/lib/python3.12/subprocess.py", line 1201, in communicate
+2026-12-06T11:10:32.4260224Z     self.wait()
+2026-12-06T11:10:32.4260565Z   File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+2026-12-06T11:10:32.4261005Z     return self._wait(timeout=timeout)
+2026-12-06T11:10:32.4261330Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T11:10:32.4261721Z   File "/usr/lib/python3.12/subprocess.py", line 2053, in _wait
+2026-12-06T11:10:32.4262145Z     (pid, sts) = self._try_wait(0)
+2026-12-06T11:10:32.4262447Z                  ^^^^^^^^^^^^^^^^^
+2026-12-06T11:10:32.4262838Z   File "/usr/lib/python3.12/subprocess.py", line 2011, in _try_wait
+2026-12-06T11:10:32.4263416Z     (pid, sts) = os.waitpid(self.pid, wait_flags)
+2026-12-06T11:10:32.4263856Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T11:10:32.4264847Z   File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 186, in interrupted
+2026-12-06T11:10:32.4265848Z     def interrupted(signum, frame):
+2026-12-06T11:10:32.4266156Z 
+2026-12-06T11:10:32.4266869Z   File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 187, in interrupted
+2026-12-06T11:10:32.4267930Z     raise TimeoutError("The bounded spectral audit execution time was exhausted.")
+2026-12-06T11:10:32.4268702Z TimeoutError: The bounded spectral audit execution time was exhausted.
+2026-12-06T11:10:32.4509420Z ##[error]Process completed with exit code 124.
+
+EXCERPT: original job log lines 808-814 (inclusive).
+2026-12-06T11:10:33.8104081Z Uploaded bytes 1052124
+2026-12-06T11:10:33.8566959Z Finished uploading artifact content to blob storage!
+2026-12-06T11:10:33.8567729Z SHA256 digest of uploaded artifact zip is 35d121cb7313b307a1639a2cd324ac123e13277f9fd75801d2d1ac827270ac8c
+2026-12-06T11:10:33.8569222Z Finalizing artifact upload
+2026-12-06T11:10:34.1872880Z Artifact spectral-provenance-with-application-1a7f794b8a5cac8a31b92d4314e088ee5bd789b2.zip successfully finalized. Artifact ID 15985075185
+2026-12-06T11:10:34.1874353Z Artifact spectral-provenance-with-application-1a7f794b8a5cac8a31b92d4314e088ee5bd789b2 has been successfully uploaded! Final size is 1052124 bytes. Artifact ID is 15985075185
+2026-12-06T11:10:34.1879525Z Artifact download URL: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47627313172/artifacts/15985075185
+
