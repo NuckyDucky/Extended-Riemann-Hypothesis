@@ -23,12 +23,26 @@ That receipt remains `accepted=false`, `providerIssued=false`.
 The canonical quantitative entry preserves its entire theorem statement:
 for every number field `K`, there exists a complex function differentiable away
 from `{1}`, agreeing with `NumberField.dedekindZeta K` on `Re(s)>1`, and nonzero
-on `Re(s)>31/32` with `s≠1`. Its only source substitutions are the import
+on `Re(s)>31/32` with `s≠1`. Its compatibility substitutions are the import
 `AxiomDedekindTransportedProof` → `AxiomDifferentiabilityCompatibility` and the
 proof RHS → `AxiomDifferentiabilityCompatibility.nativeQuantitative K`.
-The public Main file is byte-identical to the original, SHA-256
+The protected original Main file remains unchanged, SHA-256
 `832d4396b54bcda18eb310e8de4f9c8ff1dd2a2d8b3e328d123ea69bee7c075b`.
-Public declaration names are unchanged.
+The two new entries adapt their exact original module headers to ordinary
+imports, matching the authenticated challenge and adapter: remove the initial
+`module`, change the single header `public import` to `import`, and remove the
+`@[expose] public section` header. The Main namespace/theorem/proof body is
+byte-identical; the quantitative body has only the compatibility RHS change
+above. Public declaration names and theorem statements are unchanged. The
+source gate compares each whole adapted file to this exact transformation of
+its still-hash-pinned original; the provider receipt records both adapted hashes.
+
+This repairs the first provider run `47697623556` at source
+`49107a98c03ab9e71331387bce7d2576e2a4bffc`. Its quantitative compilation stopped
+after 0.415 seconds with `cannot import non-\`module\`
+AxiomDedekindStableChallenge from \`module\``. That failure and its
+`accepted=false`, `providerIssued=false` status remain historical evidence.
+Both entry headers must be adapted because Main imports the quantitative entry.
 
 ## Carried evidence and fresh gates
 

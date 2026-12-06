@@ -29,7 +29,7 @@ class OriginalEvidence(unittest.TestCase):
 
     def test_exact_entry_source_transformations(self):
         ev.verify_entry_sources(REPO)
-        self.assertEqual(ev.digest(CONTROL / 'entries/DedekindZetaZeroFree/Main.lean'), ev.MAIN_SOURCE_SHA256)
+        self.assertEqual(ev.digest(REPO / 'verification/axiom-main-native/DedekindZetaZeroFree/Main.lean'), ev.MAIN_SOURCE_SHA256)
 
     def test_replay_cannot_be_relabelled_as_interface(self):
         result = ev.read(CONTROL / 'carried/replay/result.json')

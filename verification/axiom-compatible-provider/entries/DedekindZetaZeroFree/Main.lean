@@ -1,8 +1,4 @@
-module
-
-public import DedekindZetaZeroFree.Nonvanishing.Mellin.Quantitative.DedekindZetaNonvanishing
-
-@[expose] public section
+import DedekindZetaZeroFree.Nonvanishing.Mellin.Quantitative.DedekindZetaNonvanishing
 
 namespace DedekindZetaZeroFree
 

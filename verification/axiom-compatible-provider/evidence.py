@@ -148,20 +148,44 @@ def load_controls(repo):
     return bridge, previous, auth, runner, native
 
 
+def expected_legacy_entry(original, *, quantitative):
+    """Adapt only the pinned module header and the checked quantitative proof.
+
+    The authenticated challenge and adapter are ordinary Lean files. Both new
+    entries must use that import mode; the protected originals remain intact.
+    """
+    old_imports = ("public import " + CHALLENGE + "\nimport AxiomDedekindTransportedProof"
+                   if quantitative else "public import " + QUANTITATIVE)
+    prefix = "module\n\n" + old_imports + "\n\n@[expose] public section\n\n"
+    require(original.startswith(prefix)
+            and original.splitlines().count("module") == 1
+            and original.count("public import ") == 1
+            and original.count("@[expose] public section") == 1,
+            "The pinned entry no longer has its exact single module/import/section header.")
+    body = original[len(prefix):]
+    if quantitative:
+        old_proof = ARCHIVED["quantitative"] + " K"
+        require(body.count(old_proof) == 1,
+                "The original quantitative source no longer has its exact single proof anchor.")
+        body = body.replace(old_proof, ADAPTER + ".nativeQuantitative K", 1)
+        imports = "import " + CHALLENGE + "\nimport " + ADAPTER
+    else:
+        imports = "import " + QUANTITATIVE
+    return imports + "\n\n" + body
+
+
 def verify_entry_sources(repo):
     old = repo / "verification/axiom-main-native"
     entries = HERE / "entries"
-    relative = Path(*QUANTITATIVE.split(".")).with_suffix(".lean")
-    original = (old / relative).read_text(encoding="utf-8")
-    old_import = "import AxiomDedekindTransportedProof"
-    old_proof = ARCHIVED["quantitative"] + " K"
-    require(original.count(old_import) == original.count(old_proof) == 1,
-            "The original quantitative source no longer has its exact single import/proof anchor.")
-    expected = original.replace(old_import, "import " + ADAPTER).replace(old_proof, ADAPTER + ".nativeQuantitative K")
-    require((entries / relative).read_text(encoding="utf-8") == expected,
-            "Quantitative entry changed beyond the two exact compatibility import/proof substitutions.")
-    require(digest(entries / "DedekindZetaZeroFree/Main.lean") == MAIN_SOURCE_SHA256,
-            "Upstream Main must remain byte-identical.")
+    for module, quantitative in ((QUANTITATIVE, True), (MAIN, False)):
+        relative = Path(*module.split(".")).with_suffix(".lean")
+        protected = "verification/axiom-main-native/" + relative.as_posix()
+        require(digest(old / relative) == PROTECTED[protected],
+                "Protected original entry changed: " + module)
+        original = (old / relative).read_text(encoding="utf-8")
+        expected = expected_legacy_entry(original, quantitative=quantitative)
+        require((entries / relative).read_text(encoding="utf-8") == expected,
+                "Entry changed beyond its exact import-mode/compatibility adaptation: " + module)
 
 
 def source_manifest(repo):

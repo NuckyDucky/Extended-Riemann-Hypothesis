@@ -1,9 +1,5 @@
-module
-
-public import AxiomDedekindStableChallenge
+import AxiomDedekindStableChallenge
 import AxiomDifferentiabilityCompatibility
-
-@[expose] public section
 
 /-! Stable entry for the replayed original AxiomMath quantitative proof. -/
 namespace DedekindZetaZeroFree.Quantitative
