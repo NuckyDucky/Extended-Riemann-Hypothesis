@@ -70,7 +70,7 @@ theorem reinforcement_dottie_abs_height_le {T : ℝ} {n : ℕ} {w : ℂ}
   have he := reinforcement_dottie_height_error hw
   calc
     |w.im| = |(w.im - (T - 1 / 512)) + (T - 1 / 512)| := by congr 1; ring
-    _ ≤ |w.im - (T - 1 / 512)| + |T - 1 / 512| := abs_add _ _
+    _ ≤ |w.im - (T - 1 / 512)| + |T - 1 / 512| := abs_add_le _ _
     _ ≤ |T - 1 / 512| + dottieScaledRadius n := by linarith only [he]
 
 /-- Geometric containment in the supplied positive height-100 strip band. -/
@@ -84,7 +84,7 @@ theorem reinforcement_dottie_height100_band {T : ℝ} {n : ℕ}
     calc
       |w.im - 100| =
           |(w.im - (T - 1 / 512)) + (T - 1 / 512 - 100)| := by congr 1; ring
-      _ ≤ |w.im - (T - 1 / 512)| + |T - 1 / 512 - 100| := abs_add _ _
+      _ ≤ |w.im - (T - 1 / 512)| + |T - 1 / 512 - 100| := abs_add_le _ _
       _ ≤ |T - 1 / 512 - 100| + dottieScaledRadius n := by linarith only [he]
   have hsq : (w.im - 100) ^ 2 ≤ 5 / 64 := by
     have hpow := pow_le_pow_left₀ (abs_nonneg (w.im - 100)) hb 2

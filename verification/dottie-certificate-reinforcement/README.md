@@ -2,18 +2,23 @@
 
 ## Status and source pin
 
-These four Lean modules are proposed for GitHub compilation. They have not been compiled locally. No GitHub mutation or Action was performed in this task. The mathematical inputs were read at Extended-Riemann-Hypothesis commit `388230f992d2b49255e26b648716bc497be9a781`.
+The four adapter modules, scoped finite-count sources, and audit workflow are published on [`audit/paper-certificate-boundary-20261205`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/audit/paper-certificate-boundary-20261205). The audit uses mathematical input sources pinned at `388230f992d2b49255e26b648716bc497be9a781` and compiles the adapters from the audit branch. No Lean execution has been performed locally.
+
+[GitHub run 47615311154](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47615311154), at audit commit `ec5d4d722fe263682385b25a12fa89e6c1c62bf2`, compiled all 65 pinned public inputs and the three existing scoped weighted modules. It then stopped in `DottieReinforcementCore.lean`: two triangle-inequality steps used the unavailable identifier `abs_add`. This revision replaces those two references with `abs_add_le`, the additive theorem generated from `mabs_mul_le` in [the pinned Mathlib source](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Algebra/Order/Group/Unbundled/Abs.lean). The mathematical inequalities and certificate statements are unchanged.
+
+That failed elaboration printed a provisional declaration containing `sorryAx`; the compiler returned failure and the audit stopped. No stage acceptance or `accepted.json` was issued, and the height-100, Hu-provider, and height-31 stages were not reached. The corrected adapters remain pending fresh GitHub compilation, axiom inspection, and independent replay. [Raw evidence](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47615311154/artifacts/15972569026), [compiled dependency checkpoint](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47615311154/artifacts/15973765387), and [preserved Hu input bytes](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47615311154/artifacts/15972649133) are retained separately.
 
 The source review found no mathematical obstruction for the supplied regions. A generic new disk interface is unnecessary: members of the existing Dottie disk family fit the proved regions, and the existing weighted completeness theorem applies to the actual continuations.
 
 ## Modules and build order
 
-1. Compile `DedekindWeightedDottieSamples` and `DedekindWeightedDottieCompleteness` from `verification/stable-weighted-dottie-scope/source`, preserving those module names.
+1. Compile the 65 pinned public inputs, then `DedekindWeightedDottieSamples`, `DedekindWeightedDottieCompleteness`, and `WeightedDottieForwardAudit` from `verification/stable-weighted-dottie-scope/source`, preserving those module names.
 2. Compile `DottieReinforcementCore.lean`.
 3. Compile `DottieHeight100Reinforcement.lean`.
-4. Compile the census-specific dependency closure for `DedekindDiscriminant23ThirtyOneCount`, retaining registered stable owners for shared imports.
-5. Compile `DottieHeight31Reinforcement.lean`.
-6. Compile `DottieCertificateReinforcement.lean`.
+4. Materialize and independently check the required Hu proof provider using `verification/hu-native/run-native-provider.sh` and the exact authenticated original export. `HuTransportedProof` is a generated proof module, not an ordinary source-file owner.
+5. Compile the census-specific dependency closure for `DedekindDiscriminant23ThirtyOneCount`, using the nine documented count-only scoped files and retaining registered stable owners for shared imports.
+6. Compile `DottieHeight31Reinforcement.lean`.
+7. Compile `DottieCertificateReinforcement.lean`.
 
 This order allows the height-100 connection to be checked before a census-specific source-port issue could block the entire integration.
 
@@ -22,9 +27,11 @@ This order allows the height-100 connection to be checked before a census-specif
 - Root Lake `StableHeight100StripBand`, lines 2386–2391: `stable-ports/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23Height100StripBand.lean`.
 - Root Lake `StableDirectAbelianScope`, lines 2120–2125: `stable-ports/validation/prime-cylinder/DirectAbelianScope.lean`.
 - The two weighted certificate modules deliberately have scoped owners outside root Lake. Their `verification/stable-weighted-dottie-scope/REPLAY.md` identifies the public import roots and separate object directory.
-- No root Lake owner for `DedekindDiscriminant23ThirtyOneCount` was found. Its original source is under `validation/dottie-score/dedekind-mixed-theta/`. This closure needs scoped compilation or a faithful explicit port.
+- No root Lake owner for `DedekindDiscriminant23ThirtyOneCount` was found. Its original source is under `validation/dottie-score/dedekind-mixed-theta/`. The nine files in `scoped-count31/` retain the finite-count proofs and remove documented downstream global-equivalence tails. `scoped-count31/provenance.json` records whole-file hashes, original Git blobs, and exact retained byte ranges; the driver verifies them before compilation.
 
 Use the scoped weighted modules here, not the originals with additional global zero-free imports. The scoped versions retain exactly the local certificate and completeness required for these adapters.
+
+The finite full-strip count itself still requires `discriminant23_character_ne_zero_above_seven_eighths` and its underlying continuation nonvanishing supplier. Those dependencies are retained and separately included in the axiom audit. Omitting the weighted global reverse-equivalence tail does not omit this required finite-count input. The producer name “native” refers to original-proof transport; it does not grant a `native_decide` or extra-axiom exception.
 
 ## Height-100 connection
 
@@ -76,7 +83,7 @@ All modules contain full `#check @...` and `#print axioms ...` directives. Prese
 
 ## Remaining scope
 
-This closes a concrete composition of existing independently supplied results into the existing weighted finite-sample interface. It does not assert the all-height sextic cover or universal ERH. Any compilation failure must be diagnosed first as a scope/source-owner problem, an omitted adapter lemma, or an elaboration issue; no missing mathematical proof should be inferred from an initial failed build.
+The proposed composition connects the supplied finite regions to the existing weighted finite-sample interface; its new adapters remain unverified until the GitHub acceptance gates pass. It does not assert the all-height sextic cover or universal ERH. The first run exposed the two lemma-name errors described above and did not assess the later supplier stages. The workflow permits only the standard axiom set `propext`, `Classical.choice`, and `Quot.sound`, and writes `accepted.json` only after all required builds, type/axiom checks, and independent replays succeed.
 
 Primary source paths are the scoped weighted modules, `lean-ideal73/DottieDyadicGeometry.lean`, the registered stable height-100 endpoint, original `DedekindDiscriminant23ThirtyOneCount.lean`, registered stable `DirectAbelianScope.lean`, and original `DedekindDiscriminant23DirichletReduction.lean`.
 
