@@ -76,10 +76,66 @@ if [[ "$mode" != finish ]]; then
   admit before-standalone-proof-stream 3 12
   stream_args=()
   if [[ "$mode" == transport-full ]]; then stream_args+=(--full-stream); fi
+  mkdir "$work/quarantine"
+  set +e
   python3 "$control/axiom_main_gate.py" stream "$work/input" "${stream_args[@]}" | \
     /usr/bin/time -v -o "$work/logs/transport.resources.txt" \
     lean -j1 -M11500 --tstack=65536 --run "$control/AxiomMainNativeReplay.lean" \
-      proof-stdin "$work/objects/AxiomDedekindTransportedProof.olean" > "$work/logs/transport.log" 2>&1
+      proof-stdin "$work/objects/AxiomDedekindTransportedProof.olean" "$work/quarantine" \
+      > "$work/logs/transport.log" 2>&1
+  transport_status=("${PIPESTATUS[@]}")
+  set -e
+  python3 - "$work/quarantine/transport-status.json" "${transport_status[@]}" <<'PY'
+import json,sys
+with open(sys.argv[1], 'x') as target:
+    json.dump({'accepted': False, 'streamExitCode': int(sys.argv[2]),
+               'transportExitCode': int(sys.argv[3])}, target, indent=2)
+    target.write('\n')
+PY
+  transport_failed=0
+  for status in "${transport_status[@]}"; do
+    if (( status != 0 )); then transport_failed=1; fi
+  done
+  candidate="$work/quarantine/AxiomDedekindTransportedCandidate.olean"
+  if [[ -f "$candidate" ]]; then
+    # A candidate is deliberately distinct from the accepted provider. On the
+    # mismatch path, attempt an exact-object replay and preserve its result.
+    replay_attempted=false
+    candidate_status=125
+    if (( transport_failed != 0 )) && admit before-candidate-independent-replay 2 12; then
+      replay_attempted=true
+      set +e
+      timeout --signal=TERM --kill-after=30s 30m env \
+        LEAN_PATH="$work/quarantine:$LEAN_PATH" \
+        ERH_BATCH_MODULE=AxiomDedekindTransportedCandidate ERH_BATCH_OLEAN="$candidate" \
+        lean -j1 -M10500 --tstack=65536 "$control/ReplayOne.lean" \
+        > "$work/quarantine/candidate-independent-replay.log" 2>&1
+      candidate_status=$?
+      set -e
+      if (( candidate_status == 0 )) && ! grep -Fx \
+          'KERNEL_REPLAY AxiomDedekindTransportedCandidate' "$work/quarantine/candidate-independent-replay.log"; then
+        candidate_status=1
+      fi
+    fi
+    python3 - "$work/quarantine/candidate-independent-replay.json" "$replay_attempted" "$candidate_status" <<'PY'
+import json,sys
+with open(sys.argv[1], 'x') as target:
+    attempted = sys.argv[2] == 'true'
+    code = int(sys.argv[3])
+    json.dump({'accepted': False, 'attempted': attempted, 'exitCode': code if attempted else None,
+               'independentCandidateReplayPassed': attempted and code == 0,
+               'providerIssued': False}, target, indent=2)
+    target.write('\n')
+PY
+    python3 "$control/hygiene_checkpoint.py" seal "$repo" "$work"
+  elif (( transport_failed == 0 )); then
+    echo 'The hygiene transport succeeded without preserving its candidate checkpoint.' >&2
+    exit 1
+  fi
+  if (( transport_failed != 0 )); then
+    echo 'The exact transport gate failed; only quarantined diagnostic evidence is retained.' >&2
+    exit 1
+  fi
   grep -F AXIOM_MAIN_ORIGINAL_NATIVE_TYPE "$work/logs/transport.log"
   admit before-standalone-independent-replay 2 12
   replay AxiomDedekindTransportedProof 10500
@@ -96,3 +152,4 @@ build DedekindZetaZeroFree.Main 6500
 replay DedekindZetaZeroFree.Main 9000
 lean -j1 -M6500 --tstack=65536 "$control/AuditAxiomMain.lean" > "$work/logs/audit.log" 2>&1
 python3 "$control/axiom_main_gate.py" issue "$work"
+
