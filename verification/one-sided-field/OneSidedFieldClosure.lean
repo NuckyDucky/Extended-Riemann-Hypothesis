@@ -24,6 +24,12 @@ lsernau/grh-lean, grh-compact/src/New/Main.lean, commit
 The star estimate is an explicit hypothesis used in the first transition. -/
 namespace RationalStar
 
+-- Match the elaboration settings of the pinned compact proof.
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxSynthPendingDepth 3
+set_option maxHeartbeats 4000000
+
 open DirichletCharacter Real Finset Filter Data Parameters ZMod Module
 
 /-- The weak star estimate: budget = f * a * (log b)^3. -/
