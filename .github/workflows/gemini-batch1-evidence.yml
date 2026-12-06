@@ -1,0 +1,41 @@
+name: Gemini Batch 1 repository evidence
+
+on:
+  push:
+    branches: [audit/gemini-batch1-evidence]
+    paths:
+      - '.github/workflows/gemini-batch1-evidence.yml'
+      - 'tools/gemini-audit/batch1_scan.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: audit-control
+          sparse-checkout: tools/gemini-audit
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ad3a3d72eae88eed7826c0e63edd4f48dbed147c
+          path: pinned-source
+          persist-credentials: false
+      - name: Search every tracked and archive-embedded Lean source
+        shell: bash
+        run: |
+          python3 audit-control/tools/gemini-audit/batch1_scan.py \
+            pinned-source "$RUNNER_TEMP/batch1-scan" \
+            --commit ad3a3d72eae88eed7826c0e63edd4f48dbed147c
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: gemini-batch1-whole-repo-scan
+          path: ${{ runner.temp }}/batch1-scan
+          if-no-files-found: error
+          retention-days: 30
