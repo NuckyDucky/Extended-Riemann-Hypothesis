@@ -47,23 +47,41 @@
     },
     {
       "id": "spectral-application-control",
-      "status": "application-continuation-running",
+      "status": "dependencies-and-root-replays-passed-auditor-memory-limited",
       "field": "modelSpectrum",
       "runId": 47645913062,
-      "scope": "The old application job exhausted 170 minutes after 510/838 modules before the actual application graph. The new continuation authenticates cached work and retains all three fresh root replays, the full 19-target private dependency graph and actual imported-RH positive control. No new application acceptance yet.",
+      "scope": "All 838 modules and three fresh original-root replays completed. The compiled full declaration auditor hit the -M11000 interpreter memory threshold with exit -6; its actual imported-RH positive control remains unaccepted. The separate accepted 18-target core is unchanged.",
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062",
-      "continuation": "Application-only continuation running; separate original core workflow matrix is not dispatched.",
+      "continuation": "Completed dependency continuation; checkpoint is reusable only after source/options/import/object/dependency authentication. Full application-control acceptance is still required.",
       "failedRunId": 47627313172,
       "failedJobId": 146011749004,
       "sourceCommit": "c5bbff4f44405150c8f041d274a9f7a1b1caa79f",
       "workId": "spectral-application-continuation",
       "jobId": 146070809038,
       "smokeJobId": 146070682742,
-      "observedAtUTC": "2026-12-06T11:51:46Z",
+      "observedAtUTC": "2026-12-06T19:07:53Z",
       "hostedSmokePassed": true,
       "inputAuthenticationPassed": true,
       "inputPreservationPassed": true,
-      "priorTimeoutEvidence": "../../verification/bridge-status-20261206/evidence/spectral-application-timeout/provenance.json"
+      "priorTimeoutEvidence": "../../verification/bridge-status-20261206/evidence/spectral-application-timeout/provenance.json",
+      "completedModuleCount": 838,
+      "restoredModuleCount": 510,
+      "newlyCompiledModuleCount": 328,
+      "independentReplayRoots": [
+        "SuperZeta.UnitSpectrum",
+        "SuperZeta.MellinRootPeeling",
+        "SpectralDirichletApplication"
+      ],
+      "failureClass": "Lean-interpreter-memory-limit-in-declaration-auditor",
+      "auditorExitCode": -6,
+      "auditorElapsedSeconds": 92.2942881300005,
+      "leanMemoryArgument": "-M11000",
+      "preciseAllocationPhaseObserved": false,
+      "actualApplicationPositiveControlChecked": false,
+      "accepted": false,
+      "dependencyArtifactId": 15992211469,
+      "dependencyArtifactZipSha256": "c53e7664601917ad5daf846abb8487da802a5e29465264fde116a6ef661584f3",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/spectral-auditor-memory/provenance.json"
     },
     {
       "id": "theta-circle-character",
@@ -117,22 +135,41 @@
     },
     {
       "id": "hu-relocated-proof",
-      "status": "kernel-replay-and-root-identity-passed",
+      "status": "original-identity-and-independent-candidate-replay-passed",
       "field": "Every number field and its unitary Hecke characters, in the transported signature",
-      "runId": 47635869850,
+      "runId": 47652015879,
       "declarations": 139353,
-      "evidence": "../../verification/bridge-status-20261206/evidence/hu/diagnostics/replay-status.json",
-      "scope": "Five helper auxiliaries plus public helpers, anchors and original renamed root identity passed. No post-interface axiom/provider acceptance yet.",
-      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850"
+      "evidence": "../../verification/bridge-status-20261206/evidence/hu-memory-final/provenance.json",
+      "scope": "One-shot original selected-map replay, original root/public-helper/five-auxiliary/anchor identity gates and fresh saved-candidate replay passed. Exact native statement has a completed mismatch; no native provider accepted.",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47652015879",
+      "historicalResult": {
+        "id": "hu-relocated-proof",
+        "status": "kernel-replay-and-root-identity-passed",
+        "field": "Every number field and its unitary Hecke characters, in the transported signature",
+        "runId": 47635869850,
+        "declarations": 139353,
+        "evidence": "../../verification/bridge-status-20261206/evidence/hu/diagnostics/replay-status.json",
+        "scope": "Five helper auxiliaries plus public helpers, anchors and original renamed root identity passed. No post-interface axiom/provider acceptance yet.",
+        "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850"
+      },
+      "jobId": 146090129672,
+      "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "selectedOriginalDeclarations": 139353,
+      "savedDeclarations": 139392,
+      "root": "HuArchived.HeckeSevenEighths.heckeL_zeroFree",
+      "candidateModule": "HuTransportedCandidate",
+      "candidateObjectSha256": "89c396476a097c498862ebd3c68c75f5d0c3c95f4e060a313153cc0a9ab31c22",
+      "independentCandidateReplayPassed": true,
+      "acceptedNativeProvider": false
     },
     {
       "id": "hu-native-provider",
-      "status": "latest-attempt-memory-limited-native-interface-open",
+      "status": "confirmed-native-statement-mismatch-candidate-replay-passed",
       "field": "Every number field and unitary Hecke character",
-      "runId": 47635869850,
+      "runId": 47652015879,
       "workId": "hu-interface-continuation",
       "quantifiers": "Continuation with at most one simple pole on Re(s)=1; correct Dirichlet coefficients for Re(s)>1; nonvanishing for Re(s)>7/8 away from that pole.",
-      "comparisonClassification": "Old final gate used isDefEqGuarded, which maps both false and exceptions to false. The failure does not distinguish mismatch from comparison error.",
+      "comparisonClassification": "Completed mismatch in both transport and fresh candidate inspection; no exception or timeout in the fresh comparison.",
       "acceptancePending": [
         "exact native statement",
         "transitive root axiom gate",
@@ -140,28 +177,77 @@
         "independent object and entry replays",
         "native provider receipt"
       ],
-      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47635869850",
+      "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47652015879",
       "latestAttempt": {
-        "runId": 47644302412,
-        "jobId": 146065571459,
+        "runId": 47652015879,
+        "jobId": 146090129672,
+        "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
         "status": "completed",
         "conclusion": "failure",
-        "failureClass": "Lean memory ceiling before kernel replay",
+        "failureClass": "genuine-exact-native-interface-mismatch",
         "leanMemoryArgument": "-M13000",
-        "elapsed": "32:10.93",
-        "maximumResidentSetKiB": 13312452,
+        "elapsed": "2:33:19",
+        "maximumResidentSetKiB": 14925644,
         "exitCode": 1,
-        "kernelReplayCompleted": false,
-        "kernelReplayStartMarkerPresent": false,
-        "candidatePresentInPublishedObjectsArtifact": false,
-        "providerPresentInPublishedObjectsArtifact": false,
-        "objectsArtifactId": 15986553471,
-        "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-continuation-final/provenance.json",
-        "exactNativeComparisonReached": false,
-        "candidateSaved": false,
-        "providerIssued": false
+        "kernelReplayCompleted": true,
+        "sourceIdentityChecksPassed": true,
+        "postReplayHelperAndAnchorChecksPassed": true,
+        "candidateSaved": true,
+        "candidateArtifactId": 15995084375,
+        "candidateArtifactZipSha256": "47938d7d180b10380bf3f583d9e20c7aba7db33b4ce52da834849ef4535761e2",
+        "independentCandidateReplay": {
+          "passed": true,
+          "exitCode": 0,
+          "elapsed": "35:42.40",
+          "maximumResidentSetKiB": 8402152,
+          "logSha256": "80a470e078347c60cce52ecd26b06b456934eda6dbed6cd05421341910b7aa69"
+        },
+        "exactNativeComparisonReached": true,
+        "exactTarget": "HeckeSevenEighths.heckeL_zeroFreeStatement",
+        "comparisonCompleted": true,
+        "comparisonStatus": "mismatch",
+        "providerIssued": false,
+        "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-memory-final/provenance.json",
+        "measuredWholeProcessMemoryReductionEstablished": false
       },
-      "scope": "The earlier run 47635869850 retains its completed in-memory replay/root identity. The latest continuation stopped after closure selection and raw-statement export, before kernel replay; it supplies no new exact-interface verdict or candidate for reuse."
+      "scope": "One-shot original selected-map replay, original root/public-helper/five-auxiliary/anchor identity gates and fresh saved-candidate replay passed. Exact native statement has a completed mismatch; no native provider accepted.",
+      "historicalGuardedComparison": {
+        "runId": 47635869850,
+        "classification": "Old final gate used isDefEqGuarded, which maps both false and exceptions to false. The failure does not distinguish mismatch from comparison error."
+      },
+      "attemptHistory": [
+        {
+          "runId": 47644302412,
+          "jobId": 146065571459,
+          "status": "completed",
+          "conclusion": "failure",
+          "failureClass": "Lean memory ceiling before kernel replay",
+          "leanMemoryArgument": "-M13000",
+          "elapsed": "32:10.93",
+          "maximumResidentSetKiB": 13312452,
+          "exitCode": 1,
+          "kernelReplayCompleted": false,
+          "kernelReplayStartMarkerPresent": false,
+          "candidatePresentInPublishedObjectsArtifact": false,
+          "providerPresentInPublishedObjectsArtifact": false,
+          "objectsArtifactId": 15986553471,
+          "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-continuation-final/provenance.json",
+          "exactNativeComparisonReached": false,
+          "candidateSaved": false,
+          "providerIssued": false
+        }
+      ],
+      "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "jobId": 146090129672,
+      "comparisonCompleted": true,
+      "matches": false,
+      "candidateAxioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "independentCandidateReplayPassed": true,
+      "providerIssued": false
     },
     {
       "id": "dottie-common",
@@ -518,8 +604,8 @@
       "sourceCommit": "c5bbff4f44405150c8f041d274a9f7a1b1caa79f",
       "runId": 47645913062,
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645913062",
-      "status": "running",
-      "acceptance": "pending",
+      "status": "completed",
+      "acceptance": "not-issued",
       "purpose": "Resume the actual spectral application audit using authenticated completed dependencies, with the full 19-target graph and actual imported-RH positive control.",
       "previousRunId": 47627313172,
       "previousFailedJobId": 146011749004,
@@ -545,18 +631,30 @@
         "staticChecks": 19,
         "independentReview": true
       },
-      "observed": "All 26 hosted Python fixtures/source gates and Lean auditor smoke passed. The main job authenticated and preserved the original input for 30 days, and is resuming remaining modules/full replays/audit. No application acceptance issued.",
+      "observed": "All 838 modules and three fresh original-root replays completed. The compiled full declaration auditor hit the -M11000 interpreter memory threshold with exit -6; its actual imported-RH positive control remains unaccepted. The separate accepted 18-target core is unchanged.",
       "jobId": 146070809038,
       "smokeJobId": 146070682742,
-      "observedAtUTC": "2026-12-06T11:51:46Z",
-      "latestMetadataObservation": {
+      "observedAtUTC": "2026-12-06T19:07:53Z",
+      "previousMetadataObservation": {
         "observedAtUTC": "2026-12-06T12:56:41Z",
         "jobId": 146070809038,
         "status": "in_progress",
         "smokeJobId": 146070682742,
         "smokeConclusion": "success",
         "applicationAcceptanceIssued": false
-      }
+      },
+      "conclusion": "failure",
+      "completedModuleCount": 838,
+      "independentReplayRoots": [
+        "SuperZeta.UnitSpectrum",
+        "SuperZeta.MellinRootPeeling",
+        "SpectralDirichletApplication"
+      ],
+      "actualApplicationPositiveControlChecked": false,
+      "failureClass": "Lean-interpreter-memory-limit-in-declaration-auditor",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/spectral-auditor-memory/provenance.json",
+      "reusableDependencyArtifactId": 15992211469,
+      "reusableDependencyArtifactZipSha256": "c53e7664601917ad5daf846abb8487da802a5e29465264fde116a6ef661584f3"
     },
     {
       "id": "axiom-native-component-probes",
@@ -628,8 +726,8 @@
       "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
       "runId": 47652015879,
       "runUrl": "https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47652015879",
-      "status": "hosted-smoke-passed-main-started",
-      "observedAtUTC": "2026-12-06T12:56:41Z",
+      "status": "completed",
+      "observedAtUTC": "2026-12-06T19:07:53Z",
       "acceptance": "not-issued",
       "accepted": false,
       "providerIssued": false,
@@ -641,7 +739,8 @@
         "completeWitnessCapsuleRetained": true,
         "nameOnlyConsumingLoop": true,
         "oneShotKernelReplayUnchanged": true,
-        "measuredMemoryReductionEstablished": false
+        "measuredMemoryReductionEstablished": false,
+        "fullReplayAtUnchangedMemoryCapEstablished": true
       },
       "smokeJobId": 146089992534,
       "jobId": 146090129672,
@@ -654,17 +753,33 @@
       "leanDriverElaborationPassed": true,
       "kernelRelocationSmokePassed": true,
       "smokeArtifactUploadPassed": true,
-      "observed": "Cheap smoke passed all source/configuration checks, 43 fixtures, full driver elaboration, kernel relocation smoke and artifact upload. The main job checked out the exact source, passed source/configuration checks, and is installing the compiler. Original-export authentication/download and full replay remain pending at this observation.",
-      "exportAuthenticationReached": false,
-      "exportDownloaded": false,
-      "kernelReplayCompleted": false,
+      "observed": "One-shot original selected-map replay, original root/public-helper/five-auxiliary/anchor identity gates and fresh saved-candidate replay passed. Exact native statement has a completed mismatch; no native provider accepted.",
+      "exportAuthenticationReached": true,
+      "exportDownloaded": true,
+      "kernelReplayCompleted": true,
       "memoryReductionMeasured": false,
-      "exactNativeComparisonReached": false,
+      "exactNativeComparisonReached": true,
       "acceptanceScope": "Source-lifetime changes only. Original root, helper, anchor, axiom, exact-interface, independent replay and provider gates remain required; no theorem or provider acceptance is claimed.",
       "initialRunId": 47651851346,
       "initialSourceCommit": "7b12486ffd66460d0a421cbc327297ba745687fd",
       "previousFailure": "The first attempt passed the 31 and 12 hosted fixture groups and all pins, then Lean rejected a partial application of row.startsWith at HuNativeReplay.lean:600:40. The provider job was skipped before original-export download.",
-      "retryChange": "Only the memory logger predicate was changed to an explicit String lambda; replay and acceptance gates are unchanged."
+      "retryChange": "Only the memory logger predicate was changed to an explicit String lambda; replay and acceptance gates are unchanged.",
+      "previousMetadataObservation": {
+        "observedAtUTC": "2026-12-06T12:56:41Z",
+        "status": "hosted-smoke-passed-main-started",
+        "observed": "Cheap smoke passed all source/configuration checks, 43 fixtures, full driver elaboration, kernel relocation smoke and artifact upload. The main job checked out the exact source, passed source/configuration checks, and is installing the compiler. Original-export authentication/download and full replay remain pending at this observation.",
+        "exportAuthenticationReached": false,
+        "kernelReplayCompleted": false
+      },
+      "conclusion": "failure",
+      "comparisonCompleted": true,
+      "comparisonStatus": "mismatch",
+      "candidateSaved": true,
+      "independentCandidateReplayPassed": true,
+      "failureClass": "genuine-exact-native-interface-mismatch",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-memory-final/provenance.json",
+      "selectedOriginalDeclarations": 139353,
+      "savedDeclarations": 139392
     }
   ],
   "broaderAnalyticConnections": [
@@ -1498,29 +1613,55 @@
       "rawEvidenceAndLabelledExcerptsDistinguished": true,
       "accepted": false,
       "providerIssued": false
+    },
+    "hu-memory-final": {
+      "path": "../../verification/bridge-status-20261206/evidence/hu-memory-final/",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/hu-memory-final/provenance.json",
+      "provenanceSha256": "7217e22b05050d9f684bf6574203131147ac45e59c82fa26595257d8e7f6a8fc",
+      "sourceRun": 47652015879,
+      "sourceCommit": "4e7285406df51c81dd7ee9b640ee03771d2f8767",
+      "artifactId": 15996084683,
+      "artifactBytes": 5914817,
+      "artifactZipSha256": "0463b2682e787e66d0b27cde3cb3e5ad1e7c9c760d7d0b156ff83cede903d7a0",
+      "retainedOriginalFiles": 26,
+      "scope": "One-shot original selected-map replay, original root/public-helper/five-auxiliary/anchor identity gates and fresh saved-candidate replay passed. Exact native statement has a completed mismatch; no native provider accepted.",
+      "accepted": false,
+      "rawEvidenceAndLabelledExcerptsDistinguished": true
+    },
+    "spectral-auditor-memory": {
+      "path": "../../verification/bridge-status-20261206/evidence/spectral-auditor-memory/",
+      "provenancePath": "../../verification/bridge-status-20261206/evidence/spectral-auditor-memory/provenance.json",
+      "provenanceSha256": "2043d716de14157a6f6b63c104a589e36d7a7b3d6a7f7e0f3e81c24dff7ea9e6",
+      "sourceRun": 47645913062,
+      "sourceCommit": "c5bbff4f44405150c8f041d274a9f7a1b1caa79f",
+      "artifactId": 15992220626,
+      "artifactBytes": 2144168,
+      "artifactZipSha256": "d81cb640911570fbdcb4eaad44cd183c1b1543149a0f93e8223838a5eee92814",
+      "retainedOriginalFiles": 16,
+      "scope": "All 838 modules and three fresh original-root replays completed. The compiled full declaration auditor hit the -M11000 interpreter memory threshold with exit -6; its actual imported-RH positive control remains unaccepted. The separate accepted 18-target core is unchanged.",
+      "accepted": false,
+      "rawEvidenceAndLabelledExcerptsDistinguished": true
     }
   },
   "nextWorkOrder": [
-    "Complete the separate actual spectral application-control continuation; conditional Dottie and algebraic finite-idele bridges are now accepted.",
-    "Complete the queued Hu memory-lifetime repair through unchanged replay/interface/provider gates first. Afterwards use the completed Axiom component evidence to inspect the actual archived/native HasFDerivAtFilter declarations and pursue a checked compatibility proof; no Axiom repair or unchanged full transport is queued.",
-    "When a native Hu provider is accepted, resume original Dottie FiniteClass/Height 31/Complete from authenticated completed inputs.",
-    "Complete actual finite-to-full-idele/HeckeChar compatibility before consuming the accepted cubic adapter.",
-    "Treat the signed sextic complement and cofinal Gaussian/sextic bounds as separate analytic obligations."
+    "Hu: reuse the authenticated complete candidate for bounded actual declaration/component inspection; inspect types, values, kinds and constructor fields before any checked native compatibility theorem. Do not repeat original full transport.",
+    "Spectral: test bounded graph-memory and full-report streaming repair in hosted smoke, authenticate the completed 838-module checkpoint, then retain all three fresh root replays and full 19-target application/control gates.",
+    "Axiom: inspect actual archived/native HasFDerivAtFilter declarations including inductive kind and fields; old omission alone establishes neither kind nor sole responsibility. No unchanged full transport.",
+    "When a native Hu provider is accepted, resume original Dottie FiniteClass/Height31/Complete from authenticated inputs. Existing finite and conditional bridges remain scoped.",
+    "Complete actual finite-to-full-idele/HeckeChar compatibility before consuming the accepted cubic adapter; keep F23, L23 and QuarticModel.K distinct.",
+    "Treat signed sextic complement and cofinal Gaussian/sextic bounds as separate unsupplied analytic obligations."
   ],
   "localLeanExecuted": false,
   "observationScope": "Snapshot at review handoff: active work can change after this document. Completed acceptance records are retained separately from current source preparation and queued/running diagnostics.",
   "latestQueueObservation": {
-    "observedAtUTC": "2026-12-06T12:56:41Z",
-    "observedDuring": "Subsequent handoff update after published map 9767040305a30acb7e7b3a6a3b092eb6c6dc5ab0",
-    "selectedActiveWorkflowRuns": [
-      47645913062,
-      47652015879
-    ],
+    "observedAtUTC": "2026-12-06T19:07:53Z",
+    "observedDuring": "Completed-outcome review after map commit 11cbe0fe8694ed31685afd35de9887d3006a5376",
+    "selectedActiveWorkflowRuns": [],
     "newlyCompletedWorkflowRuns": [
-      47648330927,
-      47651851346
+      47652015879,
+      47645913062
     ],
-    "scope": "Selected workflow/job metadata refreshed for the handoff. Hu smoke passed and its main job has started; spectral main job 146070809038 remains in progress and smoke job 146070682742 remains successful. This is not a new repository-wide census.",
+    "scope": "Selected run/job metadata confirms both tracked runs completed. Only their new completed evidence was inspected. Hu candidate replay passed and native target mismatched; spectral dependency/root stages passed and declaration auditor exhausted memory. This is not a new repository-wide census.",
     "furtherChecksRecordedSeparately": true
   },
   "subsequentQueueAnnotations": [
@@ -1598,6 +1739,20 @@
       ],
       "noNewQueuesRequested": true,
       "scope": "Current workflow states from the latest GitHub metadata read. The historical 1057-run census and earlier observation snapshots remain unchanged."
+    },
+    {
+      "observedAtUTC": "2026-12-06T12:56:41Z",
+      "observedDuring": "Subsequent handoff update after published map 9767040305a30acb7e7b3a6a3b092eb6c6dc5ab0",
+      "selectedActiveWorkflowRuns": [
+        47645913062,
+        47652015879
+      ],
+      "newlyCompletedWorkflowRuns": [
+        47648330927,
+        47651851346
+      ],
+      "scope": "Selected workflow/job metadata refreshed for the handoff. Hu smoke passed and its main job has started; spectral main job 146070809038 remains in progress and smoke job 146070682742 remains successful. This is not a new repository-wide census.",
+      "furtherChecksRecordedSeparately": true
     }
   ]
 }
