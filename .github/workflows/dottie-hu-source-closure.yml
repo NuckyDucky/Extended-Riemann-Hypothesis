@@ -7,6 +7,7 @@ on:
       - '.github/workflows/dottie-hu-source-closure.yml'
       - 'verification/dottie-hu-compatible/source_closure_probe.py'
       - 'verification/dottie-hu-compatible/tests/test_source_closure.py'
+      - 'verification/dottie-hu-compatible/axiom-source-frontier.json'
   workflow_dispatch:
 
 permissions:
@@ -55,6 +56,19 @@ jobs:
           assert data["sourceGraphReadyForKernelCompilation"] is False
           assert "DedekindZetaZeroFree.LFunctions.Hecke.ExteriorIdealEulerProducts" in data["resolved"]
           assert data["resolved"]["DedekindZetaZeroFree.LFunctions.Hecke.ExteriorIdealEulerProducts"]["owner"] == "pinned-AxiomMath-upstream-source-needs-compatibility-build"
+          plan=json.load(open("verification/dottie-hu-compatible/axiom-source-frontier.json"))
+          assert plan["schema"] == "dottie-hu-axiom-source-frontier-v1"
+          assert plan["accepted"] is False and plan["kernelReplayPerformed"] is False
+          assert plan["axiomCommit"] == data["axiomSourceCommit"]
+          assert plan["resolvedSourceModules"] == data["resolvedModuleCount"]
+          assert plan["unresolvedSourceNames"] == data["unresolvedModuleCount"]
+          assert plan["boundedSourceScanTruncated"] == data["boundedScanTruncated"]
+          assert set(plan["sourceFiles"]) == set(data["axiomSourcesNeedingCompatibilityBuild"])
+          for module, record in plan["sourceFiles"].items():
+              actual=data["resolved"][module]
+              for field in ("sha256", "gitBlob", "bytes"):
+                  assert actual[field] == record[field], module + " " + field
+          print("DOTTIE_AXIOM_EXACT_FIVE_SOURCE_FRONTIER_AUTHENTICATED")
           print("DOTTIE_AXIOM_EXTERNAL_OWNER_IDENTIFIED_SOURCE_ONLY")
           PY
       - name: Preserve exact source map even when unresolved
