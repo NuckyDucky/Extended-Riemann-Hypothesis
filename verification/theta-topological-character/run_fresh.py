@@ -23,6 +23,7 @@ from source_guard import validate
 
 HERE = Path(__file__).resolve().parent
 OLD = HERE.parent / "theta-character-bridge"
+CM = HERE.parent / "theta-cm-character"
 # Verify the inherited Python implementations before importing/executing them.
 INITIAL_SOURCE_REPORT = validate(HERE.parent.parent)
 sys.path.insert(0, str(OLD))
@@ -39,10 +40,52 @@ def load_module(name: str, path: Path):
 base = load_module("erh_original_theta_audit", OLD / "run_audit.py")
 serial = base.serial
 environment = load_module("erh_full_rebuild_environment", HERE.parent / "full-rebuild" / "environment.py")
+cm_guard = load_module("erh_theta_cm_source_guard", CM / "source_guard.py")
+
+EXPECTED_ROOTS = (
+    "ThetaClassCharacterBridge", "Discriminant23ThetaCharacter",
+    "Discriminant23FiniteIdeleCharacter", "Discriminant23TopologicalCharacter",
+    "Discriminant23CMHeckeCharacter",
+)
+EXPECTED_ADAPTER_SOURCES = {
+    **{name: f"verification/theta-character-bridge/source/{name}.lean"
+       for name in EXPECTED_ROOTS[:3]},
+    EXPECTED_ROOTS[3]: "verification/theta-topological-character/source/Discriminant23TopologicalCharacter.lean",
+    EXPECTED_ROOTS[4]: "verification/theta-cm-character/source/Discriminant23CMHeckeCharacter.lean",
+}
+
+
+def stage_plan(topological, cm):
+    """Append the two concrete continuations without changing prior targets."""
+    selected = (*base.STAGES, *(
+        (spec["stage"], spec["roots"][0], tuple(spec["targets"]), tuple(spec["printDefinitions"]))
+        for spec in (topological, cm)
+    ))
+    if tuple(module for _, module, _, _ in selected) != EXPECTED_ROOTS:
+        raise ValueError("The five exact theta roots must be retained in order.")
+    if len({stage for stage, _, _, _ in selected}) != 5:
+        raise ValueError("Every theta stage must have its own receipt identity.")
+    targets = [target for _, _, names, _ in selected for target in names]
+    if (tuple(len(names) for _, _, names, _ in selected) != (12, 9, 13, 24, 11)
+            or len(targets) != 69 or len(set(targets)) != 69):
+        raise ValueError("All preceding 58 targets and 11 unique CM targets are required.")
+    owners = {}
+    for spec in (topological, cm):
+        for key in ("priorAdapterSources", "newModuleSources"):
+            for module, relative in spec.get(key, {}).items():
+                if module in owners:
+                    raise ValueError(f"Multiple continuation source owners for {module}")
+                owners[module] = relative
+    if owners != EXPECTED_ADAPTER_SOURCES:
+        raise ValueError("Every adapter must retain its exact reviewed source owner.")
+    return selected, owners
 
 
 class FreshThetaAudit(base.ThetaAudit):
     def __init__(self, options):
+        # Check the raw checkout paths before the inherited constructor resolves
+        # them, so a symlinked source root cannot evade the CM source guard.
+        cm_guard.validate(options.changes, options.repo, options.changes)
         # The old constructor only initializes state. Its setup, checkpoint
         # restoration and cache path are not called by this subclass.
         options.stage = "finite-idele"
@@ -50,21 +93,20 @@ class FreshThetaAudit(base.ThetaAudit):
         options.checkpoint_receipt = None
         options.allow_fresh = True
         super().__init__(options)
-        specification = json.loads((HERE / "stage.json").read_text())
-        new_stage = (
-            specification["stage"], specification["roots"][0],
-            tuple(specification["targets"]), tuple(specification["printDefinitions"]),
-        )
-        self.specification = specification
-        self.selected = (*base.STAGES, new_stage)
+        self.specification = json.loads((HERE / "stage.json").read_text())
+        self.cm_specification = json.loads((CM / "stage.json").read_text())
+        self.selected, self.adapter_sources = stage_plan(self.specification, self.cm_specification)
         self.roots = tuple(module for _, module, _, _ in self.selected)
-        self.options.stage = "all-four-fresh"
+        self.options.stage = "all-five-fresh"
         self.context.update(
             audit="full clean theta character rebuild",
-            mode="full-clean-theta", selectedStage="all-four-fresh",
+            mode="full-clean-theta", selectedStage="all-five-fresh",
             requestedRoots=list(self.roots),
+            freshNamedTargetCount=69, freshIndependentRootReplayCount=5,
             continuationRunnerSha256=serial.digest(Path(__file__)),
             environmentVerifierSha256=serial.digest(HERE.parent / "full-rebuild" / "environment.py"),
+            cmStageManifestSha256=serial.digest(CM / "stage.json"),
+            cmSourceGuardSha256=serial.digest(CM / "source_guard.py"),
             checkpointRestorationAllowed=False,
             priorTheoremAcceptanceReused=False,
         )
@@ -76,6 +118,8 @@ class FreshThetaAudit(base.ThetaAudit):
             raise ValueError("Historical dependency checkpoints are forbidden in this full rebuild.")
         source_report = validate(self.changes)
         serial.save(self.evidence / "source-boundary-checks.json", source_report)
+        cm_source_report = cm_guard.validate(self.changes, self.repo, self.changes)
+        serial.save(self.evidence / "cm-source-boundary-checks.json", cm_source_report)
         actual_changes = self.capture(["git", "-C", self.changes, "rev-parse", "HEAD"])
         if actual_changes != os.environ.get("GITHUB_SHA"):
             raise ValueError("The continuation checkout is not the current workflow source SHA.")
@@ -114,12 +158,13 @@ class FreshThetaAudit(base.ThetaAudit):
             freshRepoBuild=True, reusedProjectObjects=False,
             mathematicalSourcePin=serial.SOURCE_COMMIT,
             sourceBoundaryReportSha256=serial.digest(self.evidence / "source-boundary-checks.json"),
+            cmSourceBoundaryReportSha256=serial.digest(self.evidence / "cm-source-boundary-checks.json"),
             scope={
-                "proofs": "complete fresh source closure of all four theta stages",
+                "proofs": "complete fresh source closure of all five theta stages",
                 "sourcePin": serial.SOURCE_COMMIT,
                 "acceptance": "fresh exact types, standard-three axiom reports, exact emitted root replay",
                 "assumptions": "the original abstract cubic and anticyclotomic hypotheses remain explicit",
-                "claimLimit": "the new topological/full-idele realization does not supply CMType or conjugation compatibility, theta estimates, or an RH conclusion",
+                "claimLimit": "the new continuous and CM/Hecke realizations do not supply conjugation/class-inversion or anticyclotomic identification, theta estimates, or an RH conclusion",
                 "dependencyReuse": "only the authenticated source-built Mathlib/support foundation from this same workflow run and attempt",
                 "freshTargets": "all original and new adapters compile and replay afresh",
             },
@@ -165,8 +210,7 @@ class FreshThetaAudit(base.ThetaAudit):
 
         self.definitions = {}
         for stage, module, targets, definitions in self.selected:
-            relative = (self.specification["newModuleSources"].get(module)
-                        or self.specification["priorAdapterSources"].get(module))
+            relative = self.adapter_sources.get(module)
             if relative is None:
                 raise ValueError(f"No exact source owner for audited adapter {module}")
             source = self.changes / relative
@@ -180,6 +224,7 @@ class FreshThetaAudit(base.ThetaAudit):
         evidence_code = self.evidence / "audit-source"
         evidence_code.mkdir()
         for path in (Path(__file__), HERE / "stage.json", HERE / "source_guard.py",
+                     CM / "stage.json", CM / "source_guard.py",
                      OLD / "run_audit.py", OLD / "checkpoint.py",
                      base.SHARED_SETUP, base.shared.REINFORCEMENT):
             # Include the parent directory to distinguish the inherited runners.
@@ -212,11 +257,28 @@ class FreshThetaAudit(base.ThetaAudit):
     def run(self):
         super().run()
         original = json.loads((self.evidence / "accepted.json").read_text())
+        expected_targets = {stage: list(targets) for stage, _, targets, _ in self.selected}
+        expected_names = {name for targets in expected_targets.values() for name in targets}
         if (original.get("accepted") is not True
-                or original.get("independentReplayRoots") != list(self.roots)):
+                or original.get("selectedStage") != "all-five-fresh"
+                or original.get("independentReplayRoots") != list(EXPECTED_ROOTS)
+                or original.get("targets") != expected_targets
+                or original.get("axioms") != self.axioms):
             raise ValueError("The inherited exact-root acceptance gates did not all pass.")
-        if len(self.axioms) != sum(len(targets) for _, _, targets, _ in self.selected):
+        if set(self.axioms) != expected_names or len(self.axioms) != 69:
             raise ValueError("The full fresh theta receipt is missing named axiom reports.")
+        # A later stage must not change any of the source inputs checked before
+        # the five builds. The common foundation and inherited replay gates
+        # retain their existing identity and behavior.
+        source_report = self.evidence / "source-boundary-checks.json"
+        cm_source_report = self.evidence / "cm-source-boundary-checks.json"
+        if (serial.digest(source_report) != self.context["sourceBoundaryReportSha256"]
+                or serial.digest(cm_source_report) != self.context["cmSourceBoundaryReportSha256"]):
+            raise ValueError("An initial theta source-boundary report changed during the build.")
+        if (validate(self.changes) != json.loads(source_report.read_text())
+                or cm_guard.validate(self.changes, self.repo, self.changes) !=
+                json.loads(cm_source_report.read_text())):
+            raise ValueError("A reviewed theta source boundary changed during the build.")
         serial.save(self.evidence / "accepted-full-clean-theta.json", {
             **original,
             "allThetaStagesCheckedInThisJob": True,
@@ -227,7 +289,11 @@ class FreshThetaAudit(base.ThetaAudit):
             "runId": os.environ["GITHUB_RUN_ID"],
             "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
             "workflowSha": os.environ["GITHUB_SHA"],
-            "unselectedStageConclusion": "all three original character stages and the new topological stage were checked",
+            "freshNamedTargetCount": 69,
+            "freshIndependentRootReplayCount": 5,
+            "sourceBoundaryReportSha256": self.context["sourceBoundaryReportSha256"],
+            "cmSourceBoundaryReportSha256": self.context["cmSourceBoundaryReportSha256"],
+            "unselectedStageConclusion": "all three original character stages, the topological stage, and the CM/Hecke stage were checked",
         })
 
 

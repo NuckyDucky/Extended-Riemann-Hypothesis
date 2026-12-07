@@ -153,3 +153,39 @@ preserves all five JSON reports, their individual file hashes, the compiler
 version, command outcomes, and immutable run/artifact identities beyond the
 artifact retention window. This result validates the stronger checks; the full
 campaign at the strengthened revision remains a separate acceptance gate.
+
+## Follow the arithmetic connection into a fifth theta stage
+
+Parallel source review identified two facts already present for the actual
+discriminant-23 quadratic field: its degree over `ℚ` is two, and it is totally
+complex. The pinned Mathlib CM-field construction combines those facts with
+the total reality of `ℚ`. The [prepared CM/Hecke stage](../theta-cm-character/README.md)
+uses that construction and retains the original chosen infinite-place
+embeddings when building the upstream `CMType`.
+
+The new adapter packages the prepared continuous character as the exact
+upstream `HeckeChar`. Its remaining targets identify the original finite part,
+cube relation, weight, unramifiedness, prime coefficients and Euler product.
+All four preceding Lean source files and their 58 target declarations retain
+their original bytes and identities. The next theta execution will require
+**69 named targets and five exact-root replays**.
+
+Source guards bind the six original arithmetic/adapter inputs and the new
+source by fingerprint. The runner retains both source-boundary reports and
+rechecks them before final acceptance; it also requires the complete target
+map, all 69 axiom-report names and the five ordered replay roots. The shared
+foundation verifier, registered-module auditor and campaign report gates are
+unchanged by this addition.
+
+**Preparation result:** 24 Python checks passed across the topological,
+integration and CM source-guard suites. Both guards passed against the actual
+pinned inputs; the runner import, workflow YAML and preflight shell syntax
+also passed. Independent review found no remaining integration issue. These
+checks did not execute Lean or issue mathematical acceptance.
+
+The original full campaign remains bound to `f32927e`. The fifth stage is
+recorded with `[skip actions]` for a future complete clean execution, preserving
+the current experiment. Its manifest remains explicitly source-prepared and
+awaiting hosted compilation and independent replay. Actual conjugation of
+ideal classes, the resulting anticyclotomic identity and later quantitative
+theta estimates remain the subsequent arithmetic work.

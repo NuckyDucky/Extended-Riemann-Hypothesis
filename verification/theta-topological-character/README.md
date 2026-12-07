@@ -36,9 +36,14 @@ those of the existing discriminant-23 construction.
 The CM-specific upstream `HeckeChar` type requires a `CMType` realization of
 the actual quadratic field. Applying the accepted cubic theta adapter also
 requires proving that actual field conjugation induces class inversion, hence
-the character's anticyclotomic identity. This continuation does not assume or
-assert those facts. Matching the resulting theta estimates to the sextic
-remainder remains a later quantitative step.
+the character's anticyclotomic identity. This topological source does not
+assume or assert those facts. The separate
+[`theta-cm-character`](../theta-cm-character/README.md) fifth stage now prepares
+the actual CM realization and upstream `HeckeChar`, preserving this source
+and all its existing statements. Conjugation/class inversion and the resulting
+anticyclotomic identity remain open in that stage as well. Matching the
+resulting theta estimates to the sextic remainder remains a later quantitative
+step.
 
 ## Source and audit interface
 
@@ -66,8 +71,14 @@ They cannot accept the new source.
 - A full clean source-closure build policy, including Mathlib source
   dependencies, with no accepted project-object checkpoint restoration.
 
-`run_fresh.py` checks all three previous stages again before the new stage:
-**58 named targets and four independent root replays**. Its explicit setup
+`run_fresh.py` checks all three previous stages again, then this topological
+stage and the separate CM/Hecke stage: **69 named targets and five independent
+root replays**. The original 58 targets and four source files are unchanged.
+Both continuation source guards run against their exact source owners; the CM
+guard also checks the original quadratic-degree and total-complexity sources.
+The final receipt requires the exact five roots and all 69 named axiom reports,
+and both source boundaries are rechecked after the inherited stage gates.
+Its explicit setup
 verifies the current workflow's freshly source-built foundation through
 `verification/full-rebuild/environment.py`; it never calls the original
 cache-fetching setup or checkpoint restorer. GRH and project source modules
@@ -82,7 +93,9 @@ should allow 335 minutes for this command and 360 minutes for the job, retaining
 raw logs and completed stage receipts on failure. These are resource ceilings,
 not completion estimates. The new receipt is
 `accepted-full-clean-theta.json`; it is written only after every compiler,
-axiom and independent-root check has passed.
+axiom and independent-root check has passed. The source-only stage manifests
+remain marked as awaiting hosted compiler and independent replay; extending
+the runner does not accept either new Lean source.
 
 The existing mathematical source pin is
 `388230f992d2b49255e26b648716bc497be9a781`, with Lean 4.35.0 commit
@@ -101,3 +114,10 @@ Seven source-boundary rejection tests pass locally. They reject changed prior
 adapters/checkers, missing declaration targets, a weakened axiom allowlist,
 checkpoint reuse, and an unrelated new proof import. These Python checks do
 not establish that the prepared Lean proofs compile.
+
+Nine additional integration fixtures check the five-stage inventory, unchanged
+inherited proof gates, exact source ownership, missing fifth replays,
+substituted axiom-report names, and source-boundary changes before final
+acceptance. Together with the eight CM source-guard fixtures, the two theta
+test suites contain 24 passing Python checks. Their receipt fixtures mock the
+compiler/replay run; they do not execute Lean or issue mathematical acceptance.

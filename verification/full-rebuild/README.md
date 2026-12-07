@@ -30,7 +30,7 @@ The campaign also rebuilds these integration paths:
 | Hu provider | Fresh differentiability compatibility proof and canonical native Hecke theorem, exact native audit and object replay |
 | Axiom candidate | Original authenticated textual proof source, complete selected Axiom reconstruction, original interfaces and candidate replay |
 | Axiom provider | Fresh compatibility proof and quantitative/Main entries, unchanged native semantic audits and object replays |
-| Theta | All three original character stages and the new topological/full-idele stage; 58 named targets and four root replays |
+| Theta | All three original character stages, the topological/full-idele stage, and the actual CM/Hecke-character stage; 69 named targets and five root replays |
 | One-sided closure | All 945 original project dependencies followed by the unchanged PR179 proof attempt and its exact axiom/replay checks |
 | Dottie | Fresh native providers, complete source dependency chain, original certificate stages and the PR186 finite-height bridge |
 
@@ -38,6 +38,14 @@ This is the active graph selected by the current registrations and integration
 lanes. Historical, unused alternative source trees are not silently substituted
 for active owners. A missing active source owner, compiler error, hidden axiom,
 changed theorem, missing replay, or exhausted hosted budget remains a failure.
+
+The fifth theta stage is [prepared for the next clean execution](../theta-cm-character/README.md).
+It constructs the CM structure from the original degree-two and totally-complex
+field results, then packages the continuous character in the pinned upstream
+`HeckeChar` interface. The preceding 58 targets and all four prior source files
+are unchanged. Its 11 new targets require fresh compilation, axiom checks and
+an independent module replay before acceptance. Initial run `47726225013` at
+`f32927e` retains its original four-stage, 58-target scope.
 
 ## Source identities
 
