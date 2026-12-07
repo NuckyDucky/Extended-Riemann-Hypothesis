@@ -4,13 +4,23 @@ This map locates the supplied theta-lift survey inside the project's existing pr
 
 **Snapshot:** project `383de2f0771fe18afb7c41dd9aade50b642d4a12`; upstream `72fead102f663d5c7a407964a13dc0cf9d977207`. The survey discusses `grh/`; this project uses `grh-compact/`. Compare the [original main inequality][u_original] with the [compact main file][u_main]. New character modules use checkout-relative links because they are published with this map.
 
-The [machine-readable map](theta-lift-reinforcement-map.json) records every node's field, quantifiers, source and verification status. **Proved connection** means a theorem is present with the stated premises; **proposed adapter**, **required bound**, and **independent tool** identify the other relationships. Source inspection, historical replay, and fresh acceptance remain separate statuses. Execution evidence is attached to each accepted construction; the concrete character module and the separate provenance audit still require their own passing results.
+The [machine-readable map](theta-lift-reinforcement-map.json) records every node's field, quantifiers, source and verification status. **Proved connection** means a theorem is present with the stated premises; **proposed adapter**, **required bound**, and **independent tool** identify the other relationships. Source inspection, historical replay, and fresh acceptance remain separate statuses. Execution evidence is attached to each accepted construction. This update records the three accepted algebraic character stages and the prepared full adelic continuation; other entries retain their attributed source snapshot and evidence scope.
 
 ## Verification update — December 6, 2026
 
-[Run 47620596036](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47620596036) accepted the abstract character stage at source commit `1fb0057206383cd84297a98b2cd80655ae3023f1`: all twelve declarations passed their type/axiom audits, and the exact `ThetaClassCharacterBridge` object passed independent kernel replay. The [preserved receipt and provenance](../../verification/theta-character-bridge/receipts/run-47620596036/provenance.json) bind this result to the source, compiler and object hashes. The anticyclotomic and cubic hypotheses remain explicit in the accepted types.
+[Run 47645204731](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47645204731), at `baa7784727ebf8c3e2560d4d04a4349331ef53f8`, accepted all three independent character jobs:
 
-The same run then exhausted its eighty-minute budget while building dependencies for `Discriminant23ThetaCharacter`. Its concrete stage remains incomplete; the earlier abstract result is retained. The map promotes only `cubic_adapter` to `recorded_replay_available`. The actual adelic realization and the signed complementary estimate retain their previous statuses.
+| Stage | Named targets | Independently replayed root |
+|---|---:|---|
+| Abstract cubic adapter | 12 | `ThetaClassCharacterBridge` |
+| Actual discriminant-23 Circle character | 9 | `Discriminant23ThetaCharacter` |
+| Actual finite-idele character | 13 | `Discriminant23FiniteIdeleCharacter` |
+
+The jobs freshly compiled their adapter sources, checked exact types, printed definitions and axiom dependencies, and independently replayed each selected root. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The concrete and finite-idele jobs used authenticated completed-library checkpoints; these are recorded results under that workflow's dependency policy. The [finite-idele record](../../verification/theta-character-bridge/FINITE_IDELE.md) retains the retry's source and artifact identities.
+
+The earlier [run 47620596036](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47620596036) had accepted the abstract stage and then stopped during concrete dependency compilation. Its [original receipt and provenance](../../verification/theta-character-bridge/receipts/run-47620596036/provenance.json) remain unchanged. The later three-stage success supersedes that incomplete status. Both `cubic_adapter` and `circle_character` now have recorded replay evidence.
+
+The follow-on work in [PR187](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/187) and [PR190](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/190) supplies prepared sources for continuity, the actual CM/Hecke character, class conjugation, anticyclotomic compatibility and exact norm-one base change. [Full clean run 47738851501](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47738851501), at `9ac0f1ca9dd5bcb2bfedba1d2c821d3bcd7340ca`, checks the expanded **87-target, seven-root** chain. Its preflight passed; the mathematical compilation, axiom and replay gates remain pending at this update. The map marks those full adelic connections `prepared_acceptance_pending`. The recorded 34-target acceptance does not accept the additional 53 targets.
 
 ## 1. Where the theta argument supplies the star inequality
 
@@ -33,20 +43,20 @@ $R(x)\le x^{8\varepsilon-1/2}$ eventually, for each admissible parameter set and
 
 ## 2. The actual character bridge
 
-The project already has a [faithful cubic class character][p_classchar] on $F_{23}=\mathbb Q(\sqrt{-23})$. The prepared [Discriminant23ThetaCharacter][new_actual] restricts this same character to `Circle`, preserves the actual ideal weights, and rewrites its Euler product on the proved domain $\Re w>1$.
+The project already has a [faithful cubic class character][p_classchar] on $F_{23}=\mathbb Q(\sqrt{-23})$. The [kernel-replayed Discriminant23ThetaCharacter][new_actual] restricts this same character to `Circle`, preserves the actual ideal weights, and rewrites its Euler product on the proved domain $\Re w>1$.
 
 The [kernel-replayed ThetaClassCharacterBridge][new_generic] uses upstream's actual `HeckeChar`, `AutChar` and `baseChange`. For an anticyclotomic Hecke character $\psi$ satisfying $\psi(x)^3=1$ for every idele, restricting $\psi^2$ to norm-one ideles gives an automorphic character whose base change equals $\psi$. Consequently every finite uniformizer value agrees. The theorem permits the trivial character; its separate nontriviality theorem retains $\psi\ne1$.
 
-The next arithmetic adapter can reuse upstream's existing [finite-idele divisor and class maps][u_adele], composed with the finite projection of a full idele. It must establish continuity, principal-idele triviality, and conjugation acting as inverse class for the actual $F_{23}$ character. The relevant uniformizer orientation and coefficient equality are explicit checks. Applying the lift estimates then also requires the intended CM field, twists, levels and full [admissible data][u_data].
+The accepted [finite-idele module][new_finite] composes upstream's [divisor and ideal-class maps][u_adele] with this same Circle character. It proves principal-idele triviality, the cube identity, every finite uniformizer value and the original prime coefficients/Euler product. The prepared [CM Hecke module][prepared_cm] and [conjugation/base-change module][prepared_anticyclotomic] extend those exact definitions to full ideles and the norm-one character. Their hosted acceptance is pending. Before applying quantitative theta suppliers, the next work must also provide concrete nontriviality, the actual `AutChar.HasWeight` certificate, and a compatible auxiliary field, twists, levels and [admissible data][u_data].
 
 ### Connection map
 
-Solid arrows are existing source connections with their stated premises; dotted arrows are the proposed arithmetic and quantitative adapters. The prepared Circle module still needs execution acceptance. The signed complementary bound is a required input.
+Solid arrows are existing source connections with their stated premises; dotted arrows retain the full adelic and quantitative verification gates. The Circle and finite-idele stages have recorded replay. The full adelic continuation is prepared, and the signed complementary bound remains a required input.
 
 ```mermaid
 flowchart TD
-  C["Existing cubic class character"] --> P["Circle and prime coefficients (prepared)"]
-  P -. "Adelic realization" .-> H["Actual adelic Hecke / U1 input"]
+  C["Existing cubic class character"] --> P["Circle and prime coefficients (replayed)"]
+  P -. "Full adelic realization (prepared)" .-> H["Actual adelic Hecke / U1 input"]
   H -. "Quantitative theta comparison" .-> B["Signed complementary bound"]
   B --> J["Sextic cofinal criterion"]
   R["Grant rational donor"] --> J
@@ -55,7 +65,7 @@ flowchart TD
   Q["Quadratic-base theorem"] --> T
 ```
 
-[Character source][p_classchar] · [Prepared coefficient adapter][new_actual] · [Existing idele interface][u_adele] · [Exact identity][p_weights] · [Two-scale consumer][p_twoscale]
+[Character source][p_classchar] · [Replayed coefficient adapter][new_actual] · [Existing idele interface][u_adele] · [Exact identity][p_weights] · [Two-scale consumer][p_twoscale]
 
 ## 3. Painting already connects to the two-scale comparison
 
@@ -96,9 +106,13 @@ $64\pi^2(U+2)e^{-U/2}$ when $\delta,U\ge0$ and $e^U\ge4\pi$. The proved `adaptiv
 
 The [quarter-line contact application][p_app] explicitly uses imported RH. The separate [declaration audit][p_audit_status] checks whether construction proofs transitively use such zero-location declarations; its prepared source is not an acceptance result.
 
-## Next Lean gate
+## Next Lean gates
 
-Complete the concrete character module audit, then construct the actual $F_{23}$ `HeckeChar` through the existing idele map. Verify its principal, conjugation and uniformizer identities and instantiate `baseChange_cubicAutChar`. This provides an attributable arithmetic interface for testing the theta comparison below the final RH theorem. The subsequent gate is the same-row, same-normalization estimate for the already defined `complementaryChange`.
+1. **Complete the expanded hosted verification.** Accept each of the seven roots only after its current compilation, exact type/axiom checks and independent replay. The original 34-target receipt and the new 87-target campaign retain their separate source and dependency identities.
+2. **Package the actual character properties.** Prove `discriminant23HeckeChar ≠ 1` from the existing nontrivial norm-two ideal class, then `discriminant23AutChar ≠ 1` through base-change recovery. Supply `AutChar.HasWeight discriminant23AutChar 0 1`: weight zero and trivial tame residue characters. The already prepared Hecke finite-part `IsHeckeOfType ... 0` and finite-place unramifiedness theorems are different predicates. The [upstream character definitions][u_character] state the exact automorphic certificate.
+3. **Resolve the field interface before choosing theta data.** The generic theta construction assumes `WeilData E`; that class extends `StablyUnram E`, which requires a primitive 5040th root of unity. The degree-two field F23 cannot directly supply that cyclotomic hypothesis. The quantitative `Parameters` family also proves `64 < P.d` and defines its larger field `P.E s`, so setting `P.d = 23` does not instantiate it. A field-transport argument must preserve the intended character and coefficient information, or the relevant theta interface must be adapted. These conditions are explicit in [Weil data][u_weil_data], [stably unramified fields][u_stably_unram] and [the parameter definitions][u_parameters].
+4. **Match the actual theta application to the sextic coefficients.** Specify the spaces, rank/signature conditions, weights, levels and twists. For example, [`spaceChar_rankTwist`][u_local_characters] requires `2 ∣ card n`, and [`Data.TameChar`][u_index_types] requires a weight/tame-part certificate and support/coprimality conditions. Then identify the resulting local factors and signed prime sums with the existing `discriminant23ClassWeight` and `complementaryChange` at the same cutoff and normalization. The prepared prime-ideal/base-change equality is an input to this further adapter.
+5. **Supply the quantitative comparison.** Establish the upper/lower estimates for the same selected rows, with all index and height losses retained, and derive the signed complementary bound with the cofinal-window quantifiers in Section 3.
 
 [u_original]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/MainInequality.lean
 [u_main]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Main.lean
@@ -133,3 +147,12 @@ Complete the concrete character module audit, then construct the actual $F_{23}$
 [p_green]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/validation/prime-cylinder/SexticGreenRotations.lean
 [p_app]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/stable-ports/validation/alpoge-super-zeta/SpectralDirichletApplication.lean
 [p_audit_status]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/383de2f0771fe18afb7c41dd9aade50b642d4a12/verification/spectral-provenance/README.md
+[new_finite]: ../../verification/theta-character-bridge/source/Discriminant23FiniteIdeleCharacter.lean
+[prepared_cm]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/9ac0f1ca9dd5bcb2bfedba1d2c821d3bcd7340ca/verification/theta-cm-character/source/Discriminant23CMHeckeCharacter.lean
+[prepared_anticyclotomic]: https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/9ac0f1ca9dd5bcb2bfedba1d2c821d3bcd7340ca/verification/theta-conjugation-character/source/Discriminant23AnticyclotomicCharacter.lean
+[u_character]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/ClassField/HeckeCharacter/CharacterDefs.lean
+[u_weil_data]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/General/NumberTheory/UpsilonValues.lean
+[u_stably_unram]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Adelic/Adeles/CoprimeValuation.lean
+[u_parameters]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Data/Different.lean
+[u_local_characters]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/ClassField/HeckeCharacter/LocalCharacters.lean
+[u_index_types]: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/New/Seesaw/IndexTypes.lean
