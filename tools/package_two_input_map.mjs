@@ -14,9 +14,8 @@ const reportPath = new URL(
 const mapBasename = 'two-input-dottie-map';
 const pairField = 'determinant_pair_at_real_part_1';
 const rootPage = join(site, 'index.html');
-const rootNav = '<nav aria-label="Graph navigation"><a href="./proof/">Proof and repository</a> · ' +
-  '<a href="./two-input/">Two-input spectral map</a> · ' +
-  '<a href="./quartic-progress/">Quartic verification widget</a></nav>';
+const rootNav = '<nav aria-label="Graph navigation"><a href="../">Proof and repository</a> · ' +
+  '<a href="../two-input/">Two-input spectral map</a></nav>';
 const [root, map, png, reportJSON] = await Promise.all([
   readFile(rootPage, 'utf8'),
   readFile(join(generatedMap, mapBasename + '.html'), 'utf8'),
@@ -30,8 +29,8 @@ assert(map.includes('<nav aria-label="Research links">'), 'Expected the interact
 const interactivePage = map.replace(
   '<nav aria-label="Research links">',
   '<nav aria-label="Graph and research links">' +
-  '<a href="../proof/">Proof and repository</a>' +
-  '<a href="../">Sixth-zero graph</a>' +
+  '<a href="../">Proof and repository</a>' +
+  '<a href="../graphs/">Sixth-zero graph</a>' +
   '<a href="./two-input-dottie-map.png" download>Download map PNG</a>',
 );
 
