@@ -86,7 +86,7 @@ def make_runner(args):
             gate.require(gate.checksum(self.provider_dir.parent / "provider.zip") ==
                          ARTIFACT_SHA256, "Hosted provider ZIP bytes changed")
             candidate = self.candidate_work / "quarantine/HuTransportedCandidate.olean"
-            candidate_verifier.verify_bundle(self.repo, self.candidate_work)
+            candidate_verifier.verify_bundle(self.changes, self.candidate_work)
             original = gate.read_json(self.candidate_receipt)
             gate.require(original.get("authenticatedCandidateBundle") is True and
                          original.get("artifactId") == candidate_verifier.ARTIFACT_ID and
