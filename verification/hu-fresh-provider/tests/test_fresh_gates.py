@@ -248,6 +248,38 @@ class ObjectAndEvidenceBoundary(unittest.TestCase):
             (root / "HuTransportedCandidate.olean").write_bytes(b"changed")
             self.assertNotEqual(fresh.object_manifest(root), manifest)
 
+    def test_compiler_metadata_does_not_become_a_proof_family(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for module in fresh.FAMILIES:
+                (root / (module + ".olean")).write_bytes(module.encode())
+            expected = fresh.object_manifest(root)
+            for filename in ("HeckeStableChallenge.olean.hash",
+                             "HuTransportedCandidate.ilean",
+                             "HuTransportedProof.olean.hash"):
+                (root / filename).write_text("compiler metadata, not an olean")
+            self.assertEqual(fresh.object_manifest(root), expected)
+            self.assertNotIn("HuTransportedProof", fresh.object_manifest(root))
+            # Metadata is still included in the immutable exported byte manifest.
+            payload = fresh.file_manifest(root)
+            self.assertIn("HuTransportedProof.olean.hash", payload)
+            (root / "HuTransportedProof.olean").write_bytes(b"unaccepted proof")
+            with self.assertRaisesRegex(ValueError, "unexpected entries"):
+                fresh.object_manifest(root)
+
+    def test_unknown_hash_metadata_and_unsafe_metadata_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for module in fresh.FAMILIES:
+                (root / (module + ".olean")).write_bytes(module.encode())
+            (root / "Unrecognized.olean.hash").write_text("not a known module")
+            with self.assertRaisesRegex(ValueError, "unexpected entries"):
+                fresh.object_manifest(root)
+            (root / "Unrecognized.olean.hash").unlink()
+            (root / "HeckeStableChallenge.olean.hash").symlink_to(root / "HeckeStableChallenge.olean")
+            with self.assertRaisesRegex(ValueError, "Unsafe fresh object"):
+                fresh.object_manifest(root)
+
     def test_unknown_sidecar_or_extra_module_is_rejected(self):
         for filename in ("HuTransportedProof.olean", "HeckeStableChallenge.olean.fake", "unexplained.json"):
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as temporary:
