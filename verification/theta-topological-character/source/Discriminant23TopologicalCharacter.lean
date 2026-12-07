@@ -59,10 +59,25 @@ theorem discriminant23FiniteIdeleCharacter_isLocallyConstant :
   have h : IsOpen {b : (𝔸f F23)ˣ |
       discriminant23FiniteIdeleCharacter (b / a) = 1} :=
     discriminant23FiniteIdeleCharacter_ker_isOpen.preimage (continuous_id.div_const a)
-  -- Express the singleton preimage as a fiber before simplifying the quotient.
-  change IsOpen {b : (𝔸f F23)ˣ |
-    discriminant23FiniteIdeleCharacter b = discriminant23FiniteIdeleCharacter a}
-  simpa only [map_div, div_eq_one_iff_eq] using h
+  -- The quotient fiber and the singleton fiber agree by group cancellation.
+  -- Use an explicit set equality: the generic div_eq_one simp rule does not
+  -- rewrite the quotient equality in Circle on the pinned Mathlib.
+  have hfiber :
+      {b : (𝔸f F23)ˣ |
+        discriminant23FiniteIdeleCharacter (b / a) = 1} =
+      {b : (𝔸f F23)ˣ |
+        discriminant23FiniteIdeleCharacter b = discriminant23FiniteIdeleCharacter a} := by
+    ext b
+    simp only [Set.mem_setOf_eq, map_div]
+    constructor
+    · intro hb
+      have hm := congrArg
+        (fun z : Circle => z * discriminant23FiniteIdeleCharacter a) hb
+      simpa only [div_mul_cancel, one_mul] using hm
+    · intro hb
+      rw [hb, div_self]
+  rw [← hfiber]
+  exact h
 
 theorem discriminant23FiniteIdeleCharacter_continuous :
     Continuous discriminant23FiniteIdeleCharacter :=
