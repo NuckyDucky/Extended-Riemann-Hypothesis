@@ -1,0 +1,220 @@
+name: Issue exact Axiom compatibility provider
+
+on:
+  push:
+    branches: ['audit/axiom-main-hygiene-*']
+    paths:
+      - '.github/workflows/axiom-compatible-provider.yml'
+      - 'verification/axiom-compatible-provider/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: axiom-compatible-provider-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/axiom-main-hygiene-')
+    name: Check retained evidence, exact entry sources and provider auditor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      source_sha256: ${{ steps.smoke.outputs.source_sha256 }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Check exact original gates and rejection fixtures
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          python3 -m unittest discover -s verification/axiom-compatible-provider/tests -p 'test_*.py' -v
+          python3 verification/axiom-compatible-provider/provider.py sources --repo "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/axiom-provider-smoke"
+      - name: Install the exact compiler without project dependencies
+        timeout-minutes: 5
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the whole auditor and bind all source bytes before candidate download
+        id: smoke
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          repo = Path(os.environ['GITHUB_WORKSPACE'])
+          out = Path(os.environ['RUNNER_TEMP']) / 'axiom-provider-smoke'
+          source = repo / 'verification/axiom-compatible-provider/AuditProvider.lean'
+          expected = 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)'
+          toolchain = '+leanprover/lean4:v4.35.0'
+          version = subprocess.check_output(['lean', toolchain, '--version'], text=True).strip()
+          if version != expected:
+              raise RuntimeError('Unexpected smoke compiler: ' + version)
+          compiler_root = Path(subprocess.check_output(['lean', toolchain, '--print-prefix'], text=True).strip())
+          source_manifest = json.loads((out / 'source-manifest.json').read_text())
+          for relative, expected_hash in source_manifest.items():
+              original = repo / relative
+              if sha256(original.read_bytes()).hexdigest() != expected_hash:
+                  raise RuntimeError('Source changed after source binding: ' + relative)
+          shutil.copyfile(source, out / source.name)
+          manifest = {'accepted': False, 'providerIssued': False, 'scope': 'complete auditor elaboration and exact entry/control/evidence source binding only',
+                      'sourceManifestSha256': sha256((out / 'source-manifest.json').read_bytes()).hexdigest(),
+                      'entryProofElaborationPerformed': False, 'candidateDownloaded': False,
+                      'projectDependenciesFetched': False, 'currentCommit': os.environ['GITHUB_SHA'], 'lean': version}
+          (out / 'smoke-result.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          env = dict(os.environ, LEAN_PATH='', LEAN_SYSROOT=str(compiler_root))
+          log = out / 'smoke.log'
+          with log.open('w') as stream:
+              completed = subprocess.run([compiler_root / 'bin/lean', '-j1', '-M4000', '--tstack=65536',
+                                          '-DwarningAsError=true', '--run', source, 'smoke'],
+                                         cwd=repo, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=240)
+          print(log.read_text(), end='')
+          if completed.returncode != 0 or log.read_text().splitlines().count('AXIOM_COMPATIBLE_PROVIDER_DRIVER_OK') != 1:
+              raise RuntimeError('Provider auditor smoke failed; original candidate was not downloaded.')
+          manifest.update(smokePassed=True, logSha256=sha256(log.read_bytes()).hexdigest())
+          (out / 'smoke-result.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              stream.write('source_sha256=' + manifest['sourceManifestSha256'] + '\n')
+          PY
+      - name: Preserve source-bound inexpensive smoke evidence
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: axiom-compatible-provider-smoke-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/axiom-provider-smoke
+
+  provider:
+    name: Check exact public entries and issue distinct compatibility receipt
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      LEAN_NUM_THREADS: '1'
+      EXPECTED_SOURCE_SHA256: ${{ needs.smoke.outputs.source_sha256 }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Install the exact compiler
+        timeout-minutes: 10
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Authenticate the successful small compatibility proof and retained original evidence
+        timeout-minutes: 5
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 verification/axiom-compatible-provider/provider.py prepare --repo "$GITHUB_WORKSPACE" --inputs "$RUNNER_TEMP/axiom-provider-inputs" --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
+      - name: Authenticate the existing complete candidate with the unchanged verifier
+        timeout-minutes: 10
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 verification/axiom-main-continuation/candidate_inputs.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/axiom-provider-candidate"
+      - name: Restore only the exact native challenge and complex instance import closure
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          lake exe cache get Mathlib.NumberTheory.NumberField.DedekindZeta Mathlib.Analysis.CStarAlgebra.Classes
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+      - name: Compile and replay both exact native entries and run all provider gates
+        timeout-minutes: 40
+        shell: bash
+        run: |
+          python3 verification/axiom-compatible-provider/provider.py run \
+            --repo "$GITHUB_WORKSPACE" \
+            --work "$RUNNER_TEMP/axiom-provider-candidate/bundle" \
+            --inputs "$RUNNER_TEMP/axiom-provider-inputs" \
+            --staged "$RUNNER_TEMP/axiom-provider-staged-objects" \
+            --out "$RUNNER_TEMP/axiom-provider-evidence" \
+            --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
+      - name: Preserve exact source, configuration and input provenance without another candidate archive copy
+        if: always()
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+
+          repo = Path(os.environ['GITHUB_WORKSPACE'])
+          temporary = Path(os.environ['RUNNER_TEMP'])
+          out = temporary / 'axiom-provider-evidence'
+          out.mkdir(exist_ok=True)
+          control = repo / 'verification/axiom-compatible-provider'
+          for original in control.rglob('*'):
+              if original.is_file() and '__pycache__' not in original.parts:
+                  target = out / 'source' / original.relative_to(control)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copyfile(original, target)
+          for name in ('lean-toolchain', 'lakefile.toml', 'lake-manifest.json'):
+              shutil.copyfile(repo / name, out / name)
+          shutil.copyfile(repo / '.github/workflows/axiom-compatible-provider.yml', out / 'source/workflow.yml')
+          for original, name in ((temporary / 'axiom-provider-candidate/download-receipt.json', 'candidate-download-receipt.json'),
+                                 (temporary / 'axiom-provider-candidate/bundle/quarantine/hygiene-manifest.json', 'original-hygiene-manifest.json'),
+                                 (temporary / 'axiom-provider-inputs/prepared.json', 'prepared-inputs.json')):
+              if original.is_file():
+                  shutil.copyfile(original, out / name)
+          # Also preserve new entry bytes when a timeout/resource kill prevents
+          # the Python driver's finally block from running. Never copy candidate.
+          if not (out / 'axiom-compatible-provider-receipt.json').is_file():
+              staged = temporary / 'axiom-provider-staged-objects'
+              inventory = {}
+              for relative in ('DedekindZetaZeroFree/Main.olean',
+                               'DedekindZetaZeroFree/Nonvanishing/Mellin/Quantitative/DedekindZetaNonvanishing.olean'):
+                  base = staged / relative
+                  for original in base.parent.glob(base.name + '*'):
+                      if original.is_file() and not original.is_symlink():
+                          relative_path = original.relative_to(staged)
+                          target = out / 'quarantined-new-objects' / relative_path
+                          target.parent.mkdir(parents=True, exist_ok=True)
+                          shutil.copyfile(original, target)
+                          inventory[str(relative_path)] = sha256(target.read_bytes()).hexdigest()
+              if inventory:
+                  (out / 'quarantined-new-object-manifest.json').write_text(json.dumps(
+                      {'accepted': False, 'providerIssued': False, 'scope': 'diagnostic new entry bytes only; no provider promotion',
+                       'objectsSha256': inventory}, indent=2) + '\n')
+          PY
+      - name: Retain all new entry objects and exact compatibility-provider evidence
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: axiom-compatible-provider-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/axiom-provider-evidence

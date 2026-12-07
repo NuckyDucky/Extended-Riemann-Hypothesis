@@ -20,7 +20,7 @@ The low-height rectangle has its own kernel certificate. At the marked height th
 
 For a number field $K$, the target is to put every zero of its Dedekind zeta function $\zeta_K(w)$ in $0<\Re w<1$ on $\Re w=1/2$. I use the Super Zeta construction to select measuring regions and recover their original inputs. The field results below give exact local certificates and all-height reductions with their hypotheses. [Formal Conjectures target in Lean](lean-ideal73/FieldTarget.lean#L11) · [All-field reduction](#what-the-all-field-reduction-needs)
 
-[Theorem catalog by name](docs/theorems/README.md) · [Theorems and their hypotheses](docs/proofs/research-theorems.md) · [Spectral results in Lean](lean/SuperZeta/Results.lean) · [Number-field results in Lean](verification/stable-field-results/source/FieldResults.lean) · [Open prime-window question](#open-question-on-arbitrarily-late-prime-windows)
+[Theorem catalog by name](docs/theorems/README.md) · [Theorems and their hypotheses](docs/proofs/research-theorems.md) · [Theta lifts and reinforcement map](docs/proofs/theta-lift-reinforcement-map.md) · [Spectral results in Lean](lean/SuperZeta/Results.lean) · [Number-field results in Lean](verification/stable-field-results/source/FieldResults.lean) · [Open prime-window question](#open-question-on-arbitrarily-late-prime-windows)
 
 ## Proof status
 
@@ -355,3 +355,4 @@ The field verifications have their own inputs and replay commands.
 | Sextic prime box and cylinders | The Lean replay checks the volume identity, the unconditional squared-gap bound and the sufficient cofinal criterion. [Replay instructions](validation/dottie-score/dedekind-mixed-theta/prime-horn.md#reproducibility) · [Axiom output](validation/dottie-score/dedekind-mixed-theta/prime-horn-ordered-replay.txt) |
 | All-rank cylinder and linked fields | Lean 4.35.0-rc3 with separately pinned field imports. The replay includes the exact rank sums, field implications and compact Dirichlet transfer. [Source inventory and commands](validation/prime-cylinder/PRIME-CYLINDER-AUDIT.md#reproduction) · [Axiom reports](validation/prime-cylinder/PRIME-CYLINDER-AUDIT.md#what-the-kernel-receipts-cover) |
 | Negative-integer marks and paint | Lean 4.19.0 checks the marked lattice and both individual quaternion turns. [Proof and replay](lean-quartic-orders/negative-integer-paint.md) |
+

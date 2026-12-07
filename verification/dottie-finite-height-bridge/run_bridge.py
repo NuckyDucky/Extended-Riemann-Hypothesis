@@ -31,7 +31,8 @@ ARCHIVE_SHA256 = "8a87764d656c1729a22cc1591f5254b741ea368d1f32c702467d4fde507fe2
 ARCHIVE_BYTES = 220005368
 RECORDS_SHA256 = "4d2356d3288cc9ee4dc1c08f1723ff9166461c5300ff8325062a3e8d6b413e51"
 MANIFEST_SHA256 = "2d9bca3c1e1eec8b2d3fb0f62eb4b51950fae580af9d787ae6329d5e39632412"
-BASE_DRIVER_SHA256 = "d507966a12dbb47780791047ceaae21f8f68897754ca86e662aba9e255906db2"
+BASE_DRIVER_SHA256 = "ae39e7fa4efec6cf347c6d61662b73474cadb831389d13247caf28bad844fd2e"
+BASE_DRIVER_RELATIVE_PATH = "verification/dottie-certificate-reinforcement/run_audit.py"
 SOURCE_COMMIT = "388230f992d2b49255e26b648716bc497be9a781"
 ROOT = "DottieFiniteHeightBridge"
 TARGETS = tuple("FieldTarget." + name for name in (
@@ -136,7 +137,8 @@ def semantic_options(arguments):
 
 def current_options(entry):
     flags = [arg for arg in entry["args"] if not re.fullmatch(r"-[jM]\d+", arg)]
-    flags.append("--tstack=65536")
+    if not any(arg == "--tstack" or arg.startswith("--tstack=") for arg in flags):
+        flags.append("--tstack=65536")
     if entry["kind"] == "new-adapter":
         flags.append("-DwarningAsError=true")
     return flags
@@ -236,13 +238,26 @@ def restore(audit, checkpoint, base):
     audit.state("authenticated completed dependencies restored")
 
 
-def run(options):
-    baseline = options.changes / "verification/dottie-certificate-reinforcement/run_audit.py"
-    require(digest(baseline) == BASE_DRIVER_SHA256, "The independently reviewed base driver changed.")
+def load_base_driver(changes):
+    """Authenticate the current reinforcement driver at its shared source path."""
+    baseline = Path(changes) / BASE_DRIVER_RELATIVE_PATH
+    require(baseline.is_file() and not baseline.is_symlink(),
+            "The current reinforcement driver is missing or is a symlink.")
+    require(digest(baseline) == BASE_DRIVER_SHA256, "The reviewed current base driver changed.")
     spec = importlib.util.spec_from_file_location("dottie_reinforcement_base", baseline)
     base = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(base)
+    return base
+
+
+def run(options):
+    base = load_base_driver(options.changes)
     audit = base.Audit(options)
+    audit.context["baseDriver"] = {
+        "path": BASE_DRIVER_RELATIVE_PATH,
+        "sha256": BASE_DRIVER_SHA256,
+        "currentSharedDriverUsed": True,
+    }
     try:
         audit.setup()
         control = options.changes / "verification/dottie-finite-height-bridge"

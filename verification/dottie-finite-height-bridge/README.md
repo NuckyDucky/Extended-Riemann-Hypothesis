@@ -67,6 +67,52 @@ artifacts for 30 days. It does not invoke the old failing Hu transport.
 ## Preparation and execution status
 
 Preparation uses static source checks and Python authentication/restoration tests.
-No local Lean execution is performed. A source-level bridge is not reported as
-kernel-verified until the new GitHub job's exact receipt is available. The queued
-job and the blocked supplier integration are separate entries in `bridge-map.json`.
+No local Lean execution is performed. The original conditional bridge result and
+the current shared-driver integration have separate verification records. The
+supplier integration is a separate entry in `bridge-map.json`.
+
+## Previously accepted conditional bridge
+
+[Run 47644625153](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47644625153)
+passed at commit `b3aea1e25d4c18ac8e3b58f6c3ccc9d0488727bf`. It restored
+1,032 authenticated dependency modules, freshly compiled `DedekindFiniteStripCounts`
+and `DottieFiniteHeightBridge`, audited the ten requested declarations, and
+independently replayed the exact bridge object. All ten axiom reports contained
+only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The evidence artifact is `15986065532`, with SHA-256
+`366fa1b875cc12110cbe96203923c89d42934a26728a04d8718c6cce0ee9a454`.
+Its receipt explicitly records `conditionalBridgeOnly: true`,
+`height31InputsSupplied: false`, and
+`originalUnconditionalIntegrationAccepted: false`. This was a dependency-reusing
+conditional check; it did not accept the complete fresh rebuild. The two Lean
+source files remain unchanged in the current-driver update below.
+
+## Current reinforcement driver integration
+
+The original conditional bridge run used reinforcement driver SHA-256
+`d507966a12dbb47780791047ceaae21f8f68897754ca86e662aba9e255906db2`.
+The shared driver on the integrated main branch has since changed. The earlier
+bridge result does not verify this integration.
+
+This update continues to load
+`verification/dottie-certificate-reinforcement/run_audit.py` from the current
+`--changes` checkout and authenticates its current SHA-256
+`ae39e7fa4efec6cf347c6d61662b73474cadb831389d13247caf28bad844fd2e`.
+There is no archived-driver fallback.
+
+The reviewed driver update reads the pinned GRH package's source directory,
+Lean options, and additional arguments from its lakefile and honors an explicit
+`--tstack` argument. The bridge's cache-option comparison now matches that
+current compilation behavior. Records whose semantic arguments differ remain
+ineligible for reuse; the existing dependency-closure and bounded-rebuild
+checks remain active.
+
+The source pins, conditional target scope, exact checkpoint identity and schema
+checks, proof sources, and replay gates remain unchanged. The manifest records
+the actual shared driver path and digest. Python checks verify loader identity,
+the current compiler-option behavior, source resolution, and rejection of
+incompatible cache records. Acceptance still requires a new hosted run of
+`dottie-finite-height-bridge.yml` on the integrated checkout, including fresh
+auditing of all ten targets and independent replay of `DottieFiniteHeightBridge`.
+Until that run passes, current-driver integration is unverified.

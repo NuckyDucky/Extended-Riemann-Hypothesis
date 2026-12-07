@@ -1,0 +1,3 @@
+import Discriminant23ThetaCharacter
+
+#print FieldTarget.discriminant23CircleCharacter

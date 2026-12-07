@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 197, in <module>
+    audit.run()
+  File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 136, in run
+    self.compile(name, entry)
+  File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/dottie-certificate-reinforcement/run_audit.py", line 485, in compile
+    self.command(args, f"build-{name}", timed=True)
+  File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/dottie-certificate-reinforcement/run_audit.py", line 200, in command
+    result = subprocess.run(args, cwd=self.repo, env=env or self.env,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1201, in communicate
+    self.wait()
+  File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2053, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2011, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 186, in interrupted
+    def interrupted(signum, frame):
+    
+  File "/home/runner/work/Extended-Riemann-Hypothesis/Extended-Riemann-Hypothesis/changes/verification/spectral-provenance/build_and_audit.py", line 187, in interrupted
+    raise TimeoutError("The bounded spectral audit execution time was exhausted.")
+TimeoutError: The bounded spectral audit execution time was exhausted.

@@ -1,0 +1,230 @@
+name: Repair Hu replay memory and retain exact gates
+
+on:
+  push:
+    branches: ['audit/hu-native-hygiene-*']
+    paths:
+      - '.github/workflows/hu-memory-repair.yml'
+      - 'verification/hu-memory-repair/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hu-memory-repair-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cheap-smoke:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/hu-native-hygiene-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: '1'
+      REPAIR: verification/hu-memory-repair
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Authenticate unchanged sources and configurations and materialize the isolated control
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          export CONTROL="$RUNNER_TEMP/hu-memory-control" EVIDENCE="$RUNNER_TEMP/hu-memory-evidence"
+          printf 'CONTROL=%s\nEVIDENCE=%s\n' "$CONTROL" "$EVIDENCE" >> "$GITHUB_ENV"
+          python3 "$REPAIR/prepare_control.py" "$GITHUB_WORKSPACE" "$CONTROL" "$EVIDENCE"
+          cp -R "$REPAIR" "$EVIDENCE/repair-source"
+          cp .github/workflows/hu-memory-repair.yml "$EVIDENCE/workflow.yml"
+      - name: Check source and checkpoint rejection fixtures
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          python3 -m unittest discover -s "$REPAIR/tests" -p 'test_*.py' -v
+          python3 -m unittest discover -s "$CONTROL/tests" -p 'test_*.py' -v
+      - name: Install pinned Lean before any original export download
+        timeout-minutes: 10
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Elaborate the driver and kernel-check the small consuming-relocation fixture
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          lean --version | tee "$EVIDENCE/lean-version.txt"
+          grep -Fx 'Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)' \
+            "$EVIDENCE/lean-version.txt"
+          lean -j1 -M1800 --tstack=65536 -DwarningAsError=true --run "$CONTROL/HuNativeReplay.lean" smoke \
+            2>&1 | tee "$EVIDENCE/early-driver-smoke.log"
+          grep -Fx 'HU_MEMORY_RELOCATION_SMOKE_PASS definitions=2 count-and-collision-rejections=2' \
+            "$EVIDENCE/early-driver-smoke.log"
+          grep -Fx HU_NATIVE_DRIVER_OK "$EVIDENCE/early-driver-smoke.log"
+      - name: Preserve the cheap smoke and exact source evidence
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-memory-smoke-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/hu-memory-evidence
+
+  native-provider:
+    needs: cheap-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: '1'
+      REPAIR: verification/hu-memory-repair
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Authenticate the exact same sources and stable configurations
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          export CONTROL="$RUNNER_TEMP/hu-memory-control" EVIDENCE="$RUNNER_TEMP/hu-memory-evidence" WORK="$RUNNER_TEMP/hu-memory-provider"
+          printf 'CONTROL=%s\nEVIDENCE=%s\nWORK=%s\n' "$CONTROL" "$EVIDENCE" "$WORK" >> "$GITHUB_ENV"
+          python3 "$REPAIR/prepare_control.py" "$GITHUB_WORKSPACE" "$CONTROL" "$EVIDENCE"
+          cp -R "$REPAIR" "$EVIDENCE/repair-source"
+          cp .github/workflows/hu-memory-repair.yml "$EVIDENCE/workflow.yml"
+      - name: Install the same pinned compiler on the replay runner
+        timeout-minutes: 10
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz \
+            https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          printf 'HU_NATIVE_PINNED_SYSROOT=%s\n' "$("$HOME/.elan/bin/lean" +leanprover/lean4:v4.35.0 --print-prefix)" >> "$GITHUB_ENV"
+      - name: Authenticate the preserved original full-export input bytes
+        timeout-minutes: 15
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$CONTROL/fetch_hygiene_inputs.py" "$RUNNER_TEMP/hu-memory-inputs"
+      - name: Preserve authenticated original inputs before replay
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-memory-original-inputs-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hu-memory-inputs
+      - name: Replay with consuming relocation and every original provider gate
+        timeout-minutes: 180
+        shell: bash
+        run: |
+          bash "$CONTROL/run-native-provider.sh" "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/hu-memory-inputs/hu-original-proof.zip" \
+            "$RUNNER_TEMP/hu-memory-inputs/hu-stable-proof-receipts.zip" \
+            "$WORK" native-proof
+          test -f "$WORK/native-proof-receipt.json"
+      - name: Bind resource observations and exact recorded selection names
+        id: memory-evidence
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          python3 "$REPAIR/preserve_progress.py" "$WORK" "$EVIDENCE/memory-evidence-seal.json"
+          echo 'progress_bound=true' >> "$GITHUB_OUTPUT"
+      - name: Seal an actually produced post-kernel unaccepted candidate
+        id: candidate-seal
+        if: always() && steps.memory-evidence.outputs.progress_bound == 'true'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          if test -f "$WORK/quarantine/candidate-checkpoint.json"; then
+            python3 "$CONTROL/hygiene_checkpoint.py" seal "$GITHUB_WORKSPACE" "$WORK"
+            echo 'candidate_ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No post-kernel candidate was produced; resource observations are not resumable proof objects.'
+          fi
+      - name: Preserve the candidate and sealed inputs before further comparisons
+        if: always() && steps.candidate-seal.outputs.candidate_ready == 'true'
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-memory-quarantined-candidate-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hu-memory-provider/quarantine
+            ${{ runner.temp }}/hu-memory-provider/objects/HeckeStableChallenge.olean*
+            ${{ runner.temp }}/hu-memory-provider/logs
+            ${{ runner.temp }}/hu-memory-provider/phase.txt
+            ${{ runner.temp }}/hu-memory-provider/lean-version.txt
+            ${{ runner.temp }}/hu-memory-provider/interface.log
+            ${{ runner.temp }}/hu-memory-provider/transport.log
+            ${{ runner.temp }}/hu-memory-provider/input/authenticated.json
+      - name: Diagnose the unchanged exact native statement in a fresh process
+        if: always() && steps.candidate-seal.outputs.candidate_ready == 'true'
+        timeout-minutes: 22
+        shell: bash
+        run: |
+          if ! test -f "$WORK/native-proof-receipt.json"; then
+            python3 "$CONTROL/hygiene_checkpoint.py" inspect "$GITHUB_WORKSPACE" "$WORK" \
+              --out "$WORK/diagnostics/fresh-candidate-inspection"
+          else
+            echo 'The original provider gates passed; a diagnostic retry is unnecessary.'
+          fi
+      - name: Independently replay the retained candidate without issuing a provider
+        if: always() && steps.candidate-seal.outputs.candidate_ready == 'true'
+        timeout-minutes: 92
+        shell: bash
+        run: |
+          if ! test -f "$WORK/native-proof-receipt.json"; then
+            python3 "$CONTROL/hygiene_checkpoint.py" replay "$GITHUB_WORKSPACE" "$WORK" \
+              --out "$WORK/diagnostics/candidate-independent-replay"
+          else
+            echo 'The original provider already required independent proof and entry replays.'
+          fi
+      - name: Preserve raw resource and proof evidence including failure boundaries
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-memory-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hu-memory-evidence
+            ${{ runner.temp }}/hu-memory-provider/diagnostics
+            ${{ runner.temp }}/hu-memory-provider/quarantine/*.json
+            ${{ runner.temp }}/hu-memory-provider/logs
+            ${{ runner.temp }}/hu-memory-provider/phase.txt
+            ${{ runner.temp }}/hu-memory-provider/lean-version.txt
+            ${{ runner.temp }}/hu-memory-provider/interface.log
+            ${{ runner.temp }}/hu-memory-provider/transport.log
+            ${{ runner.temp }}/hu-memory-provider/input/authenticated.json
+            ${{ runner.temp }}/hu-memory-provider/native-proof-receipt.json
+      - name: Preserve emitted objects with their actual acceptance status
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hu-memory-objects-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/hu-memory-provider/objects
+            ${{ runner.temp }}/hu-memory-provider/native-proof-receipt.json
+            ${{ runner.temp }}/hu-memory-provider/input/authenticated.json
