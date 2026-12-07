@@ -68,7 +68,7 @@ def transform(data):
     require(data.startswith(PUBLIC_HEADER) and data.count(PUBLIC_HEADER) == 1,
             "Original module/header differs from reviewed exact conversion")
     body = data[len(PUBLIC_HEADER):]
-    require(b"\nsorry\n" not in body and b"\nadmit\n" not in body,
+    require(re.search(rb"(?m)^\\s*(?:sorry|admit)\\b", body) is None,
             "Original proof body contains an unfinished obligation")
     adapted = REGULAR_HEADER + body
     require(adapted[len(REGULAR_HEADER):] == body and
