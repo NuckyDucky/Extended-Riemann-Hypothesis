@@ -42,7 +42,7 @@ jobs:
           for path in ('verification/theta-cm-character/stage.json',
                        'verification/theta-conjugation-character/stage.json'):
               stage = json.loads(Path(path).read_text(encoding='utf-8'))
-              matches = [item for item in stage['sources'] if
+              matches = [item for item in stage['protectedInputs'] if
                          item.get('path') == str(source)]
               if len(matches) != 1 or matches[0]['fingerprint'] != expected:
                   raise SystemExit(f'Incorrect theta source fingerprint in {path}')
