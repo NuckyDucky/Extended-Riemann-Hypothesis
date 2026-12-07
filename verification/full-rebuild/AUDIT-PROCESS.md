@@ -123,3 +123,33 @@ automatically launching another complete source rebuild. That skip is recorded
 as an orchestration decision, never treated as a passed proof check. The
 controls workflow uses its own `audit/dense-controls-*` branch and preserves
 its own immutable run evidence.
+
+## Recorded hosted result
+
+The strengthened controls **passed** in
+[run 47731429914](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47731429914)
+at commit `e764bc1f9747cd2e961b63a3f824c22e3c640e75`, attempt 1. The hosted
+job passed all **62 Python guard tests** and compiled and exercised the Lean
+auditor on the pinned compiler.
+
+All four semantic outcomes in the table above matched expectations. In
+particular, the root-only inventory accepted the clean theorem, while the full
+inventory rejected exactly this previously unused dependency axiom:
+
+```text
+_private.UnusedDependencyControl.0.UnusedDependencyControl.dormantHole
+```
+
+The [retained artifact](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47731429914/artifacts/16022091374)
+contains 31 files and is 175,177 bytes. Its downloaded ZIP was independently
+checked against GitHub's published SHA-256:
+
+```text
+9c11b8395611358992cdacb722ac8033519b8db9f7640f96cad02f878beba23e
+```
+
+The [committed control evidence](evidence/auditor-controls-47731429914.json)
+preserves all five JSON reports, their individual file hashes, the compiler
+version, command outcomes, and immutable run/artifact identities beyond the
+artifact retention window. This result validates the stronger checks; the full
+campaign at the strengthened revision remains a separate acceptance gate.
