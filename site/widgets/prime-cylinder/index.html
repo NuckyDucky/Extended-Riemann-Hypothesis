@@ -1,25 +1,2450 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
-<title>Prime Cylinder · ERH Interactive Lab</title><meta name="description" content="Explore discriminant -23 cubic root-count classes, the signed sextic prime box and a live cylinder projection.">
-<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../widget.css"><script type="module" src="./widget.mjs"></script></head>
-<body><a href="#instrument" class="skip-link">Skip to instrument</a><div class="shell">
-<header class="site-header"><a class="brand" href="../../"><span class="brand-symbol">ERH</span><span class="brand-name">PRIME CYLINDER<small>RESEARCH / ARITHMETIC</small></span></a><nav><a href="../../">Home</a><a href="../../lab/">Interactive lab</a><a href="../../#routes">Proof routes</a><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a></nav></header>
-<main id="instrument" class="widget-page"><div class="instrument-heading"><p class="eyebrow">Instrument A01 / cubic Frobenius classes</p><h1>Prime <span class="gradient-text">Cylinder.</span></h1><p>Classify actual primes by the number of roots of X³ − X − 1 modulo p. Rotate the cylinder and inspect the signed prime-box weight within [x/2, x). The cylinder's spatial layout is an exploratory mod-23 projection; the arithmetic classifications and scores are computed directly.</p></div>
-<div class="instrument-layout"><aside class="instrument-controls" aria-label="Prime cylinder controls"><h2>Input parameters</h2>
- <div class="control-group"><label for="cutoff">Prime cutoff x <output id="cutoff-out">853</output></label><input id="cutoff" type="range" min="101" max="1200" value="853" step="1"></div>
- <div class="control-group"><label for="rotation">Rotate cylinder <output id="rotation-out">0°</output></label><input id="rotation" type="range" min="-180" max="180" step="1" value="0"></div>
- <div class="control-group"><label for="filter">Display primes</label><select id="filter"><option value="all">All primes</option><option value="window">Only current [x/2, x) window</option><option value="split">Completely split / green</option><option value="three-cycle">Three-cycle / magenta</option><option value="transposition">Transposition / cyan</option></select></div>
- <div class="control-buttons"><button type="button" id="animate" aria-pressed="false">Rotate automatically</button><button type="button" id="reset">Reset</button></div>
- <p class="micro" style="margin-top:1.4rem">Drag the figure or use the left/right arrow keys to rotate. Hover or select a prime for its actual root count and contribution.</p>
- </aside>
- <section class="instrument-canvas" aria-label="Prime cylinder plot"><div class="plot-shell"><canvas id="prime-plot" width="980" height="580" tabindex="0" aria-label="Interactive cylindrical projection of primes and their cubic root-count classes"></canvas><div class="plot-tooltip" id="tooltip" hidden></div></div>
- <div class="legend"><span style="--dot:var(--lime)">3 roots / split (−2)</span><span style="--dot:var(--cyan)">1 root / transposition (0)</span><span style="--dot:var(--magenta)">0 roots / three-cycle (+1)</span><span style="--dot:var(--amber)">p = 23 / ramified</span></div>
- <div class="live-stats"><div class="metric"><span>Signed S(x)</span><strong id="signed-score">—</strong></div><div class="metric"><span>Split in window</span><strong id="split-count">—</strong></div><div class="metric"><span>Three-cycles</span><strong id="cycle-count">—</strong></div></div>
- </section></div>
- <section class="instrument-notes"><h2>The reading</h2><p>The cubic has discriminant −23. Away from p = 23, the numbers of roots (3, 1, 0) distinguish the identity, transposition and three-cycle classes. The signed standard-character coefficients are (−2, 0, +1).</p>
- <div class="formula">S(x) = Σ<sub>x/2 ≤ p &lt; x</sub> c<sub>p</sub> log(p), &nbsp; c<sub>p</sub> ∈ {−2, 0, +1}</div>
- <p>The glow marks actual finite arithmetic; it does not establish the cofinal-area estimate required for the global field conclusion. The vertical and angular plotting coordinates are visual choices.</p>
- <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/axial-trace-and-mellin-rotation.md">Prime cylinder derivation ↗</a>
- <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/validation/prime-cylinder/CylinderAxialTrace.lean">Lean axial trace ↗</a>
- <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean">Signed area source ↗</a>
- </section></main><footer class="site-footer"><p>ERH / PRIME CYLINDER</p><a href="../../lab/">All instruments ↗</a></footer></div></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Prime cylinder — green primes and signed areas | ERH</title>
+<style>:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI",
+    Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+    "Segoe UI Symbol";
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z'/%3E%3C/svg%3E");
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html > body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive > .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align="right"]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align="center"]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget > :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--foreground)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--foreground));
+  background: light-dark(var(--foreground), var(--popover));
+  box-shadow: 0 8px 18px rgb(15 23 42 / 20%);
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls > .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls > .form-label > :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size="compact"; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled="true"]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(> .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel > [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel > [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host's design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker > summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls > button,
+.viz-carousel-picker > summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls > button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker > summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls > button > svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls > button::before,
+.viz-carousel-picker > summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: "";
+  pointer-events: none;
+}
+
+.viz-carousel-controls > button:hover::before,
+.viz-carousel-picker > summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls > button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker > summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options > button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options > [aria-current="true"],
+.viz-carousel-options > button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type="file"],
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="week"],
+  [type="color"]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="week"]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type="file"] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type="file"]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type="file"]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type="color"] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid="true"] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: "";
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: "";
+}
+
+.form-check-input[type="radio"] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type="radio"]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type="radio"]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type="radio"]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: "";
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed="true"], [aria-selected="true"], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host's proportional text-sm scale at every text preference. */
+  .tooltip,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(> .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker > summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type="file"],
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
+    [type="time"],
+    [type="color"]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type="file"]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type="color"] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="time"],
+    [type="week"]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: "";
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget > svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html>body{padding:0}
+/* Standalone page gutter. */
+.standalone-figure { box-sizing: border-box; max-width: 1240px; margin: 0 auto; padding: clamp(.75rem, 2vw, 1.25rem); }
+</style>
+</head>
+<body>
+<main class="standalone-figure">
+<section id="sextic-prime-horn" aria-labelledby="sph-title" data-phase-view="axis">
+  <div class="sph-heading">
+    <h3 id="sph-title">Prime cylinder</h3>
+    <div class="sph-key text-small" aria-label="Plot legend">
+      <span class="sph-a">A</span><span class="sph-b">B</span><span class="sph-c">C</span>
+      <span class="sph-fixed">All roots fixed</span><span class="sph-gap" id="sph-gap-key" hidden>Gap-only rate</span>
+    </div>
+  </div>
+  <div class="sph-views">
+    <section class="sph-view" aria-label="Three-dimensional horn">
+      <div class="sph-phase-heading">
+        <h3 id="sph-surface-title">Prime-box volume</h3>
+        <span class="text-small text-muted">Drag to orbit</span>
+      </div>
+      <div class="sph-scene">
+        <canvas id="sph-solid" role="img" aria-label="Three-dimensional horn formed from successive circular cross-sections at the selected corner's distance from the rail. Green triangles mark completely split primes. Drag to orbit or use the camera controls."></canvas>
+        <canvas id="sph-moving" aria-hidden="true"></canvas>
+      </div>
+      <div class="sph-readings text-small tabular-nums" aria-live="off">
+        <span id="sph-window"></span><span id="sph-volume"></span>
+        <span id="sph-comparison"></span><span id="sph-join"></span>
+      </div>
+    </section>
+    <section class="sph-view" aria-labelledby="sph-phase-title">
+      <div class="sph-phase-heading">
+        <h3 id="sph-phase-title">Stabilized normal</h3>
+        <span id="sph-frame-label" class="text-small text-muted">Integral tag frame</span>
+      </div>
+      <canvas id="sph-phase" class="cursor-interaction" role="img" aria-label="Stabilized normal, complex trace, or three-dimensional trace at the current cutoff."></canvas>
+      <div class="sph-phase-readings sph-key text-small tabular-nums" aria-label="Current complex readings">
+        <div><span id="sph-across-label" class="sph-across">Normal ratio</span> <output id="sph-across-value" aria-labelledby="sph-across-label" aria-live="off"></output></div>
+        <div><span id="sph-along-label" class="sph-along">Completed prime step</span> <output id="sph-along-value" aria-labelledby="sph-along-label" aria-live="off"></output></div>
+      </div>
+    </section>
+  </div>
+  <div class="sph-controls">
+    <label class="form-label sph-timeline" for="sph-x">
+      <span class="sph-position-heading text-small">
+        <span>Rail position <output id="sph-position" class="tabular-nums" aria-live="off"></output></span>
+        <span id="sph-action" aria-live="off"></span>
+      </span>
+      <input class="form-range" id="sph-x" type="range" min="59" max="101" step="any" value="66.5">
+    </label>
+    <div class="sph-actions">
+      <label class="form-label text-small">Segment
+        <select class="form-select" id="sph-segment"><option value="0" selected>59–101</option><option value="1">101–167</option><option value="2">821–853 · join at 829</option><option value="3">64–128 · power of two</option></select>
+      </label>
+      <label class="form-label text-small">Surface
+        <select class="form-select" id="sph-corner"><option value="0" selected>Corner A</option><option value="1">Corner B</option><option value="2">Corner C</option><option value="volume">Prime-box volume</option></select>
+      </label>
+      <label class="form-label text-small">Right view
+        <select class="form-select" id="sph-phase-view"><option value="axis" selected>Stabilized axis</option><option value="space">3D trace</option><option value="plane">Complex plane</option></select>
+      </label>
+      <button class="btn" id="sph-mid" type="button" title="Go to the nearest swap’s exact half-turn">Mid-swap</button>
+      <button class="btn btn-primary" id="sph-play" type="button">Play</button>
+    </div>
+  </div>
+  <details class="sph-camera">
+    <summary class="cursor-interaction text-small">Camera</summary>
+    <div class="sph-camera-fields">
+      <label class="form-label text-small">Azimuth <input id="sph-yaw" class="form-range" type="range" min="-180" max="180" step="1" value="29"></label>
+      <label class="form-label text-small">Elevation <input id="sph-pitch" class="form-range" type="range" min="-75" max="75" step="1" value="26"></label>
+      <label class="form-label text-small">Zoom <input id="sph-zoom" class="form-range" type="range" min="65" max="160" step="1" value="100"></label>
+    </div>
+  </details>
+  <div class="sph-profile">
+    <div class="sph-profile-heading text-small"><span id="sph-profile-title">Lead / lag in rail units</span><span id="sph-leads" class="tabular-nums" aria-live="off"></span></div>
+    <canvas id="sph-profile" role="img" aria-label="Signed lead or lag for corners A, B and C against numeric rail position. Vertical dotted marks show where a nonzero prime weight enters or leaves the rolling window. Dashed line shows the gap-only rate for the selected corner."></canvas>
+  </div>
+</section>
+
+<style>
+  #sextic-prime-horn { container-type: inline-size; }
+  #sextic-prime-horn :is(.sph-heading,.sph-phase-heading,.sph-profile-heading,.sph-key,.sph-readings,.sph-actions,.sph-position-heading) { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em calc(var(--font-size-base) * .8); }
+  #sextic-prime-horn :is(.sph-heading,.sph-phase-heading,.sph-profile-heading,.sph-position-heading) { justify-content: space-between; }
+  #sextic-prime-horn .sph-key span { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+  #sextic-prime-horn .sph-key [hidden] { display: none; }
+  #sextic-prime-horn .sph-key span::before { content: ""; width: 11px; height: 3px; background: var(--key-color); border-radius: 1px; }
+  #sextic-prime-horn .sph-a { --key-color: var(--viz-series-1); }
+  #sextic-prime-horn .sph-b { --key-color: var(--viz-series-2); }
+  #sextic-prime-horn .sph-b::before { background: linear-gradient(to right, var(--key-color) 39%, transparent 39% 62%, var(--key-color) 62%); }
+  #sextic-prime-horn .sph-c { --key-color: var(--viz-series-5); }
+  #sextic-prime-horn .sph-fixed::before { --key-color: var(--green); height: 9px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  #sextic-prime-horn .sph-gap::before { --key-color: var(--muted-foreground); background: linear-gradient(to right, var(--key-color) 40%, transparent 40% 62%, var(--key-color) 62%); }
+  #sextic-prime-horn .sph-across { --key-color: var(--viz-series-5); }
+  #sextic-prime-horn .sph-along::before { --key-color: var(--muted-foreground); background: linear-gradient(to right, var(--key-color) 40%, transparent 40% 62%, var(--key-color) 62%); }
+  #sextic-prime-horn .sph-views { display: grid; grid-template-columns: minmax(0, 1.37fr) minmax(0, 1fr); gap: var(--font-size-base); margin-top: calc(var(--font-size-base) * .75); }
+  #sextic-prime-horn .sph-view { min-width: 0; }
+  #sextic-prime-horn .sph-scene { position: relative; cursor: grab; touch-action: none; }
+  #sextic-prime-horn:not([data-phase-view="plane"]) #sph-phase { cursor: grab; touch-action: none; }
+  #sextic-prime-horn .sph-scene:active,
+  #sextic-prime-horn:not([data-phase-view="plane"]) #sph-phase:active { cursor: grabbing; }
+  #sextic-prime-horn .sph-scene canvas { position: absolute; inset: 0; }
+  #sextic-prime-horn canvas { display: block; width: 100%; height: 100%; }
+  #sextic-prime-horn :is(.sph-scene,#sph-phase) { height: clamp(225px, 31cqi, 305px); }
+  #sextic-prime-horn .sph-phase-readings { display: grid; grid-template-columns: minmax(0, 1fr); gap: .2em; }
+  #sextic-prime-horn .sph-phase-readings > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2em calc(var(--font-size-base) * .65); }
+  #sextic-prime-horn .sph-profile { margin-top: calc(var(--font-size-base) * .85); }
+  #sextic-prime-horn #sph-profile { height: clamp(106px, 15cqi, 146px); }
+  #sextic-prime-horn .sph-controls { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) auto; gap: var(--font-size-base); margin-top: calc(var(--font-size-base) * .6); }
+  #sextic-prime-horn .sph-actions { align-items: end; }
+  #sextic-prime-horn .sph-camera { margin-top: calc(var(--font-size-base) * .6); }
+  #sextic-prime-horn .sph-camera-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--font-size-base); margin-top: calc(var(--font-size-base) * .5); }
+  #sextic-prime-horn .sph-camera-fields label { display: grid; }
+  #sextic-prime-horn .form-label { margin: 0; }
+  @container (max-width: 620px) {
+    #sextic-prime-horn .sph-views { grid-template-columns: minmax(0, 1fr); }
+    #sextic-prime-horn .sph-controls { grid-template-columns: minmax(0, 1fr); gap: calc(var(--font-size-base) * .4); }
+  }
+  @container (max-width: 420px) {
+    #sextic-prime-horn .sph-camera-fields { grid-template-columns: minmax(0, 1fr); gap: calc(var(--font-size-base) * .45); }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('sextic-prime-horn');
+  const read = id => root.querySelector('#sph-' + id);
+  const names = ['A', 'B', 'C'];
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const add = (a, b) => a.map((x, n) => x + b[n]);
+  const scale = (v, k) => v.map(x => x * k);
+  const dot = (a, b) => a.reduce((sum, x, n) => sum + x * b[n], 0);
+  const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const axialScale = 425 / 37; // The .85 radius and .074 spacing of the original rail.
+  const h = Math.sqrt(3) / 2;
+  const vertices = [[0, 1, 0], [0, -.5, h], [0, -.5, -h]];
+  const identity = [1, 0, 0, 0];
+  const axle = [1, 0, 0];
+  const hinge = [0, 1, 0];
+  const acrossAxis = [0, Math.SQRT1_2, Math.SQRT1_2];
+  const multiply = ([a,...u], [b,...v]) => [a*b-dot(u,v), ...add(add(scale(u,b), scale(v,a)), cross(u,v))];
+  const rotor = (axis, angle) => [Math.cos(angle / 2), ...scale(axis, Math.sin(angle / 2))];
+  function rotate([w,...axis], point) {
+    const t = cross(axis, point);
+    return add(point, scale(add(scale(t,w), cross(axis,t)), 2));
+  }
+  const fix  = {kind: 'fixed', value: -2, angle: 0, axis: axle, rotor: identity, perm: [0, 1, 2]};
+  const swap = {kind: 'swap', value: 0, angle: Math.PI, axis: hinge, rotor: [0,0,1,0], perm: [0,2,1]};
+  const turn = {kind: 'turn', value: 1, angle: 2*Math.PI/3, axis: axle, rotor: [.5,h,0,0], perm: [1,2,0]};
+  const back = {...turn, angle: -turn.angle, rotor: [.5,-h,0,0], perm: [2,0,1]};
+  const ramified = {...fix, kind: 'ramified', value: 0};
+  const primes = [];
+  const quadraticResidues = new Set(Array.from({length: 22}, (_, i) => ((i+1)**2) % 23));
+  for (let p = 2; p <= 853; p++) {
+    let isPrime = true;
+    for (let d = 2; d*d <= p; d++) if (p % d === 0) { isPrime = false; break; }
+    if (!isPrime) continue;
+    const mod = m => (m % p + p) % p;
+    const residues = Array.from({length:p}, (_, n) => n);
+    const roots = residues.filter(n => mod((n*n-1)*n-1) === 0);
+    let move = p === 23 ? ramified : roots.length === 3 ? fix : swap;
+    if (roots.length === 0) {
+      const powers = [3,0,2];
+      // T_m is the sum of the mth powers of the cubic roots.
+      for (let n = 3; n <= 2*p+1; n++) powers.push(mod(powers[n-2]+powers[n-3]));
+      const discriminant = mod(powers[2*p+1]-powers[p+2]);
+      const small = residues.find(n => mod(n*n+23) === 0);
+      move = discriminant === small ? turn : back;
+    }
+    const log = Math.log(p);
+    const baseline = p !== 23 && quadraticResidues.has(p % 23) ? 2*log : 0;
+    const tensor = p !== 23 ? (roots.length-1)**2 * log : 0;
+    primes.push({p, move, roots, weight: move.value * log, baseline, tensor});
+  }
+  function scoreAt(shell, x) {
+    return shell.reduce((sum, {p,weight}) => p < x && x <= 2*p ? sum + weight : sum, 0);
+  }
+  function buildModel(a,b) {
+    const classShell = primes.filter(({p}) => 2*p >= a && p < b);
+    const shell = classShell.filter(({weight}) => weight);
+    const marks = primes.filter(({p}) => a <= p && p <= b);
+    const events = [...new Set(shell.flatMap(({p}) => [p,2*p]).filter(x => a < x && x < b))].sort((x,y) => x-y);
+    const scoreCuts = [a,...events,b];
+    const scoreCells = scoreCuts.slice(1).map((to, n) => {
+      const from = scoreCuts[n];
+      return {from, to, score: scoreAt(shell, (from + to) / 2)};
+    });
+    const bias = 1 + Math.max(Math.abs(scoreAt(shell,a)), ...scoreCells.map(cell => Math.abs(cell.score)));
+    const borders = [a,...marks.slice(1).map(({p},n) => (p+marks[n].p)/2),b];
+    let pose = identity;
+    let slots = [0,1,2];
+    for (const {p,move} of primes) {
+      if (p >= a) break;
+      pose = multiply(move.rotor,pose);
+      slots = slots.map(n => move.perm[n]);
+    }
+    const steps = marks.map(({p,move},n) => {
+      const from = borders[n], to = borders[n+1];
+      const cuts = [from,...events.filter(t => from < t && t < to),to];
+      const pieces = cuts.slice(1).map((right,i) => {
+        const left = cuts[i];
+        return {left,right,rate: bias + scoreAt(shell,(left+right)/2)};
+      });
+      const mass = pieces.reduce((v,c) => v + c.rate*(c.right-c.left),0);
+      let phase = 0;
+      const weighted = pieces.map(({left,right,rate}) => {
+        const slope = move.angle*rate/mass;
+        const piece = {left,right,phase,slope};
+        phase += slope*(right-left);
+        return piece;
+      });
+      const gap = [{left:from,right:to,phase:0,slope:move.angle/(to-from)}];
+      const step = {p,move,from,to,pose,slots,weighted,gap};
+      pose = multiply(move.rotor,pose);
+      slots = slots.map(n => move.perm[n]);
+      return step;
+    });
+    const boxExtent = Math.max(1, ...scoreCells.map(cell => 2 * boxRadius(cell.score, cell.from)));
+    const scoreExtent = Math.max(.1, ...scoreCells.map(cell => Math.abs(logCutoffScore(cell.score, cell.from))));
+    return {a,b,classShell,shell,marks,events,scoreCells,boxExtent,scoreExtent,bias,borders,steps,endSlots:slots};
+  }
+  function stateAt(model,x,mode='weighted') {
+    const step = model.steps.find(s => x < s.to) ?? model.steps.at(-1);
+    const slice = step[mode].find(s => x < s.right) ?? step[mode].at(-1);
+    const angle = slice.phase + slice.slope*(x-slice.left);
+    const pose = multiply(rotor(step.move.axis,angle),step.pose);
+    const points = vertices.map(v => rotate(pose,v));
+    const speeds = vertices.map((_,n) => {
+      const [,,z] = vertices[step.slots[n]];
+      return step.move.kind === 'swap' ? 1 + axialScale*z*Math.cos(angle)*slice.slope : 1;
+    });
+    return {step,angle,points,speeds,pose};
+  }
+  function scalarPhase([a, b, c]) {
+    // PrimeHorn.scalarPhase. The inputs are projections of the same
+    // centered triangle used by the horn, before any camera transform.
+    return [c, (Math.sqrt(3) / 3) * (a - b)];
+  }
+  function phaseReadings(points) {
+    const acrossInputs = points.map(point => dot(point, acrossAxis));
+    return {
+      across: scalarPhase(acrossInputs),
+      along: scalarPhase(points.map(point => point[0])),
+      acrossInputs
+    };
+  }
+  function logCutoffScore(score, x) {
+    return score / Math.sqrt(x);
+  }
+  function boxRadius(score, x) {
+    return Math.sqrt(Math.abs(logCutoffScore(score, x)) / Math.PI);
+  }
+  function boxVolumesAt(model, x) {
+    let above = 0, below = 0;
+    for (const {from, to, score} of model.scoreCells) {
+      if (x <= from) break;
+      // PrimeHorn.signed_volume_exp_cell with u = log x.
+      const discount = 2 * (1 / Math.sqrt(from) - 1 / Math.sqrt(Math.min(x, to)));
+      above += Math.max(score, 0) * discount;
+      below += Math.max(-score, 0) * discount;
+    }
+    return {above, below};
+  }
+  function greenBlocksAt(model, x, above, below) {
+    const cuts = model.marks.filter(({p,move}) => move === fix && model.a < p && p < x);
+    const boundaries = [...cuts.map(({p}) => boxVolumesAt(model,p)), {above,below}];
+    let last = {above:0,below:0}, inside = 0, variation = 0;
+    for (const next of boundaries) {
+      const positive = next.above-last.above, negative = next.below-last.below;
+      inside += Math.min(positive,negative);
+      variation += Math.abs(positive-negative);
+      last = next;
+    }
+    return {inside, join: Math.max(0,(variation-Math.abs(above-below))/2)};
+  }
+  const radiusAt = point => Math.hypot(point[1],point[2]);
+  function volumeAt(model,x,corner,mode='weighted') {
+    let integrated = 0;
+    for (const step of model.steps) {
+      if (x <= step.from) break;
+      if (step.move.kind !== 'swap' || step.slots[corner] === 0) {
+        integrated += Math.min(x,step.to)-step.from;
+        continue;
+      }
+      for (const {left,right,phase,slope} of step[mode]) {
+        if (x <= left) break;
+        const length = Math.min(x,right)-left;
+        // The squared radius for an off-axis corner is (5 + 3 cos(2 angle))/8.
+        const cosIntegral = Math.cos(2*phase+slope*length)*Math.sin(slope*length)/slope;
+        integrated += (5*length+3*cosIntegral)/8;
+      }
+    }
+    return Math.PI*integrated;
+  }
+  const models = [buildModel(59,101),buildModel(101,167),buildModel(821,853),buildModel(64,128)];
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const slider = read('x'), segment = read('segment'), surfaceSelect = read('corner'), play = read('play');
+  const phaseViewSelect = read('phase-view');
+  const yawInput=read('yaw'), pitchInput=read('pitch'), zoomInput=read('zoom');
+  const solid = read('solid'), moving = read('moving'), profile = read('profile'), phasePlane = read('phase');
+  const scene = solid.parentElement;
+  let model = models[2], corner = 0, boxView = true, phaseView = 'space', x = 829;
+  segment.value='2'; slider.min=model.a; slider.max=model.b;
+  const radians = Math.PI/180;
+  let yaw = .51, pitch = .46, cameraZoom = 1;
+  let playing = false, previousTime = null, scheduled = false, drag = null, needsBase = true;
+  let samples, frame, plotFrame, palette, primeLabels;
+  const swatch = document.createElement('span');
+  swatch.hidden = true;
+  root.append(swatch);
+  function color(token) {
+    swatch.style.color = 'var(--' + token + ')';
+    return getComputedStyle(swatch).color;
+  }
+  function theme() {
+    palette = {ink:color('foreground'), muted:color('muted-foreground'), ground:color('background'),
+      fixed:color('green'), corners:['viz-series-1','viz-series-2','viz-series-5'].map(color),
+      above:color('viz-series-4'), below:color('viz-series-2')};
+    needsBase = true;
+    requestDraw();
+  }
+  function newSamples() {
+    const count = 210;
+    const points = Array.from({length:count+1},(_,n) => model.a+(model.b-model.a)*n/count);
+    const locations = [...new Set([...points,...model.events,...model.borders])].sort((a,b) => a-b);
+    samples = locations.map(x => {
+      const weighted = stateAt(model,x).points;
+      return {x, weighted, gap:stateAt(model,x,'gap').points, phase:phaseReadings(weighted)};
+    });
+    needsBase = true;
+  }
+  const toRailFraction = x => boxView
+    ? Math.log(x / model.a) / Math.log(model.b / model.a)
+    : (x - model.a) / (model.b - model.a);
+  const rail = x => (toRailFraction(x) - .5) * (model.b - model.a) / axialScale;
+  function context(canvas) {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1,2);
+    const w = Math.round(width*ratio), h = Math.round(height*ratio);
+    if (canvas.width !== w) canvas.width=w;
+    if (canvas.height !== h) canvas.height=h;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,width,height);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.font = '12px ' + getComputedStyle(root).fontFamily;
+    return {ctx,width,height};
+  }
+  function projection(width,height,radius = 1) {
+    const away = [Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+    const right = [Math.cos(yaw),0,-Math.sin(yaw)];
+    const up = cross(away,right);
+    const L = (model.b-model.a)/(2*axialScale) + .75;
+    const ext = v => L*Math.abs(v[0])+radius*Math.hypot(v[1],v[2]);
+    const zoom = cameraZoom * Math.min((width-34)/(2*ext(right)),(height-36)/(2*ext(up)));
+    return {away, point: p => [width/2+zoom*dot(p,right),height/2-zoom*dot(p,up)]};
+  }
+  function path(ctx,points,ink,opacity=1,width=1,fill=false) {
+    if (!points.length) return;
+    ctx.globalAlpha=opacity;
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    if (fill) {
+      ctx.closePath();
+      ctx.fillStyle=ink;
+      ctx.fill();
+    } else {
+      ctx.strokeStyle=ink;
+      ctx.lineWidth=width;
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  const ring = Array.from({length:25},(_,n) => [Math.cos(n*Math.PI/12),Math.sin(n*Math.PI/12)]);
+  function disk(x, radius, offset = 0) {
+    return ring.map(([y,z]) => frame.point([rail(x),offset+radius*y,radius*z]));
+  }
+  function label(ctx,text,point,align='center') {
+    ctx.textAlign=align;
+    ctx.strokeStyle=palette.ground;
+    ctx.fillStyle=palette.ink;
+    ctx.lineWidth=3;
+    ctx.strokeText(text,...point);
+    ctx.fillText(text,...point);
+  }
+  function drawTube(ctx, rings, paint) {
+    for (let side=0; side<ring.length-1; side++) {
+      const [y,z] = ring[side], [ny,nz] = ring[side+1];
+      const facing = dot(frame.away,[0,y+ny,z+nz])/2;
+      if (facing < 0) continue;
+      const edge = rings.map(r => r[side]);
+      const opposite = rings.map(r => r[side+1]).reverse();
+      path(ctx,[...edge,...opposite],paint,.10+.12*facing,1,true);
+      if (side%3 === 0) path(ctx,edge,paint,.45);
+    }
+    path(ctx,rings[0],paint,.64);
+    path(ctx,rings.at(-1),paint,.64);
+  }
+  const boxColor = score => score < 0 ? palette.below : palette.above;
+  const boxDisk = (cutoff, score) => {
+    const radius = boxRadius(score,cutoff);
+    return disk(cutoff,radius,Math.sign(score)*radius);
+  };
+  function drawBase() {
+    const {ctx,width,height}=context(solid);
+    frame = projection(width,height,boxView ? model.boxExtent : 1);
+    if (boxView) {
+      for (const {from,to,score} of model.scoreCells) {
+        if (score === 0) continue;
+        const rings = Array.from({length:7}, (_, n) => boxDisk(from+(to-from)*n/6,score));
+        drawTube(ctx,rings,boxColor(score));
+      }
+    } else {
+      const rings = samples.map(s => disk(s.x,radiusAt(s.weighted[corner])));
+      drawTube(ctx,rings,palette.corners[corner]);
+    }
+    path(ctx,[frame.point([rail(model.a)-.85,0,0]),frame.point([rail(model.b)+.85,0,0])],palette.ink,.50,1.2);
+    for (const index of [2,0,1]) {
+      const track = samples.map(s => frame.point(add([rail(s.x),0,0],s.weighted[index])));
+      ctx.setLineDash(index===1 ? [3,4] : []);
+      const prominent = !boxView && index===corner;
+      path(ctx,track,palette.corners[index],prominent?.96:.58,prominent?1.8:1.4);
+    }
+    ctx.setLineDash([]);
+    primeLabels = [];
+    for (const {p,move} of model.marks) {
+      const [sx,sy]=frame.point([rail(p),0,0]);
+      if (move.kind === 'fixed') {
+        ctx.save();ctx.shadowColor=palette.fixed;ctx.shadowBlur=20;
+        path(ctx,[[sx,sy-6],[sx+5,sy+3],[sx-5,sy+3]],palette.fixed,1,1,true);ctx.restore();
+      } else path(ctx,[[sx,sy-3],[sx,sy+3]],palette.ink,.66);
+      const kp = sy+18 < height-1 && sx>15 && sx<width-15
+        && (p===model.a || p===model.b || primeLabels.every(([tx,ty]) => Math.abs(tx-sx)>26 || Math.abs(ty-sy-18)>15));
+      if (kp) { label(ctx,p,[sx,sy+18]); primeLabels.push([sx,sy+18]); }
+    }
+    const pw=profile.clientWidth, ph=profile.clientHeight;
+    const extent = boxView ? model.scoreExtent : 10;
+    plotFrame = {height:ph,extent,px:t=>45+(pw-61)*toRailFraction(t),
+      py:v=>(ph-19)/2-((ph-29)/(2.2*extent))*v};
+    needsBase=false;
+  }
+  function drawProfileBase(ctx) {
+    const {px,py,height,extent}=plotFrame;
+    const topTick = boxView ? Math.floor(extent*10)/10 : 10;
+    for (const level of [-topTick,0,topTick]) {
+      path(ctx,[[px(model.a),py(level)],[px(model.b),py(level)]],palette.muted,level===0?.65:.25);
+      label(ctx,level===0 ? '0' : boxView ? signed(level) : (level>0?'+10':'−10'),[px(model.a)-6,py(level)+4],'right');
+    }
+    ctx.setLineDash([2,4]);
+    for (const event of model.events) path(ctx,[[px(event),py(extent)],[px(event),py(-extent)]],palette.muted,.48);
+    ctx.setLineDash([]);
+    if (boxView) {
+      for (const {from,to,score} of model.scoreCells) {
+        const trace = Array.from({length:9}, (_, n) => {
+          const cutoff = from+(to-from)*n/8;
+          return [px(cutoff),py(logCutoffScore(score,cutoff))];
+        });
+        path(ctx,[[px(from),py(0)],...trace,[px(to),py(0)]],boxColor(score),.17,1,true);
+        path(ctx,trace,boxColor(score),.96,2);
+      }
+    } else {
+      ctx.setLineDash([5,4]);
+      path(ctx,samples.map(s => [px(s.x),py(axialScale*s.gap[corner][0])]),palette.muted,.9,1.35);
+      for (const index of [2,0,1]) {
+        ctx.setLineDash(index===1 ? [3,4] : []);
+        path(ctx,samples.map(s => [px(s.x),py(axialScale*s.weighted[index][0])]),
+          palette.corners[index],index===corner?1:.76,index===corner?2:1.4);
+      }
+      ctx.setLineDash([]);
+    }
+    const labels = [model.a,...model.events,model.b];
+    let last = -Infinity;
+    for (const t of labels) {
+      if (t!==model.a && t!==model.b && (px(t)-last < 25 || px(model.b)-px(t) < 25)) continue;
+      label(ctx,t,[px(t),height-3]);
+      last=px(t);
+    }
+  }
+  function cornerLabels(ctx, labels, width, height, occupied = []) {
+    const placed = [...occupied];
+    const offsets = [[16,-12],[16,21],[-16,-12],[-16,21],[32,1],[-32,1],[0,-29],[0,34],[30,-24],[-30,-24],[30,32],[-30,32]];
+    for (const {index, point} of labels) {
+      const spots = offsets.map(([dx,dy]) => [clamp(point[0]+dx,10,width-10),clamp(point[1]+dy,13,height-6)]);
+      const choice = spots.find(([sx,sy]) => placed.every(([tx,ty]) => Math.abs(sx-tx)>17 || Math.abs(sy-ty)>15)) ?? spots[0];
+      placed.push(choice);
+      ctx.setLineDash(index===1 ? [2,3] : []);
+      path(ctx,[point,[choice[0],choice[1]-4]],palette.corners[index],.85);
+      ctx.setLineDash([]);
+      label(ctx,names[index],choice);
+    }
+  }
+  function cornerMark(ctx, point, index) {
+    const ink=palette.corners[index];
+    ctx.save();ctx.shadowColor=ink;ctx.shadowBlur=11;
+    ctx.beginPath();
+    ctx.arc(...point,index===1 ? 5.8 : 4,0,2*Math.PI);
+    if (index===1) {
+      ctx.setLineDash([2,2]);
+      ctx.strokeStyle=ink;
+      ctx.lineWidth=2.1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle=ink;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawPhaseContributions(ctx, plot, readings, width, height, occupied) {
+    const [a,b,c] = readings.acrossInputs;
+    const centers = [[0,0],[c,0],[c,a/Math.sqrt(3)],[c,(a-b)/Math.sqrt(3)]].map(plot);
+    const order = [2,0,1];
+    for (const [segment,index] of order.entries()) {
+      const trace = centers.slice(segment,segment+2);
+      ctx.setLineDash(index===1 ? [3,3] : []);
+      path(ctx,trace,palette.ground,.88,4.5);
+      path(ctx,trace,palette.corners[index],.99,2.2);
+    }
+    ctx.setLineDash([]);
+    for (const [segment,index] of order.entries()) cornerMark(ctx,centers[segment+1],index);
+    cornerLabels(ctx,order.map((index,segment) => ({index,point:scale(add(centers[segment],centers[segment+1]),.5)})),
+      width,height,occupied);
+  }
+  function drawPhasePlane(step, knots, readings) {
+    const {ctx, width, height} = context(phasePlane);
+    const unit = Math.max(1, Math.min((width - 62) / 2, (height - 48) / 2));
+    const center = [width / 2, height / 2 + 3];
+    const plot = ([re, im]) => [center[0] + unit * re, center[1] - unit * im];
+    ctx.strokeStyle = palette.muted;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = .27;
+    ctx.beginPath();
+    ctx.arc(...center, unit, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    path(ctx, [plot([-1.11, 0]), plot([1.11, 0])], palette.muted, .55);
+    path(ctx, [plot([0, -1.11]), plot([0, 1.11])], palette.muted, .55);
+    for (const tick of [-1, 1]) {
+      path(ctx, [plot([tick, -.04]), plot([tick, .04])], palette.muted, .65);
+      path(ctx, [plot([-.04, tick]), plot([.04, tick])], palette.muted, .65);
+    }
+    const axisLabels = [
+      ['Re',add(plot([1.11,0]),[6,4]),'left'], ['Im',add(plot([0,1.11]),[7,3]),'left'],
+      ['1',add(plot([1,0]),[-3,14]),'right'], ['1',add(plot([0,1]),[-7,4]),'right']
+    ];
+    for (const [name,point,align] of axisLabels) label(ctx,name,point,align);
+
+    if (step.move.kind === 'swap') {
+      // The cyclic labeling puts the three reflection axes 60° apart.
+      const fixedLabel = step.slots.indexOf(0);
+      const angle = [-Math.PI / 3, Math.PI / 3, 0][fixedLabel];
+      const axis = [Math.cos(angle), Math.sin(angle)];
+      ctx.setLineDash([3, 4]);
+      path(ctx, [plot(scale(axis, -1.04)), plot(scale(axis, 1.04))], palette.muted, .6);
+      ctx.setLineDash([]);
+    }
+
+    drawPhaseTraces(ctx,knots,readings,(_,value)=>plot(value));
+    drawPhaseContributions(ctx,plot,readings,width,height,
+      axisLabels.map(([,point,align])=>add(point,[align==='left'?7:-4,0])));
+  }
+  function drawPhaseSpace(knots,readings) {
+    const {ctx,width,height}=context(phasePlane);
+    const view=projection(width,height,1);
+    const plot=(cutoff,[re,im])=>view.point([.88*rail(cutoff),re,im]);
+    const originAt=cutoff=>plot(cutoff,[0,0]);
+    const active=value=>plot(x,value);
+    path(ctx,[originAt(model.a),originAt(model.b)],palette.muted,.57,1.2);
+    const axisLabels=[];
+    for (const cutoff of [model.a,model.b]) {
+      const center=originAt(cutoff);
+      path(ctx,ring.map(value=>plot(cutoff,value)),palette.muted,.16);
+      if (center[0]>18 && center[0]<width-18) axisLabels.push([cutoff,add(center,[0,16])]);
+    }
+    path(ctx,ring.map(active),palette.muted,.48);
+    for (const [axis,name] of [[[1.06,0],'Re'],[[0,1.06],'Im']]) {
+      const end=active(axis);
+      path(ctx,[active(scale(axis,-1)),end],palette.muted,.55);
+      axisLabels.push([name,[clamp(end[0]+9,12,width-12),clamp(end[1]-3,13,height-5)]]);
+    }
+    for (const [name,point] of axisLabels) label(ctx,name,point);
+    const center=originAt(x);
+    ctx.beginPath(); ctx.arc(...center,2.8,0,2*Math.PI); ctx.fillStyle=palette.muted; ctx.fill();
+    drawPhaseTraces(ctx,knots,readings,plot,true);
+    drawPhaseContributions(ctx,active,readings,width,height,axisLabels.map(([,point])=>point));
+  }
+  function drawPhaseTraces(ctx,knots,readings,plot,space=false) {
+    const passed = knots.filter(knot => knot.x < x);
+    for (const channel of ['across', 'along']) {
+      const solidTrace = channel === 'across';
+      const ink = solidTrace ? palette.corners[2] : palette.muted;
+      const join = knot => plot(knot.x,knot.phase[channel]);
+      const current = plot(x,readings[channel]);
+      ctx.setLineDash(solidTrace ? [] : [4, 4]);
+      if (space) path(ctx,samples.map(join),ink,.24,1.2);
+      path(ctx, knots.map(join), ink, .35, 1.6);
+      path(ctx, [...passed.map(join), current], ink, .96, 2.2);
+      ctx.setLineDash([]);
+
+      if (solidTrace) {
+        const [tx, ty] = join(knots.at(-1));
+        ctx.beginPath();
+        ctx.arc(tx, ty, 3.5, 0, 2 * Math.PI);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(...current, 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = ink;
+        ctx.fill();
+      } else {
+        const [cx, cy] = current;
+        path(ctx, [[cx, cy - 4], [cx + 4, cy], [cx, cy + 4], [cx - 4, cy]], ink, 1, 1, true);
+      }
+    }
+  }
+  function complexText([re, im]) {
+    const real = Math.abs(re) < .0005 ? 0 : re;
+    const sign = im < -.0005 ? ' − ' : ' + ';
+    return real.toFixed(3).replace('-', '−') + sign + Math.abs(im).toFixed(3) + 'i';
+  }
+  // Right-handed orthonormal change of coordinates from the horn to integral
+  // quaternion marks: rail = -N/sqrt(3), hinge = A/sqrt(2), third = rail × hinge.
+  const tagRail = scale([-1,-1,1],1/Math.sqrt(3));
+  const tagHinge = scale([1,-1,0],1/Math.sqrt(2));
+  const tagThird = cross(tagRail,tagHinge);
+  function inTagFrame([along,horizontal,vertical]) {
+    return add(add(scale(tagRail,along),scale(tagHinge,horizontal)),scale(tagThird,vertical));
+  }
+  function arrow(ctx, start, end, ink) {
+    const dx=end[0]-start[0], dy=end[1]-start[1], length=Math.hypot(dx,dy);
+    if (length<2) {
+      ctx.fillStyle=ink; ctx.beginPath();ctx.arc(...end,3,0,2*Math.PI);ctx.fill();
+      return;
+    }
+    path(ctx,[start,end],ink,1,2);
+    const vx=dx/length, vy=dy/length;
+    path(ctx,[end,[end[0]-9*vx-4*vy,end[1]-9*vy+4*vx],
+      [end[0]-9*vx+4*vy,end[1]-9*vy-4*vx]],ink,1,1,true);
+  }
+  function drawAxis(step, pose, points, angle) {
+    const {ctx,width,height}=context(phasePlane);
+    const viewX=[Math.cos(yaw),0,-Math.sin(yaw)];
+    const viewY=cross([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],viewX);
+    const unit=Math.min(width*.30,height*.34)*Math.min(cameraZoom,1.15);
+    const project=v=>[width/2+unit*dot(v,viewX),height*.51-unit*dot(v,viewY)];
+    const fromTag=v=>project(inTagFrame(v));
+    const origin=project([0,0,0]);
+    const incoming=rotate(step.pose,[-1,0,0]);
+    const normal=rotate(pose,[-1,0,0]);
+    const occupied=[];
+    for(const sign of [-1,1]) {
+      const tip=project(scale(tagRail,-sign*1.32));
+      ctx.setLineDash([4,4]);path(ctx,[origin,tip],palette.muted,.83,1.2);ctx.setLineDash([]);
+      const pos=[tip[0],tip[1]+(tip[1]<origin[1]?-7:14)];
+      label(ctx,sign===1?'+N':'−N',pos);occupied.push(pos);
+    }
+    if (step.move.kind==='swap') {
+      const trace=t=>fromTag(rotate(rotor(hinge,t),incoming));
+      path(ctx,Array.from({length:55},(_,n)=>trace(Math.PI*n/54)),palette.muted,.42,1);
+      path(ctx,Array.from({length:35},(_,n)=>trace(angle*n/34)),palette.ink,.83,1.7);
+    }
+    const polygon=points.map(fromTag);
+    path(ctx,polygon,palette.ink,.055,1,true);
+    path(ctx,[...polygon,polygon[0]],palette.muted,.8,1.3);
+    for(const n of [2,0,1])cornerMark(ctx,polygon[n],n);
+    const tip=fromTag(normal);
+    arrow(ctx,origin,tip,palette.ink);
+    ctx.beginPath();ctx.arc(...fromTag(incoming),5,0,2*Math.PI);ctx.strokeStyle=palette.ink;ctx.lineWidth=1.0;ctx.stroke();
+    const normalText=[tip[0]+(tip[0]<origin[0]?-8:8),tip[1]-8];
+    if(occupied.every(p=>Math.hypot(p[0]-normalText[0],p[1]-normalText[1])>22)){
+      label(ctx,'n',normalText);occupied.push(normalText);
+    }
+    cornerLabels(ctx,polygon.map((point,index)=>({point,index})),width,height,occupied);
+    const ratio = multiply([0,...normal],[0,...scale(incoming,-1)]);
+    const clean=v=>Math.abs(v)<.0005?0:v;
+    read('across-value').value=clean(ratio[0]).toFixed(3)+' + '+clean(ratio[2]).toFixed(3)+'j';
+    const k=quadraticResidues.has(step.p%23)?1:0;
+    read('along-value').value=step.p+' · '+(k?'preserved (+1) · split':'reversed (−1) · inert');
+  }
+  function phaseAction(step, knots) {
+    if (step.move.kind === 'swap') {
+      const fixed = step.slots.indexOf(0);
+      const [left, right] = names.filter((_, index) => index !== fixed);
+      return 'swap ' + left + ' ↔ ' + right + ' · ' + names[fixed] + ' fixed';
+    }
+    if (step.move.kind === 'turn') {
+      const [startRe, startIm] = knots[0].phase.across;
+      const [endRe, endIm] = knots.at(-1).phase.across;
+      const direction = startRe * endIm - startIm * endRe > 0 ? '+' : '−';
+      return 'three-cycle · ' + direction + '120°';
+    }
+    return 'all roots fixed';
+  }
+  function draw() {
+    if (!palette || !solid.clientWidth || !profile.clientWidth || !phasePlane.clientWidth) return;
+    if (needsBase) drawBase();
+    const {ctx,width,height}=context(moving);
+    const {step,points,speeds,angle,pose}=stateAt(model,x);
+    const location = rail(x);
+    const score=scoreAt(model.shell,x);
+    const radius=boxView ? boxRadius(score,x) : radiusAt(points[corner]);
+    const surface=boxView ? boxDisk(x,score) : disk(x,radius);
+    const paint=boxView ? boxColor(score) : palette.corners[corner];
+    path(ctx,surface,paint,.19,1,true);
+    ctx.save();ctx.shadowColor=paint;ctx.shadowBlur=13;
+    path(ctx,surface,paint,.85,1.5);ctx.restore();
+    const corners = points.map(point => frame.point(add([location,0,0],point)));
+    path(ctx,corners,palette.ink,.11,1,true);
+    path(ctx,[...corners,corners[0]],palette.ink,.90,1.6);
+    for (const index of [2,0,1]) {
+      const point=points[index];
+      const foot=frame.point([location+point[0],0,0]);
+      const ink=palette.corners[index];
+      ctx.setLineDash(index===1 ? [3,3] : []);
+      const prominent = !boxView && index===corner;
+      path(ctx,[corners[index],foot],ink,prominent?.98:.67,prominent?1.6:1);
+      ctx.setLineDash([]);
+      ctx.fillStyle=ink;
+      ctx.beginPath(); ctx.arc(...foot,2.6,0,2*Math.PI); ctx.fill();
+      cornerMark(ctx,corners[index],index);
+    }
+    cornerLabels(ctx,corners.map((point,index)=>({index,point})),width,height,primeLabels);
+    if (phaseView==='axis') {
+      const normal=rotate(pose,[-1,0,0]);
+      arrow(ctx,frame.point([location,0,0]),frame.point(add([location,0,0],normal)),palette.ink);
+    }
+    const {ctx:pc}=context(profile);
+    drawProfileBase(pc);
+    const {px,py,extent}=plotFrame;
+    path(pc,[[px(x),py(extent)],[px(x),py(-extent)]],palette.ink,.55);
+    if (boxView) {
+      const density=logCutoffScore(score,x);
+      pc.fillStyle=paint;
+      pc.beginPath(); pc.arc(px(x),py(density),4,0,2*Math.PI); pc.fill();
+      const {above,below}=boxVolumesAt(model,x);
+      read('window').textContent='Box weight '+signed(score)+' · Slice area '+Math.abs(density).toFixed(3);
+      read('volume').textContent='Volumes to slider  + '+above.toFixed(3)+'  /  − '+below.toFixed(3)+'  ·  Smaller '+Math.min(above,below).toFixed(3);
+      let baseline=0, tensor=0;
+      for (const prime of model.classShell) {
+        if (prime.p < x && x <= 2*prime.p) { baseline+=prime.baseline; tensor+=prime.tensor; }
+      }
+      const blocks=greenBlocksAt(model,x,above,below);
+      read('comparison').textContent='Quadratic mass '+baseline.toFixed(2)+' · Tensor mass '+tensor.toFixed(2);
+      read('join').textContent='Within blocks '+blocks.inside.toFixed(5)+' · Join '+blocks.join.toFixed(5);
+    } else {
+      for (const index of [2,0,1]) cornerMark(pc,[px(x),py(axialScale*points[index][0])],index);
+      read('window').textContent=names[corner]+' transverse '+complexText(points[corner].slice(1))+' · Rail distance '+radius.toFixed(3);
+      read('volume').textContent='Volume '+volumeAt(model,x,corner).toFixed(2)+' / '+volumeAt(model,model.b,corner).toFixed(2)+' · Gap only '+volumeAt(model,model.b,corner,'gap').toFixed(2);
+    }
+    const knots = samples.filter(sample => step.from <= sample.x && sample.x <= step.to);
+    const readings=phaseReadings(points);
+    if (phaseView==='axis') drawAxis(step,pose,points,angle);
+    else {
+      if (phaseView==='plane') drawPhasePlane(step,knots,readings);
+      else drawPhaseSpace(knots,readings);
+      read('across-value').value=complexText(readings.across);
+      read('along-value').value=complexText(readings.along);
+    }
+    const action = phaseAction(step, knots);
+    const retreat = !boxView && speeds[corner] < -1e-8 ? ' · '+names[corner]+' moving backward' : '';
+    read('action').textContent=step.p+' · '+action+retreat;
+    read('leads').textContent=boxView ? 'x/2 ≤ p < x'
+      : points.map(([along],n)=>names[n]+' '+signed(axialScale*along)).join(' · ');
+    slider.value=x;
+    read('position').value=x.toFixed(2);
+    slider.setAttribute('aria-valuetext','Rail position '+x.toFixed(2));
+    play.textContent=playing?'Pause':motion.matches?'Step':'Play';
+    const area=boxVolumesAt(model,x);
+    const detail={window:[model.a,model.b],x,prime:step.p,
+       move:step.move.kind,perm:step.move.perm.slice(),score,
+       positive:area.above,negative:area.below,
+       smaller:Math.min(area.above,area.below),trace:readings.along.slice(),
+       greens:model.marks.filter(mark=>mark.move.kind==='fixed').map(mark=>mark.p)};
+    root.erhReading=detail;
+    root.dispatchEvent(new CustomEvent('erh:cylinder-reading',{detail}));
+  }
+  const signed = x => (x < -.005 ? '−' : x >= .005 ? '+' : '') + Math.abs(x).toFixed(2);
+  function requestDraw() {
+    if (scheduled) return;
+    scheduled=true;
+    requestAnimationFrame(time => {
+      scheduled=false;
+      if (playing) {
+        if (previousTime !== null) x = Math.min(model.b,x+(model.b-model.a)*(time-previousTime)/14000);
+        previousTime=time;
+        if (x>=model.b) { stop(); save(); }
+      }
+      draw();
+      if (playing) requestDraw();
+    });
+  }
+  function stop() { playing=false; previousTime=null; }
+  function syncViewControls() {
+    surfaceSelect.value=boxView ? 'volume' : corner;
+    phaseViewSelect.value=phaseView;
+    root.dataset.phaseView=phaseView;
+    read('gap-key').hidden=boxView;
+    read('comparison').hidden=!boxView; read('join').hidden=!boxView;
+    read('surface-title').textContent=boxView ? 'Prime-box volume' : '3D corner horn';
+    const axisView=phaseView==='axis';
+    read('phase-title').textContent=axisView?'Stabilized normal':'C + i(A − B)/√3';
+    read('frame-label').textContent=axisView?'N = i + j − k':'Triangle radii';
+    read('across-label').textContent=axisView?'Normal ratio · horn frame':'Across rail';
+    read('along-label').textContent=axisView?'Completed step':'Signed lead';
+    read('mid').hidden=!axisView;
+    read('profile-title').textContent=boxView ? 'Signed volume density · log cutoff' : 'Lead / lag in rail units';
+    solid.setAttribute('aria-label',boxView
+      ? 'Positive and negative disk stacks along logarithmic cutoff. The triangle and green fixed-prime markers follow the same cutoff. Drag to orbit.'
+      : 'Horn from the selected corner’s distance to the rail. Green triangles mark primes whose Frobenius fixes all roots. Drag to orbit.');
+    profile.setAttribute('aria-label',boxView
+      ? 'Signed volume density against logarithmic cutoff. Dotted event lines mark a prime weight entering or leaving.'
+      : 'Signed axial lead for corners A, B and C. The selected corner also shows its gap-only trace.');
+    phasePlane.setAttribute('aria-label',axisView
+      ? 'Orbitable triangle in the integral quaternion tag frame. A dashed line connects plus and minus N. The arrow is the transported normal, and the open circle is its start for this prime.'
+      : (phaseView==='space' ? 'Orbitable complex trace along the same cutoff. ' : 'Complex plane for the current prime move. ')
+        +'The solid trace is C plus i times A minus B divided by square root of three. A and dashed B are drawn separately.');
+  }
+  function syncCameraControls() {
+    yawInput.value=Math.round(yaw/radians);
+    pitchInput.value=Math.round(pitch/radians);
+    zoomInput.value=Math.round(100*cameraZoom);
+  }
+  const storageKey = 'sextic-prime-cylinder-cited-v2';
+  function save() {
+    const state = {
+      modelContent:{segment:Number(segment.value),corner,x,surface:boxView?'volume':'corner',phaseView},
+      privateContent:{cameraVersion:2,yaw,pitch,cameraZoom}
+    };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // Some browsers disable storage for pages opened directly from disk.
+    }
+  }
+  function readSavedState() {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey));
+    } catch {
+      return null;
+    }
+  }
+  function setModel(next) {
+    model=models[next];
+    segment.value=next;
+    slider.min=model.a; slider.max=model.b;
+    newSamples();
+  }
+  function restore(state) {
+    const data=state?.modelContent, view=state?.privateContent;
+    if (!playing && models[data?.segment] && Number.isFinite(data?.x) && [0,1,2].includes(data.corner)) {
+      setModel(data.segment);
+      corner=data.corner;
+      boxView=data.surface!=='corner';
+      phaseView=['axis','plane','space'].includes(data.phaseView)?data.phaseView:'axis';
+      x=clamp(data.x,model.a,model.b);
+    }
+    if (!drag && view?.cameraVersion===2 && Number.isFinite(view.yaw) && Number.isFinite(view.pitch)) {
+      yaw=clamp(view.yaw,-Math.PI,Math.PI);
+      pitch=clamp(view.pitch,-75*radians,75*radians);
+      cameraZoom=Number.isFinite(view.cameraZoom) ? clamp(view.cameraZoom,.65,1.60) : 1;
+      needsBase=true;
+    }
+    syncCameraControls();
+    syncViewControls();
+    requestDraw();
+  }
+  segment.addEventListener('change',()=>{ stop(); setModel(Number(segment.value)); x=model.a; save(); requestDraw(); });
+  surfaceSelect.addEventListener('change',()=>{
+    boxView=surfaceSelect.value==='volume';
+    if (!boxView) corner=Number(surfaceSelect.value);
+    syncViewControls(); needsBase=true; save(); requestDraw();
+  });
+  phaseViewSelect.addEventListener('change',()=>{
+    phaseView=phaseViewSelect.value;
+    syncViewControls(); save(); requestDraw();
+  });
+  slider.addEventListener('input',()=>{ stop(); x=Number(slider.value); requestDraw(); });
+  slider.addEventListener('change',save);
+  read('mid').addEventListener('click',()=>{
+    const candidates=model.steps.filter(s=>s.move.kind==='swap');
+    if(!candidates.length)return;
+    const step=candidates.reduce((best,s)=>Math.abs(x-s.p)<Math.abs(x-best.p)?s:best);
+    const target=Math.PI/2;
+    const piece=step.weighted.find(s=>s.phase+s.slope*(s.right-s.left)>=target) ?? step.weighted.at(-1);
+    stop(); x=piece.left+(target-piece.phase)/piece.slope;
+    if(boxView || step.slots[corner]===0)corner=step.slots.indexOf(1);
+    boxView=false;syncViewControls();needsBase=true;save();requestDraw();
+  });
+  play.addEventListener('click',()=>{
+    if (motion.matches) {
+      const points=[...new Set([...model.marks.map(p=>p.p),...model.events])].sort((a,b)=>a-b);
+      x=points.find(p=>p>x+1e-8) ?? model.a;
+      save();
+    } else if (playing) { stop(); save(); }
+    else { if (x>=model.b) x=model.a; playing=true; }
+    requestDraw();
+  });
+  for (const canvas of [scene,phasePlane]) {
+    canvas.addEventListener('pointerdown',e=>{
+      if (drag || e.button!==0 || (canvas===phasePlane && phaseView==='plane')) return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove',e=>{
+      if (drag?.id!==e.pointerId) return;
+      yaw=Math.atan2(Math.sin(yaw-(e.clientX-drag.x)*.009),Math.cos(yaw-(e.clientX-drag.x)*.009));
+      pitch=clamp(pitch+(e.clientY-drag.y)*.009,-75*radians,75*radians);
+      drag.x=e.clientX; drag.y=e.clientY;
+      syncCameraControls(); needsBase=true; requestDraw();
+    });
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,e=>{
+      if (drag?.id!==e.pointerId) return;
+      drag=null;
+      save();
+    });
+  }
+  for (const range of [yawInput,pitchInput,zoomInput]) {
+    range.addEventListener('input',()=>{
+      yaw=Number(yawInput.value)*radians;
+      pitch=Number(pitchInput.value)*radians;
+      cameraZoom=Number(zoomInput.value)/100;
+      needsBase=true; requestDraw();
+    });
+    range.addEventListener('change',save);
+  }
+  new ResizeObserver(()=>{needsBase=true;requestDraw();}).observe(root);
+  new MutationObserver(theme).observe(document.documentElement,{attributes:true});
+  scheme.addEventListener('change',theme);
+  motion.addEventListener('change',()=>{stop();requestDraw();});
+  newSamples();
+  restore(readSavedState());
+  theme();
+})();
+</script>
+</main>
+</body>
+</html>
