@@ -10,13 +10,14 @@ Pages artifact is uploaded.
 
 - / — site/proof/index.html, the main dark-chrome research showcase.
 - /lab/ — site/lab/index.html, a client-side filterable instrument index.
-- /widgets/prime-cylinder/ — finite cubic root classifications and prime-box
-  weights, displayed in an *illustrative* mod-23 cylinder projection.
+- /widgets/prime-cylinder/ — the preserved original 3D sextic prime-cylinder engine from
+  docs/figures/sextic-cylinder-2026-12-02.html. The live companion uses the
+  engine's own triangle, prime events, marked S3 permutations, signed box
+  weights and positive/negative disk integrals, with numbered source notes.
 - /widgets/stirling-correction/ — the exact infinite dyadic/Laplace identity
   from lean/SuperZeta/StirlingCorrection.lean, evaluated numerically in-browser.
   The displayed tail estimate bounds only the omitted series, not roundoff or quadrature.
-- /widgets/quaternion-painting/ — the ordered three-reading map and explicit
-  inverse from validation/prime-cylinder/SexticTriplePaint.lean.
+- /widgets/quaternion-painting/ — backwards-compatible redirect to the unified 3D prime cylinder. Historical model scripts remain source-only.
 - /graphs/ — the **existing** verified sixth-zero SVG instrument with
   original data and interactive selectors, now skinned for the dark site.
 - /two-input/ — the **existing** two-input angular map with its original
@@ -40,3 +41,12 @@ all widget routes and the retired Christmas widget's absence.
 Browser interactions are demonstrations; they neither prove ERH nor upgrade the
 scope of any Lean certificate. Formulas are traced to exact source files. All
 historical archive/ snapshots and mathematical .lean sources are preserved.
+
+## 3D source identity
+
+The original self-contained 3D cylinder is reproduced from the pinned
+`docs/figures/sextic-cylinder-2026-12-02.html` widget. Only the publication
+appearance, preset selection and read-only companion state are altered.
+The cited labels and explanatory quotations come from the pinned README and
+original Lean source. The green markers are the original completely split
+prime events, and the area readouts reuse the original `boxVolumesAt` function.

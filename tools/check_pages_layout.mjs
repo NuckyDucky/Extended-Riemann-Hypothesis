@@ -29,7 +29,7 @@ for (const link of [
   'href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md"',
   'href="./style.css', 'href="./lab/"',
   'href="./widgets/prime-cylinder/"', 'href="./widgets/stirling-correction/"',
-  'href="./widgets/quaternion-painting/"',
+  'src="./widgets/prime-cylinder/?embed=1"',
 ]) assert(home.includes(link), 'The home page is missing ' + link);
 assert(home.includes('<h1 id="title">Extended Riemann'), 'The proof is not the homepage');
 assert(home.includes('<link rel="canonical" href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/">'),
@@ -45,10 +45,17 @@ for (const page of [home, graph, map, alias]) {
   assert(!page.includes('quartic-progress/'), 'The retired widget still has a published link');
 }
 const lab = await readFile(join(site,'lab/index.html'),'utf8');
-for (const widget of ['prime-cylinder','stirling-correction','quaternion-painting']) {
+for (const widget of ['prime-cylinder','stirling-correction']) {
   assert(lab.includes('href="../widgets/'+widget+'/"'), 'Lab does not link to '+widget);
-  const html=await readFile(join(site,'widgets',widget,'index.html'),'utf8');
-  assert(html.includes('src="./widget.mjs"'), widget+' lacks interactive script');
-  assert(html.includes('href="../../style.css"'), widget+' lacks shared chrome theme');
 }
+const stirling=await readFile(join(site,'widgets/stirling-correction/index.html'),'utf8');
+assert(stirling.includes('src="./widget.mjs"'), 'Stirling needs its numerical module');
+const cylinder=await readFile(join(site,'widgets/prime-cylinder/index.html'),'utf8');
+for(const math of ['id="sph-solid"', 'function boxVolumesAt(model, x)',
+  'erh:cylinder-reading', 'id="erh-ref-8"', 'id="erh-pos-bar"', 'id="erh-neg-bar"'])
+  assert(cylinder.includes(math),'The source-derived 3D cylinder is missing '+math);
+const quaternion=await readFile(join(site,'widgets/quaternion-painting/index.html'),'utf8');
+assert(quaternion.includes('content="0; url=../prime-cylinder/"'),'The old flat paint widget must redirect to the 3D cylinder');
+assert(home.includes('src="./widgets/prime-cylinder/?embed=1"'),'The homepage must show the actual cylinder, not a simulated graph');
+assert(!lab.includes('data-category="geometry"'),'The lab should not list a separate flat quaternion widget');
 console.log('PAGES_LAYOUT_ACCEPTED: proof at root, graphs linked, old proof bookmark retained, Christmas widget removed.');

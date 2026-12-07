@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Script } from 'node:vm';
 import {primesThrough,rootCountCubic,classifyPrime,primeBox,primeDataset}
   from '../site/widgets/prime-cylinder/model.mjs';
 import {exactLogRemainder,dyadicRemainder,leadingStirlingLog,logFactorial}
@@ -51,4 +53,49 @@ test('three painted readings recover their ordered quaternion inputs',()=>{
   const restored=undoThree(threeReadings(...input));
   for(let j=0;j<3;j++)for(let k=0;k<4;k++)assert.ok(Math.abs(restored[j][k]-input[j][k])<1e-12);
  }
+});
+
+test('the published 3D cylinder preserves source computations and parses its inline scripts',()=>{
+ const html=readFileSync(new URL('../site/widgets/prime-cylinder/index.html',import.meta.url),'utf8');
+ for(const phrase of [
+   'id="sph-solid"', 'id="sph-moving"', 'id="sph-phase"', 'id="sph-profile"',
+   'function buildModel(a,b)', "function stateAt(model,x,mode='weighted')",
+   'function boxVolumesAt(model, x)', 'function drawBase()',
+   'erh:cylinder-reading', 'The signed box weight changes sign just after 829',
+   'id="erh-pos-bar"', 'id="erh-neg-bar"', 'id="erh-ref-8"',
+   'data-erh-jump="829"', 'data-erh-jump="830"'
+ ])assert.ok(html.includes(phrase),'Missing original 3D calculation or cited explanation: '+phrase);
+ const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+ assert.ok(scripts.length>=3,'Expected original engine, companion and embedded-preview setup');
+ for(const [,code] of scripts)assert.doesNotThrow(()=>new Script(code));
+ assert.ok(html.includes("let model = models[2], corner = 0, boxView = true"),
+   'Default must show the actual signed-area geometry at 829');
+});
+test('green 829 enters the half-open prime box only after 829',()=>{
+ const entries=primeDataset(850);
+ const before=primeBox(829,entries),after=primeBox(830,entries);
+ assert.ok(before.score>0,'The cited 829 reading should be positive at its boundary');
+ assert.ok(after.score<0,'The cited 830 reading should be negative after green 829 enters');
+ assert.equal(classifyPrime(829).coefficient,-2);
+ assert.equal(classifyPrime(827).coefficient,0);
+ assert.equal(classifyPrime(839).coefficient,0);
+});
+test('marked S3 matrices give the expected canonical split/turn/swap trace',()=>{
+ const rep=perm=>{
+  const m=(i,j)=>Number(perm[j]===i)-Number(perm[2]===i);
+  return [[m(0,0),m(0,1)],[m(1,0),m(1,1)]];
+ };
+ for(const [perm,coefficient] of [
+   [[0,1,2],-2], [[0,2,1],0], [[1,2,0],1], [[2,0,1],1]
+ ]){
+   const m=rep(perm),q=[m[0][0],m[1][0],m[0][1],m[1][1]];
+   assert.equal(-(m[0][0]+m[1][1]),coefficient);
+   assert.equal(q.length,4);
+   assert.ok(q.every(Number.isInteger));
+ }
+});
+test('the standalone quaternion page links into the unified 3D reading',()=>{
+ const html=readFileSync(new URL('../site/widgets/quaternion-painting/index.html',import.meta.url),'utf8');
+ assert.ok(html.includes('content="0; url=../prime-cylinder/"'));
+ assert.ok(!html.includes('id="paint-plot"'));
 });
