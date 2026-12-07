@@ -47,12 +47,14 @@ byte-exact digests and evidence scope.
   reconstructed from its independently authenticated artifact for downstream
   use.
 
-**Preservation note:** This GitHub directory records the uploaded archive's
-hashes and mathematical verification boundaries; it does **not** claim that
-the binary 7z itself has been uploaded to GitHub. The original archive remains
-the primary byte-exact evidence file until a binary-capable GitHub artifact
-upload is completed. The small local proof records must not be used alone as
-a replacement for the accepted hosted provider and candidate.
+**Preservation note:** This directory records the archive's
+hashes and mathematical verification boundaries. At the initial publication,
+the binary 7z itself was **not** included in GitHub. The separate archive upload
+is complete only when `ERH-Hu-Compatible-v8-20261207-152724.7z` exists in
+this directory and `checksums.json:artifact.uploadedToGitHub=true`; the
+dedicated CI control verifies the binary bytes against the pinned SHA-256.
+The small local proof records must not be used alone as a replacement for
+the accepted hosted provider and candidate.
 
 ## Next integration
 
