@@ -59,6 +59,9 @@ theorem discriminant23FiniteIdeleCharacter_isLocallyConstant :
   have h : IsOpen {b : (𝔸f F23)ˣ |
       discriminant23FiniteIdeleCharacter (b / a) = 1} :=
     discriminant23FiniteIdeleCharacter_ker_isOpen.preimage (continuous_id.div_const a)
+  -- Express the singleton preimage as a fiber before simplifying the quotient.
+  change IsOpen {b : (𝔸f F23)ˣ |
+    discriminant23FiniteIdeleCharacter b = discriminant23FiniteIdeleCharacter a}
   simpa only [map_div, div_eq_one_iff_eq] using h
 
 theorem discriminant23FiniteIdeleCharacter_continuous :

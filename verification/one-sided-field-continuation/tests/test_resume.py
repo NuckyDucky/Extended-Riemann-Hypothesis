@@ -82,8 +82,10 @@ class HostedRelativePaths(unittest.TestCase):
 
         class FixtureAudit:
             def __init__(self, args):
-                # Match Audit.command's resolved checkout and working directory.
-                self.repo = args.repo.resolve()
+                # Reproduce the hosted relative --repo argument and a caller
+                # that executes each helper with cwd set to that relative root.
+                # The executable path itself must resolve absolutely.
+                self.repo = args.repo
                 self.context = {}
                 args.evidence.mkdir()
                 args.objects.mkdir()

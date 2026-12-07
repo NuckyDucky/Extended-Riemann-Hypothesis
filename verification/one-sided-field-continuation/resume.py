@@ -237,7 +237,7 @@ def run(args):
         serial.save(args.evidence / "result.json", result)
         for manifest in (None, "verification/stable-gaussian-pair-upstream/source-inputs.json",
                          "verification/stable-gaussian-pair-landau/source-inputs.json"):
-            command = [sys.executable, audit.repo / "verification/stable-discriminant23-frontier/fetch_landau.py"]
+            command = [sys.executable, str((audit.repo / "verification/stable-discriminant23-frontier/fetch_landau.py").resolve())]
             if manifest:
                 command += ["--manifest", manifest]
             audit.command(command, "fetch-" + (Path(manifest).parent.name if manifest else "Landau"))
