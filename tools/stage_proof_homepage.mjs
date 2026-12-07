@@ -20,7 +20,8 @@ assert(proof.includes('href="https://nuckyducky.github.io/Extended-Riemann-Hypot
   'The proof landing page must have the root canonical URL');
 assert(!proof.includes('quartic-progress'), 'The retired quartic widget is still linked');
 assert(proof.includes('href="./lab/"'), 'The homepage must link to the interactive lab');
-for (const name of ['prime-cylinder', 'stirling-correction', 'quaternion-painting']) {
+assert(proof.includes('src="./widgets/prime-cylinder/?embed=1"'), 'The homepage must embed the original 3D cylinder');
+for (const name of ['prime-cylinder', 'stirling-correction']) {
   assert(proof.includes('href="./widgets/' + name + '/"'), 'The homepage omits widget ' + name);
 }
 assert(graph.includes('<title>Three passes at T = 37.25'),
