@@ -24,7 +24,7 @@ $$
 The height parameter $T=1/512$ and scale index $n=0$ give the closed disk $|w-3/4|\le31/128$. For every point in this disk, Lean proves
 
 $$
-\operatorname{Re} P(w)\le -1/400,\qquad P(w)\ne0 .
+\mathrm{Re}\thinspace  P(w)\le -1/400,\qquad P(w)\ne0 .
 $$
 
 The contour rotation is multiplication by $i$, so the imaginary part of the rotated reading has the same ceiling. The estimate covers the boundary and interior with one proof. [Disk theorem](Discriminant23DottieDisk.lean) · [Lean output and axiom audit](discriminant23-replay-and-axioms.txt)
@@ -33,7 +33,7 @@ The contour rotation is multiplication by $i$, so the imaginary part of the rota
 
 - For $0\le q\le3/11$, Lean proves $2q\le\Theta_0\le(21/10)q$ and $0\le\Theta_1\le(3/4)q$. The two principal terms at $(1,0)$ and $(-1,0)$ give the lower bound. The upper bounds use the exact sum over $|m|,|n|\le4$ with the origin omitted. For the rest, $m^2+n^2\le 2Q_j(m,n)$ gives the geometric bound $(440/3)(3/5)^{25}$ on the sum after removing one power of $q$. The two finite rational inequalities are checked with `decide +kernel`. [Lattice and theta bounds](Discriminant23ThetaEnvelope.lean)
 - The scale satisfies $13/10\le\alpha\le4/3$ and $1/4\le e^{-\alpha}\le3/11$. Combining these inequalities with the lattice bounds gives $0\le U(t)\le(54/55)e^{-13t/10}$ and $(5/16)e^{-4t/3}\le D(t)\le(63/110)e^{-13t/10}$. [Exponential majorants](Discriminant23DottieDisk.lean)
-- For $1/2\le\operatorname{Re}w\le1$ and $|\operatorname{Im}w|\le1/4$, the folded weight has norm at most $1$. Its real part is bounded below by $e^{-v/2}-(\operatorname{Im}w)^2v^2/2$, and its imaginary part has magnitude at most $|\operatorname{Im}w|(\operatorname{Re}w-1/2)v^2$. Lean uses $v^2\le(5/7)t$ and integrates the exponential majorants. This gives $|A(w)|\le4/5$, $\operatorname{Re}C(w)\ge1/8$, and $|\operatorname{Im}C(w)|\le|\operatorname{Im}w|(\operatorname{Re}w-1/2)/4$. [Integral bounds](DottieClassMellinBounds.lean)
+- For $1/2\le\mathrm{Re}\thinspace w\le1$ and $|\mathrm{Im}\thinspace w|\le1/4$, the folded weight has norm at most $1$. Its real part is bounded below by $e^{-v/2}-(\mathrm{Im}\thinspace w)^2v^2/2$, and its imaginary part has magnitude at most $|\mathrm{Im}\thinspace w|(\mathrm{Re}\thinspace w-1/2)v^2$. Lean uses $v^2\le(5/7)t$ and integrates the exponential majorants. This gives $|A(w)|\le4/5$, $\mathrm{Re}\thinspace C(w)\ge1/8$, and $|\mathrm{Im}\thinspace C(w)|\le|\mathrm{Im}\thinspace w|(\mathrm{Re}\thinspace w-1/2)/4$. [Integral bounds](DottieClassMellinBounds.lean)
 - These three inequalities imply the ceiling on $P(w)$. Lean applies them on the actual Dottie disk using its center, radius, and strip containment. [Product sign](DottieCompletedProductSign.lean)
 
 ## Handoff to the field reading
