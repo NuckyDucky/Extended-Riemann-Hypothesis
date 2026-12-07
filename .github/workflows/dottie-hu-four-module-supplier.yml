@@ -1,0 +1,112 @@
+name: Dottie Hu four-module right-edge supplier
+
+on:
+  push:
+    branches: ['audit/dottie-hu-four-module-supplier-*']
+    paths:
+      - '.github/workflows/dottie-hu-four-module-supplier.yml'
+      - 'verification/dottie-hu-compatible/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dottie-hu-four-module-supplier-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Validate exact input, source and rejection controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Test exact supplier source and GitHub artifact authentication
+        run: |
+          python3 -m py_compile verification/dottie-hu-compatible/*.py
+          python3 -m unittest discover -s verification/dottie-hu-compatible/tests -p 'test_*.py' -v
+      - name: Explicitly preserve the original source, mathematical statement, and stage scope
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("verification/dottie-hu-compatible/run_supplier.py").read_text()
+          assert 'HEC = "HeckeSevenEighths.heckeL_zeroFree"' in source
+          assert 'self.replay(module)' in source
+          assert '"fullDottieAccepted": False' in source
+          assert '"height31CountAccepted": False' in source
+          assert "run-native-provider.sh" not in source
+          print("DOTTIE_HU_SUPPLIER_SOURCE_GUARDS_PASS")
+          PY
+
+  supplier:
+    name: Reconstruct the Hu provider and replay Dottie seven-eighths supplier
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - name: Check out the compatible audit control
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out immutable original proof sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: 388230f992d2b49255e26b648716bc497be9a781
+          path: audited
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Authenticate and download the successful hosted Hu compatibility provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 changes/verification/dottie-hu-compatible/fetch_provider.py "$RUNNER_TEMP/hu-compatible-input"
+      - name: Authenticate and download the actual original Hu candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 changes/verification/hu-declaration-probe/candidate_inputs.py \
+            "$GITHUB_WORKSPACE/audited" "$RUNNER_TEMP/hu-candidate-input"
+      - name: Fresh kernel replay of four owners and both Dottie supplier modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 320m python3 \
+            changes/verification/dottie-hu-compatible/run_supplier.py \
+            --repo "$GITHUB_WORKSPACE/audited" \
+            --changes "$GITHUB_WORKSPACE/changes" \
+            --provider-dir "$RUNNER_TEMP/hu-compatible-input/provider" \
+            --provider-fetch "$RUNNER_TEMP/hu-compatible-input/fetch-receipt.json" \
+            --candidate-work "$RUNNER_TEMP/hu-candidate-input/bundle" \
+            --candidate-receipt "$RUNNER_TEMP/hu-candidate-input/download-receipt.json" \
+            --objects "$RUNNER_TEMP/dottie-hu-objects" \
+            --evidence "$RUNNER_TEMP/dottie-hu-evidence" \
+            --mode supplier
+      - name: Preserve source-bound Hu-to-Dottie evidence and errors
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-hu-seven-eighths-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/dottie-hu-evidence
+            ${{ runner.temp }}/hu-compatible-input/fetch-receipt.json
+            ${{ runner.temp }}/hu-candidate-input/download-receipt.json
