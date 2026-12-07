@@ -137,9 +137,9 @@ inverse explicitly.
 
 $$
 \boxed{\mathcal B_\varepsilon(h,k)=
-\left(\frac i2\int_{-1}^1\operatorname{sgn}(x-t)h(t)dt+
+\left(\frac i2\int_{-1}^1\mathrm{sgn}(x-t)h(t)dt+
 \frac{k}{\varepsilon},\quad
-\frac{k}{\varepsilon}-\frac i2\int_{-1}^1\operatorname{sgn}(t)h(t)dt\right).}
+\frac{k}{\varepsilon}-\frac i2\int_{-1}^1\mathrm{sgn}(t)h(t)dt\right).}
 \qquad\text{(8)}
 $$
 
@@ -191,7 +191,7 @@ equal cells. Project the $L^2$ component onto its cellwise constants and retain
 the scalar component. In the orthonormal basis, the finite matrix has blocks
 
 $$
-(B_N)_{jk}=\frac iN\operatorname{sgn}(j-k),\quad
+(B_N)_{jk}=\frac iN\mathrm{sgn}(j-k),\quad
 (B_N)_{j,N+1}=\frac{\sqrt{2/N}}\varepsilon,
 $$
 
@@ -230,7 +230,7 @@ its rank-one boundary Schur complement contributes the second term. These
 identities are polynomial, so the intermediate exceptional denominator values
 are covered by polynomial continuation.
 
-Since $\operatorname{tr}(B_N)=1/\varepsilon$, its regularized determinant is
+Since $\mathrm{tr}(B_N)=1/\varepsilon$, its regularized determinant is
 $e^{u/\varepsilon}\delta_{N,\varepsilon}(u)$. Formula [(13)](#eq-13) converges locally uniformly
 to $\cos u-u/\varepsilon$. Hilbert–Schmidt continuity of $`\det{}_2`$ and [(12)](#eq-12) give [(10)](#eq-10).
 Multiplying [(10)](#eq-10) at $u$ and $-u$ cancels the exponentials and gives [(11)](#eq-11).
@@ -276,7 +276,7 @@ $$
 
 This is a controlled $O(N^{-2})$ approximation after the explicit trace
 counterterm. The uncorrected matrices have
-$\operatorname{tr}(B_N^2)=1+\varepsilon^{-2}-1/N$, explaining that counterterm directly.
+$\mathrm{tr}(B_N^2)=1+\varepsilon^{-2}-1/N$, explaining that counterterm directly.
 
 The boundary-operator identities [(10)](#eq-10) and [(11)](#eq-11) are proved by the projection argument above for $\varepsilon\ne0$. The Lean theorem below concerns the scalar determinant and its zero product at unit coupling.
 
@@ -299,7 +299,7 @@ $$
 Its logarithmic coefficients are exact power traces:
 
 $$
-\mathcal Z(m;1)=\operatorname{tr}(\mathcal B_1^{2m})
+\mathcal Z(m;1)=\mathrm{tr}(\mathcal B_1^{2m})
 =d^{-2m}+2\Re\sum_{n\ge1}u_n^{-2m}.
 $$
 
@@ -362,7 +362,7 @@ To justify the sum, I count zeros of $E_\varepsilon$ in disks and bound how far 
 $|E_\varepsilon(\lambda)|\le C(1+|\lambda|)\exp(2\sqrt{|\lambda|})$ and Jensen's formula
 give a zero count $O(\sqrt R)$ in a disk of radius $R$. This gives absolute convergence for $\Re s>1/2$. At a zero $\lambda$, choose the square root $u$ that satisfies equation [(7)](#eq-7). Then
 $|u|=\varepsilon|\cos u|\ge\varepsilon\sinh|\Im u|$, hence
-$|\Im u|\le\operatorname{asinh}(|u|/\varepsilon)=O(\log|u|)$. Consequently the large $\lambda$
+$|\Im u|\le\mathrm{asinh}(|u|/\varepsilon)=O(\log|u|)$. Consequently the large $\lambda$
 zeros approach the positive-axis sector. The finitely many remaining zeros
 stay off the negative axis. This uniform sector control and the absolutely
 summable $|\lambda_j|^{-\Re s}$ justify interchange with the Stieltjes integral.
@@ -379,7 +379,7 @@ On the integration ray, I divide $E_\varepsilon(-t)$ by the determinant of the d
 
 $$
 E_\varepsilon(-t)=\cosh^2\sqrt t
-\left(1+\frac{t\,\operatorname{sech}^2\sqrt t}{\varepsilon^2}\right).
+\left(1+\frac{t\,\mathrm{sech}^2\sqrt t}{\varepsilon^2}\right).
 $$
 
 The $\cosh^2\sqrt t$ factor has the double reference spectrum
@@ -401,7 +401,7 @@ $$
 $$
 \boxed{J(s;\varepsilon)=\frac{s\sin\pi s}{\pi}
 \int_0^\infty t^{-s-1}
-\log\left(1+\frac{t\,\operatorname{sech}^2\sqrt t}{\varepsilon^2}\right)dt.}
+\log\left(1+\frac{t\,\mathrm{sech}^2\sqrt t}{\varepsilon^2}\right)dt.}
 \qquad\text{(22)}
 $$
 
@@ -428,7 +428,7 @@ relative determinant.
 **Corollary.** The following identities hold for every $\varepsilon>0$.
 
 $$
-\boxed{\operatorname*{Res}_{s=1/2}\mathcal Z(s;\varepsilon)=1/\pi,}
+\boxed{\mathop{\mathrm{Res}}\limits_{s=1/2}\mathcal Z(s;\varepsilon)=1/\pi,}
 $$
 
 $$
@@ -459,7 +459,7 @@ An additional computable relative invariant is
 $$
 \partial_s^2J(0;\varepsilon)=
 2\int_0^\infty\frac1t
-\log\left(1+\frac{t\,\operatorname{sech}^2\sqrt t}{\varepsilon^2}\right)dt>0.
+\log\left(1+\frac{t\,\mathrm{sech}^2\sqrt t}{\varepsilon^2}\right)dt>0.
 \qquad\text{(25)}
 $$
 
@@ -469,7 +469,7 @@ At unit coupling, Lean’s **UnitSpectrum.root_hasSum** identifies the actual pr
 ### Holomorphic complex coupling domain
 
 Equations [(21)](#eq-21)–[(24)](#eq-24) extend jointly to all complex couplings
-$\Re\varepsilon>0$. For $c=t\operatorname{sech}^2\sqrt t\ge0$, the argument
+$\Re\varepsilon>0$. For $c=t\mathrm{sech}^2\sqrt t\ge0$, the argument
 $1+c/\varepsilon^2$ reaches the nonpositive real axis only at purely imaginary
 $\varepsilon$. Its principal logarithm is consequently holomorphic throughout the
 right half-plane. The Taylor subtraction at zero and exponential tail bounds
@@ -480,7 +480,7 @@ compacts. Thus the displayed function is jointly meromorphic in $s$ and
 holomorphic in the complex coupling, and its zeta determinant remains 4.
 The strict positivity in [(25)](#eq-25) concerns real $\varepsilon>0$. Directed numerical
 examples in this package use the real couplings one and two.
-The right half-plane result follows from the written branch argument. The purely imaginary axis can meet the cut when $\varepsilon^2=-c$ for some $c=t\operatorname{sech}^2\sqrt t$ with $t>0$.
+The right half-plane result follows from the written branch argument. The purely imaginary axis can meet the cut when $\varepsilon^2=-c$ for some $c=t\mathrm{sech}^2\sqrt t$ with $t>0$.
 
 ## 6. Exact relation to the 2024 inverse-function frontier
 

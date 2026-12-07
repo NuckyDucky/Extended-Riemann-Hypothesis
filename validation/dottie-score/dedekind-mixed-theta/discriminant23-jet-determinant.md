@@ -51,7 +51,7 @@ exactly unchanged. For instance, restrict $\Theta_J$ to the constant coordinate,
 
 ## The test on weighted integral columns
 
-For a ring of integers at a local place, write the required coordinate lattice as $\operatorname{diag}(s_i)R^d$ with each $s_i\ne0$. A determinant-one matrix $U$ acts invertibly there if and only if
+For a ring of integers at a local place, write the required coordinate lattice as $\mathrm{diag}(s_i)R^d$ with each $s_i\ne0$. A determinant-one matrix $U$ acts invertibly there if and only if
 
 $$
 s_i\mid U_{ij}s_j\quad\text{for every }i,j.

@@ -21,10 +21,10 @@ The scalar part of each product before the minus sign is a dot product. Its imag
 
 To read which swap occurred, fix the reference swap $s=(B\ C)$ and keep $H(gs)$ as well, applying $s$ first. The second reading vanishes on the three even moves. On $s,(A\ B),(A\ C)$ it takes the values $-2,1+N,1-N$, respectively. The ordered pair distinguishes all six labeled moves. Choosing the opposite orientation of the labels exchanges the two directions. A Frobenius conjugacy class determines the scalar at a rational prime. Reading its direction uses a choice of labels and place. [Integral corners and their words](../../validation/prime-cylinder/CylinderQuaternionCorners.lean) · [Existing directed sextic reading](../../validation/prime-cylinder/PrimeHornPhaseCylinders.lean)
 
-Write $c(g)=\Re H(g)$. A second identity explains what two moves contribute to a squared box score. On the plane of the corners the standard matrix $G$ of $g$ has trace $-c(g)$. For the matrix $D$ of another move $h$, Cayley–Hamilton gives $D+\det(D)D^{-1}=\operatorname{tr}(D)I$. Multiplying by $G$ and taking the trace gives
+Write $c(g)=\Re H(g)$. A second identity explains what two moves contribute to a squared box score. On the plane of the corners the standard matrix $G$ of $g$ has trace $-c(g)$. For the matrix $D$ of another move $h$, Cayley–Hamilton gives $D+\det(D)D^{-1}=\mathrm{tr}(D)I$. Multiplying by $G$ and taking the trace gives
 
 $$
-c(g)c(h)=-c(gh)-\operatorname{sgn}(h)c(gh^{-1}).
+c(g)c(h)=-c(gh)-\mathrm{sgn}(h)c(gh^{-1}).
 $$
 
 Two forward turns and a forward and backward turn both give a scalar product of $+1$. In the two readings on the right, the identity changes places with the nontrivial turn. A swap is its own inverse and has negative sign, so its two terms cancel. These statements concern the total three-corner motion at each prime. They use no choice of continuous path between primes.
@@ -46,7 +46,7 @@ $$
 \sum_{d\mid n}a_d\,b_f(n/d)=a_n\log n.
 $$
 
-These are the coefficients of $-L_f'/L_f$ in the half-plane of absolute convergence, with $L_f(s)=\sum a_n n^{-s}$. At an unramified prime power $p^r$, $b_f(p^r)=\operatorname{tr}(g_p^r)\log p$. At integers with two distinct prime factors it vanishes. The scalar box uses only the first powers.
+These are the coefficients of $-L_f'/L_f$ in the half-plane of absolute convergence, with $L_f(s)=\sum a_n n^{-s}$. At an unramified prime power $p^r$, $b_f(p^r)=\mathrm{tr}(g_p^r)\log p$. At integers with two distinct prime factors it vanishes. The scalar box uses only the first powers.
 
 To extract those powers exactly, let $\chi$ denote the character of the standard two-dimensional representation and let $\epsilon$ denote the sign character. The three possible prime actions have orders 1, 2 and 3. The function $g\mapsto\chi(g^m)$ therefore has just four cases.
 

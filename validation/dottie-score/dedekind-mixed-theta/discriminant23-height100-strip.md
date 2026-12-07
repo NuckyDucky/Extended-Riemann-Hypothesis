@@ -1,6 +1,6 @@
 # The full strip at heights ±100
 
-If $0<\operatorname{Re} w<1$ and $(|\operatorname{Im} w|-100)^2\le 5/64$, both discriminant-23 field continuations and the completed class-character fold are nonzero at $w$. The two height intervals are closed, with half-width $\sqrt5/8$. The theorem covers the critical line. [Lean theorem](DedekindDiscriminant23Height100StripBand.lean)
+If $0<\mathrm{Re}\thinspace  w<1$ and $(|\mathrm{Im}\thinspace  w|-100)^2\le 5/64$, both discriminant-23 field continuations and the completed class-character fold are nonzero at $w$. The two height intervals are closed, with half-width $\sqrt5/8$. The theorem covers the critical line. [Lean theorem](DedekindDiscriminant23Height100StripBand.lean)
 
 ## Use the exact degree-64 moment
 
@@ -12,7 +12,7 @@ If I set $L=5$, $n=64$, $q=1/32$ and $r=3/8$, the same 64 panels give an analyti
 
 If I evaluate the saved reciprocals on the radius-$3/8$ disk, then the base and character residuals are at most $10^{-7}$ and $2/5$. With the pole factor and model errors included, the two total budgets are at most $0.0260101$ and $0.975$. Lean checks the four widened polynomial bounds with `decide +kernel`. [Polynomial bounds](Height100ExactDiskChecks.lean) · [Nonvanishing budgets](DedekindDiscriminant23Height100ExactDisk.lean)
 
-If $1/2\le\operatorname{Re} w<1$, then the squared real displacement from $3/4$ is at most $1/16$. A squared height displacement of at most $5/64$ gives a total of at most $9/64$, the squared disk radius. Reflection across the line gives the other half of the strip, and conjugation gives the band at negative height. The same-input factorization then gives nonvanishing of the quadratic continuation and the class-character fold. [Strip proof](DedekindDiscriminant23Height100StripBand.lean)
+If $1/2\le\mathrm{Re}\thinspace  w<1$, then the squared real displacement from $3/4$ is at most $1/16$. A squared height displacement of at most $5/64$ gives a total of at most $9/64$, the squared disk radius. Reflection across the line gives the other half of the strip, and conjugation gives the band at negative height. The same-input factorization then gives nonvanishing of the quadratic continuation and the class-character fold. [Strip proof](DedekindDiscriminant23Height100StripBand.lean)
 
 ## Replay
 

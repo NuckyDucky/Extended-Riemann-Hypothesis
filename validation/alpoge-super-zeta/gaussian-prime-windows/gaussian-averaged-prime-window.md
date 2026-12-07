@@ -23,7 +23,7 @@ If $Y^{5/4}\le x\le Y^{3/2}$, the prefixes from $Y$ to $x$ contribute at most $A
 
 ## Why the pole test still works
 
-If I apply the same average to the original squared cutoff, its Mellin transform is multiplied by $(1-w)/(1+w)$. On $\operatorname{Re}w>1/2$ that factor vanishes only at $w=1$. Real-axis positivity of the completed Gaussian factor excludes a zero there, so the detector retains all the Gaussian poles it tests. The error from replacing the original squared cutoff by its prime contribution remains bounded by a constant times $x^\theta$ after averaging. [Lean Mellin identity and pole test](GaussianCutoffAverageMellin.lean) · [Lean error transfer](GaussianThreeHalvesPrimeWindow.lean)
+If I apply the same average to the original squared cutoff, its Mellin transform is multiplied by $(1-w)/(1+w)$. On $\mathrm{Re}\thinspace w>1/2$ that factor vanishes only at $w=1$. Real-axis positivity of the completed Gaussian factor excludes a zero there, so the detector retains all the Gaussian poles it tests. The error from replacing the original squared cutoff by its prime contribution remains bounded by a constant times $x^\theta$ after averaging. [Lean Mellin identity and pole test](GaussianCutoffAverageMellin.lean) · [Lean error transfer](GaussianThreeHalvesPrimeWindow.lean)
 
 ## The arithmetic still to supply
 

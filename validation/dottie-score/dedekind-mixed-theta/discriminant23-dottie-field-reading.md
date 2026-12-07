@@ -1,6 +1,6 @@
 # The actual discriminant-23 Dedekind reading on the first Dottie disk
 
-I use $F=\mathbb Q(\sqrt{-23})$ and the splitting field $L$ of $X^3-X-1$. The local Euler proof identifies the actual factors of $\zeta_L$ above every prime of $F$. In $\operatorname{Re} w>1$ the two character series group into finite weighted sums of the three partial Dedekind zeta functions. [Euler product](DedekindDiscriminant23EulerProduct.lean) · [Class series](DedekindDiscriminant23ClassSeries.lean)
+I use $F=\mathbb Q(\sqrt{-23})$ and the splitting field $L$ of $X^3-X-1$. The local Euler proof identifies the actual factors of $\zeta_L$ above every prime of $F$. In $\mathrm{Re}\thinspace  w>1$ the two character series group into finite weighted sums of the three partial Dedekind zeta functions. [Euler product](DedekindDiscriminant23EulerProduct.lean) · [Class series](DedekindDiscriminant23ClassSeries.lean)
 
 ## The two theta forms
 
@@ -10,21 +10,21 @@ At $t=1$, Poisson summation equates the principal theta reading with its trace-d
 
 ## Same-input identity
 
-Lean pairs each class theta function with its trace dual. The regulator is one and the two units are $1$ and $-1$, so the class normalization is $\alpha_F=1$. The sum of the classes gives the total reading and both nontrivial characters give the principal-minus-nonprincipal reading. Clearing the poles at $0$ and $1$ makes the completed product identity entire, so its equality for $\operatorname{Re} w>1$ carries to all $w$. [Class Mellin pair](DedekindIdealClassThetaPair.lean) · [Continued product](DedekindDiscriminant23CompletedProduct.lean)
+Lean pairs each class theta function with its trace dual. The regulator is one and the two units are $1$ and $-1$, so the class normalization is $\alpha_F=1$. The sum of the classes gives the total reading and both nontrivial characters give the principal-minus-nonprincipal reading. Clearing the poles at $0$ and $1$ makes the completed product identity entire, so its equality for $\mathrm{Re}\thinspace  w>1$ carries to all $w$. [Class Mellin pair](DedekindIdealClassThetaPair.lean) · [Continued product](DedekindDiscriminant23CompletedProduct.lean)
 
-The change of variable from the positive radial coordinate to the disk integral gives a factor of two for each of the three folds. If $0<\operatorname{Re} w<1$, the actual completed field reading equals $8P(w)$, where $P$ is the [first disk formula](discriminant23-dottie.md). If $|w-3/4|\le31/128$, the existing ceiling $-1/400$ for $\operatorname{Re} P(w)$ gives a ceiling of $-1/50$ for the real part of the completed field reading. The continued $\zeta_L(w)$ is nonzero throughout this closed disk. [Same-input identity and disk theorem](DedekindDiscriminant23DottieReading.lean)
+The change of variable from the positive radial coordinate to the disk integral gives a factor of two for each of the three folds. If $0<\mathrm{Re}\thinspace  w<1$, the actual completed field reading equals $8P(w)$, where $P$ is the [first disk formula](discriminant23-dottie.md). If $|w-3/4|\le31/128$, the existing ceiling $-1/400$ for $\mathrm{Re}\thinspace  P(w)$ gives a ceiling of $-1/50$ for the real part of the completed field reading. The continued $\zeta_L(w)$ is nonzero throughout this closed disk. [Same-input identity and disk theorem](DedekindDiscriminant23DottieReading.lean)
 
 ## The full low-height strip
 
-If $1/2\le\operatorname{Re} w<1$ and $|\operatorname{Im} w|\le1/2$, the theta integrals give $|A|\le4/5$, $u=\operatorname{Re} C\ge1/8$, and $|\operatorname{Im} C|\le u/2$. Multiplying by $w(1-w)$ gives the product $(w(1-w)A-3/2)C^2$. The regular term has real part at most $3u^2/4$ and the pole term contributes at most $-9u^2/8$. The folded formula agrees at $w$ and $1-w$, so the same inequality holds on the other half. [Mellin bounds](DottieClassMellinBounds.lean) · [Weighted class product](Discriminant23DottieDisk.lean)
+If $1/2\le\mathrm{Re}\thinspace  w<1$ and $|\mathrm{Im}\thinspace  w|\le1/2$, the theta integrals give $|A|\le4/5$, $u=\mathrm{Re}\thinspace  C\ge1/8$, and $|\mathrm{Im}\thinspace  C|\le u/2$. Multiplying by $w(1-w)$ gives the product $(w(1-w)A-3/2)C^2$. The regular term has real part at most $3u^2/4$ and the pole term contributes at most $-9u^2/8$. The folded formula agrees at $w$ and $1-w$, so the same inequality holds on the other half. [Mellin bounds](DottieClassMellinBounds.lean) · [Weighted class product](Discriminant23DottieDisk.lean)
 
-If $0<\operatorname{Re} w<1$ and $|\operatorname{Im} w|\le1/2$, the actual field reading times $w(1-w)$ has real part at most $-3/64$. This proves $\zeta_L(w)\ne0$ across the entire band. [Field theorem](DedekindDiscriminant23DottieReading.lean) · [Lean output and axioms](discriminant23-low-strip-replay-and-axioms.txt)
+If $0<\mathrm{Re}\thinspace  w<1$ and $|\mathrm{Im}\thinspace  w|\le1/2$, the actual field reading times $w(1-w)$ has real part at most $-3/64$. This proves $\zeta_L(w)\ne0$ across the entire band. [Field theorem](DedekindDiscriminant23DottieReading.lean) · [Lean output and axioms](discriminant23-low-strip-replay-and-axioms.txt)
 
 ## The character fold at the same input
 
-Write $M_K(w)$ for the pole-cleared completed reading of $K$ and $C(w)$ for the full principal-minus-nonprincipal fold. If $0<\operatorname{Re}w<1$, Lean gives $M_L(w)=M_F(w)C(w)^2$ at that very $w$. So $\zeta_L(w)=0$ if and only if $\zeta_F(w)=0$ or $C(w)=0$. If the zeros of $\zeta_F$ are on the line, Dedekind RH for $L$ is equivalent to $\operatorname{Re}w=1/2$ for every strip zero of $C$. [Base-field continuation](DedekindDiscriminant23CompletedProduct.lean) · [Zero and RH equivalences](DedekindDiscriminant23DottieReading.lean)
+Write $M_K(w)$ for the pole-cleared completed reading of $K$ and $C(w)$ for the full principal-minus-nonprincipal fold. If $0<\mathrm{Re}\thinspace w<1$, Lean gives $M_L(w)=M_F(w)C(w)^2$ at that very $w$. So $\zeta_L(w)=0$ if and only if $\zeta_F(w)=0$ or $C(w)=0$. If the zeros of $\zeta_F$ are on the line, Dedekind RH for $L$ is equivalent to $\mathrm{Re}\thinspace w=1/2$ for every strip zero of $C$. [Base-field continuation](DedekindDiscriminant23CompletedProduct.lean) · [Zero and RH equivalences](DedekindDiscriminant23DottieReading.lean)
 
-If $|\operatorname{Im}w|\le7/6$ in that strip, the character-fold real part is at least $1/96$ and the real part of $M_F(w)$ is at most $-3/13$. Lean gets the character bound from the height-dependent cosine loss. It gets the base bound by multiplying the total fold's norm allowance $216/143$ by the pole weight's norm allowance $11/6$ and subtracting the pole constant $3$. [Height-dependent Mellin bound](DottieClassMellinBounds.lean) · [Bounds on both factors](DedekindDiscriminant23DottieReading.lean)
+If $|\mathrm{Im}\thinspace w|\le7/6$ in that strip, the character-fold real part is at least $1/96$ and the real part of $M_F(w)$ is at most $-3/13$. Lean gets the character bound from the height-dependent cosine loss. It gets the base bound by multiplying the total fold's norm allowance $216/143$ by the pole weight's norm allowance $11/6$ and subtracting the pole constant $3$. [Height-dependent Mellin bound](DottieClassMellinBounds.lean) · [Bounds on both factors](DedekindDiscriminant23DottieReading.lean)
 
 If I multiply the completed reading of $L$ by $w(1-w)/C(w)^2$, the result is $M_F(w)$ and has real part at most $-3/13$. Lean proves this weight is analytic at every point of the band. The product identity also gives $|M_L(w)|\ge1/39936$, so the actual Dedekind continuation is nonzero throughout this entire band. The zero-exclusion theorem takes only the strip and height inequalities. [Weighted reading and zero exclusion](DedekindDiscriminant23DottieReading.lean) · [Exact Lean output](discriminant23-factor-reading-replay-and-axioms.txt)
 
@@ -34,21 +34,21 @@ Take a primitive 23rd root of unity $x$ and set $\eta=\sum_a x^a$, with $a$ runn
 
 If that modulus-23 input holds, Lean gives the exact equivalence
 $$
-\operatorname{RH}(L)\quad\Longleftrightarrow\quad
-C(w)\ne0\text{ for every }w\text{ with }1/2<\operatorname{Re}w<1
-\text{ and }|\operatorname{Im}w|>7/6.
+\mathrm{RH}(L)\quad\Longleftrightarrow\quad
+C(w)\ne0\text{ for every }w\text{ with }1/2<\mathrm{Re}\thinspace w<1
+\text{ and }|\mathrm{Im}\thinspace w|>7/6.
 $$
 The certified band covers the smaller heights. The field's reflected zero relation accounts for the left half at the same height. [Higher-right theorem](DedekindDiscriminant23DirichletReduction.lean) · [Exact Lean output](discriminant23-dirichlet-mod23-replay-and-axioms.txt)
 
 ## Cumulative counts and multiplicities
 
-If $0<\operatorname{Re} w<1$, the pole polynomial and the Gamma factors are analytic and nonzero at $w$. So the whole-plane Mellin reading preserves the multiplicity of the field's Dedekind continuation at $w$. The entire reading has a nonzero value at zero for every number field in this construction. It extends across both edges of the open strip, so its isolated zeros form a finite set on every bounded height band. [Multiplicity transfer](DedekindMixedThetaSignedRings.lean) · [Finiteness and complete counts](DedekindFiniteStripCounts.lean)
+If $0<\mathrm{Re}\thinspace  w<1$, the pole polynomial and the Gamma factors are analytic and nonzero at $w$. So the whole-plane Mellin reading preserves the multiplicity of the field's Dedekind continuation at $w$. The entire reading has a nonzero value at zero for every number field in this construction. It extends across both edges of the open strip, so its isolated zeros form a finite set on every bounded height band. [Multiplicity transfer](DedekindMixedThetaSignedRings.lean) · [Finiteness and complete counts](DedekindFiniteStripCounts.lean)
 
-If $0<\operatorname{Re}w<1$, write $m_K(w)$ for the multiplicity of the Dedekind continuation of $K$ at $w$, with zero multiplicity when it is nonzero there. Write $m_C(w)$ for the multiplicity in the character fold. Lean gives
+If $0<\mathrm{Re}\thinspace w<1$, write $m_K(w)$ for the multiplicity of the Dedekind continuation of $K$ at $w$, with zero multiplicity when it is nonzero there. Write $m_C(w)$ for the multiplicity in the character fold. Lean gives
 $$
 m_L(w)=m_F(w)+2m_C(w).
 $$
-If I sum through $|\operatorname{Im}w|\le T$, the same equation holds for the complete count, for the count on the line, and for the count off the line. If $T\le7/6$, Lean gives count zero for $L$ and for $C$. [Local orders and complete counts](DedekindDiscriminant23ZeroCounts.lean)
+If I sum through $|\mathrm{Im}\thinspace w|\le T$, the same equation holds for the complete count, for the count on the line, and for the count off the line. If $T\le7/6$, Lean gives count zero for $L$ and for $C$. [Local orders and complete counts](DedekindDiscriminant23ZeroCounts.lean)
 
 If the Dirichlet input at $23$ is supplied, the off-line field count is twice the off-line character count. If the total and on-line character counts agree up to arbitrarily high checkpoints, Lean proves Dedekind RH for $L$. If that field has all of its strip zeros on the line, the counts agree at every checkpoint. The general counting theorem gives the same cumulative criterion using a field's own entire Mellin reading. [Character count criterion](DedekindDiscriminant23ZeroCounts.lean) · [General field count criterion](DedekindFiniteStripCounts.lean)
 
@@ -64,13 +64,13 @@ If I replace $w$ by $1-w$, the two Mellin powers exchange and $C$ stays the same
 
 ## Complex values and the complete count
 
-If $Q$ is the integral of the same retained polynomial on $0\le u\le3$ with both complex Mellin weights, Lean bounds $|C(w)-Q(w)|$ by $1/100{,}000$ on $-1\le\operatorname{Re}w\le2$. A unit circle about any $w$ in $0\le\operatorname{Re}w\le1$ then gives $|C^{(n)}(w)-Q^{(n)}(w)|\le n!/100{,}000$. Both bounds apply at every height. [Complex integral and error](DedekindDiscriminant23CharacterComplex.lean)
+If $Q$ is the integral of the same retained polynomial on $0\le u\le3$ with both complex Mellin weights, Lean bounds $|C(w)-Q(w)|$ by $1/100{,}000$ on $-1\le\mathrm{Re}\thinspace w\le2$. A unit circle about any $w$ in $0\le\mathrm{Re}\thinspace w\le1$ then gives $|C^{(n)}(w)-Q^{(n)}(w)|\le n!/100{,}000$. Both bounds apply at every height. [Complex integral and error](DedekindDiscriminant23CharacterComplex.lean)
 
-If I prove these three signs for $Q$ throughout $0\le\operatorname{Re}w\le1$, Lean gives complete and on-line character counts of two through $|\operatorname{Im}w|\le11/2$. The derivative makes the imaginary reading strictly increasing across the middle band and the real reading strictly decreasing up the line. Reflection preserves the order at the second zero. [Single-zero theorem](ComplexStripSingleZero.lean) · [Exact count premises](DedekindDiscriminant23CountFromSigns.lean)
+If I prove these three signs for $Q$ throughout $0\le\mathrm{Re}\thinspace w\le1$, Lean gives complete and on-line character counts of two through $|\mathrm{Im}\thinspace w|\le11/2$. The derivative makes the imaginary reading strictly increasing across the middle band and the real reading strictly decreasing up the line. Reflection preserves the order at the second zero. [Single-zero theorem](ComplexStripSingleZero.lean) · [Exact count premises](DedekindDiscriminant23CountFromSigns.lean)
 
-- If $7/6\le\operatorname{Im}w\le9/2$, the input is $\operatorname{Re}Q(w)>1/100{,}000$.
-- If $9/2\le\operatorname{Im}w\le83/16$, the input is $\operatorname{Im}Q'(w)>1/100{,}000$.
-- If $83/16\le\operatorname{Im}w\le11/2$, the input is $\operatorname{Re}Q(w)<-1/100{,}000$.
+- If $7/6\le\mathrm{Im}\thinspace w\le9/2$, the input is $\mathrm{Re}\thinspace Q(w)>1/100{,}000$.
+- If $9/2\le\mathrm{Im}\thinspace w\le83/16$, the input is $\mathrm{Im}\thinspace Q'(w)>1/100{,}000$.
+- If $83/16\le\mathrm{Im}\thinspace w\le11/2$, the input is $\mathrm{Re}\thinspace Q(w)<-1/100{,}000$.
 
 The outward interval replay evaluates a composite Simpson sum and encloses each Taylor polynomial on a whole cell. All three signs pass over the full rectangles at both replay precisions. These three inequalities are the numerical inputs to the count theorem. [Interval script](check_character_bands_interval.py) · [Exact interval output](discriminant23-character-band-interval.txt)
 
