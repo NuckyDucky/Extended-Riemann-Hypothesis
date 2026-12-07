@@ -1,5 +1,7 @@
 # Grant's two-scale estimate and the discriminant −23 sextic
 
+[Theta lifts and reinforcement map](theta-lift-reinforcement-map.md) connects the upper and lower theta-lift estimates, the character interface, and the coefficient and determinant identities below. It records the next required statement for each proposed connection.
+
 For the splitting field of $t^3-t-1$, the prime cylinder assigns a weight to each unramified rational prime. A completely split prime contributes $-2\log p$, a three-cycle contributes $+\log p$, and a transposition contributes zero. Alex Grant uses a quadratic character to select nonsplit primes and prime powers in a progression. We can apply both constructions at exactly the same real cutoff and calculate what each prime contributes to their difference. [Sextic trace](../../validation/prime-cylinder/PrimeCylinderAudit.lean#L68) · [Grant's prime sum](https://github.com/grantaj/math/blob/b2ede9d2215c9b9a5b9c5228b0cc47e759e193d7/papers/two-scale/src/New/Endgame/PrimeError.lean#L22)
 
 ## Two primes with the same quadratic reading
@@ -56,3 +58,4 @@ python validation/prime-cylinder/replay.py two-scale --lean "$LEAN" --mathlib "$
   --imports "$FIELD_IMPORTS" --source-deps --two-scale-source "$GRANT_MATH/papers/two-scale" \
   --receipt validation/prime-cylinder/two-scale-replay.txt
 ```
+
