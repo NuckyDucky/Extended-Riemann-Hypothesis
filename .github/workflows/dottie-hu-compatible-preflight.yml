@@ -39,7 +39,18 @@ jobs:
           evidence = json.loads(p.read_text(encoding='utf-8'))
           artifact = evidence['artifact']
           assert evidence['schema'] == 'erh-hu-local-v8-external-evidence-index-v1'
-          assert artifact['uploadedToGitHub'] is False
+          archive = p.parent / artifact['name']
+          if archive.is_file():
+              import hashlib
+              with archive.open('rb') as f:
+                  actual = hashlib.file_digest(f, 'sha256').hexdigest()
+              assert artifact['uploadedToGitHub'] is True
+              assert archive.stat().st_size == artifact['bytes']
+              assert actual == artifact['sha256']
+              print('HU_LOCAL_ORIGINAL_7Z_BYTES_VERIFIED')
+          else:
+              assert artifact['uploadedToGitHub'] is False
+              print('HU_LOCAL_ORIGINAL_7Z_EXTERNAL_INDEX_ONLY')
           assert len(artifact['sha256']) == 64
           assert evidence['localCompatibilityChecksPassed'] is True
           assert evidence['localProviderIssued'] is False
