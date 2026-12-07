@@ -1,0 +1,67 @@
+name: Dottie Hu pinned Axiom source-closure inventory
+
+on:
+  push:
+    branches: ['audit/dottie-axiom-source-map-*']
+    paths:
+      - '.github/workflows/dottie-hu-source-closure.yml'
+      - 'verification/dottie-hu-compatible/source_closure_probe.py'
+      - 'verification/dottie-hu-compatible/tests/test_source_closure.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-map:
+    name: Diagnose complete source owners without replaying Hu candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the scoped integration controls
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Check out immutable ERH mathematical source
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: 388230f992d2b49255e26b648716bc497be9a781
+          path: original
+          persist-credentials: false
+      - name: Check out the exact historical AxiomMath source only
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: AxiomMath/DedekindZetaZeroFree
+          ref: 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+          path: axiom
+          persist-credentials: false
+      - name: Run source-closure fixtures and inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile verification/dottie-hu-compatible/source_closure_probe.py
+          python3 -m unittest discover -s verification/dottie-hu-compatible/tests -p 'test_source_closure.py' -v
+          python3 verification/dottie-hu-compatible/source_closure_probe.py \
+            --original "$GITHUB_WORKSPACE/original" \
+            --changes "$GITHUB_WORKSPACE" \
+            --axiom "$GITHUB_WORKSPACE/axiom" \
+            --out "$RUNNER_TEMP/dottie-axiom-source-closure.json"
+          python3 - "$RUNNER_TEMP/dottie-axiom-source-closure.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          assert data["schema"]=="dottie-hu-exact-source-closure-diagnostic-v1"
+          assert data["accepted"] is False and data["replayPerformed"] is False
+          assert data["leanAndMathlibIdentitiesDiffer"] is True
+          assert data["sourceGraphReadyForKernelCompilation"] is False
+          assert "DedekindZetaZeroFree.LFunctions.Hecke.ExteriorIdealEulerProducts" in data["resolved"]
+          assert data["resolved"]["DedekindZetaZeroFree.LFunctions.Hecke.ExteriorIdealEulerProducts"]["owner"] == "pinned-AxiomMath-upstream-source-needs-compatibility-build"
+          print("DOTTIE_AXIOM_EXTERNAL_OWNER_IDENTIFIED_SOURCE_ONLY")
+          PY
+      - name: Preserve exact source map even when unresolved
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-hu-source-closure-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dottie-axiom-source-closure.json
+          if-no-files-found: warn
+          retention-days: 30
