@@ -140,6 +140,22 @@ class ComparatorReceiptTests(unittest.TestCase):
                     self.write_axioms(alias, reports)
                     self.assert_rejected(f"Missing or nonstandard transitive axioms for {alias}")
 
+    def test_empty_axiom_tokens_are_rejected_in_either_export(self):
+        malformed_lists = (
+            ", " + MULTILINE_AXIOMS,
+            MULTILINE_AXIOMS + ",",
+            "propext, \n , Classical.choice, Quot.sound",
+            ", ,",
+        )
+        for alias in ALIASES:
+            for malformed in malformed_lists:
+                with self.subTest(alias=alias, malformed=malformed):
+                    self.write_valid_logs()
+                    reports = [axiom_report(name) for name in TARGETS]
+                    reports[0] = axiom_report(TARGETS[0], malformed)
+                    self.write_axioms(alias, reports)
+                    self.assert_rejected(f"Missing or nonstandard transitive axioms for {alias}")
+
     def test_duplicate_declaration_reports_are_rejected(self):
         # The target set still matches: only the independent report-count gate
         # catches this additional otherwise valid report.

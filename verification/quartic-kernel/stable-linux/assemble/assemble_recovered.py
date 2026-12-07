@@ -459,7 +459,7 @@ def comparator_receipt(plan, final_dir, compared, producer_receipt):
     reports = {}
     for alias in ("OriginalQuarticChallenge", "PortedQuarticSolution"):
         report = AXIOMS.findall((compared / f"{alias}.axioms.log").read_text(encoding="utf-8"))
-        factors = {name: sorted(part.strip() for part in raw.split(",") if part.strip())
+        factors = {name: sorted(part.strip() for part in raw.split(","))
                    if raw else [] for name, raw in report}
         require(set(factors) == set(targets) and len(report) == len(targets)
                 and all(set(facts) <= STANDARD_AXIOMS for facts in factors.values()),
