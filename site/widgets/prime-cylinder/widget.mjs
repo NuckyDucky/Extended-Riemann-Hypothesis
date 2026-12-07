@@ -35,7 +35,7 @@ function draw(){
    if(p.inWindow){ctx.shadowBlur=19;ctx.shadowColor=color;}
    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
    ctx.shadowBlur=0;
-   if(p===hovered){ctx.beginPath();ctx.arc(p.x,p.y,r+6,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.stroke();}
+   if(hovered&&hovered.prime===p.prime){ctx.beginPath();ctx.arc(p.x,p.y,r+6,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.stroke();}
  }
  ctx.globalAlpha=1;
  ctx.font='12px ui-monospace, monospace';ctx.fillStyle='#a3b7ca';
