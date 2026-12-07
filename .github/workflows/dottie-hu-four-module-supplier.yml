@@ -29,6 +29,15 @@ jobs:
         run: |
           python3 -m py_compile verification/dottie-hu-compatible/*.py
           python3 -m unittest discover -s verification/dottie-hu-compatible/tests -p 'test_*.py' -v
+      - name: Verify protected Hu control source bytes before expensive candidate download
+        run: |
+          python3 - <<'PY'
+          import runpy
+          from pathlib import Path
+          verified = runpy.run_path("verification/hu-declaration-probe/candidate_inputs.py")
+          verified["verify_sources"](Path.cwd())
+          print("HU_PROTECTED_CONTROL_FILES_VERIFIED")
+          PY
       - name: Explicitly preserve the original source, mathematical statement, and stage scope
         run: |
           python3 - <<'PY'
