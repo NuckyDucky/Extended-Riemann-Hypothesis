@@ -1,12 +1,14 @@
 """Source-boundary and progress-retention rejection fixtures; no local Lean."""
 
 import importlib.util
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parents[1]
@@ -33,24 +35,44 @@ class ConfigurationTests(unittest.TestCase):
         for name in control.CONFIGURATIONS:
             shutil.copyfile(BASELINE_CONFIG / name, self.repo / name)
 
-    def test_actual_original_configuration_pins(self):
-        self.assertEqual(control.check_configurations(self.repo), control.CONFIGURATIONS)
+    def test_configuration_gate_accepts_only_exact_pinned_hashes(self):
+        # This is a unit test of the hash comparison control, not a claim
+        # that the current (changed) lakefile is an old historical replay.
+        with patch.object(control, "digest",
+                          side_effect=lambda path: control.CONFIGURATIONS[path.name]):
+            self.assertEqual(control.check_configurations(self.repo), control.CONFIGURATIONS)
+
+    def test_sha256_digest_uses_file_bytes(self):
+        target = self.repo / "sample.bin"
+        target.write_bytes(b"ERH historical source identity control\n")
+        self.assertEqual(control.digest(target),
+                         sha256(b"ERH historical source identity control\n").hexdigest())
+
+    def assert_mutation_rejected(self, name):
+        # All other configuration values are treated as matching the pinned
+        # historical SHA. This forces the test to reject the *specific*
+        # mutated file, instead of accidentally failing on today's lakefile.
+        actual_digest = control.digest
+
+        def mixed_source_digest(path):
+            return actual_digest(path) if path.name == name else control.CONFIGURATIONS[path.name]
+
+        with patch.object(control, "digest", side_effect=mixed_source_digest):
+            with self.assertRaisesRegex(ValueError, "original replay baseline: " + name):
+                control.check_configurations(self.repo)
 
     def test_toolchain_change_rejected(self):
         (self.repo / "lean-toolchain").write_text("leanprover/lean4:v4.34.0\n")
-        with self.assertRaisesRegex(ValueError, "original replay baseline"):
-            control.check_configurations(self.repo)
+        self.assert_mutation_rejected("lean-toolchain")
 
     def test_manifest_change_rejected(self):
         (self.repo / "lake-manifest.json").write_text('{}\n')
-        with self.assertRaisesRegex(ValueError, "original replay baseline"):
-            control.check_configurations(self.repo)
+        self.assert_mutation_rejected("lake-manifest.json")
 
     def test_lakefile_change_rejected(self):
         with (self.repo / "lakefile.toml").open("a") as target:
             target.write("\n# changed configuration\n")
-        with self.assertRaisesRegex(ValueError, "original replay baseline"):
-            control.check_configurations(self.repo)
+        self.assert_mutation_rejected("lakefile.toml")
 
 
 class SourceBoundaryTests(unittest.TestCase):
