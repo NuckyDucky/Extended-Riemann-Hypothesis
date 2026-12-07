@@ -1,0 +1,130 @@
+name: Dottie Axiom single-module release ABI canary
+
+on:
+  push:
+    branches: ['audit/dottie-axiom-compatibility-*']
+    paths:
+      - '.github/workflows/dottie-axiom-release-canary.yml'
+      - 'verification/dottie-hu-compatible/axiom_release_canary.py'
+      - 'verification/dottie-hu-compatible/tests/test_axiom_release_canary.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dottie-axiom-abi-canary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-guards:
+    name: Vet exact header adaptation, source hashes and rejection cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Check Python and deliberate rejection cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile verification/dottie-hu-compatible/axiom_release_canary.py
+          python3 -m unittest discover -s verification/dottie-hu-compatible/tests \
+            -p 'test_axiom_release_canary.py' -v
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          path=Path("verification/dottie-hu-compatible/axiom_release_canary.py")
+          spec=importlib.util.spec_from_file_location("reviewed_canary",path)
+          mod=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          assert mod.MODULE=="DedekindZetaZeroFree.Algebra.PowerQuotientModules"
+          assert mod.ORIGINAL_GIT_BLOB=="644863eb8d2f478717c2b2137fd561c99b3b7c68"
+          assert mod.MATHLIB_COMMIT=="56a005855ea17e0b0958f73ec801ae140b0a1679"
+          assert b"import Mathlib.Algebra.Module.Equiv.Defs" in mod.REGULAR_HEADER
+          assert b"import Mathlib.Algebra.Module.ZMod" in mod.REGULAR_HEADER
+          print("RELEASE_CANARY_PINNED_SOURCE_AND_MATHLIB_IMPORTS_CHECKED")
+          PY
+
+  build-canary:
+    name: Test original Axiom proof body against release Mathlib (diagnostic)
+    needs: source-guards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - name: Check out vetted source adaptation driver
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out exact original ERH Lean/Mathlib source
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: original
+          ref: 388230f992d2b49255e26b648716bc497be9a781
+          persist-credentials: false
+      - name: Check out exact historical Axiom source
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: AxiomMath/DedekindZetaZeroFree
+          path: axiom
+          ref: 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+          persist-credentials: false
+      - name: Install pinned elan binary
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Obtain the original pinned Mathlib cache
+        shell: bash
+        working-directory: original
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+      - name: Compile isolated source port and independently replay on success
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 changes/verification/dottie-hu-compatible/axiom_release_canary.py \
+            --axiom "$GITHUB_WORKSPACE/axiom" \
+            --original "$GITHUB_WORKSPACE/original" \
+            --work "$RUNNER_TEMP/axiom-abi-canary"
+          python3 - "$RUNNER_TEMP/axiom-abi-canary/result.json" <<'PY'
+          import json,sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              result=json.load(f)
+          assert result["schema"]=="dottie-axiom-release-compiler-diagnostic-v1"
+          assert result["accepted"] is False and result["dottieSupplierAccepted"] is False
+          assert result["module"]=="DedekindZetaZeroFree.Algebra.PowerQuotientModules"
+          if result["compiled"]:
+              print("SOURCE_COMPILED_WITH_RELEASE_LEAN",
+                    "axioms",result["axiomsPassed"],
+                    "kernel_replay",result["independentKernelReplayPassed"])
+          else:
+              print("SOURCE_COMPILATION_BLOCKER_RECORDED:",
+                    "compiler_exit",result["compilerExitCode"])
+          print("FULL_AXIOM_PORT_AND_DOTTIE_STILL_UNVERIFIED")
+          PY
+      - name: Retain exact compiler output and kernel evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-axiom-release-canary-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/axiom-abi-canary/result.json
+            ${{ runner.temp }}/axiom-abi-canary/logs
+            ${{ runner.temp }}/axiom-abi-canary/ported
+            ${{ runner.temp }}/axiom-abi-canary/objects
