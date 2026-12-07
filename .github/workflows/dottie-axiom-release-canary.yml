@@ -17,8 +17,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  python-verification:
+    name: Complete registered Python verification gate
+    uses: ./.github/workflows/erh-python-verification.yml
+
   source-guards:
     name: Vet exact header adaptation, source hashes and rejection cases
+    needs: python-verification
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
