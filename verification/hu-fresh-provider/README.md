@@ -65,6 +65,15 @@ The unchanged reconstruction currently expects the original 255,014-declaration
 archive, 139,353 selected originals, and 139,392 saved declarations. A different
 scope stops the run for inspection.
 
+Compiler metadata such as `.ilean` and `.olean.hash` is treated as
+non-proof material. The Hu object-family validator still requires each exact
+expected `.olean` and its permitted `.olean.private`/`.olean.server` members,
+rejects foreign objects, unsafe file types, symlinks and unknown metadata, and
+retains any permitted metadata bytes in the same-campaign payload hash manifest.
+An orphan `HuTransportedProof.olean.hash` does not authorize or stand in for an
+original native proof object. Unexpected entries are named in the failure
+diagnostic rather than silently removed.
+
 The candidate receipt is `hu-fresh-candidate-v1`. It retains `accepted=false`
 and `providerIssued=false`; it is an authenticated same-campaign handoff. The
 candidate process has a 330-minute total budget, leaving the workflow job time
