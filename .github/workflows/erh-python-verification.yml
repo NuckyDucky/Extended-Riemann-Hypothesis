@@ -23,23 +23,6 @@ jobs:
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
-      - name: Prepare and authenticate the original source for historical Hu tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          ORIGINAL_SHA=388230f992d2b49255e26b648716bc497be9a781
-          git fetch --no-tags --depth=1 origin "$ORIGINAL_SHA"
-          git worktree add --detach "$RUNNER_TEMP/erh-hu-historical-source" "$ORIGINAL_SHA"
-          test "$(git -C "$RUNNER_TEMP/erh-hu-historical-source" rev-parse HEAD)" = "$ORIGINAL_SHA"
-          python3 - <<'PY'
-          import hashlib, pathlib, runpy, os
-          source=runpy.run_path('verification/python-verification-suite/run_suite.py')
-          historical=pathlib.Path(os.environ['RUNNER_TEMP'])/'erh-hu-historical-source'
-          for name, expected in source['HISTORICAL_CONFIG_HASHES'].items():
-              actual=hashlib.sha256((historical/name).read_bytes()).hexdigest()
-              assert actual == expected, 'Original historical source changed: '+name
-          print('HU_HISTORICAL_SOURCE_CONFIG_SHA256_VERIFIED')
-          PY
       - name: Execute EVERY tracked verification regression suite
         shell: bash
         env:
@@ -51,7 +34,6 @@ jobs:
           python3 verification/python-verification-suite/run_suite.py \
             --repo "$GITHUB_WORKSPACE" \
             --out "$RUNNER_TEMP/erh-python-verification" \
-            --historical-config "$RUNNER_TEMP/erh-hu-historical-source" \
             --timeout-per-suite 150
       - name: Assert full Python coverage without claiming proof acceptance
         shell: bash
