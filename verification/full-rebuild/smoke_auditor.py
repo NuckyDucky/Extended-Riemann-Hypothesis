@@ -9,6 +9,28 @@ import subprocess
 from environment import LEAN_COMMIT, require, save
 
 HERE = Path(__file__).resolve().parent
+UNUSED_DEPENDENCY = "UnusedDependencyControl"
+CLEAN_DEPENDENT_ROOT = "CleanDependencyRootControl"
+
+
+def validate_unused_dependency_control(report, audited_modules, includes_dependency):
+    """The same imports must expose an unused private axiom only under full owner coverage."""
+    require(report.get("accepted") is (not includes_dependency) and
+            report.get("rootModules") == audited_modules and
+            report.get("allTransitivePrivateBodiesLoaded") is True,
+            "Unused-dependency control did not audit the exact ownership inventory")
+    declarations = report.get("rootDeclarations", [])
+    require(CLEAN_DEPENDENT_ROOT + ".sound" in declarations,
+            "The clean requested root was omitted from the dependency control")
+    hidden = [name for name in declarations if name.endswith(".dormantHole")]
+    additional = report.get("additionalAxioms", [])
+    if includes_dependency:
+        require(len(hidden) == 1 and additional == hidden and
+                UNUSED_DEPENDENCY + ".independent" in declarations,
+                "The unused private dependency axiom escaped complete owner coverage")
+    else:
+        require(not hidden and additional == [],
+                "The root-only control unexpectedly depended on the unused axiom")
 
 
 def run(out):
@@ -63,7 +85,40 @@ def run(out):
         else:
             require(any(name.endswith("hiddenHole") for name in parsed["additionalAxioms"]),
                     "The hidden proof assumption escaped the traversal")
+    # The clean root imports a dependency but uses none of its declarations.
+    # Both audit callers import exactly the same modules. Only the ownership
+    # inventory changes, proving that the broader audit catches dormant holes.
+    unused_sources = {
+        UNUSED_DEPENDENCY: f"namespace {UNUSED_DEPENDENCY}\n"
+            "private axiom dormantHole : False\n"
+            "theorem independent : (2 : Nat) = 2 := rfl\n"
+            f"end {UNUSED_DEPENDENCY}\n",
+        CLEAN_DEPENDENT_ROOT: f"import {UNUSED_DEPENDENCY}\n"
+            f"namespace {CLEAN_DEPENDENT_ROOT}\n"
+            "theorem sound : True := True.intro\n"
+            f"end {CLEAN_DEPENDENT_ROOT}\n",
+    }
+    for module, source in unused_sources.items():
+        path = out / (module + ".lean")
+        path.write_text(source)
+        invoke(["--root=" + str(out), "-o", out / (module + ".olean"), path], module + "-compile")
+    all_fresh = sorted(unused_sources)
+    for label, audited_modules, includes_dependency in (
+            ("UnusedDependencyRootOnly", [CLEAN_DEPENDENT_ROOT], False),
+            ("UnusedDependencyAllFresh", all_fresh, True)):
+        root_list = out / (label + "-roots.txt")
+        root_list.write_text("\n".join(audited_modules) + "\n")
+        env["ERH_ROOT_MODULES_FILE"] = str(root_list)
+        report = out / (label + "-report.json")
+        driver = out / (label + "Audit.lean")
+        driver.write_text("\n".join("import " + name for name in all_fresh) +
+                          "\nimport FullRebuildAudit\n" +
+                          "#full_rebuild_audit " + json.dumps(str(report)) + "\n")
+        invoke([driver], label + "-audit", ok=not includes_dependency)
+        validate_unused_dependency_control(json.loads(report.read_text()),
+                                           audited_modules, includes_dependency)
     save(out/"accepted.json", {"passed": True, "compiler": version, "commands": commands,
+                               "unusedDependencyPrivateAxiomControlPassed": True,
                                "theoremAcceptanceIssued": False})
 
 

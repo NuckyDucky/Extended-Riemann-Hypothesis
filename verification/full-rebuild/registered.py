@@ -2,9 +2,10 @@
 
 The source configuration is immutable. Lake determines the real import graph
 and compiler options, with cache downloads disabled. A shard accepts only after
-every requested root compiles, a full declaration/axiom traversal succeeds, and
-LeanChecker independently replays every newly built project/GRH module. Partial outputs
-and compiler diagnostics survive failures but never produce an acceptance.
+every requested root compiles, every declaration owned by every freshly built
+project/GRH module passes the axiom traversal, and LeanChecker independently
+replays each of those modules. Partial outputs and compiler diagnostics survive
+failures but never produce an acceptance.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ SHARD_SIZE = 96
 LIBRARY_COUNT = 104
 ROOT_COUNT = 1927
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+DECLARATION_SCOPE = "all-fresh-project-and-GRH-modules"
 
 
 def inventory(repo):
@@ -100,6 +102,46 @@ def materialize_sources(repo, env, out, deadline):
         command(arguments, repo, env, out / f"materialize-pinned-source-{index}.log", deadline)
 
 
+def fresh_module_objects(object_roots, requested_roots):
+    """Enumerate actual freshly emitted project/GRH objects, not their dependencies' caches."""
+    emitted = {}
+    for object_root in object_roots:
+        for obj in sorted(object_root.rglob("*.olean")):
+            name = ".".join(obj.relative_to(object_root).with_suffix("").parts)
+            require(name not in emitted, "Two fresh objects claim the same module: " + name)
+            emitted[name] = obj
+    require(set(requested_roots) <= set(emitted), "Some requested roots have no replay owner")
+    return emitted
+
+
+def object_family(obj):
+    """Hash the complete Lean object family without following symlinks."""
+    obj = Path(obj)
+    require(obj.is_absolute() and obj.suffix == ".olean", "Invalid fresh object path")
+    members = []
+    for path in (obj, Path(str(obj) + ".private"), Path(str(obj) + ".server")):
+        require(not path.is_symlink() and all(not parent.is_symlink() for parent in path.parents),
+                "Symlink in fresh object family: " + str(path))
+        if path.exists():
+            require(path.is_file(), "Non-file member in fresh object family: " + str(path))
+            members.append(path)
+    require(obj in members, "Missing fresh base object: " + str(obj))
+    return {str(path): digest(path) for path in members}
+
+
+def object_record(obj):
+    family = object_family(obj)
+    return {"object": str(obj), "sha256": family[str(obj)], "objectFiles": family}
+
+
+def validate_declaration_audit(audit, audited_modules):
+    require(audit.get("accepted") is True and audit.get("rootModules") == audited_modules and
+            audit.get("allTransitivePrivateBodiesLoaded") is True and
+            set(audit.get("actualAxioms", [])) <= ALLOWED_AXIOMS and
+            audit.get("additionalAxioms") == [],
+            "Declaration audit did not accept every freshly built project/GRH module")
+
+
 def run(args):
     repo, out = args.repo.resolve(), args.out.resolve()
     require(not out.exists(), "Evidence directory must start absent")
@@ -165,9 +207,30 @@ def run(args):
             require(obj.is_file(), "No fresh object for requested root: " + name)
             state["rootObjects"][name] = {str(path.relative_to(proof_objects)): digest(path)
                 for path in (obj, Path(str(obj)+".private"), Path(str(obj)+".server")) if path.is_file()}
+        # Include every freshly compiled dependency owner, even if none of its
+        # declarations is referenced by a requested root's proof. A private
+        # unused axiom in such a module must not disappear from this audit.
+        object_roots = (proof_objects, grh_build / "lib/lean")
+        emitted = fresh_module_objects(object_roots, roots)
+        audited_modules = sorted(emitted)
+        state["freshReplayObjects"] = {name: object_record(obj) for name, obj in emitted.items()}
+        state.update(declarationAuditScope=DECLARATION_SCOPE,
+                     auditedFreshModules=audited_modules,
+                     auditedFreshModuleCount=len(audited_modules))
+        audit_inventory = out / "fresh-module-audit-inventory.json"
+        save(audit_inventory, {
+            "schema": "erh-fresh-module-audit-inventory-v1",
+            "scope": DECLARATION_SCOPE,
+            "requestedRoots": roots,
+            "auditedFreshModules": audited_modules,
+            "freshReplayObjects": state["freshReplayObjects"],
+        })
+        state["freshModuleAuditInventorySha256"] = digest(audit_inventory)
+        state["independentReplays"] = {}
+        save(out / "status.json", state)
         module = "FullRebuildShard" + args.shard
         aggregate = out / (module + ".lean")
-        aggregate.write_text("\n".join("import " + name for name in roots) + "\n")
+        aggregate.write_text("\n".join("import " + name for name in audited_modules) + "\n")
         aggregate_object = out / (module + ".olean")
         env["LEAN_PATH"] = str(out) + os.pathsep + env["LEAN_PATH"]
         flags = [lean, "-j1", "-M12000", "--tstack=65536"]
@@ -176,8 +239,8 @@ def run(args):
             repo, env, out / "aggregate-build.log", deadline)
         command([*flags, "--root=" + str(HERE), "-o", out / "FullRebuildAudit.olean",
                  HERE / "FullRebuildAudit.lean"], repo, env, out / "auditor-build.log", deadline)
-        root_list = out / "roots.txt"
-        root_list.write_text("\n".join(roots) + "\n")
+        root_list = out / "fresh-modules.txt"
+        root_list.write_text("\n".join(audited_modules) + "\n")
         env["ERH_ROOT_MODULES_FILE"] = str(root_list)
         report = out / "declaration-audit.json"
         driver = out / "AuditRegisteredSources.lean"
@@ -186,23 +249,16 @@ def run(args):
         state["declarationAudit"] = command([*flags, driver], repo, env,
                                             out / "declaration-audit.log", deadline)
         audit = json.loads(report.read_text())
-        require(audit.get("accepted") is True and audit.get("rootModules") == roots and
-                audit.get("allTransitivePrivateBodiesLoaded") is True and
-                set(audit.get("actualAxioms", [])) <= ALLOWED_AXIOMS and
-                audit.get("additionalAxioms") == [], "Declaration audit did not accept every selected root")
+        validate_declaration_audit(audit, audited_modules)
+        state["declarationAuditCounts"] = {
+            "ownedDeclarations": len(audit["rootDeclarations"]),
+            "reachableDeclarations": audit["reachableDeclarations"],
+            "reachableTheorems": audit["reachableTheorems"],
+            "traversedEdges": audit["traversedEdges"],
+        }
         # replayFromImports checks the declarations OWNED by its target module;
         # applying it only to an import-only aggregate would check no proofs.
         # Replay each actual freshly emitted project/dependency module instead.
-        emitted = {}
-        for object_root in (proof_objects, grh_build / "lib/lean"):
-            for obj in sorted(object_root.rglob("*.olean")):
-                name = ".".join(obj.relative_to(object_root).with_suffix("").parts)
-                require(name not in emitted, "Two fresh objects claim the same module: " + name)
-                emitted[name] = obj
-        require(set(roots) <= set(emitted), "Some requested roots have no replay owner")
-        state["freshReplayObjects"] = {
-            name: {"object": str(obj), "sha256": digest(obj)} for name, obj in emitted.items()}
-        state["independentReplays"] = {}
         save(out / "status.json", state)
         for name, obj in emitted.items():
             replay_env = dict(env, ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(obj))
@@ -212,8 +268,11 @@ def run(args):
                 repo, replay_env, replay_log, deadline)
             require(replay_log.read_text().splitlines().count(f"KERNEL_REPLAY {name}") == 1,
                     "Independent exact-object replay did not complete: " + name)
-            require(digest(obj) == state["freshReplayObjects"][name]["sha256"],
+            replayed_family = object_family(obj)
+            require(replayed_family[str(obj)] == state["freshReplayObjects"][name]["sha256"],
                     "Replay changed its input object: " + name)
+            require(replayed_family == state["freshReplayObjects"][name]["objectFiles"],
+                    "Replay changed its input object family: " + name)
             state["independentReplays"][name] = execution
             save(out / "status.json", state)
         check_config(repo)
@@ -226,6 +285,13 @@ def run(args):
             require(all(digest(proof_objects / path) == expected for path, expected in parts.items()),
                     "A checked root object or private sidecar changed: " + name)
         require(set(state["independentReplays"]) == set(emitted), "Incomplete fresh-module kernel replay")
+        require(fresh_module_objects(object_roots, roots) == emitted,
+                "Fresh module inventory changed after its declaration audit")
+        for name, obj in emitted.items():
+            require(object_family(obj) == state["freshReplayObjects"][name]["objectFiles"],
+                    "Fresh object family changed after replay: " + name)
+        require(digest(audit_inventory) == state["freshModuleAuditInventorySha256"],
+                "Fresh module audit inventory changed")
         state.update(accepted=True, aggregateObjectSha256=digest(aggregate_object),
                      declarationAuditSha256=digest(report))
         save(out / "accepted.json", state)

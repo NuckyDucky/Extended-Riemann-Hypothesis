@@ -5,14 +5,20 @@ proof graph from source and retain the failures that a narrower continuation
 could miss. A workflow launch is not proof acceptance. The final report accepts
 only after every enumerated lane and its exact checks finish successfully.
 
+See [the audit process note](AUDIT-PROCESS.md) for the identified coverage gap,
+the deliberately defective control, and how new checks are validated without
+restarting a running campaign.
+
 ## Coverage
 
 The immutable root configuration declares **104 libraries and 1,927 distinct
 source roots**. Its default build selects only `StableResults`. The new
 `registered-inventory.json` enumerates every library and every root explicitly.
 The hosted matrix partitions these roots into 21 exhaustive shards of at most
-96 roots. Dependencies are compiled from source in each shard. Failed shards
-do not cancel other shards.
+96 roots. Dependencies are compiled from source in each shard. Up to 16 shards
+can run concurrently alongside the four independent integration branches,
+subject to the account's available runner capacity. Failed shards do not cancel
+other shards.
 
 The campaign also rebuilds these integration paths:
 
@@ -80,22 +86,37 @@ no previous JS archive is used.
 
 ## Audits and independent replay
 
-`FullRebuildAudit.lean` runs in a legacy caller with private bodies loaded. It
-selects every declaration owned by the requested source modules and traverses
+`FullRebuildAudit.lean` runs in a legacy caller with private bodies loaded. After
+source compilation, the runner enumerates every freshly emitted ERH/GRH module,
+including imported project dependencies outside the shard's registered roots.
+It selects every declaration owned by this complete inventory and traverses
 its type, proof or definition value, inductive constructors and recursor
-reductions. The only permitted axioms are `propext`, `Classical.choice` and
+reductions. This includes unused declarations in those modules. The only
+permitted axioms are `propext`, `Classical.choice` and
 `Quot.sound`. Ordinary theorem hypotheses remain part of the exact statements.
 The hosted preflight first proves that this auditor accepts an ordinary proof
 and an explicitly conditional theorem, and rejects a private extra axiom used
-by a public theorem.
+by a public theorem. A separate control imports a dependency with an unused
+private axiom: the requested root by itself passes, while the complete module
+inventory rejects that unused axiom. The control runs on the pinned compiler.
 
 The registered runner does **not** treat replay of an import-only umbrella as
 proof replay. The pinned `replayFromImports` routine checks the declarations
 owned by its target module. The runner therefore invokes it on each actual
 fresh ERH/GRH module and verifies its exact resolved object path and final hash.
-The aggregate import module is used only to load all roots for the declaration
+The aggregate import module is used only to load the full module inventory for the declaration
 audit. Native providers and integration entries retain their own exact target
 replays and statement checks.
+
+The shard receipt keeps `requestedRoots` distinct from `auditedFreshModules`.
+It binds the complete module census and declaration audit by digest. The final
+report checks both companion files and requires exact agreement among the
+census, audited modules and individually replayed objects. Every originally
+requested root must still appear. A root-only receipt cannot satisfy this gate.
+The census hashes each primary object and its emitted private/server sidecars,
+including dependency-only modules. Full object families are checked after each
+replay and again before acceptance; symbolic links and changed family membership
+are rejected.
 
 All Lean compilation and replay take place in GitHub Actions. Local checks are
 limited to Python guards, immutable source boundaries and workflow structure.
@@ -106,6 +127,8 @@ The workflow retains source inventories, commands, compiler logs, fresh objects,
 private/server sidecars, native mismatch reports, stage receipts and final
 acceptances for 30 days. Partial artifacts are diagnostic evidence; they are
 never promoted to acceptance or fed into another clean source shard.
+Small summary artifacts are uploaded before the corresponding large object
+bundles so a slow bundle upload does not consume the entire evidence window.
 
 Each job has a bounded execution budget below GitHub's hosted job limit and
 leaves time for evidence upload. A timeout is an incomplete build, not an
@@ -113,6 +136,12 @@ accepted theorem. The final report runs after failures and skipped jobs as well
 as successes. It checks all 21 registered shard receipts, complete root coverage,
 same-run foundation identity and every integration lane before issuing the
 campaign's acceptance.
+
+The separate `ERH full-rebuild auditor controls` workflow exercises the Python
+evidence guards and Lean semantic controls without rebuilding Mathlib. Its
+success validates the orchestration and auditor controls; it does not issue a
+mathematical acceptance for the full project. Changes prepared while a clean
+campaign is running can be validated there without restarting that campaign.
 
 The source campaign is launched by pushing its dedicated
 `audit/full-rebuild-*` branch. It does not cancel an older run automatically,

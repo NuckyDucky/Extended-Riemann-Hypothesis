@@ -1,7 +1,7 @@
 import Lean
 
 /-!
-An audit of every declaration owned by the selected registered source modules.
+An audit of every declaration owned by the supplied source module inventory.
 The generated caller is a legacy file, so the pinned compiler imports private
 proof bodies. This code traverses both types and values, including inductive
 constructors and recursor reductions. It does not admit mathematical claims.
@@ -46,12 +46,13 @@ def run (output : String) : CommandElabM Unit := do
   let rootModules := (rootsText.splitOn "\n").filterMap fun line =>
     if line.isEmpty then none else some line.toName
   if rootModules.isEmpty then throwError "Empty root module inventory."
+  let rootModuleSet : NameSet := NameSet.ofList rootModules
   for moduleName in rootModules do
     unless env.header.moduleNames.contains moduleName do
-      throwError "Registered source root {moduleName} was not imported."
+      throwError "Audited source module {moduleName} was not imported."
   let mut rootDeclarations : Array Name := #[]
   for (name, _) in env.constants.toList do
-    if rootModules.contains (owner env name) then
+    if rootModuleSet.contains (owner env name) then
       rootDeclarations := rootDeclarations.push name
   let mut queue := rootDeclarations
   let mut seen : NameSet := {}
