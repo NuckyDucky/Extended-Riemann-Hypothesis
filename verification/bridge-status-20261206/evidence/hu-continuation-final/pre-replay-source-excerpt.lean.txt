@@ -1,0 +1,36 @@
+EXCERPT: exact original HuNativeReplay.lean lines 594-628 inclusive; this heading is added.
+private def replayProof (source target : System.FilePath) : IO Unit := do
+  let exported ← readExport source
+  IO.println s!"HU_NATIVE_PARSED declarations={exported.constMap.size}"
+  let base ← nativeEnvironment true
+  IO.println s!"HU_NATIVE_MATHLIB_CONTEXT imports={base.allImportedModuleNames.size}"
+  saveHelperProofDiagnostics base exported.constMap {} "proof-before"
+  helperAgreement base exported.constMap
+  let (env, alreadyChecked) ← prepareInstanceAnchors base exported.constMap
+  verifyInstanceAnchors env exported.constMap alreadyChecked
+  let some (.thmInfo _) := exported.constMap[root]? | throw (IO.userError s!"Missing original proof {root}")
+  let recursors := recursorsFor exported.constMap
+  saveLayoutDiagnostics env exported.constMap recursors {} alreadyChecked "before"
+  saveReplayStatus "closure-selection" false false
+  let (selected, moved) ← try
+    closedDelta env exported.constMap recursors
+      (#[root] ++ helpers.toArray) (alreadyChecked.insert root) alreadyChecked {}
+  catch error =>
+    saveReplayStatus "closure-selection-failed" false false (toString error)
+    throw error
+  saveLayoutDiagnostics env exported.constMap recursors selected moved "selected"
+  let quarantine := (target.parent.getD ".") / ".." / "quarantine"
+  saveStatementInput exported.constMap env moved quarantine
+  let mut renamed : Constants := {}
+  for (_, originalInfo) in selected do
+    let info := relocate moved originalInfo
+    unless (env.find? info.name).isNone && !renamed.contains info.name do
+      throw (IO.userError s!"Native or renamed proof declaration collision: {info.name}")
+    renamed := renamed.insert info.name info
+  saveReplayStatus "kernel-replay-started" false false
+  let checkedKernel ← try
+    env.toKernelEnv.replay renamed
+  catch error =>
+    saveReplayStatus "kernel-replay-failed" false false (toString error)
+    throw error
+  saveReplayStatus "kernel-replay-completed" true false

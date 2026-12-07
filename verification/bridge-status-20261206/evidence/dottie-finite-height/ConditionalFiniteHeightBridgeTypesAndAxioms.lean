@@ -1,0 +1,23 @@
+import DottieFiniteHeightBridge
+
+#check @FieldTarget.DottieFiniteHeightInput
+#print axioms FieldTarget.DottieFiniteHeightInput
+#check @FieldTarget.DottieFiniteHeightInput.ofCount
+#print axioms FieldTarget.DottieFiniteHeightInput.ofCount
+#check @FieldTarget.DottieFiniteHeightInput.restrict
+#print axioms FieldTarget.DottieFiniteHeightInput.restrict
+#check @FieldTarget.DottieFiniteHeightInput.field_nonzero
+#print axioms FieldTarget.DottieFiniteHeightInput.field_nonzero
+#check @FieldTarget.DottieFiniteHeightInput.zero_iff_base_off_line
+#print axioms FieldTarget.DottieFiniteHeightInput.zero_iff_base_off_line
+#check @FieldTarget.DottieFiniteHeightInput.fieldCertificate
+#print axioms FieldTarget.DottieFiniteHeightInput.fieldCertificate
+#check @FieldTarget.DottieFiniteHeightInput.baseCertificate
+#print axioms FieldTarget.DottieFiniteHeightInput.baseCertificate
+#check @FieldTarget.DottieFiniteHeightInput.fieldCertificate_valid
+#print axioms FieldTarget.DottieFiniteHeightInput.fieldCertificate_valid
+#check @FieldTarget.DottieFiniteHeightInput.weighted_samples
+#print axioms FieldTarget.DottieFiniteHeightInput.weighted_samples
+#check @FieldTarget.DottieFiniteHeightInput.nonzero_via_weighted_samples
+#print axioms FieldTarget.DottieFiniteHeightInput.nonzero_via_weighted_samples
+

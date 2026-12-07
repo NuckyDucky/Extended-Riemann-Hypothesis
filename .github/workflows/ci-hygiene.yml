@@ -1,0 +1,30 @@
+name: Check CI receipt parser regressions
+
+on:
+  push:
+    branches: ['audit/ci-hygiene-*']
+    paths:
+      - '.github/workflows/ci-hygiene.yml'
+      - 'verification/quartic-kernel/stable-linux/assemble/assemble_recovered.py'
+      - 'verification/quartic-kernel/stable-linux/assemble/test_comparator_receipt.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quartic-receipt-parser:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/ci-hygiene-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Run parser and control tests with local fixtures only
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo 'These tests validate parser/control behavior, not mathematical acceptance.'
+          python3 -B verification/quartic-kernel/stable-linux/assemble/test_comparator_receipt.py

@@ -1,0 +1,5 @@
+import Discriminant23FiniteIdeleCharacter
+
+#print FieldTarget.discriminant23FiniteIdeleDivisor
+#print FieldTarget.discriminant23FiniteIdeleClass
+#print FieldTarget.discriminant23FiniteIdeleCharacter

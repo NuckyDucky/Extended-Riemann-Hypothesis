@@ -1,0 +1,72 @@
+@FieldTarget.discriminant23_dedekind_ne_zero_to_seven_sixths : ∀ {w : ℂ},
+  0 < w.re → w.re < 1 → |w.im| ≤ 7 / 6 → FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0
+'FieldTarget.discriminant23_dedekind_ne_zero_to_seven_sixths' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.re_discriminant23_signed_base_le_on_wide_strip : ∀ {w : ℂ},
+  0 < w.re →
+    w.re < 1 →
+      |w.im| ≤ 7 / 6 →
+        (FieldTarget.mixedThetaSignedReading (↥FieldTarget.discriminant23QuadraticSubfield) w).re ≤ -(3 / 13)
+'FieldTarget.re_discriminant23_signed_base_le_on_wide_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.discriminant23_quadratic_ne_zero_to_seven_sixths : ∀ {w : ℂ},
+  0 < w.re →
+    w.re < 1 → |w.im| ≤ 7 / 6 → FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w ≠ 0
+'FieldTarget.discriminant23_quadratic_ne_zero_to_seven_sixths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.discriminant23_low_boundary_weighted_samples : ∀ (n : ℕ),
+  FieldTarget.HasDottieCompletedWeightedSamples FieldTarget.Discriminant23GaloisField
+      (FieldTarget.discriminant23LowBoundaryHeight n) n ∧
+    FieldTarget.HasDottieCompletedWeightedSamples (↥FieldTarget.discriminant23QuadraticSubfield)
+      (FieldTarget.discriminant23LowBoundaryHeight n) n
+'FieldTarget.discriminant23_low_boundary_weighted_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23_low_boundary_nonzero_via_weighted_samples : ∀ (n : ℕ) {w : ℂ},
+  w ∈
+      Metric.closedBall
+        (SuperZeta.StirlingCorrection.dottieScaledRightCenter (FieldTarget.discriminant23LowBoundaryHeight n) n)
+        (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+    FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0 ∧
+      FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w ≠ 0
+'FieldTarget.discriminant23_low_boundary_nonzero_via_weighted_samples' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.discriminant23_low_height_disk_nonzero_of_fit : ∀ {T : ℝ} {n : ℕ},
+  |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ 7 / 6 →
+    ∀ {w : ℂ},
+      w ∈
+          Metric.closedBall (SuperZeta.StirlingCorrection.dottieScaledRightCenter T n)
+            (SuperZeta.StirlingCorrection.dottieScaledRadius n) →
+        FieldTarget.mixedThetaContinuation FieldTarget.Discriminant23GaloisField w ≠ 0 ∧
+          FieldTarget.mixedThetaContinuation (↥FieldTarget.discriminant23QuadraticSubfield) w ≠ 0
+'FieldTarget.discriminant23_low_height_disk_nonzero_of_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23LowHeightCertificateOfFit : (T : ℝ) →
+  (n : ℕ) →
+    |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ 7 / 6 →
+      FieldTarget.DottieRationalWeightedCertificate FieldTarget.Discriminant23GaloisField T n
+'FieldTarget.discriminant23LowHeightCertificateOfFit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23QuadraticLowHeightCertificateOfFit : (T : ℝ) →
+  (n : ℕ) →
+    |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ 7 / 6 →
+      FieldTarget.DottieRationalWeightedCertificate (↥FieldTarget.discriminant23QuadraticSubfield) T n
+'FieldTarget.discriminant23QuadraticLowHeightCertificateOfFit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.discriminant23_low_height_weighted_samples_of_fit : ∀ (T : ℝ) (n : ℕ),
+  |T - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ 7 / 6 →
+    FieldTarget.HasDottieCompletedWeightedSamples FieldTarget.Discriminant23GaloisField T n ∧
+      FieldTarget.HasDottieCompletedWeightedSamples (↥FieldTarget.discriminant23QuadraticSubfield) T n
+'FieldTarget.discriminant23_low_height_weighted_samples_of_fit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.discriminant23LowBoundaryHeight : ℕ → ℝ
+'FieldTarget.discriminant23LowBoundaryHeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23_low_boundary_fit : ∀ (n : ℕ),
+  |FieldTarget.discriminant23LowBoundaryHeight n - 1 / 512| + SuperZeta.StirlingCorrection.dottieScaledRadius n ≤ 7 / 6
+'FieldTarget.discriminant23_low_boundary_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23LowBoundaryCertificate : (n : ℕ) →
+  FieldTarget.DottieRationalWeightedCertificate FieldTarget.Discriminant23GaloisField
+    (FieldTarget.discriminant23LowBoundaryHeight n) n
+'FieldTarget.discriminant23LowBoundaryCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23QuadraticLowBoundaryCertificate : (n : ℕ) →
+  FieldTarget.DottieRationalWeightedCertificate (↥FieldTarget.discriminant23QuadraticSubfield)
+    (FieldTarget.discriminant23LowBoundaryHeight n) n
+'FieldTarget.discriminant23QuadraticLowBoundaryCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,19 @@
+AXIOM_MAIN_PARSED declarations=233698
+AXIOM_MAIN_ORIGINAL_NATIVE_TYPE DedekindZetaZeroFree.dedekindZeta_ne_zero AxiomDedekindStableChallenge.statement
+AXIOM_MAIN_CLOSURE pass=1 selected=101386 relocated=101394
+AXIOM_MAIN_CLOSURE pass=2 selected=102164 relocated=102174
+AXIOM_MAIN_CLOSURE pass=3 selected=103177 relocated=103181
+AXIOM_MAIN_CLOSURE pass=4 selected=103835 relocated=103838
+AXIOM_MAIN_CLOSURE pass=5 selected=103854 relocated=103855
+AXIOM_MAIN_CLOSURE pass=6 selected=104056 relocated=104057
+AXIOM_MAIN_CLOSURE pass=7 selected=104091 relocated=104091
+AXIOM_MAIN_CLOSURE pass=8 selected=104091 relocated=104091
+uncaught exception: while replaying declaration 'AxiomMainArchived.MulEquivClass.map_mul':
+(kernel) declaration type mismatch, 'AxiomMainArchived.MulEquivClass.map_mul' has type
+  ∀ (F : Type u_9) {A : outParam (Type u_10)} {B : outParam (Type u_11)} {inst : Mul A} {inst_1 : Mul B}
+    {inst_2 : EquivLike F A B} [self : MulEquivClass F A B], MulHomClass F A B
+but it is expected to have type
+  ∀ {F : Type u_9} {A : outParam (Type u_10)} {B : outParam (Type u_11)} {inst : Mul A} {inst_1 : Mul B}
+    {inst_2 : EquivLike F A B} [self : MulEquivClass F A B] (f : F) (a b : A),
+    Eq (EquivLike.toFunLike.coe f (instHMul.hMul a b))
+      (instHMul.hMul (EquivLike.toFunLike.coe f a) (EquivLike.toFunLike.coe f b))

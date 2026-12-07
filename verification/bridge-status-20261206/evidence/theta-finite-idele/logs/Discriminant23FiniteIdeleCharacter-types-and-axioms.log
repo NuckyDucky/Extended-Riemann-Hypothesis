@@ -1,0 +1,59 @@
+FieldTarget.discriminant23FiniteIdeleDivisor : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ →*
+  (FractionalIdeal (nonZeroDivisors (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield))
+      ↥FieldTarget.discriminant23QuadraticSubfield)ˣ
+'FieldTarget.discriminant23FiniteIdeleDivisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleDivisor_principal : ∀ (x : (↥FieldTarget.discriminant23QuadraticSubfield)ˣ),
+  FieldTarget.discriminant23FiniteIdeleDivisor (principalIdele x) =
+    (toPrincipalIdeal (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)
+        ↥FieldTarget.discriminant23QuadraticSubfield)
+      x
+'FieldTarget.discriminant23FiniteIdeleDivisor_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleDivisor_atUnif : ∀ (v : FinPlace ↥FieldTarget.discriminant23QuadraticSubfield),
+  FieldTarget.discriminant23FiniteIdeleDivisor ((locIdele v) (uniformizer v)) =
+    ClassFieldTheory.finitePrimeFractionalIdeal v
+'FieldTarget.discriminant23FiniteIdeleDivisor_atUnif' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleClass : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ →*
+  ClassGroup (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)
+'FieldTarget.discriminant23FiniteIdeleClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleClass_principal : ∀ (x : (↥FieldTarget.discriminant23QuadraticSubfield)ˣ),
+  FieldTarget.discriminant23FiniteIdeleClass (principalIdele x) = 1
+'FieldTarget.discriminant23FiniteIdeleClass_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleClass_atUnif : ∀ (v : FinPlace ↥FieldTarget.discriminant23QuadraticSubfield),
+  FieldTarget.discriminant23FiniteIdeleClass ((locIdele v) (uniformizer v)) =
+    (ClassGroup.mk ↥FieldTarget.discriminant23QuadraticSubfield) (ClassFieldTheory.finitePrimeFractionalIdeal v)
+'FieldTarget.discriminant23FiniteIdeleClass_atUnif' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleCharacter : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ →* Circle
+'FieldTarget.discriminant23FiniteIdeleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleCharacter_apply : ∀ (a : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ),
+  FieldTarget.discriminant23FiniteIdeleCharacter a =
+    FieldTarget.discriminant23CircleCharacter (FieldTarget.discriminant23FiniteIdeleClass a)
+'FieldTarget.discriminant23FiniteIdeleCharacter_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleCharacter_cube : ∀ (a : (𝔸f ↥FieldTarget.discriminant23QuadraticSubfield)ˣ),
+  FieldTarget.discriminant23FiniteIdeleCharacter a ^ 3 = 1
+'FieldTarget.discriminant23FiniteIdeleCharacter_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleCharacter_principal : ∀ (x : (↥FieldTarget.discriminant23QuadraticSubfield)ˣ),
+  FieldTarget.discriminant23FiniteIdeleCharacter (principalIdele x) = 1
+'FieldTarget.discriminant23FiniteIdeleCharacter_principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23FiniteIdeleCharacter_atUnif : ∀ (v : FinPlace ↥FieldTarget.discriminant23QuadraticSubfield),
+  FieldTarget.discriminant23FiniteIdeleCharacter ((locIdele v) (uniformizer v)) =
+    FieldTarget.discriminant23CircleCharacter
+      ((ClassGroup.mk ↥FieldTarget.discriminant23QuadraticSubfield) (ClassFieldTheory.finitePrimeFractionalIdeal v))
+'FieldTarget.discriminant23FiniteIdeleCharacter_atUnif' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23ClassWeight_prime_eq_finiteIdeleCharacter : ∀ (k : ℕ)
+  (v : FinPlace ↥FieldTarget.discriminant23QuadraticSubfield),
+  FieldTarget.discriminant23ClassWeight k v.asIdeal =
+    ↑(FieldTarget.discriminant23FiniteIdeleCharacter ((locIdele v) (uniformizer v))) ^ k
+'FieldTarget.discriminant23ClassWeight_prime_eq_finiteIdeleCharacter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.discriminant23ClassSeries_hasProd_finiteIdeleCharacter : ∀ (k : ℕ) {w : ℂ},
+  1 < w.re →
+    HasProd
+      (fun v =>
+        (1 -
+            ↑(FieldTarget.discriminant23FiniteIdeleCharacter ((locIdele v) (uniformizer v))) ^ k *
+              ↑(Ideal.absNorm v.asIdeal) ^ (-w))⁻¹)
+      (FieldTarget.discriminant23ClassSeries k w)
+'FieldTarget.discriminant23ClassSeries_hasProd_finiteIdeleCharacter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

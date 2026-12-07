@@ -1,0 +1,50 @@
+FieldTarget.discriminant23CircleCharacter : ClassGroup
+    (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield) →*
+  Circle
+'FieldTarget.discriminant23CircleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.coe_discriminant23CircleCharacter : ∀
+  (g : ClassGroup (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)),
+  ↑(FieldTarget.discriminant23CircleCharacter g) = FieldTarget.discriminant23ClassCharacter g
+'FieldTarget.coe_discriminant23CircleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23CircleCharacter_injective : Function.Injective ⇑FieldTarget.discriminant23CircleCharacter
+'FieldTarget.discriminant23CircleCharacter_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23CircleCharacter_cube : ∀
+  (g : ClassGroup (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)),
+  FieldTarget.discriminant23CircleCharacter g ^ 3 = 1
+'FieldTarget.discriminant23CircleCharacter_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23CircleCharacter_inv_coe : ∀
+  (g : ClassGroup (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)),
+  ↑(FieldTarget.discriminant23CircleCharacter g⁻¹) = star (FieldTarget.discriminant23ClassCharacter g)
+'FieldTarget.discriminant23CircleCharacter_inv_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23CircleCharacter_recovery : ∀
+  (g : ClassGroup (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)),
+  FieldTarget.discriminant23CircleCharacter (g / g⁻¹) ^ 2 = FieldTarget.discriminant23CircleCharacter g
+'FieldTarget.discriminant23CircleCharacter_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23ClassWeight_eq_circleCharacter : ∀ (k : ℕ)
+  (I : Ideal (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)) (hI : I ≠ ⊥),
+  FieldTarget.discriminant23ClassWeight k I = ↑(FieldTarget.discriminant23CircleCharacter (ClassGroup.mk0 ⟨I, ⋯⟩)) ^ k
+'FieldTarget.discriminant23ClassWeight_eq_circleCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.discriminant23ClassWeight_prime_eq_circleCharacter : ∀ (k : ℕ)
+  (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)),
+  FieldTarget.discriminant23ClassWeight k v.asIdeal =
+    ↑(FieldTarget.discriminant23CircleCharacter
+          ((ClassGroup.mk ↥FieldTarget.discriminant23QuadraticSubfield)
+            (ClassFieldTheory.finitePrimeFractionalIdeal v))) ^
+      k
+'FieldTarget.discriminant23ClassWeight_prime_eq_circleCharacter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.discriminant23ClassSeries_hasProd_circleCharacter : ∀ (k : ℕ) {w : ℂ},
+  1 < w.re →
+    HasProd
+      (fun v =>
+        (1 -
+            ↑(FieldTarget.discriminant23CircleCharacter
+                    ((ClassGroup.mk ↥FieldTarget.discriminant23QuadraticSubfield)
+                      (ClassFieldTheory.finitePrimeFractionalIdeal v))) ^
+                k *
+              ↑(Ideal.absNorm v.asIdeal) ^ (-w))⁻¹)
+      (FieldTarget.discriminant23ClassSeries k w)
+'FieldTarget.discriminant23ClassSeries_hasProd_circleCharacter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

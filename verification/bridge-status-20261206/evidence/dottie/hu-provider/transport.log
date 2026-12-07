@@ -1,0 +1,33 @@
+HU_NATIVE_PARSED declarations=255014
+HU_NATIVE_MATHLIB_CONTEXT imports=10977
+HU_NATIVE_HELPER_AGREEMENT HeckeSevenEighths.HeckeCharacter
+HU_NATIVE_HELPER_AGREEMENT HeckeSevenEighths.IsUnramifiedAt
+HU_NATIVE_HELPER_AGREEMENT HeckeSevenEighths.primeValue
+HU_NATIVE_HELPER_AGREEMENT HeckeSevenEighths.coeff
+HU_NATIVE_COEFF_PROOF_AGREEMENT HeckeSevenEighths.coeff._proof_1
+HU_NATIVE_COEFF_PROOF_AGREEMENT HeckeSevenEighths.coeff._proof_2
+HU_NATIVE_COEFF_PROOF_AGREEMENT HeckeSevenEighths.coeff._proof_3
+HU_NATIVE_INSTANCE_SUPPORT NumberField.instCommRingAdeleRing declarations=36
+HU_NATIVE_INSTANCE_SUPPORT IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt declarations=3
+HU_NATIVE_INSTANCE_ANCHOR NumberField.instCommRingAdeleRing
+HU_NATIVE_INSTANCE_ANCHOR NumberField.IdeleGroup.principalSubgroup
+HU_NATIVE_INSTANCE_ANCHOR IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt
+HU_NATIVE_EXACT_COMPLETION_HOMOMORPHISM NumberField.IdeleClassGroup.ofAdicCompletion
+HU_NATIVE_INSTANCE_ANCHOR NumberField.IdeleClassGroup.ofAdicCompletion
+HU_NATIVE_CLOSURE pass=1 selected=120108 relocated=120152
+HU_NATIVE_CLOSURE pass=2 selected=120857 relocated=120898
+HU_NATIVE_CLOSURE pass=3 selected=122246 relocated=122287
+HU_NATIVE_CLOSURE pass=4 selected=123249 relocated=123289
+HU_NATIVE_CLOSURE pass=5 selected=123541 relocated=123587
+HU_NATIVE_CLOSURE pass=6 selected=123912 relocated=123951
+HU_NATIVE_CLOSURE pass=7 selected=123975 relocated=124014
+HU_NATIVE_CLOSURE pass=8 selected=123975 relocated=124014
+uncaught exception: while replaying declaration 'HuArchived.MulEquivClass.map_mul':
+(kernel) declaration type mismatch, 'HuArchived.MulEquivClass.map_mul' has type
+  ∀ (F : Type u_9) {A : outParam (Type u_10)} {B : outParam (Type u_11)} {inst : Mul A} {inst_1 : Mul B}
+    {inst_2 : EquivLike F A B} [self : MulEquivClass F A B], MulHomClass F A B
+but it is expected to have type
+  ∀ {F : Type u_9} {A : outParam (Type u_10)} {B : outParam (Type u_11)} {inst : Mul A} {inst_1 : Mul B}
+    {inst_2 : EquivLike F A B} [self : MulEquivClass F A B] (f : F) (a b : A),
+    Eq (EquivLike.toFunLike.coe f (instHMul.hMul a b))
+      (instHMul.hMul (EquivLike.toFunLike.coe f a) (EquivLike.toFunLike.coe f b))
