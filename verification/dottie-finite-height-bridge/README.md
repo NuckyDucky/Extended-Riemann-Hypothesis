@@ -112,7 +112,42 @@ The source pins, conditional target scope, exact checkpoint identity and schema
 checks, proof sources, and replay gates remain unchanged. The manifest records
 the actual shared driver path and digest. Python checks verify loader identity,
 the current compiler-option behavior, source resolution, and rejection of
-incompatible cache records. Acceptance still requires a new hosted run of
-`dottie-finite-height-bridge.yml` on the integrated checkout, including fresh
-auditing of all ten targets and independent replay of `DottieFiniteHeightBridge`.
-Until that run passes, current-driver integration is unverified.
+incompatible cache records. The updated integrated checkout passed a new hosted run of
+`dottie-finite-height-bridge.yml`, including fresh auditing of all ten targets and
+independent replay of `DottieFiniteHeightBridge`, as recorded below.
+
+## Accepted current-driver result
+
+[Run 47744736885](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47744736885)
+passed at `071681028b04c03183464490ec1c10586a605819`. All 21 Python controls
+passed. The job restored 1,032 authenticated dependency modules, freshly compiled
+`DedekindFiniteStripCounts` and `DottieFiniteHeightBridge`, audited the ten exact
+targets, and independently replayed the freshly emitted bridge object. Every
+axiom report contains only `propext`, `Classical.choice` and `Quot.sound`.
+The two compilations, audit and replay each recorded exit status zero.
+
+The [exact acceptance receipt](evidence/run-47744736885/accepted-conditional-bridge.json),
+[review summary](evidence/run-47744736885/review-summary.json), and
+[exact replay log](evidence/run-47744736885/replay-DottieFiniteHeightBridge.log)
+retain the tested commit, current shared-driver identity, target inventory,
+source/object hashes and scope. The full
+[hosted evidence artifact](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47744736885/artifacts/16027366952)
+is 780,082 bytes and was authenticated against SHA-256
+`a1b72b2dc86d9c40056ae586ffe5231ab2368cbf4a842c44c075fc8571c86740`.
+The retained receipt binds the larger stage report by SHA-256; that stage report
+and the remaining compilation evidence are in the full artifact.
+
+The manifest and receipt record the actual current shared driver at its original
+path with `currentSharedDriverUsed: true`. The root object matches the receipt,
+nested stage report and build record; its exact replay marker and log digest
+agree. [Archive integrity](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47744743379)
+also passed at the tested head.
+
+This accepts the current-driver integration for the ten-target conditional scope.
+Both receipts retain `conditionalBridgeOnly: true`,
+`height31InputsSupplied: false`, and
+`originalUnconditionalIntegrationAccepted: false`. The prepared height-31
+instantiation remains unselected in this job. The separate fresh-source campaigns
+in [PR187](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/187) and
+[PR190](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/190) keep their
+own source revisions, dependency policies and pending mathematical verdicts.
