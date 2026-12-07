@@ -58,6 +58,7 @@ def make_runner(args):
             super().__init__(options)
             self.provider_dir = options.provider_dir.resolve()
             self.candidate_work = options.candidate_work.resolve()
+            self.candidate_auth_root = options.candidate_auth_root.resolve()
             self.provider_fetch = options.provider_fetch.resolve()
             self.candidate_receipt = options.candidate_receipt.resolve()
             self.mode = options.mode
@@ -86,7 +87,25 @@ def make_runner(args):
             gate.require(gate.checksum(self.provider_dir.parent / "provider.zip") ==
                          ARTIFACT_SHA256, "Hosted provider ZIP bytes changed")
             candidate = self.candidate_work / "quarantine/HuTransportedCandidate.olean"
-            candidate_verifier.verify_bundle(self.changes, self.candidate_work)
+            # Verify both original configuration and protected controls in their
+            # separately hash-bound candidate input tree.
+            auth = self.candidate_auth_root
+            boundary = gate.read_json(auth / "source-boundary.json")
+            gate.require(boundary.get("schema") == "dottie-hu-original-control-auth-root-v1" and
+                         boundary.get("accepted") is False and
+                         boundary.get("proofSourceCommit") == ORIGINAL_SOURCE and
+                         boundary.get("originalVerifierUnchanged") is True and
+                         boundary.get("proofConfigurationSHA256") == candidate_verifier.CONFIGURATIONS and
+                         boundary.get("protectedControlSourceSHA256") == candidate_verifier.PROTECTED,
+                         "Hu candidate verifier source boundary is missing or changed")
+            candidate_verifier.verify_sources(auth)
+            for name, expected in candidate_verifier.CONFIGURATIONS.items():
+                gate.require(gate.checksum(self.repo / name) == expected,
+                             "Original proof configuration no longer matches the input tree")
+            for name, expected in candidate_verifier.PROTECTED.items():
+                gate.require(gate.checksum(self.changes / "verification/hu-native" / name) == expected,
+                             "Protected original Hu control changed during Dottie execution")
+            candidate_verifier.verify_bundle(auth, self.candidate_work)
             original = gate.read_json(self.candidate_receipt)
             gate.require(original.get("authenticatedCandidateBundle") is True and
                          original.get("artifactId") == candidate_verifier.ARTIFACT_ID and
@@ -185,7 +204,8 @@ def make_runner(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("repo", "changes", "evidence", "objects",
-                   "provider-dir", "provider-fetch", "candidate-work", "candidate-receipt"):
+                   "provider-dir", "provider-fetch", "candidate-work", "candidate-receipt",
+                   "candidate-auth-root"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--mode", choices=("supplier", "full"), default="supplier")
     args = parser.parse_args()
