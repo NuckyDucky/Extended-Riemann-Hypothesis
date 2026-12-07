@@ -12,6 +12,7 @@ on:
       - 'tools/build_sixth_passes.py'
       - 'tools/package_two_input_map.mjs'
       - 'widgets/quartic-progress/**'
+      - 'site/proof/**'
       - '.github/workflows/sixth-pass-graph.yml'
   push:
     branches: [main]
@@ -24,6 +25,7 @@ on:
       - 'tools/build_sixth_passes.py'
       - 'tools/package_two_input_map.mjs'
       - 'widgets/quartic-progress/**'
+      - 'site/proof/**'
       - '.github/workflows/sixth-pass-graph.yml'
 
 permissions:
@@ -62,7 +64,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/sixth-site/quartic-progress"
           cp widgets/quartic-progress/{index.html,style.css,progress.js,progress.json} "$RUNNER_TEMP/sixth-site/quartic-progress/"
-      - name: Package the graphs and widget for Pages
+      - name: Stage the proof and repository page
+        run: |
+          mkdir -p "$RUNNER_TEMP/sixth-site/proof"
+          cp site/proof/{index.html,style.css} "$RUNNER_TEMP/sixth-site/proof/"
+      - name: Package the research site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
@@ -70,7 +76,7 @@ jobs:
           retention-days: 1
 
   publish:
-    name: Publish the graphs and widget
+    name: Publish the research site
     needs: graph
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
