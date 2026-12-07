@@ -92,3 +92,53 @@ ideal classes. It will imply the anticyclotomic condition for this concrete
 Hecke character, enabling the existing cubic `AutChar.baseChange` recovery
 theorem. Neither that identity nor the later quantitative theta estimates is
 assumed or claimed by this stage.
+
+### A smaller concrete route identified by source review
+
+The next arithmetic obligation can start with the existing integral generator
+`discriminant23Omega`: prove that actual CM conjugation sends `ω` to `1 - ω`.
+The original [integer-ring source](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/388230f992d2b49255e26b648716bc497be9a781/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23Integers.lean)
+already supplies `discriminant23Omega_sq` and
+`discriminant23Integers_coordinates`. Pinned Mathlib's
+`IsCMField.complexEmbedding_complexConj` and
+`IsCMField.coe_ringOfIntegersComplexConj` connect the actual automorphism to
+complex conjugation after an embedding.
+
+The [norm-form source](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/388230f992d2b49255e26b648716bc497be9a781/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23NormForms.lean)
+defines `discriminant23NormTwoIdeal` by the residue condition `ω = 0` modulo
+two. The [class-number source](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/388230f992d2b49255e26b648716bc497be9a781/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23ClassNumber.lean)
+defines `discriminant23NormTwoConjugateIdeal` using `ω = 1` modulo two, proves
+`discriminant23_normTwoConjugate_class`, and proves
+`discriminant23_class_candidates`: every class is the identity, the first
+norm-two class, or its inverse. The name of the second ideal alone does not
+establish its relation to actual CM conjugation.
+
+The bounded next chain is therefore:
+
+1. Prove the generator formula `σ(ω) = 1 - ω` for the actual CM conjugation.
+2. Use integer coordinates and `discriminant23ResidueHom_apply` to prove that
+   `σ` maps the residue-zero norm-two ideal to the residue-one ideal.
+3. Use `ClassGroup.mulEquiv` and `ClassGroup.mulEquiv_mk0` from pinned Mathlib's
+   [ExtendedHom.lean](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/RingTheory/ClassGroup/ExtendedHom.lean),
+   then the three class candidates, to prove inversion on every ideal class.
+
+The finite-idele continuation has an existing local interface. In pinned GRH,
+`mem_star_place` identifies the conjugate prime,
+`star_locIdele` identifies conjugation of a local idele, and `v_conjLoc`
+preserves its valuation. The unramified local-power identity and the closed
+subgroup criterion `mem_of_locIdele_mem` then provide a route from inverse
+prime-character values to the anticyclotomic identity on all finite ideles.
+This route keeps the chosen divisor map and the existing character unchanged.
+
+The relevant upstream files are
+[CoprimeValuation.lean](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Adelic/Adeles/CoprimeValuation.lean),
+[ArtinDefs.lean](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/General/Groups/ArtinDefs.lean),
+[HeckeContinuation.lean](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/ClassField/HeckeL/HeckeContinuation.lean),
+and [EulerProduct.lean](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/ClassField/HeckeL/EulerProduct.lean).
+Conjugated uniformizers need not equal the chosen uniformizers, so the next
+proof must use valuation preservation and unramifiedness. The local-power
+lemma lives in a broader analytic module; its import versus a small local
+helper should be assessed explicitly when implementing the next stage.
+
+This section records a source-review plan. No conjugation or anticyclotomic
+declaration has been added to the 11-target stage or accepted by these checks.
