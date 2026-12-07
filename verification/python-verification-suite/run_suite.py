@@ -17,8 +17,10 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 
@@ -28,6 +30,15 @@ REGISTRY = HERE / "registry.json"
 TEST_RE = re.compile(r"^verification/(?:[^/]+/)+tests/test_[A-Za-z0-9_]+\.py$")
 SUMMARY_RE = re.compile(r"\bRan ([0-9]+) tests? in [0-9.]+s\b")
 SKIPPED_RE = re.compile(r"\bskipped=([0-9]+)\b")
+
+ORIGINAL_ERH_SOURCE = "388230f992d2b49255e26b648716bc497be9a781"
+HISTORICAL_CONFIG_HASHES = {
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f404820069a052330c",
+    "lakefile.toml": "d42a54f2b6c4682f1c81ef4f5056447c3fb1553cd70902c022ed4ad58fa98e7f",
+    "lake-manifest.json": "3cb1f8cd0b6af6bf1a5f7c9d11f5dd726eaf6cf2c23c5218db431f9f29037ac5",
+}
+HISTORICAL_HU_TEST = "verification/hu-compatible-provider/tests/test_provider.py"
+HISTORICAL_HU_CONFIG_TEST = "verification/hu-memory-repair/tests/test_memory_control.py"
 
 
 def require(ok, message):
@@ -125,17 +136,53 @@ def evaluate_unittest_result(returncode, combined, timed_out=False):
     return tests, skipped, passed
 
 
-def execute_unittest(repo, relative, log_dir, timeout_seconds=150):
+def stage_historical_hu_environment(repo, original, destination):
+    """Source-bound fixture for historical Hu tests; never alter current HEAD."""
+    repo, original, destination = map(Path, (repo, original, destination))
+    require(destination != repo and not destination.is_relative_to(repo),
+            "Historical Hu context must be outside the working repository")
+    require(subprocess.check_output(
+        ["git", "-C", str(original), "rev-parse", "HEAD"],
+        text=True).strip() == ORIGINAL_ERH_SOURCE, "Historical config checkout is not pinned")
+    for name, expected in HISTORICAL_CONFIG_HASHES.items():
+        path = original / name
+        require(path.is_file() and not path.is_symlink() and
+                sha256(path.read_bytes()).hexdigest() == expected,
+                "Historical Hu baseline configuration not authenticated: " + name)
+    require(not destination.exists(), "Historical Hu fixture directory must start absent")
+    destination.mkdir(parents=True)
+    shutil.copytree(repo / "verification", destination / "verification",
+                    symlinks=False)
+    for name in HISTORICAL_CONFIG_HASHES:
+        shutil.copyfile(original / name, destination / name)
+    return {
+        "originalERHCommit": ORIGINAL_ERH_SOURCE,
+        "configurationSha256": HISTORICAL_CONFIG_HASHES,
+        "historicalTestFiles": [HISTORICAL_HU_TEST, HISTORICAL_HU_CONFIG_TEST],
+        "originalCurrentCheckoutUntouched": True,
+        "fixtureScope": ("Only the historical Hu test's source-root configuration "
+                         "was restored from its original authenticated commit. "
+                         "Current Python verifier source is unchanged."),
+    }
+
+
+def execute_unittest(repo, relative, log_dir, timeout_seconds=150,
+                     historical=None, historical_fixture=None):
     source = Path(relative)
     logfile = Path(log_dir) / ("_".join(source.with_suffix("").parts) + ".log")
+    chosen_repo = historical_fixture if relative == HISTORICAL_HU_TEST else repo
+    require(chosen_repo is not None, "Historical Hu fixture is required")
     script = [sys.executable, "-B", "-m", "unittest", "discover", "-s",
-              str(Path(repo) / source.parent), "-p", source.name, "-v"]
+              str(Path(chosen_repo) / source.parent), "-p", source.name, "-v"]
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
+    if relative == HISTORICAL_HU_CONFIG_TEST:
+        require(historical is not None, "Original Hu configuration is required")
+        env["HU_MEMORY_BASELINE_CONFIG"] = str(historical)
     began = time.monotonic()
     timed_out = False
     try:
         completed = subprocess.run(
-            script, cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            script, cwd=chosen_repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, encoding="utf-8", errors="replace", timeout=timeout_seconds,
             check=False)
         code, text = completed.returncode, completed.stdout
@@ -150,6 +197,8 @@ def execute_unittest(repo, relative, log_dir, timeout_seconds=150):
     number, skipped, passed = evaluate_unittest_result(code, text, timed_out)
     return {
         "file": relative,
+        "historicalPinnedConfiguration": relative in
+            (HISTORICAL_HU_TEST, HISTORICAL_HU_CONFIG_TEST),
         "command": ["python", "-B", "-m", "unittest", "discover", "-s",
                     source.parent.as_posix(), "-p", source.name, "-v"],
         "exitCode": code,
@@ -176,6 +225,7 @@ def main():
     parser.add_argument("--repo", type=Path, default=REPO)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--timeout-per-suite", type=int, default=150)
+    parser.add_argument("--historical-config", type=Path, required=True)
     args = parser.parse_args()
     require(1 <= args.timeout_per_suite <= 900, "Invalid per-suite resource bound")
     repo = args.repo.resolve()
@@ -216,20 +266,27 @@ def main():
             r["role"] == "verification-driver" and r["syntaxChecked"] for r in records)
         receipt["retainedEvidenceFilesSyntaxChecked"] = sum(
             r["role"] == "retained-evidence" and r["syntaxChecked"] for r in records)
-        # Execute ALL registered unittest suites, even if an unrelated syntax
-        # failure occurred, so the full set of errors is reported in one pass.
-        for entry in suites:
-            if not entry["syntaxChecked"]:
-                receipt["testSuites"].append({
-                    "file": entry["path"], "passed": False, "testCount": 0,
-                    "notRun": "Syntax failure",
-                })
-                continue
-            result = execute_unittest(repo, entry["path"], out / "logs",
-                                      args.timeout_per_suite)
-            receipt["testSuites"].append(result)
-            print(("PASS" if result["passed"] else "FAIL") + " " + entry["path"] +
-                  " tests=" + str(result["testCount"]), flush=True)
+        # Run historical rejection suites in a temporary checkout of CURRENT
+        # verification scripts with the authenticated original Hu configuration.
+        # Nothing is changed in the current working tree.
+        with tempfile.TemporaryDirectory(prefix="erh-hu-verifier-fixture-") as scratch:
+            historical_repo = Path(scratch) / "checked-control"
+            receipt["historicalHuSourceIdentity"] = stage_historical_hu_environment(
+                repo, args.historical_config.resolve(), historical_repo)
+            for entry in suites:
+                if not entry["syntaxChecked"]:
+                    receipt["testSuites"].append({
+                        "file": entry["path"], "passed": False, "testCount": 0,
+                        "notRun": "Syntax failure",
+                    })
+                    continue
+                result = execute_unittest(
+                    repo, entry["path"], out / "logs", args.timeout_per_suite,
+                    historical=args.historical_config.resolve(),
+                    historical_fixture=historical_repo)
+                receipt["testSuites"].append(result)
+                print(("PASS" if result["passed"] else "FAIL") + " " + entry["path"] +
+                      " tests=" + str(result["testCount"]), flush=True)
         receipt["totalUnitTests"] = sum(x.get("testCount", 0)
                                        for x in receipt["testSuites"])
         receipt["passedSuiteFiles"] = sum(x["passed"] for x in receipt["testSuites"])
