@@ -44,8 +44,14 @@ def compose(control, mathematical, output):
                                      text=True).strip()
     if actual != PINNED_PROOF_COMMIT:
         raise ValueError("Mathematical source is not the fixed original proof commit")
-    if control == mathematical or control.is_relative_to(mathematical) or mathematical.is_relative_to(control):
-        raise ValueError("Verifier input checkouts must be separate")
+    # CI can check out the pinned mathematical repository *inside* the
+    # controls workspace. Their Git worktrees must still be genuinely distinct.
+    control_git = subprocess.check_output(
+        ["git", "-C", str(control), "rev-parse", "--show-toplevel"], text=True).strip()
+    mathematical_git = subprocess.check_output(
+        ["git", "-C", str(mathematical), "rev-parse", "--show-toplevel"], text=True).strip()
+    if control == mathematical or control_git == mathematical_git:
+        raise ValueError("Verifier input checkouts must be separate Git worktrees")
     source = load_verifier(control)
     config = {name: digest(mathematical / name) for name in source.CONFIGURATIONS}
     protected = {name: digest(control / "verification/hu-native" / name)
