@@ -30,10 +30,10 @@ Here $D(x)$ is the original signed dyadic sum from the quartic. The last equalit
 
 The following is a written derivation. If $m=2N+1$, reflecting the prescribed nodes gives $W_m(m-1-X)=D_m(m-1)-W_m(X)$ by the same interpolation uniqueness. Thus $W_m(N+T)-D_mN=T A_m(T^2)$ for an integer polynomial $A_m$. The congruence for $W_m$ gives $A_m(S)\equiv D_m S^{(p-1)/2}\pmod p$ at every odd prime in $[m,2m)$. Choosing the least odd $m\ge x/2$ still includes every odd prime of the dyadic interval.
 
-Take $\delta=-5045155+1027708i$ from the archived quartic. At a split prime, $A_m(\delta)\equiv-D_m$ as a Gaussian integer modulo $p$ gives the negative Euler sign at both marked primes. This is the central reading. At an inert prime the same congruence would imply $\delta^p=\delta$, since $\delta^{(p-1)/2}=-1$. Inert Frobenius conjugates $\delta$, so this can happen only at primes dividing $2\mathrm{Im}\delta$. Once the interval has passed the finite exceptions, if $P_x=\prod_{x/2\le p<x}p$, the result is
+Take $\delta=-5045155+1027708i$ from the archived quartic. At a split prime, $A_m(\delta)\equiv-D_m$ as a Gaussian integer modulo $p$ gives the negative Euler sign at both marked primes. This is the central reading. At an inert prime the same congruence would imply $\delta^p=\delta$, since $\delta^{(p-1)/2}=-1$. Inert Frobenius conjugates $\delta$, so this can happen only at primes dividing $2\operatorname{Im}\delta$. Once the interval has passed the finite exceptions, if $P_x=\prod_{x/2\le p<x}p$, the result is
 
 $$
-C_z(x)=\log\gcd\bigl(P_x,\mathrm{Re}(A_m(\delta)+D_m),\mathrm{Im}\thinspace  A_m(\delta)\bigr).
+C_z(x)=\log\gcd\bigl(P_x,\operatorname{Re}(A_m(\delta)+D_m),\operatorname{Im} A_m(\delta)\bigr).
 $$
 
 For $m=7$, $D_7=518400$ and $A_7(S)=2018016S-2426424S^2+1154868S^3-252252S^4+25116S^5-924S^6$. At $13$, the two reductions are $A_7(\delta)\equiv1$ and $D_7\equiv12$, giving the central sign. At $11$, the same test would give the negative sign even though $11$ is inert in the base field. It divides $1027708$, so the exception matters at that level. [Quartic radicand and marked prime signs](gaussian-biquadratic-class-character.md) · [Combined rational count and the target $C_z(x)-x/16$](gaussian-dyadic-prime-window.md)
@@ -54,7 +54,7 @@ If I restrict $S$ to the two rationally identified Frobenius classes, the log of
 
 Take $m=\lceil x/2\rceil$ and $c=\lfloor(m-1)/2\rfloor$. From $W_m(c+T)$ I take the odd coefficients and set $A_{m,c}(S)=\sum_{k<m}[T^{2k+1}]W_m(c+T)S^k$. This works for even and odd $m$. Modulo an odd prime $m\le p<2m$, the only odd term of $D_m(c+T)^p$ is $D_mT^p$. Hence $A_{m,c}(S)\equiv D_mS^{(p-1)/2}\pmod p$. [Odd coefficients and the two reductions](GaussianHermiteOddValue.lean)
 
-Let $M$ be the product of the primes $p$ in $[x/2,x)$ with $p\equiv1\bmod4$ and rational norm sign $+1$. On those primes the two Gaussian reductions give the same sign, so the real coordinate $R=\mathrm{Re}\thinspace A_{m,c}(\delta)$ is $-D_m$ at the central involution and $+D_m$ at the identity. If $x\ge 2(26509772707289+1)$, Lean gives the exact products of those two classes.
+Let $M$ be the product of the primes $p$ in $[x/2,x)$ with $p\equiv1\bmod4$ and rational norm sign $+1$. On those primes the two Gaussian reductions give the same sign, so the real coordinate $R=\operatorname{Re}A_{m,c}(\delta)$ is $-D_m$ at the central involution and $+D_m$ at the identity. If $x\ge 2(26509772707289+1)$, Lean gives the exact products of those two classes.
 
 $$
 P_z=\gcd(M,|R+D_m|),\qquad P_1=\gcd(M,|R-D_m|).

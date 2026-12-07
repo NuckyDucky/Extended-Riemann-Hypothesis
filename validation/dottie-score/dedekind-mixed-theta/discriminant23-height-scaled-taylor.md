@@ -8,7 +8,7 @@ $$
 P=\left\lceil\frac{128}{17}(H+1)\right\rceil .
 $$
 
-If $|b|\le2$, both $c$ and $w=c+d$ have real part in $[0,1]$, $|\mathrm{Im}\thinspace  w|\le T$, and $|d|\le63/256$, then the 64-term Taylor model differs from the exact class Mellin reading by at most $10^{-75}$. I retain lattice norms through $200$ and integrate through $\log t=5$. At $T=101$ I use $768$ panels of $24$ nodes. [Lean statements](Discriminant23ClassMellinHeight101.lean)
+If $|b|\le2$, both $c$ and $w=c+d$ have real part in $[0,1]$, $|\operatorname{Im} w|\le T$, and $|d|\le63/256$, then the 64-term Taylor model differs from the exact class Mellin reading by at most $10^{-75}$. I retain lattice norms through $200$ and integrate through $\log t=5$. At $T=101$ I use $768$ panels of $24$ nodes. [Lean statements](Discriminant23ClassMellinHeight101.lean)
 
 If I use Cauchy radius $51/(H+1)$, then the outer exponential in the quadrature allowance stays at $e^{51}$. If I take $P$ as above, then the ratio of panel half-width to Cauchy radius is at most $5/768$. The kernel checks the existing grid's first $48$ moment errors against $1/(4\cdot10^{79})$. [Quadrature proof](RationalFoldedMellinQuadratureBound.lean) · [Exact moment comparisons](Gauss24RefinedFineMoments.lean)
 
@@ -30,7 +30,7 @@ then Lean bounds the absolute model error by $10^{-77}$. At target height $101$,
 
 ## A requested precision for a whole height band
 
-If I give Lean a finite height bound $T$, a radius $r$, and any positive absolute tolerance $\varepsilon$, then it gives one set of finite model parameters for the whole band. The same lattice cutoff, positive integration length, panel count and Taylor length work for every $|b|\le2$ and every center and point in the closed strip satisfying $|\mathrm{Im}(c+d)|\le T$ and $|d|\le r$. I increase the lattice and integration cutoffs to bound the two tails. I use Cauchy radius $1/(1+\max(1,T))$ and increase the panel count to bound quadrature error. I increase the Taylor length to bound the factorial remainder. [Lean statement and replay](Discriminant23ExactPanelPrecision.lean) · [Terminal output](exact-panel-precision-lean-audit.txt)
+If I give Lean a finite height bound $T$, a radius $r$, and any positive absolute tolerance $\varepsilon$, then it gives one set of finite model parameters for the whole band. The same lattice cutoff, positive integration length, panel count and Taylor length work for every $|b|\le2$ and every center and point in the closed strip satisfying $|\operatorname{Im}(c+d)|\le T$ and $|d|\le r$. I increase the lattice and integration cutoffs to bound the two tails. I use Cauchy radius $1/(1+\max(1,T))$ and increase the panel count to bound quadrature error. I increase the Taylor length to bound the factorial remainder. [Lean statement and replay](Discriminant23ExactPanelPrecision.lean) · [Terminal output](exact-panel-precision-lean-audit.txt)
 
 If a rational rule matches moments through degree $k$, then Lean gives the weighted sum of the exact moments over the entire integration interval. For $P$ panels of total length $L$, weights $w_i$, and folded nodes $u_{p,i}$, it gives
 

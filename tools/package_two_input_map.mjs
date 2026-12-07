@@ -15,7 +15,7 @@ const mapBasename = 'two-input-dottie-map';
 const pairField = 'determinant_pair_at_real_part_1';
 const rootPage = join(site, 'index.html');
 const rootNav = '<nav aria-label="Graph navigation"><a href="../">Proof and repository</a> · ' +
-  '<a href="../two-input/">Two-input spectral map</a></nav>';
+  '<a href="../two-input/">Two-input spectral map</a> · <a href="../lab/">Interactive lab</a></nav>';
 const [root, map, png, reportJSON] = await Promise.all([
   readFile(rootPage, 'utf8'),
   readFile(join(generatedMap, mapBasename + '.html'), 'utf8'),
@@ -31,6 +31,7 @@ const interactivePage = map.replace(
   '<nav aria-label="Graph and research links">' +
   '<a href="../">Proof and repository</a>' +
   '<a href="../graphs/">Sixth-zero graph</a>' +
+  '<a href="../lab/">Interactive lab</a>' +
   '<a href="./two-input-dottie-map.png" download>Download map PNG</a>',
 );
 
@@ -118,10 +119,41 @@ for (const button of presets) {
   console.log(`${sign}  ${read('full')}  Angular change: ${change}`);
 }
 
+// Apply a readable dark graphite/neon shell to the existing *interactive* plots.
+// The computed geometry, numeric payload, and control scripts are unmodified.
+const graphTheme = String.raw`<style id="erh-graph-chrome">
+:root {color-scheme:dark!important;--background:#080d16!important;--foreground:#ecf8ff!important;
+--muted-foreground:#a8b7cf!important;--border:#3b526b!important;
+--viz-series-1:#4df4ff!important;--viz-series-2:#ff6bca!important;--viz-series-3:#a7ff74!important;}
+body{background:radial-gradient(circle at 83% 3%,#1b2646,#060912 65%)!important}
+body main{max-width:1120px!important;margin:auto!important;padding:clamp(1rem,4vw,3rem)!important}
+body nav[aria-label="Graph navigation"]{font:700 .75rem ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;
+border-bottom:1px solid #5a7791;margin-bottom:1.7rem;padding:1rem 0;color:#a8b7cf}
+body nav a{color:#4df4ff;text-decoration:none}
+body nav a:hover{text-decoration:underline}
+#sixth-fold-view{padding:1.5rem;background:#0c1424;border:1px solid #52677f;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,14px 100%,0 calc(100% - 14px))}
+#sixth-fold-view select{background:#111c2b;color:#ecf8ff;border:1px solid #617a93}
+</style>`;
+const mapTheme = String.raw`<style id="erh-map-chrome">
+:root{color-scheme:dark}
+body{background:radial-gradient(circle at 90% 4%,#1c2844,#070a12 65%)!important;color:#e9f4ff!important}
+main{max-width:1260px}
+h1,h2{color:#f3f9ff}
+a{color:#4df4ff}
+nav{color:#9aaecb}
+nav a{color:#4df4ff}
+aside{background:#0d1828!important;color:#e9f4ff!important;border-color:#4e6683!important}
+button,input,select{accent-color:#4df4ff}
+button{background:#131e2e!important;color:#ecf8ff!important;border-color:#5a7893!important}
+button[aria-pressed="true"]{background:#244257!important;border-color:#4df4ff!important}
+.plot{background:#111b2a!important;border-color:#506985!important}
+figcaption,footer,.hint{color:#bac8dc!important}
+</style>`;
+
 const mapDirectory = join(site, 'two-input');
 await mkdir(mapDirectory, { recursive: true });
 await Promise.all([
-  writeFile(join(mapDirectory, 'index.html'), interactivePage),
+  writeFile(join(mapDirectory, 'index.html'), interactivePage.replace('</head>', mapTheme+'</head>')),
   writeFile(join(mapDirectory, mapBasename + '.png'), png),
-  writeFile(rootPage, root.includes(rootNav) ? root : root.replace('<body><main>', '<body><main>\n' + rootNav + '\n')),
+  writeFile(rootPage, (root.includes(rootNav) ? root : root.replace('<body><main>', '<body><main>\n' + rootNav + '\n')).replace('</head>', graphTheme+'</head>')),
 ]);

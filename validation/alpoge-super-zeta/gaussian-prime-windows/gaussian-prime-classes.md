@@ -20,7 +20,7 @@ Let $\sigma,\tau$ flip $\sqrt\delta,\sqrt{\bar\delta}$ separately. Complex conju
 
 At an unramified prime split in $k$, the $\sigma,\tau$ bits of Frobenius give the signs on the two square roots. This is the finite-field quadratic character test used by the archived Euler-factor comparison. The identity class gives $a(p)=2$. The central class $z$ gives $a(p)=-2$. The single-flip elements $\sigma,\tau$ give $a(p)=0$, as do rational primes inert in $k$. Chebotarev gives density $1/8$ to each of the two nonzero signs among rational primes. [Chebotarev and splitting, Section 1](https://aareyanmanzoor.github.io/assets/articles/lagarias-odlyzko.pdf#page=2)
 
-For any positive integer $m$, let $C=\mathbb Q(\zeta_m)$. The subfield $L\cap C$ is abelian over $\mathbb Q$, so $z$ fixes it. In $\mathrm{Gal}(LC/\mathbb Q)$ there is an automorphism restricting to $z$ on $L$ and to $1$ on $C$. To see this, the restriction of $\mathrm{Gal}(LC/C)$ to $L$ has fixed field $L\cap C$, so its image is $\mathrm{Gal}(L/L\cap C)$. Both this lift of $z$ and the identity are central, since the map to the product of the two Galois groups is injective. Chebotarev therefore gives infinitely many primes $p\equiv1\bmod m$ of **each** sign. No fixed rational congruence modulus recovers the signed prime weights. [Frobenius in cyclotomic fields and singleton classes](https://aareyanmanzoor.github.io/assets/articles/lagarias-odlyzko.pdf#page=2)
+For any positive integer $m$, let $C=\mathbb Q(\zeta_m)$. The subfield $L\cap C$ is abelian over $\mathbb Q$, so $z$ fixes it. In $\operatorname{Gal}(LC/\mathbb Q)$ there is an automorphism restricting to $z$ on $L$ and to $1$ on $C$. To see this, the restriction of $\operatorname{Gal}(LC/C)$ to $L$ has fixed field $L\cap C$, so its image is $\operatorname{Gal}(L/L\cap C)$. Both this lift of $z$ and the identity are central, since the map to the product of the two Galois groups is injective. Chebotarev therefore gives infinitely many primes $p\equiv1\bmod m$ of **each** sign. No fixed rational congruence modulus recovers the signed prime weights. [Frobenius in cyclotomic fields and singleton classes](https://aareyanmanzoor.github.io/assets/articles/lagarias-odlyzko.pdf#page=2)
 
 ## The exact signed estimate to carry over
 
@@ -38,7 +38,7 @@ To identify the centering of the Lean window, write $b(p)=a(p)\log p$ and $P(t)=
 
 $$
 E_G(x)=c_G+Q+\int_1^x \frac{P(t)}{t^2}\,dt,\qquad
-c_G=\mathrm{Re}\frac{G'(1)}{G(1)},\qquad
+c_G=\operatorname{Re}\frac{G'(1)}{G(1)},\qquad
 Q=\sum_{p,j\ge2}\frac{a(p^j)\log p}{p^j}.
 $$
 

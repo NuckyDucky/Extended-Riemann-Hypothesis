@@ -12,7 +12,7 @@ Write $s=1/2+x+i(T_D+y)$, with $|x|\le63/2048$ and $-35/2048\le y\le27/2048$. Th
 
 $$
 \begin{gathered}
--\mathrm{Im}\thinspace F_N'(s)/S_0>144.3147,\\
+-\operatorname{Im}F_N'(s)/S_0>144.3147,\\
 F_N(1/2+i(T_D-35/2048))/S_0<-0.77914,\\
 F_N(1/2+i(T_D+27/2048))/S_0>4.02807 .
 \end{gathered}
@@ -64,7 +64,7 @@ After the rectangle calculation I fixed three inputs and followed their derivati
 Take the final measured model $H_N$ with smooth weights on the prefix, the six retained bands and the full far tail, and write the exact completed Hecke factor as $F=H_N+E$. If an off-line zero exists in the rectangle, the imaginary part of $F$ vanishes twice on the same horizontal segment. Somewhere between those two points,
 
 $$
-\mathrm{Im}\thinspace  E'(s)/S_0=-\mathrm{Im}\thinspace H_N'(s)/S_0 .
+\operatorname{Im} E'(s)/S_0=-\operatorname{Im}H_N'(s)/S_0 .
 $$
 
 For a local exclusion I need an upper bound on the **signed** derivative of the remaining coefficients over that rectangle. The absolute estimate still allows a reversal. A line zero for the full $F$ would also require endpoint signs for $F$ itself. The transfer to the whole quartic field has explicit hypotheses and ranges over every height. [Full derivative estimate](gaussian-prefix-smoothing.md) · [Field statement and Lean proof](gaussian-field-target.md)

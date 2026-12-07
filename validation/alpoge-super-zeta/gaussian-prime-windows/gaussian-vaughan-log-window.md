@@ -49,7 +49,7 @@ $$
 \qquad a=1+N/7,\quad b=t/7.
 $$
 
-This follows from the Euler integral by rotating the ray toward $-\mathrm{sgn}(b)\pi/4$. Bounding the real $\Gamma(a)$ by Stirling and integrating the polynomial in $N+1+|t|$ against $e^{-\pi|t|/28}$ gives
+This follows from the Euler integral by rotating the ray toward $-\operatorname{sgn}(b)\pi/4$. Bounding the real $\Gamma(a)$ by Stirling and integrating the polynomial in $N+1+|t|$ against $e^{-\pi|t|/28}$ gives
 
 $$
 \int_{\mathbb R}|(G\widehat H_D)(-N+it)|\,dt

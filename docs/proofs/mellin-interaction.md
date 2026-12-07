@@ -4,7 +4,7 @@ I use the exact logarithm of the determinant ratio on the negative ray. At unit 
 
 $$
 E(-t)=\cosh^2\sqrt t\,\bigl(1+h(t)\bigr),\qquad
-h(t)=t\,\mathrm{sech}^2\sqrt t.
+h(t)=t\,\operatorname{sech}^2\sqrt t.
 $$
 
 The double half-integer reference has squared roots \(\pi^2(n+1/2)^2\). Writing \(n+1/2=(2n+1)/2\) turns its root sum into a sum over odd integers. The logarithmic derivative of the ratio \(1+h(t)\) accounts for the change in the determinant. Integration by parts in the Stieltjes transform gives the contribution

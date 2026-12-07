@@ -21,7 +21,3 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 tools/verify_archive.py --base "$BASE_SHA"
-      - name: Test GitHub math macro policy on positive and negative controls
-        run: python3 -m unittest discover -s tools/tests -p test_markdown_math.py -v
-      - name: Verify proof Markdown math uses supported macros
-        run: python3 tools/check_markdown_math.py

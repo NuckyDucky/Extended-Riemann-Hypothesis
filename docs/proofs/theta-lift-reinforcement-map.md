@@ -70,7 +70,7 @@ flowchart TD
 ## 3. Painting already connects to the two-scale comparison
 
 [TwoScalePrimeWeights][p_weights] proves an exact identity at every positive cutoff:
-$P(x)-P(2x)=R(2x)+\mathrm{complementaryChange}(x)$.
+$P(x)-P(2x)=R(2x)+\operatorname{complementaryChange}(x)$.
 The complementary term retains the smaller-endpoint reading, centering and prime-power differences. [TwoScalePaint][p_paint] recovers the sextic coefficients from ordered quaternion marks in both sums. Its primes 101 and 193 show why the single quadratic reading at auxiliary prime 23 cannot recover all sextic scores; this result concerns that specified reading.
 
 [TwoScaleSextic][p_twoscale] also contains `painted_collective_comparison`. The paired matrix transport places upper and lower estimates in the **same selected-column Gram determinant**. With the stated inverse identities, positive row parameter, dimension bound and nonnegative height, it yields Grant's scalar gain/loss comparison. Both estimates remain inputs to an arithmetic instantiation.

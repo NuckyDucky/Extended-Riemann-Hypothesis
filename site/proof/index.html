@@ -1,113 +1,97 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="The Extended Riemann Hypothesis proof program: mathematical exposition, Lean sources, theorem statements, and reproducible verification evidence.">
-  <title>Proof &amp; sources · Extended Riemann Hypothesis</title>
-  <link rel="canonical" href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/">
-  <link rel="stylesheet" href="./style.css?v=63fbde9abcf7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Extended Riemann Hypothesis: interactive prime cylinders, exact Stirling correction, quaternion painting, Lean proof sources and verification records.">
+<title>ERH Research — Interactive Proof Lab</title>
+<link rel="canonical" href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./home.mjs"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="shell">
-    <header class="site-header">
-      <a class="wordmark" href="./" aria-label="Extended Riemann Hypothesis proof and sources">ERH <span>Research</span></a>
-      <nav aria-label="Main navigation">
-        <a href="#sources">Proof &amp; sources</a>
-        <a href="#verification">Verification</a>
-        <a href="./graphs/">Graphs <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-      </nav>
-    </header>
+<a href="#main" class="skip-link">Skip to research</a>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="./" aria-label="ERH Research, home"><span class="brand-symbol" aria-hidden="true">ERH</span><span class="brand-name">EXTENDED RIEMANN<small>RESEARCH / INTERACTIVE PROOF LAB</small></span></a>
+  <nav aria-label="Site navigation">
+    <a href="#discoveries">Discoveries</a><a href="./lab/">Interactive lab</a><a href="#routes">Proof routes</a>
+    <a href="#verification">Verification</a><a class="nav-cta" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="eyebrow">Mathematical research / Open source / Lean formalization</p>
+      <h1 id="title">Extended Riemann <span class="gradient-text">Hypothesis.</span></h1>
+      <p class="hero-description">An interactive atlas of the Dottie spire, prime-cylinder arithmetic, Super Zeta geometry and machine-checked proof connections. Explore the objects, manipulate their parameters, then follow each result into its source.</p>
+      <div class="hero-buttons">
+        <a class="btn primary" href="./lab/">Enter the lab <span aria-hidden="true">↗</span></a>
+        <a class="btn secondary" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md">Read the proof <span aria-hidden="true">↗</span></a>
+        <a class="btn tertiary" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub repository <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <aside class="hero-console" aria-label="Interactive preview of the prime cylinder">
+      <div class="hero-console-inner">
+        <div class="console-header"><span>PRIME / RESIDUE PROJECTION</span><span><i class="lamp"></i>INTERACTIVE</span></div>
+        <canvas id="hero-cylinder" width="460" height="440" tabindex="0" aria-label="Prime cylinder preview. Drag to rotate; arrow keys rotate."></canvas>
+        <div class="console-bottom"><span id="hero-readout" aria-live="polite">x = 853 / discriminant −23</span><a href="./widgets/prime-cylinder/">Open full instrument ↗</a></div>
+      </div>
+    </aside>
+  </section>
+  <section class="bar" aria-label="Project scope">
+    <div><strong>DEDEKIND ZETA / ERH</strong>Mathematical target</div>
+    <div><strong>LEAN 4.35</strong>Formal source and audits</div>
+    <div><strong>INTERACTIVE MODELS</strong>Controls and reproducible readings</div>
+    <div><strong>PROOF PROGRAM</strong>Remaining hypotheses documented</div>
+  </section>
 
-    <main id="main">
-      <section class="hero" aria-labelledby="title">
-        <p class="eyebrow">An evaluation using novel techniques</p>
-        <h1 id="title">Extended Riemann<br class="wide-break"> Hypothesis</h1>
-        <p class="hero-description">A proof program for Dedekind zeta functions, developed through the Super Zeta construction, the Dottie spire, and formal mathematics in Lean.</p>
-        <div class="primary-links">
-          <a class="button button-primary" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md">Read the proof <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-          <a class="button button-secondary" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub repository <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-        </div>
-        <p class="byline">Nick Scott <span aria-hidden="true">·</span> <a href="https://github.com/NuckyDucky">NuckyDucky</a></p>
-      </section>
+  <section class="section" id="discoveries" aria-labelledby="discoveries-title">
+    <div class="section-intro"><div><p class="eyebrow">01 / Novel structures</p><h2 id="discoveries-title">Enter the <span class="gradient-text">research instruments.</span></h2><p>Every featured instrument responds to your input. The source and formal theorem connections remain one click away.</p></div><a class="inline-link" href="./lab/">View entire interactive lab ↗</a></div>
+    <div class="cards">
+      <article class="panel lime"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Arithmetic / Live</span><h3>Prime cylinder</h3><p>Rotate the residue projection, classify actual primes through X³ − X − 1, and inspect the signed sliding-window contribution.</p><div class="panel-footer"><a href="./widgets/prime-cylinder/">Launch cylinder ↗</a><span class="index">01 / PRIME</span></div></article>
+      <article class="panel violet"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Analysis / Exact identity</span><h3>Stirling correction</h3><p>Compare the factorial's true logarithmic remainder with the Laplace/dyadic expression proved in the Lean source.</p><div class="panel-footer"><a href="./widgets/stirling-correction/">Explore remainder ↗</a><span class="index">02 / STIRLING</span></div></article>
+      <article class="panel magenta"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Geometry / Reversible</span><h3>Quaternion painting</h3><p>Manipulate the four quaternion components and inspect reversible painted readings built from ordered axis operations.</p><div class="panel-footer"><a href="./widgets/quaternion-painting/">Enter paint lab ↗</a><span class="index">03 / HAMILTON</span></div></article>
+    </div>
+  </section>
 
-      <section class="sources section" id="sources" aria-labelledby="sources-title">
-        <div class="section-heading">
-          <p class="eyebrow">Read and inspect</p>
-          <h2 id="sources-title">The argument and its formal sources</h2>
-        </div>
-        <div class="source-grid">
-          <article class="source-card">
-            <span class="card-number" aria-hidden="true">01</span>
-            <h3>Proof guide</h3>
-            <p>Follow the constructions, theorem statements, and the hypotheses used in each implication.</p>
-            <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/research-theorems.md">Read the detailed guide <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-          </article>
-          <article class="source-card">
-            <span class="card-number" aria-hidden="true">02</span>
-            <h3>Theorem catalog</h3>
-            <p>Find named results and follow their references into the corresponding Lean declarations.</p>
-            <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/theorems/README.md">Browse the theorems <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-          </article>
-          <article class="source-card">
-            <span class="card-number" aria-hidden="true">03</span>
-            <h3>Lean proof sources</h3>
-            <p>Start with the registered entry point, then explore the spectral and number-field results.</p>
-            <ul class="compact-links">
-              <li><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/StableResults.lean">Stable results <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a></li>
-              <li><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/lean/SuperZeta/Results.lean">Spectral results <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a></li>
-              <li><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/stable-field-results/source/FieldResults.lean">Number-field results <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a></li>
-            </ul>
-          </article>
-        </div>
-      </section>
+  <section class="section" id="figures" aria-labelledby="figures-title">
+    <div class="section-intro"><div><p class="eyebrow">02 / Spectral experiments</p><h2 id="figures-title">Explore the <span class="gradient-text">geometry.</span></h2><p>These retained numerical figures can be interrogated through their controls. Each is reproducible from the committed research inputs.</p></div></div>
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))">
+      <article class="panel"><span class="tag">Sixth-zero / Controls</span><h3>Three passes at T = 37.25</h3><p>Inspect the recorded passes through the selected height and their folds. Original data and computation remain archived.</p><div class="panel-footer"><a href="./graphs/">Explore three passes ↗</a><span class="index">04 / SPECTRAL</span></div></article>
+      <article class="panel violet"><span class="tag">Two-input / Angular</span><h3>Two imaginary shifts</h3><p>Change the two spectral inputs and compare the full complex reading with the zero-angular-change baseline.</p><div class="panel-footer"><a href="./two-input/">Explore two-input map ↗</a><span class="index">05 / ANGULAR</span></div></article>
+    </div>
+  </section>
 
-      <section class="verification section" id="verification" aria-labelledby="verification-title">
-        <div class="verification-intro">
-          <p class="eyebrow">Evidence and reproducibility</p>
-          <h2 id="verification-title">Inspect how the work is checked.</h2>
-          <p>Source builds, declaration and axiom audits, and independent kernel replays are recorded on GitHub. Each record identifies the revision and scope it checks.</p>
-          <a class="text-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md#proof-status">Read the theorem scope and proof status <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-        </div>
-        <div class="evidence-list">
-          <a class="evidence-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/187">
-            <span><strong>Complete source rebuild</strong><span class="link-description">Campaign scope, source identities, and integration work</span></span>
-            <svg class="arrow-icon link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg>
-          </a>
-          <a class="evidence-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47726225013">
-            <span><strong>Initial full rebuild execution</strong><span class="link-description">Original campaign; open the run for its current result and jobs</span></span>
-            <svg class="arrow-icon link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg>
-          </a>
-          <a class="evidence-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/f6d3020f35cf0f113dededb339e1f7e68dcbea18/verification/full-rebuild/AUDIT-PROCESS.md">
-            <span><strong>Audit method and review findings</strong><span class="link-description">Complete module coverage, proof objects, and acceptance rules</span></span>
-            <svg class="arrow-icon link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg>
-          </a>
-          <a class="evidence-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47731429914">
-            <span><strong>Audit controls <span class="passed">Passed</span></strong><span class="link-description">62 guard tests and Lean controls, including an unused private axiom</span></span>
-            <svg class="arrow-icon link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg>
-          </a>
-        </div>
-        <p class="evidence-note">The audit-control result checks the verification machinery. Full-project acceptance is recorded separately in the complete rebuild campaign.</p>
-      </section>
+  <section class="section" id="routes" aria-labelledby="routes-title">
+    <div class="section-intro"><div><p class="eyebrow">03 / Proof routes</p><h2 id="routes-title">From structures <span class="gradient-text">to statements.</span></h2><p>Follow the mathematical work, the formal declarations, and the hypotheses still required for the global conclusion.</p></div></div>
+    <div class="two-column">
+      <div class="proof-chain">
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/reciprocal-constructions.md"><span>01</span><strong>Reciprocal tetration / Dottie spire</strong><small>Explore ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/lean/SuperZeta/Results.lean" style="--glow:var(--violet)"><span>02</span><strong>Super Zeta / spectral reconstruction</strong><small>Lean ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/axial-trace-and-mellin-rotation.md" style="--glow:var(--lime)"><span>03</span><strong>Prime-cylinder / sextic arithmetic</strong><small>Derivation ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/research-theorems.md" style="--glow:var(--magenta)"><span>04</span><strong>Theta, field transfer and conditional bridges</strong><small>Read ↗</small></a>
+      </div>
+      <aside class="callout">
+        <strong>STATE OF THE ARGUMENT</strong><h3>Follow the hypotheses, not just the pictures.</h3>
+        <p>Local identities, theorem interfaces, conditional reductions, certified results and remaining global estimates are tracked separately. An interactive numerical reading illustrates an object; the Lean source specifies what is proved.</p>
+        <p><span class="pill amber">Global ERH conclusion not established</span></p>
+        <div class="actions"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md#proof-status" class="btn secondary">Proof status ↗</a></div>
+      </aside>
+    </div>
+  </section>
 
-      <section class="explore section" aria-labelledby="explore-title">
-        <div>
-          <p class="eyebrow">Explore the geometry</p>
-          <h2 id="explore-title">Interactive research figures</h2>
-        </div>
-        <ul class="graph-links">
-          <li><a href="./graphs/">Three passes at T = 37.25 <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a></li>
-          <li><a href="./two-input/">Two-input spectral map <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a></li>
-        </ul>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <p>Extended Riemann Hypothesis <span aria-hidden="true">·</span> Nick Scott</p>
-      <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">Source, history, and discussion on GitHub <svg class="arrow-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"></path></svg></a>
-    </footer>
-  </div>
+  <section class="section" id="verification" aria-labelledby="verification-title">
+    <div class="section-intro"><div><p class="eyebrow">04 / Verification</p><h2 id="verification-title">Inspect the <span class="gradient-text">evidence.</span></h2><p>Source identity, module compilation, transitive axiom checking and independent proof-object replay have distinct records.</p></div></div>
+    <div class="cards">
+      <article class="panel"><span class="tag">Read</span><h3>Proof guide</h3><p>Arguments and stated premises, including the exact distinction between conditional and unconditional results.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/research-theorems.md">Read detailed guide ↗</a><span class="index">DOCS</span></div></article>
+      <article class="panel violet"><span class="tag">Find</span><h3>Theorem catalog</h3><p>Named Lean declarations and their paths through the formal development.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/theorems/README.md">Browse catalog ↗</a><span class="index">THEOREMS</span></div></article>
+      <article class="panel magenta"><span class="tag">Audit</span><h3>Clean rebuild campaign</h3><p>Exact pinned sources, axiom coverage and kernel replay gates. A successful check has a specific scope.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/187">Inspect campaign ↗</a><span class="index">EVIDENCE</span></div></article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><p>© ERH RESEARCH / NICK SCOTT <span style="color:var(--cyan)">◇</span> WORK IN PROGRESS</p><div><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/StableResults.lean">Lean entry</a> · <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">Repository</a> · <a href="./lab/">Lab</a></div></footer>
+</div>
 </body>
 </html>
