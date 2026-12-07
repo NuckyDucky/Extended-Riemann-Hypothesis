@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Exact Stirling Correction · ERH Interactive Lab</title><meta name="description" content="Explore the factorial logarithmic remainder and its exact dyadic Laplace representation.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../widget.css"><script type="module" src="./widget.mjs"></script></head>
+<body><a href="#instrument" class="skip-link">Skip to instrument</a><div class="shell">
+<header class="site-header"><a class="brand" href="../../"><span class="brand-symbol">ERH</span><span class="brand-name">STIRLING CORRECTION<small>RESEARCH / ASYMPTOTIC ANALYSIS</small></span></a><nav><a href="../../">Home</a><a href="../../lab/">Interactive lab</a><a href="../../#routes">Proof routes</a><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a></nav></header>
+<main id="instrument" class="widget-page"><div class="instrument-heading"><p class="eyebrow">Instrument A02 / exact factorial correction</p><h1>Stirling <span class="gradient-text">Remainder.</span></h1><p>Compare the exact logarithmic error of Stirling's leading formula against the dyadic Laplace identity proved in Lean. All displayed evaluations are numerical approximations to these mathematically defined quantities.</p></div>
+<div class="instrument-layout"><aside class="instrument-controls" aria-label="Stirling correction controls"><h2>Parameters</h2>
+ <div class="control-group"><label for="n">Selected n <output id="n-out">10</output></label><input id="n" type="range" min="1" max="200" value="10"></div>
+ <div class="control-group"><label for="max-n">Displayed range <output id="max-n-out">80</output></label><input id="max-n" type="range" min="20" max="200" step="10" value="80"></div>
+ <div class="control-group"><label for="scale">Vertical scale</label><select id="scale"><option value="log">Logarithmic error</option><option value="linear">Linear error</option></select></div>
+ <div class="control-buttons"><button type="button" id="reset">Reset</button></div>
+ <p class="micro" style="margin-top:1.2rem">Drag the selected n slider or hover the chart to inspect other integer levels. The apparent near-overlap is a useful numerical comparison.</p>
+ </aside>
+ <section class="instrument-canvas"><div class="plot-shell"><canvas id="remainder-plot" width="980" height="570" tabindex="0" aria-label="Interactive graph of the factorial logarithmic error, dyadic reconstruction and first-order approximation"></canvas><div class="plot-tooltip" id="tooltip" hidden></div></div>
+  <div class="legend"><span style="--dot:var(--cyan)">Direct log(n!) − log Sₙ</span><span style="--dot:var(--magenta)">Dyadic Laplace evaluation</span><span style="--dot:var(--amber)">1/(12n) first-order</span></div>
+  <div class="live-stats"><div class="metric"><span>Direct ρₙ</span><strong id="direct">—</strong></div><div class="metric"><span>Dyadic ρₙ</span><strong id="dyadic">—</strong></div><div class="metric"><span>|Numerical difference|</span><strong id="difference">—</strong></div></div>
+ </section></div>
+ <section class="instrument-notes"><h2>Exact identity in the source</h2>
+ <p>Let Sₙ = √(2πn)(n/e)ⁿ and ρₙ = log(n! / Sₙ). The formal development proves a dyadic expression for every positive integer n, using the Laplace kernel tanh(t/4)/t:</p>
+ <div class="formula">I(x) = ∫₀^∞ e<sup>−xt</sup> tanh(t/4) / t dt<br>ρₙ = Σ<sub>k≥0</sub> 2<sup>−k−2</sup> I(2<sup>k</sup> n)</div>
+ <p>Here the integral is numerically evaluated after substituting u = xt, using Simpson quadrature over [0,36]. The series uses 15 terms; its omitted mathematical tail is bounded by <strong id="bound">—</strong>. That series bound excludes numerical quadrature and floating-point rounding errors.</p>
+ <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/lean/SuperZeta/StirlingCorrection.lean">Lean: factorialRemainder_hasSum ↗</a>
+ <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/reciprocal-constructions.md#the-factorial-correction">Stirling derivation ↗</a>
+ </section></main><footer class="site-footer"><p>ERH / EXACT STIRLING CORRECTION</p><a href="../../lab/">All instruments ↗</a></footer></div></body></html>

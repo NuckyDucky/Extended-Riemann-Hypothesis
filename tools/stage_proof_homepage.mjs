@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { copyFile, cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { resolve, join, dirname } from 'node:path';
 
 const [destination, source] = process.argv.slice(2);
 assert(destination && source, 'Usage: node tools/stage_proof_homepage.mjs SITE_DIRECTORY PROOF_SOURCE_DIRECTORY');
@@ -19,6 +19,10 @@ assert(proof.includes('href="./two-input/"'), 'The proof landing page must link 
 assert(proof.includes('href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/"'),
   'The proof landing page must have the root canonical URL');
 assert(!proof.includes('quartic-progress'), 'The retired quartic widget is still linked');
+assert(proof.includes('href="./lab/"'), 'The homepage must link to the interactive lab');
+for (const name of ['prime-cylinder', 'stirling-correction', 'quaternion-painting']) {
+  assert(proof.includes('href="./widgets/' + name + '/"'), 'The homepage omits widget ' + name);
+}
 assert(graph.includes('<title>Three passes at T = 37.25'),
   'The expected generated sixth-zero graph was not built');
 assert(graph.includes('href="../"') && graph.includes('href="../two-input/"'),
@@ -34,6 +38,11 @@ for (const name of ['index.html', 'jets.json', 'turning.json', 'revisit.json']) 
 }
 await writeFile(join(site, 'index.html'), proof);
 await copyFile(join(proofSource, 'style.css'), join(site, 'style.css'));
+await copyFile(join(proofSource, 'home.mjs'), join(site, 'home.mjs'));
+// Native GitHub Pages: no runtime server, bundler, or rewriting; preserve relative URLs.
+const sourceSite = dirname(proofSource);
+await cp(join(sourceSite, 'lab'), join(site, 'lab'), { recursive: true, errorOnExist: true });
+await cp(join(sourceSite, 'widgets'), join(site, 'widgets'), { recursive: true, errorOnExist: true });
 
 // Preserve all existing /proof/ bookmarks without retaining a second independent homepage.
 const alias = String.raw`<!doctype html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Prime Cylinder · ERH Interactive Lab</title><meta name="description" content="Explore discriminant -23 cubic root-count classes, the signed sextic prime box and a live cylinder projection.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../widget.css"><script type="module" src="./widget.mjs"></script></head>
+<body><a href="#instrument" class="skip-link">Skip to instrument</a><div class="shell">
+<header class="site-header"><a class="brand" href="../../"><span class="brand-symbol">ERH</span><span class="brand-name">PRIME CYLINDER<small>RESEARCH / ARITHMETIC</small></span></a><nav><a href="../../">Home</a><a href="../../lab/">Interactive lab</a><a href="../../#routes">Proof routes</a><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a></nav></header>
+<main id="instrument" class="widget-page"><div class="instrument-heading"><p class="eyebrow">Instrument A01 / cubic Frobenius classes</p><h1>Prime <span class="gradient-text">Cylinder.</span></h1><p>Classify actual primes by the number of roots of X³ − X − 1 modulo p. Rotate the cylinder and inspect the signed prime-box weight within [x/2, x). The cylinder's spatial layout is an exploratory mod-23 projection; the arithmetic classifications and scores are computed directly.</p></div>
+<div class="instrument-layout"><aside class="instrument-controls" aria-label="Prime cylinder controls"><h2>Input parameters</h2>
+ <div class="control-group"><label for="cutoff">Prime cutoff x <output id="cutoff-out">853</output></label><input id="cutoff" type="range" min="101" max="1200" value="853" step="1"></div>
+ <div class="control-group"><label for="rotation">Rotate cylinder <output id="rotation-out">0°</output></label><input id="rotation" type="range" min="-180" max="180" step="1" value="0"></div>
+ <div class="control-group"><label for="filter">Display primes</label><select id="filter"><option value="all">All primes</option><option value="window">Only current [x/2, x) window</option><option value="split">Completely split / green</option><option value="three-cycle">Three-cycle / magenta</option><option value="transposition">Transposition / cyan</option></select></div>
+ <div class="control-buttons"><button type="button" id="animate" aria-pressed="false">Rotate automatically</button><button type="button" id="reset">Reset</button></div>
+ <p class="micro" style="margin-top:1.4rem">Drag the figure or use the left/right arrow keys to rotate. Hover or select a prime for its actual root count and contribution.</p>
+ </aside>
+ <section class="instrument-canvas" aria-label="Prime cylinder plot"><div class="plot-shell"><canvas id="prime-plot" width="980" height="580" tabindex="0" aria-label="Interactive cylindrical projection of primes and their cubic root-count classes"></canvas><div class="plot-tooltip" id="tooltip" hidden></div></div>
+ <div class="legend"><span style="--dot:var(--lime)">3 roots / split (−2)</span><span style="--dot:var(--cyan)">1 root / transposition (0)</span><span style="--dot:var(--magenta)">0 roots / three-cycle (+1)</span><span style="--dot:var(--amber)">p = 23 / ramified</span></div>
+ <div class="live-stats"><div class="metric"><span>Signed S(x)</span><strong id="signed-score">—</strong></div><div class="metric"><span>Split in window</span><strong id="split-count">—</strong></div><div class="metric"><span>Three-cycles</span><strong id="cycle-count">—</strong></div></div>
+ </section></div>
+ <section class="instrument-notes"><h2>The reading</h2><p>The cubic has discriminant −23. Away from p = 23, the numbers of roots (3, 1, 0) distinguish the identity, transposition and three-cycle classes. The signed standard-character coefficients are (−2, 0, +1).</p>
+ <div class="formula">S(x) = Σ<sub>x/2 ≤ p &lt; x</sub> c<sub>p</sub> log(p), &nbsp; c<sub>p</sub> ∈ {−2, 0, +1}</div>
+ <p>The glow marks actual finite arithmetic; it does not establish the cofinal-area estimate required for the global field conclusion. The vertical and angular plotting coordinates are visual choices.</p>
+ <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/axial-trace-and-mellin-rotation.md">Prime cylinder derivation ↗</a>
+ <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/validation/prime-cylinder/CylinderAxialTrace.lean">Lean axial trace ↗</a>
+ <a class="note-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean">Signed area source ↗</a>
+ </section></main><footer class="site-footer"><p>ERH / PRIME CYLINDER</p><a href="../../lab/">All instruments ↗</a></footer></div></body></html>
