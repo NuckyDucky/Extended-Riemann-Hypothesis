@@ -20,7 +20,7 @@ function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#07101a';ctx.fillRect(0,0,w,h);
  const left=64,right=w-24,top=32,bottom=h-45,maxN=+maxEl.value,log=scaleEl.value==='log';
  const valueY=v=>log?Math.log10(Math.max(1e-7,v)):v;
- const all=Array.from({length:maxN},(_,i)=>point(i+1)),max=valueY(point(1).first)*1.08;
+ const all=Array.from({length:maxN},(_,i)=>point(i+1)),max=log?-.95:.09;
  const min=log?-4.5:0;
  const x=n=>left+(right-left)*(n-1)/(maxN-1);
  const y=v=>bottom-(valueY(v)-min)/(max-min)*(bottom-top);
