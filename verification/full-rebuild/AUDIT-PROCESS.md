@@ -189,3 +189,39 @@ the current experiment. Its manifest remains explicitly source-prepared and
 awaiting hosted compilation and independent replay. Actual conjugation of
 ideal classes, the resulting anticyclotomic identity and later quantitative
 theta estimates remain the subsequent arithmetic work.
+
+## Incorporate actual conjugation and base-change recovery
+
+The next bounded implementation follows the concrete route recorded during
+the CM-stage source review. Two [new modules](../theta-conjugation-character/README.md)
+now supply 18 prepared public declarations: actual conjugation of the integral
+generator, the explicit norm-two ideal swap, inversion on all ideal classes,
+the original character's anticyclotomic identity, and exact recovery by the
+upstream cubic norm-one character's base change. All five preceding sources
+and their 69 targets are preserved. The updated theta lane requires 87 targets
+and seven separate root replays.
+
+Independent review of the source guard found two parsing gaps before
+publication: same-line attributes could hide a private axiom from its scan,
+and alternate import layouts could be silently omitted. The new guard now
+recognizes attributed declarations, rejects unsupported import syntax, and
+compares against fixed import lists independent of manifest edits. Focused
+regression fixtures cover both defects. The guard also binds all nine original
+arithmetic/prior-adapter inputs and rejects source-only acceptance claims.
+
+The three theta suites passed 51 Python checks: seven topological source
+fixtures, 12 final-receipt/integration fixtures, eight CM fixtures, and 24 new
+source-guard fixtures. The actual-input guards, runner import and workflow
+structure passed. During isolated assembly, the unchanged guard correctly
+rejected a historical shared helper; restoring the exact protected main bytes
+resolved that local assembly error without altering any protected manifest.
+Independent mathematical and integration reviews found no remaining concrete
+source-level blocker. Hosted compilation and independent replay remain the
+mathematical acceptance gates.
+
+This expanded campaign uses a separate branch/run identity so the original
+campaign can continue while the new sources and stronger audit scope are
+checked. Its foundation is rebuilt and authenticated inside that new execution;
+no result or object from the original run is relabeled. The next mathematical
+boundary is the quantitative theta estimate and its match to the sextic
+remainder.

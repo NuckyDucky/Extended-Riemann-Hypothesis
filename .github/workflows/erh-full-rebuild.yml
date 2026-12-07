@@ -56,6 +56,8 @@ jobs:
 
         python3 -m unittest discover -s control/verification/theta-cm-character/tests -v
 
+        python3 -m unittest discover -s control/verification/theta-conjugation-character/tests -v
+
         python3 -m unittest discover -s control/verification/dottie-full-rebuild/tests -v
 
         python3 control/verification/one-sided-field-continuation/resume.py --check --repo audited --changes control --helpers
@@ -66,7 +68,10 @@ jobs:
         python3 control/verification/theta-topological-character/source_guard.py --changes control
 
         python3 control/verification/theta-cm-character/source_guard.py --changes control --original audited --controls control
-        --out "$RUNNER_TEMP/theta-cm-source-boundary.json"'
+        --out "$RUNNER_TEMP/theta-cm-source-boundary.json"
+
+        python3 control/verification/theta-conjugation-character/source_guard.py --changes control --original audited --controls control
+        --out "$RUNNER_TEMP/theta-conjugation-source-boundary.json"'
     - name: Enumerate all 104 libraries and all 1927 roots
       run: 'set -euo pipefail
 
@@ -85,7 +90,9 @@ jobs:
 
           ${{ runner.temp }}/registered-inventory.json
 
-          ${{ runner.temp }}/theta-cm-source-boundary.json'
+          ${{ runner.temp }}/theta-cm-source-boundary.json
+
+          ${{ runner.temp }}/theta-conjugation-source-boundary.json'
         if-no-files-found: warn
         include-hidden-files: true
         compression-level: 3
@@ -497,7 +504,7 @@ jobs:
     outputs:
       receipt_sha256: ${{ steps.provider.outputs.receipt_sha256 }}
   theta:
-    name: Fresh theta character, topological and CM extension
+    name: Fresh theta character, CM conjugation and base change
     needs:
     - foundation
     runs-on: ubuntu-24.04
@@ -527,7 +534,7 @@ jobs:
       with:
         name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
         path: ${{ runner.temp }}/foundation
-    - name: Rebuild all five character stages and all 69 named targets
+    - name: Rebuild all seven character stages and all 87 named targets
       run: timeout --signal=TERM --kill-after=45s 20100s python3 control/verification/theta-topological-character/run_fresh.py
         --repo audited --changes control --evidence "$RUNNER_TEMP/theta" --objects "$RUNNER_TEMP/theta-objects" --fresh-environment
         "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
@@ -544,6 +551,8 @@ jobs:
           ${{ runner.temp }}/theta/source-boundary-checks.json
 
           ${{ runner.temp }}/theta/cm-source-boundary-checks.json
+
+          ${{ runner.temp }}/theta/conjugation-source-boundary-checks.json
 
           ${{ runner.temp }}/theta/failure.txt'
         if-no-files-found: warn

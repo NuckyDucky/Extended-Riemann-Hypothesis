@@ -30,7 +30,7 @@ The campaign also rebuilds these integration paths:
 | Hu provider | Fresh differentiability compatibility proof and canonical native Hecke theorem, exact native audit and object replay |
 | Axiom candidate | Original authenticated textual proof source, complete selected Axiom reconstruction, original interfaces and candidate replay |
 | Axiom provider | Fresh compatibility proof and quantitative/Main entries, unchanged native semantic audits and object replays |
-| Theta | All three original character stages, the topological/full-idele stage, and the actual CM/Hecke-character stage; 69 named targets and five root replays |
+| Theta | Three original character stages, topology, actual CM/Hecke character, class conjugation and actual anticyclotomic/base-change recovery; 87 named targets and seven root replays |
 | One-sided closure | All 945 original project dependencies followed by the unchanged PR179 proof attempt and its exact axiom/replay checks |
 | Dottie | Fresh native providers, complete source dependency chain, original certificate stages and the PR186 finite-height bridge |
 
@@ -46,6 +46,15 @@ field results, then packages the continuous character in the pinned upstream
 are unchanged. Its 11 new targets require fresh compilation, axiom checks and
 an independent module replay before acceptance. Initial run `47726225013` at
 `f32927e` retains its original four-stage, 58-target scope.
+
+The [sixth and seventh stages](../theta-conjugation-character/README.md) extend
+that prepared source with actual CM conjugation on the original generator,
+the norm-two ideal swap, class inversion, the concrete anticyclotomic identity
+and exact upstream base-change recovery. They preserve all 69 preceding targets
+and add 18. A distinct expanded execution checks the stronger unused-declaration
+and replay-evidence gates together with this new mathematics, using its own
+source SHA, fresh foundation and evidence. The original campaign continues
+under its original identity and scope.
 
 ## Source identities
 

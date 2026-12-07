@@ -7,6 +7,13 @@ packages the prepared continuous character as the pinned upstream `HeckeChar`.
 The earlier topological character is itself awaiting the active clean campaign.
 No artifact from that campaign is consumed by this source preparation.
 
+The following [conjugation/anticyclotomic stages](../theta-conjugation-character/README.md)
+now implement the next arithmetic connection as separately reviewed source.
+They preserve this module's bytes and its 11 declarations, bringing the full
+theta lane to 87 targets and seven root replays. The source-review plan below
+records how that continuation was derived; its implementation and hosted
+verification contract are documented in the new stage.
+
 ## Mathematical step
 
 The original `discriminant23QuadraticSubfield_finrank` proves that this field
@@ -50,9 +57,10 @@ bytes. The Lean compiler pin remains
 
 This source-prepared addition does not alter any running workflow. The future
 `verification/theta-topological-character/run_fresh.py` now integrates it as
-the fifth stage. Its ordered inventory contains the unchanged previous 58
-targets plus these 11 targets, with five independent exact-root replays. The
-common workflow preflight runs the eight CM source-guard fixtures and checks
+the fifth stage. Through this stage, the ordered inventory contains the unchanged
+previous 58 targets plus these 11 targets. The two following conjugation/character
+stages bring the complete inventory to 87 targets and seven independent exact-root
+replays. The common workflow preflight runs the eight CM source-guard fixtures and checks
 the two original arithmetic files from the separate `audited` checkout.
 
 For that new hosted integration lane:
@@ -65,8 +73,9 @@ For that new hosted integration lane:
    `verify_fresh_environment` gate; begin with empty project/GRH object roots.
    Do not download or relabel objects from active run `47726225013`.
 3. Rebuild the entire selected dependency closure through all four preceding
-   theta stages and this fifth stage. Audit the 11 exact new declarations and
-   the previous 58 targets; print both new construction definitions. Restrict
+   theta stages, this fifth stage and the two following conjugation/character
+   stages. Audit these 11 declarations, the previous 58 targets and the 18
+   following targets; print all required construction definitions. Restrict
    axiom dependencies to `propext`, `Classical.choice`, and `Quot.sound`.
 4. Independently replay the newly emitted `Discriminant23CMHeckeCharacter`
    module in a fresh process using exact object resolution. Preserve the
@@ -74,10 +83,10 @@ For that new hosted integration lane:
    must be bound to this new run and source commit.
 
 The common foundation verifier, `FullRebuildAudit.lean`, registered-module
-census, and campaign report gates are unchanged by this integration. Both
+census, and campaign report gates are unchanged by this integration. All three
 theta source-boundary reports are retained and hashed; the final theta receipt
-requires the exact five-stage target map, all 69 axiom-report keys, and five
-ordered replay roots. It revalidates both source boundaries before writing
+requires the exact seven-stage target map, all 87 axiom-report keys, and seven
+ordered replay roots. It revalidates all three source boundaries before writing
 `accepted-full-clean-theta.json`.
 
 Local checks are limited to Python source-boundary validation. The eight

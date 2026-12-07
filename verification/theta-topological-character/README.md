@@ -41,9 +41,12 @@ assume or assert those facts. The separate
 [`theta-cm-character`](../theta-cm-character/README.md) fifth stage now prepares
 the actual CM realization and upstream `HeckeChar`, preserving this source
 and all its existing statements. Conjugation/class inversion and the resulting
-anticyclotomic identity remain open in that stage as well. Matching the
-resulting theta estimates to the sextic remainder remains a later quantitative
-step.
+anticyclotomic identity are now prepared in the separate
+[`theta-conjugation-character`](../theta-conjugation-character/README.md)
+sixth and seventh stages. They retain the original objects and supply the
+concrete class inversion, anticyclotomic identity and exact base-change
+recovery. Their hosted validation is pending. Matching the resulting theta
+estimates to the sextic remainder remains a later quantitative step.
 
 ## Source and audit interface
 
@@ -72,12 +75,13 @@ They cannot accept the new source.
   dependencies, with no accepted project-object checkpoint restoration.
 
 `run_fresh.py` checks all three previous stages again, then this topological
-stage and the separate CM/Hecke stage: **69 named targets and five independent
-root replays**. The original 58 targets and four source files are unchanged.
-Both continuation source guards run against their exact source owners; the CM
-guard also checks the original quadratic-degree and total-complexity sources.
-The final receipt requires the exact five roots and all 69 named axiom reports,
-and both source boundaries are rechecked after the inherited stage gates.
+stage, CM/Hecke stage, class-conjugation stage and actual anticyclotomic/base-change
+stage: **87 named targets and seven independent root replays**. The preceding
+69 targets and five source files are unchanged. All three continuation source
+guards run against their exact source owners. The new guard additionally
+protects the original integer/residue/class-number sources. The final receipt
+requires the exact seven roots and all 87 named axiom reports, and all three
+source boundaries are rechecked after the inherited stage gates.
 Its explicit setup
 verifies the current workflow's freshly source-built foundation through
 `verification/full-rebuild/environment.py`; it never calls the original
@@ -95,7 +99,7 @@ not completion estimates. The new receipt is
 `accepted-full-clean-theta.json`; it is written only after every compiler,
 axiom and independent-root check has passed. The source-only stage manifests
 remain marked as awaiting hosted compiler and independent replay; extending
-the runner does not accept either new Lean source.
+the runner does not itself establish acceptance of the new Lean sources.
 
 The existing mathematical source pin is
 `388230f992d2b49255e26b648716bc497be9a781`, with Lean 4.35.0 commit
@@ -115,9 +119,11 @@ adapters/checkers, missing declaration targets, a weakened axiom allowlist,
 checkpoint reuse, and an unrelated new proof import. These Python checks do
 not establish that the prepared Lean proofs compile.
 
-Nine additional integration fixtures check the five-stage inventory, unchanged
-inherited proof gates, exact source ownership, missing fifth replays,
-substituted axiom-report names, and source-boundary changes before final
-acceptance. Together with the eight CM source-guard fixtures, the two theta
-test suites contain 24 passing Python checks. Their receipt fixtures mock the
-compiler/replay run; they do not execute Lean or issue mathematical acceptance.
+Twelve integration fixtures check the seven-stage inventory, unchanged
+inherited proof gates, exact source ownership, missing seventh replays,
+old five-stage receipts, substituted axiom-report names, and changes to any of
+the three source boundaries before final acceptance. Together with the seven
+topological source-guard fixtures, eight CM fixtures and 24 conjugation guard
+fixtures, the three theta suites contain 51 passing Python checks. Their
+receipt fixtures mock the compiler/replay run; they do not execute Lean or
+issue mathematical acceptance.
