@@ -63,8 +63,8 @@ Let $\sigma$ and $\tau$ flip $\alpha$ and $\beta$ respectively, let
 $z=\sigma\tau$, and let $c$ be complex conjugation. The normal closure
 is dihedral of order eight. The element $\gamma=c\sigma$ has order four
 and $\gamma^2=z$. It fixes $i\alpha\beta=\sqrt{-D}$. Thus
-$\operatorname{Gal}(L/B)=\langle\gamma\rangle$ and
-$\operatorname{Gal}(L/A)=\langle z\rangle$. [Normal closure and degree](gaussian-prime-classes.md)
+$\mathrm{Gal}(L/B)=\langle\gamma\rangle$ and
+$\mathrm{Gal}(L/A)=\langle z\rangle$. [Normal closure and degree](gaussian-prime-classes.md)
 
 For any finite place of $A$ of odd residue characteristic, one of
 $\delta,\bar\delta$ is a unit. Lean checks their coprimality using
@@ -100,7 +100,7 @@ cyclic quartic construction. [Checked congruences](GaussianBiquadraticInertWeigh
 
 Let $\eta$ be the relative character of $K/k$, and let $\eta_A$ be the
 character of $L/A$ with $\eta_A(z)=-1$. The induced representation of
-$\eta$ from $\operatorname{Gal}(L/k)$ to $\operatorname{Gal}(L/\mathbb Q)$
+$\eta$ from $\mathrm{Gal}(L/k)$ to $\mathrm{Gal}(L/\mathbb Q)$
 has trace $2$ at $1$, trace $-2$ at $z$, and trace zero elsewhere.
 Inducing $\psi$ from $\langle\gamma\rangle$ gives that same trace.
 Inducing $\eta_A$ from $\langle z\rangle$ gives twice that trace.
@@ -114,7 +114,7 @@ L_A(w,\eta_A)=G(w)^2,\qquad
 $$
 
 The imaginary quadratic discriminant of $B$ is $-4D$, so the completion
-scale $\sqrt{|\operatorname{disc}(B)|}/(2\pi)$ is the original
+scale $\sqrt{|\mathrm{disc}(B)|}/(2\pi)$ is the original
 $\sqrt D/\pi$. [Artin induction and Euler factors](https://doi.org/10.1007/BF02941010) · [Archived Mellin normalization](../../../lean-ideal73/ArchivedGaussianMellin.lean)
 
 The real subfield of $A$ is $F=\mathbb Q(\sqrt D)$. The character

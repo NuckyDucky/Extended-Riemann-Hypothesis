@@ -9,7 +9,7 @@ These blocks contribute to the full row sums through `dottiePairRowBlock_add`. T
 
 ## Direct reference expression
 
-At $w_0=1/2+i(T_D-1/512)$ let $t_0=\operatorname{Im}(w_0)$ and let $\phi$ be the phase of the completion factor there. The reference projection is exactly
+At $w_0=1/2+i(T_D-1/512)$ let $t_0=\mathrm{Im}(w_0)$ and let $\phi$ be the phase of the completion factor there. The reference projection is exactly
 
 $$
 \left|\sum_{n=1}^{276824064}\frac{a_n}{\sqrt n}\cos(\phi-t_0\log n)\right|,
