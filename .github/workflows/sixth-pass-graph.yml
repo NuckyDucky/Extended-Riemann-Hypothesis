@@ -11,7 +11,8 @@ on:
       - 'archive/2026-11-20-hurwitz-speed-mean-square-v001/**'
       - 'tools/build_sixth_passes.py'
       - 'tools/package_two_input_map.mjs'
-      - 'widgets/quartic-progress/**'
+      - 'tools/check_pages_layout.mjs'
+      - 'tools/stage_proof_homepage.mjs'
       - 'site/proof/**'
       - '.github/workflows/sixth-pass-graph.yml'
   push:
@@ -24,7 +25,8 @@ on:
       - 'archive/2026-11-20-hurwitz-speed-mean-square-v001/**'
       - 'tools/build_sixth_passes.py'
       - 'tools/package_two_input_map.mjs'
-      - 'widgets/quartic-progress/**'
+      - 'tools/check_pages_layout.mjs'
+      - 'tools/stage_proof_homepage.mjs'
       - 'site/proof/**'
       - '.github/workflows/sixth-pass-graph.yml'
 
@@ -60,14 +62,10 @@ jobs:
           python -B archive/2026-11-20-two-input-map-v001/make_map.py --output "$RUNNER_TEMP/two-input-map"
       - name: Verify the signed readings in the generated page and link both graphs
         run: node tools/package_two_input_map.mjs "$RUNNER_TEMP/sixth-site" "$RUNNER_TEMP/two-input-map"
-      - name: Stage the archived verification widget
-        run: |
-          mkdir -p "$RUNNER_TEMP/sixth-site/quartic-progress"
-          cp widgets/quartic-progress/{index.html,style.css,progress.js,progress.json} "$RUNNER_TEMP/sixth-site/quartic-progress/"
-      - name: Stage the proof and repository page
-        run: |
-          mkdir -p "$RUNNER_TEMP/sixth-site/proof"
-          cp site/proof/{index.html,style.css} "$RUNNER_TEMP/sixth-site/proof/"
+      - name: Make proof the homepage and publish the graphs as linked research figures
+        run: node tools/stage_proof_homepage.mjs "$RUNNER_TEMP/sixth-site" site/proof
+      - name: Check homepage, graph links, proof bookmark and retired widget
+        run: node tools/check_pages_layout.mjs "$RUNNER_TEMP/sixth-site"
       - name: Package the research site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
