@@ -37,7 +37,7 @@ test('dyadic Laplace evaluator agrees with direct factorial remainder',()=>{
 test('Hamilton basis order is noncommutative',()=>{
  const ij=multiply(I,J),ji=multiply(J,I);
  assert.deepEqual(ij,K);
- assert.deepEqual(ji,K.map(v=>-v));
+ assert.deepEqual(ji,[0,0,0,-1]);
  assert.deepEqual(multiply(I,I),[-1,0,0,0]);
 });
 test('three painted readings recover their ordered quaternion inputs',()=>{
