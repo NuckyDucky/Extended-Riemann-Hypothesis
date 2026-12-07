@@ -1,0 +1,30 @@
+name: Install the exact official Lean toolchain
+description: Compiler bootstrap only; never restores package or project build caches.
+runs:
+  using: composite
+  steps:
+    - name: Install pinned elan bootstrap
+      shell: bash
+      run: |
+        set -euo pipefail
+        bootstrap="$RUNNER_TEMP/erh-elan-bootstrap"
+        mkdir -p "$bootstrap"
+        curl --fail --location --retry 3 https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz -o "$bootstrap/elan.tar.gz"
+        echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2'"  $bootstrap/elan.tar.gz" | sha256sum --check
+        tar -xzf "$bootstrap/elan.tar.gz" -C "$bootstrap"
+        "$bootstrap/elan-init" -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+    - name: Install and verify official Lean 4.35.0
+      shell: bash
+      run: |
+        set -euo pipefail
+        elan toolchain install leanprover/lean4:v4.35.0
+        elan default leanprover/lean4:v4.35.0
+        lean --version | tee "$RUNNER_TEMP/erh-compiler-version.txt"
+        python3 - <<'PY'
+        from pathlib import Path
+        import os
+        text = (Path(os.environ['RUNNER_TEMP'])/'erh-compiler-version.txt').read_text()
+        assert 'version 4.35.0,' in text
+        assert 'eb6cafb7290e8bd5f2937522d8d804f58f02bafc' in text
+        PY

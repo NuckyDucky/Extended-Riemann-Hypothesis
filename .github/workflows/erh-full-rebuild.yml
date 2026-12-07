@@ -1,0 +1,678 @@
+name: ERH complete source rebuild
+'on':
+  push:
+    branches:
+    - audit/full-rebuild-*
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: erh-complete-source-rebuild-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    name: Inventory and semantic controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: helpers
+        persist-credentials: false
+        ref: 861e578f6a6584245425b1e1c5578b3846d94d8d
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - name: Check Python guards and all source boundaries
+      run: |-
+        set -euo pipefail
+        python3 -m unittest discover -s control/verification/full-rebuild/tests -v
+        python3 -m unittest discover -s control/verification/hu-fresh-provider/tests -v
+        python3 -m unittest discover -s control/verification/axiom-fresh-provider/tests -v
+        python3 -m unittest discover -s control/verification/one-sided-field-continuation/tests -v
+        python3 -m unittest discover -s control/verification/theta-topological-character/tests -v
+        python3 -m unittest discover -s control/verification/dottie-full-rebuild/tests -v
+        python3 control/verification/one-sided-field-continuation/resume.py --check --repo audited --changes control --helpers helpers
+        python3 control/verification/axiom-fresh-provider/fresh.py check --changes control
+        python3 control/verification/theta-topological-character/source_guard.py --changes control
+    - name: Enumerate all 104 libraries and all 1927 roots
+      run: |-
+        set -euo pipefail
+        python3 control/verification/full-rebuild/registered.py inventory --repo audited --out "$RUNNER_TEMP/registered-inventory.json"
+        cmp control/verification/full-rebuild/registered-inventory.json "$RUNNER_TEMP/registered-inventory.json"
+      id: inventory
+    - name: Compile the new auditor and exercise positive and hidden-axiom controls
+      run: python3 control/verification/full-rebuild/smoke_auditor.py --out "$RUNNER_TEMP/auditor-controls"
+    - name: Retain full-rebuild-summary-preflight
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/auditor-controls
+          ${{ runner.temp }}/registered-inventory.json
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+  foundation:
+    name: Build Mathlib and all support packages from source
+    needs:
+    - preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - name: Compile the exact pinned dependency sources with caches disabled
+      run: timeout --signal=TERM --kill-after=45s 19800s python3 control/verification/full-rebuild/environment.py build --repo
+        audited --out "$RUNNER_TEMP/foundation"
+      id: build
+      timeout-minutes: 335
+    - name: Retain full-rebuild-foundation
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-foundation
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/foundation/foundation-*.json
+          ${{ runner.temp }}/foundation/*.log
+          ${{ runner.temp }}/foundation/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    outputs:
+      receipt_sha256: ${{ steps.build.outputs.receipt_sha256 }}
+  registered:
+    name: Rebuild registered proof roots, shard ${{ matrix.shard }}
+    needs:
+    - preflight
+    - foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - name: Compile all selected source roots, audit every declaration, replay every fresh module
+      run: python3 control/verification/full-rebuild/registered.py build --repo audited --shard "${{ matrix.shard }}" --out
+        "$RUNNER_TEMP/registered" --foundation-receipt "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects
+        "$RUNNER_TEMP/foundation/dependency-objects"
+      timeout-minutes: 335
+    - name: Retain full-rebuild-registered-${{ matrix.shard }}
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-registered-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/registered
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-registered-${{ matrix.shard }}
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-registered-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/registered/accepted.json
+          ${{ runner.temp }}/registered/status.json
+          ${{ runner.temp }}/registered/declaration-audit.json
+          ${{ runner.temp }}/registered/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
+  hu_candidate:
+    name: Fresh full Hu proof reconstruction
+    needs:
+    - foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - name: Reconstruct and independently replay the full Hu proof candidate
+      run: python3 control/verification/hu-fresh-provider/run_fresh.py candidate --repo audited --out "$RUNNER_TEMP/hu-candidate"
+        --foundation-receipt "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
+      id: candidate
+      timeout-minutes: 335
+    - name: Retain full-rebuild-hu-candidate
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-hu-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/hu-candidate/export
+        if-no-files-found: error
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-hu-candidate-diagnostics
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-hu-candidate-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/hu-candidate/**/*.log
+          ${{ runner.temp }}/hu-candidate/**/*.json
+          ${{ runner.temp }}/hu-candidate/**/failure.txt
+          ${{ runner.temp }}/hu-candidate/**/*.resources.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    outputs:
+      receipt_sha256: ${{ steps.candidate.outputs.candidate_receipt_sha256 }}
+  hu_provider:
+    name: Fresh Hu compatibility proof and native entry
+    needs:
+    - foundation
+    - hu_candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-hu-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/hu-candidate-bundle
+    - name: Compile, audit and replay the exact compatibility proof and native theorem
+      run: python3 control/verification/hu-fresh-provider/run_fresh.py provider --repo audited --out "$RUNNER_TEMP/hu-provider"
+        --candidate-bundle "$RUNNER_TEMP/hu-candidate-bundle" --candidate-receipt-sha256 "${{ needs.hu_candidate.outputs.receipt_sha256
+        }}" --foundation-receipt "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
+      id: provider
+      timeout-minutes: 80
+    - name: Retain full-rebuild-hu-provider
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-hu-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/hu-provider
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-hu-provider
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-hu-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/hu-provider/provider-receipt.json
+          ${{ runner.temp }}/hu-provider/*status.json
+          ${{ runner.temp }}/hu-provider/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    outputs:
+      receipt_sha256: ${{ steps.provider.outputs.provider_receipt_sha256 }}
+  axiom_candidate:
+    name: Fresh full Axiom proof reconstruction
+    needs:
+    - foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - name: Authenticate the original textual proof source
+      run: python3 control/verification/axiom-main-native/fetch_hygiene_inputs.py "$RUNNER_TEMP/axiom-original-inputs"
+    - name: Reconstruct and independently replay the Axiom proof candidate
+      run: python3 control/verification/axiom-fresh-provider/fresh.py candidate --repo audited --changes control --fresh-environment
+        "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
+        --source-archive "$RUNNER_TEMP/axiom-original-inputs/hu-original-proof.zip" --source-verdict "$RUNNER_TEMP/axiom-original-inputs/hu-stable-proof-receipts.zip"
+        --out "$RUNNER_TEMP/axiom-candidate" --budget-seconds 19800
+      id: candidate
+      timeout-minutes: 335
+    - name: Retain full-rebuild-axiom-candidate
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-axiom-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/axiom-candidate
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    outputs:
+      receipt_sha256: ${{ steps.candidate.outputs.receipt_sha256 }}
+  axiom_provider:
+    name: Fresh Axiom quantitative and Main entries
+    needs:
+    - foundation
+    - axiom_candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 125
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-axiom-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/axiom-candidate-bundle
+    - name: Compile, audit and replay both exact native Axiom entries
+      run: python3 control/verification/axiom-fresh-provider/fresh.py provider --repo audited --changes control --fresh-environment
+        "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
+        --candidate "$RUNNER_TEMP/axiom-candidate-bundle" --candidate-receipt-sha256 "${{ needs.axiom_candidate.outputs.receipt_sha256
+        }}" --out "$RUNNER_TEMP/axiom-provider" --budget-seconds 5400
+      id: provider
+      timeout-minutes: 95
+    - name: Retain full-rebuild-axiom-provider
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-axiom-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/axiom-provider
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-axiom-provider
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-axiom-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/axiom-provider/fresh-provider-receipt.json
+          ${{ runner.temp }}/axiom-provider/status.json
+          ${{ runner.temp }}/axiom-provider/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    outputs:
+      receipt_sha256: ${{ steps.provider.outputs.receipt_sha256 }}
+  theta:
+    name: Fresh theta character and topological extension
+    needs:
+    - foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - name: Rebuild all four character stages and all 58 named targets
+      run: timeout --signal=TERM --kill-after=45s 20100s python3 control/verification/theta-topological-character/run_fresh.py
+        --repo audited --changes control --evidence "$RUNNER_TEMP/theta" --objects "$RUNNER_TEMP/theta-objects" --fresh-environment
+        "$RUNNER_TEMP/foundation/foundation-receipt.json" --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
+      timeout-minutes: 340
+    - name: Retain full-rebuild-theta
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-theta-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/theta
+          ${{ runner.temp }}/theta-objects
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-theta
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-theta-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/theta/accepted-full-clean-theta.json
+          ${{ runner.temp }}/theta/manifest.json
+          ${{ runner.temp }}/theta/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+  one_sided:
+    name: Fresh PR179 full dependency graph and exact theorem
+    needs:
+    - foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: helpers
+        persist-credentials: false
+        ref: 861e578f6a6584245425b1e1c5578b3846d94d8d
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - name: Compile all 945 original dependencies and the unchanged one-sided proof attempt
+      run: timeout --signal=TERM --kill-after=45s 20100s python3 control/verification/one-sided-field-continuation/resume.py
+        --repo audited --changes control --helpers helpers --evidence "$RUNNER_TEMP/one-sided" --objects "$RUNNER_TEMP/one-sided-objects"
+        --new-checkpoint "$RUNNER_TEMP/one-sided-diagnostics" --fresh-environment "$RUNNER_TEMP/foundation/foundation-receipt.json"
+        --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects"
+      timeout-minutes: 340
+    - name: Retain completed fresh dependencies even if the theorem fails
+      run: python3 control/verification/one-sided-field-continuation/resume.py --retain --changes control --helpers helpers
+        --evidence "$RUNNER_TEMP/one-sided" --objects "$RUNNER_TEMP/one-sided-objects" --new-checkpoint "$RUNNER_TEMP/one-sided-diagnostics"
+      if: always()
+    - name: Retain full-rebuild-one-sided
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-one-sided-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/one-sided
+          ${{ runner.temp }}/one-sided-diagnostics
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-one-sided
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-one-sided-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/one-sided/accepted.json
+          ${{ runner.temp }}/one-sided/result.json
+          ${{ runner.temp }}/one-sided/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+  dottie:
+    name: Fresh full Dottie height31 integration and finite-height bridge
+    needs:
+    - foundation
+    - hu_provider
+    - axiom_provider
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      EXPECTED_FOUNDATION_RECEIPT_SHA256: ${{ needs.foundation.outputs.receipt_sha256 }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: audited
+        persist-credentials: false
+        ref: 388230f992d2b49255e26b648716bc497be9a781
+    - name: Make room on the ephemeral hosted runner
+      run: |-
+        set -euo pipefail
+        sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h . "$RUNNER_TEMP"
+    - uses: ./control/verification/full-rebuild
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/foundation
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-hu-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/hu-provider-bundle
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: full-rebuild-axiom-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/axiom-provider-bundle
+    - name: Build and replay the complete native-provider-to-certificate source chain
+      run: timeout --signal=TERM --kill-after=45s 20100s python3 control/verification/dottie-full-rebuild/run_full.py --repo
+        audited --changes control --out "$RUNNER_TEMP/dottie-full" --foundation-receipt "$RUNNER_TEMP/foundation/foundation-receipt.json"
+        --dependency-objects "$RUNNER_TEMP/foundation/dependency-objects" --hu-provider-bundle "$RUNNER_TEMP/hu-provider-bundle"
+        --hu-provider-receipt-sha256 "${{ needs.hu_provider.outputs.receipt_sha256 }}" --axiom-provider-bundle "$RUNNER_TEMP/axiom-provider-bundle"
+        --axiom-provider-receipt-sha256 "${{ needs.axiom_provider.outputs.receipt_sha256 }}"
+      timeout-minutes: 340
+    - name: Retain full-rebuild-dottie
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-dottie-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/dottie-full
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+    - name: Retain full-rebuild-summary-dottie
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-summary-dottie-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/dottie-full/fresh-dottie-receipt.json
+          ${{ runner.temp }}/dottie-full/manifest.json
+          ${{ runner.temp }}/dottie-full/failure.txt
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
+  report:
+    name: Account for every proof lane and report failures
+    if: always()
+    needs:
+    - preflight
+    - foundation
+    - registered
+    - hu_candidate
+    - hu_provider
+    - axiom_candidate
+    - axiom_provider
+    - theta
+    - one_sided
+    - dottie
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CAMPAIGN_RESULTS: ${{ toJSON(needs) }}
+    steps:
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        path: control
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        pattern: full-rebuild-summary-*-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/summaries
+      continue-on-error: true
+    - name: Generate complete source-rebuild accounting and fail closed on missing stages
+      run: python3 control/verification/full-rebuild/report.py --summaries "$RUNNER_TEMP/summaries" --out "$RUNNER_TEMP/full-rebuild-report"
+      if: always()
+    - name: Retain full-rebuild-report
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: full-rebuild-report-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/full-rebuild-report
+        if-no-files-found: warn
+        include-hidden-files: true
+        compression-level: 3
+        retention-days: 30
