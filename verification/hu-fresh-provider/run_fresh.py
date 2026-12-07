@@ -272,19 +272,45 @@ class Runner:
         return (self.output / self.report["executions"][label]["log"]).read_text()
 
 
+# Lake/Lean may leave compiler metadata beside checked .olean objects. Such
+# metadata is never a kernel object or a substitute for an expected family.
+# Keep its original bytes in the candidate payload manifest; do not count it
+# as a checked proof or allow a foreign .olean module into LEAN_PATH.
+def compiler_metadata_names(modules):
+    names = {}
+    for module in (*modules, "HuTransportedProof"):
+        for suffix in (".ilean", ".ilean.hash", ".olean.hash",
+                       ".olean.private.hash", ".olean.server.hash"):
+            names[module + suffix] = module
+    return names
+
+
 def object_family(directory, module):
     paths = sorted(directory.glob(module + ".olean*"))
+    allowed = {module + suffix for suffix in SUFFIXES}
+    metadata = compiler_metadata_names((module,))
     require(any(path.name == module + ".olean" for path in paths), "Missing fresh base object: " + module)
-    require(all(path.name in {module + suffix for suffix in SUFFIXES}
-                and path.is_file() and not path.is_symlink() for path in paths), "Unexpected fresh object sidecar.")
-    return {path.name: {"sha256": digest(path), "bytes": path.stat().st_size} for path in paths}
+    require(all(path.is_file() and not path.is_symlink() for path in paths),
+            "Unsafe fresh object family member: " + module)
+    require(all(path.name in allowed or path.name in metadata for path in paths),
+            "Unexpected fresh object sidecar: " + str(sorted(path.name for path in paths if
+                                                             path.name not in allowed and path.name not in metadata)))
+    return {path.name: {"sha256": digest(path), "bytes": path.stat().st_size}
+            for path in paths if path.name in allowed}
 
 
 def object_manifest(directory, modules=FAMILIES):
     require(directory.is_dir() and not directory.is_symlink(), "Unsafe fresh object directory.")
     result = {module: object_family(directory, module) for module in modules}
-    require({path.name for path in directory.iterdir()} == {name for entries in result.values() for name in entries},
-            "Missing, extra or renamed fresh object family.")
+    expected = {name for entries in result.values() for name in entries}
+    extra = sorted((path for path in directory.iterdir() if path.name not in expected),
+                   key=lambda path: path.name)
+    metadata = compiler_metadata_names(modules)
+    require(all(path.is_file() and not path.is_symlink() and path.name in metadata
+                for path in extra),
+            "Missing, extra or renamed fresh object family; unexpected entries: "
+            + repr([path.name for path in extra if path.name not in metadata
+                    or not path.is_file() or path.is_symlink()]))
     return result
 
 
