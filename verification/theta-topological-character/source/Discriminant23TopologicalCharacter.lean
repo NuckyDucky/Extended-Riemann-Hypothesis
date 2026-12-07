@@ -76,6 +76,8 @@ theorem discriminant23FiniteIdeleCharacter_isLocallyConstant :
       simpa only [div_mul_cancel, one_mul] using hm
     · intro hb
       rw [hb, div_self]
+  change IsOpen {b : (𝔸f F23)ˣ |
+    discriminant23FiniteIdeleCharacter b = discriminant23FiniteIdeleCharacter a}
   rw [← hfiber]
   exact h
 
