@@ -225,3 +225,30 @@ checked. Its foundation is rebuilt and authenticated inside that new execution;
 no result or object from the original run is relabeled. The next mathematical
 boundary is the quantitative theta estimate and its match to the sextic
 remainder.
+
+## Findings after the original dependency foundation completed
+
+The original clean campaign [47726225013](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47726225013), at `f32927e264e4940077d84cfdc23ae96e457d32c5`, completed its fresh Mathlib/support build and entered the project lanes. Its first inspected failures expose two execution defects. The affected stages remain unaccepted.
+
+### Relative checkout path in the one-sided continuation
+
+[Job 146380061280](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47726225013/job/146380061280) received `--repo audited`. The audit driver resolves that checkout and runs commands with it as the working directory, but the source-fetch command used the unresolved `args.repo` in its script path. Python therefore attempted `audited/audited/verification/stable-discriminant23-frontier/fetch_landau.py` and exited 2.
+
+The authenticated [failure summary](evidence/one-sided-fetch-failure-47726225013.json) records zero compiled project modules, `exactSourceCompilationReached: false`, empty build records and no acceptance receipt. The dependency archive download passed its digest check, but the lane's foundation-verification call comes after fetching and was not reached. No theorem verdict follows from this failure.
+
+The correction changes only that script-path owner to the already resolved `audit.repo`; the manifest paths retain their intentional interpretation relative to the audited checkout. A new regression invokes the actual CLI with `--repo audited`, executes all three harmless Python fetch fixtures and checks both relative manifests. It stops before foundation setup or Lean. The regression reproduces the exact duplicated-path failure against the original runner; all 15 Python controls pass with the one-line repair.
+
+The exact same original runner blob is present in expanded campaign `9ac0f1ca9dd5bcb2bfedba1d2c821d3bcd7340ca`. Publishing this correction prepares a subsequent execution; it does not change either already-running campaign or its evidence identity.
+
+### Registered source compilation reached its configured memory ceiling
+
+The complete retained logs for shards 00–04 show 21 fatal invocations across ten distinct modules. Every observed fatal invocation used `-j1 -M3500` and ended with `lean::memory_exception` / exit 134. Their other messages were warnings, deprecations and successful builds. No type/proof rejection was observed in those inspected full logs.
+
+The [00–02 postmortem](evidence/registered-memory-failures-00-02-47726225013.json) preserves exact module/source, job, artifact and raw-log identities. [Shard 03](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47726225013/job/146380061676) and [shard 04](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/47726225013/job/146380061670) were independently checked against their full retained artifacts as well. These shards authenticated their fresh foundation and empty project builds, then stopped during source compilation before declaration auditing or replay.
+
+The immutable proof-source lakefile supplies the 3,500 MB limits. The registered driver's later `-M12000` applies to aggregate compilation, auditing and replay, so it cannot repair the earlier Lake build. Expanded revision `9ac0f1c` retains the same source-build invocation and original configuration.
+
+The next resource repair must preserve the original lakefile and `check_config` gate. A separately recorded, deterministically derived Lake configuration can change only resource flags; its hash, actual compiler arguments, observed runner memory and process concurrency must be retained with the next result. The pinned Lake `--file` interface permits a separate configuration while `--dir` keeps the original checkout root. The current Lake environment uses `LEAN_NUM_THREADS=2`; reducing that pool is separate from each compiler's `-j1`, and a hosted pilot must measure the actual simultaneous compiler count. This resource policy is a next task, not an implemented or accepted repair in this change.
+
+Both full campaigns retain their original revisions, completed work and failure evidence. The independent remaining lanes continue to produce their actual outcomes; a failed required stage prevents whole-campaign acceptance.
+

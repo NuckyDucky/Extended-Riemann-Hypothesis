@@ -1,5 +1,6 @@
 """Scope and acceptance guards for the exact existing-source continuation."""
 
+from contextlib import chdir
 from pathlib import Path
 import json
 import re
@@ -9,6 +10,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 CONTROL = Path(__file__).resolve().parents[1]
 REPO = CONTROL.parents[1]
@@ -65,6 +67,94 @@ class ExactExistingScope(unittest.TestCase):
             source.write_text(source.read_text().replace('first\n  | exact?', 'first\n  | sorry\n  | exact?'))
             with self.assertRaisesRegex(ValueError, 'one-file attempt changed'):
                 resume.verify_sources(root, root)
+
+
+class HostedRelativePaths(unittest.TestCase):
+    def test_relative_repo_launches_fetchers_from_audited_working_directory(self):
+        class StopBeforeFoundation(Exception):
+            pass
+
+        def save(path, value):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(value))
+
+        calls = []
+
+        class FixtureAudit:
+            def __init__(self, args):
+                # Match Audit.command's resolved checkout and working directory.
+                self.repo = args.repo.resolve()
+                self.context = {}
+                args.evidence.mkdir()
+                args.objects.mkdir()
+
+            def command(self, command, label):
+                completed = subprocess.run(command, cwd=self.repo,
+                                           capture_output=True, text=True)
+                if completed.returncode:
+                    raise RuntimeError(completed.stderr)
+                calls.append(json.loads(completed.stdout))
+
+            def state(self, status):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            audited = workspace / 'audited'
+            fetcher = audited / 'verification/stable-discriminant23-frontier/fetch_landau.py'
+            fetcher.parent.mkdir(parents=True)
+            fetcher.write_text(
+                'import json, sys\n'
+                'from pathlib import Path\n'
+                'manifest = sys.argv[2] if len(sys.argv) == 3 else None\n'
+                'if manifest is not None:\n'
+                '    assert sys.argv[1] == "--manifest"\n'
+                '    assert Path(manifest).read_text() == "fixture manifest"\n'
+                'print(json.dumps({"cwd": str(Path.cwd()), '
+                '"script": str(Path(__file__).resolve()), "manifest": manifest}))\n')
+            manifests = [None,
+                         'verification/stable-gaussian-pair-upstream/source-inputs.json',
+                         'verification/stable-gaussian-pair-landau/source-inputs.json']
+            for name in manifests[1:]:
+                manifest = audited / name
+                manifest.parent.mkdir(parents=True)
+                manifest.write_text('fixture manifest')
+            argv = ['resume.py', '--repo', 'audited', '--changes', str(REPO),
+                    '--helpers', str(workspace / 'helpers')]
+            for name in ('evidence', 'objects', 'new-checkpoint',
+                         'fresh-environment', 'dependency-objects'):
+                argv += ['--' + name, str(workspace / name)]
+            builder = SimpleNamespace(SpectralBuild=FixtureAudit,
+                                      serial=SimpleNamespace(save=save))
+            helpers = (builder, SimpleNamespace(),
+                       SimpleNamespace(verify_sources=lambda _: None))
+            # Execute the actual CLI and harmless Python fetchers. The existing
+            # source/pin tests cover these mocked guards; stop before any Lean.
+            with (
+                chdir(workspace),
+                patch.object(sys, 'argv', argv),
+                patch.dict(resume.os.environ, {'GITHUB_ACTIONS': 'true',
+                                              'GITHUB_SHA': 'a' * 40}),
+                patch.object(resume, 'verify_sources'),
+                patch.object(resume, 'verify_configuration'),
+                patch.object(resume, 'load_helpers', return_value=helpers),
+                patch.object(resume.subprocess, 'check_output', side_effect=[
+                    'a' * 40, resume.HELPER_COMMIT, resume.SOURCE_COMMIT]),
+                patch.object(resume.signal, 'signal'),
+                patch.object(resume, 'retain_completed'),
+                patch.object(resume, 'setup_fresh_environment',
+                             side_effect=StopBeforeFoundation) as foundation,
+            ):
+                with self.assertRaises(StopBeforeFoundation):
+                    resume.main()
+            foundation.assert_called_once()
+            self.assertEqual([call['manifest'] for call in calls], manifests)
+            self.assertTrue(all(call['cwd'] == str(audited.resolve()) and
+                                call['script'] == str(fetcher.resolve()) for call in calls))
+            result = json.loads((workspace / 'evidence/result.json').read_text())
+            self.assertEqual(result['compiledProjectModuleCount'], 0)
+            self.assertFalse(result['exactSourceCompilationReached'])
+            self.assertFalse(result['accepted'])
 
 
 class FullSourceAcceptance(unittest.TestCase):
