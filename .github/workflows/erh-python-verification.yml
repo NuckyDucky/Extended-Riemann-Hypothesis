@@ -1,0 +1,69 @@
+name: ERH complete Python verification registry
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: ['main', 'audit/**', 'fix/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  all-python-verification:
+    name: All registered Python verifier syntax and isolated regression suites
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out exact verification source revision
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Execute EVERY tracked verification regression suite
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONNOUSERSITE: '1'
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 verification/python-verification-suite/run_suite.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --out "$RUNNER_TEMP/erh-python-verification" \
+            --timeout-per-suite 150
+      - name: Assert full Python coverage without claiming proof acceptance
+        shell: bash
+        if: success()
+        run: |
+          python3 - "$RUNNER_TEMP/erh-python-verification/receipt.json" <<'PY'
+          import json,sys
+          receipt=json.load(open(sys.argv[1], encoding='utf-8'))
+          assert receipt['schema']=='erh-python-verification-regression-receipt-v1'
+          assert receipt['accepted'] is True
+          assert receipt['leanProofAccepted'] is False
+          assert receipt['fullERHAccepted'] is False
+          assert receipt['workflowsAndProofRunnersExecuted'] is False
+          assert receipt['sourceCheckoutUnchanged'] is True
+          assert receipt['trackedPythonVerifierCount'] >= receipt['registry']['initialTracked']
+          assert receipt['regressionSuiteFiles'] >= receipt['registry']['initialTestFiles']
+          assert receipt['failedSuiteFiles'] == 0
+          assert receipt['totalUnitTests'] > 0
+          assert len(receipt['registeredPaths'])==receipt['trackedPythonVerifierCount']
+          assert all(x['syntaxChecked'] for x in receipt['registeredPaths'])
+          print('ERH_PYTHON_VERIFICATION_ALL_REGISTERED_SCRIPTS_ACCOUNTED_FOR')
+          print('REGRESSION_SUITES',receipt['regressionSuiteFiles'],
+                'UNIT_TESTS',receipt['totalUnitTests'],
+                'SYNTAX_CHECKED',receipt['trackedPythonVerifierCount'])
+          PY
+      - name: Publish regression logs, SHA-256 inventory and fail-closed receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-python-verification-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/erh-python-verification
+          retention-days: 30
+          if-no-files-found: warn
