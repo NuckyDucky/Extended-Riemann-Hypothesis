@@ -25,19 +25,21 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+      - name: Check out exact historical proof configuration for source-bound controls
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: 388230f992d2b49255e26b648716bc497be9a781
+          path: smoke-math
+          persist-credentials: false
       - name: Test exact supplier source and GitHub artifact authentication
         run: |
           python3 -m py_compile verification/dottie-hu-compatible/*.py
           python3 -m unittest discover -s verification/dottie-hu-compatible/tests -p 'test_*.py' -v
-      - name: Verify protected Hu control source bytes before expensive candidate download
+      - name: Verify the original config and modern protected checker bytes before large downloads
         run: |
-          python3 - <<'PY'
-          import runpy
-          from pathlib import Path
-          verified = runpy.run_path("verification/hu-declaration-probe/candidate_inputs.py")
-          verified["verify_sources"](Path.cwd())
-          print("HU_PROTECTED_CONTROL_FILES_VERIFIED")
-          PY
+          python3 verification/dottie-hu-compatible/prepare_auth_root.py \
+            --control "$GITHUB_WORKSPACE" --mathematical "$GITHUB_WORKSPACE/smoke-math" \
+            --output "$RUNNER_TEMP/hu-verifier-source-smoke"
       - name: Explicitly preserve the original source, mathematical statement, and stage scope
         run: |
           python3 - <<'PY'
@@ -87,12 +89,20 @@ jobs:
         run: |
           set -euo pipefail
           python3 changes/verification/dottie-hu-compatible/fetch_provider.py "$RUNNER_TEMP/hu-compatible-input"
+      - name: Prepare the exact original Hu candidate verifier source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 changes/verification/dottie-hu-compatible/prepare_auth_root.py \
+            --control "$GITHUB_WORKSPACE/changes" \
+            --mathematical "$GITHUB_WORKSPACE/audited" \
+            --output "$RUNNER_TEMP/hu-auth-root"
       - name: Authenticate and download the actual original Hu candidate
         shell: bash
         run: |
           set -euo pipefail
           python3 changes/verification/hu-declaration-probe/candidate_inputs.py \
-            "$GITHUB_WORKSPACE/changes" "$RUNNER_TEMP/hu-candidate-input"
+            "$RUNNER_TEMP/hu-auth-root" "$RUNNER_TEMP/hu-candidate-input"
       - name: Fresh kernel replay of four owners and both Dottie supplier modules
         shell: bash
         run: |
@@ -105,6 +115,7 @@ jobs:
             --provider-fetch "$RUNNER_TEMP/hu-compatible-input/fetch-receipt.json" \
             --candidate-work "$RUNNER_TEMP/hu-candidate-input/bundle" \
             --candidate-receipt "$RUNNER_TEMP/hu-candidate-input/download-receipt.json" \
+            --candidate-auth-root "$RUNNER_TEMP/hu-auth-root" \
             --objects "$RUNNER_TEMP/dottie-hu-objects" \
             --evidence "$RUNNER_TEMP/dottie-hu-evidence" \
             --mode supplier
@@ -119,3 +130,4 @@ jobs:
             ${{ runner.temp }}/dottie-hu-evidence
             ${{ runner.temp }}/hu-compatible-input/fetch-receipt.json
             ${{ runner.temp }}/hu-candidate-input/download-receipt.json
+            ${{ runner.temp }}/hu-auth-root/source-boundary.json
