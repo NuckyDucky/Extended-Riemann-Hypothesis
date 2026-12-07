@@ -1,0 +1,101 @@
+name: Dottie conditional finite-height bridge
+
+on:
+  push:
+    branches: ['audit/dottie-finite-height-bridge-*']
+    paths:
+      - '.github/workflows/dottie-finite-height-bridge.yml'
+      - 'verification/dottie-finite-height-bridge/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dottie-finite-height-bridge-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  conditional-bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: '1'
+      AUDITED_COMMIT: '388230f992d2b49255e26b648716bc497be9a781'
+    steps:
+      - name: Check out the bridge and unchanged original integration
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out the pinned proof sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ${{ env.AUDITED_COMMIT }}
+          path: audited
+          persist-credentials: false
+      - name: Check restoration rejection cases before Lean setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s changes/verification/dottie-finite-height-bridge/tests -p 'test_*.py'
+          mkdir -p "$RUNNER_TEMP/dottie-bridge-evidence/control"
+          cp -r changes/verification/dottie-finite-height-bridge/. "$RUNNER_TEMP/dottie-bridge-evidence/control/"
+          cp changes/.github/workflows/dottie-finite-height-bridge.yml "$RUNNER_TEMP/dottie-bridge-evidence/workflow.yml"
+      - name: Authenticate the exact completed dependency archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 changes/verification/dottie-finite-height-bridge/run_bridge.py fetch \
+            --out "$RUNNER_TEMP/dottie-bridge-checkpoint"
+      - name: Preserve the authenticated dependency archive for future continuation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-finite-height-inputs-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/dottie-bridge-checkpoint
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore eligible dependencies and freshly compile, audit, and replay the bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 75m python3 \
+            changes/verification/dottie-finite-height-bridge/run_bridge.py audit \
+            --repo "$GITHUB_WORKSPACE/audited" \
+            --changes "$GITHUB_WORKSPACE/changes" \
+            --evidence "$RUNNER_TEMP/dottie-bridge-evidence" \
+            --objects "$RUNNER_TEMP/dottie-bridge-objects" \
+            --checkpoint "$RUNNER_TEMP/dottie-bridge-checkpoint"
+      - name: Preserve exact evidence and the conditional receipt when issued
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-finite-height-evidence-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: ${{ runner.temp }}/dottie-bridge-evidence
+      - name: Preserve emitted objects without claiming the full integration
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-finite-height-objects-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/dottie-bridge-objects
+            ${{ runner.temp }}/dottie-bridge-evidence/build-records.json
+            ${{ runner.temp }}/dottie-bridge-evidence/manifest.json
+            ${{ runner.temp }}/dottie-bridge-evidence/accepted-conditional-bridge.json
