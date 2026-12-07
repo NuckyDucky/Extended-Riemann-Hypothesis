@@ -62,9 +62,8 @@ class OriginalSourceProtection(unittest.TestCase):
         blob = sha1(b"blob " + str(len(original)).encode() + b"\0" + original).hexdigest()
         with patch.multiple(c, ORIGINAL_SHA256=checksum,
                             ORIGINAL_GIT_BLOB=blob, ORIGINAL_BYTES=len(original)):
-            transformed = c.transform(original)
-        self.assertIn(b"sorry", transformed)  # A source-only test cannot certify theorem content.
-        # The actual Lean compile + axiom audit must still reject sorryAx.
+            with self.assertRaisesRegex(ValueError, "unfinished obligation"):
+                c.transform(original)
 
 
 if __name__ == "__main__":
