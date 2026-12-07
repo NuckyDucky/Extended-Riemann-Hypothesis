@@ -2617,7 +2617,8 @@ html.erh-embedded{background:#080c16!important}
    find('smaller').textContent='m('+a+','+x.toFixed(2)+') = '+fmt(smaller);
    const m=matrixFor(perm);
    const q=[m[0][0],m[1][0],m[0][1],m[1][1]];
-   find('mark').textContent='p = '+prime+' · Q(g) = ('+q.join(', ')+') · cₚ = '+(move==='ramified'?0:-(m[0][0]+m[1][1]));
+   const coefficient=move==='ramified'?0:-(m[0][0]+m[1][1]);
+   find('mark').textContent='p = '+prime+' · Q(g) = ('+q.join(', ')+') · cₚ = '+(coefficient||0);
    find('trace').textContent='Z(x) = '+fmt(trace[0])+(trace[1]<0?' − ':' + ')+fmt(Math.abs(trace[1]))+'i';
    let title='The axial trace',words='The dashed curve on the cylinder records how far each triangle corner travels along the prime rail. I call it the axial trace.';
    if(a===821&&b===853&&x>=825&&x<828) {

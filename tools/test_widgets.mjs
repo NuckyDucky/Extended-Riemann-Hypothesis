@@ -89,7 +89,7 @@ test('marked S3 matrices give the expected canonical split/turn/swap trace',()=>
    [[0,1,2],-2], [[0,2,1],0], [[1,2,0],1], [[2,0,1],1]
  ]){
    const m=rep(perm),q=[m[0][0],m[1][0],m[0][1],m[1][1]];
-   assert.equal(-(m[0][0]+m[1][1]),coefficient);
+   assert.equal(-(m[0][0]+m[1][1])||0,coefficient);
    assert.equal(q.length,4);
    assert.ok(q.every(Number.isInteger));
  }
