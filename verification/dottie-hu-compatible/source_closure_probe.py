@@ -8,6 +8,7 @@ treated as a compatible compiled dependency or a kernel-verified theorem.
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import hashlib
 import json
 from pathlib import Path
@@ -102,14 +103,13 @@ def run(original: Path, changes: Path, axiom: Path, max_modules: int = 6000) -> 
     owners, ambiguous = source_registry(original, changes)
     require(not ambiguous, "Multiple conflicting source owners: " + repr(ambiguous))
     start = ["HeckeSevenEighthsTransfer", "DedekindDiscriminant23SevenEighths"]
-    pending = [(n, "<right-edge-target>") for n in start]
+    pending = deque((n, "<right-edge-target>") for n in start)
     encountered = set()
     resolved = {}
     unresolved = {}
     precompiled = {}
-    while pending:
-        require(len(encountered) < max_modules, "Closure scan exceeded bounded module budget")
-        module, parent = pending.pop()
+    while pending and len(encountered) < max_modules:
+        module, parent = pending.popleft()
         if module in encountered:
             continue
         encountered.add(module)
@@ -145,7 +145,13 @@ def run(original: Path, changes: Path, axiom: Path, max_modules: int = 6000) -> 
         resolved[module] = {"owner": kind, "source": str(rel).replace("\\", "/"),
                             "sha256": record["sha256"], "gitBlob": record["gitBlob"],
                             "bytes": record["bytes"], "imports": deps}
-        pending.extend((dep, module) for dep in deps)
+        # The published Axiom checkout uses an older Lean/Mathlib ABI.
+        # Stop at this explicit compatibility boundary rather than scanning
+        # thousands of upstream dependencies and misclassifying the source as
+        # an accepted compiled module.
+        if kind not in ("pinned-AxiomMath-upstream-source-needs-compatibility-build",
+                        "AxiomMath-vendor-class-field-source-needs-identity-check"):
+            pending.extend((dep, module) for dep in deps)
     needs_port = sorted(n for n,v in resolved.items()
                         if v["owner"].startswith("pinned-AxiomMath-"))
     missing = sorted(unresolved)
@@ -159,9 +165,11 @@ def run(original: Path, changes: Path, axiom: Path, max_modules: int = 6000) -> 
         "roots": start,
         "resolvedModuleCount": len(resolved), "axiomSourceModuleCount": len(needs_port),
         "unresolvedModuleCount": len(missing), "precompiledModules": precompiled,
+        "boundedScanTruncated": bool(pending),
+        "unexaminedFrontierCount": len(pending),
         "axiomSourcesNeedingCompatibilityBuild": needs_port,
         "unresolved": unresolved, "resolved": resolved,
-        "sourceGraphReadyForKernelCompilation": not (needs_port or missing),
+        "sourceGraphReadyForKernelCompilation": not (needs_port or missing or pending),
         "scope": "Source ancestry only; source files at an RC3/Axiom Mathlib revision are not accepted as release/Mathlib compiled objects.",
     }
 
