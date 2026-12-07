@@ -1620,7 +1620,7 @@ a{color:#65ecff}a:focus-visible,button:focus-visible,select:focus-visible,input:
 </div>
 <div class="erh-explain-columns">
 <div><strong>Smaller signed volume</strong><p>“For raw cutoffs 0&lt;P≤Q, I use m(P,Q) for the smaller of the two prime-cylinder volumes.”<sup><a href="#erh-ref-2">[2]</a></sup></p><code id="erh-smaller">m(P,x) = —</code></div>
-<div><strong>Quaternion mark / same prime move</strong><p>“The standard S3 action with the root labels retained.”<sup><a href="#erh-ref-4">[4]</a></sup></p><code id="erh-mark">Q(g) = —</code><p><code id="erh-trace">Z(x) = —</code></p></div>
+<div><strong>Quaternion mark / same prime move</strong><p>“The standard S3 action with the root labels retained, and the local Euler denominator obtained by taking its determinant.”<sup><a href="#erh-ref-4">[4]</a></sup></p><code id="erh-mark">Q(g) = —</code><p><code id="erh-trace">Z(x) = —</code></p></div>
 </div>
 </section>
 <section id="sextic-prime-horn" aria-labelledby="sph-title" data-phase-view="axis">
@@ -2551,6 +2551,89 @@ a{color:#65ecff}a:focus-visible,button:focus-visible,select:focus-visible,input:
   newSamples();
   restore(readSavedState());
   theme();
+})();
+</script>
+
+<section class="erh-closing" aria-labelledby="erh-why">
+ <h2 id="erh-why">The area we still need to bound</h2>
+ <p>“The sextic all-height conclusion still needs cofinal control of the smaller signed cylinder volume.”<sup><a href="#erh-ref-1">[1]</a></sup></p>
+ <p>“Can we bound the smaller cylinder volume on arbitrarily late windows?”<sup><a href="#erh-ref-6">[6]</a></sup></p>
+ <p id="erh-scope">The graph shows a finite window and its two signed integrals. <sup><a href="#erh-ref-5">[5]</a></sup></p>
+</section>
+<footer id="erh-references" class="erh-refs" aria-labelledby="erh-ref-title">
+<h2 id="erh-ref-title">References</h2>
+<ol>
+ <li id="erh-ref-1"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L90-L94">[1] Nick Scott, “The axial trace and the prime-cylinder rotations,” README.md, lines 90–94.</a></li>
+ <li id="erh-ref-2"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L270-L277">[2] Nick Scott, “Lean proof update for the sextic prime window,” README.md, lines 270–277.</a></li>
+ <li id="erh-ref-3"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean">[3] PrimeHornFrobenius.lean, cubicMove, Move.coefficient, and ordered labels.</a></li>
+ <li id="erh-ref-4"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/Discriminant23PaintedFrobenius.lean">[4] Discriminant23PaintedFrobenius.lean, marked representation, packed quaternion, and trace identity.</a></li>
+ <li id="erh-ref-5"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean">[5] SexticTraceArea.lean, exactTraceReading and exactTraceSmallerArea.</a></li>
+ <li id="erh-ref-6"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L283-L298">[6] Nick Scott, “Open question on arbitrarily late prime windows,” README.md.</a></li>
+ <li id="erh-ref-7"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/docs/figures/sextic-cylinder-2026-12-02.html">[7] Original 3D sextic prime cylinder (December 2, 2026), preserved computational geometry and signed-area model.</a></li>
+ <li id="erh-ref-8"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/prime-cylinder/CylinderAxialTrace.lean">[8] CylinderAxialTrace.lean, recover_offsets and same_trace_opposite_scores.</a></li>
+</ol>
+<p>The three-dimensional scene, marked prime events, rotor geometry and positive/negative volume functions are the original widget's computations. The extra readouts use those same values. <sup><a href="#erh-ref-7">[7]</a></sup></p>
+</footer>
+<script id="erh-citation-companion">
+(() => {
+ 'use strict';
+ const root=document.getElementById('sextic-prime-horn');
+ const find=id=>document.getElementById('erh-'+id);
+ const fmt=v=>Number.isFinite(v)?v.toFixed(6):'—';
+ const cite=()=>{const sup=document.createElement('sup'),a=document.createElement('a');a.href='#erh-ref-1';a.textContent='[1]';sup.append(a);return sup;};
+ function matrixFor(g) {
+   const entry=(i,j)=>Number(g[j]===i)-Number(g[2]===i);
+   return [[entry(0,0),entry(0,1)],[entry(1,0),entry(1,1)]];
+ }
+ function render(d) {
+   if(!d)return;
+   const {window:[a,b],x,prime,move,perm,score,positive,negative,smaller,trace}=d;
+   find('x').textContent=x.toFixed(2)+' · '+a+'–'+b;
+   find('score').textContent=(score>=0?'+':'−')+fmt(Math.abs(score));
+   find('score').style.color=score<0?'#ff82dc':'#58f5de';
+   find('pos').textContent=fmt(positive);
+   find('neg').textContent=fmt(negative);
+   find('pos-text').textContent=fmt(positive);
+   find('neg-text').textContent=fmt(negative);
+   const maximum=Math.max(positive,negative,1e-15);
+   find('pos-bar').style.width=(100*positive/maximum).toFixed(1)+'%';
+   find('neg-bar').style.width=(100*negative/maximum).toFixed(1)+'%';
+   find('smaller').textContent='m('+a+','+x.toFixed(2)+') = '+fmt(smaller);
+   const m=matrixFor(perm);
+   const q=[m[0][0],m[1][0],m[0][1],m[1][1]];
+   find('mark').textContent='p = '+prime+' · Q(g) = ('+q.join(', ')+') · cₚ = '+(move==='ramified'?0:-(m[0][0]+m[1][1]));
+   find('trace').textContent='Z(x) = '+fmt(trace[0])+(trace[1]<0?' − ':' + ')+fmt(Math.abs(trace[1]))+'i';
+   let title='The axial trace',words='The dashed curve on the cylinder records how far each triangle corner travels along the prime rail. I call it the axial trace.';
+   if(a===821&&b===853&&x>=825&&x<828) {
+     title='At the 827 swap'; words='At the 827 swap A moves ahead of the center.';
+   } else if(a===821&&b===853&&x>=834&&x<846) {
+     title='At the 839 swap'; words="At the 839 swap C takes A's place and moves just as far ahead, over four times the cutoff distance.";
+   } else if(a===821&&b===853&&x>=829&&x<=831) {
+     title='The 829 / 830 switch';words='The signed box weight changes sign just after 829, while all three axial offsets are zero.';
+   } else if(move==='fixed') {
+     title='Green triangle: p = '+prime+' · all roots fixed';
+   }
+   find('title').textContent=title;
+   const wordsEl=find('words');wordsEl.replaceChildren(document.createTextNode(words+' '),cite());
+   find('scope').textContent='Displayed interval '+a+'–'+b+'. The sextic all-height conclusion still needs cofinal control of the smaller signed cylinder volume.';
+   for(const button of document.querySelectorAll('[data-erh-jump]'))
+     button.setAttribute('aria-pressed',String(Math.abs(+button.dataset.erhJump-x)<.05));
+ }
+ root.addEventListener('erh:cylinder-reading',event=>render(event.detail));
+ if(root.erhReading)render(root.erhReading);
+ for(const button of document.querySelectorAll('[data-erh-jump]')) {
+   button.addEventListener('click',()=>{
+     const t=+button.dataset.erhJump,seg=t===67?0:2;
+     const selector=document.getElementById('sph-segment');
+     if(+selector.value!==seg){selector.value=String(seg);selector.dispatchEvent(new Event('change',{bubbles:true}));}
+     const surface=document.getElementById('sph-corner');
+     if(surface.value!=='volume'){surface.value='volume';surface.dispatchEvent(new Event('change',{bubbles:true}));}
+     const slider=document.getElementById('sph-x');
+     slider.value=String(t);
+     slider.dispatchEvent(new Event('input',{bubbles:true}));
+     slider.dispatchEvent(new Event('change',{bubbles:true}));
+   });
+ }
 })();
 </script>
 </main>
