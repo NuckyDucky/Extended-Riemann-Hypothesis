@@ -17,8 +17,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  python-verification:
+    name: Complete registered Python verification gate
+    uses: ./.github/workflows/erh-python-verification.yml
+
   smoke:
     name: Validate exact input, source and rejection controls
+    needs: python-verification
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
