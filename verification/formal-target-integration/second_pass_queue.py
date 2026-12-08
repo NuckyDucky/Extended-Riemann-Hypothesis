@@ -402,7 +402,10 @@ def verify_prior_run(path):
 def run(args):
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
-    state={"schema":"erh-second-pass-packet-v1","packet":args.packet,"packets":PACKETS,
+    repair_mode = args.frontier is not None
+    packet_count = 23 if repair_mode else PACKETS
+    state={"schema":"erh-second-pass-packet-v1","packet":args.packet,"packets":packet_count,
+           "wave":"third-pass-frontier" if repair_mode else "second-pass",
            "priorRun":prior.RUN,"priorReplayRun":REPLAY_RUN,"priorArtifactSha256":prior.ARTIFACT_SHA,
            "controlCommit":prior.git("rev-parse","HEAD").decode().strip(),
            "proofAcceptanceIssued":False,"fullERHAccepted":False,"edges":[]}
@@ -414,19 +417,28 @@ def run(args):
         roots,family,context=prior.verify_archive(args.artifact,args.metadata,inputs)
         edges=[e for e in json.loads((inputs/"overlap-edges.json").read_text()) if e["status"]=="unresolved"]
         need(len(edges)==EXPECTED and len({e["id"] for e in edges})==EXPECTED,"Unresolved edge inventory changed")
+        builder = candidate
+        if repair_mode:
+            import frontier_repairs as repairs
+            edges = repairs.select_frontier(args.frontier, args.frontier_sha256, edges, state["controlCommit"])
+            builder = lambda edge: repairs.candidate(edge, candidate)
+            state["frontierReceiptSha256"] = prior.digest(args.frontier)
+        expected = len(edges)
+        need(expected == (23 if repair_mode else EXPECTED), "Selected wave coverage differs")
+        need(0 <= args.packet < packet_count, "Invalid packet for selected wave")
         plans=[]
         for edge in edges:
             need(re.fullmatch(r"overlap_[0-9a-f]{20}",edge["id"]) is not None,"Unexpected edge identity")
-            attempts=candidate(edge)
+            attempts=builder(edge)
             need(bool(attempts),"No investigation for "+edge["id"])
             for i,attempt in enumerate(attempts):
                 source(edge,attempt,i)
             plans.append({"edgeId":edge["id"],"left":edge["left"]["name"],"right":edge["right"]["name"],
-                          "packet":len(plans)%PACKETS,"strategies":[a["strategy"] for a in attempts]})
-        need(sum(sum(p["packet"]==i for p in plans) for i in range(PACKETS))==EXPECTED,"Packet assignment lost an edge")
+                          "packet":len(plans)%packet_count,"strategies":[a["strategy"] for a in attempts]})
+        need(sum(sum(p["packet"]==i for p in plans) for i in range(packet_count))==expected,"Packet assignment lost an edge")
         save(out/"queue-inventory.json",plans)
-        selected=[(edge,plans[i]) for i,edge in enumerate(edges) if i%PACKETS==args.packet]
-        need(len(selected) in (4,5),"Unexpected packet size")
+        selected=[(edge,plans[i]) for i,edge in enumerate(edges) if i%packet_count==args.packet]
+        need(len(selected) in ((1,) if repair_mode else (4,5)),"Unexpected packet size")
         state["plannedEdges"]=[e["id"] for e,p in selected]
         work=out/"generated"
         work.mkdir()
@@ -448,7 +460,7 @@ def run(args):
             state["edges"].append(entry)
             # Every original failure has its source-bound record; the new
             # relation may be transport or implication, not raw function equality.
-            for i,a in enumerate(candidate(edge)):
+            for i,a in enumerate(builder(edge)):
                 thm,src=source(edge,a,i)
                 module="SecondPass_"+edge["id"]+"_"+str(i)
                 path=work/(module+".lean")
@@ -459,7 +471,7 @@ def run(args):
                 item={"strategy":a["strategy"],"relation":a["relation"],"parameters":a["parameters"],
                       "module":module,"theorem":"FormalTargetSecondPass."+thm,
                       "sourceSha256":prior.digest(path),"compile":rec,"independentlyReplayed":False,
-                      "scopedCandidateChecked":False}
+                      "scopedCandidateChecked":False, "closesEdge":a.get("closesEdge", True)}
                 entry["attempts"].append(item)
                 text=(out/rec["log"]).read_text(errors="replace")
                 reports=[line for line in text.splitlines() if line.startswith("'FormalTargetSecondPass."+thm+"'")]
@@ -510,7 +522,8 @@ def run(args):
         for entry in state["edges"]:
             for item in entry["attempts"]:
                 item["scopedCandidateChecked"]=item["independentlyReplayed"] and state["denseAuditPassed"]
-            entry["checkedRelations"]=[i["relation"] for i in entry["attempts"] if i["scopedCandidateChecked"]]
+            entry["checkedRelations"]=[i["relation"] for i in entry["attempts"] if i["scopedCandidateChecked"] and i["closesEdge"]]
+            entry["checkedSupportingRelations"]=[i["relation"] for i in entry["attempts"] if i["scopedCandidateChecked"] and not i["closesEdge"]]
             # A verified transport or implication is evidence for the edge,
             # not proof of the originally ill-typed raw equality.
             entry["disposition"]="checked_transport_or_relation" if entry["checkedRelations"] else "unresolved_second_pass"
@@ -537,4 +550,6 @@ if __name__=="__main__":
     p.add_argument("--replay-metadata",type=Path,required=True)
     p.add_argument("--packet",type=int,choices=range(PACKETS),required=True)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--frontier",type=Path)
+    p.add_argument("--frontier-sha256")
     run(p.parse_args())
