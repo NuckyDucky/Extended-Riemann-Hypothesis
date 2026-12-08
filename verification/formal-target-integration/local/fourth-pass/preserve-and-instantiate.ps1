@@ -17,8 +17,8 @@ $mathlib = '56a005855ea17e0b0958f73ec801ae140b0a1679'
 $pilot = 'verification/formal-target-integration/local/fourth-pass'
 $homeDir = Join-Path $env:USERPROFILE 'ERH-Local'
 function Need([bool]$ok,[string]$msg) { if (-not $ok) { throw $msg } }
-function H([string]$p) { (Get-FileHash -Algorithm SHA256 -LiteralPath $p).Hash.ToLower() }
-function J([string]$p) { Get-Content -LiteralPath $p -Raw | ConvertFrom-Json }
+function Hash-File([string]$p) { (Get-FileHash -Algorithm SHA256 -LiteralPath $p).Hash.ToLower() }
+function Read-Receipt([string]$p) { Get-Content -LiteralPath $p -Raw | ConvertFrom-Json }
 function GitValue([string[]]$argv) {
     $v = (& git @argv | Out-String).Trim()
     Need ($LASTEXITCODE -eq 0) ('git failed: ' + ($argv -join ' '))
@@ -29,7 +29,7 @@ if (-not $RetryRoot) {
         Sort-Object Name -Descending | Where-Object {
             $p = Join-Path $_.FullName 'summary.json'
             if (Test-Path -LiteralPath $p) {
-                $j = J $p
+                $j = Read-Receipt $p
                 $j.pilotCommit -eq $baseline -and $j.finished -and $j.denseAuditPassed
             }
         })
@@ -37,9 +37,9 @@ if (-not $RetryRoot) {
     $RetryRoot = $match[0].FullName
 }
 $RetryRoot = (Resolve-Path -LiteralPath $RetryRoot).Path
-$retry = J (Join-Path $RetryRoot 'summary.json')
+$retry = Read-Receipt (Join-Path $RetryRoot 'summary.json')
 $previous = (Resolve-Path -LiteralPath $retry.previous).Path
-$prior = J (Join-Path $previous 'summary.json')
+$prior = Read-Receipt (Join-Path $previous 'summary.json')
 $sourceRoot = (Resolve-Path -LiteralPath $retry.sourceRoot).Path
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $out = Join-Path $homeDir "RESULTS/hu-dottie-actual-$stamp"
@@ -49,8 +49,8 @@ $hu = Join-Path $out 'hu-inputs'
 $logs = Join-Path $out 'logs'
 $null = New-Item -ItemType Directory -Path $out,$src,$objects,$hu,$logs
 $state = [ordered]@{schema='erh-local-hu-dottie-actual-v1';pilotCommit=$PilotCommit
-    retryRoot=$RetryRoot;priorSummarySHA256=(H (Join-Path $previous 'summary.json'))
-    retrySummarySHA256=(H (Join-Path $RetryRoot 'summary.json'));scope='new actual consumer only'
+    retryRoot=$RetryRoot;priorSummarySHA256=(Hash-File (Join-Path $previous 'summary.json'))
+    retrySummarySHA256=(Hash-File (Join-Path $RetryRoot 'summary.json'));scope='new actual consumer only'
     uploadedFourthPass=$false;actualCompileOK=$false;actualReplayOK=$false;denseAuditPassed=$false
     originalHuReplayRepeated=$false;fullERHAccepted=$false;height31CountAccepted=$false}
 $oldPath=$env:LEAN_PATH
@@ -68,7 +68,7 @@ function Verify-Families($items,[string]$root) {
         foreach ($f in $item.objectFamily) {
             Need ($f.name -eq $name -or ($f.name.StartsWith($name+'.') -and $f.name -notmatch '[\\/]')) 'Invalid object name'
             $p = Join-Path (Split-Path -Parent $dest) $f.name
-            Need ((H $p) -eq $f.sha256) "Object hash mismatch: $p"
+            Need ((Hash-File $p) -eq $f.sha256) "Object hash mismatch: $p"
         }
     }
 }
@@ -86,16 +86,16 @@ function Pack-Release([string]$stage,[string]$tag,[string]$title) {
     $sum = Join-Path $out ($tag + '.sha256.txt')
     Push-Location $stage
     try {
-        & $seven a -t7z -mx=5 $archive '*'
+        & $seven a -t7z -mx=5 $archive '*' | Out-Host
         Need ($LASTEXITCODE -eq 0) '7z creation failed'
-        & $seven t $archive
+        & $seven t $archive | Out-Host
         Need ($LASTEXITCODE -eq 0) '7z integrity test failed'
     } finally { Pop-Location }
-    $hash = H $archive
+    $hash = Hash-File $archive
     "$hash  $(Split-Path -Leaf $archive)" | Set-Content -LiteralPath $sum -Encoding ascii
     $record = [ordered]@{tag=$tag;archive=$archive;sha256=$hash;bytes=(Get-Item -LiteralPath $archive).Length;uploaded=$false;remoteDigestVerified=$false}
     if ($Upload) {
-        & gh release create $tag $archive $sum --repo $repo --target $PilotCommit --title $title --notes 'Source-pinned Windows verification evidence. Scope and acceptance boundaries are recorded in the archive receipts.'
+        & gh release create $tag $archive $sum --repo $repo --target $PilotCommit --title $title --notes 'Source-pinned Windows verification evidence. Scope and acceptance boundaries are recorded in the archive receipts.' | Out-Host
         Need ($LASTEXITCODE -eq 0) 'GitHub release upload failed'
         $record.uploaded=$true
         $raw = & gh api "repos/$repo/releases/tags/$tag"
@@ -120,8 +120,8 @@ try {
     Need ($retry.original -eq $original -and $prior.localSourceHead -eq $original -and $prior.localMathlibHead -eq $mathlib) 'Prior environment mismatch'
     Need ($state.priorSummarySHA256 -eq 'b8a95b3cfa600665b636526be88226cd175589fa153c1c3f3aec30613582f193') 'Prior summary digest differs'
     $report = Join-Path $RetryRoot 'declaration-audit.json'
-    Need ((H $report) -eq '21008b73fb7fe3443cdbad5ee53637546834dff53ed810930f383ab99dc97dac' -and (H $report) -eq $retry.auditReportSHA256) 'Audit report differs'
-    $audit = J $report
+    Need ((Hash-File $report) -eq '21008b73fb7fe3443cdbad5ee53637546834dff53ed810930f383ab99dc97dac' -and (Hash-File $report) -eq $retry.auditReportSHA256) 'Audit report differs'
+    $audit = Read-Receipt $report
     Need ($audit.accepted -and $audit.allTransitivePrivateBodiesLoaded -and @($audit.additionalAxioms).Count -eq 0) 'Original dense audit gate failed'
     Need (($audit.rootModules -join '|') -eq 'SzpiroFieldMonotone|BombieriHypersurfaceTransport|HuDottieRightMatch|SzpiroConstantComparison|HuDottieFiniteConditionalLegacy') 'Unexpected audit roots'
     Need ((GitValue @('rev-parse','HEAD')) -eq $original) 'Original checkout changed'
@@ -131,8 +131,21 @@ try {
     $state.leanVersion=$version
     Verify-Families $retry.reused (Join-Path $previous 'objects')
     Verify-Families $retry.records (Join-Path $RetryRoot 'objects')
+    $pinnedRoots = @{
+        SzpiroFieldMonotone='a6ea041021f95f5b9332f47dcea2d7f2355f356ffff38326a262f6fc2d0f288e'
+        BombieriHypersurfaceTransport='e0448daa08692993ec95f921530038fb52babbf0c4e2b967d41767f308f26cd2'
+        HuDottieRightMatch='2858d61fb4fb88af2259e45890b5571a40192c4c5e189345671c86532b8ee6e5'
+        SzpiroConstantComparison='35c83c7275d3c3057a7d79f151566b3853707a92347b6bc1f0cf616ac0709571'
+        HuDottieFiniteConditionalLegacy='ff94b328c04c3a5f553ec85c141119989a3b9953f7a63e68135b19d934c84102'
+    }
+    foreach ($m in $pinnedRoots.Keys) {
+        $f=Join-Path (Join-Path $RetryRoot 'objects') ($m+'.olean')
+        if (-not (Test-Path -LiteralPath $f)) { $f=Join-Path (Join-Path $previous 'objects') ($m+'.olean') }
+        Need ((Hash-File $f) -eq $pinnedRoots[$m]) "Reported root differs: $m"
+    }
+
     Need (@($retry.records | Where-Object { $_.compileOK -and $_.replayOK }).Count -eq 2) 'Missing successful retry'
-    Need ((H $prior.existingIdealNormSeries) -eq $prior.existingIdealNormSeriesSHA256) 'Existing ideal series changed'
+    Need ((Hash-File $prior.existingIdealNormSeries) -eq $prior.existingIdealNormSeriesSHA256) 'Existing ideal series changed'
     $stage = Join-Path $out 'fourth-pass-evidence'
     $null = New-Item -ItemType Directory -Path $stage
     foreach ($entry in @(@{name='previous';root=$previous},@{name='retry';root=$RetryRoot})) {
@@ -165,7 +178,7 @@ try {
         $state.sourceBlobs[$p]=$actual
     }
     $v8=Join-Path $src $paths[3]
-    Need ((H $v8) -eq 'bd7ad33b966d5b14df6dd7d401fe5db6be5dffd995c12b929925dca8256341f9') 'Hu v8 archive hash mismatch'
+    Need ((Hash-File $v8) -eq 'bd7ad33b966d5b14df6dd7d401fe5db6be5dffd995c12b929925dca8256341f9') 'Hu v8 archive hash mismatch'
     $extract=Join-Path $out 'hu-v8-extracted'
     & $seven x -y "-o$extract" $v8
     Need ($LASTEXITCODE -eq 0) 'Hu v8 extraction failed'
@@ -174,30 +187,32 @@ try {
         'HeckeSevenEighthsSolution.olean'='ac91396122550907e216f285915a707fb4d9375c29734ff44e3a39129358dfb1'
     }
     foreach ($name in $expected.Keys) {
-        $matches=@(Get-ChildItem -LiteralPath $extract -Recurse -File -Filter $name | Where-Object { (H $_.FullName) -eq $expected[$name] })
+        $matches=@(Get-ChildItem -LiteralPath $extract -Recurse -File -Filter $name | Where-Object { (Hash-File $_.FullName) -eq $expected[$name] })
         Need ($matches.Count -ge 1) "Missing authenticated Hu object: $name"
         Copy-Item -LiteralPath $matches[0].FullName -Destination (Join-Path $hu $name)
     }
     $challenge=Join-Path $previous 'objects/HeckeStableChallenge.olean'
-    Need ((H $challenge) -eq 'd41360f9cb1e63016a27f54b03827aaf1611d0835f34b9085f0267df14e0e7e0') 'Hecke interface hash mismatch'
+    Need ((Hash-File $challenge) -eq 'd41360f9cb1e63016a27f54b03827aaf1611d0835f34b9085f0267df14e0e7e0') 'Hecke interface hash mismatch'
     $want='89c396476a097c498862ebd3c68c75f5d0c3c95f4e060a313153cc0a9ab31c22'
     if (-not $HuCandidate) {
         Write-Host 'Locating existing 2 GB Hu candidate (no download or rebuild)'
         foreach ($f in Get-ChildItem -LiteralPath $homeDir -Recurse -File -Filter 'HuTransportedCandidate.olean' -ErrorAction SilentlyContinue) {
-            if ($f.Length -eq 2035415096 -and (H $f.FullName) -eq $want) { $HuCandidate=$f.FullName; break }
+            if ($f.Length -eq 2035415096 -and (Hash-File $f.FullName) -eq $want) { $HuCandidate=$f.FullName; break }
         }
     }
     Need ([bool]$HuCandidate) 'Hu candidate not found; rerun with -HuCandidate pointing to the original 2 GB .olean'
     $HuCandidate=(Resolve-Path -LiteralPath $HuCandidate).Path
-    Need ((Get-Item -LiteralPath $HuCandidate).Length -eq 2035415096 -and (H $HuCandidate) -eq $want) 'Hu candidate hash or size mismatch'
+    Need ((Get-Item -LiteralPath $HuCandidate).Length -eq 2035415096 -and (Hash-File $HuCandidate) -eq $want) 'Hu candidate hash or size mismatch'
     $linked=Join-Path $hu 'HuTransportedCandidate.olean'
     try { $null=New-Item -ItemType HardLink -Path $linked -Target $HuCandidate }
     catch { Copy-Item -LiteralPath $HuCandidate -Destination $linked }
-    Need ((H $linked) -eq $want) 'Staged candidate hash mismatch'
+    Need ((Hash-File $linked) -eq $want) 'Staged candidate hash mismatch'
     $state.huCandidatePath=$HuCandidate
     $state.huCandidateSHA256=$want
     $state.huInputSHA256=$expected
-    $state.heckeInterfaceSHA256=H $challenge
+    $state.heckeInterfaceSHA256=Hash-File $challenge
+    Need ((Hash-File ($challenge+'.private')) -eq 'e72d3ab6f81df6215a0dfb00b501e5d959b1c017fed5d7a48d7103482f269097') 'Hecke private object mismatch'
+    Need ((Hash-File ($challenge+'.server')) -eq '8efc8b67f0ef77e730a8f97c6aa1e8fd8b2e2ad9886429da541076c0cb498230') 'Hecke server object mismatch'
     Need ($prior.leanPath.StartsWith((Join-Path $previous 'objects')+[IO.Path]::PathSeparator,[StringComparison]::OrdinalIgnoreCase)) 'Prior search path changed'
     $env:LEAN_PATH=(@($objects,$hu,(Join-Path $RetryRoot 'objects'),$prior.leanPath) -join [IO.Path]::PathSeparator)
     Save-State
@@ -211,13 +226,13 @@ try {
     $state.actualCompileOK=($rc -eq 0) -and [IO.File]::Exists($dest) -and (-not [regex]::IsMatch([IO.File]::ReadAllText($log),'sorryAx|declaration uses .sorry.'))
     Save-State
     Need $state.actualCompileOK 'Actual consumer compilation failed'
-    $state.actualObjectSHA256=H $dest
+    $state.actualObjectSHA256=Hash-File $dest
     $env:ERH_BATCH_MODULE=$module
     $env:ERH_BATCH_OLEAN=$dest
     $rl=Join-Path $logs "$module.replay.txt"
     $rr=Run-Lean $rl @((Join-Path $src $paths[1]))
     $state.actualReplayExit=$rr
-    $state.actualReplayOK=($rr -eq 0) -and @(Get-Content -LiteralPath $rl | Where-Object { $_ -eq ('KERNEL_REPLAY '+$module) }).Count -eq 1 -and (H $dest) -eq $state.actualObjectSHA256
+    $state.actualReplayOK=($rr -eq 0) -and @(Get-Content -LiteralPath $rl | Where-Object { $_ -eq ('KERNEL_REPLAY '+$module) }).Count -eq 1 -and (Hash-File $dest) -eq $state.actualObjectSHA256
     Save-State
     Need $state.actualReplayOK 'Actual consumer independent replay failed'
     $auditor=Join-Path $src $paths[2]
@@ -231,11 +246,11 @@ try {
     $ar=Run-Lean (Join-Path $logs 'dense-audit.txt') @($caller)
     $state.denseAuditExit=$ar
     Need ($ar -eq 0 -and (Test-Path -LiteralPath $report)) 'Dense audit failed'
-    $a=J $report
+    $a=Read-Receipt $report
     $state.denseAuditPassed=[bool]($a.accepted -and $a.allTransitivePrivateBodiesLoaded -and @($a.additionalAxioms).Count -eq 0 -and
         @($a.actualAxioms | Where-Object { $_ -notin @('propext','Classical.choice','Quot.sound') }).Count -eq 0 -and
         ($a.rootModules -join '|') -eq $module)
-    $state.auditReportSHA256=H $report
+    $state.auditReportSHA256=Hash-File $report
     $state.actualAxioms=$a.actualAxioms
     Need $state.denseAuditPassed 'Dense audit verdict failed'
     $state.finished=$true
