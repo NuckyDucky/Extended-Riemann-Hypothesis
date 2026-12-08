@@ -114,11 +114,14 @@ def main():
     ap.add_argument("--actual-root", type=Path)
     ap.add_argument("--memory-mib", type=int, default=18000)
     ap.add_argument("--plan-only", action="store_true")
+    ap.add_argument("--resume-audit", type=Path, help="Reuse all completed, hash-checked compiled and replayed modules; run the final audit only.")
     ap.add_argument("--upload", action="store_true")
     a = ap.parse_args()
+    require(not (a.resume_audit and a.plan_only), "--resume-audit and --plan-only are mutually exclusive")
+    resume = a.resume_audit.resolve(strict=True) if a.resume_audit else None
     repo = Path.cwd().resolve()
     actual_root = (a.actual_root or Path.home() / "ERH-Local/RESULTS/hu-dottie-actual-20261208-111248").resolve()
-    out = actual_root.parent / ("count31-hu-" + time.strftime("%Y%m%d-%H%M%S"))
+    out = actual_root.parent / (("count31-hu-audit-retry-" if resume else "count31-hu-") + time.strftime("%Y%m%d-%H%M%S"))
     out.mkdir()
     src = out / "source"
     objs = out / "objects"
@@ -420,35 +423,122 @@ def main():
             state()
             print("PLAN ONLY; no count acceptance issued.")
             return
-        for i, n in enumerate(build, 1):
-            path, raw, args, kind = owners[n]
-            rel = module_path(n).with_suffix(".lean")
-            source = src / rel
-            source.parent.mkdir(parents=True, exist_ok=True)
-            source.write_bytes(raw)
-            dest = objs / module_path(n).with_suffix(".olean")
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            args = [str(v) for v in args if not re.match(r"^-[jM]\d+$|^--tstack=", str(v))]
-            print("\n[%d/%d] %s" % (i, len(build), n), flush=True)
-            log, _ = lean([*args, "--root=" + str(src), "-o", dest, source], "compile-" + n)
-            require(dest.is_file(), "No compiled object: " + n)
-            summary["records"][n] = {"source": path, "sourceBlob": blob(raw),
-                "sourceSHA256": hashlib.sha256(raw).hexdigest(), "objects": object_family(dest),
-                "compileLogSha256": digest(log)}
+        if resume:
+            prev = load(resume / "summary.json")
+            require(prev["schema"] == "erh-windows-count31-hu-v1"
+                    and prev["controlCommit"] == "300e608faaa5a0076a41e2d54d0a8b54d8ddb214"
+                    and prev["original"] == ORIGINAL and prev["actualControl"] == ACTUAL_CONTROL
+                    and prev["finished"] is False and prev["count31Accepted"] is False,
+                    "Unexpected prior count receipt")
+            require("audit-count31 failed with exit 1" in prev.get("error", ""),
+                    "Prior execution did not reach the expected final audit failure")
+            require(prev["plannedRebuild"] == build and set(prev["records"]) == set(build)
+                    and set(prev["replays"]) == set(ROOTS),
+                    "Prior build or replay inventory incomplete or changed; refusing audit-only resume")
+            for key in ("lean", "localLakeSHA256", "priorArchives", "actualObjectSHA256",
+                        "priorActualAuditSHA256", "huInputSHA256"):
+                require(prev[key] == summary[key], "Prior environment changed: " + key)
+            previous_plan = load(resume / "build-plan.json")
+            require(set(previous_plan) == set(plan), "Source closure changed")
+            for n, entry in plan.items():
+                before = previous_plan[n]
+                for key in ("rebuild", "kind", "source", "sourceBlob", "sourceSHA256", "imports"):
+                    require(entry.get(key) == before.get(key), "Prior plan changed: " + n + " " + key)
+            require(digest(actual / "objects/FullRebuildAudit.olean") == prev["auditorObjectSHA256"],
+                    "Prior auditor object changed")
+            replay_src = src / "ReplayOne.lean"
+            replay_raw = pinned(BASELINE, "verification/stable-prime-horn-all-ranks/ReplayOne.lean")
+            require((resume / "source/ReplayOne.lean").read_bytes() == replay_raw,
+                    "Prior replay source differs")
+            replay_src.write_bytes(replay_raw)
+            shutil.copyfile(resume / "summary.json", out / "prior-audit-failure-summary.json")
+            shutil.copyfile(resume / "build-plan.json", out / "prior-build-plan.json")
+            shutil.copyfile(resume / "logs/audit-count31.txt", logs / "prior-audit-count31.txt")
+            shutil.copyfile(resume / "root-modules.txt", out / "prior-root-modules.txt")
+            summary["resumeFrom"] = str(resume)
+            summary["priorSummarySHA256"] = digest(resume / "summary.json")
+            summary["priorAuditFailureLogSHA256"] = digest(logs / "prior-audit-count31.txt")
+            summary["originalRootInventorySHA256"] = digest(out / "prior-root-modules.txt")
+            summary["priorRootInventoryCRLF"] = b"\r\n" in (out / "prior-root-modules.txt").read_bytes()
+            print("Prior inventory contained CRLF:", summary["priorRootInventoryCRLF"], flush=True)
+            for n in build:
+                path, raw, args, kind = owners[n]
+                rec = prev["records"][n]
+                rel = module_path(n).with_suffix(".lean")
+                source = resume / "source" / rel
+                require(rec["source"] == path and rec["sourceBlob"] == blob(raw)
+                        and rec["sourceSHA256"] == hashlib.sha256(raw).hexdigest()
+                        and source.read_bytes() == raw, "Prior compiled source differs: " + n)
+                old_obj = resume / "objects" / module_path(n).with_suffix(".olean")
+                require(old_obj.is_file() and object_family(old_obj) == rec["objects"],
+                        "Prior object family differs: " + n)
+                dest = objs / module_path(n).with_suffix(".olean")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                for name, sha in rec["objects"].items():
+                    require(Path(name).name == name and
+                            (name == dest.name or name.startswith(dest.name + ".")),
+                            "Invalid prior object filename")
+                    before = old_obj.parent / name
+                    after = dest.parent / name
+                    try:
+                        os.link(before, after)
+                    except OSError:
+                        shutil.copyfile(before, after)
+                    require(digest(after) == sha, "Staged prior object differs: " + n)
+                target = src / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(raw)
+                old_log = resume / "logs" / ("compile-" + n + ".txt")
+                require(digest(old_log) == rec["compileLogSha256"] and
+                        not BAD.search(old_log.read_text(encoding="utf-8", errors="replace")),
+                        "Prior compiler receipt differs: " + n)
+                shutil.copyfile(old_log, logs / old_log.name)
+                summary["records"][n] = rec
+                print("Reused hash-checked compiled module " + n, flush=True)
+                state()
+            summary["replays"] = {}
+            for n in ROOTS:
+                old_log = resume / "logs" / ("replay-" + n + ".txt")
+                require(digest(old_log) == prev["replays"][n]
+                        and old_log.read_text(encoding="utf-8", errors="replace").splitlines().count(
+                            "KERNEL_REPLAY " + n) == 1, "Prior independent replay receipt differs: " + n)
+                shutil.copyfile(old_log, logs / old_log.name)
+                summary["replays"][n] = prev["replays"][n]
+            summary["reusedCompiledModules"] = len(build)
+            summary["reusedIndependentReplays"] = ROOTS
+            summary["recompiledModules"] = 0
             state()
-        replay_src = src / "ReplayOne.lean"
-        replay_src.write_bytes(pinned(BASELINE, "verification/stable-prime-horn-all-ranks/ReplayOne.lean"))
-        summary["replays"] = {}
-        for n in ROOTS:
-            dest = objs / module_path(n).with_suffix(".olean")
-            env["ERH_BATCH_MODULE"] = n
-            env["ERH_BATCH_OLEAN"] = str(dest)
-            log, _ = lean([replay_src], "replay-" + n)
-            require(log.read_text(encoding="utf-8", errors="replace").splitlines().count("KERNEL_REPLAY " + n) == 1,
-                    "Missing independent replay marker: " + n)
-            require(object_family(dest) == summary["records"][n]["objects"], "Replay object changed")
-            summary["replays"][n] = digest(log)
-            state()
+            print("All compiled modules and both independent replays authenticated. Resuming final audit.", flush=True)
+        else:
+            for i, n in enumerate(build, 1):
+                path, raw, args, kind = owners[n]
+                rel = module_path(n).with_suffix(".lean")
+                source = src / rel
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(raw)
+                dest = objs / module_path(n).with_suffix(".olean")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                args = [str(v) for v in args if not re.match(r"^-[jM]\d+$|^--tstack=", str(v))]
+                print("\n[%d/%d] %s" % (i, len(build), n), flush=True)
+                log, _ = lean([*args, "--root=" + str(src), "-o", dest, source], "compile-" + n)
+                require(dest.is_file(), "No compiled object: " + n)
+                summary["records"][n] = {"source": path, "sourceBlob": blob(raw),
+                    "sourceSHA256": hashlib.sha256(raw).hexdigest(), "objects": object_family(dest),
+                    "compileLogSha256": digest(log)}
+                state()
+            replay_src = src / "ReplayOne.lean"
+            replay_src.write_bytes(pinned(BASELINE, "verification/stable-prime-horn-all-ranks/ReplayOne.lean"))
+            summary["replays"] = {}
+            for n in ROOTS:
+                dest = objs / module_path(n).with_suffix(".olean")
+                env["ERH_BATCH_MODULE"] = n
+                env["ERH_BATCH_OLEAN"] = str(dest)
+                log, _ = lean([replay_src], "replay-" + n)
+                require(log.read_text(encoding="utf-8", errors="replace").splitlines().count("KERNEL_REPLAY " + n) == 1,
+                        "Missing independent replay marker: " + n)
+                require(object_family(dest) == summary["records"][n]["objects"], "Replay object changed")
+                summary["replays"][n] = digest(log)
+                state()
         # Reuse the exact previous auditor; the legacy caller loads private bodies.
         require((actual / "objects/FullRebuildAudit.olean").is_file(), "Previous auditor object absent")
         auditor_source = pinned(BASELINE, "verification/full-rebuild/FullRebuildAudit.lean")
@@ -458,7 +548,9 @@ def main():
         code = pinned(a.pilot_commit, PILOT + "AuditCount31.lean")
         report = out / "declaration-audit.json"
         roots_file = out / "root-modules.txt"
-        roots_file.write_text("\n".join(ROOTS), encoding="utf-8")
+        roots_file.write_bytes("\n".join(ROOTS).encode("ascii"))
+        require(roots_file.read_bytes() == b"\n".join(n.encode("ascii") for n in ROOTS), "Root inventory bytes differ")
+        summary["rootInventorySHA256"] = digest(roots_file)
         env["ERH_ROOT_MODULES_FILE"] = str(roots_file)
         caller.write_bytes(code + ("\n#full_rebuild_audit " + json.dumps(report.as_posix()) + "\n").encode())
         log, _ = lean([caller], "audit-count31")
@@ -484,9 +576,11 @@ def main():
         if a.upload:
             tag = out.name + "-windows"
             archive = out / (tag + ".7z")
-            subprocess.run([seven, "a", "-t7z", "-mx=5", str(archive), "summary.json",
-                            "build-plan.json", "declaration-audit.json", "root-modules.txt",
-                            "source", "objects", "logs"], cwd=out, check=True)
+            members = ["summary.json", "build-plan.json", "declaration-audit.json", "root-modules.txt",
+                       "source", "objects", "logs"]
+            if resume:
+                members += ["prior-audit-failure-summary.json", "prior-build-plan.json", "prior-root-modules.txt"]
+            subprocess.run([seven, "a", "-t7z", "-mx=5", str(archive), *members], cwd=out, check=True)
             subprocess.run([seven, "t", str(archive)], cwd=out, check=True)
             sha = digest(archive)
             checksum = out / (tag + ".sha256.txt")
