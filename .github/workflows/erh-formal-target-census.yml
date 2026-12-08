@@ -48,6 +48,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 verification/formal-target-integration/census.py --repo . --out "$RUNNER_TEMP/formal-target-census"
+      - name: Revisit historical arithmetic frontiers across exact source versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/frontier_review.py --repo . --census "$RUNNER_TEMP/formal-target-census" --out "$RUNNER_TEMP/formal-target-census/frontier-review"
       - name: Preserve complete census and mandatory second-pass queue
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
