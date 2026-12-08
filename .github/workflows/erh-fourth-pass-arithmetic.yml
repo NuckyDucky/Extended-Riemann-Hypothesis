@@ -21,17 +21,13 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 5
+      # Prior three successful candidates retain their exact receipts in run
+      # 48109351946; this wave only repairs the two failed candidates.
+      max-parallel: 2
       matrix:
         include:
-          - module: BombieriSizedCertificate
-            target: BombieriLangHypersurface
-          - module: FaltingsCutProjection
-            target: EffectiveFaltingsCosets
           - module: MordellDiscMonotone
             target: SharpMordellConjecture
-          - module: MordellSiegelHighGenus
-            target: EffectiveMordellSharp
           - module: AbcSUnit
             target: AbcInequalityRelative
     env:

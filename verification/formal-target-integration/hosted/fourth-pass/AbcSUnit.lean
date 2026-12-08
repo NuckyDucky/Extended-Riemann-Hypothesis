@@ -56,7 +56,7 @@ theorem abc_slopeOne_SUnit (h : AllDegrees) (t : ℕ)
   have hr := radical_le_S x S hunit
   have hs : 0 ≤ 1 + 1 / ((t : ℝ) + 1) := by positivity
   have hm := mul_le_mul_of_nonneg_left hr hs
-  exact hb.trans (add_le_add_right (add_le_add_right hm _) _)
+  exact hb.trans (add_le_add (add_le_add hm le_rfl) le_rfl)
 
 #print axioms radical_le_S
 #print axioms abc_slopeOne_SUnit

@@ -13,11 +13,11 @@ theorem divisorHeightBound_mono {F : Type} [Field F]
     {A : Subalgebra F F⸨X⸩} {I : Ideal A} {g : ℕ} {a b : ℝ}
     (hab : a ≤ b) (h : DivisorHeightLe g I a) :
     DivisorHeightLe g I b := by
-  rcases h with ⟨E,hE,hN,hA,χ,μ,ν,hχ,hI,h∞,hf,hfin,hbound⟩
+  rcases h with ⟨E,hE,hN,hA,χ,μ,ν,hχ,hI,hInf,hf,hfin,hbound⟩
   letI : Field E := hE
   letI : NumberField E := hN
   letI : Algebra F E := hA
-  refine ⟨E,hE,hN,hA,χ,μ,ν,hχ,hI,h∞,hf,hfin,hbound.trans ?_⟩
+  refine ⟨E,hE,hN,hA,χ,μ,ν,hχ,hI,hInf,hf,hfin,hbound.trans ?_⟩
   exact mul_le_mul_of_nonneg_left hab (Nat.cast_nonneg _)
 
 theorem discBound_mono {F : Type} [Field F] [NumberField F]
@@ -35,7 +35,7 @@ theorem discMordellBound_mono (G G' : ℕ → ℕ) (hGG : ∀ s, G s ≤ G' s)
     (h : DiscMordell G) : DiscMordell G' := by
   intro s F _ _ P hs hsize
   have hc : (G s : ℝ) ≤ G' s := by exact_mod_cast hGG s
-  exact discBound_mono P (add_le_add_left hc _) (h s F P hs hsize)
+  exact discBound_mono P (add_le_add le_rfl hc) (h s F P hs hsize)
 
 #print axioms divisorHeightBound_mono
 #print axioms discBound_mono
