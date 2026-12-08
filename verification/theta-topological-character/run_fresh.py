@@ -126,6 +126,24 @@ class FreshThetaAudit(base.ThetaAudit):
             priorTheoremAcceptanceReused=False,
         )
 
+    def verified_foundation(self):
+        foundation = environment.verify_fresh_environment(
+            self.repo, self.options.fresh_environment,
+            self.options.dependency_objects)
+        if foundation.get("accepted") is not True:
+            raise ValueError("This run's source-built dependency foundation was not accepted.")
+        if foundation.get("sourceCommit") != serial.SOURCE_COMMIT:
+            raise ValueError("The source-built foundation belongs to a different theorem checkout.")
+        for key, variable in (("runId", "GITHUB_RUN_ID"), ("runAttempt", "GITHUB_RUN_ATTEMPT"),
+                              ("workflowSha", "GITHUB_SHA")):
+            if str(foundation.get(key)) != os.environ.get(variable):
+                raise ValueError(f"The foundation is not from this workflow execution: {key}")
+        if foundation.get("mathlibCommit") != serial.MATHLIB_COMMIT:
+            raise ValueError("The fresh Mathlib source revision differs from the accepted theta pin.")
+        if serial.LEAN_COMMIT not in foundation.get("leanVersion", ""):
+            raise ValueError("The fresh foundation uses a different pinned compiler.")
+        return foundation
+
     def setup(self):
         if self.records or any(self.objects.iterdir()):
             raise ValueError("The clean theta closure requires an empty project-object directory.")
@@ -144,21 +162,7 @@ class FreshThetaAudit(base.ThetaAudit):
         if self.capture(["git", "rev-parse", "HEAD"]) != serial.SOURCE_COMMIT:
             raise ValueError("The original mathematical source pin changed.")
 
-        foundation = environment.verify_fresh_environment(
-            self.repo, self.options.fresh_environment,
-            self.options.dependency_objects)
-        if foundation.get("accepted") is not True:
-            raise ValueError("This run's source-built dependency foundation was not accepted.")
-        if foundation.get("sourceCommit") != serial.SOURCE_COMMIT:
-            raise ValueError("The source-built foundation belongs to a different theorem checkout.")
-        for key, variable in (("runId", "GITHUB_RUN_ID"), ("runAttempt", "GITHUB_RUN_ATTEMPT"),
-                              ("workflowSha", "GITHUB_SHA")):
-            if str(foundation.get(key)) != os.environ.get(variable):
-                raise ValueError(f"The foundation is not from this workflow execution: {key}")
-        if foundation.get("mathlibCommit") != serial.MATHLIB_COMMIT:
-            raise ValueError("The fresh Mathlib source revision differs from the accepted theta pin.")
-        if serial.LEAN_COMMIT not in foundation.get("leanVersion", ""):
-            raise ValueError("The fresh foundation uses a different pinned compiler.")
+        foundation = self.verified_foundation()
         self.prefix = Path(foundation["leanPrefix"])
         self.lean = self.prefix / "bin/lean"
         self.env.update(

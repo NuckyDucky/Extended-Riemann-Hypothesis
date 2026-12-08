@@ -103,6 +103,9 @@ jobs:
         compression-level: 3
         retention-days: 30
   foundation:
+    # A narrowly marked checkpoint repair uses the separate diagnostic job below.
+    # Ordinary pushes and workflow_dispatch retain the full clean build.
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[theta-checkpoint-repair]') }}
     name: Build Mathlib and all support packages from source
     needs:
     - preflight
@@ -227,3 +230,74 @@ jobs:
         include-hidden-files: true
         compression-level: 3
         retention-days: 30
+
+  checkpoint-repair:
+    name: Resume exact theta repair from authenticated completed artifacts
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[theta-checkpoint-repair]') }}
+    needs: [preflight]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: audited
+          ref: 388230f992d2b49255e26b648716bc497be9a781
+          persist-credentials: false
+      - name: Prepare ephemeral runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h . "$RUNNER_TEMP"
+          free -h
+      - uses: ./control/verification/full-rebuild
+      - name: Check exact artifact metadata and retrieve pinned archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/theta-inputs"
+          cd "$RUNNER_TEMP/theta-inputs"
+          python3 - <<'PY'
+          import json, subprocess
+          pins=[(16140176795,2738952374,"6f04ed8dd22f9e6bcfabb7f011a79ee32c9e868cb1c5f917e133d52b9d38d4b0"),
+                (16145053385,182169347,"5ef699eaf3bd029a0b18af920de688146cdfef350fd33b590ff957a4cdf69467")]
+          for aid,size,sha in pins:
+              d=json.loads(subprocess.check_output(["gh","api",f"repos/NuckyDucky/Extended-Riemann-Hypothesis/actions/artifacts/{aid}"]))
+              assert d["id"]==aid and not d["expired"] and d["size_in_bytes"]==size and d["digest"]=="sha256:"+sha
+              assert d["workflow_run"]["id"]==47972932602
+              assert d["workflow_run"]["head_sha"]=="4e9c990ff74e7ec2f1aef4b46776b58dd9244651"
+          PY
+          for id in 16140176795 16145053385; do
+            curl --fail --silent --show-error --location --retry 2 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              -o "$id.zip" "https://api.github.com/repos/NuckyDucky/Extended-Riemann-Hypothesis/actions/artifacts/$id/zip"
+          done
+          echo '6f04ed8dd22f9e6bcfabb7f011a79ee32c9e868cb1c5f917e133d52b9d38d4b0  16140176795.zip' | sha256sum --check
+          echo '5ef699eaf3bd029a0b18af920de688146cdfef350fd33b590ff957a4cdf69467  16145053385.zip' | sha256sum --check
+      - name: Rebuild every adapter with existing verified dependency objects
+        run: |
+          timeout --signal=TERM --kill-after=45s 19000s python3 control/verification/theta-topological-character/resume_checkpoint.py \
+            --repo audited --changes control --evidence "$RUNNER_TEMP/theta-repair" \
+            --objects "$RUNNER_TEMP/theta-repair-objects" --work "$RUNNER_TEMP/theta-recovery" \
+            --foundation-zip "$RUNNER_TEMP/theta-inputs/16140176795.zip" \
+            --theta-zip "$RUNNER_TEMP/theta-inputs/16145053385.zip"
+      - name: Preserve actual diagnostic results and new objects
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: theta-checkpoint-repair-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/theta-repair
+            ${{ runner.temp }}/theta-repair-objects
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 3

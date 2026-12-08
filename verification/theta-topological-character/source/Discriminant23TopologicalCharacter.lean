@@ -68,14 +68,14 @@ theorem discriminant23FiniteIdeleCharacter_isLocallyConstant :
       {b : (𝔸f F23)ˣ |
         discriminant23FiniteIdeleCharacter b = discriminant23FiniteIdeleCharacter a} := by
     ext b
-    simp only [Set.mem_setOf_eq, map_div]
+    simp only [Set.mem_ofPred_eq, map_div]
     constructor
     · intro hb
       have hm := congrArg
         (fun z : Circle => z * discriminant23FiniteIdeleCharacter a) hb
       simpa only [div_mul_cancel, one_mul] using hm
     · intro hb
-      rw [hb, div_self]
+      rw [hb, div_self']
   change IsOpen {b : (𝔸f F23)ˣ |
     discriminant23FiniteIdeleCharacter b = discriminant23FiniteIdeleCharacter a}
   rw [← hfiber]
