@@ -29,7 +29,7 @@ local notation "ω" => discriminant23Omega
 
 attribute [local instance] discriminant23CMType
 
-local notation "σ" => (IsCMField.ringOfIntegersComplexConj F23).toRingEquiv
+local notation "σ" => AlgEquiv.toRingEquiv (IsCMField.ringOfIntegersComplexConj F23)
 
 /-- The actual CM conjugation sends the existing integral generator to its
 other quadratic root. -/
@@ -37,7 +37,9 @@ theorem discriminant23Omega_complexConj : σ ω = 1 - ω := by
   let e : F23 →+* ℂ := Classical.choice (inferInstance : Nonempty (F23 →+* ℂ))
   let z : ℂ := e (ω : F23)
   have hw : (ω : F23) ^ 2 = (ω : F23) - 6 := by
-    exact_mod_cast discriminant23Omega_sq
+    change (algebraMap (𝓞 F23) F23 ω) ^ 2 = algebraMap (𝓞 F23) F23 ω - 6
+    simpa only [map_pow, map_sub, map_ofNat] using
+      congrArg (algebraMap (𝓞 F23) F23) discriminant23Omega_sq
   have hz : z ^ 2 = z - 6 := by
     simpa only [map_pow, map_sub, map_ofNat] using congrArg e hw
   have hre : z.re * z.re - z.im * z.im = z.re - 6 := by
