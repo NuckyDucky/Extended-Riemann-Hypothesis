@@ -1,0 +1,94 @@
+name: ERH seventh-pass exact boundary and quantitative interfaces
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - '.github/workflows/erh-seventh-pass-interfaces.yml'
+      - 'verification/formal-target-integration/hosted/seventh-pass/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erh-seventh-pass-interfaces
+  cancel-in-progress: false
+
+jobs:
+  interface:
+    name: ${{ matrix.module }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - module: ERHPoleResidue
+            target: ExtendedRiemannHypothesis
+          - module: BombieriBudgetTransport
+            target: BombieriLangHypersurface
+    env:
+      LEAN_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      CANDIDATE: ${{ matrix.module }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Verify immutable source specifications
+        run: python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+      - uses: ./verification/full-rebuild
+      - name: Prepare exact pinned Mathlib diagnostic dependencies
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile exact target and new candidate; independently replay new object and audit all owned declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/verification/formal-target-integration"
+          out="$RUNNER_TEMP/seventh-pass"
+          mkdir -p "$out/objects/FormalTargets"
+          src="$root/hosted/seventh-pass/$CANDIDATE.lean"
+          target="$root/FormalTargets/$TARGET.lean"
+          printf '%s\n' "$GITHUB_SHA" > "$out/control-commit.txt"
+          cp "$src" "$out/"
+          sha256sum "$src" "$target" > "$out/source-sha256.txt"
+          export LEAN_PATH="$out/objects:$(lake env printenv LEAN_PATH)"
+          lean_run() {
+            local budget
+            budget="$(PYTHONPATH="$root" python3 -c 'import overlap_diagnostics as c; from pathlib import Path; import sys; s=c.resource_snapshot(Path(sys.argv[1])); assert s["leanBudgetMiB"] >= c.MIN_LEAN_MIB and s["freeDiskMiB"] >= 2048, s; print(min(12000,s["leanBudgetMiB"]))' "$out")"
+            timeout --signal=TERM --kill-after=30s 600s lean -j1 "-M$budget" --tstack=65536 "$@"
+          }
+          lean_run --root="$root" -o "$out/objects/FormalTargets/$TARGET.olean" "$target" 2>&1 | tee "$out/target-compile.txt"
+          lean_run --root="$root/hosted/seventh-pass" -o "$out/objects/$CANDIDATE.olean" "$src" 2>&1 | tee "$out/candidate-compile.txt"
+          test -f "$out/objects/$CANDIDATE.olean"
+          if grep -E 'sorryAx|declaration uses .sorry.' "$out/candidate-compile.txt"; then exit 1; fi
+          sha256sum "$out/objects/$CANDIDATE.olean"* > "$out/object-family-sha256.txt"
+          ERH_BATCH_MODULE="$CANDIDATE" ERH_BATCH_OLEAN="$out/objects/$CANDIDATE.olean" lean_run "$GITHUB_WORKSPACE/verification/stable-prime-horn-all-ranks/ReplayOne.lean" 2>&1 | tee "$out/replay.txt"
+          test "$(grep -Fxc "KERNEL_REPLAY $CANDIDATE" "$out/replay.txt")" -eq 1
+          sha256sum --check "$out/object-family-sha256.txt"
+          lean_run --root="$GITHUB_WORKSPACE/verification/full-rebuild" -o "$out/objects/FullRebuildAudit.olean" "$GITHUB_WORKSPACE/verification/full-rebuild/FullRebuildAudit.lean" 2>&1 | tee "$out/auditor-compile.txt"
+          printf '%s\n' "$CANDIDATE" > "$out/root-modules.txt"
+          printf 'import %s\nimport FullRebuildAudit\n#full_rebuild_audit "%s"\n' "$CANDIDATE" "$out/declaration-audit.json" > "$out/AuditCandidate.lean"
+          ERH_ROOT_MODULES_FILE="$out/root-modules.txt" lean_run "$out/AuditCandidate.lean" 2>&1 | tee "$out/dense-audit.txt"
+          python3 - "$out" "$CANDIDATE" <<'PY'
+          import json,sys
+          from pathlib import Path
+          o=Path(sys.argv[1]); name=sys.argv[2]
+          a=json.loads((o/"declaration-audit.json").read_text())
+          assert a["accepted"] and a["rootModules"]==[name] and a["allTransitivePrivateBodiesLoaded"]
+          assert set(a["actualAxioms"]) <= {"propext","Classical.choice","Quot.sound"} and a["additionalAxioms"]==[]
+          (o/"receipt.json").write_text(json.dumps({"module":name,"controlCommit":(o/"control-commit.txt").read_text().strip(),"compiled":True,"independentObjectReplay":True,"denseAuditPassed":True,"supportOnly":True,"closesEdge":False,"proofAcceptanceIssued":False},indent=2))
+          PY
+      - name: Preserve scoped mathematical evidence and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: seventh-pass-${{ matrix.module }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/seventh-pass
+          if-no-files-found: warn
+          retention-days: 30
