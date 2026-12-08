@@ -22,8 +22,6 @@ theorem regularized_value_at_one (F : Type) [Field F] [NumberField F]
   filter_upwards [self_mem_nhdsWithin] with x hx
   have hx' : 1 < (x : ℂ).re := hx
   rw [hmatch (x : ℂ) hx']
-  push_cast
-  <;> rfl
 
 theorem regularized_one_ne_zero (F : Type) [Field F] [NumberField F]
     (Z : ℂ → ℂ) (hZ : ContinuousAt Z 1)
