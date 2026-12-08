@@ -28,6 +28,7 @@ RESIDUE = "86b7f4f4eeebdb3576a0d5730c765f74253db785"
 PROVIDER_CONTROL = "488e48108395365c57f9f3ae57a84053dab59e7c"
 PROVIDER_RUN = "47712239783"
 NINTH = "verification/formal-target-integration/local/ninth-pass/"
+INITIAL_CONTROL = "f6ea4758da847ea2e8f4e3491ec4bbe22501f446"
 FORMAL = "verification/formal-target-integration/"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 ARTIFACTS = {
@@ -78,9 +79,12 @@ def main():
     ap.add_argument("--artifact-dir", type=Path)
     ap.add_argument("--memory-mib", type=int, default=18000)
     ap.add_argument("--preflight-only", action="store_true")
+    ap.add_argument("--resume-from", type=Path, help="Reuse the exact successful records from the original ninth-pass checkpoint.")
     ap.add_argument("--upload", action="store_true")
     a = ap.parse_args()
     require(re.fullmatch(r"[0-9a-f]{40}", a.pilot_commit), "Use the full pinned commit")
+    checkpoint = a.resume_from.resolve(strict=True) if a.resume_from else None
+    old_s = read(checkpoint / "summary.json") if checkpoint else None
     repo = Path.cwd().resolve()
     local_root = Path.home() / "ERH-Local"
     cache = (a.artifact_dir or local_root / "axiom-provider-inputs").resolve()
@@ -200,6 +204,32 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         raw = pinned(ref, path)
         file.write_bytes(raw)
+        if old_s is not None and name in old_s["records"]:
+            rec = old_s["records"][name]
+            old_file = checkpoint / "source" / relative
+            old_obj = checkpoint / "objects" / relmod(name)
+            old_log = checkpoint / "logs" / ("compile-" + name + ".txt")
+            require(rec["sourceCommit"] == ref and rec["source"] == path
+                    and old_file.read_bytes() == raw
+                    and rec["sourceSHA256"] == digest(file)
+                    and digest(old_log) == rec["compileLogSHA256"]
+                    and not BAD.search(old_log.read_text(encoding="utf-8", errors="replace")),
+                    "Checkpoint source or compile log differs: " + name)
+            old_family = {p.name:digest(p) for p in sorted(old_obj.parent.glob(old_obj.name + "*"))
+                          if p.is_file() and not p.is_symlink()
+                          and (p.name == old_obj.name or p.name.startswith(old_obj.name + "."))}
+            require(old_obj.is_file() and old_family == rec["objects"],
+                    "Checkpoint object family differs: " + name)
+            for member, sha in old_family.items():
+                target = dest.parent / member
+                require(not target.exists(), "Unexpected existing checkpoint target: " + member)
+                shutil.copyfile(old_obj.parent / member, target)
+                require(digest(target) == sha, "Checkpoint staged bytes differ")
+            shutil.copyfile(old_log, logs / old_log.name)
+            summary["records"][name] = rec
+            state()
+            print("REUSED ninth-pass checkpoint object " + name, flush=True)
+            return dest
         log = lean(["--root=" + str(src), "-o", dest, file], "compile-" + name)
         require(dest.is_file(), "Missing compiled object: " + name)
         family = {p.name:digest(p) for p in sorted(dest.parent.glob(dest.name + "*"))
@@ -232,6 +262,22 @@ def main():
         config = repo / "lakefile.dottie-local.toml"
         require(config.is_file(), "Existing Dottie Lake configuration missing")
         summary["localLakeSHA256"] = digest(config)
+        if old_s is not None:
+            require(old_s["schema"] == summary["schema"] and old_s["controlCommit"] == INITIAL_CONTROL
+                    and old_s["original"] == ORIGINAL and old_s["lean"] == version
+                    and old_s["localLakeSHA256"] == summary["localLakeSHA256"]
+                    and old_s["providerRun"] == PROVIDER_RUN
+                    and old_s["providerControl"] == PROVIDER_CONTROL
+                    and old_s["providerArtifactAuthenticated"] is True
+                    and old_s["providerFamiliesAuthenticated"] is True
+                    and old_s["providerWindowsEntryReplayPassed"] is True
+                    and old_s["assemblyEquivalenceAccepted"] is False
+                    and set(old_s["records"]) == {"FormalTargets.ExtendedRiemannHypothesis",
+                        "Exploratory.ERHFieldOverlap", "ERHPoleResidue"},
+                    "Resume checkpoint is not the original three-module ninth-pass failure")
+            summary["resumeFrom"] = str(checkpoint)
+            summary["priorSummarySHA256"] = digest(checkpoint / "summary.json")
+            state()
         local_path = cap("lake", "-f", config, "env", "pwsh", "-NoProfile",
                          "-Command", "$env:LEAN_PATH").decode().strip()
         require(local_path, "Empty existing LEAN_PATH")
@@ -317,8 +363,95 @@ def main():
             require(present == set(family), "Unexpected Axiom object sidecar: " + n)
         summary["providerFamiliesAuthenticated"] = True
         summary["providerObjectFamilies"] = families
+        if old_s is not None:
+            require(old_s["providerReceiptSHA256"] == summary["providerReceiptSHA256"]
+                    and old_s["providerObjectFamilies"] == families,
+                    "Prior provider receipt or object family inventory differs")
+            for n in (QUANT, MAIN):
+                old_log = checkpoint / "logs" / ("replay-" + n + ".txt")
+                require(digest(old_log) == old_s["replays"][n]
+                        and old_log.read_text(encoding="utf-8", errors="replace").splitlines().count(
+                            "KERNEL_REPLAY " + n) == 1,
+                        "Prior provider replay receipt differs: " + n)
+                shutil.copyfile(old_log, logs / ("prior-" + old_log.name))
+            summary["priorProviderEntryReplaysAuthenticated"] = True
         state()
         print("AXIOM_EXISTING_FIVE_FAMILIES_AUTHENTICATED", flush=True)
+
+        # Lean 4.35 findWithExt selects the first directory containing the
+        # module's TOP-LEVEL namespace, not the first file matching its full
+        # path. A provider-only DedekindZetaZeroFree/ shadows the complete
+        # local Dottie library. Build an isolated union of the exact original
+        # effective namespace and the five authenticated provider families.
+        # No edits, deletion, or writes to the original Lake or provider stores.
+        namespace = "DedekindZetaZeroFree"
+        local_owner = next((p for p in [*cache_paths, prefix / "lib/lean"]
+            if (p / namespace).is_dir() or (p / (namespace + ".olean")).is_file()), None)
+        require(local_owner is not None, "No existing effective DedekindZetaZeroFree library root")
+        required_analytic = Path(namespace) / "LFunctions/Dedekind/HolomorphicContinuation.olean"
+        require((local_owner / required_analytic).is_file(),
+                "The original effective local root itself lacks HolomorphicContinuation: " + str(local_owner))
+        overlay = out / "unified-imports"
+        overlay.mkdir()
+        manifest = {}
+        provider_paths = {relative for family in families.values() for relative in family}
+        overridden_modules = [family_path(n) for n in (QUANT, MAIN)]
+
+        def place(original, relative, role, expected=None):
+            target = overlay / relative
+            require(not target.exists() and original.is_file() and not original.is_symlink(),
+                    "Unexpected overlay collision or unsafe input: " + str(relative))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            sha = expected or digest(original)
+            if expected is not None:
+                require(digest(original) == expected, "Overlay provider object changed")
+            try:
+                os.link(original, target)
+            except OSError:
+                shutil.copyfile(original, target)
+                require(digest(target) == sha, "Overlay copied bytes differ: " + str(relative))
+            manifest[relative.as_posix()] = {"source":str(original), "role":role,
+                "sha256":sha, "bytes":target.stat().st_size}
+
+        def is_kernel_file(file):
+            return file.name.endswith((".olean", ".olean.private", ".olean.server", ".ir", ".ir.sig"))
+
+        def is_overridden(relative):
+            value = relative.as_posix()
+            # The provider owns the entire two module families, including
+            # the absence of any old IR or old private/server object.
+            return any(value == name or value.startswith(name + ".")
+                or value in {name[:-6] + ".ir", name[:-6] + ".ir.sig"}
+                for name in overridden_modules)
+
+        local_namespace = local_owner / namespace
+        local_files = list(local_namespace.rglob("*")) if local_namespace.is_dir() else []
+        local_files += [p for p in local_owner.glob(namespace + ".*") if p.is_file()]
+        for original in sorted(set(local_files)):
+            if not original.is_file() or not is_kernel_file(original):
+                continue
+            relative = original.relative_to(local_owner)
+            if is_overridden(relative):
+                continue
+            place(original, relative, "existing-local-effective-namespace")
+        for n in FAMILIES:
+            for relative, sha in families[n].items():
+                place(staged / Path(relative), Path(relative), "authenticated-axiom-provider", sha)
+        require(required_analytic.as_posix() in manifest
+                and provider_paths <= set(manifest), "Incomplete unified import inventory")
+        require(all(manifest[x]["role"] == "authenticated-axiom-provider" for x in provider_paths),
+                "Provider shadowed in unified import inventory")
+        overlay_manifest = out / "unified-import-manifest.json"
+        save(overlay_manifest, manifest)
+        summary["unifiedImportManifestSHA256"] = digest(overlay_manifest)
+        summary["unifiedImportNamespaceOwner"] = str(local_owner)
+        summary["unifiedImportObjectFiles"] = len(manifest)
+        summary["unifiedImportProviderFiles"] = len(provider_paths)
+        search = [objs, overlay, *cache_paths, prefix / "lib/lean"]
+        env["LEAN_PATH"] = os.pathsep.join(map(str, search))
+        summary["leanPath"] = list(map(str, search))
+        state()
+        print("UNIFIED_AXIOM_DOTTIE_NAMESPACE_READY: " + str(len(manifest)) + " files", flush=True)
         # This preflight is the actual platform compatibility test. No original
         # 113k-declaration candidate replay is repeated. Replay the two small
         # public entry objects and require their exact paths under Windows Lean.
@@ -326,12 +459,34 @@ def main():
             "verification/stable-prime-horn-all-ranks/ReplayOne.lean"))
         preflight = src / "ProviderWindowsPreflight.lean"
         preflight.write_text("import DedekindZetaZeroFree.Main\n"
+            "import DedekindMixedTheta\n"
+            "import Lean\n"
             "#check @DedekindZetaZeroFree.dedekindZeta_ne_zero\n"
-            "#print axioms DedekindZetaZeroFree.dedekindZeta_ne_zero\n",
+            "#check @FieldTarget.exists_dedekind_continuation_with_mixedTheta\n"
+            "#print axioms DedekindZetaZeroFree.dedekindZeta_ne_zero\n"
+            "#print axioms FieldTarget.exists_dedekind_continuation_with_mixedTheta\n"
+            "open Lean in\n"
+            "#eval (show IO Unit from do\n"
+            "  let root := System.FilePath.mk " + json.dumps(overlay.as_posix()) + "\n"
+            "  for n in [" + ", ".join("`" + n for n in FAMILIES) +
+                ", `DedekindZetaZeroFree.LFunctions.Dedekind.HolomorphicContinuation] do\n"
+            "    let actual ← IO.FS.realPath (← Lean.findOLean n)\n"
+            "    let expected ← IO.FS.realPath (Lean.modToFilePath root n \"olean\")\n"
+            "    unless actual == expected do\n"
+            "      throw (IO.userError s!\"Unexpected unified import owner: {n}: {actual}\")\n"
+            "    IO.println s!\"UNIFIED_OWNER_PASS {n}\")\n",
             encoding="utf-8")
-        lean([preflight], "axiom-windows-import-preflight")
+        # The combined import is a fresh test of both real environments.
+        # Replaying only the two small public entries again under the union
+        # checks this changed import layout, not the original candidate.
+        combined_log = lean([preflight], "axiom-windows-import-preflight")
+        combined_text = combined_log.read_text(encoding="utf-8", errors="replace")
+        for n in (*FAMILIES, "DedekindZetaZeroFree.LFunctions.Dedekind.HolomorphicContinuation"):
+            require(combined_text.splitlines().count("UNIFIED_OWNER_PASS " + n) == 1,
+                    "Missing exact combined import owner: " + n)
+        summary["unifiedImportPreflightPassed"] = True
         for n in (QUANT, MAIN):
-            replay(n, staged / relmod(n))
+            replay(n, overlay / relmod(n))
         summary["providerWindowsEntryReplayPassed"] = True
         state()
         print("AXIOM_PROVIDER_WINDOWS_ENTRY_REPLAY_PASS", flush=True)
@@ -372,7 +527,9 @@ def main():
                     "Missing actual proof dependency path: " + n)
         for n in FAMILIES:
             for relative, sha in families[n].items():
-                require(digest(staged / Path(relative)) == sha, "Provider object changed: " + relative)
+                require(digest(staged / Path(relative)) == sha
+                        and digest(overlay / Path(relative)) == sha,
+                        "Provider object changed: " + relative)
         summary.update(denseAuditPassed=True, auditReportSHA256=digest(report),
             actualAxioms=audit["actualAxioms"], reachableDeclarations=audit["reachableDeclarations"],
             actualAxiomProviderDependencyVerified=True, actualResidueDependencyVerified=True,
@@ -399,7 +556,8 @@ def main():
             seven = shutil.which("7z.exe") or str(Path(os.environ["ProgramFiles"]) / "7-Zip/7z.exe")
             subprocess.run([seven, "a", "-t7z", "-mx=5", str(archive),
                 "summary.json", "declaration-audit.json", "root-modules.txt", "source", "objects", "logs",
-                "axiom-compatible-provider-receipt.json", "import-object-manifest.json"],
+                "axiom-compatible-provider-receipt.json", "import-object-manifest.json",
+                "unified-import-manifest.json"],
                 cwd=out, check=True)
             subprocess.run([seven, "t", str(archive)], cwd=out, check=True)
             sha = digest(archive)

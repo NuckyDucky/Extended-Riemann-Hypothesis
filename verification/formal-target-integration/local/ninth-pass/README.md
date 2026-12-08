@@ -16,3 +16,19 @@ an equivalence with universal DedekindZetaRH, not a proof of that proposition.
 The original project checkout remains unchanged. The independent evidence
 archive excludes the large original provider objects; their receipt and manifest
 are retained. A publishing error does not invalidate mathematical acceptance.
+
+## First Windows continuation repair
+
+The original ninth-pass checkpoint passed exact provider authentication and both
+public-entry replays, then failed at DedekindZetaRegularization because Lean's
+findWithExt selects the first directory containing the top-level module root.
+The partial staged DedekindZetaZeroFree namespace hid the local compiled
+HolomorphicContinuation. The repair creates a separate, source-preserving
+unified object namespace, using the effective original local root and all five
+exact provider families. It checks the actual module resolution in Lean and
+replays the two small public entries under the changed environment. The large
+transport is not repeated. The --resume-from option authenticates and copies
+the three successful compiled module families from the initial failed checkpoint.
+No mathematical claim, theorem source, or verification gate is changed.
+The new import manifest is included in the resulting evidence archive; the
+large temporary unified import directory is not packaged.
