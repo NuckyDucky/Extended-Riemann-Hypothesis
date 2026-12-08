@@ -164,7 +164,10 @@ def run(repo, inputs, inventory, out):
             "The Step 1 inventory bytes changed")
     targets = read_targets(inventory.decode("utf-8"))
     out.mkdir(parents=True, exist_ok=False)
-    pins = inputs["branchPins"] + inputs["historicalPins"]
+    integration_commit = git(repo, "rev-parse", "HEAD").decode().strip()
+    pins = inputs["branchPins"] + inputs["historicalPins"] + [
+        {"name": "current-integration-revision", "sha": integration_commit}]
+
     path_versions = collections.defaultdict(dict)
     lean_sources = collections.defaultdict(list)
     summaries = []
@@ -224,6 +227,18 @@ def run(repo, inputs, inventory, out):
                            "versions":[{"object":blob,"mode":mode,"kind":kind,"pins":names}
                                        for (mode,kind,blob),names in sorted(versions.items())],
                            "reason":"Review exact differing revisions before consolidation"})
+    migration_plan = HERE / "first-pass-migration.json"
+    if migration_plan.is_file():
+        migration = json.loads(migration_plan.read_text())
+        revisions = {row["path"]: row for row in second if "path" in row}
+        for row in migration["secondPass"]:
+            path = row["path"]
+            if path in revisions:
+                revisions[path]["migrationReview"] = row
+            else:
+                second.append({"id":"revision:"+hashlib.sha256(path.encode()).hexdigest()[:24],
+                               "path":path,"category":row["category"],"status":"open",
+                               "migrationReview":row,"proofAccepted":False})
     second.append({"id":"input:full-step1-package","category":"source_transport","status":"open",
                    "reason":"Full source-only package and registry must pass authenticated intake"})
     second.append({"id":"cross-target:second-pass","category":"mandatory_revisit","status":"open",

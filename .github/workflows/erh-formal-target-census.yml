@@ -32,6 +32,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s verification/formal-target-integration/tests -v
+          if test -f verification/formal-target-integration/first-pass-migration.json; then
+            python3 verification/formal-target-integration/verify_staging.py
+          fi
           python3 - <<'PY'
           import json, subprocess
           from pathlib import Path
