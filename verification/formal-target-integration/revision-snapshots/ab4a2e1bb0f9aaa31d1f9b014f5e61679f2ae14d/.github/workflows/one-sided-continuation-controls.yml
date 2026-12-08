@@ -1,0 +1,29 @@
+name: One-sided continuation control tests
+'on':
+  push:
+    branches: ['audit/one-sided-fetch-fix-*']
+    paths:
+      - '.github/workflows/one-sided-continuation-controls.yml'
+      - 'verification/one-sided-field-continuation/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  continuation-controls:
+    if: github.repository == 'NuckyDucky/Extended-Riemann-Hypothesis' && startsWith(github.ref, 'refs/heads/audit/one-sided-fetch-fix-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Check source boundaries, acceptance guards and relative checkout execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B -m unittest discover -s verification/one-sided-field-continuation/tests -v
+

@@ -159,6 +159,35 @@ def load_blobs(repo, blobs):
         proc.stdin.close()
         require(proc.wait() == 0, "Git object reader failed")
 
+
+def revision_diffs(repo, out):
+    manifest_path = HERE / "revision-snapshots.json"
+    if not manifest_path.exists():
+        return []
+    manifest = json.loads(manifest_path.read_text())
+    reviews = []
+    patches = out / "revision-diffs"
+    patches.mkdir()
+    for row in manifest["rows"]:
+        versions = row["versions"]
+        anchor = next((v for v in versions if v["activeOriginal"]), versions[0])
+        review = {"id":"revision:"+hashlib.sha256(row["path"].encode()).hexdigest()[:24],
+                  "path":row["path"],"category":row["category"],
+                  "status":"preserved_pending_canonical_review","anchor":anchor["sha"],
+                  "versions":versions,"comparisons":[],"proofAccepted":False}
+        for version in versions:
+            if version["sha"] == anchor["sha"]:
+                continue
+            data = git(repo,"diff","--no-ext-diff","--no-color",anchor["sha"],version["sha"])
+            name = review["id"].split(":")[1]+"-"+version["sha"]+".patch"
+            (patches/name).write_bytes(data)
+            review["comparisons"].append({"baseBlob":anchor["sha"],"otherBlob":version["sha"],
+                "patch":"revision-diffs/"+name,"patchSha256":hashlib.sha256(data).hexdigest(),
+                "bytes":len(data),"scope":"exact source diff only; canonical selection and Lean review still required"})
+        reviews.append(review)
+    write(out/"revision-reviews.json",reviews)
+    return reviews
+
 def run(repo, inputs, inventory, out):
     require(hashlib.sha256(inventory).hexdigest() == inputs["inventory"]["sha256"],
             "The Step 1 inventory bytes changed")
@@ -239,6 +268,11 @@ def run(repo, inputs, inventory, out):
                 second.append({"id":"revision:"+hashlib.sha256(path.encode()).hexdigest()[:24],
                                "path":path,"category":row["category"],"status":"open",
                                "migrationReview":row,"proofAccepted":False})
+    reviews = revision_diffs(repo, out)
+    by_path = {r["path"]:r for r in reviews}
+    for row in second:
+        if row.get("path") in by_path:
+            row["revisionPreservation"] = by_path[row["path"]]
     second.append({"id":"input:full-step1-package","category":"source_transport","status":"open",
                    "reason":"Full source-only package and registry must pass authenticated intake"})
     second.append({"id":"cross-target:second-pass","category":"mandatory_revisit","status":"open",
@@ -252,7 +286,7 @@ def run(repo, inputs, inventory, out):
              "targetRoots":41,"outerClauses":110,"supplementaryTargets":1,
              "targetsWithLexicalLeads":sum(bool(edges[t["targetId"]]) for t in targets),
              "candidateEdges":sum(map(len,edges.values())),
-             "secondPassEntries":len(second),**counts,"leanElaborationPerformed":False,
+             "secondPassEntries":len(second),"preservedRevisionPaths":len(reviews),**counts,"leanElaborationPerformed":False,
              "proofAcceptanceIssued":False}
     require(counts["leanBlobsScanned"]==len(lean_sources), "Source census incomplete")
     write(out / "summary.json",summary)

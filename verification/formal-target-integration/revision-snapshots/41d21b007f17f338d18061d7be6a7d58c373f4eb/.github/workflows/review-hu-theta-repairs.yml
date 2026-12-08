@@ -1,0 +1,50 @@
+name: Review Hu and theta repair controls
+
+on:
+  push:
+    branches:
+      - 'fix/hu-manifest-theta-*'
+    paths:
+      - 'verification/hu-fresh-provider/**'
+      - 'verification/theta-topological-character/**'
+      - 'verification/theta-cm-character/stage.json'
+      - 'verification/theta-conjugation-character/stage.json'
+      - '.github/workflows/review-hu-theta-repairs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    name: Hu metadata fixtures and theta source pin integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Exercise Hu proof-object and rejection controls
+        run: |
+          python3 -m py_compile verification/hu-fresh-provider/run_fresh.py
+          python3 -m unittest discover -s verification/hu-fresh-provider/tests -p 'test_*.py' -v
+      - name: Validate updated exact theta source fingerprints
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          source = Path('verification/theta-topological-character/source/Discriminant23TopologicalCharacter.lean')
+          blob = subprocess.check_output(['git', 'hash-object', str(source)], text=True).strip()
+          content = source.read_bytes()
+          sha256 = hashlib.sha256(content).hexdigest()
+          expected = {'gitBlob': blob, 'sha256': sha256, 'bytes': len(content)}
+          for path in ('verification/theta-cm-character/stage.json',
+                       'verification/theta-conjugation-character/stage.json'):
+              stage = json.loads(Path(path).read_text(encoding='utf-8'))
+              matches = [item for item in stage['protectedInputs'] if
+                         item.get('path') == str(source)]
+              if len(matches) != 1 or matches[0]['fingerprint'] != expected:
+                  raise SystemExit(f'Incorrect theta source fingerprint in {path}')
+              print(f'PIN_MATCH {path} {sha256}')
+          PY

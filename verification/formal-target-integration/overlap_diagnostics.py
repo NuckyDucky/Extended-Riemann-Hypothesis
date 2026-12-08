@@ -295,35 +295,69 @@ def run(out):
                 groups[(anchor["root"],other["root"])].append(edge)
     # Keep independent edge commands, even when other edges in the same
     # generated file fail. A failed aggregate cannot issue proof acceptance.
+    def axiom_report(log, name):
+        rows = [l for l in log.splitlines()
+                if l.startswith("'FormalTargetResearch."+name+"'")]
+        if len(rows) != 1:
+            return False, rows
+        line = rows[0]
+        if line.endswith("does not depend on any axioms"):
+            return True, rows
+        match = re.search(r"depends on axioms: \[(.*)\]$", line)
+        return bool(match and set(match.group(1).split(", ")) <=
+                    {"propext","Classical.choice","Quot.sound"}), rows
+
     def run_group(item):
         (a,b), rows = item
-        label = "overlaps-" + a + "-" + b
-        path = generated / (label.replace("-","_") + ".lean")
-        lines = ["import FormalTargets."+a,"import FormalTargets."+b,
-                 "set_option autoImplicit false","set_option maxHeartbeats 400000","namespace FormalTargetResearch"]
-        for e in rows:
-            e["sourceLine"] = len(lines)+1
-            lines.append("theorem "+e["id"]+" : @"+e["left"]["name"]+" = @"+e["right"]["name"]+" := by rfl")
-            lines.append("#print axioms "+e["id"])
-        lines.append("end FormalTargetResearch")
-        path.write_text("\n".join(lines)+"\n",encoding="utf-8")
-        rec = compile_source(label,path,generated,path.stem)
-        log = (out / rec["log"]).read_text(errors="replace")
-        for e in rows:
-            e["diagnostic"] = rec["log"]
-            e["generatedSource"] = rec["source"]
-            e["generatedSourceSha256"] = rec["sourceSha256"]
-            e["status"] = "elaborated_diagnostic" if rec["status"] == "elaborated_diagnostic" else "unresolved"
-            e["axiomOutput"] = [l for l in log.splitlines() if e["id"] in l and ("axioms" in l or "depends" in l)]
-            if e["status"] == "unresolved":
-                e["reason"] = "inspect exact compiler log and generated line; aggregate failure does not prove individual edge false"
+        base_label = "overlaps-" + a + "-" + b
+        def attempt(selected, suffix):
+            label = base_label + suffix
+            path = generated / (label.replace("-","_") + ".lean")
+            lines = ["import FormalTargets."+a,"import FormalTargets."+b,
+                     "set_option autoImplicit false","set_option maxHeartbeats 400000","namespace FormalTargetResearch"]
+            for e in selected:
+                e["sourceLine"] = len(lines)+1
+                lines.append("theorem "+e["id"]+" : @"+e["left"]["name"]+" = @"+e["right"]["name"]+" := by rfl")
+                lines.append("#print axioms "+e["id"])
+            lines.append("end FormalTargetResearch")
+            path.write_text("\n".join(lines)+"\n",encoding="utf-8")
+            rec = compile_source(label,path,generated,path.stem)
+            log = (out / rec["log"]).read_text(errors="replace")
+            errors = {int(x) for x in re.findall(r"\.lean:(\d+):\d+: error:",log)}
+            clean_candidates = []
+            for e in selected:
+                axiom_ok, reports = axiom_report(log,e["id"])
+                line = e["sourceLine"]
+                no_local_error = not ({line,line+1} & errors)
+                e.setdefault("attemptHistory",[]).append({"source":rec["source"],
+                   "sourceSha256":rec["sourceSha256"],"line":line,"diagnostic":rec["log"],
+                   "logSha256":rec["logSha256"],"groupStatus":rec["status"],
+                   "axiomOutput":reports,"declarationLineError":not no_local_error})
+                e.update(diagnostic=rec["log"],generatedSource=rec["source"],
+                    generatedSourceSha256=rec["sourceSha256"],axiomOutput=reports,
+                    status="elaborated_diagnostic" if rec["status"]=="elaborated_diagnostic" and axiom_ok else "unresolved")
+                if e["status"]=="elaborated_diagnostic":
+                    e.pop("reason",None)
+                elif rec["failureClass"]=="lean_error" and axiom_ok and no_local_error and errors and min(errors)>5:
+                    e["reason"]="clean individual report in failed group; isolated recheck required"
+                    clean_candidates.append(e)
+                else:
+                    e["reason"]="inspect exact declaration diagnostics; no mathematical rejection inferred"
+            return rec,clean_candidates
+        rec, candidates = attempt(rows,"")
+        if candidates and gate.blocked is None:
+            retry,_ = attempt(candidates,"-isolated")
+            isolated_results.append(retry)
         return rec
+    isolated_results = []
     results.extend(run_group(item) for item in sorted(groups.items()))
+    results.extend(isolated_results)
     explicit = [
         ("MordellOverlap",["EffectiveMordell"]),
         ("SkolemOverlap",["SkolemProblem","SkolemPositivity"]),
         ("ERHFieldOverlap",["ExtendedRiemannHypothesis","FieldTarget"]),
     ]
+    explicit += [["Tower_AbcInequalityRationals",["AbcInequalityFields","AbcInequalityRationals"]],["Tower_ClassGroupsAndFields",["AbcInequalityFields","ClassGroupsAndFields"]],["Tower_ErdosSzemeredi",["AbcInequalityFields","ErdosSzemeredi"]],["Tower_SkolemProblem",["AbcInequalityFields","SkolemProblem"]],["Tower_SzpiroConjecture",["AbcInequalityFields","SzpiroConjecture"]],["Tower_SzpiroConjectureSharp",["AbcInequalityFields","SzpiroConjectureSharp"]],["Tower_VojtaConjecture",["AbcInequalityFields","VojtaConjecture"]],["Curve_EffectiveMordell",["BogomolovMiyaokaYau","EffectiveMordell"]],["Curve_EffectiveShafarevich",["BogomolovMiyaokaYau","EffectiveShafarevich"]],["Curve_SharpMordellConjecture",["BogomolovMiyaokaYau","SharpMordellConjecture"]],["Curve_UniformMordellCount",["BogomolovMiyaokaYau","UniformMordellCount"]],["Curve_UniformMordellCountSharp",["BogomolovMiyaokaYau","UniformMordellCountSharp"]],["UniformMordellTransfer",["UniformMordellCount","UniformMordellCountSharp"]],["AbelianHeightTransfer",["HeightConjecture","LangSilvermanConjecture"]],["FaltingsAbelianTransfer",["EffectiveFaltings","EffectiveFaltingsCosets"]],["ProjectiveVarietyTransfer",["BombieriLangConjecture","BombieriLangHypersurface"]],["ShimuraDatumTransfer",["ZilberPinkConjecture","ZilberPinkHeights"]],["KodairaTransfer",["SzpiroConjecture","SzpiroConjectureSharp"]]]
     for module,deps in explicit:
         path=HERE/"Exploratory"/(module+".lean")
         dependencies=[by_root[d] if d!="FieldTarget" else next(r for r in results if r["id"]=="existing-FieldTarget") for d in deps]
