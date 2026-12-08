@@ -27,7 +27,7 @@ $null = New-Item -ItemType Directory -Path $src,$objects,$logs,(Join-Path $objec
 $records = [System.Collections.Generic.List[object]]::new()
 $hashes = [ordered]@{}
 $state = [ordered]@{
-    schema='erh-local-fourth-pass-pilot-v2'; original=$original; targetBaseline=$baseline;
+    schema='erh-local-fourth-pass-pilot-v3'; original=$original; targetBaseline=$baseline;
     pilotCommit=$PilotCommit; sourceRoot=$SourceRoot; leanPin=$leanPin; mathlibPin=$mathlibPin;
     requestedAnalytic=[bool]$Analytic; requestedReplay=[bool]$Replay;
     proofAcceptanceIssued=$false; denseAuditPerformed=$false; records=$records; sourceBlobHashes=$hashes
@@ -73,7 +73,8 @@ function Compile-Module([string]$module,[string]$root,[string]$file,[bool]$candi
             Where-Object { $_.Name -eq (Split-Path -Leaf $dest) -or $_.Name.StartsWith((Split-Path -Leaf $dest)+'.') } |
             Sort-Object Name | ForEach-Object { [ordered]@{name=$_.Name; sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLower()} })
     } else {
-        Get-Content -LiteralPath $log -Tail 35 | Write-Host
+        $rec.failureLogTail = @((Get-Content -LiteralPath $log -Tail 50))
+        $rec.failureLogTail | Write-Host
         # Preserve unsuccessful objects in quarantine, never in the import path.
         $q = Join-Path $out ('quarantine/' + $module)
         $null = [IO.Directory]::CreateDirectory($q)
@@ -163,6 +164,25 @@ try {
         }
         $hashes[$path] = $actual
     }
+    if ($Analytic) {
+        # Export the genuine original Hu statement/interface, not the transported proof.
+        $huInterface = 'verification/hu-native/HeckeStableChallenge.lean'
+        $idealSeries = 'vendor/dedekind-zeta-zero-free/DedekindZetaZeroFree/LFunctions/Dedekind/IdealNormSeries.lean'
+        $originalArchive = Join-Path $out 'analytic-original-source.tar'
+        & git archive --format=tar "--output=$originalArchive" $original -- $huInterface $idealSeries
+        Check-Exit 'Archive original analytic dependency sources'
+        & tar.exe -xf $originalArchive -C $src
+        Check-Exit 'Extract original analytic dependency sources'
+        foreach ($path in @($huInterface,$idealSeries)) {
+            $expected = Git-Value @('rev-parse',"${original}:$path")
+            $actual = Git-Value @('hash-object','--no-filters',(Join-Path $src $path))
+            if ($actual -ne $expected) { throw "Original analytic dependency differs: $path" }
+            $hashes[$path] = $actual
+        }
+        if ($hashes[$huInterface] -ne '3c554a6924d6cb9f0a2ccdd23559ea7d27495c53') {
+            throw 'Unexpected original HeckeStableChallenge interface blob.'
+        }
+    }
     # Obtain exactly the existing Lake search path without altering its project.
     $lakePath = (& lake -f lakefile.dottie-local.toml env pwsh -NoProfile -Command '$env:LEAN_PATH' | Out-String).Trim()
     Check-Exit 'Read existing Dottie LEAN_PATH'
@@ -209,8 +229,49 @@ try {
                 throw 'Previous right-match object inventory is missing the primary object.'
             }
             foreach ($obj in $prior.objectFamily) {
-                if ($obj.name -notmatch '^HuDottieRightMatch\.olean(?:\.[a-zA-Z0-9._-]+)?
-        if ($right) {
+                if ($obj.name -notmatch '^HuDottieRightMatch\.olean(?:\.[a-zA-Z0-9._-]+)?$') {
+                    throw 'Unexpected previous object name.'
+                }
+                $from = Join-Path (Join-Path $previous 'objects') $obj.name
+                if ((Get-FileHash -Algorithm SHA256 -LiteralPath $from).Hash.ToLower() -ne $obj.sha256) {
+                    throw "Previous object digest mismatch: $($obj.name)"
+                }
+                Copy-Item -LiteralPath $from -Destination (Join-Path $objects $obj.name)
+            }
+            $oldReplayLog = Join-Path (Join-Path $previous 'logs') 'HuDottieRightMatch.replay.txt'
+            if (@(Get-Content -LiteralPath $oldReplayLog | Where-Object { $_ -eq 'KERNEL_REPLAY HuDottieRightMatch' }).Count -ne 1) {
+                throw 'Previous independent replay marker missing.'
+            }
+            Copy-Item -LiteralPath $oldReplayLog -Destination (Join-Path $logs 'HuDottieRightMatch.prior-replay.txt')
+            Copy-Item -LiteralPath (Join-Path (Join-Path $previous 'logs') 'HuDottieRightMatch.compile.txt') -Destination (Join-Path $logs 'HuDottieRightMatch.prior-compile.txt')
+            $records.Add([ordered]@{module='HuDottieRightMatch';candidate=$true;compileOK=$true;
+                compileExit=0;reusedPriorObject=$true;sourceSHA256=$prior.sourceSHA256;
+                previousRun=$previous;objectFamily=$prior.objectFamily;
+                replayAttempted=$false;replayOK=$true;replayEvidence='prior local replay; not repeated'})
+            $state.reusedRightMatchReceiptSHA256 = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $previous 'summary.json')).Hash.ToLower()
+            Save-State
+            Write-Host 'HuDottieRightMatch: reused hash-matched prior locally replayed object.'
+            $right = $true
+        } else {
+            $right = Compile-Module 'HuDottieRightMatch' $ar (Join-Path $ar 'HuDottieRightMatch.lean') $true
+        }
+        # HeckeStableChallenge contains only the original interface and Prop,
+        # so this is a small source compilation, not a Hu proof rebuild.
+        $huPath = Join-Path $src $huInterface
+        $huOK = Compile-Module 'HeckeStableChallenge' (Split-Path -Parent $huPath) $huPath
+        $idealModule = 'DedekindZetaZeroFree.LFunctions.Dedekind.IdealNormSeries'
+        $idealRel = $idealModule.Replace('.', [IO.Path]::DirectorySeparatorChar) + '.olean'
+        $idealMatches = @($env:LEAN_PATH.Split([IO.Path]::PathSeparator) | Where-Object { $_ } |
+            ForEach-Object { Join-Path $_ $idealRel } | Where-Object { [IO.File]::Exists($_) })
+        if ($idealMatches.Count -gt 0) {
+            $state.existingIdealNormSeries = $idealMatches[0]
+            $state.existingIdealNormSeriesSHA256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $idealMatches[0]).Hash.ToLower()
+            $idealOK = $true
+        } else {
+            $idealOK = Compile-Module $idealModule (Join-Path $src 'vendor/dedekind-zeta-zero-free') (Join-Path $src $idealSeries)
+        }
+        Save-State
+        if ($right -and $huOK -and $idealOK) {
             $cond = Compile-Module 'HuDottieFiniteConditional' $ar (Join-Path $ar 'HuDottieFiniteConditional.lean') $true
             if ($cond) {
                 $checkFile = Join-Path $ar 'CheckHuDottieConditional.lean'
@@ -224,7 +285,7 @@ import HuDottieFiniteConditional
                 $null = Compile-Module 'CheckHuDottieConditional' $ar $checkFile
             } else { Skipped 'CheckHuDottieConditional' 'Conditional supplier failed' }
         } else {
-            Skipped 'HuDottieFiniteConditional' 'Right-match source failed or existing dependency missing'
+            Skipped 'HuDottieFiniteConditional' 'Right-match or exact analytic interface dependency failed'
             Skipped 'CheckHuDottieConditional' 'Conditional supplier unavailable'
         }
     }
