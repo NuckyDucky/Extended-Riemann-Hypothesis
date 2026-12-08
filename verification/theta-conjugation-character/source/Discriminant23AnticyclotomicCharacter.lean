@@ -63,12 +63,17 @@ theorem discriminant23FiniteIdeleUnitCharacter_star_locIdele
     (v : FinPlace F23) (x : (LocField v)ˣ) :
     discriminant23FiniteIdeleUnitCharacter (star (locIdele v x)) =
       (discriminant23FiniteIdeleUnitCharacter (locIdele v x))⁻¹ := by
+  have hv :
+      Valued.v ((x.map (conjLoc (u := v) (w := star v) rfl).1 :
+        (LocField (star v))ˣ) : LocField (star v)) = Valued.v (x : LocField v) := by
+    change Valued.v (conjLoc (u := v) (w := star v) rfl (x : LocField v)) =
+      Valued.v (x : LocField v)
+    exact v_conjLoc (u := v) (w := star v) rfl (x : LocField v)
   rw [star_locIdele,
     discriminant23FiniteIdeleUnitCharacter_locIdele_eq_zpow (star v)
       (x.map (conjLoc (u := v) (w := star v) rfl).1),
     discriminant23FiniteIdeleUnitCharacter_locIdele_eq_zpow v x,
-    discriminant23FiniteIdeleUnitCharacter_atUnif_star]
-  simp only [Units.coe_map, v_conjLoc, inv_zpow]
+    discriminant23FiniteIdeleUnitCharacter_atUnif_star, hv, inv_zpow]
 
 theorem discriminant23FiniteIdeleCharacter_star_locIdele
     (v : FinPlace F23) (x : (LocField v)ˣ) :
@@ -83,10 +88,13 @@ closed subgroup on which the identity holds contains every local idele. -/
 theorem discriminant23FiniteIdeleCharacter_star (a : (𝔸f F23)ˣ) :
     discriminant23FiniteIdeleCharacter (star a) =
       (discriminant23FiniteIdeleCharacter a)⁻¹ := by
-  let H : Subgroup ((𝔸f F23)ˣ) where
+  let H : Subgroup ((𝔸f F23)ˣ) := {
     carrier := {a | discriminant23FiniteIdeleCharacter (star a) =
       (discriminant23FiniteIdeleCharacter a)⁻¹}
-    one_mem' := by simp
+    one_mem' := by
+      change discriminant23FiniteIdeleCharacter (star (1 : (𝔸f F23)ˣ)) =
+        (discriminant23FiniteIdeleCharacter 1)⁻¹
+      simp only [star_one, map_one, inv_one]
     mul_mem' := by
       intro a b ha hb
       change discriminant23FiniteIdeleCharacter (star a) =
@@ -103,6 +111,7 @@ theorem discriminant23FiniteIdeleCharacter_star (a : (𝔸f F23)ˣ) :
       change discriminant23FiniteIdeleCharacter (star a⁻¹) =
         (discriminant23FiniteIdeleCharacter a⁻¹)⁻¹
       simp only [star_inv, map_inv, ha]
+  }
   have hclosed : IsClosed H.carrier :=
     isClosed_eq
       (discriminant23FiniteIdeleCharacter_continuous.comp continuous_star)
