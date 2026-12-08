@@ -68,7 +68,11 @@ private theorem exponentBound (d m : ℕ) :
     calc
       _ ≤ (u^x)^160 * u^2 :=
         Nat.mul_le_mul (Nat.pow_le_pow_left hfac 160) (Nat.pow_le_pow_left hm 2)
-      _ = u^(x*160+2) := by rw [pow_add, pow_mul]
+      _ = u^(x*160+2) := by
+        calc
+          (u^x)^160 * u^2 = u^(x*160) * u^2 :=
+            congrArg (fun y : ℕ => y * u^2) (pow_mul u x 160).symm
+          _ = u^(x*160+2) := (pow_add u (x*160) 2).symm
       _ = u^(160*x+2) := by rw [Nat.mul_comm x 160]
   have huu : u*u = 2^(2*x) := by
     calc

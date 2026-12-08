@@ -3,7 +3,7 @@ on:
   push:
     branches: ['research/formal-target-integration-20261207']
     paths:
-      - 'verification/formal-target-integration/local/fourth-pass/run-local.ps1'
+      - 'verification/formal-target-integration/local/fourth-pass/*.ps1'
       - '.github/workflows/erh-local-fourth-pass-syntax.yml'
   workflow_dispatch:
 permissions:
@@ -19,13 +19,14 @@ jobs:
       - name: Parse exact PowerShell launcher without executing it
         shell: pwsh
         run: |
-          $tokens = $null
-          $parseErrors = $null
-          $path = (Resolve-Path 'verification/formal-target-integration/local/fourth-pass/run-local.ps1').Path
-          $null = [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$parseErrors)
-          if ($parseErrors.Count -gt 0) {
-              $parseErrors | Format-List *
-              throw 'PowerShell parser gate failed'
+          foreach ($file in Get-ChildItem 'verification/formal-target-integration/local/fourth-pass/*.ps1') {
+              $tokens = $null
+              $parseErrors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors)
+              if ($parseErrors.Count -gt 0) {
+                  $parseErrors | Format-List *
+                  throw "PowerShell parser gate failed: $($file.Name)"
+              }
+              Get-FileHash -Algorithm SHA256 $file.FullName
+              Write-Host "POWERSHELL_PARSE_PASS $($file.Name)"
           }
-          Get-FileHash -Algorithm SHA256 $path
-          Write-Host 'POWERSHELL_PARSE_PASS'
