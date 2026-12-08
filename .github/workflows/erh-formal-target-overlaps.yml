@@ -1,0 +1,45 @@
+name: ERH exact target elaboration and overlap diagnostics
+
+on:
+  push:
+    branches: ['research/formal-target-integration-*']
+    paths:
+      - 'verification/formal-target-integration/**'
+      - '.github/workflows/erh-formal-target-overlaps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-target-overlaps-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  overlaps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Authenticate exact target source modules
+        run: python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+      - uses: ./verification/full-rebuild
+      - name: Fetch pinned Mathlib diagnostic cache
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Elaborate every target and test actual candidate overlaps
+        run: python3 verification/formal-target-integration/overlap_diagnostics.py --out "$RUNNER_TEMP/formal-target-overlaps"
+      - name: Preserve all Lean diagnostics and second-pass edges
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: formal-target-overlaps-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/formal-target-overlaps
+          retention-days: 30
+          if-no-files-found: warn
