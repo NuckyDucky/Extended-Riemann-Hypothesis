@@ -1,0 +1,121 @@
+name: Export pinned foundation for local pilots
+on:
+  push:
+    branches: [audit/local-resource-pilot-20261206]
+    paths:
+      - .github/workflows/local-pilot-foundation-export.yml
+      - verification/local-resource-pilot/export_foundation.py
+      - verification/local-resource-pilot/tests/test_export_foundation.py
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Check transport controls
+        run: python3 -m unittest discover -s verification/local-resource-pilot/tests -p test_export_foundation.py -v
+      - name: Export authenticated original ZIP in bounded parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 verification/local-resource-pilot/export_foundation.py --out "$RUNNER_TEMP/foundation-export"
+      - name: Upload transport metadata and ZIP size inventory
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-metadata-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/metadata/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+      - name: Upload byte part 00
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-00-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-00
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 01
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-01-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-01
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-02-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-02
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 03
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-03-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-03
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 04
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-04-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-04
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 05
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-05-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-05
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 06
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-06-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-06
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 07
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-07-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-07
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 08
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-08-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-08
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 09
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-09-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-09
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload byte part 10
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: local-pilot-foundation-part-10-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation-export/parts/foundation.part-10
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
