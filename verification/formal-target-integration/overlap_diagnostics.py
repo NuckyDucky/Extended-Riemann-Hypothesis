@@ -2,13 +2,15 @@
 from __future__ import annotations
 import argparse
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import shutil
+import signal
+import time
 
 import census
 import intake
@@ -53,6 +55,100 @@ def verify():
     require(blob((REPO / field["path"]).read_bytes()) == field["gitBlob"], "FieldTarget source owner changed")
     return result, targets
 
+# Full Mathlib imports consume substantial memory. Measure the actual machine
+# and its cgroup before *each* invocation. Never run two such processes on
+# one runner; independent jobs may run on different machines.
+MIN_LEAN_MIB = 8192
+MIN_RESERVE_MIB = 2048
+CANARIES = ("ExtendedRiemannHypothesis", "SharpMordellConjecture")
+TIMEOUT_SECONDS = 600
+
+def memory_budget(available_mib):
+    reserve = max(MIN_RESERVE_MIB, available_mib // 5)
+    return max(0, available_mib - reserve)
+
+def cgroup_paths():
+    base = Path("/sys/fs/cgroup")
+    try:
+        entries = Path("/proc/self/cgroup").read_text().splitlines()
+        rel = next((line.split(":", 2)[2] for line in entries if line.startswith("0::")), "/")
+        leaf = base / rel.lstrip("/")
+        paths = [leaf, *leaf.parents]
+        return [p for p in paths if p == base or p.is_relative_to(base)]
+    except OSError:
+        return [base]
+
+def resource_snapshot(out):
+    mem = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        key, value = line.split(":", 1)
+        if key in {"MemTotal", "MemAvailable"}:
+            mem[key] = int(value.split()[0]) // 1024
+    available = mem["MemAvailable"]
+    constraints = []
+    oom_kills = {}
+    for path in cgroup_paths():
+        try:
+            cap = (path / "memory.max").read_text().strip()
+            current = int((path / "memory.current").read_text().strip())
+            if cap != "max":
+                remaining = max(0, (int(cap) - current) // (1024 * 1024))
+                available = min(available, remaining)
+                constraints.append({"path":str(path), "remainingMiB":remaining})
+            events = dict(line.split() for line in (path / "memory.events").read_text().splitlines())
+            oom_kills[str(path)] = int(events.get("oom_kill", 0))
+        except (OSError, ValueError):
+            continue
+    # Also honor the common cgroup v1 limit when present.
+    v1 = Path("/sys/fs/cgroup/memory")
+    try:
+        cap = int((v1 / "memory.limit_in_bytes").read_text().strip())
+        current = int((v1 / "memory.usage_in_bytes").read_text().strip())
+        remaining = max(0, (cap - current) // (1024 * 1024))
+        available = min(available, remaining)
+        constraints.append({"path":str(v1), "remainingMiB":remaining})
+    except (OSError, ValueError):
+        pass
+    return {"hostTotalMiB":mem["MemTotal"], "hostAvailableMiB":mem["MemAvailable"],
+            "cgroupConstraints":constraints, "effectiveAvailableMiB":available,
+            "leanBudgetMiB":memory_budget(available),
+            "oomKills":oom_kills, "cpuCount":os.cpu_count(),
+            "freeDiskMiB":shutil.disk_usage(out).free // (1024 * 1024)}
+
+def classify_failure(rc, log, emitted, warnings, before, after):
+    if any(n > before.get("oomKills", {}).get(path, n)
+           for path, n in after.get("oomKills", {}).items()):
+        return "resource_oom"
+    if re.search(rb"lean::memory_exception|excessive memory consumption|out of memory|std::bad_alloc|cannot allocate memory", log, re.I):
+        return "resource_memory"
+    if rc in (-9, 137):
+        return "compiler_killed"
+    if rc == 124:
+        return "timeout"
+    if rc is not None and (rc < 0 or rc >= 128):
+        return "compiler_crash"
+    if rc != 0:
+        return "lean_error"
+    if not emitted:
+        return "missing_object"
+    if warnings:
+        return "untrusted_declaration"
+    return None
+
+class ResourceGate:
+    def __init__(self):
+        self.blocked = None
+
+    def block(self, label, reason):
+        if self.blocked is None:
+            self.blocked = {"id":label, "reason":reason}
+
+    def observe(self, label, failure, canary=False):
+        # Source/type errors are independent. Resource failures or crashes
+        # invalidate the machine configuration for all subsequent attempts.
+        if failure in {"resource_memory","resource_oom","compiler_killed","compiler_crash"} or (canary and failure == "timeout"):
+            self.block(label, failure)
+
 def run(out):
     fingerprints, targets = verify()
     out.mkdir(parents=True, exist_ok=False)
@@ -69,27 +165,76 @@ def run(out):
     search = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"], cwd=REPO, text=True).strip()
     env = dict(os.environ, LEAN_PATH=str(objects) + os.pathsep + search)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+    gate = ResourceGate()
+    initial_resources = resource_snapshot(out)
     save(out / "context.json", {"commit":commit, "lean":version, "mathlib":mathlib, "sourcePins":fingerprints,
-         "dependencyCache":"Mathlib cache; diagnostic only", "proofAcceptanceIssued":False})
-    def compile_source(label, path, root, module):
+         "dependencyCache":"Mathlib cache; diagnostic only", "proofAcceptanceIssued":False,
+         "resourcePolicy":{"oneLeanProcessPerRunner":True,"minimumLeanMiB":MIN_LEAN_MIB,
+                           "reserveMiB":MIN_RESERVE_MIB,"timeoutSeconds":TIMEOUT_SECONDS,
+                           "canaryOrder":list(CANARIES),"initial":initial_resources}})
+    print("RESOURCE PREFLIGHT",json.dumps(initial_resources),flush=True)
+    def compile_source(label, path, root, module, canary=False):
         dest = objects / Path(*module.split(".")).with_suffix(".olean")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        cmd = ["lean", "-j1", "-M5000", "--root=" + str(root), "-o", str(dest), str(path)]
         log = logs / (label + ".log")
-        with log.open("wb") as stream:
-            try:
-                rc = subprocess.run(cmd, cwd=REPO, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=240).returncode
-            except subprocess.TimeoutExpired:
-                stream.write(b"\nDIAGNOSTIC TIMEOUT\n")
-                rc = 124
+        timing = logs / (label + ".resources.txt")
+        before = resource_snapshot(out)
+        if gate.blocked is None and before["leanBudgetMiB"] < MIN_LEAN_MIB:
+            gate.block(label, "insufficient_measured_memory")
+        if gate.blocked is None and before["freeDiskMiB"] < 2048:
+            gate.block(label, "insufficient_disk_space")
+        rc = None
+        peak_rss_kib = None
+        elapsed = None
+        if gate.blocked is not None:
+            log.write_text("NOT ATTEMPTED: resource gate closed by " + json.dumps(gate.blocked) + "\n", encoding="utf-8")
+            failure = "blocked_by_resource_gate"
+            after = before
+        else:
+            budget = before["leanBudgetMiB"]
+            cmd = ["/usr/bin/time", "-v", "-o", str(timing), "lean", "-j1",
+                   "-M" + str(budget), "--root=" + str(root), "-o", str(dest), str(path)]
+            print(label, "starting", "Lean memory MiB", budget, "available MiB", before["effectiveAvailableMiB"], flush=True)
+            started = time.monotonic()
+            with log.open("wb") as stream:
+                try:
+                    with subprocess.Popen(cmd, cwd=REPO, env=env, stdout=stream,
+                                          stderr=subprocess.STDOUT, start_new_session=True) as proc:
+                        try:
+                            rc = proc.wait(timeout=TIMEOUT_SECONDS)
+                        except subprocess.TimeoutExpired:
+                            try:
+                                os.killpg(proc.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            proc.wait()
+                            stream.write(b"\nDIAGNOSTIC TIMEOUT; process group terminated\n")
+                            rc = 124
+                except OSError as error:
+                    stream.write(("\nCOMPILER LAUNCH ERROR: " + str(error) + "\n").encode())
+                    rc = 126
+            elapsed = round(time.monotonic()-started, 3)
+            after = resource_snapshot(out)
+            if timing.is_file():
+                match = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)", timing.read_text(errors="replace"))
+                if match:
+                    peak_rss_kib = int(match.group(1))
+            logdata = log.read_bytes()
+            warnings = bool(re.search(rb"(?i)declaration uses .?sorry|sorryAx",logdata))
+            failure = classify_failure(rc, logdata, dest.is_file(), warnings, before, after)
+            if rc == 126:
+                failure = "compiler_crash"
+            gate.observe(label, failure, canary)
         logdata = log.read_bytes()
-        warnings = bool(re.search(rb"(?i)declaration uses .?sorry|sorryAx",logdata))
         emitted = dest.is_file()
         record = {"id":label, "module":module, "source":str(path.relative_to(REPO)) if path.is_relative_to(REPO) else str(path.relative_to(out)),
                   "sourceSha256":digest(path.read_bytes()), "exitCode":rc, "log":str(log.relative_to(out)),
                   "logSha256":digest(logdata), "objectSha256":digest(dest.read_bytes()) if emitted else None,
-                  "status":"elaborated_diagnostic" if rc == 0 and emitted and not warnings else "unresolved",
-                  "proofAccepted":False}
+                  "status":"elaborated_diagnostic" if failure is None and emitted and rc == 0 else "unresolved",
+                  "failureClass":failure, "attempted":rc is not None, "canary":canary,
+                  "resourceBefore":before, "resourceAfter":after, "peakRSSKiB":peak_rss_kib,
+                  "elapsedSeconds":elapsed, "resourceLog":str(timing.relative_to(out)) if timing.is_file() else None,
+                  "resourceGate":gate.blocked, "proofAccepted":False}
         if record["status"] != "elaborated_diagnostic" and emitted:
             # Retain, but remove failed object from subsequent Lean imports.
             quarantine = out / "quarantine" / dest.relative_to(objects)
@@ -97,12 +242,17 @@ def run(out):
             for member in dest.parent.glob(dest.name + "*"):
                 member.rename(quarantine.parent / member.name)
         save(logs / (label + ".json"), record)
-        print(label, record["status"], flush=True)
+        print(label, record["status"], "failure", failure, "peak RSS KiB", peak_rss_kib, flush=True)
+        if failure is not None and failure != "blocked_by_resource_gate":
+            print(logdata.decode("utf-8", errors="replace")[:4000], flush=True)
+        if gate.blocked:
+            save(out / "resource-stop.json", gate.blocked)
         return record
     def compile_target(name):
-        return compile_source("target-" + name, HERE / "FormalTargets" / (name + ".lean"), HERE, "FormalTargets." + name)
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(compile_target, sorted(fingerprints)))
+        return compile_source("target-" + name, HERE / "FormalTargets" / (name + ".lean"), HERE, "FormalTargets." + name,
+                              canary=name in CANARIES)
+    order = list(CANARIES) + sorted(set(fingerprints)-set(CANARIES))
+    results = [compile_target(name) for name in order]
     by_root = {r["module"].split(".")[-1]:r for r in results}
     field = PINS["fieldTarget"]
     field_path = REPO / field["path"]
@@ -168,8 +318,7 @@ def run(out):
             if e["status"] == "unresolved":
                 e["reason"] = "inspect exact compiler log and generated line; aggregate failure does not prove individual edge false"
         return rec
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results.extend(pool.map(run_group, sorted(groups.items())))
+    results.extend(run_group(item) for item in sorted(groups.items()))
     explicit = [
         ("MordellOverlap",["EffectiveMordell"]),
         ("SkolemOverlap",["SkolemProblem","SkolemPositivity"]),
@@ -189,7 +338,8 @@ def run(out):
         edges.append(edge)
     pending=[{"id":"target:"+t["targetId"],"targetId":t["targetId"],"status":"open",
               "source":fingerprints[t["root"]],"elaboration":by_root[t["root"]]["status"],
-              "diagnostic":by_root[t["root"]]["log"],"reason":"exact target proof not accepted","proofAccepted":False} for t in targets]
+              "diagnostic":by_root[t["root"]]["log"],"failureClass":by_root[t["root"]]["failureClass"],
+              "attempted":by_root[t["root"]]["attempted"],"reason":"exact target proof not accepted","proofAccepted":False} for t in targets]
     pending.extend(e for e in edges if e["status"]=="unresolved")
     pending.append({"id":"cross-target:second-pass","status":"open","reason":"repeat overlap and reverse-dependency review after every migration/proof wave","proofAccepted":False})
     save(out/"overlap-edges.json",edges)
@@ -197,7 +347,10 @@ def run(out):
     save(out/"summary.json",{"targetRoots":41,"targetClauses":110,"supplementaryTargets":1,
       "targetElaborated":sum(r["status"]=="elaborated_diagnostic" for r in by_root.values()),
       "candidateEdges":len(edges),"diagnosticEdgeSuccesses":sum(e["status"]=="elaborated_diagnostic" for e in edges),
-      "results":results,"proofAcceptanceIssued":False,"independentReplayPerformed":False})
+      "results":results,"resourceGateStoppedAt":gate.blocked,
+      "notAttempted":sum(not r["attempted"] for r in results),
+      "proofAcceptanceIssued":False,"independentReplayPerformed":False})
+    require(gate.blocked is None, "Resource gate stopped the wave; see resource-stop.json and raw diagnostics")
     require(all(r["status"]=="elaborated_diagnostic" for r in by_root.values()),"One or more exact specifications failed to elaborate; see retained logs")
 
 if __name__=="__main__":
