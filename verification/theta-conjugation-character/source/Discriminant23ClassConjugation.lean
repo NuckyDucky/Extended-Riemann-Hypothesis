@@ -81,12 +81,24 @@ theorem discriminant23NormTwoIdeal_complexConj :
       simp only [map_add, map_mul, map_intCast, discriminant23Omega_complexConj]
       push_cast
       ring
+    have h6 : (6 : ZMod 2) = 0 := by
+      change ((6 : ℕ) : ZMod 2) = 0
+      exact (ZMod.natCast_eq_zero_iff 6 2).mpr ⟨3, rfl⟩
+    have hrootOne : (1 : ZMod 2) ^ 2 - 1 + 6 = 0 := by
+      simp [h6]
+    have hrootZero : (0 : ZMod 2) ^ 2 - 0 + 6 = 0 := by
+      simp [h6]
     change
-      discriminant23ResidueHom (1 : ZMod 2) (by decide +kernel)
+      discriminant23ResidueHom (1 : ZMod 2) hrootOne
           (σ ((m : 𝓞 F23) + n * ω)) = 0 ↔
-        discriminant23ResidueHom (0 : ZMod 2) (by decide +kernel)
+        discriminant23ResidueHom (0 : ZMod 2) hrootZero
           ((m : 𝓞 F23) + n * ω) = 0
-    simp [hcoords, discriminant23ResidueHom_apply]
+    rw [hcoords, discriminant23ResidueHom_apply, discriminant23ResidueHom_apply]
+    have hcancel : ((m + n : ℤ) : ZMod 2) + ((-n : ℤ) : ZMod 2) * 1 =
+        (m : ZMod 2) := by
+      push_cast
+      ring
+    rw [hcancel, mul_zero, add_zero]
   rw [← hpre]
   exact Ideal.map_comap_eq_self_of_equiv σ discriminant23NormTwoConjugateIdeal
 
@@ -129,7 +141,7 @@ theorem discriminant23PrimeClass_star (v : FinPlace F23) :
     ⟨(star v).asIdeal, mem_nonZeroDivisors_of_ne_zero (star v).ne_bot⟩
   have hmap : v.asIdeal.map (σ : 𝓞 F23 →+* 𝓞 F23) = (star v).asIdeal := by
     ext x
-    rw [Ideal.mem_map_iff_of_surjective (σ : 𝓞 F23 →+* 𝓞 F23) σ.surjective,
+    rw [Ideal.mem_map_iff_of_surjective (σ : 𝓞 F23 →+* 𝓞 F23) (RingEquiv.surjective σ),
       mem_star_place]
     constructor
     · rintro ⟨y, hy, rfl⟩
