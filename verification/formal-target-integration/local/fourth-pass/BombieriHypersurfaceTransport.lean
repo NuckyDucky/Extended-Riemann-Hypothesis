@@ -32,7 +32,7 @@ theorem hypersurfaceCertificate_nonDensity
     BombieriLangConjecture.Arithmetic.VojtaInequality.SchemeSetting.ProjVariety.PointsNotDense V F := by
   refine ⟨MvPolynomial.map (Int.castRingHom k) Ψ, e, hhom, hne, ?_⟩
   intro x hx
-  rw [aevalIntThroughField x Ψ]
+  rw [aevalIntThroughField (k := k) x Ψ]
   exact hz x hx
 
 #print axioms aevalIntThroughField

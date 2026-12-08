@@ -58,7 +58,8 @@ private theorem exponentBound (d m : ℕ) :
   have hxu : x ≤ u := by omega
   have h2x : 2*x ≤ u := by omega
   have hd : d+3 ≤ x := by dsimp [x]; omega
-  have hm : 36*m+42 ≤ u := by dsimp [x] at hlin; omega
+  have hm0 : 36*m+42 ≤ 160*x+2 := by dsimp [x]; omega
+  have hm : 36*m+42 ≤ u := hm0.trans hlin
   have hu : 1 < u := by omega
   have hfac : (d+3).factorial ≤ u^x :=
     (factorialPowerBound (d+3) u (hd.trans hxu)).trans
