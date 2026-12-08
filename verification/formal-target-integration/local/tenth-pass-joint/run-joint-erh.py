@@ -26,6 +26,9 @@ EIGHTH = "verification/formal-target-integration/local/eighth-pass/"
 TENTH = "verification/formal-target-integration/local/tenth-pass/"
 JOINT = "verification/formal-target-integration/local/tenth-pass-joint/"
 GREEN_CONTROL = "8d944b61bf7185c2f95a1a27bbf209305e3d8afa"
+GREEN_TAG = "tenth-pass-green-blocks-20261208-134047-windows"
+GREEN_SIZE = 2886258
+GREEN_SHA = "43f5b3940408464d554a145d249cd2b2d3ca656fdca8a5d5fe11a21f208d7f21"
 NINTH_CONTROL = "7312ecd8360237603c314dc5eb90a7a4ce1d6f5e"
 NINTH_TAG = "ninth-pass-erh-assembly-20261208-131907-windows"
 NINTH_SIZE = 1421116
@@ -161,7 +164,7 @@ def main():
     ap.add_argument("--sixth-root", type=Path)
     ap.add_argument("--seventh-root", type=Path)
     ap.add_argument("--eighth-root", type=Path)
-    ap.add_argument("--green-root", type=Path, help="Completed stage A run directory; auto-select a unique latest accepted run.")
+    ap.add_argument("--green-root", type=Path, help="Completed published stage A run directory; defaults to the exact pinned release.")
     ap.add_argument("--ninth-root", type=Path)
     ap.add_argument("--rebuild-eighth", action="store_true", help="Only if the previous local archive is unavailable; rebuild the small eighth-pass bridge.")
     ap.add_argument("--memory-mib", type=int, default=18000)
@@ -178,7 +181,7 @@ def main():
     seventh_root = (a.seventh_root or actual_root.parent / "seventh-pass-reinforcement-20261208-122915").resolve()
     eighth_root = (a.eighth_root or actual_root.parent / "eighth-pass-global-bridges-20261208-124801").resolve()
     ninth_root = (a.ninth_root or actual_root.parent / "ninth-pass-erh-assembly-20261208-131907").resolve()
-    green_root = a.green_root.resolve() if a.green_root else None
+    green_root = (a.green_root or actual_root.parent / GREEN_TAG.removesuffix("-windows")).resolve()
     out = actual_root.parent / ("tenth-pass-joint-erh-" + time.strftime("%Y%m%d-%H%M%S"))
     out.mkdir()
     src = out / "source"
@@ -557,31 +560,15 @@ def main():
             summary["eighthPassInput"] = {"rebuildRequested": True}
             state()
         # Never substitute a provisional green for a completed audit.
-        if green_root is None:
-            eligible = []
-            for folder in sorted(actual_root.parent.glob("tenth-pass-green-blocks-*")):
-                receipt_path = folder / "summary.json"
-                if not receipt_path.is_file():
-                    continue
-                candidate = load(receipt_path)
-                tag = folder.name + "-windows"
-                if (candidate.get("controlCommit") == GREEN_CONTROL
-                        and candidate.get("greenBlockRefinementsAccepted") is True
-                        and candidate.get("denseAuditPassed") is True
-                        and candidate.get("finished") is True
-                        and (folder / (tag + ".7z")).is_file()
-                        and (folder / (tag + ".sha256.txt")).is_file()):
-                    eligible.append(folder)
-            require(eligible, "Stage A must finish its dense audit and produce the local archive before stage B.")
-            green_root = eligible[-1]
-        green_tag = green_root.name + "-windows"
+        green_tag = GREEN_TAG
         green_archive = green_root / (green_tag + ".7z")
         green_checksum = green_root / (green_tag + ".sha256.txt")
-        require(green_archive.is_file() and green_checksum.is_file(), "Stage-A archive/checksum missing")
+        require(green_archive.is_file() and green_checksum.is_file()
+                and green_archive.stat().st_size == GREEN_SIZE, "Stage-A pinned archive/checksum missing or size differs")
         fields = green_checksum.read_text(encoding="utf-8-sig").strip().split()
         require(len(fields) == 2 and fields[1] == green_archive.name
-                and re.fullmatch(r"[0-9a-fA-F]{64}", fields[0])
-                and digest(green_archive) == fields[0].lower(), "Stage-A local checksum mismatch")
+                and fields[0].lower() == GREEN_SHA and digest(green_archive) == GREEN_SHA,
+                "Stage-A local bytes do not match independently observed GitHub asset digest")
         green_evidence = evidence / green_tag
         green_evidence.mkdir()
         logrun([seven, "t", green_archive], "test-" + green_tag)
@@ -641,7 +628,7 @@ def main():
         summary["stageAInput"] = {"tag":green_tag, "archiveSHA256":fields[0].lower(),
             "summarySHA256":digest(green_evidence / "summary.json"),
             "auditSHA256":green_s["auditReportSHA256"],
-            "source":"local checksum, archived receipts, exact object families and replay logs"}
+            "source":"pinned GitHub release digest, archived receipts, exact object families and replay logs"}
         state()
         print("STAGE_A_GREEN_AUDIT_AUTHENTICATED", flush=True)
 
