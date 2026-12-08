@@ -45,6 +45,8 @@ def verify_revision_snapshots(plan, current, trees):
             identity = (version["mode"], version["type"], version["sha"])
             active = original["main"] is not None and all(original["main"][k] == version[k] for k in ("mode","type","sha"))
             wanted = row["path"] if active else "verification/formal-target-integration/revision-snapshots/"+version["sha"]+"/"+row["path"]
+            if not active and row["path"].endswith(".md"):
+                wanted += ".snapshot"
             require(version["storagePath"] == wanted and version["activeOriginal"] is active, "Unexpected storage route")
             require(current.get(wanted) == identity, "Snapshot identity changed: "+wanted)
             for source in version["sources"]:
