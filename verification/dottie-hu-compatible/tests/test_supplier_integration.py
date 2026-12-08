@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 import zipfile
@@ -104,6 +105,40 @@ class SourceAndProviderBoundary(unittest.TestCase):
         self.assertIn("import DedekindSevenEighthsCoverage", target.read_text())
         self.assertIn("mixedThetaContinuation_ne_zero_above_seven_eighths L23",
                       target.read_text())
+
+    def test_narrow_right_match_retains_exact_original_proof_bytes(self):
+        base = HERE.parents[1]
+        original = (base / "validation/dottie-score/dedekind-mixed-theta/"
+                    "RayHeckeRightBand.lean")
+        # The original theorem remains byte-identical to the pinned project
+        # source; this cannot pass after changing either the theorem or the
+        # source location used to derive the narrowed import.
+        blob = subprocess.check_output(
+            ["git", "hash-object", "--no-filters", "--", str(original)],
+            text=True, cwd=base).strip()
+        self.assertEqual(blob, "85e5b508219c9ea4951ec9d35f50dc118d319569")
+        original_bytes = original.read_bytes()
+        start = b"/-- A finite pole set on the line"
+        end = b"/-- Nonvanishing for all Dedekind continuations"
+        self.assertEqual(original_bytes.count(start), 1)
+        self.assertEqual(original_bytes.count(end), 1)
+        proof = original_bytes.split(start, 1)[1].split(end, 1)[0]
+        self.assertIn(b"theorem eq_mixedThetaContinuation_of_right_match", proof)
+        expected = (
+            b"import DedekindMixedThetaSignedRings\n\nnamespace FieldTarget\n\n"
+            b"open ArtinPrimitiveRootsConjecture Complex Set\n"
+            b"open DedekindZetaZeroFree\nopen scoped NumberField\n\n"
+            + start + proof +
+            b"#check @eq_mixedThetaContinuation_of_right_match\n"
+            b"#print axioms eq_mixedThetaContinuation_of_right_match\n\n"
+            b"end FieldTarget\n"
+        )
+        candidate = HERE / "source/HuDottieRightMatch.lean"
+        self.assertEqual(candidate.read_bytes(), expected)
+        self.assertEqual(expected.count(b"theorem eq_mixedThetaContinuation_of_right_match"), 1)
+        self.assertNotIn(b"import RayHeckeRightBand", expected)
+        self.assertNotIn(b"\nsorry", expected)
+        self.assertNotIn(b"\nadmit", expected)
 
     def test_old_native_hu_is_not_used_as_source_owner(self):
         src = (HERE / "run_supplier.py").read_text()

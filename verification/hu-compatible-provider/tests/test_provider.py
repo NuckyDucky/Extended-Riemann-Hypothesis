@@ -220,8 +220,14 @@ class Rejections(unittest.TestCase):
             P.validate_replay({"exitCode": 137, "timedOut": False}, "KERNEL_REPLAY " + E.ENTRY_MODULE + "\n")
 
     def test_lost_constructor_source_guard(self):
-        protected = E.load_protected(REPO)
-        materializer = protected[4]
+        # Test the current, SHA-pinned constructor guard directly. The full
+        # historical candidate authenticator intentionally rejects the
+        # changed current Lake configuration and is exercised in its own
+        # source-bound replay workflow, not by this isolated rejection case.
+        relative = "verification/hu-memory-repair/prepare_control.py"
+        guarded = REPO / relative
+        self.assertEqual(E.digest(guarded), E.PROTECTED[relative])
+        materializer = E.load("hu_pinned_constructor_guard_test", guarded)
         original = (REPO / "verification/hu-native/HuNativeReplay.lean").read_text()
         revised = (REPO / "verification/hu-memory-repair/HuNativeReplay.lean").read_text()
         materializer.check_source_guards(original, revised)
