@@ -2,7 +2,7 @@ name: Dottie Axiom release compatibility preflight
 
 on:
   push:
-    branches: ['audit/dottie-axiom-compatibility-*']
+    branches: ['audit/dottie-axiom-compatibility-*', 'audit/dottie-hu-four-module-supplier-*']
     paths:
       - '.github/workflows/dottie-axiom-transitive-inventory.yml'
       - 'verification/dottie-hu-compatible/axiom_import_inventory.py'
@@ -76,6 +76,13 @@ jobs:
           ref: 09afbb4ce6570c1615d58509dc197fc9f0956b7d
           path: axiom
           persist-credentials: false
+      - name: Check out exact Axiom TauCeti source dependency
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: TauCetiProject/TauCeti
+          ref: c197d7bdbae257e85d23443c89aa7cd34c13410b
+          path: tauceti
+          persist-credentials: false
       - name: Produce exact full transitive import/source inventory
         shell: bash
         run: |
@@ -84,6 +91,7 @@ jobs:
             --original "$GITHUB_WORKSPACE/original" \
             --changes "$GITHUB_WORKSPACE" \
             --axiom "$GITHUB_WORKSPACE/axiom" \
+            --tauceti "$GITHUB_WORKSPACE/tauceti" \
             --frontier "$GITHUB_WORKSPACE/verification/dottie-hu-compatible/axiom-source-frontier.json" \
             --out "$RUNNER_TEMP/dottie-axiom-transitive-source.json"
           python3 - "$RUNNER_TEMP/dottie-axiom-transitive-source.json" <<'PY'
@@ -100,6 +108,8 @@ jobs:
                 "unported="+str(len(d["modulesRequiringReleasePort"])),
                 "missing="+str(len(d["missingModules"])),
                 "truncated="+str(d["truncated"]))
+          for name, record in sorted(d["missingModules"].items()):
+              print("UNRESOLVED_SOURCE", name, record["category"], "imported-by", record["importedBy"])
           print("NO_LEAN_ACCEPTANCE_FROM_SOURCE_ONLY_INVENTORY")
           PY
       - name: Retain complete source-compatibility plan

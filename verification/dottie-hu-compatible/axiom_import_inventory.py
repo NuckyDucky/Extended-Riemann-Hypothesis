@@ -23,7 +23,8 @@ ROOT_MODULES = (
     "DedekindZetaZeroFree.Main",
 )
 AXIOM_LIBRARY = "DedekindZetaZeroFree"
-CLASS_FIELD = "ClassFieldTheory"
+CLASS_FIELD_LIBRARIES = {"ClassFieldTheory", "ValuedFieldTheory", "GaloisCohomology", "ProCGroups"}
+TAUCETI_COMMIT = "c197d7bdbae257e85d23443c89aa7cd34c13410b"
 PROOF_OBJECT_MODULES = legacy.PROOF_MODULES | {
     "AxiomDedekindStableChallenge", "AxiomDedekindTransportedCandidate",
     "AxiomDifferentiabilityCompatibility",
@@ -35,7 +36,7 @@ def require(value, message):
     legacy.require(value, message)
 
 
-def owner(name, original, changes, axiom, owners):
+def owner(name, original, changes, axiom, owners, tauceti=None):
     """Return an exact original Git source owner, never a guessed proof object."""
     if name in PROOF_OBJECT_MODULES:
         return None, "upstream-provider-object-requires-separate-authentication"
@@ -59,7 +60,7 @@ def owner(name, original, changes, axiom, owners):
         if upstream.is_file():
             return upstream, "axiom-rc3-source-needs-release-port"
         return None, "missing-axiom-source"
-    if name.startswith(CLASS_FIELD + "."):
+    if name.split(".", 1)[0] in CLASS_FIELD_LIBRARIES:
         retained = original / "vendor/class-field-theory/Lean4" / rel
         if retained.is_file():
             return retained, "original-erh-vendored-class-field-source"
@@ -67,11 +68,17 @@ def owner(name, original, changes, axiom, owners):
         if upstream.is_file():
             return upstream, "axiom-vendor-source-needs-version-review"
         return None, "missing-class-field-source"
+    if name.split(".", 1)[0] == "TauCeti":
+        source = tauceti / rel if tauceti is not None else None
+        if source is not None and source.is_file() and not source.is_symlink():
+            return source, "axiom-tauceti-source-needs-release-port"
+        return None, "missing-tauceti-source"
     return None, "missing-or-unsupported-source"
 
 
-def resolve_graph(original, changes, axiom, roots=ROOT_MODULES, limit=MAX_SOURCE_MODULES):
+def resolve_graph(original, changes, axiom, roots=ROOT_MODULES, limit=MAX_SOURCE_MODULES, tauceti=None):
     original, changes, axiom = (Path(x).resolve() for x in (original, changes, axiom))
+    tauceti = Path(tauceti).resolve() if tauceti is not None else None
     roots = tuple(roots)
     require(len(roots) == len(set(roots)) and roots, "Repeated or absent source roots")
     owners, ambiguous = legacy.source_registry(original, changes)
@@ -87,7 +94,7 @@ def resolve_graph(original, changes, axiom, roots=ROOT_MODULES, limit=MAX_SOURCE
         if name in seen:
             continue
         seen.add(name)
-        path, kind = owner(name, original, changes, axiom, owners)
+        path, kind = owner(name, original, changes, axiom, owners, tauceti)
         by_category[kind] += 1
         if path is None:
             record = {"category": kind, "importedBy": from_module}
@@ -101,6 +108,8 @@ def resolve_graph(original, changes, axiom, roots=ROOT_MODULES, limit=MAX_SOURCE
             root_kind, relative = "original-ERH", path.relative_to(original)
         elif path.is_relative_to(axiom):
             root_kind, relative = "pinned-AxiomMath", path.relative_to(axiom)
+        elif tauceti is not None and path.is_relative_to(tauceti):
+            root_kind, relative = "pinned-TauCeti", path.relative_to(tauceti)
         elif path.is_relative_to(changes):
             root_kind, relative = "source-preserving-PR", path.relative_to(changes)
         else:
@@ -134,7 +143,8 @@ def resolve_graph(original, changes, axiom, roots=ROOT_MODULES, limit=MAX_SOURCE
             name for name, item in discovered.items()
             if item["kind"] in (
                 "axiom-rc3-source-needs-release-port",
-                "axiom-vendor-source-needs-version-review")),
+                "axiom-vendor-source-needs-version-review",
+                "axiom-tauceti-source-needs-release-port")),
         "sourceRecords": dict(sorted(discovered.items())),
         "note": (
             "Source-only inventory. Historical AxiomMath compiles with Lean RC3 and "
@@ -144,7 +154,7 @@ def resolve_graph(original, changes, axiom, roots=ROOT_MODULES, limit=MAX_SOURCE
     }
 
 
-def run(original, changes, axiom, frontier, out, limit=MAX_SOURCE_MODULES):
+def run(original, changes, axiom, frontier, out, limit=MAX_SOURCE_MODULES, tauceti=None):
     original, changes, axiom = (Path(p).resolve() for p in (original, changes, axiom))
     require(legacy.git_head(original) == legacy.SOURCE_COMMIT,
             "Incorrect original mathematical checkout")
@@ -161,6 +171,23 @@ def run(original, changes, axiom, frontier, out, limit=MAX_SOURCE_MODULES):
                            (axiom_conf, legacy.AXIOM_MATHLIB)):
         revisions = [x["rev"] for x in conf["require"] if x["name"] == "mathlib"]
         require(revisions == [expected], "Mathlib checkout source pin changed")
+    vendor_config = tomllib.loads((axiom / "vendor/class-field-theory/lakefile.toml").read_text())
+    vendor_libraries = {row["name"].split(".", 1)[0] for row in vendor_config["lean_lib"]
+                        if row.get("srcDir") == "Lean4"}
+    require(CLASS_FIELD_LIBRARIES <= vendor_libraries,
+            "Pinned class-field source library registration changed")
+    if tauceti is not None:
+        tauceti = Path(tauceti).resolve()
+        declared = [x for x in axiom_conf["require"] if x["name"] == "TauCeti"]
+        require(len(declared) == 1 and declared[0]["rev"] == TAUCETI_COMMIT and
+                declared[0]["git"] == "https://github.com/TauCetiProject/TauCeti.git",
+                "Axiom TauCeti source dependency pin changed")
+        require(legacy.git_head(tauceti) == TAUCETI_COMMIT and
+                (tauceti / "lean-toolchain").read_text().strip() == legacy.AXIOM_LEAN,
+                "TauCeti checkout is not the exact historical source")
+        tau_manifest = json.loads((tauceti / "lake-manifest.json").read_text())
+        require([x["rev"] for x in tau_manifest["packages"] if x["name"] == "mathlib"]
+                == [legacy.AXIOM_MATHLIB], "TauCeti Mathlib source pin changed")
     source_plan = json.loads(Path(frontier).read_text(encoding="utf-8"))
     require(source_plan.get("schema") == "dottie-hu-axiom-source-frontier-v1" and
             source_plan.get("axiomCommit") == legacy.AXIOM_COMMIT and
@@ -178,7 +205,9 @@ def run(original, changes, axiom, frontier, out, limit=MAX_SOURCE_MODULES):
         actual = legacy.fingerprint(source)
         require(actual == {key: evidence[key] for key in ("sha256", "gitBlob", "bytes")},
                 "Source hash/size changed: " + name)
-    result = resolve_graph(original, changes, axiom, limit=limit)
+    result = resolve_graph(original, changes, axiom, limit=limit, tauceti=tauceti)
+    result["tauCetiCommit"] = TAUCETI_COMMIT if tauceti is not None else None
+    result["declaredClassFieldLibraries"] = sorted(vendor_libraries)
     require(set(ROOT_MODULES) <= set(result["sourceRecords"]),
             "One of five pinned AxiomMath frontier files is not reachable")
     # Report source closure, never grant Lean compatibility based on an inventory.
@@ -205,11 +234,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("original", "changes", "axiom", "frontier", "out"):
         parser.add_argument("--" + arg, type=Path, required=True)
+    parser.add_argument("--tauceti", type=Path)
     parser.add_argument("--limit", type=int, default=MAX_SOURCE_MODULES)
     options = parser.parse_args()
     require(0 < options.limit <= MAX_SOURCE_MODULES, "Unsafe source inventory limit")
     run(options.original, options.changes, options.axiom,
-        options.frontier, options.out, options.limit)
+        options.frontier, options.out, options.limit, tauceti=options.tauceti)
 
 
 if __name__ == "__main__":

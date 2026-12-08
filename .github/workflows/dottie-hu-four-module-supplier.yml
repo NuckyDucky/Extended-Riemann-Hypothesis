@@ -4,8 +4,13 @@ on:
   push:
     branches: ['audit/dottie-hu-four-module-supplier-*']
     paths:
-      - '.github/workflows/dottie-hu-four-module-supplier.yml'
-      - 'verification/dottie-hu-compatible/**'
+      # Only changes to proof-bearing inputs trigger the expensive Hu replay.
+      # Independent source diagnostics use their own workflows.
+      - 'verification/dottie-hu-compatible/run_supplier.py'
+      - 'verification/dottie-hu-compatible/fetch_provider.py'
+      - 'verification/dottie-hu-compatible/prepare_auth_root.py'
+      - 'verification/dottie-hu-compatible/consumer_preflight.py'
+      - 'verification/dottie-hu-compatible/tests/test_supplier_integration.py'
   workflow_dispatch:
 
 permissions:

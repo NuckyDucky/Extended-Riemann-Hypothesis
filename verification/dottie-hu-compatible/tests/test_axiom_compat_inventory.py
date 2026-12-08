@@ -44,6 +44,37 @@ class ExactSourceSelection(unittest.TestCase):
             self.assertEqual(path, original_file)
             self.assertEqual(kind, "original-erh-vendored-axiom-port")
 
+    def test_declared_class_field_sibling_libraries_have_exact_owners(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original, changes, axiom = prepare(tmp)
+            for library in sorted(audit.CLASS_FIELD_LIBRARIES):
+                name = library + ".Example"
+                relative = library + "/Example.lean"
+                upstream = source(axiom / "vendor/class-field-theory/Lean4", relative, "import Mathlib\n")
+                self.assertEqual(audit.owner(name, original, changes, axiom, {}),
+                                 (upstream, "axiom-vendor-source-needs-version-review"))
+                retained = source(original / "vendor/class-field-theory/Lean4", relative, "import Mathlib\n")
+                self.assertEqual(audit.owner(name, original, changes, axiom, {}),
+                                 (retained, "original-erh-vendored-class-field-source"))
+            self.assertEqual(audit.owner("ValuedFieldTheory.Absent", original, changes, axiom, {}),
+                             (None, "missing-class-field-source"))
+            self.assertEqual(audit.owner("Unregistered.Example", original, changes, axiom, {}),
+                             (None, "missing-or-unsupported-source"))
+
+    def test_tau_ceti_source_is_separate_and_never_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original, changes, axiom = prepare(tmp)
+            tau = Path(tmp) / "tauceti"
+            source(tau, "TauCeti/Example.lean", "import Mathlib\n")
+            name = "TauCeti.Example"
+            self.assertEqual(audit.owner(name, original, changes, axiom, {}),
+                             (None, "missing-tauceti-source"))
+            report = audit.resolve_graph(original, changes, axiom, roots=(name,), tauceti=tau)
+            self.assertEqual(report["sourceRecords"][name]["root"], "pinned-TauCeti")
+            self.assertEqual(report["modulesRequiringReleasePort"], [name])
+            self.assertFalse(report["accepted"])
+            self.assertFalse(report["sourceCompatibleWithRelease"])
+
     def test_unported_ancestor_and_original_vendor_are_distinguished(self):
         with tempfile.TemporaryDirectory() as tmp:
             original, changes, axiom = prepare(tmp)
