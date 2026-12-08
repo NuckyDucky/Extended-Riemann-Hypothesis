@@ -2,7 +2,8 @@ param(
     [string]$SourceRoot = (Get-Location).Path,
     [Parameter(Mandatory=$true)][string]$PilotCommit,
     [switch]$Analytic,
-    [switch]$Replay
+    [switch]$Replay,
+    [string]$ResumeFrom
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -26,7 +27,7 @@ $null = New-Item -ItemType Directory -Path $src,$objects,$logs,(Join-Path $objec
 $records = [System.Collections.Generic.List[object]]::new()
 $hashes = [ordered]@{}
 $state = [ordered]@{
-    schema='erh-local-fourth-pass-pilot-v1'; original=$original; targetBaseline=$baseline;
+    schema='erh-local-fourth-pass-pilot-v2'; original=$original; targetBaseline=$baseline;
     pilotCommit=$PilotCommit; sourceRoot=$SourceRoot; leanPin=$leanPin; mathlibPin=$mathlibPin;
     requestedAnalytic=[bool]$Analytic; requestedReplay=[bool]$Replay;
     proofAcceptanceIssued=$false; denseAuditPerformed=$false; records=$records; sourceBlobHashes=$hashes
@@ -47,28 +48,39 @@ function Save-State {
     $state | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $out 'summary.json') -Encoding utf8
 }
 function Compile-Module([string]$module,[string]$root,[string]$file,[bool]$candidate=$false) {
-    $dest = Join-Path $objects ($module.Replace('.','/') + '.olean')
+    $dest = [IO.Path]::GetFullPath((Join-Path $objects ($module.Replace('.', [IO.Path]::DirectorySeparatorChar) + '.olean')))
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
     $log = Join-Path $logs "$module.compile.txt"
     Write-Host "Compiling $module"
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
     & lean -j1 -M12000 --tstack=65536 "--root=$root" -o $dest $file *> $log
     $rc = $LASTEXITCODE
     $watch.Stop()
-    $logText = Get-Content -LiteralPath $log -Raw
-    $ok = ($rc -eq 0) -and (Test-Path -LiteralPath $dest) -and ($logText -notmatch 'sorryAx|uses .sorry.')
+    # Silent successful Lean compilations must not fail a truthiness or collection test.
+    if (-not [IO.File]::Exists($log)) { [IO.File]::WriteAllText($log, '') }
+    [string]$logText = [IO.File]::ReadAllText($log)
+    [bool]$emitted = [IO.File]::Exists($dest)
+    [bool]$untrusted = [regex]::IsMatch($logText, 'sorryAx|declaration uses .sorry.')
+    [bool]$ok = ($rc -eq 0) -and $emitted -and (-not $untrusted)
+    Write-Host "  exit=$rc objectEmitted=$emitted untrustedDiagnostic=$untrusted logChars=$($logText.Length)"
     $rec = [ordered]@{module=$module; candidate=$candidate; compileExit=$rc; compileOK=$ok;
         seconds=[Math]::Round($watch.Elapsed.TotalSeconds,2); sourceSHA256=(Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLower();
-        compileLog=(Split-Path -Leaf $log); replayAttempted=$false; replayOK=$false; objectFamily=@()}
+        compileLog=(Split-Path -Leaf $log); expectedObject=$dest; objectEmitted=$emitted;
+        logCharacters=$logText.Length; untrustedDiagnostic=$untrusted;
+        replayAttempted=$false; replayOK=$false; objectFamily=@()}
     if ($ok) {
         $rec.objectFamily = @(Get-ChildItem -LiteralPath (Split-Path -Parent $dest) -File |
             Where-Object { $_.Name -eq (Split-Path -Leaf $dest) -or $_.Name.StartsWith((Split-Path -Leaf $dest)+'.') } |
             Sort-Object Name | ForEach-Object { [ordered]@{name=$_.Name; sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLower()} })
     } else {
         Get-Content -LiteralPath $log -Tail 35 | Write-Host
-        # An unsuccessful object must not be importable by a subsequent attempt.
+        # Preserve unsuccessful objects in quarantine, never in the import path.
+        $q = Join-Path $out ('quarantine/' + $module)
+        $null = [IO.Directory]::CreateDirectory($q)
+        $rec.destinationDirectoryInventory = @(Get-ChildItem -LiteralPath (Split-Path -Parent $dest) -File | Select-Object Name,Length)
         Get-ChildItem -LiteralPath (Split-Path -Parent $dest) -File |
             Where-Object { $_.Name -eq (Split-Path -Leaf $dest) -or $_.Name.StartsWith((Split-Path -Leaf $dest)+'.') } |
-            Remove-Item -Force
+            Move-Item -Destination $q
     }
     if ($ok -and $candidate -and $Replay) {
         $env:ERH_BATCH_MODULE = $module
@@ -97,6 +109,16 @@ function Skipped([string]$module,[string]$reason) {
 }
 try {
     Save-State
+    if ($ResumeFrom) {
+        $state.resumeFrom = (Resolve-Path -LiteralPath $ResumeFrom).Path
+        $previousLogs = Join-Path $state.resumeFrom 'logs'
+        $previousConditionalLog = Join-Path $previousLogs 'HuDottieFiniteConditional.compile.txt'
+        if (Test-Path -LiteralPath $previousConditionalLog) {
+            Copy-Item -LiteralPath $previousConditionalLog -Destination (Join-Path $logs 'HuDottieFiniteConditional.prior-compile.txt')
+            Write-Host 'Previous conditional supplier failure:'
+            Get-Content -LiteralPath $previousConditionalLog -Tail 50 | Write-Host
+        }
+    }
     $state.localSourceHead = Git-Value @('rev-parse','HEAD')
     if ($state.localSourceHead -ne $original) { throw "Expected original source checkout $original, got $($state.localSourceHead). Use your existing Dottie source directory." }
     $mathlibPath = Join-Path $SourceRoot '.lake/packages/mathlib'
@@ -169,7 +191,89 @@ try {
     } else { Skipped 'BombieriHypersurfaceTransport' 'Exact Bombieri source compilation failed' }
     if ($Analytic) {
         $ar = Join-Path $src $analyticRoot
-        $right = Compile-Module 'HuDottieRightMatch' $ar (Join-Path $ar 'HuDottieRightMatch.lean') $true
+        $right = $false
+        if ($ResumeFrom) {
+            $previous = (Resolve-Path -LiteralPath $ResumeFrom).Path
+            $old = Get-Content -LiteralPath (Join-Path $previous 'summary.json') -Raw | ConvertFrom-Json
+            $oldRec = @($old.records | Where-Object { $_.module -eq 'HuDottieRightMatch' })
+            $rightSource = Join-Path $ar 'HuDottieRightMatch.lean'
+            if ($old.schema -ne 'erh-local-fourth-pass-pilot-v1' -or
+                $old.localSourceHead -ne $original -or $old.localMathlibHead -ne $mathlibPin -or
+                $old.leanVersion -ne $state.leanVersion -or $old.targetBaseline -ne $baseline -or
+                $oldRec.Count -ne 1 -or -not $oldRec[0].compileOK -or -not $oldRec[0].replayOK -or
+                $oldRec[0].sourceSHA256 -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $rightSource).Hash.ToLower()) {
+                throw 'Previous right-match receipt failed identity checks.'
+            }
+            $prior = $oldRec[0]
+            if (@($prior.objectFamily | Where-Object { $_.name -eq 'HuDottieRightMatch.olean' }).Count -ne 1) {
+                throw 'Previous right-match object inventory is missing the primary object.'
+            }
+            foreach ($obj in $prior.objectFamily) {
+                if ($obj.name -notmatch '^HuDottieRightMatch\.olean(?:\.[a-zA-Z0-9._-]+)?
+        if ($right) {
+            $cond = Compile-Module 'HuDottieFiniteConditional' $ar (Join-Path $ar 'HuDottieFiniteConditional.lean') $true
+            if ($cond) {
+                $checkFile = Join-Path $ar 'CheckHuDottieConditional.lean'
+                @'
+import HuDottieFiniteConditional
+#check @FieldTarget.hu_trivial_term_eq
+#check @FieldTarget.mixedThetaContinuation_ne_zero_of_HuStatement
+#print axioms FieldTarget.hu_trivial_term_eq
+#print axioms FieldTarget.mixedThetaContinuation_ne_zero_of_HuStatement
+'@ | Set-Content -LiteralPath $checkFile -Encoding utf8
+                $null = Compile-Module 'CheckHuDottieConditional' $ar $checkFile
+            } else { Skipped 'CheckHuDottieConditional' 'Conditional supplier failed' }
+        } else {
+            Skipped 'HuDottieFiniteConditional' 'Right-match source failed or existing dependency missing'
+            Skipped 'CheckHuDottieConditional' 'Conditional supplier unavailable'
+        }
+    }
+    $state.finished = $true
+    $state.failureLogFiles = @(Get-ChildItem -LiteralPath $logs -File | Where-Object { $_.Name -like '*.compile.txt' } | Select-Object Name,Length)
+} catch {
+    $state.finished = $false
+    $state.error = ($_ | Out-String)
+    $state.error | Set-Content -LiteralPath (Join-Path $out 'ERROR.txt') -Encoding utf8
+    Write-Warning $state.error
+} finally {
+    Save-State
+    $env:LEAN_PATH = $oldLeanPath
+    $env:ERH_BATCH_MODULE = $oldModule
+    $env:ERH_BATCH_OLEAN = $oldOlean
+    Pop-Location
+    Write-Host "RESULT DIRECTORY: $out"
+    Write-Host "SUMMARY: $(Join-Path $out 'summary.json')"
+}
+$bad = @($records | Where-Object { $_.notAttempted -or -not $_.compileOK -or ($_.replayAttempted -and -not $_.replayOK) })
+if (-not $state.finished -or $bad.Count -gt 0) {
+    $bad | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $out 'FAILED-MODULES.txt') -Encoding utf8
+    exit 1
+}
+exit 0
+) { throw 'Unexpected previous object name.' }
+                $from = Join-Path (Join-Path $previous 'objects') $obj.name
+                if ((Get-FileHash -Algorithm SHA256 -LiteralPath $from).Hash.ToLower() -ne $obj.sha256) {
+                    throw "Previous object digest mismatch: $($obj.name)"
+                }
+                Copy-Item -LiteralPath $from -Destination (Join-Path $objects $obj.name)
+            }
+            $oldReplayLog = Join-Path (Join-Path $previous 'logs') 'HuDottieRightMatch.replay.txt'
+            if (@(Get-Content -LiteralPath $oldReplayLog | Where-Object { $_ -eq 'KERNEL_REPLAY HuDottieRightMatch' }).Count -ne 1) {
+                throw 'Previous independent replay marker missing.'
+            }
+            Copy-Item -LiteralPath $oldReplayLog -Destination (Join-Path $logs 'HuDottieRightMatch.prior-replay.txt')
+            Copy-Item -LiteralPath (Join-Path (Join-Path $previous 'logs') 'HuDottieRightMatch.compile.txt') -Destination (Join-Path $logs 'HuDottieRightMatch.prior-compile.txt')
+            $records.Add([ordered]@{module='HuDottieRightMatch';candidate=$true;compileOK=$true;
+                compileExit=0;reusedPriorObject=$true;sourceSHA256=$prior.sourceSHA256;
+                previousRun=$previous;objectFamily=$prior.objectFamily;
+                replayAttempted=$false;replayOK=$true;replayEvidence='prior local replay; not repeated'})
+            $state.reusedRightMatchReceiptSHA256 = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $previous 'summary.json')).Hash.ToLower()
+            Save-State
+            Write-Host 'HuDottieRightMatch: reused hash-matched prior locally replayed object.'
+            $right = $true
+        } else {
+            $right = Compile-Module 'HuDottieRightMatch' $ar (Join-Path $ar 'HuDottieRightMatch.lean') $true
+        }
         if ($right) {
             $cond = Compile-Module 'HuDottieFiniteConditional' $ar (Join-Path $ar 'HuDottieFiniteConditional.lean') $true
             if ($cond) {
