@@ -1,4 +1,4 @@
-import DedekindMixedTheta
+import DedekindMixedThetaSignedRings
 
 namespace FieldTarget
 

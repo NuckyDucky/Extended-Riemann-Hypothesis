@@ -125,7 +125,7 @@ class SourceAndProviderBoundary(unittest.TestCase):
         proof = original_bytes.split(start, 1)[1].split(end, 1)[0]
         self.assertIn(b"theorem eq_mixedThetaContinuation_of_right_match", proof)
         expected = (
-            b"import DedekindMixedTheta\n\nnamespace FieldTarget\n\n"
+            b"import DedekindMixedThetaSignedRings\n\nnamespace FieldTarget\n\n"
             b"open ArtinPrimitiveRootsConjecture Complex Set\n"
             b"open DedekindZetaZeroFree\nopen scoped NumberField\n\n"
             + start + proof +
