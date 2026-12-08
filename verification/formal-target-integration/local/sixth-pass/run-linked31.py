@@ -498,7 +498,17 @@ def main():
         prev = None
         if resume:
             prev = load(resume / "summary.json")
-            require(prev["schema"] == summary["schema"] and prev["controlCommit"] == a.pilot_commit
+            repaired_leaf = "DottieHeight31Linked"
+            repair_resume = prev["controlCommit"] == "82a0647f990c00b4866ba46f87db5aa3d8065ec7" and prev["controlCommit"] != a.pilot_commit
+            if repair_resume:
+                require(not prev.get("finished") and repaired_leaf not in prev["records"]
+                        and "compile-DottieHeight31Linked failed with exit 1" in prev.get("error", "")
+                        and set(prev["records"]) == set(build) - {repaired_leaf}
+                        and not prev.get("replays"), "Expected exact failed-leaf checkpoint")
+                require(all(repaired_leaf not in entry.get("imports", []) for entry in plan.values()),
+                        "Repaired leaf has affected importers; plan a fresh rebuild")
+                subprocess.run(["git", "merge-base", "--is-ancestor", prev["controlCommit"], a.pilot_commit], cwd=repo, check=True)
+            require(prev["schema"] == summary["schema"] and (prev["controlCommit"] == a.pilot_commit or repair_resume)
                     and prev["original"] == ORIGINAL and prev["plannedRebuild"] == build
                     and prev["count31Input"] == summary["count31Input"]
                     and prev["localLakeSHA256"] == summary["localLakeSHA256"] and prev["lean"] == version,
@@ -507,9 +517,24 @@ def main():
             require(set(oldplan) == set(plan), "Previous source graph changed")
             for n, entry in plan.items():
                 for key in ("rebuild", "kind", "source", "sourceBlob", "sourceSHA256", "imports"):
+                    if repair_resume and n == repaired_leaf and key in ("sourceBlob", "sourceSHA256"):
+                        continue
                     require(entry.get(key) == oldplan[n].get(key), "Previous source owner changed: " + n)
             summary["resumeFrom"] = str(resume)
             summary["priorSummarySHA256"] = digest(resume / "summary.json")
+            if repair_resume:
+                old_log = resume / "logs/compile-DottieHeight31Linked.txt"
+                old_src = resume / "source/DottieHeight31Linked.lean"
+                old_raw = pinned(prev["controlCommit"], PILOT + "DottieHeight31Linked.lean")
+                require(old_src.read_bytes() == old_raw and blob(old_raw) == oldplan[repaired_leaf]["sourceBlob"],
+                        "Original failed source differs")
+                shutil.copyfile(old_log, logs / "prior-compile-DottieHeight31Linked.txt")
+                shutil.copyfile(old_src, out / "prior-DottieHeight31Linked.lean")
+                summary["priorFailedLeafSourceBlob"] = blob(old_raw)
+                summary["priorFailedLeafLogSHA256"] = digest(old_log)
+                summary["repairedLeaf"] = repaired_leaf
+                state()
+                print("Targeted repair: preserving all successful sixth-pass objects.", flush=True)
         for i, n in enumerate(build, 1):
             path, raw, args, kind = owners[n]
             rel = module_path(n).with_suffix(".lean")
@@ -611,6 +636,8 @@ def main():
             archive = out / (tag + ".7z")
             members = ["summary.json", "build-plan.json", "declaration-audit.json", "root-modules.txt",
                        "source", "objects", "logs"]
+            if (out / "prior-DottieHeight31Linked.lean").is_file():
+                members.append("prior-DottieHeight31Linked.lean")
             subprocess.run([seven, "a", "-t7z", "-mx=5", str(archive), *members], cwd=out, check=True)
             subprocess.run([seven, "t", str(archive)], cwd=out, check=True)
             sha = digest(archive)

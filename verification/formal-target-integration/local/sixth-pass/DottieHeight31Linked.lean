@@ -23,7 +23,9 @@ theorem discriminant23_field_counts_equal_through_thirty_one :
         (fun w => w.re = 1 / 2) := by
   apply ((mixedThetaCountingFunction Discriminant23GaloisField).stripCounts_equal_iff 31).mpr
   intro w h0 h1 him hz
-  exact discriminant23_field_line_through_thirty_one h0 h1 him hz
+  change mixedThetaEntireReading Discriminant23GaloisField w = 0 at hz
+  exact discriminant23_field_line_through_thirty_one h0 h1 him
+    ((mixedThetaEntireReading_zero_iff Discriminant23GaloisField w h0 h1).mp hz)
 
 #check @discriminant23_field_line_through_thirty_one
 #check @discriminant23_field_counts_equal_through_thirty_one
