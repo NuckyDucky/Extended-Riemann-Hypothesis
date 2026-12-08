@@ -32,12 +32,11 @@ elab "#verify_count31_hu_path" : command => do
         seen := seen.insert n
         -- Once all three required declarations have been reached, their own
         -- transitive proof bodies are checked by the separate full auditor.
-        unless seen.contains supplier && seen.contains continuation && seen.contains hu do
-          let some info := env.checked.get.find? n
-            | throwError "Missing checked dependency {n}"
-          queue := queue ++ FullRebuildAudit.dependencies info
-        else
+        if seen.contains supplier && seen.contains continuation && seen.contains hu then
           break
+        let some info := env.checked.get.find? n
+          | throwError "Missing checked dependency {n}"
+        queue := queue ++ FullRebuildAudit.dependencies info
     unless seen.contains supplier && seen.contains continuation && seen.contains hu do
       throwError "Count theorem lacks the actual Hu path: {root}"
     logInfo m!"COUNT31_HU_PATH_PASS {root}"

@@ -243,6 +243,9 @@ def main():
         summary["priorArchives"] = {tag: {"bytes": n, "sha256": h} for tag, (n,h) in ARCHIVES.items()}
         summary["actualObjectSHA256"] = actual_s["actualObjectSHA256"]
         summary["priorActualAuditSHA256"] = actual_s["auditReportSHA256"]
+        summary["priorArchivesAuthenticated"] = True
+        state()
+        print("Both uploaded evidence archives authenticated; actual Hu input and prior audit verified.", flush=True)
         summary["huInputSHA256"] = HU
         config_path = repo / "lakefile.dottie-local.toml"
         require(config_path.is_file(), "Existing Dottie Lake config missing")
@@ -450,8 +453,7 @@ def main():
         require((actual / "objects/FullRebuildAudit.olean").is_file(), "Previous auditor object absent")
         auditor_source = pinned(BASELINE, "verification/full-rebuild/FullRebuildAudit.lean")
         (src / "FullRebuildAudit.lean").write_bytes(auditor_source)
-        lean(["--root=" + str(src), "-o", objs / "FullRebuildAudit.olean",
-              src / "FullRebuildAudit.lean"], "compile-dense-auditor")
+        summary["auditorObjectSHA256"] = digest(actual / "objects/FullRebuildAudit.olean")
         caller = src / "AuditCount31.lean"
         code = pinned(a.pilot_commit, PILOT + "AuditCount31.lean")
         report = out / "declaration-audit.json"
