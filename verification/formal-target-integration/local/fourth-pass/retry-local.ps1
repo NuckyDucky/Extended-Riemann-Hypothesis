@@ -65,7 +65,7 @@ function Compile-Candidate([string]$module,[string]$file) {
     $dest = Join-Path $objects ($module + '.olean')
     $log = Join-Path $logs ($module + '.compile.txt')
     Write-Host "Compiling $module" -ForegroundColor Cyan
-    $rc = Run-Lean $log @('--root=' + (Split-Path -Parent $file),'-o',$dest,$file)
+    $rc = Run-Lean $log @(('--root=' + (Split-Path -Parent $file)),'-o',$dest,$file)
     $logText = [IO.File]::ReadAllText($log)
     $ok = ($rc -eq 0) -and [IO.File]::Exists($dest) -and (-not [regex]::IsMatch($logText,'sorryAx|declaration uses .sorry.'))
     $rec = [ordered]@{module=$module;compileExit=$rc;compileOK=$ok;sourceSHA256=(Hash-File $file)
@@ -161,7 +161,7 @@ try {
     }
     $auditSrc = Join-Path $src 'verification/full-rebuild/FullRebuildAudit.lean'
     $auditObj = Join-Path $objects 'FullRebuildAudit.olean'
-    $auditRC = Run-Lean (Join-Path $logs 'auditor-compile.txt') @('--root=' + (Split-Path -Parent $auditSrc),'-o',$auditObj,$auditSrc)
+    $auditRC = Run-Lean (Join-Path $logs 'auditor-compile.txt') @(('--root=' + (Split-Path -Parent $auditSrc)),'-o',$auditObj,$auditSrc)
     $state.auditCompilerExit = $auditRC
     if ($auditRC -eq 0) {
         $env:ERH_ROOT_MODULES_FILE = Join-Path $out 'root-modules.txt'
