@@ -60,10 +60,56 @@ def verify_revision_snapshots(plan, current, trees):
             sum(len(r["versions"]) for r in manifest["rows"]) == manifest["versions"], "Version count changed")
     print("DEFERRED_REVISION_SNAPSHOTS_VERIFIED",len(expected),"PATHS",manifest["versions"],"VERSIONS",len(snapshots),"NEW_SNAPSHOTS")
 
+
+def verify_context_activation(current):
+    """Authenticate explicit whole-source migrations, then reconstruct the
+    original staging projection for the unchanged first-pass checks."""
+    path = HERE / "source-context-activation.json"
+    if not path.is_file():
+        return current
+    ledger = json.loads(path.read_text())
+    require(ledger["schema"] == "erh-source-context-activation-v1" and
+            ledger["proofAcceptanceIssued"] is False, "Invalid source-context activation")
+    before = tree(ledger["priorIntegrationCommit"])
+    origin = tree(ledger["sourceCommit"])
+    prefixes = ledger["prefixes"]
+    expected = {p for p, v in origin.items()
+                if any(p.startswith(prefix) for prefix in prefixes) and before.get(p) != v}
+    rows = ledger["entries"]
+    require(len(rows) == len(expected) and {r["path"] for r in rows} == expected,
+            "Source-context transfer is incomplete")
+    projection = dict(current)
+    backups = set()
+    for row in rows:
+        p = row["path"]
+        require(not p.startswith(".github/"), "Activation may not replace workflows")
+        new = tuple(row["current"][k] for k in ("mode","type","sha"))
+        prior = row["previous"]
+        old = None if prior is None else tuple(prior[k] for k in ("mode","type","sha"))
+        require(before.get(p) == old and origin.get(p) == new and current.get(p) == new,
+                "Activated source identity mismatch: " + p)
+        if old is None:
+            require(row["backupPath"] is None, "New source unexpectedly has backup")
+            projection.pop(p)
+        else:
+            backup = ("verification/formal-target-integration/migration-history/" +
+                      old[2] + "/" + p + (".snapshot" if p.endswith(".md") else ""))
+            require(row["backupPath"] == backup and current.get(backup) == old,
+                    "Prior source identity was not preserved: " + p)
+            backups.add(backup)
+            projection[p] = old
+    require({p for p in current if p.startswith(
+            "verification/formal-target-integration/migration-history/")} == backups,
+            "Unregistered superseded source")
+    print("EXACT_SOURCE_CONTEXT_ACTIVATION_VERIFIED", len(rows),
+          "SOURCES", len(backups), "PRIOR_VERSIONS")
+    return projection
+
+
 def main():
     plan = json.loads((HERE/"first-pass-migration.json").read_text())
     base = tree(plan["mainBase"])
-    current = tree("HEAD")
+    current = verify_context_activation(tree("HEAD"))
     trees = {pin["commit"]:tree(pin["commit"]) for pin in plan["pins"]}
     staged = plan["stage"]
     deferred = plan["secondPass"]

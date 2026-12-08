@@ -29,7 +29,7 @@ local notation "ω" => discriminant23Omega
 
 attribute [local instance] discriminant23CMType
 
-local notation "σ" => (IsCMField.ringOfIntegersComplexConj F23).toRingEquiv
+local notation "σ" => AlgEquiv.toRingEquiv (IsCMField.ringOfIntegersComplexConj F23)
 
 /-- The actual CM conjugation sends the existing integral generator to its
 other quadratic root. -/
@@ -37,7 +37,9 @@ theorem discriminant23Omega_complexConj : σ ω = 1 - ω := by
   let e : F23 →+* ℂ := Classical.choice (inferInstance : Nonempty (F23 →+* ℂ))
   let z : ℂ := e (ω : F23)
   have hw : (ω : F23) ^ 2 = (ω : F23) - 6 := by
-    exact_mod_cast discriminant23Omega_sq
+    change (algebraMap (𝓞 F23) F23 ω) ^ 2 = algebraMap (𝓞 F23) F23 ω - 6
+    simpa only [map_pow, map_sub, map_ofNat] using
+      congrArg (algebraMap (𝓞 F23) F23) discriminant23Omega_sq
   have hz : z ^ 2 = z - 6 := by
     simpa only [map_pow, map_sub, map_ofNat] using congrArg e hw
   have hre : z.re * z.re - z.im * z.im = z.re - 6 := by
@@ -79,12 +81,24 @@ theorem discriminant23NormTwoIdeal_complexConj :
       simp only [map_add, map_mul, map_intCast, discriminant23Omega_complexConj]
       push_cast
       ring
+    have h6 : (6 : ZMod 2) = 0 := by
+      change ((6 : ℕ) : ZMod 2) = 0
+      exact (ZMod.natCast_eq_zero_iff 6 2).mpr ⟨3, rfl⟩
+    have hrootOne : (1 : ZMod 2) ^ 2 - 1 + 6 = 0 := by
+      simp [h6]
+    have hrootZero : (0 : ZMod 2) ^ 2 - 0 + 6 = 0 := by
+      simp [h6]
     change
-      discriminant23ResidueHom (1 : ZMod 2) (by decide +kernel)
+      discriminant23ResidueHom (1 : ZMod 2) hrootOne
           (σ ((m : 𝓞 F23) + n * ω)) = 0 ↔
-        discriminant23ResidueHom (0 : ZMod 2) (by decide +kernel)
+        discriminant23ResidueHom (0 : ZMod 2) hrootZero
           ((m : 𝓞 F23) + n * ω) = 0
-    simp [hcoords, discriminant23ResidueHom_apply]
+    rw [hcoords, discriminant23ResidueHom_apply, discriminant23ResidueHom_apply]
+    have hcancel : ((m + n : ℤ) : ZMod 2) + ((-n : ℤ) : ZMod 2) * 1 =
+        (m : ZMod 2) := by
+      push_cast
+      ring
+    rw [hcancel, mul_zero, add_zero]
   rw [← hpre]
   exact Ideal.map_comap_eq_self_of_equiv σ discriminant23NormTwoConjugateIdeal
 
@@ -127,7 +141,7 @@ theorem discriminant23PrimeClass_star (v : FinPlace F23) :
     ⟨(star v).asIdeal, mem_nonZeroDivisors_of_ne_zero (star v).ne_bot⟩
   have hmap : v.asIdeal.map (σ : 𝓞 F23 →+* 𝓞 F23) = (star v).asIdeal := by
     ext x
-    rw [Ideal.mem_map_iff_of_surjective (σ : 𝓞 F23 →+* 𝓞 F23) σ.surjective,
+    rw [Ideal.mem_map_iff_of_surjective (σ : 𝓞 F23 →+* 𝓞 F23) (RingEquiv.surjective σ),
       mem_star_place]
     constructor
     · rintro ⟨y, hy, rfl⟩

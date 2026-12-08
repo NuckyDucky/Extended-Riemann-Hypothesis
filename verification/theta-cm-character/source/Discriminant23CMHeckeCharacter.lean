@@ -29,12 +29,13 @@ local notation "F23" => (discriminant23QuadraticSubfield : Type)
 /-- The actual quadratic subfield is a CM field over its rational real subfield.
 Both arithmetic inputs were proved for this field in the original sources. -/
 theorem discriminant23Quadratic_isCMField : IsCMField F23 := by
-  letI : IsTotallyComplex F23 := discriminant23_quadratic_totallyComplex
-  letI : IsQuadraticExtension ℚ F23 := ⟨discriminant23QuadraticSubfield_finrank⟩
+  have : IsTotallyComplex F23 := discriminant23_quadratic_totallyComplex
+  have : Algebra.IsQuadraticExtension ℚ F23 := ⟨discriminant23QuadraticSubfield_finrank⟩
   exact IsCMField.ofCMExtension ℚ F23
 
 /-- Supply the CM-field proof while retaining the already chosen number-field
 structure and infinite-place embeddings. -/
+@[instance_reducible]
 def discriminant23CMType : CMType F23 where
   toNumberField := inferInstance
   toIsCMField := discriminant23Quadratic_isCMField
