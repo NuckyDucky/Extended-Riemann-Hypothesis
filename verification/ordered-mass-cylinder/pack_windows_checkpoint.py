@@ -22,9 +22,23 @@ def sha256(path):
             h.update(block)
     return h.hexdigest()
 
-def git_blob(path):
-    b = path.read_bytes()
+def blob_bytes(b):
     return hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+
+def git_blob(path):
+    return blob_bytes(path.read_bytes())
+
+def source_identity(path, expected):
+    raw = path.read_bytes()
+    if blob_bytes(raw) == expected:
+        return "exact"
+    # Git's canonical text may be LF even if Windows stored CRLF or a UTF-8 BOM.
+    # Do not normalize whitespace, token text, or any other source differences.
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raw = raw[3:]
+    if blob_bytes(raw.replace(b"\r\n", b"\n")) == expected:
+        return "utf8-bom-or-crlf"
+    return None
 
 def read_log(path):
     raw = path.read_bytes()
@@ -164,28 +178,82 @@ def main():
         object_hashes={p.name:sha256(p) for p in effective_files}
         require(name+".olean" in object_hashes,"Missing main object")
         selected=None
+        rejected=[]
+        print("PROVIDER",name,relpath(obj),flush=True)
         for run in runs:
             src=run/"source"/(name+".lean")
             log=run/(name+".build.log")
             orig=run/"objects"/(name+".olean")
-            if not (src.is_file() and log.is_file() and orig.is_file() and receipt(run,name)):
+            replay=run/(name+".replay.log")
+            if not any(p.is_file() for p in (src,log,orig,replay)):
                 continue
-            if git_blob(src)!=m["git_blob"] or sha256(orig)!=object_hashes[name+".olean"]:
+            why=[]
+            for label,p in (("source",src),("build log",log),("main object",orig),
+                            ("replay receipt",replay)):
+                if not p.is_file():
+                    why.append("missing "+label)
+            if replay.is_file() and not receipt(run,name):
+                why.append("invalid replay receipt: "+repr(read_log(replay).strip()[:200]))
+            mode=source_identity(src,m["git_blob"]) if src.is_file() else None
+            if src.is_file() and mode is None:
+                why.append("source blob mismatch: "+git_blob(src)+" expected "+m["git_blob"])
+            if orig.is_file() and sha256(orig)!=object_hashes[name+".olean"]:
+                why.append("main object hash mismatch: "+sha256(orig)+" effective "+object_hashes[name+".olean"])
+            for fn,h in object_hashes.items():
+                if fn==name+".olean":
+                    continue
+                # The accepted LeanChecker object family must match exactly.
+                # .ilean/.ir are auxiliary compiler outputs, not the replay receipt's
+                # declaration object. Archive these only from the accepted build.
+                if not fn.startswith(name+".olean"):
+                    continue
+                p=run/"objects"/fn
+                if not p.is_file():
+                    why.append("missing declaration companion "+fn)
+                elif sha256(p)!=h:
+                    why.append("declaration companion hash mismatch "+fn)
+            if not why:
+                try:
+                    names=re.findall(r"^#print axioms (\S+)",src.read_text(encoding="utf-8-sig"),re.M)
+                    require(len(names)==m["axiom_checks"] and len(set(names))==len(names),
+                            "Unexpected axiom query count: "+name)
+                    valid_log(read_log(log),names,allowed)
+                except Exception as exc:
+                    why.append(str(exc))
+            if why:
+                rejected.append({"run":run.name,"reasons":why})
                 continue
-            if not all((run/"objects"/fn).is_file() and sha256(run/"objects"/fn)==h
-                       for fn,h in object_hashes.items()):
-                continue
-            names=re.findall(r"^#print axioms (\S+)",src.read_text(encoding="utf-8-sig"),re.M)
-            require(len(names)==m["axiom_checks"] and len(set(names))==len(names),
-                    "Unexpected axiom query count: "+name)
-            valid_log(read_log(log),names,allowed)
-            selected=(run,src,log,names)
+            selected=(run,src,log,names,mode)
             break
-        require(selected is not None,"No verified source/log/object match: "+name)
-        run,src,log,names=selected
+        if selected is None:
+            diagnostic={"module":name,"expected_source_blob":m["git_blob"],
+                        "effective_provider":relpath(obj.parent),
+                        "effective_object_hashes":object_hashes,"rejected":rejected,
+                        "providers":[{"path":relpath(p),"hashes":{
+                            q.name:sha256(q) for q in object_files(p,name)}}
+                            for p in roots if (p/(name+".olean")).is_file()]}
+            write_json(out/"provenance-failure.json",diagnostic)
+            print(json.dumps(diagnostic,indent=2,ensure_ascii=False),flush=True)
+            raise RuntimeError("No verified source/log/object match: "+name+
+                               "; diagnostics: "+str(out/"provenance-failure.json"))
+        run,src,log,names,mode=selected
+        # Retain all declaration companions from the accepted run, and ensure
+        # the effective provider and original agree on the whole declaration family.
+        original_files=object_files(run/"objects",name)
+        original_decl={p.name:sha256(p) for p in original_files
+                       if p.name.startswith(name+".olean")}
+        effective_decl={fn:h for fn,h in object_hashes.items()
+                        if fn.startswith(name+".olean")}
+        require(original_decl==effective_decl,
+                "Declaration family incomplete or different for "+name+
+                ": original="+str(sorted(original_decl))+" effective="+str(sorted(effective_decl)))
+        # Preserve the original auxiliary outputs, if present, not unrelated copies.
+        effective_files=original_files
+        object_hashes={p.name:sha256(p) for p in original_files}
         all_checks+=len(names)
         source_pin=run/"source-commit.txt"
-        info={"name":name,"source_git_blob":git_blob(src),"source_sha256":sha256(src),
+        info={"name":name,"source_git_blob":m["git_blob"],"source_raw_git_blob":git_blob(src),
+              "source_identity_mode":mode,"source_sha256":sha256(src),
               "reported_build_commit":m["reported_build_commit"],
               "recorded_build_commit":read_log(source_pin).strip() if source_pin.is_file() else None,
               "accepted_run":run.name,"effective_provider":relpath(obj.parent),
@@ -202,7 +270,7 @@ def main():
             dest.write_text(redact(read_log(p)),encoding="utf-8")
         import_names.update(re.findall(r"^import (\S+)",src.read_text(encoding="utf-8-sig"),re.M))
         checkpoint["modules"].append(info)
-        print("ACCEPTED",name,len(names),"axiom queries",flush=True)
+        print("ACCEPTED",name,len(names),"axiom queries",mode,flush=True)
 
     require(all_checks==sum(m["axiom_checks"] for m in mods),"Query total mismatch")
     checkpoint["named_axiom_checks"]=all_checks
@@ -210,7 +278,8 @@ def main():
     for helper in idx["helpers"]:
         name=helper["name"]
         p=latest/"source"/name
-        require(p.is_file() and git_blob(p)==helper["git_blob"],"Validation helper mismatch: "+name)
+        require(p.is_file() and source_identity(p,helper["git_blob"]) is not None,
+                "Validation helper mismatch: "+name)
         checked_copy(p,stage/"source"/name)
     for p in (checkout/"lean-toolchain",checkout/"lake-manifest.json"):
         require(p.is_file(),"Missing pinned dependency metadata: "+p.name)
