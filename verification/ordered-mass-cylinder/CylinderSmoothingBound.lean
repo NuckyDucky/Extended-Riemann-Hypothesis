@@ -729,7 +729,7 @@ theorem heat_mellin_below_one {b : ℕ → ℂ} {s F : ℂ} (hs : 0 < s.re)
     Set.mem_Ioi.mpr (zero_lt_one.trans_le (Set.mem_Ici.mp ht))
   have hdisj : Disjoint (Ioo (0:ℝ) 1) (Ici 1) :=
     Set.disjoint_left.mpr fun _ ht hu => (not_le_of_gt ht.2) hu
-  have hunion : Ioo (0:ℝ) 1 ∪ Ici 1 = Ioi 0 := by
+  have hunion : Set.Ioo (0:ℝ) 1 ∪ Set.Ici 1 = Set.Ioi (0:ℝ) := by
     ext t
     change (0 < t ∧ t < 1) ∨ 1 ≤ t ↔ 0 < t
     constructor
@@ -791,7 +791,7 @@ theorem heat_log_laplace_of_hasSum {b : ℕ → ℂ} {s F : ℂ}
   apply setIntegral_congr_fun measurableSet_Ioi
   intro u _
   dsimp only [f]
-  rw [abs_neg,abs_of_pos (Real.exp_pos _),real_smul,smul_eq_mul,
+  rw [abs_neg,abs_of_pos (Real.exp_pos _),Complex.real_smul,smul_eq_mul,
     Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'),
     ← Complex.ofReal_log (Real.exp_pos _).le,Real.log_exp,
     Complex.ofReal_exp,Complex.ofReal_neg]
