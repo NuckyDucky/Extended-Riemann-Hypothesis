@@ -41,7 +41,7 @@ theorem normalizedGaussian_atom (B : ℝ) (hB : 0 < B) (b : ℕ → ℂ)
   have hnc : (n : ℂ) ≠ 0 := by exact_mod_cast hn
   simp [normalizedGaussianCoeff, gaussianMonomial, Complex.ofReal_mul,
     Complex.ofReal_div]
-  field_simp [hbc, hnc] <;> ring
+  field_simp [hbc, hnc]
 
 end
 end ERH.ExternalResearch

@@ -1,0 +1,49 @@
+import Discriminant23ClassLogDerivative
+
+#check @FieldTarget.discriminant23_classFactor_rationalLogDeriv_hasSum
+#print axioms FieldTarget.discriminant23_classFactor_rationalLogDeriv_hasSum
+
+#check @FieldTarget.discriminant23_unramifiedLogDerivCoeff_bound
+#print axioms FieldTarget.discriminant23_unramifiedLogDerivCoeff_bound
+
+#check @FieldTarget.discriminant23_unramifiedLogDerivCoeff_im
+#print axioms FieldTarget.discriminant23_unramifiedLogDerivCoeff_im
+
+#check @FieldTarget.discriminant23_classFactor_entire
+#print axioms FieldTarget.discriminant23_classFactor_entire
+
+#check @FieldTarget.discriminant23_classFactor_zero_iff_fold
+#print axioms FieldTarget.discriminant23_classFactor_zero_iff_fold
+
+#check @FieldTarget.discriminant23_fullLogDerivCoeff_primePower
+#print axioms FieldTarget.discriminant23_fullLogDerivCoeff_primePower
+
+#check @FieldTarget.discriminant23_rationalEulerLogCoeff_eq_trace
+#print axioms FieldTarget.discriminant23_rationalEulerLogCoeff_eq_trace
+
+#check @FieldTarget.discriminant23_frobenius_trace_pow_eq
+#print axioms FieldTarget.discriminant23_frobenius_trace_pow_eq
+
+#check @FieldTarget.discriminant23_orderOf_frobenius_eq
+#print axioms FieldTarget.discriminant23_orderOf_frobenius_eq
+
+#check @FieldTarget.discriminant23_frobenius_pow_fixes_quadratic_iff
+#print axioms FieldTarget.discriminant23_frobenius_pow_fixes_quadratic_iff
+
+#check @FieldTarget.discriminant23_rationalEulerLogCoeff_norm_le
+#print axioms FieldTarget.discriminant23_rationalEulerLogCoeff_norm_le
+
+#check @FieldTarget.discriminant23_rational_eulerLog_sum_eq_trace_sum
+#print axioms FieldTarget.discriminant23_rational_eulerLog_sum_eq_trace_sum
+
+#check @FieldTarget.discriminant23_rationalEulerLogCoeff_im
+#print axioms FieldTarget.discriminant23_rationalEulerLogCoeff_im
+
+#check @FieldTarget.discriminant23_fullLogDerivCoeff_of_not_primePower
+#print axioms FieldTarget.discriminant23_fullLogDerivCoeff_of_not_primePower
+
+#check @FieldTarget.discriminant23_classFactor_ne_zero_and_logDeriv_hasSum
+#print axioms FieldTarget.discriminant23_classFactor_ne_zero_and_logDeriv_hasSum
+
+#check @FieldTarget.discriminant23_classFactor_pairedLogDeriv_hasSum
+#print axioms FieldTarget.discriminant23_classFactor_pairedLogDeriv_hasSum

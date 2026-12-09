@@ -99,6 +99,7 @@ theorem fullHeatCoeff_ramified
   rw [discriminant23_fullLogDerivCoeff_primePower p k hk,
     discriminant23_rationalEulerLogCoeff_at_twenty_three p hp k, mul_one, hp,
     Complex.neg_re, Complex.ofReal_re]
+  norm_num
 
 theorem fullHeat_poleData :
     Deduction.PoleData (CylinderSmoothing.logHeat fullHeatCoeff)

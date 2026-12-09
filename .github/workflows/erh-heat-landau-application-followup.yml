@@ -1,4 +1,4 @@
-name: ERH application follow-up (8 targets)
+name: ERH repaired applications and independent fresh field rebuild (9 targets)
 on:
   push:
     branches: [research/heat-landau-application-followup-20261209]
@@ -56,6 +56,14 @@ jobs:
           set -euo pipefail
           lake env python3 -u verification/heat-landau-application/restore_field_inputs.py \
             --archive "$RUNNER_TEMP/field-input-evidence.zip" --out "$RUNNER_TEMP/field-inputs"
+      - name: Expanded field supplier audit
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/field-inputs"
+          audit=verification/heat-landau-application/AuditFieldExpanded.lean
+          lake env bash -c 'export LEAN_PATH="$1/objects:$LEAN_PATH"; lean -j1 -M10000 --tstack=400000 -DwarningAsError=true "$2"' _ "$out" "$audit" 2>&1 | tee "$out/logs/expanded-field-audit.log"
+          python3 verification/ordered-mass-cylinder/verify_axioms.py "$audit" "$out/logs/expanded-field-audit.log" | tee "$out/logs/expanded-field-allowlist.log"
+          cp "$audit" "$out/AuditFieldExpanded.lean"
       - name: Check verified Heat-Landau objects and replay actual specialization
         timeout-minutes: 25
         run: |
@@ -75,6 +83,76 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: discriminant23-heat-application-repair-evidence
+          path: |
+            ${{ runner.temp }}/field-inputs
+            ${{ runner.temp }}/field-application
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: warn
+  fresh_field:
+    name: Fresh build of all 1023 field dependencies and full heat receiver
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48257218755
+          name: heat-landau-receiver
+          path: ${{ runner.temp }}/receiver
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48257218755
+          name: heat-landau-integration-kernel-certificate
+          path: ${{ runner.temp }}/heat
+      - name: Fresh source compilation of the complete pinned field closure
+        timeout-minutes: 310
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/field-inputs"
+          free -h | tee "$RUNNER_TEMP/field-inputs/runner-memory.log"
+          lake env python3 -u verification/heat-landau-application/field_inputs.py \
+            --fresh --out "$RUNNER_TEMP/field-inputs" --memory 10000 \
+            2>&1 | tee "$RUNNER_TEMP/field-inputs/console.log"
+      - name: Expanded field supplier audit
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/field-inputs"
+          audit=verification/heat-landau-application/AuditFieldExpanded.lean
+          lake env bash -c 'export LEAN_PATH="$1/objects:$LEAN_PATH"; lean -j1 -M10000 --tstack=400000 -DwarningAsError=true "$2"' _ "$out" "$audit" 2>&1 | tee "$out/logs/expanded-field-audit.log"
+          python3 verification/ordered-mass-cylinder/verify_axioms.py "$audit" "$out/logs/expanded-field-audit.log" | tee "$out/logs/expanded-field-allowlist.log"
+          cp "$audit" "$out/AuditFieldExpanded.lean"
+      - name: Check verified Heat-Landau objects and replay actual specialization
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          test "$(cat "$RUNNER_TEMP/field-inputs/FIELD_INPUTS_PASS")" = Discriminant23ClassLogDerivative
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert len(r)==1023 and all(x["origin"]=="fresh compilation" for x in r.values())' "$RUNNER_TEMP/field-inputs/build-records.json"
+          recv="$RUNNER_TEMP/receiver"; heat="$RUNNER_TEMP/heat"
+          (cd "$recv" && sha256sum -c SHA256SUMS)
+          (cd "$heat" && sha256sum -c SHA256SUMS)
+          test "$(cat "$recv/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+          test "$(cat "$heat/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+          cmp "$recv/SHA256SUMS" "$heat/receiver-SHA256SUMS"
+          cmp "$heat/source/CylinderSmoothingBound.lean" verification/ordered-mass-cylinder/CylinderSmoothingBound.lean
+          cmp "$heat/source/CylinderHeatLandau.lean" verification/ordered-mass-cylinder/CylinderHeatLandau.lean
+          lake env bash -c 'export LEAN_PATH="$1/objects:$2/objects:$3/objects:$LEAN_PATH"; bash verification/heat-landau-application/compile_bridge.sh Discriminant23HeatLandau "$4"' \
+            _ "$RUNNER_TEMP/field-inputs" "$heat" "$recv" "$RUNNER_TEMP/field-application"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: discriminant23-heat-fresh-field-build-evidence
           path: |
             ${{ runner.temp }}/field-inputs
             ${{ runner.temp }}/field-application

@@ -114,7 +114,9 @@ def restore(zip_path, planned, objects, out, version):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--out",type=Path,required=True)
-    ap.add_argument("--checkpoint",type=Path,required=True)
+    mode=ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--checkpoint",type=Path)
+    mode.add_argument("--fresh",action="store_true")
     ap.add_argument("--memory",type=int,default=10000)
     a=ap.parse_args()
     out=a.out.resolve()
@@ -126,7 +128,13 @@ def main():
     planned=project_closure()
     save(out/"source-closure.json",planned)
     print("FIELD_SOURCE_CLOSURE",len(planned),flush=True)
-    records=restore(a.checkpoint,planned,objects,out,version)
+    if a.fresh:
+        if any(objects.iterdir()):
+            raise RuntimeError("fresh field build requires an empty project object directory")
+        records={}
+        print("FRESH_FIELD_BUILD_NO_PROJECT_CHECKPOINT",flush=True)
+    else:
+        records=restore(a.checkpoint,planned,objects,out,version)
     save(out/"build-records.json",records)
     env=os.environ.copy()
     env["LEAN_PATH"]=str(objects)+os.pathsep+env.get("LEAN_PATH","")
