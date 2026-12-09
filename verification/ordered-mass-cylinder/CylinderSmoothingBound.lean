@@ -799,6 +799,119 @@ theorem heat_log_laplace_of_hasSum {b : ℕ → ℂ} {s F : ℂ}
   congr 1
   ring
 
+
+/-- A uniform quadratic majorant for exponential heat weights. -/
+theorem heat_exp_quadratic {y : ℝ} (hy : 0 ≤ y) :
+    y^2 * Real.exp (-y) ≤ 4 := by
+  have h : y/2 ≤ Real.exp (y/2) := by
+    linarith [Real.add_one_le_exp (y/2)]
+  have hsq : (y/2)^2 ≤ Real.exp y := by
+    calc
+      _ ≤ Real.exp (y/2) * Real.exp (y/2) := by
+        rw [pow_two]
+        exact mul_le_mul h h (by positivity) (Real.exp_nonneg _)
+      _ = _ := by rw [← Real.exp_add]; congr 1; ring
+  have hm := mul_le_mul_of_nonneg_right hsq (Real.exp_nonneg (-y))
+  rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hm
+  calc
+    _ = 4*((y/2)^2 * Real.exp (-y)) := by ring
+    _ ≤ _ := by linarith only [hm]
+
+/-- The actual signed heat series has the growth required by the historical
+Landau receiver, using absolute convergence of the Dirichlet series at two. -/
+theorem heat_series_bound_at_two {b : ℕ → ℂ} {B t : ℝ} (hB : 0 ≤ B)
+    (hb : ∀ n, ‖b n‖ ≤ B*(n:ℝ)) (ht : 0 < t)
+    (hF : LSeriesSummable b 2) :
+    ‖heatSeries b t‖ ≤ (4/t^2) * ∑' n, ‖LSeries.term b 2 n‖ := by
+  let A : ℕ → ℝ := fun n => ‖LSeries.term b 2 n‖
+  have hA : Summable A := hF.norm
+  have hS := heat_series_summable hB hb ht
+  unfold heatSeries
+  calc
+    _ ≤ ∑' n, ‖b n * (heatShell n t : ℂ)‖ := norm_tsum_le_tsum_norm hS.norm
+    _ ≤ ∑' n, (4/t^2)*A n := by
+      apply hS.norm.tsum_le_tsum _ (hA.mul_left _)
+      intro n
+      by_cases hn : n=0
+      · subst n
+        simp [A,heatShell]
+      have hnpos : (0:ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+      have hden : A n = ‖b n‖/(n:ℝ)^2 := by
+        norm_num [A,LSeries.norm_term_eq,hn,Real.rpow_two]
+      have hle : heatShell n t ≤ Real.exp (-((n:ℝ)*t)) := by
+        unfold heatShell
+        exact sub_le_self _ (Real.exp_pos _).le
+      have hq : (n:ℝ)^2 * Real.exp (-((n:ℝ)*t)) ≤ 4/t^2 := by
+        apply (le_div_iff₀ (sq_pos_of_pos ht)).mpr
+        calc
+          _ = ((n:ℝ)*t)^2 * Real.exp (-((n:ℝ)*t)) := by ring
+          _ ≤ 4 := heat_exp_quadratic (mul_nonneg hnpos.le ht.le)
+      rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,
+        abs_of_nonneg (heat_shell_nonneg n ht.le)]
+      calc
+        _ ≤ ‖b n‖*Real.exp (-((n:ℝ)*t)) :=
+          mul_le_mul_of_nonneg_left hle (norm_nonneg _)
+        _ = A n * ((n:ℝ)^2 * Real.exp (-((n:ℝ)*t))) := by
+          rw [hden,← mul_assoc,div_mul_cancel₀ _ (pow_ne_zero 2 hnpos.ne')]
+        _ ≤ A n * (4/t^2) :=
+          mul_le_mul_of_nonneg_left hq (norm_nonneg _)
+        _ = _ := mul_comm _ _
+    _ = _ := by rw [tsum_mul_left]
+
+/-- Real coefficients give a real-valued infinite reading at every scale. -/
+theorem heat_series_real (b : ℕ → ℝ) (t : ℝ) :
+    ((heatSeries (fun n => (b n:ℂ)) t).re:ℂ) =
+      heatSeries (fun n => (b n:ℂ)) t := by
+  have h : heatSeries (fun n => (b n:ℂ)) t =
+      ((∑' n, b n * heatShell n t : ℝ):ℂ) := by
+    simp only [heatSeries,Complex.ofReal_tsum,Complex.ofReal_mul]
+  rw [h,Complex.ofReal_re]
+
+/-- The normalized heat cylinder in exactly the receiver's real log coordinate. -/
+def logHeat (b : ℕ → ℝ) (u : ℝ) : ℝ :=
+  (heatSeries (fun n => (b n:ℂ)) (Real.exp (-u))).re * Real.exp (-u/2)
+
+theorem log_heat_measurable (b : ℕ → ℝ) : Measurable (logHeat b) := by
+  unfold logHeat
+  exact (Complex.continuous_re.measurable.comp
+    ((heat_series_measurable _).comp (by fun_prop))).mul (by fun_prop)
+
+theorem log_heat_growth {b : ℕ → ℝ} {B : ℝ} (hB : 0 ≤ B)
+    (hb : ∀ n, ‖(b n:ℂ)‖ ≤ B*(n:ℝ))
+    (hF : LSeriesSummable (fun n => (b n:ℂ)) 2) :
+    ∃ C : ℝ, ∀ u ≥ (0:ℝ), |logHeat b u| ≤ C * Real.exp (2*u) := by
+  let C : ℝ := ∑' n, ‖LSeries.term (fun n => (b n:ℂ)) 2 n‖
+  refine ⟨4*C,?_⟩
+  intro u hu
+  have he : 4/(Real.exp (-u))^2 = 4*Real.exp (2*u) := by
+    rw [Real.exp_neg,inv_pow,div_inv_eq_mul,pow_two,← Real.exp_add,two_mul]
+  have hnorm := heat_series_bound_at_two hB hb (Real.exp_pos (-u)) hF
+  have hsmall : Real.exp (-u/2) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  calc
+    _ ≤ ‖heatSeries (fun n => (b n:ℂ)) (Real.exp (-u))‖ := by
+      unfold logHeat
+      rw [abs_mul,abs_of_pos (Real.exp_pos _)]
+      exact (mul_le_of_le_one_right (abs_nonneg _) hsmall).trans
+        (Complex.abs_re_le_norm _)
+    _ ≤ (4/(Real.exp (-u))^2) * C := hnorm
+    _ = _ := by rw [he]; ring
+
+/-- Shift by one half and retain the entire correction. -/
+theorem log_heat_laplace_of_hasSum {b : ℕ → ℝ} {z F : ℂ}
+    (hs : 0 < (z+(1/2:ℂ)).re)
+    (hF : LSeriesHasSum (fun n => (b n:ℂ)) (z+(1/2:ℂ)) F) :
+    (∫ u in Set.Ioi (0:ℝ), (logHeat b u:ℂ) * Complex.exp (-z*(u:ℂ))) =
+      Complex.Gamma (z+(1/2:ℂ)) * (1-(2:ℂ)^(-(z+(1/2:ℂ)))) * F -
+        heatCutoffCorrection (fun n => (b n:ℂ)) (z+(1/2:ℂ)) := by
+  rw [← heat_log_laplace_of_hasSum hs hF]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro u _
+  rw [logHeat,Complex.ofReal_mul,heat_series_real,Complex.ofReal_exp,mul_assoc,← Complex.exp_add]
+  have he : ((-u/2:ℝ):ℂ) + -z*(u:ℂ) = -(z+(1/2:ℂ))*(u:ℂ) := by
+    push_cast
+    ring
+  rw [he]
+
 end
 end CylinderSmoothing
 
@@ -837,3 +950,10 @@ end CylinderSmoothing
 #print axioms CylinderSmoothing.heat_mellin_below_one
 #print axioms CylinderSmoothing.heat_inverse_log_image
 #print axioms CylinderSmoothing.heat_log_laplace_of_hasSum
+
+#print axioms CylinderSmoothing.heat_exp_quadratic
+#print axioms CylinderSmoothing.heat_series_bound_at_two
+#print axioms CylinderSmoothing.heat_series_real
+#print axioms CylinderSmoothing.log_heat_measurable
+#print axioms CylinderSmoothing.log_heat_growth
+#print axioms CylinderSmoothing.log_heat_laplace_of_hasSum
