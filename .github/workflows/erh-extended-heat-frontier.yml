@@ -1,0 +1,156 @@
+name: ERH extended signed heat frontier
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208]
+    paths:
+      - '.github/workflows/erh-extended-heat-frontier.yml'
+      - 'verification/ordered-mass-cylinder/extended_heat.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+concurrency:
+  group: extended-heat-frontier-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  extend:
+    name: Classify cubic shard ${{ matrix.index }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        index: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/base
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48205204802
+          name: ordered-mass-extension
+          path: ${{ runner.temp }}/prior
+      - name: Extend both cubic classifications
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          python3 -u verification/ordered-mass-cylinder/extended_heat.py shard --data "$RUNNER_TEMP/base" --extension "$RUNNER_TEMP/prior" --index ${{ matrix.index }} --out "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/extension.log"
+          cp "$RUNNER_TEMP/extension.log" "$RUNNER_TEMP/evidence/"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: heat-extension-${{ matrix.index }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: extension-errors-${{ matrix.index }}
+          path: ${{ runner.temp }}/extension.log
+          retention-days: 7
+          if-no-files-found: ignore
+  merge:
+    needs: extend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/base
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: heat-extension-*
+          path: ${{ runner.temp }}/shards
+      - name: Verify digests, prime coverage and shard continuity
+        run: python3 -u verification/ordered-mass-cylinder/extended_heat.py merge --data "$RUNNER_TEMP/base" --root "$RUNNER_TEMP/shards" --out "$RUNNER_TEMP/dataset"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: two-cubic-extended-dataset
+          path: ${{ runner.temp }}/dataset
+          retention-days: 30
+          if-no-files-found: error
+  heat:
+    name: Heat ${{ matrix.field }} K=${{ matrix.K }}
+    needs: merge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        field: [sextic, cyclotomic, joint]
+        K: [14,15,16]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: two-cubic-extended-dataset
+          path: ${{ runner.temp }}/dataset
+      - name: Install pinned numerical dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/heat-env"
+          "$RUNNER_TEMP/heat-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+      - name: Compare signed Abel readings with full heat and sharp cylinders
+        env:
+          FIELD: ${{ matrix.field }}
+          K: ${{ matrix.K }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          "$RUNNER_TEMP/heat-env/bin/python" -u verification/ordered-mass-cylinder/extended_heat.py worker --data "$RUNNER_TEMP/dataset" --field "$FIELD" --K "$K" --out "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/heat.log"
+          cp "$RUNNER_TEMP/heat.log" "$RUNNER_TEMP/evidence/"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: extended-heat-${{ matrix.field }}-${{ matrix.K }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: heat-window-errors-${{ matrix.field }}-${{ matrix.K }}
+          path: ${{ runner.temp }}/heat.log
+          retention-days: 7
+          if-no-files-found: ignore
+  aggregate:
+    needs: heat
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: extended-heat-*
+          path: ${{ runner.temp }}/workers
+      - name: Validate all nine reports
+        run: python3 -u verification/ordered-mass-cylinder/extended_heat.py aggregate --root "$RUNNER_TEMP/workers" --out "$RUNNER_TEMP/summary"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: extended-heat-summary
+          path: ${{ runner.temp }}/summary
+          retention-days: 30
+          if-no-files-found: error
