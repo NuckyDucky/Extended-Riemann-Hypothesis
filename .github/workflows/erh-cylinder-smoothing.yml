@@ -1,0 +1,80 @@
+name: ERH generic cylinder smoothing audit
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208]
+    paths:
+      - '.github/workflows/erh-cylinder-smoothing.yml'
+      - 'verification/ordered-mass-cylinder/smoothing.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cylinder-smoothing-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        field: [sextic, cyclotomic, joint]
+        index: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/prime-data
+      - name: Compare sharp and smoothed relative logarithmic derivative
+        env:
+          FIELD: ${{ matrix.field }}
+          INDEX: ${{ matrix.index }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          python3 -u verification/ordered-mass-cylinder/smoothing.py worker --data "$RUNNER_TEMP/prime-data" --out "$RUNNER_TEMP/evidence" --field "$FIELD" --index "$INDEX" 2>&1 | tee "$RUNNER_TEMP/smoothing.log"
+          cp "$RUNNER_TEMP/smoothing.log" "$RUNNER_TEMP/evidence/"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: smooth-${{ matrix.field }}-${{ matrix.index }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: smooth-error-${{ matrix.field }}-${{ matrix.index }}
+          path: ${{ runner.temp }}/smoothing.log
+          retention-days: 7
+          if-no-files-found: ignore
+  aggregate:
+    runs-on: ubuntu-24.04
+    needs: diagnostics
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: smooth-*
+          path: ${{ runner.temp }}/workers
+      - name: Validate all nine reports
+        run: python3 -u verification/ordered-mass-cylinder/smoothing.py aggregate --root "$RUNNER_TEMP/workers" --out "$RUNNER_TEMP/summary"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: cylinder-smoothing-summary
+          path: ${{ runner.temp }}/summary
+          if-no-files-found: error
+          retention-days: 30
