@@ -113,9 +113,16 @@ theorem shifted_residual_integral {N : ℕ} (s a b : ℝ) (hN : Real.exp b < N) 
         intro u hu
         exact (endpoint_defect_eq_pulses s u
           ((Real.exp_le_exp.mpr hu.2).trans_lt hN)).symm
+      _ = (∫ u in Set.Ioc a b, sidePulse N positiveWeight u +
+          sidePulse N negativeWeight u) -
+          (∫ u in Set.Ioc a b, 2*pairedPulse (shiftedAllocation N s) u) := by
+        exact integral_sub
+          (f := fun u => sidePulse N positiveWeight u + sidePulse N negativeWeight u)
+          (g := fun u => 2*pairedPulse (shiftedAllocation N s) u)
+          (hp.add hn) (hm.const_mul 2)
       _ = _ := by
-        rw [integral_sub (hp.add hn) (hm.const_mul 2), integral_add hp hn,
-          integral_const_mul, side_pulse_integral, side_pulse_integral, paired_pulse_integral]
+        rw [integral_add hp hn, integral_const_mul, side_pulse_integral,
+          side_pulse_integral, paired_pulse_integral]
   rw [hIntegral]
   exact residual_identity _ _ _
 
