@@ -18,10 +18,13 @@ theorem fullHeatCoeff_complex (n : ℕ) :
     (fullHeatCoeff n : ℂ) = discriminant23FullLogDerivCoeff n := by
   apply Complex.ext
   · simp [fullHeatCoeff]
-  · rw [Complex.ofReal_im, discriminant23FullLogDerivCoeff, Complex.add_im,
-      discriminant23_unramifiedLogDerivCoeff_im]
-    unfold discriminant23RamifiedLogDerivCoeff
-    split_ifs <;> simp
+  · have hram : (discriminant23RamifiedLogDerivCoeff n).im = 0 := by
+      unfold discriminant23RamifiedLogDerivCoeff
+      split_ifs
+      · rw [Complex.neg_im, Complex.ofReal_im, neg_zero]
+      · exact Complex.zero_im
+    rw [Complex.ofReal_im, discriminant23FullLogDerivCoeff, Complex.add_im,
+      discriminant23_unramifiedLogDerivCoeff_im, hram, add_zero]
 
 theorem fullHeatCoeff_bound (n : ℕ) :
     ‖(fullHeatCoeff n : ℂ)‖ ≤ 2 * (n : ℝ) := by
@@ -42,7 +45,9 @@ theorem fullHeatCoeff_bound (n : ℕ) :
         simp [discriminant23RamifiedLogDerivCoeff, hPow, hMin]
       rw [discriminant23FullLogDerivCoeff, hz, hr, zero_add, norm_neg,
         Complex.norm_real, Real.norm_of_nonneg (Real.log_nonneg (by norm_num))]
-      linarith
+      have hl : Real.log (23 : ℝ) ≤ ((23 ^ k : ℕ) : ℝ) := by
+        simpa only [Nat.cast_ofNat] using hlogle
+      exact hl.trans (by linarith [show (0 : ℝ) ≤ ((23 ^ k : ℕ) : ℝ) by positivity])
     · have hMin : (p ^ k).minFac ≠ 23 := (hp.pow_minFac hk.ne').trans_ne h23
       have hr : discriminant23RamifiedLogDerivCoeff (p ^ k) = 0 := by
         simp [discriminant23RamifiedLogDerivCoeff, hMin]
@@ -69,7 +74,9 @@ theorem fullHeatCoeff_trace
   unfold fullHeatCoeff
   rw [discriminant23_fullLogDerivCoeff_primePower p k hk,
     discriminant23_rationalEulerLogCoeff_eq_trace p hp q P hq hP σ hσ k]
-  simp [Complex.mul_re]
+  rw [Complex.mul_re, Complex.neg_re, Complex.ofReal_re,
+    Complex.neg_im, Complex.ofReal_im, neg_zero, zero_mul, sub_zero,
+    Complex.intCast_re]
 
 theorem fullHeatCoeff_trace_period
     (p : HeightOneSpectrum (𝓞 ℚ)) (hp : p.asIdeal.absNorm ≠ 23)
@@ -90,8 +97,8 @@ theorem fullHeatCoeff_ramified
     fullHeatCoeff (p.asIdeal.absNorm ^ k) = -Real.log 23 := by
   unfold fullHeatCoeff
   rw [discriminant23_fullLogDerivCoeff_primePower p k hk,
-    discriminant23_rationalEulerLogCoeff_at_twenty_three p hp k, mul_one, hp]
-  simp
+    discriminant23_rationalEulerLogCoeff_at_twenty_three p hp k, mul_one, hp,
+    Complex.neg_re, Complex.ofReal_re]
 
 theorem fullHeat_poleData :
     Deduction.PoleData (CylinderSmoothing.logHeat fullHeatCoeff)

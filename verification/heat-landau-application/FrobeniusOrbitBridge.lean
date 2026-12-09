@@ -25,7 +25,12 @@ theorem root_return_indicator {k K : Type*} [Field k] [Finite k]
     {x : K} (hx : aeval x P = 0) (n : ℕ) :
     (if x ^ Nat.card k ^ n = x then (1 : ℤ) else 0) =
       (if P.natDegree ∣ n then 1 else 0) := by
-  rw [root_pow_card_pow_eq_self_iff hP hx]
+  by_cases hd : P.natDegree ∣ n
+  · have he := (root_pow_card_pow_eq_self_iff hP hx).mpr hd
+    simp [he, hd]
+  · have he : ¬ x ^ Nat.card k ^ n = x :=
+      fun hx' => hd ((root_pow_card_pow_eq_self_iff hP hx).mp hx')
+    simp [he, hd]
 
 end ERH.ExternalResearch
 

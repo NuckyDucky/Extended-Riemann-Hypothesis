@@ -20,10 +20,16 @@ theorem higherHeatMultiplier_succ_analyticAt {s : ℂ} (hs : 0 < s.re) (m : ℕ)
     differentiable_neg.const_cpow (Or.inl (by norm_num))
   have hf : AnalyticAt ℂ (fun z : ℂ => 1 - (2 : ℂ)^(-z)) s :=
     analyticAt_const.sub (hp.analyticAt s)
-  convert (heat_multiplier_analyticAt hs).mul (hf.pow m) using 1
-  ext z
-  simp only [higherHeatMultiplier, pow_succ]
-  ring
+  have he : higherHeatMultiplier (m + 1) =
+      (fun z : ℂ => Complex.Gamma z * (1 - (2 : ℂ)^(-z))) *
+        (fun z : ℂ => 1 - (2 : ℂ)^(-z)) ^ m := by
+    funext z
+    change Complex.Gamma z * (1 - (2 : ℂ)^(-z))^(m + 1) =
+      (Complex.Gamma z * (1 - (2 : ℂ)^(-z))) * (1 - (2 : ℂ)^(-z))^m
+    rw [pow_succ]
+    ring
+  rw [he]
+  exact (heat_multiplier_analyticAt hs).mul (hf.pow m)
 
 end
 end CylinderSmoothing

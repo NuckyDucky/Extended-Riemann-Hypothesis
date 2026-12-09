@@ -1,0 +1,178 @@
+name: ERH application follow-up (8 targets)
+on:
+  push:
+    branches: [research/heat-landau-application-followup-20261209]
+    paths:
+      - 'verification/heat-landau-application/**'
+      - '.github/workflows/erh-heat-landau-application-followup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+concurrency:
+  group: heat-landau-application-followup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  field:
+    name: Actual discriminant-23 full heat coefficients and receiver
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Download exact field-input evidence archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16263034201/zip" > "$RUNNER_TEMP/field-input-evidence.zip"
+          echo "b40be7306fbc49b765eaa3c799612d9d3e881c1f394ee84e5b851cb816ea4187  $RUNNER_TEMP/field-input-evidence.zip" | sha256sum -c -
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48257218755
+          name: heat-landau-receiver
+          path: ${{ runner.temp }}/receiver
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48257218755
+          name: heat-landau-integration-kernel-certificate
+          path: ${{ runner.temp }}/heat
+      - name: Authenticate all 1023 existing field inputs and replay selected suppliers
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          lake env python3 -u verification/heat-landau-application/restore_field_inputs.py \
+            --archive "$RUNNER_TEMP/field-input-evidence.zip" --out "$RUNNER_TEMP/field-inputs"
+      - name: Check verified Heat-Landau objects and replay actual specialization
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          test "$(cat "$RUNNER_TEMP/field-inputs/RESTORE_RECHECK_PASS")" = 1023
+          recv="$RUNNER_TEMP/receiver"; heat="$RUNNER_TEMP/heat"
+          (cd "$recv" && sha256sum -c SHA256SUMS)
+          (cd "$heat" && sha256sum -c SHA256SUMS)
+          test "$(cat "$recv/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+          test "$(cat "$heat/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+          cmp "$recv/SHA256SUMS" "$heat/receiver-SHA256SUMS"
+          cmp "$heat/source/CylinderSmoothingBound.lean" verification/ordered-mass-cylinder/CylinderSmoothingBound.lean
+          cmp "$heat/source/CylinderHeatLandau.lean" verification/ordered-mass-cylinder/CylinderHeatLandau.lean
+          lake env bash -c 'export LEAN_PATH="$1/objects:$2/objects:$3/objects:$LEAN_PATH"; bash verification/heat-landau-application/compile_bridge.sh Discriminant23HeatLandau "$4"' \
+            _ "$RUNNER_TEMP/field-inputs" "$heat" "$recv" "$RUNNER_TEMP/field-application"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: discriminant23-heat-application-repair-evidence
+          path: |
+            ${{ runner.temp }}/field-inputs
+            ${{ runner.temp }}/field-application
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: warn
+  bridge:
+    name: Application ${{ matrix.module }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include:
+          - module: FrobeniusOrbitBridge
+            input: external-pass-frobenius-orbits
+            run: 48259435189
+            seed: ''
+          - module: HigherHeatMultiplier
+            input: heat-landau-integration-kernel-certificate
+            run: 48257218755
+            seed: ''
+          - module: HoltzLongWindow
+            input: external-pass-one-sided-criterion
+            run: 48260721117
+            seed: ''
+          - module: HoltzAdmissibleTwist
+            input: external-pass-quadratic-twist-selection
+            run: 48260721117
+            seed: ''
+          - module: HoltzHeightBudget
+            input: external-pass-global-heights
+            run: 48260721117
+            seed: ''
+          - module: GaussianLinearCoeff
+            input: external-pass-gaussian-mellin
+            run: 48259435189
+            seed: ''
+          - module: PrimePowerReturnCycles
+            input: external-pass-frobenius-orbits
+            run: 48259435189
+            seed: ''
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.input }}
+          path: ${{ runner.temp }}/input
+      - name: Authenticate completed input and compile new bridge
+        env:
+          MODULE: ${{ matrix.module }}
+          INPUT: ${{ matrix.input }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"; out="$RUNNER_TEMP/application"
+          (cd "$input" && sha256sum -c SHA256SUMS)
+          case "$MODULE" in
+            HigherHeatMultiplier)
+              test "$(cat "$input/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+              cmp "$input/source/CylinderSmoothingBound.lean" verification/ordered-mass-cylinder/CylinderSmoothingBound.lean
+              ;;
+            FrobeniusOrbitBridge)
+              test "$(cat "$input/PASS")" = 'upstream frobenius-orbits Lib.LocalGL.Green.FrobeniusOrbits'
+              ;;
+            HoltzLongWindow)
+              test "$(cat "$input/PASS")" = 'upstream one-sided-criterion New.Endgame.OneSidedCriterion'
+              ;;
+            HoltzAdmissibleTwist)
+              test "$(cat "$input/PASS")" = 'upstream quadratic-twist-selection Lib.Analytic.QuadraticTwist.ZeroFreeTwist'
+              ;;
+            HoltzHeightBudget)
+              test "$(cat "$input/PASS")" = 'upstream global-heights New.Heights.Heights'
+              ;;
+            GaussianLinearCoeff)
+              test "$(cat "$input/PASS")" = 'upstream gaussian-mellin Lib.Analytic.DirichletTheta.MellinTheta'
+              ;;
+            PrimePowerReturnCycles)
+              test "$(cat "$input/PASS")" = 'upstream frobenius-orbits Lib.LocalGL.Green.FrobeniusOrbits'
+              ;;
+          esac
+          lake env bash -c 'export LEAN_PATH="$1/objects:$LEAN_PATH"; args=(); if [[ -n "$3" ]]; then args+=("$3"); fi; bash verification/heat-landau-application/compile_bridge.sh "$2" "$4" "${args[@]}"' _ "$input" "$MODULE" "$SEED" "$out"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: application-${{ matrix.module }}
+          path: ${{ runner.temp }}/application
+          retention-days: 30
+          if-no-files-found: warn
