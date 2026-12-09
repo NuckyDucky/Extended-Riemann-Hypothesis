@@ -349,6 +349,53 @@ theorem cofinal_area_transfer (f g : ℝ → ℝ)
       mul_le_mul_of_nonneg_right ht2 (Real.exp_pos _).le
     _ = _ := by rw [← Real.exp_add]; congr 1; ring
 
+
+/-- The same heat factor used in the numerical cylinder is a scaled
+Gamma integral, with its convergence included. -/
+theorem heat_mellin_scaled {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
+    HasMellin (fun t : ℝ => (Real.exp (-(a*t)) : ℂ)) s
+      ((a:ℂ)^(-s) * Complex.Gamma s) := by
+  let f : ℝ → ℂ := fun t => (Real.exp (-t) : ℂ)
+  have h0 : MellinConvergent f s := by
+    simpa only [MellinConvergent,f,smul_eq_mul,Complex.ofReal_exp,
+      Complex.ofReal_neg,mul_comm] using Complex.GammaIntegral_convergent hs
+  have hG : mellin f s = Complex.Gamma s := by
+    rw [Complex.Gamma_eq_integral hs,Complex.GammaIntegral_eq_mellin]
+  refine ⟨(MellinConvergent.comp_mul_left ha).mpr h0,?_⟩
+  change mellin (fun t => f (a*t)) s = _
+  rw [mellin_comp_mul_left f s ha,hG,smul_eq_mul]
+
+/-- The heat-averaged dyadic shell has exactly the same Dirichlet atom,
+times Gamma(s) and the usual dyadic multiplier numerator. -/
+theorem heat_shell_mellin {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
+    HasMellin
+      (fun t : ℝ => (Real.exp (-(a*t)) : ℂ) - (Real.exp (-(2*a*t)) : ℂ))
+      s (Complex.Gamma s * (1-(2:ℂ)^(-s)) * (a:ℂ)^(-s)) := by
+  have h1 := heat_mellin_scaled ha hs
+  have h2 := heat_mellin_scaled (show 0 < 2*a by positivity) hs
+  have h := hasMellin_sub h1.1 h2.1
+  refine ⟨h.1,?_⟩
+  rw [h.2,h1.2,h2.2]
+  have hp : ((2*a:ℝ):ℂ)^(-s) = (2:ℂ)^(-s)*(a:ℂ)^(-s) := by
+    simpa only [Complex.ofReal_mul,Complex.ofReal_ofNat] using
+      Complex.mul_cpow_ofReal_nonneg (show (0:ℝ) ≤ 2 by norm_num) ha.le (-s)
+  rw [hp]
+  ring
+
+/-- Broad heat smoothing cannot kill any pole in the open right
+half-plane merely by its Mellin multiplier. -/
+theorem heat_multiplier_ne_zero {s : ℂ} (hs : 0 < s.re) :
+    Complex.Gamma s * (1-(2:ℂ)^(-s)) ≠ 0 := by
+  refine mul_ne_zero (Complex.Gamma_ne_zero_of_re_pos hs) ?_
+  have hnorm : ‖(2:ℂ)^(-s)‖ < 1 := by
+    change ‖((2:ℝ):ℂ)^(-s)‖ < 1
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num : (0:ℝ)<2),Complex.neg_re]
+    simpa only [Real.rpow_zero] using
+      Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1:ℝ)<2) (neg_lt_zero.mpr hs)
+  intro h
+  rw [← sub_eq_zero.mp h,norm_one] at hnorm
+  exact (lt_irrefl _) hnorm
+
 end
 end CylinderSmoothing
 
@@ -363,3 +410,7 @@ end CylinderSmoothing
 #print axioms CylinderSmoothing.sharp_prime_to_smoothed_full
 #print axioms CylinderSmoothing.normalized_full_transfer
 #print axioms CylinderSmoothing.cofinal_area_transfer
+
+#print axioms CylinderSmoothing.heat_mellin_scaled
+#print axioms CylinderSmoothing.heat_shell_mellin
+#print axioms CylinderSmoothing.heat_multiplier_ne_zero
