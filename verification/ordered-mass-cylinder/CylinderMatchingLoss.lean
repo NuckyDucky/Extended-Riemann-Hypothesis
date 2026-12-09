@@ -48,9 +48,11 @@ open FieldTarget OrderedMass Finset Set MeasureTheory SuperZetaResearch.LiuCompa
 open private exactTrace_eq_pulses from PrimeHornSexticWindow
 noncomputable section
 
+private def unitPulse (l r u : ℝ) := primePulse l r 1 u
+
 private theorem pulse_factor (l r w u : ℝ) :
-    primePulse l r w u = w * primePulse l r 1 u := by
-  by_cases h : u ∈ Set.Ioc l r <;> simp [primePulse,h]
+    primePulse l r w u = w * unitPulse l r u := by
+  by_cases h : u ∈ Set.Ioc l r <;> simp [unitPulse, primePulse,h]
 
 /-- Identify the two raw pulse sums with the actual sextic trace. -/
 theorem trace_eq_side_difference {N : ℕ} {u b : ℝ} (hub : u ≤ b)
@@ -119,8 +121,7 @@ theorem matching_loss_geometry {N : ℕ} (s u : ℝ) (hN : Real.exp u < N) :
   rw [hw, weighted_min _ _ _ (Real.exp_pos _).le, ← sub_mul]
   rw [loss_eq_clipped_distance
     (prefix_mono positiveWeight (fun _p => le_max_right _ _) (active_order u))
-    (translated_mono negativeWeight (fun _p => le_max_right _ _) s (active_order u))]
-  rfl
+    (translated_mono negativeWeight (fun _p => le_max_right _ _) s (active_order u))] <;> rfl
 
 theorem matching_loss_nonneg {N : ℕ} (s u : ℝ) (hN : Real.exp u < N) :
     0 ≤ matchingLoss N s u := by
