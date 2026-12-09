@@ -582,6 +582,99 @@ theorem heat_preserves_principal_part {F R Q : ℂ → ℂ} {ρ : ℂ} {m : ℕ}
     rw [hs,dslope_of_ne _ hne,slope_def_field]
     ring
 
+
+/-- The actual infinite heat reading is measurable. -/
+theorem heat_series_measurable (b : ℕ → ℂ) : Measurable (heatSeries b) := by
+  unfold heatSeries
+  apply Measurable.tsum
+  intro n
+  unfold heatShell
+  fun_prop
+
+/-- At inverse cutoff t >= 1 the heat reading decays exponentially.
+The bound uses all coefficients, and is uniform in the heat scale. -/
+theorem heat_series_large_bound {b : ℕ → ℂ} {B : ℝ} (hB : 0 ≤ B)
+    (hb : ∀ n, ‖b n‖ ≤ B*(n:ℝ)) :
+    ∃ C ≥ (0:ℝ), ∀ t ≥ (1:ℝ), ‖heatSeries b t‖ ≤ C*Real.exp (-(1/2:ℝ)*t) := by
+  let v : ℕ → ℝ := fun n => B*(n:ℝ)*Real.exp (-(1/2:ℝ)*n)
+  have hv : Summable v := by
+    simpa only [v,pow_one,mul_assoc] using
+      (Real.summable_pow_mul_exp_neg_nat_mul 1 (by norm_num : (0:ℝ)<1/2)).mul_left B
+  have hv0 : ∀ n, 0 ≤ v n := by
+    intro n
+    dsimp [v]
+    positivity
+  refine ⟨∑' n, v n, tsum_nonneg hv0,?_⟩
+  intro t ht
+  have ht0 : 0 < t := lt_of_lt_of_le zero_lt_one ht
+  have hS := heat_series_summable hB hb ht0
+  unfold heatSeries
+  calc
+    _ ≤ ∑' n, ‖b n * (heatShell n t : ℂ)‖ := norm_tsum_le_tsum_norm hS.norm
+    _ ≤ ∑' n, v n * Real.exp (-(1/2:ℝ)*t) := by
+      apply hS.norm.tsum_le_tsum _ (hv.mul_right _)
+      intro n
+      by_cases hn : n=0
+      · subst n
+        simp [v,heatShell]
+      have hn1 : (1:ℝ) ≤ n := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+      have hprod := mul_nonneg (sub_nonneg.mpr hn1) (sub_nonneg.mpr ht)
+      have hle : -((n:ℝ)*t) ≤ -(1/2:ℝ)*(n:ℝ) + -(1/2:ℝ)*t := by
+        nlinarith
+      have hh : heatShell n t ≤ Real.exp (-((n:ℝ)*t)) := by
+        unfold heatShell
+        exact sub_le_self _ (Real.exp_pos _).le
+      rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,
+        abs_of_nonneg (heat_shell_nonneg n ht0.le)]
+      calc
+        _ ≤ (B*(n:ℝ))*Real.exp (-((n:ℝ)*t)) :=
+          mul_le_mul (hb n) hh (heat_shell_nonneg n ht0.le) (by positivity)
+        _ ≤ (B*(n:ℝ))*Real.exp (-(1/2:ℝ)*(n:ℝ)+ -(1/2:ℝ)*t) :=
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hle) (by positivity)
+        _ = _ := by rw [Real.exp_add]; simp only [v,mul_assoc]
+    _ = _ := by rw [tsum_mul_right]
+
+/-- The omitted inverse-cutoff range for the one-sided log-Laplace reading. -/
+def heatCutoff (b : ℕ → ℂ) : ℝ → ℂ := (Ici (1:ℝ)).indicator (heatSeries b)
+
+def heatCutoffCorrection (b : ℕ → ℂ) : ℂ → ℂ := mellin (heatCutoff b)
+
+/-- The t >= 1 part is entire. In particular it cannot cancel a pole
+of the logarithmic derivative in the right half-plane. -/
+theorem heat_cutoff_entire {b : ℕ → ℂ} {B : ℝ} (hB : 0 ≤ B)
+    (hb : ∀ n, ‖b n‖ ≤ B*(n:ℝ)) : Differentiable ℂ (heatCutoffCorrection b) := by
+  obtain ⟨C,hC,hdecay⟩ := heat_series_large_bound hB hb
+  have hmeas : Measurable (heatCutoff b) :=
+    (heat_series_measurable b).indicator measurableSet_Ici
+  have hbound : ∀ t : ℝ, ‖heatCutoff b t‖ ≤ C*Real.exp (-(1/2:ℝ)*t) := by
+    intro t
+    by_cases ht : 1 ≤ t
+    · simpa only [heatCutoff,indicator_of_mem (show t ∈ Ici (1:ℝ) from ht)] using hdecay t ht
+    · rw [heatCutoff,indicator_of_notMem (show t ∉ Ici (1:ℝ) from ht),norm_zero]
+      positivity
+  have hlocal : LocallyIntegrableOn (heatCutoff b) (Ioi (0:ℝ)) := by
+    have hI : IntegrableOn (fun t : ℝ => C*Real.exp (-(1/2:ℝ)*t)) (Ioi 0) :=
+      (integrableOn_exp_mul_Ioi (by norm_num : -(1/2:ℝ)<0) 0).const_mul C
+    exact (hI.mono' hmeas.aestronglyMeasurable (Eventually.of_forall hbound)).locallyIntegrableOn
+  intro s
+  have htop : Asymptotics.IsBigO atTop (heatCutoff b) (fun t : ℝ => Real.exp (-(1/2:ℝ)*t)) := by
+    apply Asymptotics.IsBigO.of_bound C
+    filter_upwards with t
+    rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+    exact hbound t
+  have hbot : Asymptotics.IsBigO (𝓝[>] (0:ℝ)) (heatCutoff b)
+      (fun t : ℝ => t ^ (-(s.re-1))) := by
+    apply Asymptotics.IsBigO.of_bound 0
+    filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (0:ℝ)<1))] with t ht
+    rw [heatCutoff,indicator_of_notMem (show t ∉ Ici (1:ℝ) from not_le.mpr ht),norm_zero,zero_mul]
+  exact mellin_differentiableAt_of_isBigO_rpow_exp (by norm_num : (0:ℝ)<1/2)
+    hlocal htop hbot (by linarith : s.re-1 < s.re)
+
+theorem heat_cutoff_analyticAt {b : ℕ → ℂ} {B : ℝ} (hB : 0 ≤ B)
+    (hb : ∀ n, ‖b n‖ ≤ B*(n:ℝ)) (s : ℂ) :
+    AnalyticAt ℂ (heatCutoffCorrection b) s :=
+  (heat_cutoff_entire hB hb).analyticAt s
+
 end
 end CylinderSmoothing
 
@@ -610,3 +703,8 @@ end CylinderSmoothing
 #print axioms CylinderSmoothing.heat_multiplier_analyticAt
 #print axioms CylinderSmoothing.heat_multiplier_positive_real
 #print axioms CylinderSmoothing.heat_preserves_principal_part
+
+#print axioms CylinderSmoothing.heat_series_measurable
+#print axioms CylinderSmoothing.heat_series_large_bound
+#print axioms CylinderSmoothing.heat_cutoff_entire
+#print axioms CylinderSmoothing.heat_cutoff_analyticAt
