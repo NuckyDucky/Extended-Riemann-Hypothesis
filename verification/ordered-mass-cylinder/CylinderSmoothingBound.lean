@@ -420,7 +420,7 @@ theorem heat_series_summable {b : ℕ → ℂ} {B t : ℝ} (hB : 0 ≤ B)
     (hb : ∀ n, ‖b n‖ ≤ B*(n:ℝ)) (ht : 0 < t) :
     Summable (fun n => b n * (heatShell n t : ℂ)) := by
   have hs := (Real.summable_pow_mul_exp_neg_nat_mul 1 ht).mul_left B
-  apply Summable.of_norm_bounded (g := fun n => B*((n:ℝ)^1*Real.exp (-t*n))) hs
+  apply Summable.of_norm_bounded (g := fun (n : ℕ) => B*((n:ℝ)^1*Real.exp (-t*n))) hs
   intro n
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (heat_shell_nonneg n ht.le)]
   have hle : heatShell n t ≤ Real.exp (-t*n) := by
@@ -447,11 +447,13 @@ private theorem heat_atom_hasMellin (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) 
     have he := hh.2
     simp only [smul_eq_mul,h'.2] at he
     rw [he]
+    simp only [Complex.cpow_neg]
     ring
 
 theorem heat_atom_integrable (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
     IntegrableOn (heatAtom b s n) (Ioi 0) := by
-  simpa only [heatAtom,MellinConvergent,smul_eq_mul] using
+  change IntegrableOn (fun t : ℝ => (t:ℂ)^(s-1) * (b n * (heatShell n t : ℂ))) (Ioi 0)
+  simpa only [MellinConvergent,smul_eq_mul] using
     (heat_atom_hasMellin b hs n).1
 
 theorem heat_atom_integral (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
@@ -477,7 +479,7 @@ theorem heat_atom_norm_integral (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n :
       Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (heat_shell_nonneg n ht'.le)]
     simp only [c,Complex.ofReal_mul,Complex.ofReal_cpow ht'.le,
       Complex.ofReal_sub,Complex.ofReal_one]
-  have hInt : ((∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖):ℂ) =
+  have hInt : Complex.ofReal (∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖) =
       (∫ t in Ioi (0:ℝ), heatAtom c (s.re:ℂ) n t) := by
     rw [← integral_complex_ofReal]
     exact setIntegral_congr_fun measurableSet_Ioi hEq
@@ -514,9 +516,11 @@ theorem heat_multiplier_analyticAt {s : ℂ} (hs : 0 < s.re) :
     apply DifferentiableOn.analyticAt (s := {z : ℂ | 0 < z.re})
     · intro z hz
       exact (Complex.differentiableAt_Gamma z (fun n h => by
+        change 0 < z.re at hz
         rw [h,Complex.neg_re,Complex.natCast_re] at hz
         exact (not_lt_of_ge (neg_nonpos.mpr (Nat.cast_nonneg n))) hz)).differentiableWithinAt
-    · exact isOpen_re_gt.mem_nhds hs
+    · exact (isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+        (show s ∈ {z : ℂ | 0 < z.re} from hs)
   have hp : Differentiable ℂ (fun z : ℂ => (2:ℂ)^(-z)) :=
     differentiable_neg.const_cpow (Or.inl (by norm_num))
   exact hG.mul (analyticAt_const.sub (hp.analyticAt s))
@@ -572,7 +576,7 @@ theorem heat_preserves_principal_part {F R Q : ℂ → ℂ} {ρ : ℂ} {m : ℕ}
     change (M ρ).im = 0 at hIm
     simp only [Complex.mul_re,Complex.mul_im,Complex.natCast_re,
       Complex.natCast_im,hIm,mul_zero,zero_mul,sub_zero,add_zero]
-    exact ⟨mul_pos (Nat.cast_pos.mpr hm) hr,rfl⟩
+    exact ⟨mul_pos (Nat.cast_pos.mpr hm) hr,True.intro⟩
   · filter_upwards [hLoc,self_mem_nhdsWithin] with s hs hne
     change s ≠ ρ at hne
     rw [hs,dslope_of_ne _ hne,slope_def_field]
