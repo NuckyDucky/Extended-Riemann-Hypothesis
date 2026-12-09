@@ -906,7 +906,11 @@ theorem log_heat_laplace_of_hasSum {b : ℕ → ℝ} {z F : ℂ}
   rw [← heat_log_laplace_of_hasSum hs hF]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro u _
-  rw [logHeat,Complex.ofReal_mul,heat_series_real,Complex.ofReal_exp,mul_assoc,← Complex.exp_add]
+  change ((((heatSeries (fun n => (b n:ℂ)) (Real.exp (-u))).re *
+      Real.exp (-u/2) : ℝ):ℂ) * Complex.exp (-z*(u:ℂ))) =
+      heatSeries (fun n => (b n:ℂ)) (Real.exp (-u)) *
+        Complex.exp (-(z+(1/2:ℂ))*(u:ℂ))
+  rw [Complex.ofReal_mul,heat_series_real,Complex.ofReal_exp,mul_assoc,← Complex.exp_add]
   have he : ((-u/2:ℝ):ℂ) + -z*(u:ℂ) = -(z+(1/2:ℂ))*(u:ℂ) := by
     push_cast
     ring
