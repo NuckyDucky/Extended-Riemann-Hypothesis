@@ -30,7 +30,7 @@ theorem signedReturnSum_blocks (w : ℕ → ℝ) (N : ℕ) :
   | zero => simp [signedReturnSum]
   | succ N ih =>
     unfold signedReturnSum at ih ⊢
-    rw [show 3*(N+1) = 3*N+3 by omega,Finset.sum_range_add,ih,Finset.sum_range_succ]
+    rw [show 3*(N+1) = 3*N+3 by omega,Finset.sum_range_add,ih]
     have he : (∑ k ∈ Finset.range 3,
         -(traceFromReturns 1 3 (3*N+k+1):ℝ)*w (3*N+k+1)) = signedTriple w N := by
       rw [Finset.sum_range_succ,Finset.sum_range_succ,Finset.sum_range_succ]
@@ -39,7 +39,7 @@ theorem signedReturnSum_blocks (w : ℕ → ℝ) (N : ℕ) :
         trace_three_one,trace_three_two,trace_three_three]
       norm_num [signedTriple]
       <;> ring
-    simpa only [he]
+    rw [he,Finset.sum_range_succ]
 
 theorem signedTriple_bounds {w : ℕ → ℝ} (hw : Antitone w) (j : ℕ) :
     0 ≤ signedTriple w j ∧

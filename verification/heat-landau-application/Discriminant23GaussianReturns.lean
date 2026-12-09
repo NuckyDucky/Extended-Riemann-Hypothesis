@@ -16,10 +16,8 @@ theorem actual_gaussian_atom_eq (p : ℕ) (k : ℕ) (t : ℝ) :
 theorem actual_heat_atom_eq (p : ℕ) (k : ℕ) (t : ℝ) :
     CylinderSmoothing.heatShell (p^k) t = primeHeatWeight (p:ℝ) t k := by
   unfold CylinderSmoothing.heatShell primeHeatWeight primeExpWeight
-  push_cast
-  congr 1
-  congr 1
-  ring
+  simp only [Nat.cast_pow]
+  rw [show 2*(p:ℝ)^k*t = (p:ℝ)^k*(2*t) by ring]
 
 /-- A joint exact finite signed Gaussian block estimate, using the
 same full coefficient family that enters the Gaussian Landau receiver. -/

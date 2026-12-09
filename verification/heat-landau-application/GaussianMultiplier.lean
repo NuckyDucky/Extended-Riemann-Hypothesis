@@ -32,7 +32,7 @@ theorem gaussian_multiplier_positive_real {s : ℂ} (hs : 0 < s.re) (hi : s.im =
     rw [gaussian_multiplier_formula hs,Complex.Gammaℝ_def,← he]
     simp only [Complex.ofReal_div,Complex.ofReal_mul,
       Complex.ofReal_cpow Real.pi_pos.le,Complex.ofReal_neg,Complex.ofReal_ofNat,
-      ← Complex.Gamma_ofReal]
+      ← Complex.Gamma_ofReal,Complex.ofReal_re]
   rw [← hcoe,Complex.ofReal_re,Complex.ofReal_im]
   exact ⟨div_pos (mul_pos (Real.rpow_pos_of_pos Real.pi_pos _)
     (Real.Gamma_pos_of_pos (by linarith))) (by norm_num),rfl⟩

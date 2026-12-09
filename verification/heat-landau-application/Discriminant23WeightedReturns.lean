@@ -15,6 +15,8 @@ variable (p : HeightOneSpectrum (𝓞 ℚ)) (hp : p.asIdeal.absNorm ≠ 23)
     (σ : Gal(Discriminant23GaloisField/ℚ))
     (hσ : IsArithFrobAt (𝓞 ℚ) σ P.asIdeal)
 
+include hp hq hP hσ
+
 /-- Actual rational prime-power coefficient, expressed in exactly the two
 return masks of the separately verified finite-field orbit comparison. -/
 theorem fullHeatCoeff_return_masks (k : ℕ) (hk : 0 < k) :
@@ -23,9 +25,8 @@ theorem fullHeatCoeff_return_masks (k : ℕ) (hk : 0 < k) :
         (traceFromReturns (q.asIdeal.inertiaDeg (𝓞 ℚ))
           (orderOf (ClassGroup.mk (discriminant23QuadraticSubfield : Type)
             (finitePrimeFractionalIdeal q))) k : ℝ) := by
-  rw [fullHeatCoeff_trace p hp q P hq hP σ hσ k hk,
-    discriminant23_frobenius_trace_pow_eq p hp q P hq hP σ hσ k]
-  rfl
+  simpa only [traceFromReturns,discriminant23_frobenius_trace_pow_eq p hp q P hq hP σ hσ k] using
+    fullHeatCoeff_trace p hp q P hq hP σ hσ k hk
 
 variable (hd : q.asIdeal.inertiaDeg (𝓞 ℚ) = 1)
     (hc : orderOf (ClassGroup.mk (discriminant23QuadraticSubfield : Type)
