@@ -1,5 +1,5 @@
 {
-  "schema": "gaussian-frobenius-integration-v1",
+  "schema": "gaussian-frobenius-integration-v2",
   "artifacts": {
     "compact-gaussian": {
       "id": 16262995408,
@@ -170,6 +170,81 @@
         "FrobeniusSmoothWeights",
         "Discriminant23Gaussian",
         "Discriminant23WeightedReturns"
+      ]
+    },
+    {
+      "target": "GaussianAbsMass",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff"
+      ]
+    },
+    {
+      "target": "Discriminant23GaussianPrimeBudget",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "Discriminant23Gaussian",
+        "GaussianAbsMass"
+      ]
+    },
+    {
+      "target": "Discriminant23GaussianAreaTransfer",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "Discriminant23Gaussian",
+        "GaussianAbsMass",
+        "Discriminant23GaussianPrimeBudget"
+      ]
+    },
+    {
+      "target": "Discriminant23SquareGaussian",
+      "inputs": [
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": []
+    },
+    {
+      "target": "GaussianOrderedPrefix",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianAbsMass"
       ]
     }
   ]

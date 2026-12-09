@@ -38,7 +38,7 @@ theorem signedReturnSum_blocks (w : ℕ → ℝ) (N : ℕ) :
       rw [show 3*N+1+1 = 3*N+2 by omega,show 3*N+2+1 = 3*N+3 by omega,
         trace_three_one,trace_three_two,trace_three_three]
       norm_num [signedTriple]
-      <;> ring
+      ring
     rw [he,Finset.sum_range_succ]
 
 theorem signedTriple_bounds {w : ℕ → ℝ} (hw : Antitone w) (j : ℕ) :
