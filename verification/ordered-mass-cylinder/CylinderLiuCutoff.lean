@@ -76,7 +76,8 @@ theorem cutoff_kernel_integer_step {n j : ℕ} (hn : 0 < n)
       (Nat.cast_le.mpr (hjn.trans (Nat.le_succ n)))
   unfold cutoffKernel
   rw [max_eq_left (sub_nonneg.mpr hh),max_eq_left (sub_nonneg.mpr hl)]
-  field_simp [hnp.ne',hn1p.ne'] <;> ring
+  push_cast at hn1p ⊢
+  field_simp [hnp.ne',hn1p.ne',hjp.ne'] <;> ring
 
 /-- Exact hard-prefix recovery from adjacent integer readings of Liu's
 normalized ramp. The newly entering index has zero ramp weight. -/
