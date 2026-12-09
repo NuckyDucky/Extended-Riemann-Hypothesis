@@ -11,7 +11,8 @@ def translatedPrefix (w : ℕ → ℝ) (s : ℝ) (n : ℕ) : ℝ :=
 theorem translated_mono (w : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (s : ℝ) :
     Monotone (translatedPrefix w s) := by
   intro i j hij
-  exact add_le_add_right (prefix_mono w hw hij) s
+  change massPrefix w i + s ≤ massPrefix w j + s
+  linarith [prefix_mono w hw hij]
 
 theorem translated_width (w : ℕ → ℝ) (s : ℝ) (p : ℕ) :
     translatedPrefix w s (p+1) - translatedPrefix w s p = w p := by
