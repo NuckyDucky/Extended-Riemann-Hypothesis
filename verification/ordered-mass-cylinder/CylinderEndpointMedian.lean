@@ -255,7 +255,7 @@ theorem residual_le_cell_distance (P : PlaceChoices) {N : ℕ} (s : ℝ)
     (fun k _ => cell_weight_nonneg a b k) s
   change (∑ k ∈ range N, cellWeight a b k * cellPenalty s k) ≤
     cellDistance N a b s at h
-  exact add_le_add_left h _
+  linarith only [h]
 
 /-- Exact-width correction retained in the upper estimate. This is a
 bound on an actual fixed-shift allocation, not only a scalar optimizer. -/
