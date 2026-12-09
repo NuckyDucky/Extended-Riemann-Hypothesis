@@ -20,7 +20,10 @@ theorem block_mass {a b : ℝ} (hab : a ≤ b) (F : ℕ → ℝ) (hF : Monotone 
     rw [mass_eq_clamp_sub hab (hF (show m ≤ m+k by omega)),
         mass_eq_clamp_sub hab (hF (Nat.le_succ (m+k))),
         mass_eq_clamp_sub hab (hF (show m ≤ m+(k+1) by omega))]
-    ring
+    change (clamp a b (F (m+k)) - clamp a b (F m)) +
+        (clamp a b (F (m+k+1)) - clamp a b (F (m+k))) =
+      clamp a b (F (m+k+1)) - clamp a b (F m)
+    abel
 theorem mass_le_width {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     mass a b c d ≤ b-a := by
   rw [mass_eq_clamp_sub hab hcd]
@@ -33,10 +36,11 @@ theorem row_capacity (w v : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 
       (prefix_mono v hv) 0 N
   simp only [Nat.zero_add] at h
   rw [h]
-  have h' := mass_le_width ((prefix_mono w hw) (Nat.le_succ p))
-      ((prefix_mono v hv) (Nat.zero_le N))
-  rw [prefix_succ] at h'
-  linarith
+  calc
+    _ ≤ massPrefix w (p+1) - massPrefix w p :=
+      mass_le_width ((prefix_mono w hw) (Nat.le_succ p))
+        ((prefix_mono v hv) (Nat.zero_le N))
+    _ = w p := by rw [prefix_succ]; ring
 theorem col_capacity (w v : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 ≤ v i)
     (q N : ℕ) :
     (∑ p ∈ range N, mass (massPrefix w p) (massPrefix w (p+1))
