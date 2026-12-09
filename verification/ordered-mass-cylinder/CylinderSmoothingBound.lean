@@ -195,6 +195,157 @@ theorem square_root_positive_transfer (S : Finset ℕ) (a : ℕ → ℝ) {x r : 
   exact max_le (by linarith [le_max_left (smoothScore S a x (Real.sqrt x)) (0:ℝ)])
     (add_nonneg (le_max_right _ _) hn)
 
+
+/-- The sharp shell can use the prime-only coefficients while the
+smooth shell keeps the full relative logarithmic derivative.
+The error allowance is the existing absolute prime-power prefix sum. -/
+theorem sharp_prime_to_smoothed_full (S : Finset ℕ) (prime full : ℕ → ℝ)
+    {x r E : ℝ} (hx : 1 ≤ x) (hr : 0 ≤ r)
+    (ha : ∀ n ∈ S, |full n| ≤ r * Real.log (n:ℝ))
+    (hE : ∑ n ∈ S, |prime n - full n| ≤ E) :
+    sharpScore S prime x ≤ smoothScore S full x (Real.sqrt x) +
+      (4*r*(Real.sqrt x+1)*Real.log (2*x)+E) := by
+  have hdiff : |sharpScore S prime x - sharpScore S full x| ≤ E := by
+    apply le_trans _ hE
+    unfold sharpScore
+    rw [← Finset.sum_sub_distrib]
+    apply (abs_sum_le_sum_abs _ _).trans
+    apply Finset.sum_le_sum
+    intro n _
+    have hw : 0 ≤ sharpWeight x n ∧ sharpWeight x n ≤ 1 := by
+      unfold sharpWeight
+      split_ifs <;> norm_num
+    rw [← sub_mul, abs_mul, abs_of_nonneg hw.1]
+    calc
+      _ ≤ |prime n - full n| * 1 :=
+        mul_le_mul_of_nonneg_left hw.2 (abs_nonneg _)
+      _ = _ := mul_one _
+  have hs := square_root_smoothing_error S full hx hr ha
+  linarith only [(abs_le.mp hdiff).2, (abs_le.mp hs).2]
+
+/-- Under the existing prefix error estimate, the normalized error is
+logarithmic plus a freely chosen positive exponential rate. -/
+theorem normalized_full_transfer (S : Finset ℕ) (prime full : ℕ → ℝ)
+    {u r D ε : ℝ} (hu : 0 ≤ u) (hr : 0 ≤ r) (hD : 0 ≤ D)
+    (ha : ∀ n ∈ S, |full n| ≤ r * Real.log (n:ℝ))
+    (hE : ∑ n ∈ S, |prime n-full n| ≤ D * Real.exp ((1/2+ε)*u)) :
+    max (sharpScore S prime (Real.exp u) * Real.exp (-u/2)) 0 ≤
+      max (smoothScore S full (Real.exp u) (Real.sqrt (Real.exp u)) *
+        Real.exp (-u/2)) 0 +
+        (8*r*(u+Real.log 2)+D*Real.exp (ε*u)) := by
+  have hp := sharp_prime_to_smoothed_full S prime full
+    (Real.one_le_exp hu) hr ha hE
+  have hm := mul_le_mul_of_nonneg_right hp (Real.exp_pos (-u/2)).le
+  rw [add_mul, add_mul] at hm
+  have hsqrt := (Real.exp_half u).symm
+  have hlog : Real.log (2 * Real.exp u) = u + Real.log 2 := by
+    rw [Real.log_mul (by norm_num) (Real.exp_pos u).ne', Real.log_exp, add_comm]
+  have hinv : Real.exp (u/2) * Real.exp (-u/2) = 1 := by
+    rw [← Real.exp_add, show u/2 + -u/2 = 0 by ring, Real.exp_zero]
+  have he : Real.exp (-u/2) ≤ 1 := by
+    rw [← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hnonneg : 0 ≤ u+Real.log 2 :=
+    add_nonneg hu (Real.log_nonneg (by norm_num))
+  have hb : 4*r*(Real.sqrt (Real.exp u)+1)*Real.log (2*Real.exp u) *
+      Real.exp (-u/2) ≤ 8*r*(u+Real.log 2) := by
+    rw [hsqrt,hlog]
+    calc
+      _ = 4*r*(u+Real.log 2) *
+          (Real.exp (u/2)*Real.exp (-u/2)+Real.exp (-u/2)) := by ring
+      _ = 4*r*(u+Real.log 2)*(1+Real.exp (-u/2)) := by rw [hinv]
+      _ ≤ 4*r*(u+Real.log 2)*2 :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = _ := by ring
+  have hpower : D * Real.exp ((1/2+ε)*u) * Real.exp (-u/2) =
+      D * Real.exp (ε*u) := by
+    rw [mul_assoc, ← Real.exp_add]
+    congr 1
+    ring
+  rw [hpower] at hm
+  refine max_le ?_ ?_
+  · have hmax := le_max_left
+        (smoothScore S full (Real.exp u) (Real.sqrt (Real.exp u)) *
+          Real.exp (-u/2)) (0:ℝ)
+    linarith only [hm,hb,hmax]
+  · exact add_nonneg (le_max_right _ _)
+      (add_nonneg (by positivity) (mul_nonneg hD (Real.exp_pos _).le))
+
+open MeasureTheory Set Filter
+
+/-- Transfer the exact cofinal area quantifiers from a full smoothed
+reading to the original cylinder. The width is chosen before the
+start and before the error exponent. -/
+theorem cofinal_area_transfer (f g : ℝ → ℝ)
+    (hf : ∀ a b, IntegrableOn (fun u => max (f u) 0) (Icc a b))
+    (hg : ∀ a b, IntegrableOn (fun u => max (g u) 0) (Icc a b))
+    (herror : ∀ ε : ℝ, 0 < ε → ∃ C ≥ (0:ℝ), ∀ u ≥ (0:ℝ),
+      max (f u) 0 ≤ max (g u) 0 + C * Real.exp (ε*u))
+    (hG : ∀ κ : ℝ, 0 < κ → κ < 1/2 → ∃ δ > 0, ∀ t : ℝ,
+      ∃ U ≥ t, 0 ≤ U ∧
+        (∫ u in Icc U ((1+δ)*U), max (g u) 0) ≤ Real.exp (κ*U)) :
+    ∀ κ : ℝ, 0 < κ → κ < 1/2 → ∃ δ > 0, ∀ t : ℝ,
+      ∃ U ≥ t, 0 ≤ U ∧
+        (∫ u in Icc U ((1+δ)*U), max (f u) 0) ≤ Real.exp (κ*U) := by
+  intro κ hk hk'
+  obtain ⟨δ,hδ,good⟩ := hG (κ/2) (by linarith) (by linarith)
+  let ε := κ/(4*(1+δ))
+  have hε : 0 < ε := by dsimp [ε]; positivity
+  obtain ⟨C,hC,herr⟩ := herror ε hε
+  obtain ⟨T,hT⟩ := eventually_atTop.1
+    (((isLittleO_pow_exp_pos_mul_atTop 1 (show 0 < κ/4 by linarith)).const_mul_left
+      (C*δ)).bound (by norm_num : (0:ℝ) < 1))
+  refine ⟨δ,hδ,fun t => ?_⟩
+  obtain ⟨U,hU,h0,hgU⟩ := good (max t (max T (2/κ)))
+  refine ⟨U,(le_max_left _ _).trans hU,h0,?_⟩
+  have ht : T ≤ U := (le_max_left T (2/κ)).trans ((le_max_right t _).trans hU)
+  have hlarge : 2/κ ≤ U :=
+    (le_max_right T (2/κ)).trans ((le_max_right t _).trans hU)
+  have hpoly : C*δ*U ≤ Real.exp (κ/4*U) := by
+    refine (le_abs_self _).trans ?_
+    simpa [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)] using hT U ht
+  let V := (1+δ)*U
+  have hUV : U ≤ V := by dsimp [V]; nlinarith only [mul_nonneg hδ.le h0]
+  let E := C * Real.exp (κ/4*U)
+  have hE : 0 ≤ E := by dsimp [E]; positivity
+  have hpoint : ∀ u ∈ Icc U V, max (f u) 0 ≤ max (g u) 0 + E := by
+    intro u hu
+    have h0u : 0 ≤ u := h0.trans hu.1
+    have hrate : ε*u ≤ κ/4*U := by
+      calc
+        _ ≤ ε*V := mul_le_mul_of_nonneg_left hu.2 hε.le
+        _ = _ := by
+          dsimp [ε,V]
+          field_simp [show 1+δ ≠ 0 by linarith] <;> ring
+    exact (herr u h0u).trans (add_le_add_left
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrate) hC) _)
+  have hconst : IntegrableOn (fun _ : ℝ => E) (Icc U V) :=
+    continuous_const.integrableOn_Icc
+  have hi := setIntegral_mono_on (hf U V) ((hg U V).add hconst)
+    measurableSet_Icc hpoint
+  rw [integral_add (hg U V) hconst, setIntegral_const,
+    Real.volume_real_Icc, max_eq_left (sub_nonneg.mpr hUV), smul_eq_mul] at hi
+  have hlen : V-U = δ*U := by dsimp [V]; ring
+  have hbudget : (V-U)*E ≤ Real.exp (κ/2*U) := by
+    rw [hlen]
+    calc
+      _ = C*δ*U * Real.exp (κ/4*U) := by dsimp [E]; ring
+      _ ≤ Real.exp (κ/4*U)*Real.exp (κ/4*U) :=
+        mul_le_mul_of_nonneg_right hpoly (Real.exp_pos _).le
+      _ = _ := by rw [← Real.exp_add]; congr 1; ring
+  have ht2 : 2 ≤ Real.exp (κ/2*U) := by
+    have hm := (div_le_iff₀ hk).mp hlarge
+    linarith [Real.add_one_le_exp (κ/2*U)]
+  change (∫ u in Icc U V, max (f u) 0) ≤ _
+  change (∫ u in Icc U V, max (g u) 0) ≤ _ at hgU
+  calc
+    _ ≤ Real.exp (κ/2*U) + Real.exp (κ/2*U) := by
+      linarith only [hi,hgU,hbudget]
+    _ = 2 * Real.exp (κ/2*U) := by ring
+    _ ≤ Real.exp (κ/2*U)*Real.exp (κ/2*U) :=
+      mul_le_mul_of_nonneg_right ht2 (Real.exp_pos _).le
+    _ = _ := by rw [← Real.exp_add]; congr 1; ring
+
 end
 end CylinderSmoothing
 
@@ -205,3 +356,7 @@ end CylinderSmoothing
 #print axioms CylinderSmoothing.sharp_smooth_error
 #print axioms CylinderSmoothing.square_root_smoothing_error
 #print axioms CylinderSmoothing.square_root_positive_transfer
+
+#print axioms CylinderSmoothing.sharp_prime_to_smoothed_full
+#print axioms CylinderSmoothing.normalized_full_transfer
+#print axioms CylinderSmoothing.cofinal_area_transfer
