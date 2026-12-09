@@ -695,7 +695,7 @@ theorem heat_series_mellin_convergent {b : ℕ → ℂ} {s : ℂ}
   have hMass (n : ℕ) : (∫⁻ t in Ioi (0:ℝ), ‖heatAtom b s n t‖ₑ) =
       ‖∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖‖ₑ := by
     dsimp [enorm]
-    rw [lintegral_coe_eq_integral _ (hInt n).norm, coe_nnreal_eq, coe_nnnorm,
+    rw [lintegral_coe_eq_integral _ (hInt n).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
       Real.norm_of_nonneg (integral_nonneg (fun t => norm_nonneg (heatAtom b s n t)))]
     simp only [coe_nnnorm]
   have hFinite : (∑' n : ℕ, ∫⁻ t in Ioi (0:ℝ), ‖heatAtom b s n t‖ₑ) ≠ ⊤ := by
@@ -726,7 +726,7 @@ theorem heat_mellin_below_one {b : ℕ → ℂ} {s F : ℂ} (hs : 0 < s.re)
   have hInt : IntegrableOn f (Ioi 0) :=
     heat_series_mellin_convergent hs hF.LSeriesSummable
   have hsub : Ici (1:ℝ) ⊆ Ioi 0 := fun _ ht =>
-    zero_lt_one.trans_le ht
+    Set.mem_Ioi.mpr (zero_lt_one.trans_le (Set.mem_Ici.mp ht))
   have hdisj : Disjoint (Ioo (0:ℝ) 1) (Ici 1) :=
     Set.disjoint_left.mpr fun _ ht hu => (not_le_of_gt ht.2) hu
   have hunion : Ioo (0:ℝ) 1 ∪ Ici 1 = Ioi 0 := by
@@ -757,7 +757,7 @@ theorem heat_mellin_below_one {b : ℕ → ℂ} {s F : ℂ} (hs : 0 < s.re)
 
 /-- The inverse exponential sends positive log cutoffs onto (0,1). -/
 theorem heat_inverse_log_image :
-    (fun u : ℝ => Real.exp (-u)) '' Ioi 0 = Ioo 0 1 := by
+    (fun u : ℝ => Real.exp (-u)) '' Set.Ioi 0 = Set.Ioo 0 1 := by
   ext t
   constructor
   · rintro ⟨u,hu,rfl⟩
@@ -778,7 +778,7 @@ theorem heat_log_laplace_of_hasSum {b : ℕ → ℂ} {s F : ℂ}
   let f : ℝ → ℂ := fun t => (t:ℂ)^(s-1) • heatSeries b t
   have hder (u : ℝ) : HasDerivAt (fun v : ℝ => Real.exp (-v))
       (-Real.exp (-u)) u := by
-    simpa only [id_eq,mul_neg,mul_one] using ((hasDerivAt_id u).neg.exp)
+    simpa only [Pi.neg_apply,id_eq,mul_neg,mul_one] using ((hasDerivAt_id u).neg.exp)
   have hinj : Set.InjOn (fun u : ℝ => Real.exp (-u)) (Ioi 0) := by
     intro u _ v _ h
     exact neg_injective (Real.exp_injective h)
