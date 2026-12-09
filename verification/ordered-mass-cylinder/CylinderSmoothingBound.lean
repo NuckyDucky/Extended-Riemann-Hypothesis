@@ -317,12 +317,15 @@ theorem cofinal_area_transfer (f g : ℝ → ℝ)
         _ = _ := by
           dsimp [ε,V]
           field_simp [show 1+δ ≠ 0 by linarith] <;> ring
-    exact (herr u h0u).trans (add_le_add_left
-      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrate) hC) _)
+    have hh := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrate) hC
+    dsimp only [E]
+    linarith only [herr u h0u, hh]
   have hconst : IntegrableOn (fun _ : ℝ => E) (Icc U V) :=
     continuous_const.integrableOn_Icc
   have hi := setIntegral_mono_on (hf U V) ((hg U V).add hconst)
     measurableSet_Icc hpoint
+  change (∫ u in Icc U V, max (f u) 0) ≤
+    (∫ u in Icc U V, max (g u) 0 + E) at hi
   rw [integral_add (hg U V) hconst, setIntegral_const,
     Real.volume_real_Icc, max_eq_left (sub_nonneg.mpr hUV), smul_eq_mul] at hi
   have hlen : V-U = δ*U := by dsimp [V]; ring
