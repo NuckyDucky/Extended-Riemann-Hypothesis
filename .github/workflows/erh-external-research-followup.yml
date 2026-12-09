@@ -1,0 +1,123 @@
+name: ERH external research follow-up (13 targets)
+on:
+  push:
+    branches: [research/external-library-followup-20261209]
+    paths:
+      - 'verification/external-research/**'
+      - '.github/workflows/erh-external-research-followup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+  LIBRARY_MEMORY_MB: '10000'
+concurrency:
+  group: external-research-followup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  upstream:
+    name: Replay ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        target: [quadratic-twist-selection, polya-vinogradov, one-sided-criterion, global-heights, hecke-value-height, trace-comparison, unipotent-covolume, crystalline-duality, split-prime-reciprocity, holomorphic-minors]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: lsernau/grh-lean
+          ref: 72fead102f663d5c7a407964a13dc0cf9d977207
+          path: external-compact
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Fresh source closure, selected axiom audit, independent target replay
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/external-evidence"
+          mkdir -p "$out/logs"
+          free -h | tee "$out/logs/runner-memory.log"
+          lake env python3 -u verification/external-research/replay_library.py upstream "$TARGET" --upstream external-compact --memory "$LIBRARY_MEMORY_MB" --out "$out" 2>&1 | tee "$RUNNER_TEMP/external-build.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: external-pass-${{ matrix.target }}
+          path: ${{ runner.temp }}/external-evidence
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: external-error-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/external-build.log
+            ${{ runner.temp }}/external-evidence
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: warn
+  holtz:
+    name: Holtz ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        target: [HoltzQuadrature, HoltzCutoffScale, HoltzVolumeComparison]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile and independently replay seed
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/holtz-evidence"
+          mkdir -p "$out/logs"
+          free -h | tee "$out/logs/runner-memory.log"
+          lake env python3 -u verification/external-research/replay_library.py seed "$TARGET" --memory "$LIBRARY_MEMORY_MB" --out "$out" 2>&1 | tee "$RUNNER_TEMP/holtz-build.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: external-pass-${{ matrix.target }}
+          path: ${{ runner.temp }}/holtz-evidence
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: external-error-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/holtz-build.log
+            ${{ runner.temp }}/holtz-evidence
+          retention-days: 7
+          if-no-files-found: warn
+  gate:
+    name: Require all 13 follow-up targets
+    needs: [upstream, holtz]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: All required matrix jobs succeeded
+        run: echo "ALL_13_FOLLOWUP_TARGETS_PASS"

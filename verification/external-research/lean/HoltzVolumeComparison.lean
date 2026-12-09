@@ -20,7 +20,6 @@ theorem normalized_excess_le (m a B r E : ℝ)
   calc
     r / (a * B) * (m * a * B) = m * r := by
       field_simp [ne_of_gt ha, ne_of_gt hB]
-      <;> ring
     _ ≤ E := h
 
 end ERH.ExternalResearch.Holtz

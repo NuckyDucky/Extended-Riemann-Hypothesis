@@ -12,7 +12,7 @@ theorem trapezoid_endpoint_correction (f : ℕ → ℂ) (N : ℕ) :
   induction N with
   | zero => simp
   | succ n ih =>
-      simp only [Finset.sum_range_succ, Nat.succ_eq_add_one, ih]
+      simp only [Finset.sum_range_succ, ih]
       ring
 
 /-- Finite complex quadrature errors combine with their signed local

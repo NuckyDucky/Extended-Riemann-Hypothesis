@@ -21,3 +21,7 @@ This is a library acquisition stage, not an ERH proof-completion claim. Subseque
 ## Acceptance
 
 Exact Git and Mathlib pins; compile success; no sorry or sorryAx in compilation logs; selected exports must report only propext, Classical.choice, Quot.sound or no axioms; exact expected-module independent replay; artifact checksums. Errors and warnings are retained. The new seed modules additionally enforce warnings as errors. An individual successful target proves only its recorded declarations under their actual hypotheses; the whole batch succeeds only if all 20 targets succeed. Local probe output is neither consumed nor modified.
+
+## Follow-up batch (2026-12-09)
+
+The first batch remains on its original branch and is not restarted. This follow-up separately repairs the three Holtz seed failures reported by run 48259435189: an absolute-value parser ambiguity and redundant tactics that were rejected by strict linting. The propositions are unchanged. Ten additional compact-library targets are pinned in `manifest.json`, with selected exports covering twist selection, character sums, conditional zero exclusion, global heights, Hecke heights, traces, covolumes, local duality, reciprocity, and holomorphic minors. The new workflow runs only those ten targets and the three repaired seeds; it uses the same source-closure compiler, axiom audit, replay checker, memory cap and artifact policy. The arithmetic hypotheses in the sampled/one-sided criteria remain explicit. Neither batch alone establishes the full Holtz quadrature theorem or an ERH application.
