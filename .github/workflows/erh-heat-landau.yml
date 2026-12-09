@@ -5,12 +5,14 @@ on:
     paths:
       - '.github/workflows/erh-heat-landau.yml'
       - 'verification/ordered-mass-cylinder/CylinderHeatLandau.lean'
+      - 'verification/ordered-mass-cylinder/CylinderSmoothingBound.lean'
   workflow_dispatch:
 permissions:
   contents: read
 env:
   LEAN_NUM_THREADS: '1'
   MATHLIB_NO_CACHE_ON_UPDATE: '1'
+  LANDAU_LEAN_MEMORY_MB: '10000'
 concurrency:
   group: heat-landau-${{ github.ref }}
   cancel-in-progress: false
@@ -46,6 +48,8 @@ jobs:
           git rev-parse HEAD > "$out/commit.txt"
           cp lean-toolchain lake-manifest.json "$out/"
           cp verification/stable-discriminant23-frontier/area-inputs.json "$out/landau-source-pins.json"
+          free -h | tee "$out/logs/runner-memory.log"
+          printf 'Lean memory limit: %s MiB\n' "$LANDAU_LEAN_MEMORY_MB" | tee -a "$out/logs/runner-memory.log"
           python3 -c 'import json; print("\n".join(x["module"] for x in json.load(open("verification/stable-discriminant23-frontier/area-inputs.json"))["upstreamProofs"][:16]))' > "$out/upstream-modules.txt"
           lake env bash -c '
             set -euo pipefail
@@ -57,9 +61,12 @@ jobs:
               obj="$out/objects/$rel.olean"
               mkdir -p "$(dirname "$obj")" "$out/source/$(dirname "$rel")"
               cp "$root/$rel.lean" "$out/source/$rel.lean"
-              lean -j1 -M4500 -DwarningAsError=true "$@" --root="$PWD/$root" -o "$obj" "$root/$rel.lean" 2>&1 | tee "$out/logs/$mod.build.log"
-              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$obj" lean -j1 -M4500 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
+              echo "BUILD_START $mod" | tee -a "$out/logs/module-progress.log"
+              lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" -DwarningAsError=true "$@" --root="$PWD/$root" -o "$obj" "$root/$rel.lean" 2>&1 | tee "$out/logs/$mod.build.log"
+              echo "BUILD_PASS $mod" | tee -a "$out/logs/module-progress.log"
+              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$obj" lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
               test "$(cat "$out/logs/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+              echo "REPLAY_PASS $mod" | tee -a "$out/logs/module-progress.log"
             }
             while IFS= read -r mod; do
               build_replay "$mod" .lake/verified-source/landau --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true -DmaxHeartbeats=4000000
@@ -68,7 +75,7 @@ jobs:
               build_replay "$mod" validation/dottie-score/dedekind-mixed-theta
             done
             printf "%s\n" "import DyadicWindowArea" "#print axioms Deduction.landau_window" "#print axioms DyadicPrimeWindow.logDeriv_principal_part" "#print axioms DyadicPrimeWindow.windowHypU_of_cofinal_area" "#print axioms DyadicPrimeWindow.pole_forces_eventual_positive_area" > "$out/source/AuditReceiver.lean"
-            lean -j1 -DwarningAsError=true "$out/source/AuditReceiver.lean" 2>&1 | tee "$out/logs/AuditReceiver.log"
+            lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" -DwarningAsError=true "$out/source/AuditReceiver.lean" 2>&1 | tee "$out/logs/AuditReceiver.log"
             python3 verification/ordered-mass-cylinder/verify_axioms.py "$out/source/AuditReceiver.lean" "$out/logs/AuditReceiver.log"
           ' _ "$out"
           (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
@@ -83,7 +90,7 @@ jobs:
         if: failure()
         with:
           name: heat-landau-receiver-errors
-          path: ${{ runner.temp }}/receiver/logs
+          path: ${{ runner.temp }}/receiver
           retention-days: 7
           if-no-files-found: ignore
   integration:
@@ -123,9 +130,9 @@ jobs:
             export LEAN_PATH="$out/objects:$recv/objects:${LEAN_PATH:-}"
             for mod in CylinderSmoothingBound CylinderHeatLandau; do
               cp "$base/$mod.lean" "$out/source/"
-              lean -j1 -M4500 -DwarningAsError=true --root="$PWD/$base" -o "$out/objects/$mod.olean" "$base/$mod.lean" 2>&1 | tee "$out/$mod.build.log"
+              lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" -DwarningAsError=true --root="$PWD/$base" -o "$out/objects/$mod.olean" "$base/$mod.lean" 2>&1 | tee "$out/$mod.build.log"
               python3 "$base/verify_axioms.py" "$base/$mod.lean" "$out/$mod.build.log" | tee "$out/$mod.axioms.txt"
-              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 -M4500 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/$mod.replay.log"
+              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/$mod.replay.log"
               test "$(cat "$out/$mod.replay.log")" = "KERNEL_REPLAY $mod"
             done
           ' _ "$out" "$recv"
