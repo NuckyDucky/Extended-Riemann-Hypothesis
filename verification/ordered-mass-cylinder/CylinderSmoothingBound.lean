@@ -679,6 +679,126 @@ theorem heat_cutoff_analyticAt {b : ℕ → ℂ} {B : ℝ} (hB : 0 ≤ B)
     AnalyticAt ℂ (heatCutoffCorrection b) s :=
   (heat_cutoff_entire hB hb).analyticAt s
 
+
+/-- Absolute integrability of the full Mellin integrand, using the
+already verified integrated norm of each heat atom. -/
+theorem heat_series_mellin_convergent {b : ℕ → ℂ} {s : ℂ}
+    (hs : 0 < s.re) (hF : LSeriesSummable b s) :
+    MellinConvergent (heatSeries b) s := by
+  have hnorm : Summable (fun n : ℕ => ∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖) := by
+    simp_rw [heat_atom_norm_integral b hs]
+    exact hF.norm.mul_left _
+  have hInt (n : ℕ) := heat_atom_integrable b hs n
+  have hpoint (t : ℝ) :
+      (t:ℂ)^(s-1) • heatSeries b t = ∑' n, heatAtom b s n t := by
+    simp only [heatSeries,heatAtom,smul_eq_mul,tsum_mul_left]
+  have hMass (n : ℕ) : (∫⁻ t in Ioi (0:ℝ), ‖heatAtom b s n t‖ₑ) =
+      ‖∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖‖ₑ := by
+    dsimp [enorm]
+    rw [lintegral_coe_eq_integral _ (hInt n).norm, coe_nnreal_eq, coe_nnnorm,
+      Real.norm_of_nonneg (integral_nonneg (fun t => norm_nonneg (heatAtom b s n t)))]
+    simp only [coe_nnnorm]
+  have hFinite : (∑' n : ℕ, ∫⁻ t in Ioi (0:ℝ), ‖heatAtom b s n t‖ₑ) ≠ ⊤ := by
+    simp_rw [hMass]
+    exact ENNReal.tsum_coe_ne_top_iff_summable.2 <| NNReal.summable_coe.1 hnorm.abs
+  unfold MellinConvergent
+  refine ⟨?_,?_⟩
+  · have hpow : ContinuousOn (fun t : ℝ => (t:ℂ)^(s-1)) (Ioi 0) :=
+      continuousOn_of_forall_continuousAt fun t ht =>
+        Complex.continuousAt_ofReal_cpow_const _ _ (Or.inr (ne_of_gt ht))
+    exact (hpow.aestronglyMeasurable measurableSet_Ioi).smul
+      (heat_series_measurable b).aestronglyMeasurable
+  · rw [hasFiniteIntegral_iff_enorm]
+    simp_rw [hpoint]
+    calc
+      _ ≤ ∫⁻ t in Ioi (0:ℝ), ∑' n, ‖heatAtom b s n t‖ₑ :=
+        lintegral_mono (fun _ => enorm_tsum_le_tsum_enorm)
+      _ = _ := lintegral_tsum fun n => (hInt n).1.enorm
+      _ < ⊤ := lt_top_iff_ne_top.mpr hFinite
+
+/-- Exact split of the whole Mellin integral at inverse cutoff one.
+The correction is the already verified entire function. -/
+theorem heat_mellin_below_one {b : ℕ → ℂ} {s F : ℂ} (hs : 0 < s.re)
+    (hF : LSeriesHasSum b s F) :
+    (∫ t in Ioo (0:ℝ) 1, (t:ℂ)^(s-1) • heatSeries b t) =
+      Complex.Gamma s * (1-(2:ℂ)^(-s)) * F - heatCutoffCorrection b s := by
+  let f : ℝ → ℂ := fun t => (t:ℂ)^(s-1) • heatSeries b t
+  have hInt : IntegrableOn f (Ioi 0) :=
+    heat_series_mellin_convergent hs hF.LSeriesSummable
+  have hsub : Ici (1:ℝ) ⊆ Ioi 0 := fun _ ht =>
+    zero_lt_one.trans_le ht
+  have hdisj : Disjoint (Ioo (0:ℝ) 1) (Ici 1) :=
+    Set.disjoint_left.mpr fun _ ht hu => (not_le_of_gt ht.2) hu
+  have hunion : Ioo (0:ℝ) 1 ∪ Ici 1 = Ioi 0 := by
+    ext t
+    change (0 < t ∧ t < 1) ∨ 1 ≤ t ↔ 0 < t
+    constructor
+    · rintro (h|h)
+      · exact h.1
+      · linarith
+    · intro ht
+      rcases lt_or_ge t 1 with h|h
+      · exact Or.inl ⟨ht,h⟩
+      · exact Or.inr h
+  have hsplit := setIntegral_union hdisj measurableSet_Ici
+    (hInt.mono_set Ioo_subset_Ioi_self) (hInt.mono_set hsub)
+  rw [hunion] at hsplit
+  have hcut : heatCutoffCorrection b s = ∫ t in Ici (1:ℝ), f t := by
+    unfold heatCutoffCorrection mellin
+    have he : (fun t : ℝ => (t:ℂ)^(s-1) • heatCutoff b t) =
+        (Ici (1:ℝ)).indicator f := by
+      funext t
+      by_cases ht : t ∈ Ici (1:ℝ) <;> simp [heatCutoff,ht,f]
+    rw [he,setIntegral_indicator measurableSet_Ici,inter_eq_right.mpr hsub]
+  have hM := heat_series_mellin_of_hasSum hs hF
+  change (∫ t in Ioi (0:ℝ), f t) = _ at hM
+  change (∫ t in Ioo (0:ℝ) 1, f t) = _
+  rw [hcut,← hM,hsplit,add_sub_cancel_right]
+
+/-- The inverse exponential sends positive log cutoffs onto (0,1). -/
+theorem heat_inverse_log_image :
+    (fun u : ℝ => Real.exp (-u)) '' Ioi 0 = Ioo 0 1 := by
+  ext t
+  constructor
+  · rintro ⟨u,hu,rfl⟩
+    exact ⟨Real.exp_pos _,Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hu)⟩
+  · intro ht
+    refine ⟨-Real.log t,?_,?_⟩
+    · exact neg_pos.mpr (Real.log_neg ht.1 ht.2)
+    · simp only [neg_neg,Real.exp_log ht.1]
+
+/-- The one-sided log-Laplace transform of the complete heat cylinder.
+At s = z + 1/2 the integrand is the normalized heat reading times
+exp(-z*u), exactly the receiver's shifted spectral input. -/
+theorem heat_log_laplace_of_hasSum {b : ℕ → ℂ} {s F : ℂ}
+    (hs : 0 < s.re) (hF : LSeriesHasSum b s F) :
+    (∫ u in Ioi (0:ℝ), heatSeries b (Real.exp (-u)) *
+        Complex.exp (-s*(u:ℂ))) =
+      Complex.Gamma s * (1-(2:ℂ)^(-s)) * F - heatCutoffCorrection b s := by
+  let f : ℝ → ℂ := fun t => (t:ℂ)^(s-1) • heatSeries b t
+  have hder (u : ℝ) : HasDerivAt (fun v : ℝ => Real.exp (-v))
+      (-Real.exp (-u)) u := by
+    simpa only [id_eq,mul_neg,mul_one] using ((hasDerivAt_id u).neg.exp)
+  have hinj : Set.InjOn (fun u : ℝ => Real.exp (-u)) (Ioi 0) := by
+    intro u _ v _ h
+    exact neg_injective (Real.exp_injective h)
+  have hchange := integral_image_eq_integral_abs_deriv_smul
+    (measurableSet_Ioi (a := (0:ℝ))) (fun u _ => (hder u).hasDerivWithinAt) hinj f
+  rw [heat_inverse_log_image] at hchange
+  rw [← heat_mellin_below_one hs hF]
+  change _ = ∫ t in Ioo (0:ℝ) 1, f t
+  rw [hchange]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro u _
+  dsimp only [f]
+  rw [abs_neg,abs_of_pos (Real.exp_pos _),real_smul,smul_eq_mul,
+    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'),
+    ← Complex.ofReal_log (Real.exp_pos _).le,Real.log_exp,
+    Complex.ofReal_exp,Complex.ofReal_neg]
+  rw [← mul_assoc,← Complex.exp_add,mul_comm]
+  congr 1
+  ring
+
 end
 end CylinderSmoothing
 
@@ -712,3 +832,8 @@ end CylinderSmoothing
 #print axioms CylinderSmoothing.heat_series_large_bound
 #print axioms CylinderSmoothing.heat_cutoff_entire
 #print axioms CylinderSmoothing.heat_cutoff_analyticAt
+
+#print axioms CylinderSmoothing.heat_series_mellin_convergent
+#print axioms CylinderSmoothing.heat_mellin_below_one
+#print axioms CylinderSmoothing.heat_inverse_log_image
+#print axioms CylinderSmoothing.heat_log_laplace_of_hasSum
