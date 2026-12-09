@@ -19,7 +19,8 @@ theorem active_indices (p : ℕ) (u : ℝ) :
       exact (not_lt_of_ge h.2 h.1).elim
     · intro h
       have hl := (Finset.mem_Ico.mp h).1
-      have he : Real.exp u / 2 ≤ (0:ℝ) := Nat.ceil_le.mp hl
+      have he : Real.exp u / 2 ≤ (0:ℝ) := by
+        simpa only [Nat.cast_zero] using (Nat.ceil_le.mp hl)
       linarith
   · have hp : (0:ℝ) < p := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hzero)
     have hp2 : 0 < 2*(p:ℝ) := by positivity
@@ -41,7 +42,7 @@ theorem active_filter {N : ℕ} {u : ℝ} (hN : Real.exp u < N) :
       Finset.Ico (activeLo u) (activeHi u) := by
   have hh : activeHi u ≤ N := Nat.ceil_le.mpr hN.le
   ext p
-  simp only [mem_filter, mem_range, Finset.mem_Ico]
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
   omega
 
 /-- The actual active prime intervals, including entry and exit conventions. -/
@@ -87,21 +88,21 @@ theorem paired_pulse_pointwise {N : ℕ} (A : Allocation N) (u : ℝ) (hN : Real
       simp only [Set.mem_Ioc, max_lt_iff, le_min_iff]
       tauto
     by_cases h : p ∈ I ∧ q ∈ I
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact Set.indicator_of_mem (hm.mpr h) _
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact Set.indicator_of_notMem (fun hu => h (hm.mp hu)) _
   have hi (p : ℕ) :
       (∑ q ∈ range N, if p ∈ I ∧ q ∈ I then A.amount p q * k else 0) =
         if p ∈ I then ∑ q ∈ I, A.amount p q * k else 0 := by
     by_cases hp : p ∈ I
-    · simp only [hp, true_and, if_true]
+    · simp only [hp, true_and, ite_true]
       rw [← sum_filter, hs]
     · simp [hp]
   unfold pairedPulse
   simp_rw [ht, hi]
   rw [← sum_filter, hs]
-  simp only [sum_mul]
+  simp only [Finset.sum_mul, I, k]
 
 theorem shifted_pulse_pointwise {N : ℕ} (s u : ℝ) (hN : Real.exp u < N) :
     pairedPulse (shiftedAllocation N s) u =
