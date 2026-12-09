@@ -1,0 +1,146 @@
+name: ERH heat to historical Landau receiver
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208]
+    paths:
+      - '.github/workflows/erh-heat-landau.yml'
+      - 'verification/ordered-mass-cylinder/CylinderHeatLandau.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+concurrency:
+  group: heat-landau-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  receiver:
+    name: Authenticate and replay pinned historical Landau modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib and upstream source pins
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          test "$(git hash-object verification/stable-discriminant23-frontier/area-inputs.json)" = f7e7071801441ae676220e311fa84fb566ad8a83
+          test "$(git hash-object verification/stable-discriminant23-frontier/fetch_landau.py)" = 917c649092bcaa6ba2d8b22d19dab774aa0ebf39
+          python3 verification/stable-discriminant23-frontier/fetch_landau.py
+          base=validation/dottie-score/dedekind-mixed-theta
+          test "$(git hash-object "$base/DyadicLogResidue.lean")" = 247680af7035fca60cf696e0e9ce949fea455e73
+          test "$(git hash-object "$base/DyadicLogMellin.lean")" = e821ccc91648970963317e1b1caf1a7af86c6772
+          test "$(git hash-object "$base/DyadicPoleData.lean")" = ac6868f8ba46c15f91c0b71645af3ba241d4e951
+          test "$(git hash-object "$base/DyadicWindowArea.lean")" = b36c2ea0b701968bc184b15f760d35fdafb98f20
+      - name: Compile and independently replay the historical dependency graph
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/receiver"
+          mkdir -p "$out/objects" "$out/source" "$out/logs"
+          git rev-parse HEAD > "$out/commit.txt"
+          cp lean-toolchain lake-manifest.json "$out/"
+          cp verification/stable-discriminant23-frontier/area-inputs.json "$out/landau-source-pins.json"
+          python3 -c 'import json; print("\n".join(x["module"] for x in json.load(open("verification/stable-discriminant23-frontier/area-inputs.json"))["upstreamProofs"][:16]))' > "$out/upstream-modules.txt"
+          lake env bash -c '
+            set -euo pipefail
+            out="$1"
+            export LEAN_PATH="$out/objects:${LEAN_PATH:-}"
+            build_replay() {
+              mod="$1"; root="$2"; shift 2
+              rel="${mod//./\/}"
+              obj="$out/objects/$rel.olean"
+              mkdir -p "$(dirname "$obj")" "$out/source/$(dirname "$rel")"
+              cp "$root/$rel.lean" "$out/source/$rel.lean"
+              lean -j1 -M4500 -DwarningAsError=true "$@" --root="$PWD/$root" -o "$obj" "$root/$rel.lean" 2>&1 | tee "$out/logs/$mod.build.log"
+              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$obj" lean -j1 -M4500 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
+              test "$(cat "$out/logs/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+            }
+            while IFS= read -r mod; do
+              build_replay "$mod" .lake/verified-source/landau --tstack=400000 -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true -DmaxHeartbeats=4000000
+            done < "$out/upstream-modules.txt"
+            for mod in DyadicLogResidue DyadicLogMellin DyadicPoleData DyadicWindowArea; do
+              build_replay "$mod" validation/dottie-score/dedekind-mixed-theta
+            done
+            printf "%s\n" "import DyadicWindowArea" "#print axioms Deduction.landau_window" "#print axioms DyadicPrimeWindow.logDeriv_principal_part" "#print axioms DyadicPrimeWindow.windowHypU_of_cofinal_area" "#print axioms DyadicPrimeWindow.pole_forces_eventual_positive_area" > "$out/source/AuditReceiver.lean"
+            lean -j1 -DwarningAsError=true "$out/source/AuditReceiver.lean" 2>&1 | tee "$out/logs/AuditReceiver.log"
+            python3 verification/ordered-mass-cylinder/verify_axioms.py "$out/source/AuditReceiver.lean" "$out/logs/AuditReceiver.log"
+          ' _ "$out"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: heat-landau-receiver
+          path: ${{ runner.temp }}/receiver
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: heat-landau-receiver-errors
+          path: ${{ runner.temp }}/receiver/logs
+          retention-days: 7
+          if-no-files-found: ignore
+  integration:
+    name: Verify heat pole data and cofinal-area implication
+    needs: receiver
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: heat-landau-receiver
+          path: ${{ runner.temp }}/receiver
+      - name: Authenticate receiver and verify new integration
+        run: |
+          set -euo pipefail
+          recv="$RUNNER_TEMP/receiver"
+          (cd "$recv" && sha256sum -c SHA256SUMS)
+          test "$(cat "$recv/commit.txt")" = "$GITHUB_SHA"
+          out="$RUNNER_TEMP/integration"
+          mkdir -p "$out/objects" "$out/source"
+          git rev-parse HEAD > "$out/commit.txt"
+          cp "$recv/SHA256SUMS" "$out/receiver-SHA256SUMS"
+          cp lean-toolchain lake-manifest.json "$out/"
+          lake env bash -c '
+            set -euo pipefail
+            out="$1"; recv="$2"; base=verification/ordered-mass-cylinder
+            export LEAN_PATH="$out/objects:$recv/objects:${LEAN_PATH:-}"
+            for mod in CylinderSmoothingBound CylinderHeatLandau; do
+              cp "$base/$mod.lean" "$out/source/"
+              lean -j1 -M4500 -DwarningAsError=true --root="$PWD/$base" -o "$out/objects/$mod.olean" "$base/$mod.lean" 2>&1 | tee "$out/$mod.build.log"
+              python3 "$base/verify_axioms.py" "$base/$mod.lean" "$out/$mod.build.log" | tee "$out/$mod.axioms.txt"
+              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 -M4500 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/$mod.replay.log"
+              test "$(cat "$out/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+            done
+          ' _ "$out" "$recv"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: heat-landau-integration-kernel-certificate
+          path: ${{ runner.temp }}/integration
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: heat-landau-integration-errors
+          path: ${{ runner.temp }}/integration/*.log
+          retention-days: 7
+          if-no-files-found: ignore
