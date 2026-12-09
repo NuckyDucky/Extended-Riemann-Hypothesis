@@ -23,7 +23,8 @@ theorem smooth_step_bounds (t : ℝ) : 0 ≤ smoothStep t ∧ smoothStep t ≤ 1
   split_ifs
   · norm_num
   · norm_num
-  · exact ⟨by positivity, (div_le_one₀ (by positivity)).2 (by positivity)⟩
+  · exact ⟨by positivity, (div_le_one₀ (by positivity)).2
+      (le_add_of_nonneg_right (Real.exp_pos _).le)⟩
 
 private theorem step_zero {t : ℝ} (h : t ≤ 0) : smoothStep t = 0 := by
   rw [smoothStep, ite_eq_left h]
