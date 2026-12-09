@@ -316,7 +316,7 @@ theorem cofinal_area_transfer (f g : ℝ → ℝ)
         _ ≤ ε*V := mul_le_mul_of_nonneg_left hu.2 hε.le
         _ = _ := by
           dsimp [ε,V]
-          field_simp [show 1+δ ≠ 0 by linarith] <;> ring
+          field_simp [show 1+δ ≠ 0 by linarith]
     have hh := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrate) hC
     dsimp only [E]
     linarith only [herr u h0u, hh]
