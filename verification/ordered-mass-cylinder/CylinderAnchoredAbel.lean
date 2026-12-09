@@ -4,8 +4,17 @@ import SexticCountExcursions
 namespace PrimeHorn.PrimePair
 open FieldTarget OrderedMass Finset SuperZetaResearch.LiuComparison
 open scoped Classical
-open private nat_log_step_nonneg from PrimeHornFrobeniusCountBound
 noncomputable section
+
+/-- The historical private monotonicity lemma, kept local because the
+replayed provider does not export its original private name. -/
+private theorem anchored_nat_log_step_nonneg (n : ℕ) :
+    0 ≤ Real.log ((n+1 : ℕ) : ℝ) - Real.log (n : ℝ) := by
+  by_cases h : n = 0
+  · simp [h]
+  · apply sub_nonneg.mpr
+    apply Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero h)
+    exact_mod_cast Nat.le_succ n
 
 /-- Actual signed count in a block starting at the integer anchor. -/
 def anchoredCount (P : PlaceChoices) (m r : ℕ) : ℝ :=
@@ -60,7 +69,7 @@ theorem anchored_count_eq_window_difference (P : PlaceChoices) (a b : ℝ)
     have hstep : Triples.windowCount P a b (m+d+1) -
         Triples.windowCount P a b (m+d) = signedPrimeCoefficient P (m+d) := by
       unfold Triples.windowCount
-      rw [Triples.groupPrefix_step, if_pos hmem]
+      rw [Triples.groupPrefix_step, ite_eq_left hmem]
     have hcount : anchoredCount P m (d+1) =
         anchoredCount P m d + signedPrimeCoefficient P (m+d) := by
       exact Finset.sum_range_succ (f := fun j => signedPrimeCoefficient P (m+j)) d
@@ -110,7 +119,7 @@ theorem anchored_abel_abs_bound (P : PlaceChoices) (m d : ℕ) :
       apply Finset.sum_le_sum
       intro j _
       have hj : 0 ≤ Real.log (m+(j+1):ℕ)-Real.log (m+j:ℕ) :=
-        nat_log_step_nonneg (m+j)
+        by simpa only [Nat.add_assoc] using anchored_nat_log_step_nonneg (m+j)
       rw [abs_mul, abs_of_nonneg hj]
     linarith only [hs]
 
