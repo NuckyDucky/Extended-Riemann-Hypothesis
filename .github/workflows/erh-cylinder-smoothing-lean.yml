@@ -1,0 +1,64 @@
+name: ERH cylinder smoothing Lean certificate
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208]
+    paths:
+      - '.github/workflows/erh-cylinder-smoothing-lean.yml'
+      - 'verification/ordered-mass-cylinder/CylinderSmoothingBound.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile audit and independently replay smoothing inequality
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/evidence"
+          base=verification/ordered-mass-cylinder
+          mod=CylinderSmoothingBound
+          mkdir -p "$out/objects" "$out/source"
+          cp "$base/$mod.lean" "$out/source/"
+          cp lean-toolchain lake-manifest.json "$out/"
+          git rev-parse HEAD > "$out/commit.txt"
+          lean --version > "$out/lean-version.txt"
+          lake env bash -c '
+            set -euo pipefail
+            out="$1"; base="$2"; mod="$3"
+            export LEAN_PATH="$out/objects:${LEAN_PATH:-}"
+            lean -j1 -DwarningAsError=true --root="$PWD/$base" -o "$out/objects/$mod.olean" "$base/$mod.lean" 2>&1 | tee "$out/$mod.build.log"
+            python3 "$base/verify_axioms.py" "$base/$mod.lean" "$out/$mod.build.log" | tee "$out/axioms.txt"
+            ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/$mod.replay.log"
+            test "$(cat "$out/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+          ' _ "$out" "$base" "$mod"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: cylinder-smoothing-kernel-certificate
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: cylinder-smoothing-lean-errors
+          path: ${{ runner.temp }}/evidence/*.log
+          if-no-files-found: ignore
+          retention-days: 7
