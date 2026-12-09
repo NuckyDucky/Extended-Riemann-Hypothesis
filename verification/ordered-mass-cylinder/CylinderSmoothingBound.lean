@@ -73,13 +73,13 @@ theorem smooth_weight_agrees {x h : ℝ} (hh : 0 < h) (p : ℕ)
 /-- A closed real interval of length 2h contains at most 2h+1
 distinct integer indices. This proof also covers empty intervals. -/
 theorem band_card_bound (S : Finset ℕ) (c h : ℝ) (hh : 0 ≤ h) :
-    ((S.filter (fun p => |(p:ℝ)-c| ≤ h)).card:ℝ) ≤ 2*h+1 := by
+    ((S.filter (fun (p : ℕ) => |(p:ℝ)-c| ≤ h)).card:ℝ) ≤ 2*h+1 := by
   classical
-  let T := S.filter (fun p => |(p:ℝ)-c| ≤ h)
+  let T : Finset ℕ := S.filter (fun (p : ℕ) => |(p:ℝ)-c| ≤ h)
   change (T.card:ℝ) ≤ 2*h+1
   by_cases he : T.Nonempty
-  · let a := T.min' he
-    let b := T.max' he
+  · let a : ℕ := T.min' he
+    let b : ℕ := T.max' he
     have ha : a ∈ T := T.min'_mem he
     have hb : b ∈ T := T.max'_mem he
     have hab : a ≤ b := T.min'_le b hb
@@ -90,9 +90,9 @@ theorem band_card_bound (S : Finset ℕ) (c h : ℝ) (hh : 0 ≤ h) :
     have hR : (T.card:ℝ) ≤ ((b+1-a:ℕ):ℝ) := by exact_mod_cast hc
     rw [Nat.cast_sub (by omega : a ≤ b+1),Nat.cast_add,Nat.cast_one] at hR
     have hal := (abs_le.mp (Finset.mem_filter.mp
-      (show a ∈ S.filter (fun p => |(p:ℝ)-c| ≤ h) from ha)).2).1
+      (show a ∈ S.filter (fun (p : ℕ) => |(p:ℝ)-c| ≤ h) from ha)).2).1
     have hbu := (abs_le.mp (Finset.mem_filter.mp
-      (show b ∈ S.filter (fun p => |(p:ℝ)-c| ≤ h) from hb)).2).2
+      (show b ∈ S.filter (fun (p : ℕ) => |(p:ℝ)-c| ≤ h) from hb)).2).2
     linarith only [hR,hal,hbu]
   · have hz : T = ∅ := Finset.not_nonempty_iff_eq_empty.mp he
     rw [hz,Finset.card_empty,Nat.cast_zero]
@@ -112,9 +112,9 @@ theorem sharp_smooth_error (S : Finset ℕ) (a : ℕ → ℝ) {x h r : ℝ}
     |sharpScore S a x - smoothScore S a x h| ≤
       4*r*(h+1)*Real.log (2*x) := by
   classical
-  let L := S.filter (fun p => |(p:ℝ)-x/2| ≤ h)
-  let H := S.filter (fun p => |(p:ℝ)-x| ≤ h)
-  let T := L ∪ H
+  let L : Finset ℕ := S.filter (fun (p : ℕ) => |(p:ℝ)-x/2| ≤ h)
+  let H : Finset ℕ := S.filter (fun (p : ℕ) => |(p:ℝ)-x| ≤ h)
+  let T : Finset ℕ := L ∪ H
   have hsub : T ⊆ S := by
     intro p hp
     rcases Finset.mem_union.mp hp with hp|hp
@@ -162,7 +162,7 @@ theorem sharp_smooth_error (S : Finset ℕ) (a : ℕ → ℝ) {x h r : ℝ}
         abs_le.mpr ⟨by linarith [hs.1,hw.2],by linarith [hs.2,hw.1]⟩
       rw [← mul_sub,abs_mul]
       calc
-        _ ≤ |a p|*1 := mul_le_mul_of_nonneg_left hd (abs_nonneg _)
+        _ ≤ |a p| * 1 := mul_le_mul_of_nonneg_left hd (abs_nonneg _)
         _ = |a p| := mul_one _
         _ ≤ r*Real.log (p:ℝ) := ha p (hsub hp)
         _ ≤ _ := mul_le_mul_of_nonneg_left hlog hr
