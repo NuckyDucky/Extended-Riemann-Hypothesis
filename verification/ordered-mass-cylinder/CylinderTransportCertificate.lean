@@ -78,8 +78,8 @@ theorem restricted_dual_extension {N : ℕ} {a b : ℝ} {f g : ℕ → ℝ}
     rw [hfEq,hgEq]
     by_cases hk : 0 < pairValue a b p q
     · exact he p hp q hq
-        (lt_of_le_of_ne (show 0 ≤ positiveWeight p from le_max_right _ _) hp0.symm)
-        (lt_of_le_of_ne (show 0 ≤ negativeWeight q from le_max_right _ _) hq0.symm) hk
+        (lt_of_le_of_ne (show 0 ≤ positiveWeight p from le_max_right _ _) (fun h => hp0 (Eq.symm h)))
+        (lt_of_le_of_ne (show 0 ≤ negativeWeight q from le_max_right _ _) (fun h => hq0 (Eq.symm h))) hk
     · exact (le_of_not_gt hk).trans (add_nonneg (hf p hp) (hg q hq))
   · unfold dualValue
     change (∑ p ∈ range N, positiveWeight p *
