@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "checkpoint": "0b92c1b61be92179398184e0d7b7c3669eacadb3",
+  "lean": "leanprover/lean4:v4.35.0",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "upstream": {
+    "repository": "lsernau/grh-lean",
+    "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "source": "grh-compact/src",
+    "license": "Apache-2.0"
+  },
+  "targets": [
+    {
+      "id": "polar-landau",
+      "module": "Lib.Analytic.Landau.PolarLandau",
+      "gitBlob": "6b80c9062a74ecadcd9c51f9459cb3c71ac2ded9",
+      "exports": [
+        "IsPolar.landau",
+        "laplace_pow"
+      ],
+      "purpose": "Laplace pole detection"
+    },
+    {
+      "id": "auxiliary-primes",
+      "module": "Lib.Analytic.Primes.AuxiliaryPrimes",
+      "gitBlob": "37e94f73e3f575468ca888ac4ef4ee650a9e5444",
+      "exports": [
+        "exists_prime_modEq_one_log_mem",
+        "exists_norm_LFunction_le"
+      ],
+      "purpose": "Auxiliary primes and twist control"
+    },
+    {
+      "id": "gaussian-mellin",
+      "module": "Lib.Analytic.DirichletTheta.MellinTheta",
+      "gitBlob": "4183fcfb698ce3d76e5de2ead22ccbef36d58fc0",
+      "exports": [
+        "mellin_gaussianTheta",
+        "gaussianMellin_eq"
+      ],
+      "purpose": "Gaussian theta Mellin"
+    },
+    {
+      "id": "prime-error",
+      "module": "New.Endgame.PrimeError",
+      "gitBlob": "63eb3d79d95ad815878e623b96f237240058c8e2",
+      "exports": [
+        "isPolar_primeError",
+        "primeError_eq_sum"
+      ],
+      "purpose": "Centered arithmetic remainder"
+    },
+    {
+      "id": "column-lattices",
+      "module": "Lib.General.LinearAlgebra.ColumnLattices",
+      "gitBlob": "4a9b69675ffb6de2569fdf497b3e585a76ba4c91",
+      "exports": [
+        "IsValuationPair.smith_normal_form",
+        "colLattice_le"
+      ],
+      "purpose": "Integral columns and Smith form"
+    },
+    {
+      "id": "sorted-exponents",
+      "module": "Lib.LocalGL.Iwahori.SortedExponents",
+      "gitBlob": "6e394ae1a1f3eba8043836d68694fd6d6d26b3fb",
+      "exports": [
+        "IsExponent.exists_sorted",
+        "exists_sorted_of_type"
+      ],
+      "purpose": "Ordering local exponents"
+    },
+    {
+      "id": "local-frobenius",
+      "module": "Lib.ClassField.Places.LocalFrobenius",
+      "gitBlob": "f20dc1011ac7fc3237acf289acdb7d07c2e63dc3",
+      "exports": [
+        "IsLocalGalois.frobenius_spec",
+        "IsUniformiser.val_lt_one"
+      ],
+      "purpose": "Local Frobenius and valuations"
+    },
+    {
+      "id": "frobenius-orbits",
+      "module": "Lib.LocalGL.Green.FrobeniusOrbits",
+      "gitBlob": "4ebae0236bc1852ef2f53f2c55898592e696bb27",
+      "exports": [
+        "root_pow_card_pow_eq_iff_modEq",
+        "aroots_eq_frobenius_orbit"
+      ],
+      "purpose": "Frobenius return and orbit structure"
+    },
+    {
+      "id": "one-determinant",
+      "module": "New.Heights.OneDeterminant",
+      "gitBlob": "329f004f845b9e2becc896419c8594e82dfef0a6",
+      "exports": [
+        "one_determinant",
+        "exists_few_translates"
+      ],
+      "purpose": "Determinant and rank selection"
+    },
+    {
+      "id": "elementary-divisors",
+      "module": "New.TwistedHecke.ElementaryDivisors",
+      "gitBlob": "1373fd6d510b5df87bfde3b6a0d7bdce4c7ee307",
+      "exports": [
+        "TwistingData.hasType_twisted_hecke",
+        "TwistingData.exists_projector"
+      ],
+      "purpose": "Hecke local divisibility"
+    },
+    {
+      "id": "lift-volume-height",
+      "module": "New.Rows.LiftVolumeHeight",
+      "gitBlob": "87938141d4103b485fd5a7125721798f65f973f1",
+      "exports": [
+        "Data.heightLe_liftVolume_ratio",
+        "Data.det_compressedGramOp"
+      ],
+      "purpose": "Height and volume comparison"
+    },
+    {
+      "id": "changing-signs",
+      "module": "Lib.LocalGL.TraceFormula.ChangingSigns",
+      "gitBlob": "4cc14d02e4a7b044ae670c10e7380266540e2ad9",
+      "exports": [
+        "exists_hasSignType_mul_iff",
+        "exists_eigenbasis_diag_form"
+      ],
+      "purpose": "Signed trace and conjugation"
+    },
+    {
+      "id": "theta-comparison",
+      "module": "Lib.Shimura.ThetaGroup.ComplexComparison",
+      "gitBlob": "c793a64ee6c2dfc39e5d47f28dc611056a1b1aad",
+      "exports": [
+        "lift_commutator_iff_weil_pairing",
+        "exists_sections_of_translation_stable"
+      ],
+      "purpose": "Theta and Weil pairing"
+    },
+    {
+      "id": "matrix-gauss",
+      "module": "Lib.Weil.GaussSum.LocalHomUnit",
+      "gitBlob": "bee7de70e18e0ad7658f38984b4ff83e0ad1eb33",
+      "exports": [
+        "matrix_gauss_sum",
+        "matrixFourier_matrixFourier"
+      ],
+      "purpose": "Finite Fourier and Gauss sums"
+    },
+    {
+      "id": "minor-basis",
+      "module": "Lib.GLn.SchurModule.MinorBasis",
+      "gitBlob": "5c1f91630ebdfbbb6e609a456a9bfb4936752104",
+      "exports": [
+        "PolyRep.exists_minorProduct_basis"
+      ],
+      "purpose": "Exterior minors"
+    },
+    {
+      "id": "exponent-lattices",
+      "module": "New.Lift.ExponentLattices",
+      "gitBlob": "0549f09387b53f33790c7af7fc923fa71ca347dd",
+      "exports": [
+        "Lift.KummerChart.JumpLattice.mem_withExponents_of_smul",
+        "Lift.KummerChart.JumpLattice.frobEUnit_zpow_mem_withExponents"
+      ],
+      "purpose": "Exponent lattice and Frobenius action"
+    }
+  ],
+  "seeds": [
+    "HoltzQuadrature",
+    "HoltzCutoffScale",
+    "HoltzSignedFinitePlaces",
+    "HoltzVolumeComparison"
+  ]
+}
