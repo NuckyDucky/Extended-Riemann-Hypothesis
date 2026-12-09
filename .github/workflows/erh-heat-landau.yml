@@ -62,7 +62,12 @@ jobs:
               mkdir -p "$(dirname "$obj")" "$out/source/$(dirname "$rel")"
               cp "$root/$rel.lean" "$out/source/$rel.lean"
               echo "BUILD_START $mod" | tee -a "$out/logs/module-progress.log"
-              lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" -DwarningAsError=true "$@" --root="$PWD/$root" -o "$obj" "$root/$rel.lean" 2>&1 | tee "$out/logs/$mod.build.log"
+              # Historical sources are authenticated byte-for-byte; preserve their warnings without treating deprecations as proof failures.
+              lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" -DwarningAsError=false "$@" --root="$PWD/$root" -o "$obj" "$root/$rel.lean" 2>&1 | tee "$out/logs/$mod.build.log"
+              if grep -Eq "declaration uses .sorry.|sorryAx" "$out/logs/$mod.build.log"; then
+                echo "REJECT_SORRY $mod" >&2
+                exit 1
+              fi
               echo "BUILD_PASS $mod" | tee -a "$out/logs/module-progress.log"
               ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$obj" lean -j1 -M"$LANDAU_LEAN_MEMORY_MB" --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
               test "$(cat "$out/logs/$mod.replay.log")" = "KERNEL_REPLAY $mod"
