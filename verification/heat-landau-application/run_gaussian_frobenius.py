@@ -101,6 +101,9 @@ def main():
         print("AUTHENTICATED_SUPPLIER",name,flush=True)
     env=dict(os.environ)
     env["LEAN_PATH"]=str(merged)+os.pathsep+env.get("LEAN_PATH","")
+    if target.get("historicalRoots"):
+        from historical_gaussian_suppliers import extend_historical
+        extend_historical(target["historicalRoots"],PLAN.get("historicalSources",{}),merged,out,env)
     run(["bash",HERE/"compile_bridge.sh",a.target,out,*target["prereqs"]],cwd=ROOT,env=env)
     print("GAUSSIAN_FROBENIUS_APPLICATION_PASS",a.target,flush=True)
 

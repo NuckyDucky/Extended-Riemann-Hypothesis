@@ -3,10 +3,11 @@ import Discriminant23HeatLandau
 
 namespace FieldTarget
 
-open IsDedekindDomain NumberField ERH.ExternalResearch
+open IsDedekindDomain NumberField ClassFieldTheory ERH.ExternalResearch
 open scoped NumberField BigOperators Classical
 
 noncomputable section
+set_option maxHeartbeats 4000000
 
 variable (p : HeightOneSpectrum (𝓞 ℚ)) (hp : p.asIdeal.absNorm ≠ 23)
     (q : HeightOneSpectrum (𝓞 (discriminant23QuadraticSubfield : Type)))
@@ -25,8 +26,8 @@ theorem fullHeatCoeff_return_masks (k : ℕ) (hk : 0 < k) :
         (traceFromReturns (q.asIdeal.inertiaDeg (𝓞 ℚ))
           (orderOf (ClassGroup.mk (discriminant23QuadraticSubfield : Type)
             (finitePrimeFractionalIdeal q))) k : ℝ) := by
-  simpa only [traceFromReturns,discriminant23_frobenius_trace_pow_eq p hp q P hq hP σ hσ k] using
-    fullHeatCoeff_trace p hp q P hq hP σ hσ k hk
+  rw [fullHeatCoeff_trace p hp q P hq hP σ hσ k hk,
+    discriminant23_frobenius_trace_pow_eq p hp q P hq hP σ hσ k,traceFromReturns]
 
 variable (hd : q.asIdeal.inertiaDeg (𝓞 ℚ) = 1)
     (hc : orderOf (ClassGroup.mk (discriminant23QuadraticSubfield : Type)
@@ -66,8 +67,8 @@ include hd hc in
 theorem actual_threeCycle_heat_bounds {t : ℝ} (ht : 0 ≤ t) (N : ℕ) :
     let v := primeExpWeight (p.asIdeal.absNorm:ℝ) t
     let w := primeExpWeight (p.asIdeal.absNorm:ℝ) (2*t)
-    let S := ∑ k ∈ Finset.range (3*N), fullHeatCoeff (p.asIdeal.absNorm^(k+1))*
-      primeHeatWeight (p.asIdeal.absNorm:ℝ) t (k+1)
+    let S := (∑ k ∈ Finset.range (3*N), fullHeatCoeff (p.asIdeal.absNorm^(k+1))*
+      primeHeatWeight (p.asIdeal.absNorm:ℝ) t (k+1));
     -(Real.log p.asIdeal.absNorm*(2*(w 1-w (3*N+1)))) ≤ S ∧
       S ≤ Real.log p.asIdeal.absNorm*(2*(v 1-v (3*N+1))) := by
   dsimp only

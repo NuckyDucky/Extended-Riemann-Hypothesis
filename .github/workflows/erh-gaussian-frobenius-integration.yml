@@ -1,4 +1,4 @@
-name: ERH joint Gaussian receiver and Frobenius weighted return research and prime-power area transfer (14 targets)
+name: ERH joint Gaussian receiver and Frobenius weighted return research and prime-power area transfer (19 targets)
 on:
   push:
     branches: [research/gaussian-frobenius-integration-20261209]
@@ -22,9 +22,9 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 14
+      max-parallel: 19
       matrix:
-        target: [GaussianShiftedSeries, GaussianMultiplier, GaussianCutoff, GaussianPoleReceiver, FrobeniusWeightedBlocks, FrobeniusSmoothWeights, Discriminant23Gaussian, Discriminant23WeightedReturns, Discriminant23GaussianReturns, GaussianAbsMass, Discriminant23GaussianPrimeBudget, Discriminant23GaussianAreaTransfer, Discriminant23SquareGaussian, GaussianOrderedPrefix]
+        target: [GaussianShiftedSeries, GaussianMultiplier, GaussianCutoff, GaussianPoleReceiver, FrobeniusWeightedBlocks, FrobeniusSmoothWeights, Discriminant23Gaussian, Discriminant23WeightedReturns, Discriminant23GaussianReturns, GaussianAbsMass, Discriminant23GaussianPrimeBudget, Discriminant23GaussianAreaTransfer, Discriminant23SquareGaussian, GaussianOrderedPrefix, GaussianCenteredHistoric, GaussianAllFieldDegree, GaussianAllFieldReceiver, GaussianSuppliedERH, GaussianFiniteWindow]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:

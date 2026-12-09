@@ -22,11 +22,11 @@ theorem gaussian_atom_power_bound {y θ : ℝ} (hy : 0 < y)
         mul_le_mul_of_nonneg_right (Real.rpow_le_one hy.le h hθ) (Real.exp_pos _).le
       _ ≤ 1 := by
         rw [one_mul]
-        exact Real.exp_le_one_iff.mpr (by positivity)
+        exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg Real.pi_pos.le (sq_nonneg y)))
   · have h1 : 1 ≤ y := le_of_lt (lt_of_not_ge h)
     have hp : y^θ ≤ y^2 := by
       simpa only [Real.rpow_two] using Real.rpow_le_rpow_of_exponent_le h1 hθ'
-    have hπ : 1 ≤ Real.pi := Real.one_lt_pi.le
+    have hπ : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
     have hE : y^2 ≤ Real.exp (Real.pi*y^2) := by
       have h := mul_le_mul_of_nonneg_right hπ (sq_nonneg y)
       linarith [Real.add_one_le_exp (Real.pi*y^2)]
@@ -45,7 +45,7 @@ theorem gaussian_term_mass_bound (b : ℕ → ℂ) (n : ℕ+) {t θ : ℝ}
   have hnθ := Real.rpow_pos_of_pos hn θ
   have htθ := Real.rpow_pos_of_pos ht θ
   have hM := gaussian_atom_power_bound (mul_pos hn ht) hθ hθ'
-  rw [LSeries.norm_term_eq,if_neg (Nat.ne_of_gt n.pos),Complex.ofReal_re]
+  rw [LSeries.norm_term_eq,ite_eq_right (Nat.ne_of_gt n.pos),Complex.ofReal_re]
   change _ ≤ ‖b n‖ / (n:ℝ)^θ / t^θ
   have he : gaussianMonomial (0:Fin 2) ((n:ℝ)*t) =
       Real.exp (-Real.pi*((n:ℝ)*t)^2) := by simp [gaussianMonomial]
@@ -128,7 +128,7 @@ theorem logGaussian_add_of_lseries {b c : ℕ → ℝ}
       rawGaussian (fun n => (b n:ℂ)) t + rawGaussian (fun n => (c n:ℂ)) t := by
     unfold rawGaussian
     simp only [Complex.ofReal_add,add_mul]
-    exact tsum_add hb' hc'
+    exact hb'.tsum_add hc'
   unfold logGaussian
   rw [show Real.exp (-u) = t from rfl,he,Complex.add_re,add_mul]
 

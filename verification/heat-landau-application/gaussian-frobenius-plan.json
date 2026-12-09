@@ -1,5 +1,5 @@
 {
-  "schema": "gaussian-frobenius-integration-v2",
+  "schema": "gaussian-frobenius-integration-v3",
   "artifacts": {
     "compact-gaussian": {
       "id": 16262995408,
@@ -246,6 +246,99 @@
         "GaussianCutoff",
         "GaussianAbsMass"
       ]
+    },
+    {
+      "target": "GaussianCenteredHistoric",
+      "inputs": [
+        "field"
+      ],
+      "prereqs": [],
+      "historicalRoots": [
+        "DedekindRationalLogDerivative",
+        "DedekindZetaRegularization"
+      ]
+    },
+    {
+      "target": "GaussianAllFieldDegree",
+      "inputs": [
+        "field"
+      ],
+      "prereqs": [
+        "GaussianCenteredHistoric"
+      ],
+      "historicalRoots": [
+        "DedekindRationalLogDerivative",
+        "DedekindZetaRegularization"
+      ]
+    },
+    {
+      "target": "GaussianAllFieldReceiver",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "GaussianCenteredHistoric",
+        "GaussianAllFieldDegree"
+      ],
+      "historicalRoots": [
+        "DedekindRationalLogDerivative",
+        "DedekindZetaRegularization"
+      ]
+    },
+    {
+      "target": "GaussianSuppliedERH",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "GaussianCenteredHistoric",
+        "GaussianAllFieldDegree",
+        "GaussianAllFieldReceiver"
+      ],
+      "historicalRoots": [
+        "DedekindRationalLogDerivative",
+        "DedekindZetaRegularization",
+        "FormalTargets.ExtendedRiemannHypothesis"
+      ]
+    },
+    {
+      "target": "GaussianFiniteWindow",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff"
+      ]
     }
-  ]
+  ],
+  "historicalSources": {
+    "FormalTargets.ExtendedRiemannHypothesis": {
+      "source": "verification/formal-target-integration/FormalTargets/ExtendedRiemannHypothesis.lean",
+      "blob": "0fad2cb19ef075692a3babb9a73ece1707daa819",
+      "imports": [
+        "Mathlib"
+      ]
+    }
+  }
 }

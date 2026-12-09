@@ -30,7 +30,7 @@ theorem gaussian_finite_prefix_identity (b : ℕ → ℝ) (t : ℝ) (N : ℕ) :
   induction N with
   | zero => simp [signedPrefix]
   | succ N ih =>
-    rw [show N+1+1 = (N+1)+1 by rfl,Finset.sum_range_succ,ih]
+    rw [Finset.sum_range_succ,ih]
     have h : signedPrefix b (N+1) = signedPrefix b N + b (N+1) := by
       unfold signedPrefix
       rw [Finset.sum_range_succ]

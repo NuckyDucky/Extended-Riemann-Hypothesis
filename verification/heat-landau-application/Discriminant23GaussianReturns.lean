@@ -2,9 +2,10 @@ import Discriminant23Gaussian
 import Discriminant23WeightedReturns
 
 namespace FieldTarget
-open Complex ERH.ExternalResearch IsDedekindDomain NumberField
+open Complex ERH.ExternalResearch IsDedekindDomain NumberField ClassFieldTheory
 open scoped NumberField BigOperators
 noncomputable section
+set_option maxHeartbeats 4000000
 
 /-- The weight used in the finite return-block theorem is literally the
 even Gaussian atom in the full field Mellin reading. -/
