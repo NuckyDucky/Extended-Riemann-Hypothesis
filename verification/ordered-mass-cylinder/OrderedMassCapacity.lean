@@ -2,11 +2,11 @@ import OrderedMassCore
 namespace OrderedMass
 open Finset
 noncomputable section
-def prefix (w : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ range n, w i
+def massPrefix (w : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ range n, w i
 theorem prefix_succ (w : ℕ → ℝ) (n : ℕ) :
-    prefix w (n+1) = prefix w n + w n := by
-  simp [prefix, sum_range_succ]
-theorem prefix_mono (w : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) : Monotone (prefix w) := by
+    massPrefix w (n+1) = massPrefix w n + w n := by
+  simp [massPrefix, sum_range_succ]
+theorem prefix_mono (w : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) : Monotone (massPrefix w) := by
   intro i j hij
   exact sum_le_sum_of_subset_of_nonneg (range_mono hij) (fun k _ _ => hw k)
 theorem block_mass {a b : ℝ} (hab : a ≤ b) (F : ℕ → ℝ) (hF : Monotone F)
@@ -20,7 +20,6 @@ theorem block_mass {a b : ℝ} (hab : a ≤ b) (F : ℕ → ℝ) (hF : Monotone 
     rw [mass_eq_clamp_sub hab (hF (show m ≤ m+k by omega)),
         mass_eq_clamp_sub hab (hF (Nat.le_succ (m+k))),
         mass_eq_clamp_sub hab (hF (show m ≤ m+(k+1) by omega))]
-    simp only [Nat.add_succ]
     ring
 theorem mass_le_width {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     mass a b c d ≤ b-a := by
@@ -28,9 +27,9 @@ theorem mass_le_width {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
   linarith [(clamp_bounds hab c).1, (clamp_bounds hab d).2]
 theorem row_capacity (w v : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 ≤ v i)
     (p N : ℕ) :
-    (∑ q ∈ range N, mass (prefix w p) (prefix w (p+1))
-      (prefix v q) (prefix v (q+1))) ≤ w p := by
-  have h := block_mass ((prefix_mono w hw) (Nat.le_succ p)) (prefix v)
+    (∑ q ∈ range N, mass (massPrefix w p) (massPrefix w (p+1))
+      (massPrefix v q) (massPrefix v (q+1))) ≤ w p := by
+  have h := block_mass ((prefix_mono w hw) (Nat.le_succ p)) (massPrefix v)
       (prefix_mono v hv) 0 N
   simp only [Nat.zero_add] at h
   rw [h]
@@ -40,11 +39,11 @@ theorem row_capacity (w v : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 
   linarith
 theorem col_capacity (w v : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 ≤ v i)
     (q N : ℕ) :
-    (∑ p ∈ range N, mass (prefix w p) (prefix w (p+1))
-      (prefix v q) (prefix v (q+1))) ≤ v q := by
+    (∑ p ∈ range N, mass (massPrefix w p) (massPrefix w (p+1))
+      (massPrefix v q) (massPrefix v (q+1))) ≤ v q := by
   calc
-    _ = ∑ p ∈ range N, mass (prefix v q) (prefix v (q+1))
-      (prefix w p) (prefix w (p+1)) := sum_congr rfl fun p _ => mass_comm _ _ _ _
+    _ = ∑ p ∈ range N, mass (massPrefix v q) (massPrefix v (q+1))
+      (massPrefix w p) (massPrefix w (p+1)) := sum_congr rfl fun p _ => mass_comm _ _ _ _
     _ ≤ v q := row_capacity v w hv hw q N
 end
 end OrderedMass

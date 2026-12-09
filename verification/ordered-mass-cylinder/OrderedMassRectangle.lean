@@ -18,12 +18,12 @@ theorem active_rectangle (C G : ℕ → ℝ) (hC : Monotone C) (hG : Monotone G)
 theorem full_mass (w v : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 ≤ v i)
     (M N : ℕ) :
     (∑ p ∈ range M, ∑ q ∈ range N,
-      mass (prefix w p) (prefix w (p+1)) (prefix v q) (prefix v (q+1))) =
-      min (prefix w M) (prefix v N) := by
-  have h := active_rectangle (prefix w) (prefix v) (prefix_mono w hw)
+      mass (massPrefix w p) (massPrefix w (p+1)) (massPrefix v q) (massPrefix v (q+1))) =
+      min (massPrefix w M) (massPrefix v N) := by
+  have h := active_rectangle (massPrefix w) (massPrefix v) (prefix_mono w hw)
       (prefix_mono v hv) 0 M 0 N
-  have h0w : prefix w 0 = 0 := by simp [prefix]
-  have h0v : prefix v 0 = 0 := by simp [prefix]
+  have h0w : massPrefix w 0 = 0 := by simp [massPrefix]
+  have h0v : massPrefix v 0 = 0 := by simp [massPrefix]
   have hM := (prefix_mono w hw) (Nat.zero_le M)
   have hN := (prefix_mono v hv) (Nat.zero_le N)
   rw [h0w] at hM

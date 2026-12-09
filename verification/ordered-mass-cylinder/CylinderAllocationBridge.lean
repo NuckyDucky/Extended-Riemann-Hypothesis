@@ -6,8 +6,8 @@ namespace PrimeHorn.PrimePair
 open OrderedMass Finset
 noncomputable section
 def orderedAllocation (N : ℕ) : Allocation N where
-  amount p q := mass (prefix positiveWeight p) (prefix positiveWeight (p+1))
-    (prefix negativeWeight q) (prefix negativeWeight (q+1))
+  amount p q := mass (massPrefix positiveWeight p) (massPrefix positiveWeight (p+1))
+    (massPrefix negativeWeight q) (massPrefix negativeWeight (q+1))
   nonneg p _ q _ := mass_nonneg _ _ _ _
   rows p _ := row_capacity positiveWeight negativeWeight
     (fun p => le_max_right _ _) (fun p => le_max_right _ _) p N
