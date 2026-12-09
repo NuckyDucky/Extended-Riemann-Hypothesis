@@ -1,4 +1,4 @@
-import DottiePaintBridge
+import DirectDottieBridge
 /-! Deliberate diagnostic, never a proof module or accepted object.
 Let Lean expose the goal using the original interface. -/
 open FieldTarget FieldTarget.Results PrimeHorn PrimeHorn.PrimePair
