@@ -19,7 +19,7 @@ theorem active_hi_cell (k : ℕ) {u : ℝ} (hu : 0 < u) :
   · subst k
     have he : 1 < Real.exp u := by
       simpa only [Real.exp_zero] using (Real.exp_lt_exp.mpr hu)
-    simp [Set.mem_Ioc, hu, hu.not_ge, he.not_ge]
+    simp [he.not_ge]
   · have hp : (0:ℝ) < k := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hk)
     have hp' : (0:ℝ) < ((k+1:ℕ):ℝ) := by positivity
     simp only [Set.mem_Ioc, Real.log_lt_iff_lt_exp hp,
@@ -66,6 +66,7 @@ theorem cell_interval_order (k : ℕ) : (cellInterval k).1 ≤ (cellInterval k).
 
 theorem cell_weight_nonneg (a b : ℝ) (k : ℕ) : 0 ≤ cellWeight a b k := by
   unfold cellWeight pulseVolume
+  dsimp only
   split_ifs with h
   · apply mul_nonneg (by norm_num)
     apply sub_nonneg.mpr
@@ -99,15 +100,18 @@ theorem matching_loss_cell_sum {N : ℕ} (s u : ℝ) (hu : 0 < u)
   calc
     _ = primePulse (Real.log k) (Real.log ((k+1:ℕ):ℝ)) (cellPenalty s k) u := by
       rw [matching_loss_cell s u k hN hk]
-      exact (Set.indicator_of_mem ((active_hi_cell k hu).mpr hk) _).symm
+      unfold primePulse
+      rw [Set.indicator_of_mem ((active_hi_cell k hu).mpr hk)]
     _ = _ := by
       symm
       apply Finset.sum_eq_single k
       · intro j _hj hjk
-        apply Set.indicator_of_notMem
-        intro hm
-        have hj := (active_hi_cell j hu).mp hm
-        omega
+        have hm : u ∉ Set.Ioc (Real.log j) (Real.log ((j+1:ℕ):ℝ)) := by
+          intro huj
+          have hj := (active_hi_cell j hu).mp huj
+          omega
+        unfold primePulse
+        rw [Set.indicator_of_notMem hm]
       · intro hn
         exact (hn hkr).elim
 
