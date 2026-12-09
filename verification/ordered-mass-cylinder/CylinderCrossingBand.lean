@@ -179,8 +179,6 @@ theorem window_matching_loss_bound (P : PlaceChoices) {N : ℕ} {a b : ℝ}
   let S := windowCrossings N a b
   let s := crossingCenter S hS
   let r := crossingRadius S hS
-  change _ ≤ AllRanks.area P a b + 2*r*_
-  have hr : 0 ≤ r := crossing_radius_nonneg S hS
   have hp := side_pulse_integrable N positiveWeight a b
   have hm := pair_pulse_integrable (shiftedAllocation N s) a b
   have hpos := sextic_side_integrable sextic_reading_measurable (fun _u => rfl) (b := b) ha
@@ -199,7 +197,8 @@ theorem window_matching_loss_bound (P : PlaceChoices) {N : ℕ} {a b : ℝ}
     apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
     apply (min_le_right _ _).trans
     rw [crossing_distance_read]
-    exact crossing_center_bound S hS _ (window_crossing_mem hN hu) (min_le_max)
+    exact crossing_center_bound S hS _ (window_crossing_mem hN hu)
+      ((min_le_left _ _).trans (le_max_left _ _))
   have hint : (∫ u in Set.Ioc a b, r*Real.exp (-(1/2:ℝ)*u)) =
       2*r*(Real.exp (-(1/2:ℝ)*a) - Real.exp (-(1/2:ℝ)*b)) := by
     rw [integral_const_mul, decay_integral_Ioc, ite_eq_left hab]
@@ -208,7 +207,7 @@ theorem window_matching_loss_bound (P : PlaceChoices) {N : ℕ} {a b : ℝ}
   change min (gross N positiveWeight a b) (gross N negativeWeight a b) -
     overlap (shiftedAllocation N s) a b ≤ _
   rw [residual_eq_area_add_matching_loss P s ha hab.le hN]
-  exact add_le_add_left hle _
+  linarith only [hle]
 
 end
 end PrimeHorn.PrimePair
