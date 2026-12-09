@@ -67,7 +67,7 @@ theorem penalty_chord_no_endpoints {c l h x y t : ℝ}
   rw [penalty_inside hc hlx (hxy.trans hyh),
     penalty_inside hc (hlx.trans hxy) hyh,
     penalty_inside hc (hlx.trans hxz) (hzy.trans hyh)]
-  ring
+  simp
 
 variable {ι : Type*}
 
