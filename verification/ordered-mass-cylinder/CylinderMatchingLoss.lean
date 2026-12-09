@@ -119,9 +119,10 @@ theorem matching_loss_geometry {N : ℕ} (s u : ℝ) (hN : Real.exp u < N) :
     unfold translatedPrefix
     ring
   rw [hw, weighted_min _ _ _ (Real.exp_pos _).le, ← sub_mul]
+  unfold activeCapacity crossingDistance
   rw [loss_eq_clipped_distance
     (prefix_mono positiveWeight (fun _p => le_max_right _ _) (active_order u))
-    (translated_mono negativeWeight (fun _p => le_max_right _ _) s (active_order u))] <;> rfl
+    (translated_mono negativeWeight (fun _p => le_max_right _ _) s (active_order u))]
 
 theorem matching_loss_nonneg {N : ℕ} (s u : ℝ) (hN : Real.exp u < N) :
     0 ≤ matchingLoss N s u := by
@@ -180,13 +181,18 @@ theorem residual_eq_area_add_matching_loss (P : PlaceChoices) {N : ℕ}
   have hn := side_pulse_integrable N negativeWeight a b
   have hm := pair_pulse_integrable (shiftedAllocation N s) a b
   have hpos := sextic_side_integrable sextic_reading_measurable (fun _u => rfl) (b := b) ha
-  have hneg := sextic_side_integrable sextic_reading_measurable.neg (fun u => abs_neg (exactTraceReading u)) (b := b) ha
+  have hnegM : Measurable (fun u : ℝ => -exactTraceReading u) :=
+    sextic_reading_measurable.neg
+  have hneg := sextic_side_integrable
+    (g := fun u : ℝ => -exactTraceReading u) hnegM
+    (fun u => abs_neg (exactTraceReading u)) (b := b) ha
   have hposI : (∫ u in Set.Ioc a b, max (exactTraceReading u) 0) = posBlock a b := by
     unfold posBlock
     rw [signed_disk_volume_eq sextic_reading_measurable, integral_Icc_eq_integral_Ioc]
   have hnegI : (∫ u in Set.Ioc a b, max (-exactTraceReading u) 0) = negBlock a b := by
     unfold negBlock
-    rw [signed_disk_volume_eq sextic_reading_measurable.neg, integral_Icc_eq_integral_Ioc]
+    rw [signed_disk_volume_eq (g := fun u : ℝ => -exactTraceReading u) hnegM,
+      integral_Icc_eq_integral_Ioc]
   have hP : (∫ u in Set.Ioc a b, matchingLoss N s u) =
       gross N positiveWeight a b - posBlock a b - overlap (shiftedAllocation N s) a b := by
     unfold matchingLoss
@@ -201,8 +207,10 @@ theorem residual_eq_area_add_matching_loss (P : PlaceChoices) {N : ℕ}
         intro u hu
         exact matching_loss_eq_negative s u ((Real.exp_le_exp.mpr hu.2).trans_lt hN)
       _ = _ := by
-        rw [integral_three_sub _ _ _ a b hn hneg hm, side_pulse_integral, hnegI,
-          paired_pulse_integral]
+        rw [integral_three_sub (sidePulse N negativeWeight)
+          (fun u => max (-exactTraceReading u) 0)
+          (pairedPulse (shiftedAllocation N s)) a b hn hneg hm,
+          side_pulse_integral, hnegI, paired_pulse_integral]
   have hgp : gross N positiveWeight a b = posBlock a b +
       (overlap (shiftedAllocation N s) a b + ∫ u in Set.Ioc a b, matchingLoss N s u) := by
     linarith [hP]
