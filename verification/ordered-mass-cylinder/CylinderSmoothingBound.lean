@@ -655,7 +655,9 @@ theorem heat_cutoff_entire {b : ℕ → ℂ} {B : ℝ} (hB : 0 ≤ B)
   have hlocal : LocallyIntegrableOn (heatCutoff b) (Ioi (0:ℝ)) := by
     have hI : IntegrableOn (fun t : ℝ => C*Real.exp (-(1/2:ℝ)*t)) (Ioi 0) :=
       (integrableOn_exp_mul_Ioi (by norm_num : -(1/2:ℝ)<0) 0).const_mul C
-    exact (hI.mono' hmeas.aestronglyMeasurable (Eventually.of_forall hbound)).locallyIntegrableOn
+    have hJ : IntegrableOn (heatCutoff b) (Ioi (0:ℝ)) :=
+      hI.mono' hmeas.aestronglyMeasurable (Eventually.of_forall hbound)
+    exact IntegrableOn.locallyIntegrableOn hJ
   intro s
   have htop : Asymptotics.IsBigO atTop (heatCutoff b) (fun t : ℝ => Real.exp (-(1/2:ℝ)*t)) := by
     apply Asymptotics.IsBigO.of_bound C
@@ -666,7 +668,9 @@ theorem heat_cutoff_entire {b : ℕ → ℂ} {B : ℝ} (hB : 0 ≤ B)
       (fun t : ℝ => t ^ (-(s.re-1))) := by
     apply Asymptotics.IsBigO.of_bound 0
     filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (0:ℝ)<1))] with t ht
-    rw [heatCutoff,indicator_of_notMem (show t ∉ Ici (1:ℝ) from not_le.mpr ht),norm_zero,zero_mul]
+    have hlt : t < (1:ℝ) := ht
+    have hn : t ∉ Ici (1:ℝ) := fun hm => (not_le_of_gt hlt) (mem_Ici.mp hm)
+    rw [heatCutoff,indicator_of_notMem hn,norm_zero,zero_mul]
   exact mellin_differentiableAt_of_isBigO_rpow_exp (by norm_num : (0:ℝ)<1/2)
     hlocal htop hbot (by linarith : s.re-1 < s.re)
 
