@@ -396,6 +396,188 @@ theorem heat_multiplier_ne_zero {s : ℂ} (hs : 0 < s.re) :
   rw [← sub_eq_zero.mp h,norm_one] at hnorm
   exact (lt_irrefl _) hnorm
 
+
+/-- The real heat shell used in the numerical reports, at inverse cutoff t. -/
+def heatShell (n : ℕ) (t : ℝ) : ℝ :=
+  Real.exp (-((n:ℝ)*t)) - Real.exp (-(2*(n:ℝ)*t))
+
+def heatSeries (b : ℕ → ℂ) (t : ℝ) : ℂ :=
+  ∑' n, b n * (heatShell n t : ℂ)
+
+def heatAtom (b : ℕ → ℂ) (s : ℂ) (n : ℕ) (t : ℝ) : ℂ :=
+  (t:ℂ)^(s-1) * (b n * (heatShell n t : ℂ))
+
+theorem heat_shell_nonneg (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    0 ≤ heatShell n t := by
+  unfold heatShell
+  apply sub_nonneg.mpr
+  apply Real.exp_le_exp.mpr
+  nlinarith only [mul_nonneg (Nat.cast_nonneg n) ht]
+
+/-- Absolute convergence at each positive heat scale, for the
+linear coefficient majorant already sufficient for von Mangoldt weights. -/
+theorem heat_series_summable {b : ℕ → ℂ} {B t : ℝ} (hB : 0 ≤ B)
+    (hb : ∀ n, ‖b n‖ ≤ B*(n:ℝ)) (ht : 0 < t) :
+    Summable (fun n => b n * (heatShell n t : ℂ)) := by
+  have hs := (Real.summable_pow_mul_exp_neg_nat_mul 1 ht).mul_left B
+  apply Summable.of_norm_bounded (g := fun n => B*((n:ℝ)^1*Real.exp (-t*n))) hs
+  intro n
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (heat_shell_nonneg n ht.le)]
+  have hle : heatShell n t ≤ Real.exp (-t*n) := by
+    unfold heatShell
+    rw [mul_comm t (n:ℝ)]
+    exact sub_le_self _ (Real.exp_pos _).le
+  simpa only [pow_one, mul_assoc] using
+    mul_le_mul (hb n) hle (heat_shell_nonneg n ht.le) (mul_nonneg hB (Nat.cast_nonneg n))
+
+private theorem heat_atom_hasMellin (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
+    HasMellin (fun t => b n * (heatShell n t : ℂ)) s
+      ((Complex.Gamma s * (1-(2:ℂ)^(-s))) * LSeries.term b s n) := by
+  by_cases hn : n = 0
+  · subst n
+    simp [heatShell,HasMellin,MellinConvergent,mellin,LSeries.term_zero]
+  have h := heat_shell_mellin (a := (n:ℝ)) (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)) hs
+  have h' : HasMellin (fun t => (heatShell n t : ℂ)) s
+      (Complex.Gamma s * (1-(2:ℂ)^(-s)) * (n:ℂ)^(-s)) := by
+    simpa only [heatShell,Complex.ofReal_sub,Complex.ofReal_natCast] using h
+  have hh := hasMellin_const_smul h'.1 (b n)
+  refine ⟨?_,?_⟩
+  · simpa only [smul_eq_mul] using hh.1
+  · rw [LSeries.term_of_ne_zero hn,Complex.cpow_neg,div_eq_mul_inv]
+    have he := hh.2
+    simp only [smul_eq_mul,h'.2] at he
+    rw [he]
+    ring
+
+theorem heat_atom_integrable (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
+    IntegrableOn (heatAtom b s n) (Ioi 0) := by
+  simpa only [heatAtom,MellinConvergent,smul_eq_mul] using
+    (heat_atom_hasMellin b hs n).1
+
+theorem heat_atom_integral (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
+    (∫ t in Ioi (0:ℝ), heatAtom b s n t) =
+      (Complex.Gamma s * (1-(2:ℂ)^(-s))) * LSeries.term b s n := by
+  simpa only [heatAtom,mellin,smul_eq_mul] using
+    (heat_atom_hasMellin b hs n).2
+
+/-- A summable majorant for the integrals of the absolute heat atoms,
+at exactly the same real part as the input Dirichlet series. -/
+theorem heat_atom_norm_integral (b : ℕ → ℂ) {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
+    (∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖) =
+      ‖Complex.Gamma (s.re:ℂ) * (1-(2:ℂ)^(-(s.re:ℂ)))‖ *
+        ‖LSeries.term b s n‖ := by
+  let c : ℕ → ℂ := fun i => (‖b i‖:ℂ)
+  have hsr : 0 < (s.re:ℂ).re := by simpa only [Complex.ofReal_re] using hs
+  have hEq : ∀ t ∈ Ioi (0:ℝ), ((‖heatAtom b s n t‖:ℝ):ℂ) =
+      heatAtom c (s.re:ℂ) n t := by
+    intro t ht
+    have ht' : 0 < t := ht
+    rw [heatAtom,heatAtom,norm_mul,norm_mul,
+      Complex.norm_cpow_eq_rpow_re_of_pos ht',Complex.sub_re,Complex.one_re,
+      Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (heat_shell_nonneg n ht'.le)]
+    simp only [c,Complex.ofReal_mul,Complex.ofReal_cpow ht'.le,
+      Complex.ofReal_sub,Complex.ofReal_one]
+  have hInt : ((∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖):ℂ) =
+      (∫ t in Ioi (0:ℝ), heatAtom c (s.re:ℂ) n t) := by
+    rw [← integral_complex_ofReal]
+    exact setIntegral_congr_fun measurableSet_Ioi hEq
+  rw [heat_atom_integral c hsr] at hInt
+  have hNorm := congrArg norm hInt
+  rw [Complex.norm_real,Real.norm_eq_abs,
+    abs_of_nonneg (integral_nonneg (fun t => norm_nonneg (heatAtom b s n t))),
+    norm_mul] at hNorm
+  have hTerm : ‖LSeries.term c (s.re:ℂ) n‖ = ‖LSeries.term b s n‖ := by
+    simp only [LSeries.norm_term_eq,c,Complex.norm_real,Real.norm_eq_abs,
+      abs_of_nonneg (norm_nonneg _),Complex.ofReal_re]
+  rw [hTerm] at hNorm
+  exact hNorm
+
+/-- Exchange the complete infinite heat series with the Mellin integral.
+No finite truncation or unverified numerical tail is assumed. -/
+theorem heat_series_mellin_of_hasSum {b : ℕ → ℂ} {s F : ℂ} (hs : 0 < s.re)
+    (hF : LSeriesHasSum b s F) :
+    mellin (heatSeries b) s = (Complex.Gamma s * (1-(2:ℂ)^(-s))) * F := by
+  have hnorm : Summable (fun n : ℕ => ∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖) := by
+    simp_rw [heat_atom_norm_integral b hs]
+    exact hF.LSeriesSummable.norm.mul_left _
+  have hpoint : ∀ t : ℝ, (t:ℂ)^(s-1) • heatSeries b t = ∑' n, heatAtom b s n t := by
+    intro t
+    simp only [heatSeries,heatAtom,smul_eq_mul,tsum_mul_left]
+  unfold mellin
+  simp_rw [hpoint]
+  rw [← integral_tsum_of_summable_integral_norm (heat_atom_integrable b hs) hnorm]
+  simp_rw [heat_atom_integral b hs,tsum_mul_left,hF.tsum_eq]
+
+theorem heat_multiplier_analyticAt {s : ℂ} (hs : 0 < s.re) :
+    AnalyticAt ℂ (fun z => Complex.Gamma z * (1-(2:ℂ)^(-z))) s := by
+  have hG : AnalyticAt ℂ Complex.Gamma s := by
+    apply DifferentiableOn.analyticAt (s := {z : ℂ | 0 < z.re})
+    · intro z hz
+      exact (Complex.differentiableAt_Gamma z (fun n h => by
+        rw [h,Complex.neg_re,Complex.natCast_re] at hz
+        exact (not_lt_of_ge (neg_nonpos.mpr (Nat.cast_nonneg n))) hz)).differentiableWithinAt
+    · exact isOpen_re_gt.mem_nhds hs
+  have hp : Differentiable ℂ (fun z : ℂ => (2:ℂ)^(-z)) :=
+    differentiable_neg.const_cpow (Or.inl (by norm_num))
+  exact hG.mul (analyticAt_const.sub (hp.analyticAt s))
+
+/-- At a real spectral input the heat multiplier is real and positive,
+as required by the historical one-sided Landau receiver. -/
+theorem heat_multiplier_positive_real {s : ℂ} (hs : 0 < s.re) (hi : s.im = 0) :
+    0 < (Complex.Gamma s * (1-(2:ℂ)^(-s))).re ∧
+      (Complex.Gamma s * (1-(2:ℂ)^(-s))).im = 0 := by
+  have he : (s.re:ℂ) = s := Complex.ext (by simp) (by simpa using hi.symm)
+  have hp : (2:ℝ)^(-s.re) < 1 := by
+    simpa only [Real.rpow_zero] using
+      Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1:ℝ)<2) (neg_lt_zero.mpr hs)
+  have hcoe : ((Real.Gamma s.re * (1-(2:ℝ)^(-s.re)):ℝ):ℂ) =
+      Complex.Gamma s * (1-(2:ℂ)^(-s)) := by
+    simp only [Complex.ofReal_mul,Complex.ofReal_sub,Complex.ofReal_one,
+      Complex.ofReal_cpow (by norm_num : (0:ℝ) ≤ 2),Complex.ofReal_ofNat,
+      Complex.ofReal_neg,← Complex.Gamma_ofReal,he]
+  rw [← hcoe,Complex.ofReal_re,Complex.ofReal_im]
+  exact ⟨mul_pos (Real.Gamma_pos_of_pos hs) (sub_pos.mpr hp),rfl⟩
+
+open scoped Topology
+
+/-- The actual historical simple-pole form is preserved after multiplying
+by the heat factor and subtracting a holomorphic cutoff correction.
+The principal part of the relative logarithmic derivative is an explicit
+input supplied by DyadicPrimeWindow.logDeriv_principal_part. -/
+theorem heat_preserves_principal_part {F R Q : ℂ → ℂ} {ρ : ℂ} {m : ℕ}
+    (hρ : 0 < ρ.re) (hm : 0 < m) (hR : AnalyticAt ℂ R ρ)
+    (hQ : AnalyticAt ℂ Q ρ)
+    (hLoc : ∀ᶠ s in 𝓝[≠] ρ, F s = (m:ℂ)/(s-ρ)+R s) :
+    let M := fun s : ℂ => Complex.Gamma s * (1-(2:ℂ)^(-s))
+    let c := (m:ℂ)*M ρ
+    c ≠ 0 ∧ (ρ.im = 0 → 0 < c.re ∧ c.im = 0) ∧
+      ∃ W : ℂ → ℂ, AnalyticAt ℂ W ρ ∧
+        ∀ᶠ s in 𝓝[≠] ρ, M s * F s - Q s = c/(s-ρ)+W s := by
+  dsimp only
+  let M := fun s : ℂ => Complex.Gamma s * (1-(2:ℂ)^(-s))
+  have hM : AnalyticAt ℂ M ρ := heat_multiplier_analyticAt hρ
+  have hD : AnalyticAt ℂ (dslope M ρ) ρ := by
+    obtain ⟨_,hp⟩ := hM
+    exact ⟨_,hp.has_fpower_series_dslope_fslope⟩
+  change (m:ℂ)*M ρ ≠ 0 ∧
+    (ρ.im = 0 → 0 < ((m:ℂ)*M ρ).re ∧ ((m:ℂ)*M ρ).im = 0) ∧
+    ∃ W : ℂ → ℂ, AnalyticAt ℂ W ρ ∧
+      ∀ᶠ s in 𝓝[≠] ρ, M s*F s-Q s = ((m:ℂ)*M ρ)/(s-ρ)+W s
+  refine ⟨mul_ne_zero (Nat.cast_ne_zero.mpr hm.ne') (heat_multiplier_ne_zero hρ), ?_,
+    fun s => dslope M ρ s * (m:ℂ) + M s * R s - Q s,
+    ((hD.mul analyticAt_const).add (hM.mul hR)).sub hQ,?_⟩
+  · intro hi
+    obtain ⟨hr,hIm⟩ := heat_multiplier_positive_real hρ hi
+    change 0 < (M ρ).re at hr
+    change (M ρ).im = 0 at hIm
+    simp only [Complex.mul_re,Complex.mul_im,Complex.natCast_re,
+      Complex.natCast_im,hIm,mul_zero,zero_mul,sub_zero,add_zero]
+    exact ⟨mul_pos (Nat.cast_pos.mpr hm) hr,rfl⟩
+  · filter_upwards [hLoc,self_mem_nhdsWithin] with s hs hne
+    change s ≠ ρ at hne
+    rw [hs,dslope_of_ne _ hne,slope_def_field]
+    ring
+
 end
 end CylinderSmoothing
 
@@ -414,3 +596,13 @@ end CylinderSmoothing
 #print axioms CylinderSmoothing.heat_mellin_scaled
 #print axioms CylinderSmoothing.heat_shell_mellin
 #print axioms CylinderSmoothing.heat_multiplier_ne_zero
+
+#print axioms CylinderSmoothing.heat_shell_nonneg
+#print axioms CylinderSmoothing.heat_series_summable
+#print axioms CylinderSmoothing.heat_atom_integrable
+#print axioms CylinderSmoothing.heat_atom_integral
+#print axioms CylinderSmoothing.heat_atom_norm_integral
+#print axioms CylinderSmoothing.heat_series_mellin_of_hasSum
+#print axioms CylinderSmoothing.heat_multiplier_analyticAt
+#print axioms CylinderSmoothing.heat_multiplier_positive_real
+#print axioms CylinderSmoothing.heat_preserves_principal_part
