@@ -1,0 +1,176 @@
+{
+  "schema": "gaussian-frobenius-integration-v1",
+  "artifacts": {
+    "compact-gaussian": {
+      "id": 16262995408,
+      "sha": "3890226ea5ba13a4eaaec9a76f78691c80187f2da70a3b31fa2310d7a91c33dd",
+      "dirs": [
+        "objects"
+      ],
+      "pass": "upstream gaussian-mellin Lib.Analytic.DirichletTheta.MellinTheta"
+    },
+    "compact-frobenius": {
+      "id": 16262961989,
+      "sha": "92bef9214b9ff99d5849299a6c59ea12a5d00fd208b61a150aeb9ebd080d9d77",
+      "dirs": [
+        "objects"
+      ],
+      "pass": "upstream frobenius-orbits Lib.LocalGL.Green.FrobeniusOrbits"
+    },
+    "gaussian-adapter": {
+      "id": 16265862377,
+      "sha": "d9c9474ed0ba0d99f01625615e137f4fa9a688848718b7e57f882da1e92bf527",
+      "dirs": [
+        "objects"
+      ],
+      "app": "GaussianLinearCoeff"
+    },
+    "return-adapter": {
+      "id": 16265867176,
+      "sha": "a606cd6171eb618075920fb9b28ce0829f679e8e9201af431d29b857825d2e0d",
+      "dirs": [
+        "objects"
+      ],
+      "app": "PrimePowerReturnCycles"
+    },
+    "heat": {
+      "id": 16262246136,
+      "sha": "9c1cd9a103e6a44072c224fc62c75144dce868ad25cdcc08f3a43e91d960d276",
+      "dirs": [
+        "objects"
+      ],
+      "head": "0b92c1b61be92179398184e0d7b7c3669eacadb3"
+    },
+    "landau": {
+      "id": 16261247986,
+      "sha": "434cc38f266ea7911a0e836fd1ddeb5aec676418c56c99c0c2a97777e72658ec",
+      "dirs": [
+        "objects"
+      ],
+      "head": "0b92c1b61be92179398184e0d7b7c3669eacadb3"
+    },
+    "field": {
+      "id": 16272788267,
+      "sha": "8a34409e3509a3ffddb45871af3a5a034f64b9ced73eb03537ace95a06f66024",
+      "dirs": [
+        "field-inputs/objects",
+        "field-application/objects"
+      ],
+      "field": true
+    }
+  },
+  "jobs": [
+    {
+      "target": "GaussianShiftedSeries",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter"
+      ],
+      "prereqs": []
+    },
+    {
+      "target": "GaussianMultiplier",
+      "inputs": [
+        "compact-gaussian"
+      ],
+      "prereqs": []
+    },
+    {
+      "target": "GaussianCutoff",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier"
+      ]
+    },
+    {
+      "target": "GaussianPoleReceiver",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff"
+      ]
+    },
+    {
+      "target": "FrobeniusWeightedBlocks",
+      "inputs": [
+        "compact-frobenius",
+        "return-adapter"
+      ],
+      "prereqs": []
+    },
+    {
+      "target": "FrobeniusSmoothWeights",
+      "inputs": [
+        "compact-frobenius",
+        "return-adapter"
+      ],
+      "prereqs": [
+        "FrobeniusWeightedBlocks"
+      ]
+    },
+    {
+      "target": "Discriminant23Gaussian",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver"
+      ]
+    },
+    {
+      "target": "Discriminant23WeightedReturns",
+      "inputs": [
+        "compact-frobenius",
+        "return-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "FrobeniusWeightedBlocks",
+        "FrobeniusSmoothWeights"
+      ]
+    },
+    {
+      "target": "Discriminant23GaussianReturns",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "compact-frobenius",
+        "return-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "FrobeniusWeightedBlocks",
+        "FrobeniusSmoothWeights",
+        "Discriminant23Gaussian",
+        "Discriminant23WeightedReturns"
+      ]
+    }
+  ]
+}

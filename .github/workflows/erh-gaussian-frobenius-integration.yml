@@ -1,0 +1,56 @@
+name: ERH joint Gaussian receiver and Frobenius weighted return research (9 targets)
+on:
+  push:
+    branches: [research/gaussian-frobenius-integration-20261209]
+    paths:
+      - 'verification/heat-landau-application/**'
+      - '.github/workflows/erh-gaussian-frobenius-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+concurrency:
+  group: gaussian-frobenius-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  bridge:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        target: [GaussianShiftedSeries, GaussianMultiplier, GaussianCutoff, GaussianPoleReceiver, FrobeniusWeightedBlocks, FrobeniusSmoothWeights, Discriminant23Gaussian, Discriminant23WeightedReturns, Discriminant23GaussianReturns]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Build and independently replay exact application closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          free -h
+          mkdir -p "$RUNNER_TEMP/joint"
+          lake env python3 -u verification/heat-landau-application/run_gaussian_frobenius.py "$TARGET" --work "$RUNNER_TEMP/joint" 2>&1 | tee "$RUNNER_TEMP/joint/console.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: gaussian-frobenius-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/joint/evidence
+            ${{ runner.temp }}/joint/console.log
+          retention-days: 30
+          if-no-files-found: warn
