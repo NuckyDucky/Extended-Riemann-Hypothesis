@@ -57,7 +57,9 @@ theorem allFieldGaussianCoeff_bound (n : ℕ) :
         _ = 1+numberFieldMangoldt K n := by simp [Real.norm_of_nonneg h0]
         _ ≤ _ := by nlinarith only [h1,hn1]
     · rw [ite_eq_right hp,sub_zero,norm_one]
-      nlinarith only [hn1,mul_nonneg (Nat.cast_nonneg (Module.finrank ℚ K)) (Nat.cast_nonneg n)]
+      have hd : (0:ℝ) ≤ (Module.finrank ℚ K:ℝ) := Nat.cast_nonneg _
+      have hn0 : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg _
+      nlinarith only [hn1,mul_nonneg hd hn0]
 
 theorem allFieldGaussianCoeff_prime (p : ℕ) (hp : p.Prime) :
     allFieldGaussianCoeff K p =

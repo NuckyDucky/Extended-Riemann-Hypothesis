@@ -21,8 +21,8 @@ theorem gaussian_atom_power_bound {y θ : ℝ} (hy : 0 < y)
       _ ≤ 1 * Real.exp (-Real.pi*y^2) :=
         mul_le_mul_of_nonneg_right (Real.rpow_le_one hy.le h hθ) (Real.exp_pos _).le
       _ ≤ 1 := by
-        rw [one_mul]
-        exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg Real.pi_pos.le (sq_nonneg y)))
+        rw [one_mul, Real.exp_le_one_iff]
+        exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr Real.pi_pos.le) (sq_nonneg y)
   · have h1 : 1 ≤ y := le_of_lt (lt_of_not_ge h)
     have hp : y^θ ≤ y^2 := by
       simpa only [Real.rpow_two] using Real.rpow_le_rpow_of_exponent_le h1 hθ'
@@ -55,7 +55,6 @@ theorem gaussian_term_mass_bound (b : ℕ → ℂ) (n : ℕ+) {t θ : ℝ}
         (((n:ℝ)*t)^θ * Real.exp (-Real.pi*((n:ℝ)*t)^2)) := by
       rw [Real.mul_rpow hn.le ht.le]
       field_simp [hnθ.ne',htθ.ne']
-      all_goals ring
     _ ≤ _ := mul_le_of_le_one_right (by positivity) hM
 
 theorem rawGaussian_summable_of_lseries {b : ℕ → ℂ} {θ t : ℝ}

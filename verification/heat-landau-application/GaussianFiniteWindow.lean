@@ -67,7 +67,8 @@ theorem gaussian_tail_atom_bound {b : ℕ → ℝ} {B t0 t : ℝ}
     _ ≤ B*(n:ℝ)*Real.exp (-Real.pi*((n:ℝ)*t)^2) :=
       mul_le_mul_of_nonneg_right (hb n) (Real.exp_pos _).le
     _ ≤ B*(n:ℝ)*Real.exp (-(2*a*(n:ℝ))) :=
-      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg htwice)) (by positivity)
+      mul_le_mul_of_nonneg_left
+        (Real.exp_le_exp.mpr (by simpa only [neg_mul] using neg_le_neg htwice)) (by positivity)
     _ ≤ B*(Real.exp (a*(n:ℝ))/a)*Real.exp (-(2*a*(n:ℝ))) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnexp hB) (Real.exp_pos _).le
     _ = (B/a)*Real.exp (-a*(n:ℝ)) := by
