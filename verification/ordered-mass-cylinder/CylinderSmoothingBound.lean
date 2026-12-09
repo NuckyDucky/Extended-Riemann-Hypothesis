@@ -425,7 +425,7 @@ theorem heat_series_summable {b : ℕ → ℂ} {B t : ℝ} (hB : 0 ≤ B)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (heat_shell_nonneg n ht.le)]
   have hle : heatShell n t ≤ Real.exp (-t*n) := by
     unfold heatShell
-    rw [mul_comm t (n:ℝ)]
+    rw [show -t*(n:ℝ) = -((n:ℝ)*t) by ring]
     exact sub_le_self _ (Real.exp_pos _).le
   simpa only [pow_one, mul_assoc] using
     mul_le_mul (hb n) hle (heat_shell_nonneg n ht.le) (mul_nonneg hB (Nat.cast_nonneg n))
