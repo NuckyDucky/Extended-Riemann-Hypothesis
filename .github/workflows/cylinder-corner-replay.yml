@@ -1,0 +1,25 @@
+name: Prime cylinder corner replay
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/cylinder-corner-replay.yml'
+      - 'docs/figures/prime-cylinder-corner-replay.html'
+      - 'docs/figures/sextic-cylinder-2026-12-02.html'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/figures
+            verification/formal-target-integration/evidence/liu-step5-20261210
+      - name: Compare the original quaternion poses and both prime-window readings
+        run: node verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs
