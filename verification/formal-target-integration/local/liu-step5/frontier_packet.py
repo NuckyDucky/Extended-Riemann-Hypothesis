@@ -126,7 +126,11 @@ def rebuild(args):
         obj = objects / rel.with_suffix(".olean")
         require(not obj.exists(), "existing replay target")
         obj.parent.mkdir(parents=True, exist_ok=True)
-        opts = meta["liuOptions"] if row["provider"] == "liu" else ["-DautoImplicit=false", "-DmaxHeartbeats=4000000"]
+        # The frozen Tau Ceti build used Lean's default implicit universes. Only
+        # newly ported Tau Ceti modules used the stricter native retry options.
+        opts = meta["liuOptions"] if row["provider"] == "liu" else []
+        if row["provider"] == "tau-ceti" and row["retryGroup"] is not None:
+            opts = ["-DautoImplicit=false", "-DmaxHeartbeats=4000000"]
         build, kernel = logs / (name + ".build.log"), logs / (name + ".replay.log")
         message = run([args.lean, "-j1", "-M10000", "--tstack=65536", *opts, "--root=" + str(packet / "source"),
                        "-o", obj, source], env, build)
