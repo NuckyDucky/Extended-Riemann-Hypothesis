@@ -29,7 +29,18 @@ REPLAY_SOURCES = {
     COMPOSITUM / "MinimalCompositumPrimeEvents.lean": 3,
     COMPOSITUM / "MinimalCompositumExponentBound.lean": 4,
     PAINT / "CylinderPlanimeter.lean": 13,
-    COMPOSITUM / "MinimalCompositumPlanimeter.lean": 6,
+    COMPOSITUM / "MinimalCompositumShortGaps.lean": 5,
+    COMPOSITUM / "MinimalCompositumPlanimeter.lean": 9,
+    COMPOSITUM / "MinimalCompositumGreenCriterion.lean": 4,
+    REPO / "verification/stable-cylinder-readouts/source/PrimeHornPhaseCylinders.lean": 18,
+    REPO / "validation/dottie-score/dedekind-mixed-theta/PrimeHornFlipData.lean": 2,
+    REPO / "verification/stable-prime-cylinder-finite/source/PrimeHornFlip829.lean": 4,
+    PAINT / "CylinderCubeProbe.lean": 10,
+    PAINT / "CylinderSquareProbe.lean": 9,
+    PAINT / "CylinderCornerInteraction.lean": 5,
+    PAINT / "CylinderPaintedPrimeWindows.lean": 8,
+    HERE / "OrientedSexticPlanimeter.lean": 8,
+    HERE / "OrientedDisplayPlaces.lean": 3,
 }
 PACKET_MANIFEST = "b5681a094430c2a4fd78e823787a68576d0fe6d54788b3baab9f22113d8b3d92"
 FILE_MANIFEST = "e08906e0f0ad02bf23eb3c519d1ae5a187bab20524cf600926187896a6f33b81"

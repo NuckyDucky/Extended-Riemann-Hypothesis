@@ -39,14 +39,14 @@ theorem scalar_signs (m : ℕ) (ha : 821 ≤ m) (hb : m ≤ 852) :
   obtain ⟨hf,ht,hh⟩ := h
   constructor
   · intro hm
-    rw [if_pos hm] at hh
+    rw [ite_eq_left hm] at hh
     have he := Real.log_lt_log (Nat.cast_pos.mpr (pow_pos hf 2)) (Nat.cast_lt.mpr hh)
     rw [Nat.cast_pow,Real.log_pow] at he
     unfold scalarScore
     norm_num at he
     linarith
   · intro hm
-    rw [if_neg (not_lt.mpr hm)] at hh
+    rw [ite_eq_right (not_lt.mpr hm)] at hh
     have he := Real.log_lt_log (Nat.cast_pos.mpr ht) (Nat.cast_lt.mpr hh)
     rw [Nat.cast_pow,Real.log_pow] at he
     unfold scalarScore

@@ -7,8 +7,21 @@ on:
       - 'verification/ordered-mass-cylinder/CylinderGreenTrajectory*.lean'
       - 'verification/ordered-mass-cylinder/minimal-compositum/*.lean'
       - 'verification/cylinder-painting-research/CylinderPlanimeter.lean'
+      - 'verification/cylinder-painting-research/CylinderCubeProbe.lean'
+      - 'verification/cylinder-painting-research/CylinderSquareProbe.lean'
+      - 'verification/cylinder-painting-research/CylinderCornerInteraction.lean'
+      - 'verification/cylinder-painting-research/CylinderPaintedPrimeWindows.lean'
+      - 'verification/ordered-mass-cylinder/OrientedSexticPlanimeter.lean'
+      - 'verification/ordered-mass-cylinder/OrientedDisplayPlaces.lean'
+      - 'verification/stable-cylinder-readouts/source/PrimeHornPhaseCylinders.lean'
+      - 'verification/stable-prime-cylinder-finite/source/PrimeHornFlip829.lean'
+      - 'validation/dottie-score/dedekind-mixed-theta/PrimeHornFlipData.lean'
       - 'docs/figures/sextic-cylinder-2026-12-02.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_green_budgets.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/green-budgets.json'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/green-budgets-farther.json'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/farther-positive-areas.json'
       - 'verification/ordered-mass-cylinder/replay_green_trajectory.py'
       - 'verification/ordered-mass-cylinder/verify_axioms.py'
       - 'verification/stable-prime-horn-all-ranks/ReplayOne.lean'
@@ -21,7 +34,7 @@ permissions:
   contents: read
 jobs:
   restricted-area:
-    name: Recompute the restricted positive areas
+    name: Recompute the planimeter and restricted area budgets
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -37,6 +50,10 @@ jobs:
         run: |
           python3 check_restricted_area.py
           git diff --exit-code -- restricted-positive-areas.json
+          python3 check_green_budgets.py --check
+      - name: Resolve the green budget through cutoff 33,554,432
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: python3 check_green_budgets.py --farther --check
   trajectory:
     runs-on: windows-2025
     timeout-minutes: 115
@@ -53,6 +70,9 @@ jobs:
           sparse-checkout: |
             verification/ordered-mass-cylinder
             verification/cylinder-painting-research
+            verification/stable-cylinder-readouts/source
+            verification/stable-prime-cylinder-finite/source
+            validation/dottie-score/dedekind-mixed-theta
             verification/stable-prime-horn-all-ranks
             verification/formal-target-integration/local/liu-step5
       - name: Install the official pinned Windows compiler

@@ -75,6 +75,19 @@ theorem positive_sum_eq_join_add_net {ι : Type*} (s : Finset ι) (d : ι → �
   · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
     ring
 
+/-- Positive mass for a partition of a window. The first term is cancellation within
+blocks and the second is the extra cancellation upon joining the signed block readings. -/
+theorem block_positive_eq_inside_join_net {ι : Type*} (s : Finset ι) (P N : ι → ℝ) :
+    (∑ j ∈ s, P j) = (∑ j ∈ s, min (P j) (N j)) +
+      PrimeHorn.joinCost s (fun j ↦ P j - N j) + max (∑ j ∈ s, (P j - N j)) 0 := by
+  rw [add_assoc, ← positive_sum_eq_join_add_net, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro j _
+  rcases le_total (P j) (N j) with h | h
+  · rw [min_eq_left h, max_eq_right (sub_nonpos.mpr h), add_zero]
+  · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
+    ring
+
 /-- The unrectified signed area on one restricted field cell, with both ends clipped. -/
 def signedRailCell (U V : ℝ) (m : ℕ) : ℝ :=
   closedArea (railRectangle
@@ -104,6 +117,65 @@ theorem closedPrimeArea_eq_join_add_net (U V : ℝ) :
   unfold clippedLogEndpoint at hw ⊢
   rw [mul_max_of_nonneg _ _ hw, mul_zero]
 
+/-- Join cost and positive net of the actual restricted signed cell areas. -/
+def railBudgets (U V : ℝ) : ℝ × ℝ :=
+  let cells := Ico ⌊Real.exp U⌋₊ ⌈Real.exp V⌉₊
+  (PrimeHorn.joinCost cells (signedRailCell U V), max (∑ m ∈ cells, signedRailCell U V m) 0)
+
+private theorem rail_budget_sum (U V : ℝ) :
+    closedPrimeArea U V = (railBudgets U V).1 + (railBudgets U V).2 :=
+  closedPrimeArea_eq_join_add_net U V
+
+private theorem rail_budgets_nonneg (U V : ℝ) :
+    0 ≤ (railBudgets U V).1 ∧ 0 ≤ (railBudgets U V).2 := by
+  refine ⟨?_, le_max_right _ _⟩
+  unfold railBudgets PrimeHorn.joinCost
+  exact le_min (sum_nonneg fun _ _ => le_max_right _ _) (sum_nonneg fun _ _ => le_max_right _ _)
+
+/-- Both readings must be small on the same arbitrarily late windows.
+Halving the requested exponent absorbs the sum of the two allowances. -/
+theorem cofinalArea_iff_simultaneous_rail_budgets :
+    CofinalPositiveCellArea (relativeNonsplitPrimeCellScore CommutatorField Upper) ↔
+      ∀ η : ℝ, 0 < η → η < 1/2 → ∃ δ > 0, ∀ t : ℝ, ∃ U ≥ t, 0 ≤ U ∧
+        (railBudgets U ((1+δ)*U)).1 ≤ Real.exp (η*U) ∧
+        (railBudgets U ((1+δ)*U)).2 ≤ Real.exp (η*U) := by
+  constructor
+  · intro area η hη hη'
+    obtain ⟨δ,hd,good⟩ := area η hη hη'
+    refine ⟨δ,hd,?_⟩
+    intro t
+    obtain ⟨U,hUt,hU,h⟩ := good t
+    rw [positiveArea_eq_closedPrimeArea, rail_budget_sum] at h
+    obtain ⟨hj,hn⟩ := rail_budgets_nonneg U ((1+δ)*U)
+    exact ⟨U,hUt,hU,by linarith only [h,hn],by linarith only [h,hj]⟩
+  · intro both η hη hη'
+    obtain ⟨δ,hd,good⟩ := both (η/2) (by linarith) (by linarith)
+    refine ⟨δ,hd,?_⟩
+    intro t
+    obtain ⟨U,hUt,hU,hj,hn⟩ := good (max t (2/η))
+    refine ⟨U,(le_max_left _ _).trans hUt,hU,?_⟩
+    have hstart := (div_le_iff₀ hη).mp ((le_max_right _ _).trans hUt)
+    have two : 2 ≤ Real.exp (η/2*U) := by nlinarith only [Real.add_one_le_exp (η/2*U),hstart]
+    rw [positiveArea_eq_closedPrimeArea, rail_budget_sum]
+    calc _ ≤ 2*Real.exp (η/2*U) := by linarith only [hj,hn]
+         _ ≤ Real.exp (η/2*U)*Real.exp (η/2*U) :=
+           mul_le_mul_of_nonneg_right two (Real.exp_nonneg _)
+         _ = _ := by rw [← Real.exp_add]; congr 1; ring
+
+/-- Six projected areas of the (S,D,D,−D) quaternion window, in coordinate order.
+A common pointwise normalization is absorbed into S and D. -/
+theorem normalLine_quaternion_areas (S D : ℕ → ℝ) (n : ℕ) :
+    let area (x y : ℕ → ℝ) := closedArea (fun j => (x j,y j)) n
+    let negD (j : ℕ) := -D j
+    let A := area S D
+    (area S D, area S D, area S negD, area D D, area D negD, area D negD) =
+      (A,A,-A,0,0,0) := by
+  have hr := reflected_area (fun j => (S j,D j)) n
+  have hdd := closedArea_linear 0 1 0 1 (fun j => (S j,D j)) n
+  have hdn := closedArea_linear 0 1 0 (-1) (fun j => (S j,D j)) n
+  simp [lin] at hr hdd hdn
+  simp only [hr,hdd,hdn]
+
 end
 end FieldTarget.MinimalCompositum
 
@@ -112,4 +184,7 @@ end FieldTarget.MinimalCompositum
 #print axioms FieldTarget.MinimalCompositum.closedPrimeArea_eq_rectangle_sum
 #print axioms FieldTarget.MinimalCompositum.chord_area_eq_endpoint_trapezoid_sub_sum
 #print axioms FieldTarget.MinimalCompositum.positive_sum_eq_join_add_net
+#print axioms FieldTarget.MinimalCompositum.block_positive_eq_inside_join_net
 #print axioms FieldTarget.MinimalCompositum.closedPrimeArea_eq_join_add_net
+#print axioms FieldTarget.MinimalCompositum.cofinalArea_iff_simultaneous_rail_budgets
+#print axioms FieldTarget.MinimalCompositum.normalLine_quaternion_areas
