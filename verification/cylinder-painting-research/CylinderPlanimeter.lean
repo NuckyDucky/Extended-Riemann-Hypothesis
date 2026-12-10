@@ -1,5 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Integrals
-import Mathlib.Tactic
+import Mathlib
 
 /-! Finite polygon planimeter for the two oriented phase coordinates.
 The radial cell interpolation and straight jump closure are distinguished.

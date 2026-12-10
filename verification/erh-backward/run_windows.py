@@ -32,17 +32,26 @@ def closure(target, suppliers, roots=(), extra_prereqs=()):
 backward = closure("GaussianBackwardWindows", [jobs["GaussianSuppliedERH"], jobs["GaussianSignedFiniteTail"]])
 runner.PLAN["jobs"].append(backward)
 target = "GaussianBackwardWindows"
-if len(sys.argv) > 1 and sys.argv[1] in {"GaussianBackwardWindows", "GaussianHistoricalCells", "GaussianFactorialCells"}:
+targets = ["GaussianBackwardWindows", "GaussianHistoricalCells", "GaussianFactorialCells", "GaussianQuotientCells"]
+if len(sys.argv) > 1 and sys.argv[1] in targets:
     target = sys.argv.pop(1)
 install_source("GaussianBackwardWindows")
-if target in {"GaussianHistoricalCells", "GaussianFactorialCells"}:
+if target in targets[1:]:
     install_source("GaussianHistoricalCells")
     historical = closure("GaussianHistoricalCells", [backward, jobs["GaussianAllFieldGrowth"]],
         roots=["DedekindCenteredPrimeArea"])
     runner.PLAN["jobs"].append(historical)
-    if target == "GaussianFactorialCells":
-        install_source(target)
-        runner.PLAN["jobs"].append(closure(target, [historical],
-            roots=["DedekindPrimeAreaFinite", "DedekindIntegralGenerator"]))
+    if target in targets[2:]:
+        install_source("GaussianFactorialCells")
+        factorial = closure("GaussianFactorialCells", [historical],
+            roots=["DedekindPrimeAreaFinite", "DedekindIntegralGenerator"])
+        runner.PLAN["jobs"].append(factorial)
+        if target == "GaussianQuotientCells":
+            import json
+            pins = json.loads(pathlib.Path(__file__).with_name("quotient-source-pins.json").read_text())
+            runner.PLAN.setdefault("historicalSources", {}).update(pins)
+            install_source(target)
+            runner.PLAN["jobs"].append(closure(target, [factorial],
+                roots=["DedekindDyadicSquarefree", "PolynomialQuotientCount", "DedekindFactorialLatticeIndex"]))
 sys.argv.insert(1, target)
 runner.main()

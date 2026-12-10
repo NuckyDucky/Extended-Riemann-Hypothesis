@@ -38,3 +38,13 @@ Run 48479314157, job 148922629379, commit add4e16cada691197ef0e1f37d06be4bab9a26
 ## Step 2 / 8 — factorial/GCD product reconstruction
 
 Reuse the historical `factorialProductCellScore_eq_of_large` and `exists_integral_element_exponent_pos` in the authenticated closure and the now-certified `backward_historical_product_cell`. New `GaussianFactorialCells` checks the exact integer-centered log-factorial-product formula, the correct lower-product/upper-cell inequality direction, an existential integral-generator representation, and exact retention of exceptional early cells. Both historical cell-power and finite-envelope receiver interfaces are transported; their hypotheses remain explicit. All new declarations are candidates pending clean compilation, axiom audit and independent kernel replay. The shared CI continues to replay all existing targets.
+
+## Step 2 / 8 — completed
+
+Run 48486945706 job 148948076275, commit e996ac634dc8a8be5713ad1dcbc4b5277a0ab3a5: eleven clean axiom reports, KERNEL_REPLAY GaussianFactorialCells, APPLICATION_PASS GaussianFactorialCells. The exact centered factorial representation, lower-product inequality direction, exceptional early cells and both conditional ERH receiver interfaces are accepted.
+
+## Step 3 / 8 — polynomial quotient indices
+
+The original DedekindDyadicSquarefree, PolynomialQuotientCount and DedekindFactorialLatticeIndex sources have explicit Git blob and import pins in quotient-source-pins.json. They were not in the registered historical supplier set, so the runner builds and independently replays these exact original sources. GaussianQuotientCells then uses factorialCellIndex_eq_primeCellProduct with the original squarefree cutoff and conductor cutoff. The new module checks the exact centered quotient-index formula, positivity and divisor-to-log lower bound, early-cell preservation, and transport to both existing conditional Gaussian receivers. No large divisor or cofinal estimate is assumed to exist. The specialized Hermite lattice witness remains a separate historical family; its transport to the quotient cardinality must be checked, not asserted.
+
+Parallel maintenance: replace the missing Mathlib.Analysis.SpecialFunctions.Integrals import in CylinderPlanimeter with the pinned Mathlib umbrella import; no statement or proof-body change. Both workflows retain the existing replay gates.
