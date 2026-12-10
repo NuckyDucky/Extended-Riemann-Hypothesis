@@ -5,8 +5,12 @@ on:
     paths:
       - '.github/workflows/cylinder-corner-replay.yml'
       - 'docs/figures/prime-cylinder-corner-replay.html'
+      - 'docs/figures/smooth-cylinder-replay.html'
       - 'docs/figures/sextic-cylinder-2026-12-02.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*smooth*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*late*cylinder*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/sextic-primes-to-120.original.html'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +27,23 @@ jobs:
             verification/formal-target-integration/evidence/liu-step5-20261210
       - name: Compare the original quaternion poses and both prime-window readings
         run: node verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs
+      - name: Check the screenshot readings and linked-corner disk bounds
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: |
+          node smooth_turn_examples.cjs
+          node check_smooth_window_replay.cjs
+          node check_smooth_cylinder_pythagoras.cjs late-cylinder-excerpts.json
+  late-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/formal-target-integration/evidence/liu-step5-20261210
+      - name: Classify the complete prefix and reproduce the late-window measurements
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: |
+          g++ -std=c++17 -O3 scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan-late-cylinder"
+          "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv"
+          python3 check_late_cylinder.py "$RUNNER_TEMP/late.tsv" --original-html sextic-primes-to-120.original.html --check

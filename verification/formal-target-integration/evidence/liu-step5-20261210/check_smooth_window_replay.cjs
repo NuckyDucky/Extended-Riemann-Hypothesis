@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const {action,samples} = require('./smooth_turn_examples.cjs');
+const late = require('./late-cylinder-excerpts.json').excerpts;
+const small = samples();
+const examples = small.map(e=>({...e,label:'score crosses zero'})).concat(late.map(e=>({
+  label:e.target.velocity.blended<0?'C in retrograde':'C advancing',
+  focus:e.target.cutoff,lo:e.cutoffStart,hi:e.cutoffEnd,outerLeft:e.railBoundaryBeforeFirst,
+  outerRight:e.railBoundaryAfterLast,marks:e.marks.map(m=>[m.prime,m.action]),slots:e.initialSlots,
+  initial:e.initialScore,events:e.events.map(v=>[v.cutoff,v.coefficient,v.prime])
+})));
+const file=path.resolve(__dirname,'../../../../docs/figures/smooth-cylinder-replay.html');
+let source=fs.readFileSync(file,'utf8');
+const dataLine='const excerpts = /* EXCERPT_DATA */ '+JSON.stringify(examples)+';';
+if(process.argv.includes('--embed')) {
+  source=source.replace(/const excerpts = \/\* EXCERPT_DATA \*\/ .*?;\r?$/m,dataLine);
+  fs.writeFileSync(file,source);
+}
+assert(source.includes(dataLine));
+const math=source.slice(source.indexOf('  const clamp ='),source.indexOf('  const endX ='));
+function load(preset) {
+  return vm.runInNewContext(math+';({r:routes.up,rotate,poseAt,start,radius,windowVolume,moves})',
+    {preset,primeSelect:{add(){}},Option:class{}});
+}
+function close(a,b,tol=1e-8) {assert(Math.abs(a-b)<tol,`${a} vs ${b}`);}
+const original=load(null);
+for(const [p,move] of Object.entries(original.moves)) {
+  if(+p===120)continue;
+  const key=move.angle===0?(+p===23?'ramified':'fixed'):move.color==='swap'?'swap':move.angle>0?'+':'-';
+  assert.equal(action(+p),key);
+}
+function lead(m,x,k,kind) {
+  const t=(x-m.r.first)/(m.r.last-m.r.first);
+  return m.rotate(m.poseAt(kind==='blended'?m.r.windows:m.r.steps,t),m.start[k])[0];
+}
+for(const [index,e] of [null,...examples].entries()){
+  const m=load(e),focus=e?e.focus:50.1015;
+  for(const kind of ['sequential','blended']){
+    const span=e?[e.lo,e.hi]:[2,120];
+    for(let j=0;j<=80;j++){
+      const x=span[0]+j*(span[1]-span[0])/80;
+      close([0,1,2].reduce((s,k)=>s+lead(m,x,k,kind),0),0);
+    }
+    if(index===0){
+      const area=Math.PI*(1-(lead(m,focus,1,kind)/m.radius)**2);
+      if(kind==='blended')close(area,3.07680232246445);
+      close(m.windowVolume(m.r,kind,focus/2,focus),kind==='blended'?73.86056215486818:76.1493782526044);
+    }else if(index>small.length){
+      const a=late[index-1-small.length].anchors;
+      for(const row of a){
+        close(lead(m,row.cutoff,2,kind),row.cAxialLead[kind],5e-8);
+        const l=row.cutoff-.001,h=row.cutoff+.001;
+        close(.074+(lead(m,h,2,kind)-lead(m,l,2,kind))/(h-l),row.velocity[kind],5e-6);
+      }
+    }
+  }
+}
+console.log('SMOOTH_WINDOW_REPLAY_OK',examples.length,'late excerpts, screenshot readings and three-corner closure');
