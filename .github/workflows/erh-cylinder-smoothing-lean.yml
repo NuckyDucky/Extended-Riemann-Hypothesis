@@ -70,9 +70,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 12
       matrix:
-        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows, CylinderCommutatorProbe, CylinderCornerResolved, CylinderCornerLocal, CylinderInnerChannels]
+        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows, CylinderCommutatorProbe, CylinderCornerResolved, CylinderCornerLocal, CylinderInnerChannels, CylinderMotionReconstruction, CylinderMotionReturn, CylinderMotionChronological]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -108,6 +108,9 @@ jobs:
               CylinderCubeProbe|CylinderSquareProbe) mods="PrimeHorn $TARGET" ;;
               CylinderCornerInteraction) mods="PrimeHornFrobenius $TARGET" ;;
               CylinderCornerLocal) mods="PrimeHornFrobenius CylinderCornerInteraction $TARGET" ;;
+              CylinderMotionReconstruction) mods="PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal InnerMotionS3 $TARGET" ;;
+              CylinderMotionReturn) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction CylinderCornerLocal InnerMotionS3 CylinderMotionReconstruction CylinderPaintedPrimeWindows $TARGET" ;;
+              CylinderMotionChronological) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction CylinderCornerLocal InnerMotionS3 CylinderMotionReconstruction CylinderPaintedPrimeWindows CylinderMotionReturn CylinderCornerSlots CylinderCornerResolved $TARGET" ;;
               CylinderCornerResolved) mods="PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal CylinderCornerSlots $TARGET" ;;
               CylinderInnerChannels) mods="PrimeHorn PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal CylinderCubeProbe CylinderSquareProbe CylinderCommutatorProbe $TARGET" ;;
               CylinderCommutatorProbe) mods="PrimeHorn CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
@@ -118,6 +121,7 @@ jobs:
             for mod in $mods; do
               src="$current/$mod.lean"
               if [[ ! -f "$src" ]]; then src="$original/$mod.lean"; fi
+              if [[ ! -f "$src" ]]; then src="verification/heat-landau-application/$mod.lean"; fi
               cp "$src" "$out/source/"
               lean -j1 -M10000 --tstack=400000 --root="$PWD/$(dirname "$src")" -o "$out/objects/$mod.olean" "$src" 2>&1 | tee "$out/logs/$mod.build.log"
               audit_src="$src"

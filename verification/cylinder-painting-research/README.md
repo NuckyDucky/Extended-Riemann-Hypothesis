@@ -39,3 +39,19 @@ and recombination of the three chronological readings for arbitrary finite
 sets and weights. The expanded numerical scan checks the swap-only contrast
 independently at every integer cutoff through 8,192 and 32,768. All new
 claims remain candidates until their respective verification jobs pass.
+
+## Field-to-cylinder round trip
+
+The inner masses are computed locally before summation. On the six
+permutations, M = commonNumerator/3, D = variation, so the signed trace
+is 3M + D/2 - 2, and D-2 = -2 sign. The new field lane uses the actual
+Frobenius power of the discriminant -23 tower and the exact fullHeatCoeff,
+then specializes to rational primes including the separate atom at 23.
+The area-transfer theorem explicitly takes the subexponential bound on
+the quadratic correction. The return lane compares the reconstructed
+actual shell jump at 829 with the previously checked product reading.
+The chronological lane separately tests the signed A-C differences at
+827 and 839; absolute variation by itself identifies the class, not
+its orientation. The chronological computation now proves small
+prime-list suffixes, not the entire large prefix twice per checkpoint.
+All new results are candidates pending their own independent replay.

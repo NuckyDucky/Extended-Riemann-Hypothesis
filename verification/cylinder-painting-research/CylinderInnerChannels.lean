@@ -17,6 +17,7 @@ def IsSlotOrder (l : List (Fin 3)) : Prop :=
 
 private theorem order_step (g : Move) {l : List (Fin 3)} (h : IsSlotOrder l) :
     IsSlotOrder (l.map g.mapSlot) := by
+  unfold IsSlotOrder at h ⊢
   rcases h with h|h|h|h|h|h <;> subst l <;> cases g <;> decide +kernel
 
 private theorem fold_order (ps : List ℕ) (l : List (Fin 3)) (h : IsSlotOrder l) :
@@ -106,9 +107,9 @@ theorem recover_from_total_differences (a b c : ℝ) :
     let e := a-c
     ((m+d+e)/3,(m-2*d+e)/3,(m+d-2*e)/3) = (a,b,c) := by
   dsimp only
-  refine ⟨?_,?_⟩
+  apply Prod.ext
   · ring
-  · congr 1 <;> ring
+  · apply Prod.ext <;> ring
 
 theorem triple_energy (a b c : ℝ) :
     3*(a^2+b^2+c^2) = (a+b+c)^2+(a-b)^2+(a-c)^2+(b-c)^2 := by
