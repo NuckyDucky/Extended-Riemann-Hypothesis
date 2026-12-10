@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Quaternion
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic
 
 namespace CylinderUnitCornerPaint
@@ -53,7 +54,68 @@ theorem seventh_cycle {G : Type*} [Group G] (u v : G)
 end
 end CylinderUnitCornerPaint
 
+namespace CylinderUnitCornerPaint
+open scoped Quaternion
+noncomputable section
+
+/-- The signed score in cutoff units equals the existing log-coordinate height. -/
+theorem cutoff_normalization (S u : ℝ) :
+    S / Real.sqrt (Real.exp u) = S * Real.exp (-(u/2)) := by
+  rw [← Real.exp_half, Real.exp_neg, div_eq_mul_inv]
+
+/-- Scaling a full painted window by sqrt(x) scales its squared energy by x. -/
+theorem normalized_energy (S D x : ℝ) (hx : 0 < x) :
+    (S/Real.sqrt x)^2 + 3*(D/Real.sqrt x)^2 = (S^2+3*D^2)/x ∧
+    (S/Real.sqrt x)*Real.sqrt x = S := by
+  constructor
+  · rw [div_pow, div_pow, Real.sq_sqrt hx.le]
+    ring
+  · exact div_mul_cancel₀ _ (Real.sqrt_pos.2 hx).ne'
+
+/-- Unit-paint normalization: a direction of zero is recorded as zero.
+The saved magnitude and the signed unit component recover the original score. -/
+theorem magnitude_normalization (S D : ℝ) :
+    let M := Real.sqrt (S^2+3*D^2)
+    |S/M| ≤ 1 ∧ (S/M)*M = S := by
+  dsimp only
+  have hn : 0 ≤ S^2+3*D^2 := by positivity
+  have he := Real.sq_sqrt hn
+  by_cases hz : Real.sqrt (S^2+3*D^2) = 0
+  · rw [hz] at he ⊢
+    have hs : S=0 := by nlinarith [sq_nonneg S,sq_nonneg D]
+    simp [hs]
+  · have hp := lt_of_le_of_ne (Real.sqrt_nonneg (S^2+3*D^2)) (Ne.symm hz)
+    refine ⟨?_, div_mul_cancel₀ _ hz⟩
+    rw [abs_div, abs_of_pos hp, div_le_iff₀ hp, one_mul]
+    nlinarith [sq_abs S, abs_nonneg S, sq_nonneg D]
+
+/-- Twice the order-odd channel for any two probes on the real-i plane. -/
+theorem axial_order_difference (a b c d w x y z : ℝ) :
+    let u : ℍ[ℝ] := ⟨a,b,0,0⟩
+    let v : ℍ[ℝ] := ⟨c,d,0,0⟩
+    let Q : ℍ[ℝ] := ⟨w,x,y,z⟩
+    u*Q*v-v*Q*u = ⟨0,0,-2*(b*c-a*d)*z,2*(b*c-a*d)*y⟩ := by
+  dsimp only
+  apply Quaternion.ext <;> simp <;> ring
+
+/-- Retaining the magnitude gives an exact squared endpoint score on the
+original fixed-normal arithmetic window; `h` can be either probe's gain. -/
+theorem fixed_normal_energy (w t h : ℝ) :
+    let Q : ℍ[ℝ] := ⟨w,t,t,-t⟩
+    let odd : ℍ[ℝ] := ⟨0,0,h*t,h*t⟩
+    2*h^2*Quaternion.normSq Q - 3*Quaternion.normSq odd = 2*h^2*w^2 := by
+  simp [Quaternion.normSq_def']
+  ring
+
+end
+end CylinderUnitCornerPaint
+
 #print axioms CylinderUnitCornerPaint.two_orders
 #print axioms CylinderUnitCornerPaint.read_scalar
 #print axioms CylinderUnitCornerPaint.weighted_norm
 #print axioms CylinderUnitCornerPaint.seventh_cycle
+#print axioms CylinderUnitCornerPaint.axial_order_difference
+#print axioms CylinderUnitCornerPaint.fixed_normal_energy
+#print axioms CylinderUnitCornerPaint.cutoff_normalization
+#print axioms CylinderUnitCornerPaint.normalized_energy
+#print axioms CylinderUnitCornerPaint.magnitude_normalization

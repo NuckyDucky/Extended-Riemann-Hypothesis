@@ -12,6 +12,8 @@ on:
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*late*cylinder*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_descending_cylinder.cjs'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_late_envelopes.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*cycle*paint*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*paint*trails*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/sextic-primes-to-120.original.html'
   workflow_dispatch:
 permissions:
@@ -35,6 +37,7 @@ jobs:
           node smooth_turn_examples.cjs
           node check_smooth_window_replay.cjs
           node check_smooth_cylinder_pythagoras.cjs late-cylinder-excerpts.json
+          node check_late_paint_trails.cjs
   late-windows:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -47,7 +50,8 @@ jobs:
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
         run: |
           g++ -std=c++17 -O3 scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan-late-cylinder"
-          "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv"
+          "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv"
+          python3 check_late_cycle_paint.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
           python3 check_late_cylinder.py "$RUNNER_TEMP/late.tsv" --original-html sextic-primes-to-120.original.html --check
           node check_descending_cylinder.cjs "$RUNNER_TEMP/scan-late-cylinder"
           python3 check_late_envelopes.py "$RUNNER_TEMP/late.tsv" --check

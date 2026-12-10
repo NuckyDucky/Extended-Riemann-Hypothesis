@@ -93,8 +93,8 @@ void descending_seeds(u64 limit, const std::vector<bool> &composite,
 
 int main(int argc, char **argv) {
     const bool reverse = argc >= 2 && std::string(argv[1]) == "--descending-seeds";
-    if ((!reverse && argc != 3) || (reverse && argc < 4)) {
-        std::cerr << "Usage: scan_late_cylinder <maximum-cutoff> <output.tsv>\n"
+    if ((!reverse && argc != 3 && argc != 4) || (reverse && argc < 4)) {
+        std::cerr << "Usage: scan_late_cylinder <maximum-cutoff> <output.tsv> [field-orientations.tsv]\n"
                   << "   or: scan_late_cylinder --descending-seeds <maximum-cutoff> <seed-cutoff> ...\n";
         return 2;
     }
@@ -104,7 +104,13 @@ int main(int argc, char **argv) {
         return 2;
     }
     std::ofstream output;
+    std::ofstream orientations;
     if (!reverse) {
+        if (argc == 4) {
+            if (std::string(argv[2]) == argv[3]) throw std::runtime_error("Use separate output paths");
+            orientations.open(argv[3]);
+            if (!orientations) throw std::runtime_error("Cannot open field orientation output");
+        }
         output.open(argv[2]);
         if (!output) throw std::runtime_error("Cannot open scan output");
     }
@@ -141,6 +147,9 @@ int main(int argc, char **argv) {
                    << slots[0] << slots[1] << slots[2] << '\n';
         }
         if (p >= field_floor && p%12 == 1) {
+            if (orientations.is_open() && (action == 'f' || action == '+' || action == '-')) {
+                orientations << p << '\t' << action << '\n';
+            }
             if (action == 'f') output << "field\t" << p << "\t-16\n";
             if (action == '+' || action == '-') output << "field\t" << p << "\t8\n";
         }
@@ -148,4 +157,8 @@ int main(int argc, char **argv) {
     }
     output << "end\t" << limit << '\t' << prime_count << '\t' << slots[0] << slots[1] << slots[2] << '\n';
     if (!output) throw std::runtime_error("Failed to write complete scan");
+    if (orientations.is_open()) {
+        orientations.close();
+        if (!orientations) throw std::runtime_error("Failed to write field orientations");
+    }
 }
