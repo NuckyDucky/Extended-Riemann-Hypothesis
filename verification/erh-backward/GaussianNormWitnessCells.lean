@@ -145,6 +145,91 @@ theorem backward_cell_upper_of_norm_deadline (θ : 𝓞 K) (hθ : 0 < RingOfInte
     _ ≤ _ := sum_le_sum fun i _ ↦ Real.log_le_log (by positivity)
       (Nat.cast_le.mpr (Nat.succ_le_of_lt (hp i).2.2.1))
 
+open scoped Classical in
+/-- The squarefree product of the completely split primes in the cell. -/
+def galoisSplitCellProduct (m : ℕ) : ℕ :=
+  ∏ p ∈ ((cellIndices m).filter Nat.Prime).filter (rationalPrimeSplitsCompletely K), p
+
+theorem backward_split_cell_product_squarefree (m : ℕ) :
+    Squarefree (galoisSplitCellProduct K m) := by
+  classical
+  unfold galoisSplitCellProduct
+  apply Finset.squarefree_prod_of_pairwise_isCoprime
+  · intro p hp q hq hpq
+    exact Nat.coprime_iff_isRelPrime.mp
+      ((Nat.coprime_primes (mem_filter.mp (mem_filter.mp hp).1).2
+        (mem_filter.mp (mem_filter.mp hq).1).2).mpr hpq)
+  · intro p hp
+    exact (mem_filter.mp (mem_filter.mp hp).1).2.squarefree
+
+/-- In an unramified Galois cell the integer quotient cardinality is
+the full field-degree power of its squarefree split-prime product. -/
+theorem backward_galois_quotient_eq_split_power [IsGalois ℚ K]
+    (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ) {m : ℕ}
+    (hm : 2 * RingOfIntegers.exponent θ ≤ m) (hm4 : 4 ≤ m)
+    (hD : 2 * (discr K).natAbs ≤ m) :
+    factorialCellIndex (minpoly ℤ θ) m = (galoisSplitCellProduct K m) ^ Module.finrank ℚ K := by
+  classical
+  rw [backward_quotient_eq_residue_product K θ hθ hm hm4, primeCellProduct,
+    galoisSplitCellProduct, ← Finset.prod_pow,
+    Finset.prod_filter (s := (cellIndices m).filter Nat.Prime) (rationalPrimeSplitsCompletely K)]
+  apply prod_congr rfl
+  intro p hp
+  obtain ⟨hc, hprime⟩ := mem_filter.mp hp
+  have hlate := (mem_filter.mp hc).2
+  have hdisc : ¬ (p : ℤ) ∣ discr K := by
+    intro hd
+    have hdNat : p ∣ (discr K).natAbs := by
+      simpa only [Int.natAbs_natCast] using Int.natAbs_dvd_natAbs.mpr hd
+    have hle := Nat.le_of_dvd (Int.natAbs_pos.mpr (discr_ne_zero K)) hdNat
+    omega
+  rw [residueDegreeMass_one_eq_splitDegree K hprime hdisc]
+  split_ifs <;> simp
+
+/-- A squarefree divisor obtained by any witness supplies its full degree
+power to the same quotient. -/
+theorem backward_galois_squarefree_divisor_power [IsGalois ℚ K]
+    (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ) {m b : ℕ}
+    (hm : 2 * RingOfIntegers.exponent θ ≤ m) (hm4 : 4 ≤ m)
+    (hD : 2 * (discr K).natAbs ≤ m) (hb : Squarefree b)
+    (hdiv : b ∣ factorialCellIndex (minpoly ℤ θ) m) :
+    b ^ Module.finrank ℚ K ∣ factorialCellIndex (minpoly ℤ θ) m := by
+  rw [backward_galois_quotient_eq_split_power K θ hθ hm hm4 hD] at hdiv ⊢
+  exact pow_dvd_pow_of_dvd ((hb.dvd_pow_iff_dvd Module.finrank_pos.ne').mp hdiv) _
+
+/-- The distinct primes produced by the historical norm witnesses already
+certify one full degree power apiece. No additional modular roots are needed. -/
+theorem backward_galois_norm_cofactors_supply_degree_power [IsGalois ℚ K]
+    (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ) {m j : ℕ}
+    (hm : 2 * RingOfIntegers.exponent θ ≤ m) (hm4 : 4 ≤ m)
+    (hD : 2 * (discr K).natAbs ≤ m)
+    (d : Fin j → ℕ) (t : Fin j → ℤ) (large : ∀ i, 1 < d i)
+    (deadline : ∀ i, (d i).minFac ≤ m) (fresh : ∀ i, (d i).Coprime (m/2).factorial)
+    (apart : ∀ i k, i ≠ k → (d i).Coprime (d k))
+    (hval : ∀ i, (d i : ℤ) ∣ (minpoly ℤ θ).eval (t i)) :
+    ∃ p : Fin j → ℕ, Function.Injective p ∧
+      (∀ i, (p i).Prime ∧ p i ∣ d i ∧ m/2 < p i ∧ p i ≤ m) ∧
+      (∏ i, p i) ^ Module.finrank ℚ K ∣ factorialCellIndex (minpoly ℤ θ) m := by
+  obtain ⟨p, hinj, hp, hdiv⟩ :=
+    backward_norm_cofactors_supply_divisor K θ hθ hm hm4 d t large deadline fresh apart hval
+  refine ⟨p, hinj, hp, backward_galois_squarefree_divisor_power K θ hθ hm hm4 hD ?_ hdiv⟩
+  apply Finset.squarefree_prod_of_pairwise_isCoprime
+  · intro i _ k _ hik
+    exact Nat.coprime_iff_isRelPrime.mp
+      ((Nat.coprime_primes (hp i).1 (hp k).1).mpr (fun he ↦ hik (hinj he)))
+  · exact fun i _ ↦ (hp i).1.squarefree
+
+theorem backward_galois_cell_upper_of_squarefree_divisor [IsGalois ℚ K]
+    (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ) {m b : ℕ}
+    (hm : 2 * RingOfIntegers.exponent θ ≤ m) (hm4 : 4 ≤ m)
+    (hD : 2 * (discr K).natAbs ≤ m) (hb : Squarefree b)
+    (hdiv : b ∣ factorialCellIndex (minpoly ℤ θ) m) (E : ℝ)
+    (hlog : ((m-m/2 : ℕ) : ℝ) - E ≤ (Module.finrank ℚ K : ℝ) * Real.log (b : ℝ)) :
+    signedPrefix (allFieldGaussianCoeff K) m - signedPrefix (allFieldGaussianCoeff K) (m/2) ≤ E := by
+  apply backward_cell_upper_of_index_divisor K θ hθ hm hm4 (pow_pos (Nat.pos_of_ne_zero hb.ne_zero) _)
+    (backward_galois_squarefree_divisor_power K θ hθ hm hm4 hD hb hdiv) E
+  simpa only [Nat.cast_pow, Real.log_pow] using hlog
+
 end
 end FieldTarget
 
@@ -157,3 +242,8 @@ end FieldTarget
 #print axioms FieldTarget.backward_minFac_by_square_deadline
 #print axioms FieldTarget.backward_norm_cofactors_supply_divisor
 #print axioms FieldTarget.backward_cell_upper_of_norm_deadline
+#print axioms FieldTarget.backward_split_cell_product_squarefree
+#print axioms FieldTarget.backward_galois_quotient_eq_split_power
+#print axioms FieldTarget.backward_galois_squarefree_divisor_power
+#print axioms FieldTarget.backward_galois_norm_cofactors_supply_degree_power
+#print axioms FieldTarget.backward_galois_cell_upper_of_squarefree_divisor

@@ -77,6 +77,12 @@ The four additional inputs in `norm-witness-source-pins.json` pin the three prev
 
 For a finite arithmetic check, the roots of X² − X − 1 modulo the primes in (42,84] occur at 59, 61, 71 and 79 with two distinct roots each. The squarefree divisor is 20,186,791. Keeping both roots gives 407,506,530,877,681. Exhaustive modular checks also exhibit a root modulo each p², with all four cofactors exceeding 84 and below 85². The adjacent-cutoff coefficients recover the same exponents using exact rational arithmetic.
 
+### Galois multiplicity of norm witnesses
+
+For a Galois field of degree d, take m ≥ 4 past twice both the generator exponent and the absolute discriminant. The exact quotient index is the d-th power of the squarefree product of the completely split primes in (⌊m/2⌋,m]. In particular, every squarefree divisor b of the index supplies b^d as a divisor of the same index. The full degree therefore applies to the distinct primes already found by the historical norm deadlines. A witness satisfying d log b ≥ m − ⌊m/2⌋ − E gives the required signed cell upper bound E.
+
+The proof uses the original `residueDegreeMass_one_eq_splitDegree` and the exact integer quotient, and holds on the Galois overfields in the field-descent theorem. The frequency of such witnesses remains an input. Windows Lean independently replayed the amended `GaussianNormWitnessCells` with 14 allowed axiom reports, source SHA-256 `20a71fc8497c3d4d0357969856b97525641d3c31f8742eeb8b8d32798f943752`.
+
 ## Step 6 / 8 — Gaussian grid quantifiers
 
 `GaussianDyadicArea` imports the historical `CylinderDyadicWindows` interface. The positive Gaussian integral is monotone under interval inclusion. This gives an equivalence between the exact `AllFieldGaussianAreaBudget K` and `CylinderWindows.DyadicBudget (gaussianIntervalArea K)` for each field. The integer width q depends on κ and precedes the cofinal choice of grid index n. Nonnegative starts follow by applying cofinality at max(t,0). The resulting all-field discrete budget feeds the original Section 7 receiver. Constructing that budget remains an arithmetic obligation.
