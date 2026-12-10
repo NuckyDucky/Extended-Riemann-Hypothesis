@@ -33,7 +33,7 @@ theorem fullHeatCoeff_log_bound (p : ℕ) (hp : p.Prime) (k : ℕ) (hk : 0 < k) 
       simp [discriminant23RamifiedLogDerivCoeff,hPow,hMin]
     rw [discriminant23FullLogDerivCoeff,hu,hr,zero_add,norm_neg,
       Complex.norm_real,Real.norm_of_nonneg (Real.log_nonneg (by norm_num))]
-    linarith [Real.log_nonneg (by norm_num : (1:ℝ) ≤ 23)]
+    norm_num at hLog ⊢ <;> linarith
   · have hMin : (p^k).minFac ≠ 23 := (hp.pow_minFac hk.ne').trans_ne h23
     have hr : discriminant23RamifiedLogDerivCoeff (p^k) = 0 := by
       simp [discriminant23RamifiedLogDerivCoeff,hMin]
@@ -90,7 +90,7 @@ theorem fullGaussian_split (u : ℝ) :
     funext gaussian_coeff_split
   rw [hEq]
   exact logGaussian_add_of_lseries (gaussian_prime_hasSum (by norm_num : 1 < (2:ℂ).re)).LSeriesSummable
-    (gaussian_higher_summable (by norm_num : 1/2 < (2:ℂ).re))
+    (gaussian_higher_summable (by norm_num : 1/2 < (2:ℂ).re)) u
 
 /-- The entire collection of nonprime powers costs only an arbitrarily small
 exponential after normalization. No cancellation estimate is assumed. -/
