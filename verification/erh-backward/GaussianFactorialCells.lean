@@ -70,10 +70,10 @@ theorem historicalFactorialCenteredCell_eq (θ : 𝓞 K)
     historicalFactorialCenteredCell K θ m =
       ∑ n ∈ cellIndices m, centeredDedekindPrimeScore K n := by
   by_cases hm : 2 * RingOfIntegers.exponent θ ≤ m
-  · rw [historicalFactorialCenteredCell, if_pos hm]
+  · rw [historicalFactorialCenteredCell, ite_eq_left hm]
     exact (backward_historical_factorial_cell K θ hθ hm).symm.trans
       (backward_historical_cell_eq K m)
-  · rw [historicalFactorialCenteredCell, if_neg hm]
+  · rw [historicalFactorialCenteredCell, ite_eq_right hm]
 
 def HistoricalFactorialCellPowerUpper (θ : 𝓞 K) : Prop :=
   ∀ ε : ℝ, 0<ε → ε<1/2 → ∃ C≥(0:ℝ), ∀ m : ℕ,
