@@ -10,6 +10,8 @@ on:
       - 'verification/formal-target-integration/local/liu-step5/split-suppliers/**'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/compiled.tsv'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/intake.json'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_rational_riesz.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/rational-riesz-checks.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +32,8 @@ jobs:
           set -euo pipefail
           ports=verification/formal-target-integration/local/liu-step5
           evidence=verification/formal-target-integration/evidence/liu-step5-20261210
+          python3 "$evidence/check_rational_riesz.py"
+          git diff --exit-code -- "$evidence/rational-riesz-checks.json"
           packet="$RUNNER_TEMP/recovery.7z.001"
           gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/859647921" > "$packet"
           echo "3bec6edbf9e66e6a8b0d2b9b0edecc6a05bdba980fd60a64526d922f853377d6  $packet" | sha256sum --check

@@ -1,0 +1,31 @@
+FieldTarget.publishedDirichletOnFieldPin : DirichletLZerosOnLine
+'FieldTarget.publishedDirichletOnFieldPin' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.fieldGreenRankArea_eq.{u_1} (L : Type u_1) [Field L] [NumberField L] (U V : ℝ) :
+  FieldTarget.fieldGreenRankArea L U V =
+    DyadicPrimeWindow.positiveAreaCellSum (FieldTarget.centeredSplitPrimeCellScore L) (1 / 2) U V
+PrimeHorn.HasFrobeniusCountError (places : PrimeHorn.PlaceChoices) (β : ℝ) : Prop
+PrimeHorn.signedPrimePrefix_count_bound {places : PrimeHorn.PlaceChoices} {β : ℝ}
+  (h : PrimeHorn.HasFrobeniusCountError places β) :
+  ∃ A ≥ 0, ∀ (m : ℕ), |∑ p ∈ Finset.range (m + 1), PrimeHorn.signedPrimeCoefficient places p| ≤ A * ↑m ^ β
+PrimeHorn.signedPrimePrefix_log_bound (places : PrimeHorn.PlaceChoices) {A β : ℝ} (hA : 0 ≤ A) (hβ : 0 ≤ β)
+  (h : ∀ (m : ℕ), |∑ p ∈ Finset.range (m + 1), PrimeHorn.signedPrimeCoefficient places p| ≤ A * ↑m ^ β) (m : ℕ) :
+  |∑ p ∈ Finset.range (m + 1), FieldTarget.discriminant23PrimeLogWeight p| ≤ 2 * A * ↑m ^ β * Real.log ↑m
+PrimeHorn.exactTraceReading_le_of_class_counts (places : PrimeHorn.PlaceChoices) {β : ℝ} (hβ : 1 / 2 ≤ β)
+  (hCount : PrimeHorn.HasFrobeniusCountError places β) :
+  ∃ A ≥ 0, ∀ u ≥ 0, |SuperZetaResearch.LiuComparison.exactTraceReading u| ≤ A * u * Real.exp ((β - 1 / 2) * u)
+PrimeHorn.Triples.actual_excursion_bound (P : PrimeHorn.PlaceChoices) (U δ e D : ℝ) (hd : 0 ≤ δ) (hU : 0 ≤ U)
+  (esign : e = 1 ∨ e = -1)
+  (run : PrimeHorn.Triples.ExcursionAtMost (PrimeHorn.Triples.windowCount P U ((1 + δ) * U)) e D) :
+  PrimeHorn.sexticSmallerDiskVolume δ U ≤ 4 * D * (U + 2) * Real.exp (-(1 / 2) * U)
+PrimeHorn.PrimePair.optimal_residual_le_green_join (P : PrimeHorn.PlaceChoices) {N : ℕ} {a b : ℝ} (ha : 0 ≤ a)
+  (hab : a ≤ b) (hN : Real.exp b < ↑N) :
+  have M := ⌊Real.exp b⌋₊ + 1;
+  have t := PrimeHorn.AllRanks.cut P a b M;
+  ∃ z ∈ PrimeHorn.PrimePair.cellCandidates N,
+    ∀ (s : ℝ),
+      min (PrimeHorn.PrimePair.gross N PrimeHorn.PrimePair.positiveWeight a b)
+            (PrimeHorn.PrimePair.gross N PrimeHorn.PrimePair.negativeWeight a b) -
+          PrimeHorn.PrimePair.overlap (PrimeHorn.PrimePair.shiftedAllocation N z) a b ≤
+        (PrimeHorn.joinCost (Finset.range (M + 1)) fun i => PrimeHorn.leftScoreNet P M (t i) (t (i + 1))) +
+            2 * ∑ i ∈ Finset.range (M + 1), PrimeHorn.blockDriftBound (t i) (t (i + 1)) +
+          PrimeHorn.PrimePair.greenCellMoment P N a b s

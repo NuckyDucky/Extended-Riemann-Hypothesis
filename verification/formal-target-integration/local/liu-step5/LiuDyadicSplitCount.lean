@@ -217,6 +217,58 @@ theorem four_readings_le_dyadic_split_count [IsGalois ℚ K] (q : ℕ) [NeZero q
          linarith [Real.log_le_log (by norm_num : 0 < (2 : ℝ)) hY]
        _ = _ := by rw [sum_const, nsmul_eq_mul]
 
+/-- Four times the difference between two increments over intervals of length Y/4. -/
+def fourCut (f : ℝ → ℝ) (Y : ℝ) : ℝ :=
+  4 * ((f (2*Y) - f (7/4*Y)) - (f (5/4*Y) - f Y))
+
+/-- Every affine contribution cancels, including the holomorphic linear term from Perron. -/
+theorem fourCut_add_affine (f : ℝ → ℝ) (H J Y : ℝ) :
+    fourCut (fun x ↦ f x + H*x + J) Y = fourCut f Y := by
+  unfold fourCut
+  ring
+
+/-- Four separate complex Perron bounds imply the four real readings used for counting. -/
+theorem real_readings_of_complex_perron (q : ℕ) {Y κ E : ℝ} (H : ℂ)
+    (h : ∀ x ∈ ({Y, 5/4*Y, 7/4*Y, 2*Y} : Finset ℝ),
+      ‖TauCeti.rieszSum (fun n ↦ (splitResidueClass K q n : ℂ)) x -
+        ((κ:ℂ)*(x:ℂ)*((Real.log x:ℂ)-1) + H*(x:ℂ))‖ ≤ E*x) :
+    ∀ x ∈ ({Y, 5/4*Y, 7/4*Y, 2*Y} : Finset ℝ),
+      |splitReading K q x - (κ*x*(Real.log x-1)+H.re*x)| ≤ E*x := by
+  intro x hx
+  have bound := (Complex.abs_re_le_norm _).trans (h x hx)
+  simpa [splitReading, Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.mul_im] using bound
+
+/-- The current four-point analytic hypothesis supplies the one-sided combined error. -/
+theorem fourCut_error_of_readings (q : ℕ) {Y κ H E : ℝ} (hY : 0 ≤ Y) (he : 24*E ≤ κ/8)
+    (h : ∀ x ∈ ({Y, 5/4*Y, 7/4*Y, 2*Y} : Finset ℝ),
+      |splitReading K q x - (κ*x*(Real.log x-1)+H*x)| ≤ E*x) :
+    -(κ*Y/8) ≤ fourCut (fun x ↦ splitReading K q x - κ*x*(Real.log x-1)) Y := by
+  have h2 := (abs_le.mp (h (2*Y) (by simp))).1
+  have h7 := (abs_le.mp (h (7/4*Y) (by simp))).2
+  have h5 := (abs_le.mp (h (5/4*Y) (by simp))).2
+  have h1 := (abs_le.mp (h Y (by simp))).1
+  unfold fourCut
+  linarith only [h2,h7,h5,h1,mul_le_mul_of_nonneg_right he hY]
+
+/-- The count needs only a one-sided bound on the combined four-cut error. -/
+theorem dyadic_split_count_of_combined_error [IsGalois ℚ K] (q : ℕ) [NeZero q]
+    {Y κ : ℝ} (hY : 2 ≤ Y) (hd : ((discr K).natAbs + 1 : ℝ) ≤ Y) (hk : 0 ≤ κ)
+    (hc : -(κ*Y/8) ≤ fourCut (fun x ↦ splitReading K q x - κ*x*(Real.log x-1)) Y)
+    (htail : nonprimeMass K q Y ≤ κ*Y/16) :
+    κ/32 * (Y/Real.log Y) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) := by
+  have hy : 0 < Y := by linarith
+  have hmain : fourCut (fun x ↦ κ*x*(Real.log x-1)) Y =
+      (4*(2*Real.log 2-7/4*Real.log (7/4)-5/4*Real.log (5/4)))*(κ*Y) := by
+    dsimp only [fourCut]
+    rw [Real.log_mul (by norm_num) hy.ne', Real.log_mul (by norm_num) hy.ne',
+      Real.log_mul (by norm_num) hy.ne']
+    ring
+  have lower := mul_le_mul_of_nonneg_right log_dyadic_diff_ge (mul_nonneg hk hy.le)
+  have hcount := four_readings_le_dyadic_split_count K q hY hd
+  have hl : 0 < Real.log Y := Real.log_pos (by linarith)
+  rw [show κ/32 * (Y / Real.log Y) = (κ*Y/32) / Real.log Y by ring, div_le_iff₀ hl]
+  unfold fourCut at hmain hc
+  linarith only [hcount,hmain,lower,hc,htail]
 theorem dyadic_split_count_of_four_readings [IsGalois ℚ K] (q : ℕ) [NeZero q] {Y κ H E : ℝ}
     (hY : 2 ≤ Y) (hdisc : ((discr K).natAbs + 1 : ℝ) ≤ Y)
     (hk : 0 ≤ κ) (hE : 24 * E ≤ κ/8)
@@ -224,26 +276,8 @@ theorem dyadic_split_count_of_four_readings [IsGalois ℚ K] (q : ℕ) [NeZero q
       |splitReading K q x - (κ * x * (Real.log x - 1) + H*x)| ≤ E*x)
     (htail : nonprimeMass K q Y ≤ κ*Y/16) :
     κ / 32 * (Y / Real.log Y) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) := by
-  classical
-  have hy : 0 < Y := by linarith
-  have h2 := abs_le.mp (hread (2*Y) (by simp))
-  have h7 := abs_le.mp (hread (7/4*Y) (by simp))
-  have h5 := abs_le.mp (hread (5/4*Y) (by simp))
-  have h1 := abs_le.mp (hread Y (by simp))
-  have hmain :
-      4 * ((κ*(2*Y)*(Real.log (2*Y)-1)+H*(2*Y) -
-        (κ*(7/4*Y)*(Real.log (7/4*Y)-1)+H*(7/4*Y))) -
-        (κ*(5/4*Y)*(Real.log (5/4*Y)-1)+H*(5/4*Y) - (κ*Y*(Real.log Y-1)+H*Y))) =
-      (4*(2*Real.log 2-7/4*Real.log (7/4)-5/4*Real.log (5/4)))*(κ*Y) := by
-    rw [Real.log_mul (by norm_num) hy.ne', Real.log_mul (by norm_num) hy.ne',
-        Real.log_mul (by norm_num) hy.ne']
-    ring
-  have lower := mul_le_mul_of_nonneg_right log_dyadic_diff_ge (mul_nonneg hk hy.le)
-  have err := mul_le_mul_of_nonneg_right hE hy.le
-  have hcount := four_readings_le_dyadic_split_count K q hY hdisc
-  have hl : 0 < Real.log Y := Real.log_pos (by linarith)
-  rw [show κ/32 * (Y / Real.log Y) = (κ*Y/32) / Real.log Y by ring, div_le_iff₀ hl]
-  linarith only [h1.1,h2.1,h7.2,h5.2,hmain,lower,err,htail,hcount]
+  exact dyadic_split_count_of_combined_error K q hY hdisc hk
+    (fourCut_error_of_readings K q (by linarith) hE hread) htail
 
 /-- A field- and modulus-independent cost for removing all higher prime powers. -/
 def higherPowerConstant : ℝ :=
@@ -354,13 +388,11 @@ private lemma eventually_nonprime_rpow_le (K : Type) [Field K] [NumberField K]
 
 /-- Uniform in all positive moduli below a fixed logarithmic power. The window cutoff is
 chosen before the modulus and its main coefficient. -/
-theorem eventually_split_count_log_levels [IsGalois ℚ K] (A_pos : ℝ) :
-    ∀ᶠ Y : ℝ in Filter.atTop, ∀ (q : ℕ) [NeZero q] (κ H E : ℝ),
+theorem eventually_split_count_log_levels_of_combined_error [IsGalois ℚ K] (A_pos : ℝ) :
+    ∀ᶠ Y : ℝ in Filter.atTop, ∀ (q : ℕ) [NeZero q] (κ : ℝ),
       (q : ℝ) ≤ (Real.log Y)^A_pos →
       1 / ((Module.finrank ℚ K : ℝ) * q) ≤ κ →
-      24 * E ≤ κ/8 →
-      (∀ x ∈ ({Y, 5/4*Y, 7/4*Y, 2*Y} : Finset ℝ),
-        |splitReading K q x - (κ*x*(Real.log x-1)+H*x)| ≤ E*x) →
+      -(κ*Y/8) ≤ fourCut (fun x ↦ splitReading K q x - κ*x*(Real.log x-1)) Y →
       κ/32 * (Y/Real.log Y) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) ∧
       1/(32*(Module.finrank ℚ K : ℝ)) * (Y/(q*Real.log Y)) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) := by
   let d_K := Module.finrank ℚ K
@@ -370,7 +402,7 @@ theorem eventually_split_count_log_levels [IsGalois ℚ K] (A_pos : ℝ) :
   filter_upwards [eventually_nonprime_rpow_le K d_K C_np A_pos,
     Real.tendsto_log_atTop.eventually_ge_atTop 1] with Y hlarge hlogY_ge1
   obtain ⟨hY100,hd,hnp_ev⟩ := hlarge
-  intro q _ κ H E hq hmain hE hread
+  intro q _ κ hq hmain hc
   have hY_pos : 0 < Y := by linarith only [hY100]
   have hq_pos : (0 : ℝ) < q := by exact_mod_cast (NeZero.pos q)
   have hκ_ge : 1 / ((d_K:ℝ) * (Real.log Y)^A_pos) ≤ κ :=
@@ -399,7 +431,7 @@ theorem eventually_split_count_log_levels [IsGalois ℚ K] (A_pos : ℝ) :
         _ = 1 / ((d_K : ℝ) * (Real.log Y) ^ A_pos) * Y := by rw [← hY_split]; ring
     exact hsum_le.trans (hnp_16.trans (div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right hκ_ge hY_pos.le) (by norm_num)))
-  have hcount := dyadic_split_count_of_four_readings K q (by linarith only [hY100]) hd hk hE hread htail
+  have hcount := dyadic_split_count_of_combined_error K q (by linarith only [hY100]) hd hk hc htail
   refine ⟨hcount, le_trans ?_ hcount⟩
   have hlog_pos : 0 < Real.log Y := by linarith only [hlogY_ge1]
   calc 1/(32*(Module.finrank ℚ K : ℝ)) * (Y/(q*Real.log Y))
@@ -408,6 +440,22 @@ theorem eventually_split_count_log_levels [IsGalois ℚ K] (A_pos : ℝ) :
           field_simp [hd_pos.ne', hq_pos.ne', hlog_pos.ne']
     _ ≤ κ/32 * (Y/Real.log Y) := mul_le_mul_of_nonneg_right
           (div_le_div_of_nonneg_right hmain (by norm_num)) (div_nonneg hY_pos.le hlog_pos.le)
+
+/-- Uniform in all positive moduli below a fixed logarithmic power. The window cutoff is
+chosen before the modulus and its main coefficient. -/
+theorem eventually_split_count_log_levels [IsGalois ℚ K] (A_pos : ℝ) :
+    ∀ᶠ Y : ℝ in Filter.atTop, ∀ (q : ℕ) [NeZero q] (κ H E : ℝ),
+      (q : ℝ) ≤ (Real.log Y)^A_pos →
+      1 / ((Module.finrank ℚ K : ℝ) * q) ≤ κ →
+      24 * E ≤ κ/8 →
+      (∀ x ∈ ({Y, 5/4*Y, 7/4*Y, 2*Y} : Finset ℝ),
+        |splitReading K q x - (κ*x*(Real.log x-1)+H*x)| ≤ E*x) →
+      κ/32 * (Y/Real.log Y) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) ∧
+      1/(32*(Module.finrank ℚ K : ℝ)) * (Y/(q*Real.log Y)) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) := by
+  filter_upwards [eventually_split_count_log_levels_of_combined_error K A_pos,
+    Filter.eventually_ge_atTop (0:ℝ)] with Y hY hpos
+  intro q _ κ H E hq hk hE hread
+  exact hY q κ hq hk (fourCut_error_of_readings K q hpos hE hread)
 
 end
 end FieldTarget.LiuStepFive
@@ -425,3 +473,8 @@ end FieldTarget.LiuStepFive
 #print axioms FieldTarget.LiuStepFive.eventually_nonprimeMass_le
 #print axioms FieldTarget.LiuStepFive.eventually_split_count_of_four_readings
 #print axioms FieldTarget.LiuStepFive.eventually_split_count_log_levels
+#print axioms FieldTarget.LiuStepFive.fourCut_add_affine
+#print axioms FieldTarget.LiuStepFive.real_readings_of_complex_perron
+#print axioms FieldTarget.LiuStepFive.fourCut_error_of_readings
+#print axioms FieldTarget.LiuStepFive.dyadic_split_count_of_combined_error
+#print axioms FieldTarget.LiuStepFive.eventually_split_count_log_levels_of_combined_error
