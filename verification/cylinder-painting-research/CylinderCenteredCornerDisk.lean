@@ -89,6 +89,81 @@ theorem centeredCornerDisk_difference_le_cross (e A B C A' B' C' : Fin 3 → ℝ
     ← projectedCornerDiskArea_eq_centered e A' B' C' he hC' hcenter']
   exact projectedCornerDiskArea_difference_le_cross e C C' he hC hC'
 
+/-- The exact difference between the bound and the squared disk difference. -/
+theorem equilateralDisk_difference_slack (p q : ℝ) :
+    3 * (Real.pi * (1 - p ^ 2)) * (Real.pi - Real.pi * (1 - p ^ 2)) -
+      (-Real.pi * Real.sqrt 3 * p * q) ^ 2 = 3 * Real.pi ^ 2 * p ^ 2 * (1 - p ^ 2 - q ^ 2) := by
+  simp only [mul_pow, neg_sq, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+  ring
+
+/-- For coordinates in the unit disk, the third projected disk bounds the squared
+difference of the first two. The unit circle gives the corresponding equality. -/
+theorem equilateralDisk_difference_sq_le_scalar {p q : ℝ} (hpq : p ^ 2 + q ^ 2 ≤ 1) :
+    (-Real.pi * Real.sqrt 3 * p * q) ^ 2 ≤
+      3 * (Real.pi * (1 - p ^ 2)) * (Real.pi - Real.pi * (1 - p ^ 2)) := by
+  apply sub_nonneg.mp
+  rw [equilateralDisk_difference_slack]
+  exact mul_nonneg (by positivity) (by linarith only [hpq])
+
+/-- A centered triangle of unit corners supplies the orthonormal coordinates
+`X = A + B = -C` and `Y = (A - B) / sqrt 3`. -/
+theorem centeredUnitCorners_orthonormal (A B C : Fin 3 → ℝ)
+    (hA : A ⬝ᵥ A = 1) (hB : B ⬝ᵥ B = 1) (hC : C ⬝ᵥ C = 1) (hcenter : A + B + C = 0) :
+    let X := A + B
+    let Y := (Real.sqrt 3)⁻¹ • (A - B)
+    X = -C ∧ X ⬝ᵥ X = 1 ∧ Y ⬝ᵥ Y = 1 ∧ X ⬝ᵥ Y = 0 := by
+  have hXC : A + B = -C := eq_neg_of_add_eq_zero_left hcenter
+  have hX : (A + B) ⬝ᵥ (A + B) = 1 := by rw [hXC, neg_dotProduct, dotProduct_neg, neg_neg, hC]
+  have hAB : A ⬝ᵥ B = -(1 / 2 : ℝ) := by
+    simp only [add_dotProduct, dotProduct_add, dotProduct_comm B A, hA, hB] at hX
+    linarith only [hX]
+  have hDiff : (A - B) ⬝ᵥ (A - B) = 3 := by
+    simp only [sub_dotProduct, dotProduct_sub, dotProduct_comm B A, hA, hB, hAB]
+    norm_num
+  refine ⟨hXC, hX, ?_, ?_⟩
+  · calc
+      _ = (Real.sqrt 3)⁻¹ ^ 2 * ((A - B) ⬝ᵥ (A - B)) := by
+        simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul]
+        ring
+      _ = 1 := by rw [inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), hDiff]; norm_num
+  · simp only [dotProduct_smul, smul_eq_mul, add_dotProduct, dotProduct_sub,
+      dotProduct_comm B A, hA, hB, hAB]
+    norm_num
+
+private theorem axis_on_orthonormal_pair (e X Y : Fin 3 → ℝ)
+    (he : e ⬝ᵥ e = 1) (hX : X ⬝ᵥ X = 1) (hY : Y ⬝ᵥ Y = 1) (hXY : X ⬝ᵥ Y = 0) :
+    (e ⬝ᵥ X) ^ 2 + (e ⬝ᵥ Y) ^ 2 ≤ 1 := by
+  have h := dot_self_nonneg (e - (e ⬝ᵥ X) • X - (e ⬝ᵥ Y) • Y)
+  simp only [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+    dotProduct_comm X e, dotProduct_comm Y e, dotProduct_comm Y X, he, hX, hY, hXY] at h
+  nlinarith only [h]
+
+/-- The signed difference of the first two disks in the triangle coordinates. -/
+theorem equilateralDisk_difference_eq (e A B : Fin 3 → ℝ)
+    (he : e ⬝ᵥ e = 1) (hA : A ⬝ᵥ A = 1) (hB : B ⬝ᵥ B = 1) :
+    let p := e ⬝ᵥ (A + B)
+    let q := e ⬝ᵥ ((Real.sqrt 3)⁻¹ • (A - B))
+    projectedCornerDiskArea e A - projectedCornerDiskArea e B = -Real.pi * Real.sqrt 3 * p * q := by
+  have hs : Real.sqrt (3 : ℝ) ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+  simp only [projectedCornerDiskArea_eq_unit e A he hA, projectedCornerDiskArea_eq_unit e B he hB,
+    dotProduct_add, dotProduct_smul, dotProduct_sub, smul_eq_mul]
+  calc
+    _ = -Real.pi * (e ⬝ᵥ A + e ⬝ᵥ B) * (e ⬝ᵥ A - e ⬝ᵥ B) *
+          (Real.sqrt 3 * (Real.sqrt 3)⁻¹) := by rw [mul_inv_cancel₀ hs, mul_one]; ring
+    _ = _ := by ring
+
+/-- For centered unit corners, the third physical disk bounds the squared difference
+of the first two physical disks. This holds for any unit rail in three dimensions. -/
+theorem centeredEquilateralDisk_difference_sq_le (e A B C : Fin 3 → ℝ)
+    (he : e ⬝ᵥ e = 1) (hA : A ⬝ᵥ A = 1) (hB : B ⬝ᵥ B = 1) (hC : C ⬝ᵥ C = 1)
+    (hcenter : A + B + C = 0) :
+    (projectedCornerDiskArea e A - projectedCornerDiskArea e B) ^ 2 ≤
+      3 * projectedCornerDiskArea e C * (Real.pi - projectedCornerDiskArea e C) := by
+  obtain ⟨_, hX, hY, hXY⟩ := centeredUnitCorners_orthonormal A B C hA hB hC hcenter
+  have hpq := axis_on_orthonormal_pair e (A + B) ((Real.sqrt 3)⁻¹ • (A - B)) he hX hY hXY
+  rw [equilateralDisk_difference_eq e A B he hA hB, projectedCornerDiskArea_eq_centered e A B C he hC hcenter]
+  simpa only [dotProduct_add] using equilateralDisk_difference_sq_le_scalar hpq
+
 end
 end PrimeHorn.InnerPaint
 
@@ -97,3 +172,8 @@ end PrimeHorn.InnerPaint
 #print axioms PrimeHorn.InnerPaint.axialHeightSquare_difference_sq_le_gram
 #print axioms PrimeHorn.InnerPaint.projectedCornerDiskArea_difference_le_cross
 #print axioms PrimeHorn.InnerPaint.centeredCornerDisk_difference_le_cross
+#print axioms PrimeHorn.InnerPaint.equilateralDisk_difference_slack
+#print axioms PrimeHorn.InnerPaint.equilateralDisk_difference_sq_le_scalar
+#print axioms PrimeHorn.InnerPaint.centeredUnitCorners_orthonormal
+#print axioms PrimeHorn.InnerPaint.equilateralDisk_difference_eq
+#print axioms PrimeHorn.InnerPaint.centeredEquilateralDisk_difference_sq_le

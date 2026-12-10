@@ -718,6 +718,12 @@
       const point=root.querySelector('#spx-point');
       point.setAttribute('cx',px); point.setAttribute('cy',py);
       root.querySelector('#spx-circle-detail').textContent='Blended '+diskSelect.value+' · signed lead from center '+h.toFixed(3)+' radii · perpendicular distance '+distance.toFixed(3)+' radii';
+      const disks=current.map(point=>{
+        const lead=dot(sub(point,center),railAxis)/radius;
+        return Math.PI*Math.max(0,1-lead*lead);
+      });
+      const cap=Math.sqrt(Math.max(0,3*disks[2]*(Math.PI-disks[2])));
+      root.querySelector('#spx-circle-detail').textContent+=' · A − B disk area '+(disks[0]-disks[1]).toFixed(3)+' · absolute bound from C '+cap.toFixed(3);
     }
     readings.push(diskSelect.value+' along² '+axialSquare.toFixed(4)+' + across² '+(distance*distance).toFixed(4)+' = 1');
     for (const [index, item] of [...panel.measure.children].entries()) {

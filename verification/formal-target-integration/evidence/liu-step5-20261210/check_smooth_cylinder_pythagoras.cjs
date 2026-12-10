@@ -99,6 +99,25 @@ function prepareModel(preset, unpermuted) {
   return {m, route, timeAt, modes};
 }
 
+function bisectorFrame([a, b, c], [dA, dB, dC]) {
+  const x = add(a, b);
+  const y = sub(a, b).map(value => value / Math.sqrt(3));
+  close(Math.hypot(...add(x, c)), 0, 1e-12, 'centered bisector X + C');
+  close(dot(x, x), 1, 1e-12, 'unit bisector X');
+  close(dot(y, y), 1, 1e-12, 'unit bisector Y');
+  close(dot(x, y), 0, 1e-12, 'orthogonal bisectors');
+  const p = dot(axis, x);
+  const q = dot(axis, y);
+  const projectionSquare = p * p + q * q;
+  assert.ok(projectionSquare <= 1 + 1e-12, 'rail projection onto the face plane');
+  close(dC, disk(p), 1e-12, 'C disk in the bisector frame');
+  const difference = dA - dB;
+  close(difference, -Math.PI * Math.sqrt(3) * p * q, 1e-12, 'signed A minus B disk');
+  const capSquare = 3 * dC * (Math.PI - dC);
+  assert.ok(difference ** 2 <= capSquare + 1e-12, 'squared A/B gap at fixed C disk');
+  return {p, q, projectionSquare, dA, dB, dC, difference, cap: Math.sqrt(Math.max(0, capSquare))};
+}
+
 function readings(context, x, checkWorld) {
   const {m, route, timeAt, modes} = context;
   const time = timeAt(x);
@@ -108,6 +127,7 @@ function readings(context, x, checkWorld) {
   });
   const heights = corners.map(mode => mode.map(corner => dot(corner, axis)));
   const areas = heights.map(mode => mode.map(disk));
+  const bisectors = corners.map((mode, index) => bisectorFrame(mode, areas[index]));
   const gaps = letters.map((_, index) => areas[0][index] - areas[1][index]);
   const bounds = letters.map((_, index) => Math.PI * Math.hypot(...cross(corners[0][index], corners[1][index])));
 
@@ -151,7 +171,7 @@ function readings(context, x, checkWorld) {
     }
   }
 
-  return {areas, gaps, bounds, normalBound};
+  return {areas, gaps, bounds, normalBound, bisectors};
 }
 
 function integrate(context, lo, hi, count) {
@@ -228,6 +248,25 @@ assert.equal(focus.areas[1][1].toFixed(2), '3.08');
 assert.equal(screenshot.m.windowVolume(screenshot.route, 'blended', x / 2, x).toFixed(2), '73.86');
 assert.equal(screenshot.m.windowVolume(screenshot.route, 'sequential', x / 2, x).toFixed(2), '76.15');
 
+const cornerSource = fs.readFileSync(path.join(path.dirname(sourcePath), 'prime-cylinder-corner-replay.html'), 'utf8');
+const cornerStart = cornerSource.indexOf('  const names = ');
+const cornerEnd = cornerSource.indexOf('  const motion = ', cornerStart);
+assert.ok(cornerStart >= 0 && cornerEnd > cornerStart, 'Missing corner horn model');
+const cornersAtNoon = vm.runInNewContext(
+  cornerSource.slice(cornerStart, cornerEnd) + '\n({models, stateAt});');
+const noonCutoff = 99.4451874850728;
+const noonRoute = cornersAtNoon.models[0];
+assert.equal(noonRoute.a, 59);
+assert.equal(noonRoute.b, 101);
+const noon = Object.fromEntries(['weighted', 'gap'].map(mode => {
+  const points = cornersAtNoon.stateAt(noonRoute, noonCutoff, mode).points;
+  const result = bisectorFrame(points, points.map(point => disk(dot(point, axis))));
+  close(result.dC, Math.PI, 1e-12, 'full noon C disk');
+  close(result.difference, 0, 1e-12, 'noon A/B equality');
+  close(result.cap, 0, 1e-12, 'vanishing noon cap');
+  return [mode, result];
+}));
+
 const cases = [...localCases(), ...(process.argv[2] ? fartherCases(process.argv[2]) : [])];
 const late = cases.map(preset => {
   const context = prepareModel(preset, screenshot.m.start);
@@ -240,6 +279,8 @@ console.log(JSON.stringify({
   sourceSha256: crypto.createHash('sha256').update(source).digest('hex'),
   convention: 'Signed gap means sequential minus blended. Units are normalized disk area times rail distance.',
   accuracy: 'IEEE double samples. The quadrature errors are mathematical bounds for exact midpoint evaluations and exclude floating-point roundoff.',
-  screenshot: {window: [x / 2, x], focusGap: focus.gaps.map(round), ...screenshotIntegral},
+  screenshot: {window: [x / 2, x], focusGap: focus.gaps.map(round),
+    bisectors: {sequential: focus.bisectors[0], blended: focus.bisectors[1]}, ...screenshotIntegral},
+  noon: {cutoff: noonCutoff, ...noon},
   late,
 }, null, 2));

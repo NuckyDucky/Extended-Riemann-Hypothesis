@@ -58,3 +58,35 @@ for(const [index,e] of [null,...examples].entries()){
   }
 }
 console.log('SMOOTH_WINDOW_REPLAY_OK',examples.length,'late excerpts, screenshot readings and three-corner closure');
+
+// Green's signed reading for the radius-normalized (axial lead, transverse distance)
+// projection. Exact circular-arc integrals add with their direction. A straight
+// chord from the last point to the first supplies the remaining determinant.
+function semicircle(m,lo,hi) {
+  function point(x) {
+    const h=Math.max(-1,Math.min(1,lead(m,x,2,'blended')/m.radius));
+    return [h,Math.sqrt(Math.max(0,(1-h)*(1+h)))];
+  }
+  const first=point(lo);
+  let previous=first, sectors=0, variation=0;
+  for(let i=1;i<=1000;i++){
+    const current=point(lo+(hi-lo)*i/1000);
+    const det=previous[0]*current[1]-previous[1]*current[0];
+    const dot=previous[0]*current[0]+previous[1]*current[1];
+    const angle=Math.atan2(det,dot);
+    sectors+=angle/2;
+    variation+=Math.abs(angle);
+    previous=current;
+  }
+  const difference=Math.atan2(previous[1],previous[0])-Math.atan2(first[1],first[0]);
+  const closed=sectors+(previous[0]*first[1]-previous[1]*first[0])/2;
+  close(closed,(difference-Math.sin(difference))/2);
+  assert(Math.abs(closed)<=Math.PI/2+1e-10);
+  return {closed,variation};
+}
+for(const e of [null,...examples]){
+  const m=load(e), lo=e?e.lo:50.1015/2, hi=e?e.hi:50.1015;
+  const forward=semicircle(m,lo,hi), reverse=semicircle(m,hi,lo);
+  close(forward.closed,-reverse.closed);
+  console.log('CENTERED_SEMICIRCLE',lo,hi,forward);
+}
