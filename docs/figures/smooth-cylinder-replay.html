@@ -32,6 +32,14 @@
       <p id="spx-blended-measure" class="spx-measure text-small tabular-nums" aria-live="off"></p>
     </section>
   </div>
+  <div id="spx-exchange">
+    <table class="table table-sm tabular-nums">
+      <caption>Disk areas at the same cutoff</caption>
+      <thead><tr><th></th><th scope="col" class="text-end">Ascending</th><th scope="col" class="text-end">Descending</th><th scope="col" class="text-end">Change¹</th></tr></thead>
+      <tbody id="spx-exchange-rows"></tbody>
+    </table>
+    <div class="text-small">¹ Descending minus ascending, in radius-normalized area units.</div>
+  </div>
   <div class="spx-controls">
     <label class="form-label spx-timeline" for="spx-time">
       <span class="text-small">Rail position <output id="spx-position" class="tabular-nums" aria-live="off">120.0</output><span id="spx-window" class="tabular-nums"></span></span>
@@ -43,7 +51,7 @@
       </label>
       <label class="form-label text-small">Order
         <select class="form-select" id="spx-order">
-          <option value="down">120 → 2</option><option value="up">2 → 120</option>
+          <option value="compare">Both at the same cutoff</option><option value="up">Ascending</option><option value="down">Descending</option>
         </select>
       </label>
       <label class="form-label text-small">Camera
@@ -52,6 +60,7 @@
         </select>
       </label>
       <button class="btn btn-primary" id="spx-play" type="button">Play both</button>
+      <button class="btn" id="spx-focus" type="button">Return to example</button>
     </div>
   </div>
   <p id="spx-factorization" class="spx-factors text-small tabular-nums" aria-live="polite"></p>
@@ -126,6 +135,15 @@
   const factorDetail = root.querySelector('#spx-factorization');
   const cameraSelect = root.querySelector('#spx-camera');
   const play = root.querySelector('#spx-play');
+  const exchange=root.querySelector('#spx-exchange');
+  const rows=['A','B','C','Total'].map(name=>{
+    const row=root.querySelector('#spx-exchange-rows').insertRow();
+    const label=document.createElement('th');
+    label.scope='row'; label.textContent=name; row.append(label);
+    return Array.from({length:3},()=>{
+      const cell=row.insertCell(); cell.className='text-end'; return cell;
+    });
+  });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const colorScheme = matchMedia('(prefers-color-scheme: dark)');
 
@@ -248,13 +266,13 @@
   function pointsAt(route, windows, time) {
     const center = primePoint(route.primeAt(time));
     const pose = poseAt(windows, time);
-    return start.map(point => add(center, toWorld(rotate(pose, point))));
+    return route.initial.map(point => add(center, toWorld(rotate(pose, point))));
   }
   const motionBoundaries = windows => [...new Set(windows.flatMap(step => [step.from, step.to]))].sort((a, b) => a - b);
 
-  function buildVolumeProfile(windows, corner=1) {
+  function buildVolumeProfile(windows, corner=1, initial=start) {
     function squaredRadius(time) {
-      const [alongRail] = rotate(poseAt(windows, time), start[corner]);
+      const [alongRail] = rotate(poseAt(windows, time), initial[corner]);
       return Math.max(0, 1 - (alongRail / radius) ** 2);
     }
     function integrate(from, to) {
@@ -321,22 +339,32 @@
     }
     return segments;
   }
-  function buildRoute(primes) {
-    const first = preset ? lower : primes[0];
-    const last = preset ? upper : primes.at(-1);
+  function buildRoute(primes, initial) {
+    const descending = primes[0] > primes.at(-1);
+    const first = descending ? upper : lower;
+    const last = descending ? lower : upper;
     const primeAt = time => first + (last - first) * time;
     const boundaries = [0, ...primes.slice(1).map((p, index) => ((p + primes[index]) / 2 - first) / (last - first)), 1];
     const steps = primes.map((prime, n) => ({prime, from: boundaries[n], to: boundaries[n + 1], move: moves[prime]}));
     const permutation = steps.reduce((pose, {move}) => pose.map(slot => move.permutation[slot]), [0, 1, 2]);
     const {windows, overlaps} = expandWindows(steps);
-    const route = {first, last, primeAt, steps, overlaps, windows, permutation};
+    const route = {first, last, primeAt, steps, overlaps, windows, permutation, initial};
     route.sequential = buildTrace(route, steps);
     route.blended = buildTrace(route, windows);
-    route.volumeProfiles = {sequential: buildVolumeProfile(steps), blended: buildVolumeProfile(windows)};
+    route.volumeProfiles = {sequential: buildVolumeProfile(steps,1,initial), blended: buildVolumeProfile(windows,1,initial)};
     route.checkpoints = [...new Set([...boundaries, ...overlaps.map(seam => seam.middle)])].sort((a, b) => a - b);
     return route;
   }
-  const routes = preset ? {up:buildRoute(railMarks)} : {down: buildRoute([...railMarks].reverse()), up: buildRoute(railMarks)};
+  // Conjugation by the reference swap sends every generator to its inverse.
+  // For the omitted high suffix, its reverse word is T P_end P_total⁻¹ T.
+  function descendingStart() {
+    if (!preset) return ascendingStart;
+    const fullPrefix = [2,1,0]; // Classified through 254,803,968.
+    const swapSlots = [0,2,1];
+    const endSlots = railMarks.reduce((slots,p) => slots.map(s => moves[p].permutation[s]),preset.slots);
+    return swapSlots.map(s => ascendingStart[swapSlots[endSlots[fullPrefix.indexOf(s)]]]);
+  }
+  const routes = {up:buildRoute(railMarks,start), down:buildRoute([...railMarks].reverse(),descendingStart())};
 
   const endX = primePoint(upper)[0];
   const grid = [-1.18, -.59, 0, .59, 1.18].map(z => [[-endX, floorY, z], [endX, floorY, z]]);
@@ -358,15 +386,30 @@
   const presets = {oblique: [1.25, .23], side: [Math.PI / 2, .17], front: [0, .45]};
   const focalScale = 1 / Math.tan(18 * Math.PI / 180);
   let direction='up', view='free', yaw=1.5874, pitch=-.01744;
-  order.value=direction; order.disabled=!!preset; cameraSelect.value=view;
-  const minTime=preset?(preset.lo-lower)/(upper-lower):0, maxTime=preset?(preset.hi-lower)/(upper-lower):1;
+  order.value='compare'; cameraSelect.value=view;
+  let minTime=0, maxTime=1;
   let progress=((preset?preset.focus:50.1015)-lower)/(upper-lower);
-  timeline.min=minTime; timeline.max=maxTime;
-  if(preset) for(const name of ['sequential','blended']) root.querySelector('#spx-'+name+'-heading').textContent=name==='blended'?'Blended':'Sequential';
+  function setOrder(mode) {
+    const x=routes[direction].primeAt(progress);
+    order.value=mode;
+    direction=mode==='down'?'down':'up';
+    const route=routes[direction];
+    const timeAt=x=>(x-route.first)/(route.last-route.first);
+    const ends=[timeAt(preset?preset.lo:lower),timeAt(preset?preset.hi:upper)];
+    minTime=Math.min(...ends); maxTime=Math.max(...ends);
+    timeline.min=minTime; timeline.max=maxTime;
+    progress=clamp(timeAt(x),minTime,maxTime);
+    const titles=mode==='compare'?['Ascending · blended','Descending · blended']:['Sequential','Blended'];
+    ['sequential','blended'].forEach((name,j)=>{
+      root.querySelector('#spx-'+name+'-heading').textContent=titles[j];
+      root.querySelector('#spx-'+name).setAttribute('aria-label',titles[j]+' prime trail. Drag to orbit both views.');
+    });
+  }
+  setOrder('compare');
   function updateDisk() {
     for(const route of Object.values(routes)) {
-      route.volumeProfiles.sequential=buildVolumeProfile(route.steps,diskSelect.selectedIndex);
-      route.volumeProfiles.blended=buildVolumeProfile(route.windows,diskSelect.selectedIndex);
+      route.volumeProfiles.sequential=buildVolumeProfile(route.steps,diskSelect.selectedIndex,route.initial);
+      route.volumeProfiles.blended=buildVolumeProfile(route.windows,diskSelect.selectedIndex,route.initial);
     }
     requestDraw();
   }
@@ -634,8 +677,9 @@
     }
   }
 
-  function drawPanel(panel, frame, route, inspectedPrime, railPosition, windowStart) {
-    const blended = panel.kind === 'blended';
+  function drawPanel(panel, frame, route, inspectedPrime, railPosition, windowStart, kind) {
+    const progress=clamp((railPosition-route.first)/(route.last-route.first),0,1);
+    const blended = kind === 'blended';
     const windows = blended ? route.windows : route.steps;
     const active = activeAt(windows, progress);
     const color = palette[progress === 0 || progress === 1 ? 'ink' : colorAt(windows, progress)];
@@ -664,7 +708,7 @@
     }
     marker(primePoint(upper), tint(palette.still, .65), 5);
     line([center[0], floorY, 0], center, tint(color, .54), 1.3);
-    for (const segment of route[panel.kind]) {
+    for (const segment of route[kind]) {
       const ink = palette[segment.color];
       const drawn = segment.to <= progress;
       const inside = segment.from < progress && progress < segment.to;
@@ -704,20 +748,20 @@
     panel.paint(frame, geometry);
     showLabels(panel, frame, current, center, inspectedPrime, activePrimes);
 
-    const volume = windowVolume(route, panel.kind, windowStart, railPosition);
+    const volume = windowVolume(route, kind, windowStart, railPosition);
     const readings = [`${diskSelect.value} to rail ${distance.toFixed(2)}`, `Disk area ${area.toFixed(2)}`, `Window volume ≈ ${volume.toFixed(2)}`];
     const dt=.0001/(upper-lower), t0=Math.max(0,progress-dt), t1=Math.min(1,progress+dt);
     const oldPose=poseAt(windows,t0), newPose=poseAt(windows,t1);
-    const speeds=start.map(p=>1+(rotate(newPose,p)[0]-rotate(oldPose,p)[0])/(.074*(t1-t0)*(route.last-route.first)));
+    const speeds=route.initial.map(p=>1+(rotate(newPose,p)[0]-rotate(oldPose,p)[0])/(.074*(t1-t0)*(route.last-route.first)));
     if(panel.measure.children.length===3) panel.measure.append(document.createElement('span'),document.createElement('span'));
     readings.push('Rail speeds  A '+speeds[0].toFixed(2)+' · B '+speeds[1].toFixed(2)+' · C '+speeds[2].toFixed(2)+' ('+(speeds[2]<0?'retrograde':'anterograde')+' as cutoff rises)');
     const axialSquare=(dot(radial,railAxis)/radius)**2;
-    if(blended) {
+    if(blended && panel.kind==='blended') {
       const h=dot(radial,railAxis)/radius, px=110+96*h, py=104-96*distance;
       root.querySelector('#spx-legs').setAttribute('d',`M110 104 H${px} V${py} Z`);
       const point=root.querySelector('#spx-point');
       point.setAttribute('cx',px); point.setAttribute('cy',py);
-      root.querySelector('#spx-circle-detail').textContent='Blended '+diskSelect.value+' · signed lead from center '+h.toFixed(3)+' radii · perpendicular distance '+distance.toFixed(3)+' radii';
+      root.querySelector('#spx-circle-detail').textContent=(route===routes.down?'Descending':'Ascending')+' blended '+diskSelect.value+' · signed lead from center '+h.toFixed(3)+' radii · perpendicular distance '+distance.toFixed(3)+' radii';
       const disks=current.map(point=>{
         const lead=dot(sub(point,center),railAxis)/radius;
         return Math.PI*Math.max(0,1-lead*lead);
@@ -737,6 +781,7 @@
       active.length === 1 ? `${active[0].prime} · ${active[0].move.label}` :
       local?.move.color === 'ramified' || local?.move.fixed ? `${local.prime} · ${local.move.label}` : 'No rotation';
     if (status !== panel.status.textContent) panel.status.textContent = status;
+    return current.map(p=>Math.PI*Math.max(0,1-(dot(sub(p,center),railAxis)/radius)**2));
   }
 
   function draw() {
@@ -748,7 +793,17 @@
     const railPosition = route.primeAt(progress);
     const windowStart = preset ? preset.lo : Math.max(lower, railPosition / 2);
     const inspected = primeNames.reduce((best, p) => Math.abs(p - railPosition) < Math.abs(best - railPosition) ? p : best);
-    for (const panel of panels) drawPanel(panel, frame, route, inspected, railPosition, windowStart);
+    const compare=order.value==='compare';
+    const diskReadings=panels.map((panel,j)=>drawPanel(panel,frame,compare&&j===1?routes.down:route,inspected,railPosition,windowStart,compare?'blended':panel.kind));
+    exchange.hidden=!compare;
+    if(compare) {
+      const [ascending,descending]=diskReadings.map(areas=>[...areas,areas.reduce((a,b)=>a+b,0)]);
+      rows.forEach((cells,k)=>{
+        const difference=descending[k]-ascending[k], rounded=Math.abs(difference)<.0000005?0:difference;
+        const values=[ascending[k].toFixed(6),descending[k].toFixed(6),(rounded>0?'+':'')+rounded.toFixed(6)];
+        cells.forEach((cell,j)=>{if(cell.textContent!==values[j]) cell.textContent=values[j];});
+      });
+    }
     const scoreStart=preset?preset.lo:lower;
     const events=preset?preset.events:primeNames.flatMap(p=>{
       const c=p%12!==1?0:moves[p].fixed?-16:moves[p].color==='turn'?8:0;
@@ -765,7 +820,8 @@
     }
     advance(railPosition);
     const seq=windowVolume(route,'sequential',windowStart,railPosition), blend=windowVolume(route,'blended',windowStart,railPosition);
-    root.querySelector('#spx-score').textContent='Blended − sequential volume '+(blend-seq).toFixed(5)+' · Restricted raw score (right limit) '+raw.toFixed(4)+' · Positive arithmetic area since '+scoreStart.toLocaleString('en-US')+'  '+gain.toPrecision(5);
+    const comparison=compare?'':'Blended − sequential volume '+(blend-seq).toFixed(5)+' · ';
+    root.querySelector('#spx-score').textContent=comparison+'Restricted raw score (right limit) '+raw.toFixed(4)+' · Positive arithmetic area since '+scoreStart.toLocaleString('en-US')+'  '+gain.toPrecision(5);
     const detail = `${inspected} · ${moves[inspected].detail}`;
     if (detail !== factorDetail.textContent) factorDetail.textContent = detail;
     primeSelect.value = inspected;
@@ -801,14 +857,14 @@
   }
   function save() {
     window.openai?.setWidgetState?.({
-      modelContent: {example:index,disk:diskSelect.value,progress, direction, primes: [lower, upper]},
+      modelContent: {example:index,disk:diskSelect.value,progress, direction, order:order.value, primes: [lower, upper]},
       privateContent: {view, yaw, pitch}
     })?.catch(() => {});
   }
   function restore(state) {
     const content = state?.modelContent;
     if (!playing && content?.example===index && Number.isFinite(content?.progress) && Object.hasOwn(routes, content.direction)) {
-      order.value = direction = content.direction;
+      setOrder(['up','down','compare'].includes(content.order)?content.order:content.direction);
       progress = clamp(content.progress,minTime,maxTime);
     }
     const saved = state?.privateContent;
@@ -819,6 +875,11 @@
     requestDraw();
   }
 
+  root.querySelector('#spx-focus').addEventListener('click',()=>{
+    pause(); setOrder('compare');
+    progress=((preset?preset.focus:50.1015)-lower)/(upper-lower);
+    save(); requestDraw();
+  });
   play.addEventListener('click', () => {
     if (reducedMotion.matches) {
       progress = routes[direction].checkpoints.find(time => time > progress + 1e-8 && time<=maxTime) ?? (progress<maxTime?maxTime:minTime);
@@ -847,7 +908,7 @@
   });
   order.addEventListener('change', () => {
     pause();
-    direction = order.value;
+    setOrder(order.value);
     save();
     requestDraw();
   });

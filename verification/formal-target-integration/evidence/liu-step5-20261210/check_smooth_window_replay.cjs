@@ -21,7 +21,7 @@ if(process.argv.includes('--embed')) {
 assert(source.includes(dataLine));
 const math=source.slice(source.indexOf('  const clamp ='),source.indexOf('  const endX ='));
 function load(preset) {
-  return vm.runInNewContext(math+';({r:routes.up,rotate,poseAt,start,radius,windowVolume,moves})',
+  return vm.runInNewContext(math+';({r:routes.up,routes,rotate,poseAt,start,radius,windowVolume,moves})',
     {preset,primeSelect:{add(){}},Option:class{}});
 }
 function close(a,b,tol=1e-8) {assert(Math.abs(a-b)<tol,`${a} vs ${b}`);}
@@ -58,6 +58,50 @@ for(const [index,e] of [null,...examples].entries()){
   }
 }
 console.log('SMOOTH_WINDOW_REPLAY_OK',examples.length,'late excerpts, screenshot readings and three-corner closure');
+
+// Compare the independently seeded words at the same physical cutoff.
+const descendingSeeds=['102','210','102','120','120'];
+for(const [index,e] of [null,...examples].entries()){
+  const m=load(e), lo=e?e.lo:2, hi=e?e.hi:120;
+  if(e) {
+    const canonical=original.start.map(v=>Array.from(v).join(','));
+    const seeds=Array.from(m.routes.down.initial,v=>canonical.indexOf(Array.from(v).join(','))).join('');
+    assert.equal(seeds,descendingSeeds[index-1]);
+  }
+  for(const kind of ['steps','windows']){
+    const nodes=new Set([e?e.focus:50.1015]);
+    for(let j=0;j<=1000;j++) nodes.add(lo+(hi-lo)*j/1000);
+    for(const route of Object.values(m.routes)){
+      for(const mark of route[kind]){
+        for(const t of [mark.from,mark.to,(mark.from+mark.to)/2]){
+          const x=route.primeAt(t);
+          if(lo<=x && x<=hi) nodes.add(x);
+        }
+      }
+    }
+    for(const x of nodes){
+      const diskSets=[];
+      for(const route of [m.routes.up,m.routes.down]){
+        const t=(x-route.first)/(route.last-route.first),q=m.poseAt(route[kind],t);
+        const disks=Array.from(route.initial,p=>Math.PI*(1-(m.rotate(q,p)[0]/m.radius)**2));
+        const activeSwap=route[kind].find(s=>s.move.color==='swap'&&s.from<t&&t<s.to);
+        let angle=0;
+        if(activeSwap){
+          const z=(t-activeSwap.from)/(activeSwap.to-activeSwap.from);
+          angle=Math.PI*z*z*(3-2*z);
+        }
+        close(disks.reduce((a,b)=>a+b,0),1.5*Math.PI*(1+Math.cos(angle)**2));
+        diskSets.push(disks);
+      }
+      const delta=diskSets[1].map((v,j)=>v-diskSets[0][j]);
+      close(delta[0]+delta[1]+delta[2],0);
+      if(!e && kind==='windows' && x===50.1015){
+        close(delta[0],.15925349488); close(delta[1],-.55069578559); close(delta[2],.39144229071);
+        console.log('MATCHED_ORDER_DELTA',x,delta);
+      }
+    }
+  }
+}
 
 // Green's signed reading for the radius-normalized (axial lead, transverse distance)
 // projection. Exact circular-arc integrals add with their direction. A straight

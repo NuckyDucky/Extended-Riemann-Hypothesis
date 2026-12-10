@@ -57,18 +57,57 @@ int move_corner(int slot, char action) {
     return slot;
 }
 
+void descending_seeds(u64 limit, const std::vector<bool> &composite,
+                      const std::array<bool, 23> &residues, std::vector<u64> cuts) {
+    std::sort(cuts.rbegin(), cuts.rend());
+    cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+    if (cuts.front() > limit) throw std::runtime_error("Seed cutoff exceeds scan limit");
+    std::array<int, 3> descending{0, 1, 2};
+    std::array<int, 3> ascending{0, 1, 2};
+    u64 prime_count = 0;
+    auto next = cuts.begin();
+    auto report_through = [&](u64 p) {
+        while (next != cuts.end() && *next >= p) {
+            std::cout << "seed\t" << *next++ << '\t'
+                      << descending[0] << descending[1] << descending[2] << '\n';
+        }
+    };
+    auto visit = [&](u64 p) {
+        report_through(p);
+        const char action = prime_action(p, residues);
+        ++prime_count;
+        for (int &slot : descending) slot = move_corner(slot, action);
+        // A reversed visit prepends this action to the ascending path.
+        const auto later = ascending;
+        for (int slot = 0; slot < 3; ++slot) ascending[slot] = later[move_corner(slot, action)];
+    };
+    for (u64 p = (limit % 2 == 0 ? limit - 1 : limit); p >= 3; p -= 2) {
+        if (!composite[p/2]) visit(p);
+    }
+    visit(2);
+    report_through(0);
+    std::cout << "end\t" << limit << '\t' << prime_count << '\t'
+              << ascending[0] << ascending[1] << ascending[2] << '\t'
+              << descending[0] << descending[1] << descending[2] << '\n';
+}
+
 int main(int argc, char **argv) {
-    if (argc != 3) {
-        std::cerr << "Usage: scan_late_cylinder <maximum-cutoff> <output.tsv>\n";
+    const bool reverse = argc >= 2 && std::string(argv[1]) == "--descending-seeds";
+    if ((!reverse && argc != 3) || (reverse && argc < 4)) {
+        std::cerr << "Usage: scan_late_cylinder <maximum-cutoff> <output.tsv>\n"
+                  << "   or: scan_late_cylinder --descending-seeds <maximum-cutoff> <seed-cutoff> ...\n";
         return 2;
     }
-    u64 limit = std::stoull(argv[1]);
-    if (limit < 121 || limit > (u64{1} << 29)) {
-        std::cerr << "Cutoff outside [121, 2^29]\n";
+    const u64 limit = std::stoull(argv[reverse ? 2 : 1]);
+    if (limit < (reverse ? 2 : 121) || limit > (u64{1} << 29)) {
+        std::cerr << (reverse ? "Cutoff outside [2, 2^29]\n" : "Cutoff outside [121, 2^29]\n");
         return 2;
     }
-    std::ofstream output(argv[2]);
-    if (!output) throw std::runtime_error("Cannot open scan output");
+    std::ofstream output;
+    if (!reverse) {
+        output.open(argv[2]);
+        if (!output) throw std::runtime_error("Cannot open scan output");
+    }
     std::vector<bool> composite(limit/2 + 1);
     for (u64 p = 3; p <= limit/p; p += 2) {
         if (!composite[p/2]) {
@@ -77,6 +116,12 @@ int main(int argc, char **argv) {
     }
     std::array<bool, 23> residues{};
     for (int v = 1; v < 23; ++v) residues[(v*v)%23] = true;
+    if (reverse) {
+        std::vector<u64> cuts;
+        for (int k = 3; k < argc; ++k) cuts.push_back(std::stoull(argv[k]));
+        descending_seeds(limit, composite, residues, cuts);
+        return 0;
+    }
     constexpr u64 scan_width = 16384;
     constexpr u64 guard = 512;
     constexpr u64 field_floor = u64{1} << 18;
