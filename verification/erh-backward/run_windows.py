@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Use the existing pinned supplier/replay runner, without changing its plan."""
 import importlib.util
+import json
 import pathlib
 import shutil
 import sys
@@ -32,7 +33,8 @@ def closure(target, suppliers, roots=(), extra_prereqs=()):
 backward = closure("GaussianBackwardWindows", [jobs["GaussianSuppliedERH"], jobs["GaussianSignedFiniteTail"]])
 runner.PLAN["jobs"].append(backward)
 target = "GaussianBackwardWindows"
-targets = ["GaussianBackwardWindows", "GaussianHistoricalCells", "GaussianFactorialCells", "GaussianQuotientCells"]
+targets = ["GaussianBackwardWindows", "GaussianHistoricalCells", "GaussianFactorialCells",
+           "GaussianQuotientCells", "GaussianRelativeCutoffCells"]
 if len(sys.argv) > 1 and sys.argv[1] in targets:
     target = sys.argv.pop(1)
 install_source("GaussianBackwardWindows")
@@ -46,12 +48,18 @@ if target in targets[1:]:
         factorial = closure("GaussianFactorialCells", [historical],
             roots=["DedekindPrimeAreaFinite", "DedekindIntegralGenerator"])
         runner.PLAN["jobs"].append(factorial)
-        if target == "GaussianQuotientCells":
-            import json
+        if target in targets[3:]:
             pins = json.loads(pathlib.Path(__file__).with_name("quotient-source-pins.json").read_text())
             runner.PLAN.setdefault("historicalSources", {}).update(pins)
-            install_source(target)
-            runner.PLAN["jobs"].append(closure(target, [factorial],
-                roots=["DedekindDyadicSquarefree", "PolynomialQuotientCount", "DedekindFactorialLatticeIndex"]))
+            install_source("GaussianQuotientCells")
+            quotient = closure("GaussianQuotientCells", [factorial],
+                roots=["DedekindDyadicSquarefree", "PolynomialQuotientCount", "DedekindFactorialLatticeIndex"])
+            runner.PLAN["jobs"].append(quotient)
+            if target == "GaussianRelativeCutoffCells":
+                pins = json.loads(pathlib.Path(__file__).with_name("relative-cutoff-source-pins.json").read_text())
+                runner.PLAN["historicalSources"].update(pins)
+                install_source(target)
+                runner.PLAN["jobs"].append(closure(target, [quotient, jobs["GaussianRelativeRiesz"]],
+                    roots=["LiuCutoffTelescope", "DedekindRelativeRampArea", "FactorialTwoCutoffIndex"]))
 sys.argv.insert(1, target)
 runner.main()
