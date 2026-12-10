@@ -4,6 +4,8 @@ import CylinderCornerResolved
 namespace PrimeHorn.InnerPaint
 open Finset
 noncomputable section
+set_option maxRecDepth 30000
+set_option maxHeartbeats 40000000
 
 /-- Keep the signed A-C contrast, since the absolute variation cannot
 distinguish the two orientations of a swap. -/
@@ -24,11 +26,9 @@ theorem opposite_oriented_swaps :
   obtain ⟨a,_,c,d,_,f⟩ := swap_827_839_channels
   constructor
   · rw [show (826:ℕ)=827-1 by decide,AC_entry (by decide) (by decide),ACweight,a,c]
-    norm_num
-    ring
+    norm_num <;> ring
   · rw [show (838:ℕ)=839-1 by decide,AC_entry (by decide) (by decide),ACweight,d,f]
-    norm_num
-    ring
+    norm_num <;> ring
 
 theorem oriented_moments_distinct :
     0 < ACshell 827-ACshell 826 ∧ ACshell 839-ACshell 838 < 0 := by

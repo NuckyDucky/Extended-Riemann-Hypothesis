@@ -405,6 +405,85 @@
         "Discriminant23GaussianAreaTransfer",
         "InnerMotionS3"
       ]
+    },
+    {
+      "target": "GaussianPrefixGrowth",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "Discriminant23Gaussian",
+        "GaussianAbsMass",
+        "Discriminant23GaussianPrimeBudget",
+        "Discriminant23GaussianAreaTransfer",
+        "GaussianFiniteWindow",
+        "GaussianOrderedPrefix"
+      ]
+    },
+    {
+      "target": "Discriminant23InnerGrowth",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "Discriminant23Gaussian",
+        "GaussianAbsMass",
+        "Discriminant23GaussianPrimeBudget",
+        "Discriminant23GaussianAreaTransfer",
+        "GaussianFiniteWindow",
+        "GaussianOrderedPrefix",
+        "InnerMotionS3",
+        "GaussianPrefixGrowth",
+        "Discriminant23InnerMotion"
+      ]
+    },
+    {
+      "target": "GaussianAllFieldGrowth",
+      "inputs": [
+        "compact-gaussian",
+        "gaussian-adapter",
+        "heat",
+        "landau",
+        "field"
+      ],
+      "prereqs": [
+        "GaussianShiftedSeries",
+        "GaussianMultiplier",
+        "GaussianCutoff",
+        "GaussianPoleReceiver",
+        "Discriminant23Gaussian",
+        "GaussianAbsMass",
+        "Discriminant23GaussianPrimeBudget",
+        "Discriminant23GaussianAreaTransfer",
+        "GaussianFiniteWindow",
+        "GaussianOrderedPrefix",
+        "GaussianCenteredHistoric",
+        "GaussianAllFieldDegree",
+        "GaussianAllFieldReceiver",
+        "GaussianPrefixGrowth",
+        "GaussianSuppliedERH"
+      ],
+      "historicalRoots": [
+        "DedekindRationalLogDerivative",
+        "DedekindZetaRegularization",
+        "FormalTargets.ExtendedRiemannHypothesis"
+      ]
     }
   ],
   "historicalSources": {

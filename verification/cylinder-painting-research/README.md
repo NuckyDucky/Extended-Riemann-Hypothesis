@@ -55,3 +55,7 @@ The chronological lane separately tests the signed A-C differences at
 its orientation. The chronological computation now proves small
 prime-list suffixes, not the entire large prefix twice per checkpoint.
 All new results are candidates pending their own independent replay.
+
+## Shared growth receivers
+
+The new source targets are `CylinderRouteLibrary`, `GaussianPrefixGrowth`, `Discriminant23InnerGrowth`, and `GaussianAllFieldGrowth`. Their named theorem types, axiom audits and independent replays are the acceptance interface. The historical routes remain intact.

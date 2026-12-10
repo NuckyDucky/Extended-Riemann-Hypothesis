@@ -137,7 +137,6 @@ theorem innerCycleCoeff_bound (n : ℕ) :
       exact_mod_cast InnerMotion.common_bound (innerPrimeAction n h.1)
     nlinarith only [mul_le_mul_of_nonneg_left hh (Real.log_natCast_nonneg n)]
   · simp
-    positivity
 
 theorem innerCorrectionCoeff_bound (n : ℕ) :
     |innerCorrectionCoeff n| ≤ Λ n := by
@@ -152,13 +151,13 @@ theorem innerCorrectionCoeff_bound (n : ℕ) :
     rw [ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 23),abs_neg,
       abs_of_nonneg (Real.log_nonneg (by norm_num))]
     norm_num
-  · simpa using ArithmeticFunction.vonMangoldt_nonneg (n := n)
+  · simp
 
 private theorem mangoldt_majorant_summable (b : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hb : ∀ n, |b n| ≤ C*Λ n) : LSeriesSummable (fun n => (b n:ℂ)) 2 := by
   have hs : LSeriesSummable (fun n => (C:ℂ)*(Λ n:ℂ)) 2 := by
-    simpa only [Pi.smul_apply,smul_eq_mul] using
-      (ArithmeticFunction.LSeriesSummable_vonMangoldt (by norm_num : 1 < (2:ℂ).re)).smul (C:ℂ)
+    change LSeriesSummable ((C:ℂ) • (fun n : ℕ => (Λ n:ℂ))) 2
+    exact (ArithmeticFunction.LSeriesSummable_vonMangoldt (by norm_num : 1 < (2:ℂ).re)).smul (C:ℂ)
   rw [LSeriesSummable,← summable_norm_iff] at hs ⊢
   apply hs.of_nonneg_of_le (fun _ => norm_nonneg _)
   intro n

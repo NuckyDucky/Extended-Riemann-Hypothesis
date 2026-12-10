@@ -5,8 +5,10 @@ import CylinderPaintedPrimeWindows
 integer cutoff convention of the original cylinder. At an odd prime
 entry, no prime can leave the window at the same address. -/
 namespace PrimeHorn.InnerPaint
-open Finset
+open Finset PrimeHorn.Flip829
 noncomputable section
+set_option maxRecDepth 30000
+set_option maxHeartbeats 40000000
 
 def motionShell (m : ℕ) : Finset ℕ :=
   (range (m+1)).filter (fun p => p.Prime ∧ m < 2*p)
@@ -65,24 +67,24 @@ theorem green829_moment :
   have h (f : Move → ℤ) := motionChannel_jump (p := 829) (by decide) (by decide) f
   simp only [show (829:ℕ)-1=828 by decide,entry_classes.2.1] at h
   refine ⟨?_,?_,?_,?_⟩
-  · rw [h]
-    norm_num [moveCommon,cornerInteraction,marks,Move.mapSlot]
-  · rw [h]
-    norm_num [moveVariation,cornerInteraction,marks,Move.mapSlot]
-  · rw [h]
-    norm_num [eligibleMass]
-  · rw [h]
-    norm_num [Move.coefficient]
+  · rw [h,show moveCommon .fixed = 0 by decide +kernel]
+    simp
+  · rw [h,show moveVariation .fixed = 0 by decide +kernel]
+    simp
+  · rw [h,show eligibleMass .fixed = 1 by decide +kernel]
+    simp
+  · rw [h,show Move.coefficient .fixed = -2 by decide +kernel]
+    push_cast
     ring
 
 /-- Compare the reconstructed jump directly with the existing exact
 integer-product sign certificate (strict real cutoffs 829 and 830). -/
 theorem original_score_jump_829 : scalarScore 829-scalarScore 828 = -2*Real.log 829 := by
   unfold scalarScore productAt
-  change Real.log (∏ p ∈ activeTurns 829,p : ℕ) -
-    2*Real.log (∏ p ∈ activeFixed 829,p : ℕ) -
-    (Real.log (∏ p ∈ activeTurns 828,p : ℕ) -
-      2*Real.log (∏ p ∈ activeFixed 828,p : ℕ)) = _
+  change Real.log ((∏ p ∈ activeTurns 829,p : ℕ):ℝ) -
+    2*Real.log ((∏ p ∈ activeFixed 829,p : ℕ):ℝ) -
+    (Real.log ((∏ p ∈ activeTurns 828,p : ℕ):ℝ) -
+      2*Real.log ((∏ p ∈ activeFixed 828,p : ℕ):ℝ)) = _
   rw [active_829.1,active_829.2.1,Finset.prod_insert active_829.2.2,Nat.cast_mul]
   have h := product_comparisons (⟨7,by decide⟩ : Fin 32)
   dsimp only at h
@@ -106,7 +108,8 @@ theorem swap827_moment :
   simp only [show (827:ℕ)-1=826 by decide,entry_classes.1] at h
   constructor
   · rw [h]
-    norm_num [moveVariation,swap_three_terms]
+    rw [show moveVariation .swap = 4 by decide +kernel]
+    push_cast
     ring
   · rw [h]
     norm_num [Move.coefficient]
@@ -118,7 +121,8 @@ theorem swap839_moment :
   simp only [show (839:ℕ)-1=838 by decide,entry_classes.2.2] at h
   constructor
   · rw [h]
-    norm_num [moveVariation,swap_three_terms]
+    rw [show moveVariation .swap = 4 by decide +kernel]
+    push_cast
     ring
   · rw [h]
     norm_num [Move.coefficient]
