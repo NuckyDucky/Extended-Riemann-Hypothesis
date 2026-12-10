@@ -114,6 +114,8 @@ theorem backward_centered_prefix (N : ℕ) :
   by_cases hn : n=0
   · subst n
     simp [allFieldGaussianCoeff]
+    intro hp
+    exact ((by decide : ¬ Nat.Prime 0) hp).elim
   · simp [allFieldGaussianCoeff, GaussianCenteredHistoric.centeredDedekindPrimeScore, hn]
 
 end
