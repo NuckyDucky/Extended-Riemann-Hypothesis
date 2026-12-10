@@ -1,0 +1,83 @@
+name: Liu native intake and Step 5 arithmetic
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/liu-step5-ports.yml'
+      - 'verification/formal-target-integration/local/liu-step5/**'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/compiled.tsv'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/intake.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intake:
+    name: Check the complete native recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Reconstruct the published catalog from the frozen release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ports=verification/formal-target-integration/local/liu-step5
+          evidence=verification/formal-target-integration/evidence/liu-step5-20261210
+          packet="$RUNNER_TEMP/recovery.7z.001"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/859647921" > "$packet"
+          echo "3bec6edbf9e66e6a8b0d2b9b0edecc6a05bdba980fd60a64526d922f853377d6  $packet" | sha256sum --check
+          7z x -y "-o$RUNNER_TEMP/recovery" "$packet" > "$RUNNER_TEMP/extract.log"
+          python3 "$ports/recovery.py" index "$RUNNER_TEMP/recovery" "$RUNNER_TEMP/catalog"
+          cmp "$evidence/compiled.tsv" "$RUNNER_TEMP/catalog/compiled.tsv"
+          cmp "$evidence/intake.json" "$RUNNER_TEMP/catalog/intake.json"
+          mapfile -t modules < <(python3 -c 'import json,sys; print(*[m["module"] for m in json.load(open(sys.argv[1]))["selectedSources"]], sep="\n")' "$evidence/intake.json")
+          python3 "$ports/recovery.py" extract "$RUNNER_TEMP/recovery" "$RUNNER_TEMP/selected/source" "${modules[@]}"
+          for path in Lib/Adelic/Adeles/Basic.lean New/Reduction/Data/GeneralFieldsAndPlaces.lean; do
+            install -D "$RUNNER_TEMP/recovery/source/$path" "$RUNNER_TEMP/selected/source/$path"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: liu-step5-recovered-sources
+          path: ${{ runner.temp }}/selected
+          retention-days: 30
+          if-no-files-found: error
+  replay:
+    name: Rebuild and kernel-replay the Step 5 ports
+    needs: intake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Load pinned Mathlib
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Authenticate field suppliers and rebuild the arithmetic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/base"
+          lake env python3 -u verification/erh-backward/run_windows.py GaussianNormWitnessCells --work "$base"
+          gh run download "$GITHUB_RUN_ID" -n liu-step5-recovered-sources -D "$RUNNER_TEMP/selected"
+          lake env python3 -u verification/formal-target-integration/local/liu-step5/replay.py \
+            --recovery "$RUNNER_TEMP/selected" --out "$RUNNER_TEMP/ports" \
+            --supplier "$base/evidence/objects" --supplier "$base/suppliers"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: liu-step5-kernel-replays
+          path: ${{ runner.temp }}/ports
+          retention-days: 30
+          if-no-files-found: warn
