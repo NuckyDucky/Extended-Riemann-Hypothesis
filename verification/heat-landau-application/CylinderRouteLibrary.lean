@@ -106,7 +106,7 @@ theorem smaller_mass_second_moment {ι : Type*} (s : Finset ι) (w v : ι → �
 
 theorem combine_smaller_bounds {P N O E R : ℝ}
     (hOverlap : min P N+O≤E) (hOther : min P N≤R) :
-    min P N≤min (E-O) R :=
+    min P N ≤ min (E-O) R :=
   le_min (by linarith only [hOverlap]) hOther
 
 theorem positive_of_smaller_and_net {P N B D : ℝ}
@@ -124,7 +124,7 @@ theorem endpoint_combine {p r c A B₁ B₂ : ℝ}
   linarith only [heq,hr,le_min h₁ h₂]
 
 theorem finite_cutoff_telescope (reading : ℕ → ℝ) (N : ℕ) :
-    (∑ j ∈ range N,reading j-reading (j+1))=reading 0-reading N := by
+    (∑ j ∈ range N,(reading j-reading (j+1))) = reading 0-reading N := by
   induction N with
   | zero => simp
   | succ N ih =>
