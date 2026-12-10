@@ -1,4 +1,4 @@
-"""Compile and replay the green trajectory with its pinned Windows suppliers."""
+"""Compile and replay the green trajectory and minimal compositum with pinned Windows suppliers."""
 
 import argparse
 from hashlib import file_digest
@@ -13,6 +13,15 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 REPLAY = REPO / "verification/stable-prime-horn-all-ranks/ReplayOne.lean"
 ROOTS = {"CylinderGreenTrajectoryRankBound": 1, "CylinderGreenTrajectory": 11}
+COMPOSITUM = HERE / "minimal-compositum"
+REPLAY_SOURCES = {
+    **{HERE / f"{name}.lean": count for name, count in ROOTS.items()},
+    COMPOSITUM / "MinimalCompositumFields.lean": 7,
+    COMPOSITUM / "MinimalCompositumSplitting.lean": 3,
+    COMPOSITUM / "MinimalCompositumScore.lean": 10,
+    REPO / "verification/formal-target-integration/local/liu-step5/Step5CharacterFilter.lean": 2,
+    COMPOSITUM / "MinimalCompositumCharacters.lean": 3,
+}
 PACKET_MANIFEST = "b5681a094430c2a4fd78e823787a68576d0fe6d54788b3baab9f22113d8b3d92"
 FILE_MANIFEST = "e08906e0f0ad02bf23eb3c519d1ae5a187bab20524cf600926187896a6f33b81"
 
@@ -47,9 +56,11 @@ def verify_packet(packet):
         require(not relative.is_absolute() and ".." not in relative.parts, f"Invalid member path: {name}")
         require(sha256(packet / name) == expected, f"Packet digest mismatch: {name}")
     for name in ROOTS:
-        require(f"objects/{name}.olean" not in members, f"Packet contains a precompiled replay root: {name}")
         expected = manifest["sourceRootsToCompile"][name]
         require(sha256(HERE / f"{name}.lean") == expected, f"Canonical source digest mismatch: {name}")
+    for source in REPLAY_SOURCES:
+        require(f"objects/{source.stem}.olean" not in members,
+                f"Packet contains a precompiled replay root: {source.stem}")
     return packet, manifest, len(members)
 
 
@@ -103,13 +114,13 @@ def replay(args):
     records = {}
     print(f"Verified {member_count} packet files and {len(manifest['externalPackagePins'])} package pins.", flush=True)
 
-    for name, count in ROOTS.items():
-        source = HERE / f"{name}.lean"
+    for source, count in REPLAY_SOURCES.items():
+        name = source.stem
         obj = objects / f"{name}.olean"
         build = logs / f"{name}.build.log"
         axiom = logs / f"{name}.axioms.log"
         kernel = logs / f"{name}.replay.log"
-        run([lean, "-j1", "-DwarningAsError=true", f"--root={HERE}", "-o", str(obj), str(source)], env, build)
+        run([lean, "-j1", "-DwarningAsError=true", f"--root={source.parent}", "-o", str(obj), str(source)], env, build)
         audit = run([sys.executable, "-X", "utf8", str(HERE / "verify_axioms.py"), str(source), str(build)], env, axiom)
         require(audit == f"AXIOM_ALLOWLIST_PASS {count}", f"Unexpected axiom report count for {name}")
         replay_env = {**env, "ERH_BATCH_MODULE": name, "ERH_BATCH_OLEAN": str(obj)}
@@ -117,6 +128,7 @@ def replay(args):
         require(replay_output == f"KERNEL_REPLAY {name}", f"Unexpected kernel replay report for {name}")
         print(f"{audit}\n{replay_output}", flush=True)
         records[name] = {
+            "sourcePath": source.relative_to(REPO).as_posix(),
             "sourceSha256": sha256(source),
             "objectFiles": {p.name: sha256(p) for p in sorted(objects.glob(f"{name}.*")) if p.is_file()},
             "logFiles": {p.name: sha256(p) for p in (build, axiom, kernel)},
@@ -142,7 +154,7 @@ def main():
     try:
         replay(parser.parse_args())
     except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
-        parser.exit(1, f"Trajectory replay failed: {exc}\n")
+        parser.exit(1, f"Cylinder replay failed: {exc}\n")
 
 
 if __name__ == "__main__":

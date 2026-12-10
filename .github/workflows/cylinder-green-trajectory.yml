@@ -5,7 +5,11 @@ on:
     paths:
       - '.github/workflows/cylinder-green-trajectory.yml'
       - 'verification/ordered-mass-cylinder/CylinderGreenTrajectory*.lean'
+      - 'verification/ordered-mass-cylinder/minimal-compositum/*.lean'
       - 'verification/ordered-mass-cylinder/replay_green_trajectory.py'
+      - 'verification/ordered-mass-cylinder/verify_axioms.py'
+      - 'verification/stable-prime-horn-all-ranks/ReplayOne.lean'
+      - 'verification/formal-target-integration/local/liu-step5/Step5CharacterFilter.lean'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +30,7 @@ jobs:
           sparse-checkout: |
             verification/ordered-mass-cylinder
             verification/stable-prime-horn-all-ranks
+            verification/formal-target-integration/local/liu-step5
       - name: Install the official pinned Windows compiler
         shell: pwsh
         run: |
@@ -55,7 +60,7 @@ jobs:
             lake exe cache get Mathlib
             if ($LASTEXITCODE -ne 0) { throw 'Mathlib cache installation failed' }
           } finally { Pop-Location }
-      - name: Rebuild and replay both canonical trajectory objects
+      - name: Rebuild and replay the trajectory and minimal compositum
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
@@ -69,7 +74,7 @@ jobs:
           $lean = (elan which lean).Trim()
           if ((Get-FileHash -LiteralPath $lean).Hash -ne 'ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea') { throw 'Unexpected native compiler binary' }
           python -X utf8 verification/ordered-mass-cylinder/replay_green_trajectory.py --packet $packet --lean $lean --packages "$env:RUNNER_TEMP/trajectory-lake/.lake/packages" --out "$env:RUNNER_TEMP/trajectory"
-          if ($LASTEXITCODE -ne 0) { throw 'Trajectory verification failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder verification failed' }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
