@@ -3,6 +3,7 @@ import GaussianRelativeRiesz
 import LiuCutoffTelescope
 import DedekindRelativeRampArea
 import FactorialTwoCutoffIndex
+import HistoricalRelativePrimeError
 
 /-! Integer readings of the historical Liu potential in the absolute and
 relative Dedekind receivers. The integer-step calculation in CylinderLiuCutoff
@@ -98,6 +99,23 @@ theorem backward_relative_full_cutoff (c : ℝ) (n : ℕ) :
   change numberFieldMangoldt L j - numberFieldMangoldt K j = Λ j * relativeRampWeight K L j at h
   rw [mul_neg, ← h]
   by_cases hp : j.Prime <;> simp [hp]
+
+/-- Uniform cost of recovering the prime-only relative prefix from a full
+Liu reading. The historical estimate holds for every exponent above one half. -/
+theorem backward_relative_cutoff_power_error {σ : ℝ} (hσ : 1/2 < σ) (c : ℝ) :
+    ∃ C ≥ (0 : ℝ), ∀ n : ℕ, 1 ≤ n →
+      |historicalCutoffPrefix (fun j ↦ -relativeRampWeight K L j) c n -
+        (signedPrefix (allFieldGaussianCoeff L) n - signedPrefix (allFieldGaussianCoeff K) n)| ≤
+        C * Real.exp (σ * Real.log n) := by
+  obtain ⟨C, hC, h⟩ := HistoricalRelativePrimeError.relativeDedekindPrimePrefix_error K L hσ
+  refine ⟨C, hC, fun n hn ↦ ?_⟩
+  rw [historicalCutoffPrefix_eq, backward_relative_prime_prefix]
+  have coeff (j : ℕ) : Λ j * -relativeRampWeight K L j =
+      numberFieldMangoldt K j - numberFieldMangoldt L j := by
+    have hrel := relative_mangoldt_residue_identity K L j
+    change numberFieldMangoldt L j - numberFieldMangoldt K j = Λ j * relativeRampWeight K L j at hrel
+    rw [mul_neg, ← hrel, neg_sub]
+  simpa only [coeff] using h n hn
 
 /-- The positive L-minus-K Riesz reading has center γK - γL. -/
 theorem backward_relative_riesz_cutoff {x : ℝ} (hx : 0 < x) (γK γL : ℝ) :
@@ -239,6 +257,7 @@ end FieldTarget
 #print axioms FieldTarget.backward_prefix_eq_cutoff
 #print axioms FieldTarget.backward_relative_prime_prefix
 #print axioms FieldTarget.backward_relative_full_cutoff
+#print axioms FieldTarget.backward_relative_cutoff_power_error
 #print axioms FieldTarget.backward_relative_riesz_cutoff
 #print axioms FieldTarget.backward_quotient_log_eq_cutoff
 #print axioms FieldTarget.backward_cutoff_cell_power_iff
