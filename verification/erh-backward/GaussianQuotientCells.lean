@@ -69,7 +69,7 @@ def historicalQuotientCenteredCell (θ : 𝓞 K) (m : ℕ) : ℝ :=
   else historicalFactorialCenteredCell K θ m
 
 theorem historicalQuotientCenteredCell_eq (θ : 𝓞 K)
-    (hθ : 0 < RingOfIntegers.exponent θ) (m : ℕ) :
+    (_hθ : 0 < RingOfIntegers.exponent θ) (m : ℕ) :
     historicalQuotientCenteredCell K θ m = historicalFactorialCenteredCell K θ m := by
   by_cases hm : max 4 (2 * RingOfIntegers.exponent θ) ≤ m
   · rw [historicalQuotientCenteredCell, ite_eq_left hm, historicalFactorialCenteredCell,
