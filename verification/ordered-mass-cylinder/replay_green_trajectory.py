@@ -42,6 +42,7 @@ REPLAY_SOURCES = {
     PAINT / "CylinderCubeProbe.lean": 10,
     PAINT / "CylinderSquareProbe.lean": 9,
     PAINT / "CylinderCornerInteraction.lean": 5,
+    PAINT / "CylinderCenteredCornerDisk.lean": 5,
     PAINT / "CylinderPaintedPrimeWindows.lean": 8,
     HERE / "OrientedSexticPlanimeter.lean": 8,
     HERE / "OrientedDisplayPlaces.lean": 3,
