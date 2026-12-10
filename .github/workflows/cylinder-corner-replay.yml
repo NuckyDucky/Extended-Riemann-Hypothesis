@@ -6,6 +6,7 @@ on:
       - '.github/workflows/cylinder-corner-replay.yml'
       - 'docs/figures/prime-cylinder-corner-replay.html'
       - 'docs/figures/smooth-cylinder-replay.html'
+      - 'docs/figures/dual-green-marker-windows.html'
       - 'docs/figures/sextic-cylinder-2026-12-02.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*smooth*'
@@ -14,6 +15,9 @@ on:
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_late_envelopes.py'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*cycle*paint*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*paint*trails*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*dual*green*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*green*cycle*forecast*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*green*exit*forecast*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/sextic-primes-to-120.original.html'
   workflow_dispatch:
 permissions:
@@ -38,6 +42,7 @@ jobs:
           node check_smooth_window_replay.cjs
           node check_smooth_cylinder_pythagoras.cjs late-cylinder-excerpts.json
           node check_late_paint_trails.cjs
+          node -e "const fs=require('fs'), assert=require('assert/strict'); const html=fs.readFileSync('../../../../docs/figures/dual-green-marker-windows.html','utf8'); assert.deepEqual(JSON.parse(html.match(/id=\x22dg-data\x22>([^<]+)/)[1]),require('./dual-green-windows.json').bands)"
   late-windows:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -52,6 +57,9 @@ jobs:
           g++ -std=c++17 -O3 scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan-late-cylinder"
           "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv"
           python3 check_late_cycle_paint.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
+          python3 check_dual_green_windows.py "$RUNNER_TEMP/late.tsv" --check
+          python3 check_green_cycle_forecast.py "$RUNNER_TEMP/late.tsv" --check
+          python3 check_green_exit_forecast.py "$RUNNER_TEMP/late.tsv"
           python3 check_late_cylinder.py "$RUNNER_TEMP/late.tsv" --original-html sextic-primes-to-120.original.html --check
           node check_descending_cylinder.cjs "$RUNNER_TEMP/scan-late-cylinder"
           python3 check_late_envelopes.py "$RUNNER_TEMP/late.tsv" --check
