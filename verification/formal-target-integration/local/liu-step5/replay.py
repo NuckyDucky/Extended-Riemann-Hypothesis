@@ -12,7 +12,7 @@ from recovery import EVIDENCE, HERE, module_path, read, require, sha, verified, 
 REPO = HERE.parents[3]
 COMPILER = "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
 MATHLIB = "56a005855ea17e0b0958f73ec801ae140b0a1679"
-PORTS = ["LiuStepFive", "LiuSplitComparison", "Step5PrimeSupport"]
+PORTS = ["LiuStepFive", "LiuSplitComparison", "Step5PrimeSupport", "Step5CharacterFilter"]
 CHECKER = REPO / "verification/stable-prime-horn-all-ranks/ReplayOne.lean"
 AUDITOR = REPO / "verification/ordered-mass-cylinder/verify_axioms.py"
 
