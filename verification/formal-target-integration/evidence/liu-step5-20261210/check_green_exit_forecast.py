@@ -10,6 +10,8 @@ from pathlib import Path
 STARTS = [2**25, 2**26, 2**27, 240_000_000]
 WIDTH = 16_384
 HORIZON = 64
+CROSSING_START, CROSSING_END = 1_000_000, 1_065_536
+CROSSING_EXAMPLES = {1_017_026, 1_041_218}
 SCORE_EPSILON = 1e-7
 METHODS = ["persistence", "lastSlope", "lastCurvature", "scheduledExits"]
 RECEIPT = Path(__file__).with_name("green-exit-forecast.json")
@@ -18,13 +20,19 @@ RECEIPT = Path(__file__).with_name("green-exit-forecast.json")
 @dataclass
 class Band:
     start: int
-    initial_score: float = 0
-    entry: list = field(default_factory=lambda: [0.0] * (WIDTH + 2 * HORIZON + 1))
-    exit: list = field(default_factory=lambda: [0.0] * (WIDTH + 2 * HORIZON + 1))
+    width: int = WIDTH
+    history: int = 2 * HORIZON
+    initial_score: float = field(default=0, init=False)
+    entry: list[float] = field(init=False)
+    exit: list[float] = field(init=False)
+
+    def __post_init__(self):
+        self.entry = [0.0] * (self.width + self.history + 1)
+        self.exit = [0.0] * (self.width + self.history + 1)
 
     def add_prime(self, prime, weight):
-        oldest = self.start - 2 * HORIZON
-        end = self.start + WIDTH
+        oldest = self.start - self.history
+        end = self.start + self.width
         if prime <= oldest < 2 * prime:
             self.initial_score += weight
         if oldest < prime <= end:
@@ -36,6 +44,8 @@ class Band:
 def read_scan(scan):
     digest = hashlib.sha256()
     bands = [Band(start) for start in STARTS]
+    crossings = Band(CROSSING_START, CROSSING_END - CROSSING_START, history=0)
+    all_bands = [*bands, crossings]
     summary = None
     with scan.open("rb") as source:
         for raw in source:
@@ -45,14 +55,14 @@ def read_scan(scan):
                 _, p, coefficient = line.split(b"\t")
                 prime = int(p)
                 weight = int(coefficient) * math.log(prime)
-                for band in bands:
+                for band in all_bands:
                     band.add_prime(prime, weight)
             if line.startswith(b"end\t"):
                 _, cutoff, count, slots = line.split(b"\t")
                 summary = (int(cutoff), int(count), slots.decode("ascii"))
     if summary != (254_803_968, 13_927_652, "210"):
         raise ValueError(f"unexpected end of full late cylinder scan: {summary}")
-    return bands, digest.hexdigest()
+    return bands, digest.hexdigest(), crossings
 
 
 def sign(value):
@@ -100,7 +110,53 @@ class Error:
         }
 
 
-def compare(bands, source_hash):
+def one_step_crossings(band):
+    even_endpoints = even_exits = actual_flips = exact_exit_flips = 0
+    examples = []
+    before = band.initial_score
+    for offset in range(1, band.width + 1):
+        cutoff = band.start + offset
+        entry, exit_ = band.entry[offset], band.exit[offset]
+        prefix_forecast = before + exit_
+        after = before + entry + exit_
+        flip = sign(before) != sign(after)
+        actual_flips += flip
+        if cutoff % 2 == 0:
+            even_endpoints += 1
+            if entry != 0 or prefix_forecast != after:
+                raise ValueError(f"even-endpoint forecast mismatch at {cutoff}")
+            if exit_:
+                even_exits += 1
+                exact_exit_flips += flip
+                if cutoff in CROSSING_EXAMPLES and flip:
+                    examples.append({
+                        "cutoff": cutoff,
+                        "exitingPrime": cutoff // 2,
+                        "before": round(before, 8),
+                        "exitChange": round(exit_, 8),
+                        "prefixForecast": round(prefix_forecast, 8),
+                        "after": round(after, 8),
+                    })
+        before = after
+    if {row["cutoff"] for row in examples} != CROSSING_EXAMPLES:
+        raise ValueError("missing archived example of an exact exit sign flip")
+    return {
+        "status": "Known crossing neighborhood, separate from the fixed-64 comparison",
+        "start": band.start,
+        "end": band.start + band.width,
+        "forecastCount": band.width,
+        "cutoff": "At event k compare the half-integer scores at k-1/2 and k+1/2",
+        "rule": "An even k above 2 has no incoming prime. Apply the previously known exit k/2.",
+        "evenEndpointsWithExactForecast": even_endpoints,
+        "evenEndpointsWithNonzeroExit": even_exits,
+        "actualSignFlips": actual_flips,
+        "exactForecastSignFlipsAtEvenExits": exact_exit_flips,
+        "otherSignFlips": actual_flips - exact_exit_flips,
+        "examples": examples,
+    }
+
+
+def compare(bands, source_hash, crossings):
     totals = {method: Error() for method in METHODS}
     by_band = []
     actual_flips = changed_scores = changed_exits = changed_entries = 0
@@ -189,6 +245,7 @@ def compare(bands, source_hash):
         },
         "metrics": {m: totals[m].summarize(count) for m in METHODS},
         "byBand": by_band,
+        "oneStepCrossings": one_step_crossings(crossings),
     }
 
 
