@@ -1,8 +1,11 @@
 import CylinderAnchoredAbel
+import CylinderGreenTrajectoryRankBound
+import S3PrimePowerHarvest
 import SexticGreenRotations
 
 namespace PrimeHorn.PrimePair
 open FieldTarget OrderedMass Finset SuperZetaResearch.LiuComparison
+open private s3_power_checks permSign from S3PrimePowerHarvest
 open scoped Classical
 noncomputable section
 
@@ -33,7 +36,14 @@ theorem nongreen_signed_nonneg (P : PlaceChoices) (p : ℕ)
   · have hne : decodedPrimeTrace P p ≠ 2 := fun h => hn ⟨hp,h⟩
     have hall : ∀ g : Equiv.Perm (Fin 3),
         s3StandardTrace g = -1 ∨ s3StandardTrace g = 0 ∨
-          s3StandardTrace g = 2 := by decide +kernel
+          s3StandardTrace g = 2 := by
+      intro g
+      rw [(s3_power_checks g).2.2.2.2.2]
+      by_cases h : g = 1
+      · subst g
+        simp [permSign]
+      · simp [h]
+        split_ifs <;> omega
     have htrace : decodedPrimeTrace P p = -1 ∨ decodedPrimeTrace P p = 0 ∨
         decodedPrimeTrace P p = 2 := by
       unfold decodedPrimeTrace
@@ -172,7 +182,7 @@ theorem optimal_residual_le_green_join (P : PlaceChoices) {N : ℕ}
   obtain ⟨z,hz,hopt⟩ := optimal_shift_residual P ha hab hN
   refine ⟨z,hz,fun s => ?_⟩
   have h1 := (hopt s).trans (residual_le_green_cell_moment P s ha hab hN)
-  have h2 := AllRanks.area_le_marker_join_and_drift P ha hab
+  have h2 := TrajectoryCompatibility.area_le_marker_join_and_drift P ha hab
   dsimp only at h2
   linarith only [h1,h2]
 

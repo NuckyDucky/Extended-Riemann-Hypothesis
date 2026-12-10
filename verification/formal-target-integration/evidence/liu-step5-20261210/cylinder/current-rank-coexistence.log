@@ -1,0 +1,25 @@
+PrimeHorn.AllRanks.area_le_marker_join_and_drift (P : PrimeHorn.PlaceChoices) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+  have N := ⌊Real.exp b⌋₊ + 1;
+  have t := PrimeHorn.AllRanks.cut P a b N;
+  PrimeHorn.AllRanks.area P a b ≤
+    (PrimeHorn.joinCost (Finset.range (N + 1)) fun i => PrimeHorn.leftScoreNet P N (t i) (t (i + 1))) +
+      2 * ∑ i ∈ Finset.range (N + 1), PrimeHorn.blockDriftBound (t i) (t (i + 1))
+PrimeHorn.TrajectoryCompatibility.area_le_marker_join_and_drift (P : PrimeHorn.PlaceChoices) {a b : ℝ} (ha : 0 ≤ a)
+  (hab : a ≤ b) :
+  have N := ⌊Real.exp b⌋₊ + 1;
+  have t := PrimeHorn.AllRanks.cut P a b N;
+  PrimeHorn.AllRanks.area P a b ≤
+    (PrimeHorn.joinCost (Finset.range (N + 1)) fun i => PrimeHorn.leftScoreNet P N (t i) (t (i + 1))) +
+      2 * ∑ i ∈ Finset.range (N + 1), PrimeHorn.blockDriftBound (t i) (t (i + 1))
+PrimeHorn.PrimePair.optimal_residual_le_green_join (P : PrimeHorn.PlaceChoices) {N : ℕ} {a b : ℝ} (ha : 0 ≤ a)
+  (hab : a ≤ b) (hN : Real.exp b < ↑N) :
+  have M := ⌊Real.exp b⌋₊ + 1;
+  have t := PrimeHorn.AllRanks.cut P a b M;
+  ∃ z ∈ PrimeHorn.PrimePair.cellCandidates N,
+    ∀ (s : ℝ),
+      min (PrimeHorn.PrimePair.gross N PrimeHorn.PrimePair.positiveWeight a b)
+            (PrimeHorn.PrimePair.gross N PrimeHorn.PrimePair.negativeWeight a b) -
+          PrimeHorn.PrimePair.overlap (PrimeHorn.PrimePair.shiftedAllocation N z) a b ≤
+        (PrimeHorn.joinCost (Finset.range (M + 1)) fun i => PrimeHorn.leftScoreNet P M (t i) (t (i + 1))) +
+            2 * ∑ i ∈ Finset.range (M + 1), PrimeHorn.blockDriftBound (t i) (t (i + 1)) +
+          PrimeHorn.PrimePair.greenCellMoment P N a b s
