@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/erh-cylinder-smoothing-lean.yml'
       - 'verification/ordered-mass-cylinder/CylinderSmoothingBound.lean'
+      - 'verification/cylinder-painting-research/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -62,3 +63,69 @@ jobs:
           path: ${{ runner.temp }}/evidence/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+  quaternion-research:
+    name: Quaternion ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile audit and independently replay exact source
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/quaternion"
+          mkdir -p "$out/objects" "$out/source" "$out/logs"
+          git rev-parse HEAD > "$out/commit.txt"
+          cp lean-toolchain lake-manifest.json "$out/"
+          lean --version | tee "$out/compiler.txt"
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHorn.lean)" = c6e5e30f669e6deae3a7672d71003717d08f0432
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean)" = 1b2823c590bd12992d2bb7ad7a2e1b50fd5a12b4
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornCoordinates.lean)" = 65923935358849a690e7235c064c2f1209b5e267
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFlipData.lean)" = d26cb1c31c03f93c84dd2c5a0036f57f2c8befb7
+          lake env bash -c '
+            set -euo pipefail
+            out="$1"
+            export LEAN_PATH="$out/objects:${LEAN_PATH:-}"
+            original="validation/dottie-score/dedekind-mixed-theta"
+            current="verification/cylinder-painting-research"
+            case "$TARGET" in
+              CylinderCubeProbe|CylinderSquareProbe) mods="PrimeHorn $TARGET" ;;
+              CylinderCornerInteraction) mods="PrimeHornFrobenius $TARGET" ;;
+              CylinderProbeGeometry) mods="PrimeHorn PrimeHornFrobenius PrimeHornCoordinates CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
+              CylinderPaintedPrimeWindows) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction $TARGET" ;;
+              *) exit 1 ;;
+            esac
+            for mod in $mods; do
+              src="$current/$mod.lean"
+              if [[ ! -f "$src" ]]; then src="$original/$mod.lean"; fi
+              cp "$src" "$out/source/"
+              lean -j1 -M10000 --tstack=400000 --root="$PWD/$(dirname "$src")" -o "$out/objects/$mod.olean" "$src" 2>&1 | tee "$out/logs/$mod.build.log"
+              python3 verification/ordered-mass-cylinder/verify_axioms.py "$src" "$out/logs/$mod.build.log" | tee "$out/logs/$mod.axioms.log"
+              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 -M10000 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
+              test "$(cat "$out/logs/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+            done
+          ' _ "$out"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6fb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: quaternion-research-${{ matrix.target }}
+          path: ${{ runner.temp }}/quaternion
+          if-no-files-found: warn
+          retention-days: 30
