@@ -10,10 +10,26 @@ on:
       - 'verification/ordered-mass-cylinder/verify_axioms.py'
       - 'verification/stable-prime-horn-all-ranks/ReplayOne.lean'
       - 'verification/formal-target-integration/local/liu-step5/Step5CharacterFilter.lean'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_restricted_area.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_rational_riesz.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/restricted-positive-areas.json'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  restricted-area:
+    name: Recompute the restricted positive areas
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/formal-target-integration/evidence/liu-step5-20261210
+      - name: Enclose every cell in the eight fixed-width log windows
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: |
+          python3 check_restricted_area.py
+          git diff --exit-code -- restricted-positive-areas.json
   trajectory:
     runs-on: windows-2025
     timeout-minutes: 115

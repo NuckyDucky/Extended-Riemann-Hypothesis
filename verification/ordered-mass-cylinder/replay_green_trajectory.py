@@ -21,6 +21,7 @@ REPLAY_SOURCES = {
     COMPOSITUM / "MinimalCompositumScore.lean": 10,
     REPO / "verification/formal-target-integration/local/liu-step5/Step5CharacterFilter.lean": 2,
     COMPOSITUM / "MinimalCompositumCharacters.lean": 3,
+    COMPOSITUM / "MinimalCompositumFiniteCells.lean": 3,
 }
 PACKET_MANIFEST = "b5681a094430c2a4fd78e823787a68576d0fe6d54788b3baab9f22113d8b3d92"
 FILE_MANIFEST = "e08906e0f0ad02bf23eb3c519d1ae5a187bab20524cf600926187896a6f33b81"
