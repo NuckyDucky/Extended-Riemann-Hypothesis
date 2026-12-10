@@ -22,3 +22,11 @@ Anchor: `FieldTarget.supplied_erh_of_all_field_gaussian_areas`, clean replay run
 ## Outputs
 
 The audit job stores the complete tracked-source census, lexical declaration index, route-candidate index, historical receipt text and coverage summary. The separate Lean job uses the existing Gaussian runner and exact verified dependencies, without altering its active plan; it publishes build/axiom/replay receipts and source hashes. A clean audit index alone is not a Lean certificate.
+
+## Historical centered cell transport
+
+Certified before this batch: GaussianBackwardWindows, run 48469457862 job 148889680446, all eleven axioms clean; GaussianAllFieldGrowth, run 48470515122 job 148893260303, clean replay. Historical DyadicCellArea, DedekindPrimeAreaFinite, DedekindGaloisSplitCells, and DedekindCenteredPrimeArea are recorded in verification/stable-cutoff-frontier/manifest.json, and their exact sources are registered in verification/stable-prime-horn-all-ranks/pinned-inputs.json. Historical AllFieldGreenRanks and CylinderDyadicWindows have source-bound archived replays; their cofinal conclusions are not substituted for Gaussian budgets.
+
+GaussianHistoricalCells imports the historical centered-cell closure and both certified Gaussian receivers. It tests the exact dyadic prefix/cell identity, the old residue-degree product with the integer baseline restored, the Galois split-cell identity after the original discriminant cutoff, and the corresponding historical cofinal cell-area equivalence. It additionally tests two routes to the Section 7 budget: the sufficient global cell-power bound and finite historical cell envelopes. Each retains its explicit hypotheses. The historical cofinal cell-area equivalence does not assert that a cofinal cell-area bound alone controls raw Gaussian area. All new statements are candidates until clean replay; this batch does not claim any arithmetic growth estimate.
+
+Relative Riesz / two-cutoff and factorial/GCD masks, Liu's telescope and the historical green-rank grouping remain in the ledger as separate supplier families; further bridges require exact coefficient, centering, sign, and cutoff transport, not just matching names.
