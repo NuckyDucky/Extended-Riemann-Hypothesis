@@ -57,7 +57,7 @@ theorem powerEnvelope_zero (C a : ℝ) : powerEnvelope C a 0=0 := by
   simp [powerEnvelope]
 
 theorem powerEnvelope_prefix {C a : ℝ} (hC : 0≤C) (ha : 0<a) (ha1 : a≤1) (N : ℕ) :
-    C*(N:ℝ)^a≤signedPrefix (powerEnvelope C a) N := by
+    C*(N:ℝ)^a≤ signedPrefix (powerEnvelope C a) N := by
   by_cases hN : N=0
   · subst N
     simp [signedPrefix,powerEnvelope,Real.zero_rpow ha.ne']
@@ -108,7 +108,7 @@ private theorem raw_reading_sum {b : ℕ → ℝ} (hb0 : b 0=0) (t : ℝ) :
 theorem prefix_dominance_gaussian {b c : ℕ → ℝ} {B C : ℝ}
     (hb0 : b 0=0) (hc0 : c 0=0)
     (hb : ∀ n, |b n|≤B*(n:ℝ)) (hc : ∀ n, |c n|≤C*(n:ℝ))
-    (hP : ∀ n, signedPrefix b n≤signedPrefix c n) (u : ℝ) :
+    (hP : ∀ n, signedPrefix b n≤ signedPrefix c n) (u : ℝ) :
     logGaussian b u≤logGaussian c u := by
   let t := Real.exp (-u)
   have ht : 0<t := Real.exp_pos _
@@ -181,6 +181,7 @@ theorem gaussian_area_of_subexp_upper {b : ℕ → ℝ}
     intro κ _ _
     refine ⟨1,by norm_num,fun t => ⟨max t 0,le_max_left _ _,le_max_right _ _,?_⟩⟩
     simp
+    positivity
   have hA := CylinderSmoothing.cofinal_area_transfer (logGaussian b) (fun _ => 0)
     (logGaussian_positive_integrable hb) hg he hzero
   intro κ hk hk'

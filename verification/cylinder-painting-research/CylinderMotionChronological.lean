@@ -25,10 +25,18 @@ theorem opposite_oriented_swaps :
     ACshell 839-ACshell 838 = -2*Real.log 839 := by
   obtain ⟨a,_,c,d,_,f⟩ := swap_827_839_channels
   constructor
-  · rw [show (826:ℕ)=827-1 by decide,AC_entry (by decide) (by decide),ACweight,a,c]
-    norm_num <;> ring
-  · rw [show (838:ℕ)=839-1 by decide,AC_entry (by decide) (by decide),ACweight,d,f]
-    norm_num <;> ring
+  · calc
+      ACshell 827 - ACshell 826 = ACweight 827 :=
+        AC_entry (p := 827) (by decide) (by decide)
+      _ = 2 * Real.log 827 := by
+        rw [ACweight,a,c]
+        norm_num <;> ring
+  · calc
+      ACshell 839 - ACshell 838 = ACweight 839 :=
+        AC_entry (p := 839) (by decide) (by decide)
+      _ = -2 * Real.log 839 := by
+        rw [ACweight,d,f]
+        norm_num <;> ring
 
 theorem oriented_moments_distinct :
     0 < ACshell 827-ACshell 826 ∧ ACshell 839-ACshell 838 < 0 := by
