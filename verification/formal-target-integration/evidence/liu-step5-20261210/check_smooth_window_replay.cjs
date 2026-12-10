@@ -21,11 +21,30 @@ if(process.argv.includes('--embed')) {
 assert(source.includes(dataLine));
 const math=source.slice(source.indexOf('  const clamp ='),source.indexOf('  const endX ='));
 function load(preset) {
-  return vm.runInNewContext(math+';({r:routes.up,routes,rotate,poseAt,start,radius,windowVolume,moves})',
+  return vm.runInNewContext(math+';({r:routes.up,routes,rotate,poseAt,start,radius,windowVolume,moves,readPaint,paintProbes,multiply})',
     {preset,primeSelect:{add(){}},Option:class{}});
 }
 function close(a,b,tol=1e-8) {assert(Math.abs(a-b)<tol,`${a} vs ${b}`);}
 const original=load(null);
+function sameQuaternion(actual,expected) {
+  assert.equal(actual.length,4);
+  expected.forEach((v,n)=>close(actual[n],v));
+}
+const unitMarks=[[0,1,-1,0],[0,0,1,1],[0,-1,0,-1]].map(q=>q.map(x=>x/Math.sqrt(2)));
+for (const [n,mark] of unitMarks.entries()) {
+  sameQuaternion(original.readPaint(original.start,String(n),[],'hamilton')[0],mark);
+}
+for (const mode of ['roots','seven']) {
+  const [I,J]=original.paintProbes(mode), mul=original.multiply;
+  const cube=mul(mul(I,I),I), square=mul(J,J);
+  sameQuaternion(cube, square);
+  sameQuaternion(cube,mode==='roots'?[0,-1,0,0]:mul(I,J.map((v,n)=>n?-v:v)));
+}
+const unitQ=[1,0,0,0];
+const [wI,wJ]=original.paintProbes('scaled'), wK=[0,0,0,1/Math.sqrt(3)];
+for (const [axis,weight] of [[wI,1],[wJ,2],[wK,3]]) {
+  sameQuaternion(original.multiply(axis,axis).map(n=>weight*n),unitQ.map(n=>-n));
+}
 for(const [p,move] of Object.entries(original.moves)) {
   if(+p===120)continue;
   const key=move.angle===0?(+p===23?'ramified':'fixed'):move.color==='swap'?'swap':move.angle>0?'+':'-';
@@ -37,6 +56,25 @@ function lead(m,x,k,kind) {
 }
 for(const [index,e] of [null,...examples].entries()){
   const m=load(e),focus=e?e.focus:50.1015;
+  for (const route of Object.values(m.routes)) {
+    for (const windows of [route.steps,route.windows]) {
+      for (const t of [0,.137,.5,(focus-route.first)/(route.last-route.first),.931,1]) {
+        const pose=m.poseAt(windows,t), vectors=route.initial.map(p=>m.rotate(pose,p));
+        for (const mode of ['hamilton','scaled','roots','seven']) {
+          const read=(target,weights)=>m.readPaint(vectors,target,weights,mode);
+          for (const value of read('mix',[1,1,1])) sameQuaternion(value,[0,0,0,0]);
+          const [Q,L,R,even,odd]=read('mix',[2,-1,.5]);
+          close(Math.hypot(...Q)**2,(3**2+1.5**2+1.5**2)/2);
+          L.forEach((v,n)=>{close(even[n]+odd[n],v);close(even[n]-odd[n],R[n]);});
+          for (const target of ['0','1','2']) close(Math.hypot(...read(target,[])[0]),1);
+          if (mode==='hamilton') {
+            const [w,x,y,z]=Q;
+            sameQuaternion(even,[0,-y,-x,0]); sameQuaternion(odd,[z,0,0,w]);
+          }
+        }
+      }
+    }
+  }
   for(const kind of ['sequential','blended']){
     const span=e?[e.lo,e.hi]:[2,120];
     for(let j=0;j<=80;j++){

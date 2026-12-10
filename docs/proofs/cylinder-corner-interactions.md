@@ -128,3 +128,17 @@ The quaternion formulas and the all-index comparison in this note are written de
 ```sh
 python validation/prime-cylinder/corner_interactions.py 59 60 829 830 --window 821 853 --check 10000
 ```
+
+## Unit paint on the moving corners
+
+Divide the original three marks by their common length $\sqrt 2$ to obtain $q,r,s$. In the replay the positive rail axis corresponds to the oriented unit normal $(-i-j+k)/\sqrt 3$, and the initial A corner corresponds to $q$. This fixes a single frame for both orders. All three marks rotate together and $q+r+s=0$ throughout. For real weights and $Q=a_1q+b_1r+c_1s$,
+
+$$
+\|Q\|^2=\tfrac12\big((a_1-b_1)^2+(b_1-c_1)^2+(c_1-a_1)^2\big).
+$$
+
+The three pairwise inner products stay at $-1/2$ under rotation. Equal weights erase the input before either probe acts. Unequal fixed weights retain direction while the input length stays fixed.
+
+For Hamilton axes and $Q=w+xi+yj+zk$, the half-sum of $iQj$ and $jQi$ is $-yi-xj$. Their half-difference is $z+wk$. Applied to the existing arithmetic quaternion in `CylinderPaintedPrimeWindows`, the latter's $k$ coefficient recovers the scalar score with its original sign. Applying the same probes to an individual corner uses $w=0$. To recover the unnormalized arithmetic scale after normalizing an arithmetic quaternion one must also retain its norm (and handle zero separately).
+
+The replay also compares scaled probes $I=i,J=j/\sqrt 2$ (with $K=k/\sqrt 3$), the previously defined cubic and square roots of $-i$, and a seven-cycle. In the last case $I^3=J^2=IJ^{-1}$ forces $J=I^{-2}$ and $I^7=1$ in any group. The replay uses $I=\exp(2\pi i/7)$ and $J=I^{-2}$. These probes commute with each other, though either can fail to commute with the intervening paint. The historical pair instead has $I^3=J^2=-i$. A bound on the arithmetic endpoint scores on cofinally late windows remains open. [Lean identities](../../verification/cylinder-painting-research/CylinderUnitCornerPaint.lean) · [Arithmetic window at 829](../../verification/cylinder-painting-research/CylinderPaintedPrimeWindows.lean)

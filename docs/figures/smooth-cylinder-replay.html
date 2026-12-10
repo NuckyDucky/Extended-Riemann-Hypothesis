@@ -64,6 +64,27 @@
     </div>
   </div>
   <p id="spx-factorization" class="spx-factors text-small tabular-nums" aria-live="polite"></p>
+  <section aria-labelledby="paint-heading">
+    <h3 id="paint-heading">Quaternion paint</h3>
+    <div class="viz-controls">
+      <label class="form-label">Ordered probes<select class="form-select" id="paint-probe">
+        <option value="hamilton">Hamilton i, j</option>
+        <option value="scaled">Weighted axes · I² = 2J² = 3K²</option>
+        <option value="roots">Spire roots · I³ = J² = −i</option>
+        <option value="seven">Seven-cycle · I³ = J² = IJ⁻¹</option>
+      </select></label>
+      <label class="form-label">Read paint from<select class="form-select" id="paint-target">
+        <option value="mix">Weighted sum · a₁q + b₁r + c₁s</option>
+        <option value="0" selected>A · q</option><option value="1">B · r</option><option value="2">C · s</option>
+      </select></label>
+    </div>
+    <div class="viz-controls" id="paint-weights" hidden></div>
+    <div class="table-responsive"><table class="table table-sm tabular-nums">
+      <caption>Paint components in order (real, i, j, k)</caption>
+      <thead><tr><th scope="col">Reading</th><th scope="col" id="paint-left"></th><th scope="col" id="paint-right"></th></tr></thead>
+      <tbody id="paint-values"></tbody>
+    </table></div>
+  </section>
   <p id="spx-score" class="text-small tabular-nums"></p>
   <figure class="spx-circle">
     <svg viewBox="0 0 220 115" role="img" aria-label="A semicircle of radius one. The moving dot shows the blended corner's signed lead and perpendicular distance.">
@@ -168,6 +189,30 @@
   function rotate([scalar, ...axis], v) {
     const w = cross(axis, v);
     return add(v, scale(add(scale(w, scalar), cross(axis, w)), 2));
+  }
+
+  // Identify the model's reference triangle with the original marks in their own frame.
+  // The rail is the oriented face normal, and the initial A corner points along model j.
+  const paintJ = unit([1,-1,0]);
+  const paintI = unit([-1,-1,1]);
+  const paintK = cross(paintI, paintJ);
+  function cornerPaint(vector) {
+    const [x,y,z] = unit(vector);
+    return [0, ...add(scale(paintI,x), add(scale(paintJ,y), scale(paintK,z)))];
+  }
+  function paintProbes(mode) {
+    if (mode === 'roots') return [rotor(i,-Math.PI/3), rotor(i,-Math.PI/2)];
+    if (mode === 'seven') return [rotor(i,4*Math.PI/7), rotor(i,-8*Math.PI/7)];
+    return [[0,...i], [0,0,mode === 'scaled' ? Math.SQRT1_2 : 1,0]];
+  }
+  function readPaint(vectors, target, weights, mode) {
+    const corners = vectors.map(cornerPaint);
+    const Q = target === 'mix'
+      ? corners[0].map((_,d)=>corners.reduce((sum,q,n)=>sum+weights[n]*q[d],0))
+      : corners[Number(target)];
+    const [I,J] = paintProbes(mode);
+    const L = multiply(multiply(I,Q),J), R = multiply(multiply(J,Q),I);
+    return [Q,L,R,L.map((v,n)=>(v+R[n])/2),L.map((v,n)=>(v-R[n])/2)];
   }
 
   const radius = .85;
@@ -406,6 +451,22 @@
     });
   }
   setOrder('compare');
+  const probeSelect = root.querySelector('#paint-probe'), targetSelect = root.querySelector('#paint-target');
+  const weightGroup = root.querySelector('#paint-weights');
+  const weights = ['a₁','b₁','c₁'].map(name=>{
+    const label = document.createElement('label'), input = document.createElement('input');
+    label.className='form-label'; label.append(name);
+    input.type='number'; input.step='any'; input.value='1'; input.className='form-control';
+    label.append(input); weightGroup.append(label); return input;
+  });
+  const paintCells = ['Input Q','L = IQJ','R = JQI','(L + R)/2','(L − R)/2'].map(name=>{
+    const row = root.querySelector('#paint-values').insertRow(), title = document.createElement('th');
+    title.scope='row'; title.textContent=name; row.append(title);
+    return [row.insertCell(),row.insertCell()];
+  });
+  for (const control of [probeSelect,targetSelect,...weights]) control.addEventListener('input',()=>{
+    weightGroup.hidden=targetSelect.value!=='mix'; save(); requestDraw();
+  });
   function updateDisk() {
     for(const route of Object.values(routes)) {
       route.volumeProfiles.sequential=buildVolumeProfile(route.steps,diskSelect.selectedIndex,route.initial);
@@ -781,6 +842,16 @@
       active.length === 1 ? `${active[0].prime} · ${active[0].move.label}` :
       local?.move.color === 'ramified' || local?.move.fixed ? `${local.prime} · ${local.move.label}` : 'No rotation';
     if (status !== panel.status.textContent) panel.status.textContent = status;
+    const pose = poseAt(windows,progress);
+    const vectors = route.initial.map(p=>rotate(pose,p));
+    const paint = readPaint(vectors,targetSelect.value,weights.map(w=>Number(w.value)),probeSelect.value);
+    const side = panel.kind==='sequential'?0:1;
+    root.querySelector(side?'#paint-right':'#paint-left').textContent =
+      root.querySelector(side?'#spx-blended-heading':'#spx-sequential-heading').textContent;
+    paint.forEach((q,n)=>{
+      const value = q.map(v=>(Math.abs(v)<.0005?0:v).toFixed(3)).join(', ');
+      if (paintCells[n][side].textContent !== value) paintCells[n][side].textContent=value;
+    });
     return current.map(p=>Math.PI*Math.max(0,1-(dot(sub(p,center),railAxis)/radius)**2));
   }
 
@@ -857,12 +928,17 @@
   }
   function save() {
     window.openai?.setWidgetState?.({
-      modelContent: {example:index,disk:diskSelect.value,progress, direction, order:order.value, primes: [lower, upper]},
+      modelContent: {example:index,disk:diskSelect.value,progress, direction, order:order.value, primes: [lower, upper],
+        paintProbe:probeSelect.value,paintTarget:targetSelect.value,paintWeights:weights.map(w=>Number(w.value))},
       privateContent: {view, yaw, pitch}
     })?.catch(() => {});
   }
   function restore(state) {
     const content = state?.modelContent;
+    if (Array.from(probeSelect.options).some(o=>o.value===content?.paintProbe)) probeSelect.value=content.paintProbe;
+    if (Array.from(targetSelect.options).some(o=>o.value===content?.paintTarget)) targetSelect.value=content.paintTarget;
+    weights.forEach((w,n)=>{if(Number.isFinite(content?.paintWeights?.[n])) w.value=content.paintWeights[n];});
+    weightGroup.hidden=targetSelect.value!=='mix';
     if (!playing && content?.example===index && Number.isFinite(content?.progress) && Object.hasOwn(routes, content.direction)) {
       setOrder(['up','down','compare'].includes(content.order)?content.order:content.direction);
       progress = clamp(content.progress,minTime,maxTime);
@@ -963,8 +1039,11 @@
   }
   exampleSelect.addEventListener('change',()=>{
     const example=Number(exampleSelect.value);
-    mount(example,null);
-    window.openai?.setWidgetState?.({modelContent:{example,disk:diskSelect.value}})?.catch(()=>{});
+    const modelContent={example,disk:diskSelect.value,
+      paintProbe:host.querySelector('#paint-probe').value,paintTarget:host.querySelector('#paint-target').value,
+      paintWeights:Array.from(host.querySelectorAll('#paint-weights input'),w=>Number(w.value))};
+    mount(example,{modelContent});
+    window.openai?.setWidgetState?.({modelContent})?.catch(()=>{});
   });
   window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)loadState(e.detail.globals.widgetState);});
   loadState(window.openai?.widgetState);
