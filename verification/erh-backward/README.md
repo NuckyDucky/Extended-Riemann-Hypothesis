@@ -65,6 +65,8 @@ The ten additional source and import pins are in `relative-cutoff-source-pins.js
 
 Windows Lean 4.35.0 at `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` compiled Step 4 with warnings treated as errors. The source SHA-256 was `878bf95fa8b106f8aeebfc3d34d9116048710d1b64976bf634f09bcf9f8db713`. The local run recorded `AXIOM_ALLOWLIST_PASS 14` (12 new theorems and two original GCD results) and `KERNEL_REPLAY GaussianRelativeCutoffCells` using the verified Step 3 application artifact, its pinned CI inputs and local historical objects. This is a native replay of the module; the separate Actions job checks its source-built closure on Linux.
 
+The matching Linux job passed at commit `32797012e45261ef15728a443d4e3a92d26074e7`. It reported 1,241 historical supplier modules, 14 allowed axiom reports and independent application replay. The downloaded archive matched GitHub's digest and all 367 internal file digests. [Step 4 replay](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/48501781919/job/148997578801)
+
 ### Higher prime powers
 
 The eleventh-pass Windows checkpoint supplied the short `DedekindRelativePrimePrefix` from the all-ranks archive (blob `2a5392207549e765b88635063cc1c6fc14a84814`). The longer original (blob `6636ee30d14023d9478b64eeeea53c7dab3189f2`) contains the higher-power prefix estimate. `HistoricalRelativePrimeError` retains the three arithmetic proof bodies from that original under a separate namespace. The runner checks their text against the original before compilation. `backward_relative_cutoff_power_error` gives the absolute error between the full relative reading and the difference of the two Gaussian prefixes as at most C exp(σ log n), for every σ > 1/2 and all n ≥ 1. Windows audit and kernel replay passed (1 report for the port, 15 for the amended Step 4 source, SHA-256 `add39aa5220ab5c8b63b95fff9e9a3b34dffde46c2085598ca5ddb2f31c03c65`).
@@ -82,6 +84,14 @@ For a finite arithmetic check, the roots of X² − X − 1 modulo the primes in
 For a Galois field of degree d, take m ≥ 4 past twice both the generator exponent and the absolute discriminant. The exact quotient index is the d-th power of the squarefree product of the completely split primes in (⌊m/2⌋,m]. In particular, every squarefree divisor b of the index supplies b^d as a divisor of the same index. The full degree therefore applies to the distinct primes already found by the historical norm deadlines. A witness satisfying d log b ≥ m − ⌊m/2⌋ − E gives the required signed cell upper bound E.
 
 The proof uses the original `residueDegreeMass_one_eq_splitDegree` and the exact integer quotient, and holds on the Galois overfields in the field-descent theorem. The frequency of such witnesses remains an input. Windows Lean independently replayed the amended `GaussianNormWitnessCells` with 14 allowed axiom reports, source SHA-256 `20a71fc8497c3d4d0357969856b97525641d3c31f8742eeb8b8d32798f943752`.
+
+### The scalar value GCD and historical field descent
+
+The construction in `dvd_cubicCutoffValueProduct_iff` in `Discriminant23CubicGcd.lean` takes the absolute product of the polynomial values at consecutive integers. Apply the same argument to the actual minimal polynomial f of the integral generator. For the product P of the rational primes in the dyadic cell, set G = gcd(P, ∏_{0 ≤ j < m} |f(j)|). Past the generator cutoff, G is exactly the product of the primes contributing a positive degree-one residue mass. It divides the original quotient for every number field. On Galois fields, past both cutoffs and at m ≥ 4, the quotient cardinality equals G^d. This includes G = P when the value product is zero.
+
+The cofinal positive cell-area estimate on the scalar score m − ⌊m/2⌋ − d log G is equivalent to the original centered split-prime estimate on each Galois field. `backward_all_fields_of_galois_value_gcd_areas` therefore takes those scalar budgets on Galois fields to `DedekindZetaRH K` for arbitrary K. The original restricted-overfield descent can also consume the fieldwise equivalence. The separate Gaussian area equivalence below uses its own integrand. The arithmetic estimate on the scalar GCD remains open.
+
+Windows Lean strictly compiled the complete module and independently replayed it with 20 allowlisted axiom reports. Its source SHA-256 is `1b32638f2a5772fbf24175334b6d3ed947eda2b041a76e330a7d385f51bf3902`. Direct integer-lattice checks gave G² for X² − X − 1 at m = 84 and G³ for X³ + X² − 2X − 1 at m = 140. The non-Galois cubic X³ − X − 1 at m = 140 gave a proper divisor G whose cube differed from the quotient.
 
 ## Step 6 / 8 — Gaussian grid quantifiers
 

@@ -150,17 +150,26 @@ open scoped Classical in
 def galoisSplitCellProduct (m : ℕ) : ℕ :=
   ∏ p ∈ ((cellIndices m).filter Nat.Prime).filter (rationalPrimeSplitsCompletely K), p
 
+private theorem prime_product_squarefree {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) :
+    Squarefree (∏ p ∈ S, p) := by
+  apply Finset.squarefree_prod_of_pairwise_isCoprime
+  · intro p hp q hq hpq
+    exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hS _ hp) (hS _ hq)).mpr hpq)
+  · exact fun p hp ↦ (hS p hp).squarefree
+
 theorem backward_split_cell_product_squarefree (m : ℕ) :
     Squarefree (galoisSplitCellProduct K m) := by
   classical
-  unfold galoisSplitCellProduct
-  apply Finset.squarefree_prod_of_pairwise_isCoprime
-  · intro p hp q hq hpq
-    exact Nat.coprime_iff_isRelPrime.mp
-      ((Nat.coprime_primes (mem_filter.mp (mem_filter.mp hp).1).2
-        (mem_filter.mp (mem_filter.mp hq).1).2).mpr hpq)
-  · intro p hp
-    exact (mem_filter.mp (mem_filter.mp hp).1).2.squarefree
+  exact prime_product_squarefree fun _ hp ↦ (mem_filter.mp (mem_filter.mp hp).1).2
+
+private theorem cell_prime_away_from_discriminant {m p : ℕ}
+    (hD : 2 * (discr K).natAbs ≤ m) (hc : p ∈ cellIndices m) : ¬ (p : ℤ) ∣ discr K := by
+  have hlate := (mem_filter.mp hc).2
+  intro hd
+  have hdNat : p ∣ (discr K).natAbs := by
+    simpa only [Int.natAbs_natCast] using Int.natAbs_dvd_natAbs.mpr hd
+  have hle := Nat.le_of_dvd (Int.natAbs_pos.mpr (discr_ne_zero K)) hdNat
+  omega
 
 /-- In an unramified Galois cell the integer quotient cardinality is
 the full field-degree power of its squarefree split-prime product. -/
@@ -176,14 +185,7 @@ theorem backward_galois_quotient_eq_split_power [IsGalois ℚ K]
   apply prod_congr rfl
   intro p hp
   obtain ⟨hc, hprime⟩ := mem_filter.mp hp
-  have hlate := (mem_filter.mp hc).2
-  have hdisc : ¬ (p : ℤ) ∣ discr K := by
-    intro hd
-    have hdNat : p ∣ (discr K).natAbs := by
-      simpa only [Int.natAbs_natCast] using Int.natAbs_dvd_natAbs.mpr hd
-    have hle := Nat.le_of_dvd (Int.natAbs_pos.mpr (discr_ne_zero K)) hdNat
-    omega
-  rw [residueDegreeMass_one_eq_splitDegree K hprime hdisc]
+  rw [residueDegreeMass_one_eq_splitDegree K hprime (cell_prime_away_from_discriminant K hD hc)]
   split_ifs <;> simp
 
 /-- A squarefree divisor obtained by any witness supplies its full degree
@@ -230,6 +232,114 @@ theorem backward_galois_cell_upper_of_squarefree_divisor [IsGalois ℚ K]
     (backward_galois_squarefree_divisor_power K θ hθ hm hm4 hD hb hdiv) E
   simpa only [Nat.cast_pow, Real.log_pow] using hlog
 
+/-- Generalize the consecutive value product in Discriminant23CubicGcd. -/
+def cutoffValueProduct (f : ℤ[X]) (m : ℕ) : ℕ :=
+  ∏ j ∈ range m, (f.eval (j : ℤ)).natAbs
+
+/-- A single scalar gcd collects each cell prime with a modular root once. -/
+def cellValueGcd (f : ℤ[X]) (m : ℕ) : ℕ :=
+  (∏ p ∈ (cellIndices m).filter Nat.Prime, p).gcd (cutoffValueProduct f m)
+
+theorem backward_dvd_value_product_iff (θ : 𝓞 K) {p m : ℕ} (hp : p.Prime)
+    (hgood : ¬ p ∣ RingOfIntegers.exponent θ) (hpm : p ≤ m) :
+    p ∣ cutoffValueProduct (minpoly ℤ θ) m ↔ 0 < residueDegreeMass K p 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  let f := minpoly ℤ θ
+  let z := Int.castRingHom (ZMod p)
+  have hf : (f.map z).Monic := (minpoly.monic θ.isIntegral).map _
+  have heval (j : ℕ) : p ∣ (f.eval (j : ℤ)).natAbs ↔ (f.map z).IsRoot (j : ZMod p) := by
+    have hd : p ∣ (f.eval (j : ℤ)).natAbs ↔ (p : ℤ) ∣ f.eval (j : ℤ) := by
+      simpa only [Int.natAbs_natCast] using
+        (Int.natAbs_dvd_natAbs : (p : ℤ).natAbs ∣ _ ↔ (p : ℤ) ∣ f.eval (j : ℤ))
+    rw [hd, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    change z (f.eval (j : ℤ)) = 0 ↔ (f.map z).eval (j : ZMod p) = 0
+    rw [← map_natCast z j, eval_map_apply]
+  rw [cutoffValueProduct, hp.prime.dvd_finsetProd_iff, residueDegreeMass_one_eq_minpoly_roots K θ hgood,
+    Finset.card_pos]
+  constructor
+  · rintro ⟨j, _, hj⟩
+    exact ⟨(j : ZMod p), (@Multiset.mem_toFinset (ZMod p) (ZMod.decidableEq p) _ _).mpr
+      ((mem_roots hf.ne_zero).mpr ((heval j).mp hj))⟩
+  · rintro ⟨a, ha⟩
+    have ha' := (mem_roots hf.ne_zero).mp ((@Multiset.mem_toFinset (ZMod p) (ZMod.decidableEq p) _ _).mp ha)
+    exact ⟨a.val, mem_range.mpr (a.val_lt.trans_le hpm), (heval a.val).mpr (by rwa [ZMod.natCast_zmod_val])⟩
+
+theorem backward_value_gcd_eq_residue_support (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ)
+    {m : ℕ} (hm : 2 * RingOfIntegers.exponent θ ≤ m) :
+    cellValueGcd (minpoly ℤ θ) m =
+      ∏ p ∈ ((cellIndices m).filter Nat.Prime).filter (fun p ↦ 0 < residueDegreeMass K p 1), p := by
+  classical
+  let S := (cellIndices m).filter Nat.Prime
+  have hs : ∀ p ∈ S, p.Prime := fun _ hp ↦ (mem_filter.mp hp).2
+  have mem_iff {T : Finset ℕ} (ht : ∀ q ∈ T, q.Prime) {p : ℕ} (hp : p.Prime) :
+      p ∣ ∏ q ∈ T, q ↔ p ∈ T := by
+    rw [hp.prime.dvd_finsetProd_iff]
+    exact ⟨fun ⟨q,hq,hpq⟩ ↦ (Nat.prime_dvd_prime_iff_eq hp (ht q hq)).mp hpq ▸ hq,
+      fun h ↦ ⟨p,h,dvd_rfl⟩⟩
+  unfold cellValueGcd
+  apply (Nat.Squarefree.ext_iff ((prime_product_squarefree hs).squarefree_of_dvd (Nat.gcd_dvd_left _ _))
+    (prime_product_squarefree (fun _ h ↦ hs _ (mem_filter.mp h).1))).mpr
+  intro p hp
+  rw [Nat.dvd_gcd_iff, mem_iff hs hp, mem_iff (fun _ h ↦ hs _ (mem_filter.mp h).1) hp]
+  simp only [S, mem_filter]
+  apply and_congr_right
+  intro h
+  obtain ⟨hupper, hlate⟩ := mem_filter.mp h.1
+  have hgood : ¬ p ∣ RingOfIntegers.exponent θ := fun hd ↦ by
+    have := Nat.le_of_dvd hθ hd
+    omega
+  exact backward_dvd_value_product_iff K θ hp hgood (Nat.le_of_lt_succ (mem_range.mp hupper))
+
+theorem backward_value_gcd_dvd_quotient (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ)
+    {m : ℕ} (hm : 2 * RingOfIntegers.exponent θ ≤ m) (hm4 : 4 ≤ m) :
+    cellValueGcd (minpoly ℤ θ) m ∣ factorialCellIndex (minpoly ℤ θ) m := by
+  rw [backward_value_gcd_eq_residue_support K θ hθ hm]
+  simpa only [pow_one] using backward_weighted_divisor_of_residue_counts K θ hθ hm hm4
+    (((cellIndices m).filter Nat.Prime).filter (fun p ↦ 0 < residueDegreeMass K p 1))
+    (fun _ ↦ 1) (filter_subset _ _) (fun _ hp ↦ (mem_filter.mp hp).2)
+
+theorem backward_galois_quotient_eq_value_gcd_power [IsGalois ℚ K]
+    (θ : 𝓞 K) (hθ : 0 < RingOfIntegers.exponent θ) {m : ℕ}
+    (hm : 2 * RingOfIntegers.exponent θ ≤ m) (hm4 : 4 ≤ m)
+    (hD : 2 * (discr K).natAbs ≤ m) :
+    factorialCellIndex (minpoly ℤ θ) m = (cellValueGcd (minpoly ℤ θ) m) ^ Module.finrank ℚ K := by
+  classical
+  rw [backward_galois_quotient_eq_split_power K θ hθ hm hm4 hD, backward_value_gcd_eq_residue_support K θ hθ hm]
+  apply congrArg (fun b : ℕ ↦ b ^ Module.finrank ℚ K)
+  unfold galoisSplitCellProduct
+  apply prod_congr _ (fun _ _ ↦ rfl)
+  apply filter_congr
+  intro p hp
+  obtain ⟨hc, hprime⟩ := mem_filter.mp hp
+  rw [residueDegreeMass_one_eq_splitDegree K hprime (cell_prime_away_from_discriminant K hD hc)]
+  split_ifs <;> simp_all [Module.finrank_pos]
+
+/-- Scalar cell score on the Galois field-descent route. -/
+def galoisValueGcdScore (θ : 𝓞 K) (m : ℕ) : ℝ :=
+  ((m-m/2 : ℕ) : ℝ) - (Module.finrank ℚ K : ℝ) * Real.log (cellValueGcd (minpoly ℤ θ) m : ℝ)
+
+theorem backward_galois_value_gcd_area_iff [IsGalois ℚ K] (θ : 𝓞 K)
+    (hθ : 0 < RingOfIntegers.exponent θ) :
+    CofinalPositiveCellArea (galoisValueGcdScore K θ) ↔
+      CofinalPositiveCellArea (centeredSplitPrimeCellScore K) := by
+  apply cofinalPositiveCellArea_congr (M := max 4 (max (2 * RingOfIntegers.exponent θ) (2 * (discr K).natAbs)))
+  intro m hm
+  have h4 : 4 ≤ m := by omega
+  have he : 2 * RingOfIntegers.exponent θ ≤ m := by omega
+  have hD : 2 * (discr K).natAbs ≤ m := by omega
+  rw [← backward_historical_split_cell K hD, backward_historical_quotient_cell K θ hθ he h4,
+    backward_galois_quotient_eq_value_gcd_power K θ hθ he h4 hD, Nat.cast_pow, Real.log_pow]
+  rfl
+
+theorem backward_all_fields_of_galois_value_gcd_areas
+    (h : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+      ∃ θ : 𝓞 L, 0 < RingOfIntegers.exponent θ ∧ CofinalPositiveCellArea (galoisValueGcdScore L θ)) :
+    ArtinPrimitiveRootsConjecture.DedekindZetaRH K := by
+  apply dedekindZetaRH_of_galois_centeredSplitPrimeAreas K
+  intro L _ _ _
+  obtain ⟨θ,hθ,ha⟩ := h L
+  exact (backward_galois_value_gcd_area_iff L θ hθ).mp ha
+
 end
 end FieldTarget
 
@@ -247,3 +357,9 @@ end FieldTarget
 #print axioms FieldTarget.backward_galois_squarefree_divisor_power
 #print axioms FieldTarget.backward_galois_norm_cofactors_supply_degree_power
 #print axioms FieldTarget.backward_galois_cell_upper_of_squarefree_divisor
+#print axioms FieldTarget.backward_dvd_value_product_iff
+#print axioms FieldTarget.backward_value_gcd_eq_residue_support
+#print axioms FieldTarget.backward_value_gcd_dvd_quotient
+#print axioms FieldTarget.backward_galois_quotient_eq_value_gcd_power
+#print axioms FieldTarget.backward_galois_value_gcd_area_iff
+#print axioms FieldTarget.backward_all_fields_of_galois_value_gcd_areas
