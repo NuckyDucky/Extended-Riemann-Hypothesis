@@ -33,7 +33,8 @@ theorem fullHeatCoeff_log_bound (p : ℕ) (hp : p.Prime) (k : ℕ) (hk : 0 < k) 
       simp [discriminant23RamifiedLogDerivCoeff,hPow,hMin]
     rw [discriminant23FullLogDerivCoeff,hu,hr,zero_add,norm_neg,
       Complex.norm_real,Real.norm_of_nonneg (Real.log_nonneg (by norm_num))]
-    norm_num at hLog ⊢ <;> linarith
+    norm_num at hLog ⊢
+    linarith
   · have hMin : (p^k).minFac ≠ 23 := (hp.pow_minFac hk.ne').trans_ne h23
     have hr : discriminant23RamifiedLogDerivCoeff (p^k) = 0 := by
       simp [discriminant23RamifiedLogDerivCoeff,hMin]
