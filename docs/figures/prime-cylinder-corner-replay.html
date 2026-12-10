@@ -1560,7 +1560,7 @@ html>body{padding:0}
     </label>
     <div class="sph-actions">
       <label class="form-label text-small">Segment
-        <select class="form-select" id="sph-segment"><option value="0" selected>59–101</option><option value="1">101–167</option><option value="2">821–853 · join at 829</option><option value="3">64–128 · power of two</option></select>
+        <select class="form-select" id="sph-segment"><option value="0" selected>59–101</option><option value="1">101–167</option><option value="2">821–853 · join at 829</option><option value="3">64–128 · power of two</option><option value="4">359–389 · matched turn</option></select>
       </label>
       <label class="form-label text-small">Surface
         <select class="form-select" id="sph-corner"><option value="0" selected>Corner A</option><option value="1">Corner B</option><option value="2">Corner C</option><option value="volume">Prime-box volume</option></select>
@@ -1578,6 +1578,8 @@ html>body{padding:0}
         <option value="" selected>Choose a moment</option>
         <option value="near">67 · A advances, C retreats</option>
         <option value="other">79 · B advances, C retreats</option>
+        <option value="match1">157 · same triangle, first window</option>
+        <option value="match2">373 · same triangle, second window</option>
         <option value="late">827 · C retreats before green</option>
         <option value="green">829 · green prime enters</option>
         <option value="greenAfter">829 · just after entry</option>
@@ -1588,6 +1590,10 @@ html>body{padding:0}
   </div>
   <div class="sph-reading-line text-small tabular-nums" id="sph-speeds" aria-live="off"></div>
   <div class="sph-reading-line text-small tabular-nums" id="sph-arithmetic" aria-live="off"></div>
+  <details class="sph-camera">
+    <summary class="cursor-interaction text-small">Primes contributing to this score</summary>
+    <div id="sph-active-primes" class="sph-reading-line text-small tabular-nums"></div>
+  </details>
   <div class="sr-only" id="sph-selection" aria-live="polite"></div>
   <details class="sph-camera">
     <summary class="cursor-interaction text-small">Camera</summary>
@@ -1820,7 +1826,7 @@ html>body{padding:0}
     }
     return Math.PI*integrated;
   }
-  const models = [buildModel(59,101),buildModel(101,167),buildModel(821,853),buildModel(64,128)];
+  const models = [buildModel(59,101),buildModel(101,167),buildModel(821,853),buildModel(64,128),buildModel(359,389)];
   // The original pose clock uses the sextic score. Compare the restricted field on exactly that cutoff.
   const restricted = models.map(m => {
     const shell = m.shell.filter(({p}) => p % 12 === 1).map(v => ({...v,weight:8*v.weight}));
@@ -2296,8 +2302,15 @@ html>body{padding:0}
       speeds.map((speed,i)=>names[i]+' '+signed(speed)).join('   ·   ');
     const field=restricted[models.indexOf(model)];
     const {above,below}=boxVolumesAt(field,x);
+    const contributors=field.shell.filter(({p})=>p<x && x<=2*p);
+    read('active-primes').textContent=contributors.length?contributors.map(({p,weight})=>
+      (weight>0?'+8':'−16')+' log '+p).join('   ·   '):'No nonzero contributions at this cutoff.';
     read('arithmetic').textContent='Restricted field   ·   score '+signed(scoreAt(field.shell,x))+
       '   ·   area from '+model.a+'   +'+above.toFixed(5)+' / −'+below.toFixed(5);
+    if(step.p===157 || step.p===373) {
+      const gain=boxVolumesAt(field,step.to).above-boxVolumesAt(field,step.from).above;
+      read('arithmetic').textContent+='   ·   positive area on this whole turn '+gain.toFixed(6);
+    }
     const retreat = !boxView && speeds[corner] < -1e-8 ? ' · '+names[corner]+' moving backward' : '';
     read('action').textContent=step.p+' · '+action+retreat;
     read('leads').textContent=boxView ? 'x/2 ≤ p < x'
@@ -2392,7 +2405,8 @@ html>body{padding:0}
     requestDraw();
   }
   segment.addEventListener('change',()=>{ stop(); setModel(Number(segment.value)); x=model.a; save(); requestDraw(); });
-  const examples={near:[0,64.75],other:[0,76.75],late:[2,825.75],green:[2,829],greenAfter:[2,829.001]};
+  const examples={near:[0,64.75],other:[0,76.75],match1:[1,154.75],match2:[4,370.75],
+    late:[2,825.75],green:[2,829],greenAfter:[2,829.001]};
   read('example').addEventListener('change',e=>{
     const example=examples[e.target.value];
     if (!example) return;

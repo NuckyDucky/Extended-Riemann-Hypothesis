@@ -12,7 +12,7 @@ function loadModel(filename, extra) {
   const end = html.indexOf('  const motion = matchMedia', start);
   assert(root > 0 && start > root && end > start);
   return vm.runInNewContext(html.slice(start, end) +
-    '\n({models,stateAt,scoreAt,boxVolumesAt,axialScale' + extra + '})', {}, {filename,timeout:5000});
+    '\n({models,buildModel,stateAt,scoreAt,boxVolumesAt,axialScale' + extra + '})', {}, {filename,timeout:5000});
 }
 const original = loadModel('sextic-cylinder-2026-12-02.html', '');
 const replay = loadModel('prime-cylinder-corner-replay.html', ',restricted');
@@ -20,7 +20,7 @@ function close(value, expected, tolerance = 1e-9) {
   assert(Number.isFinite(value) && Math.abs(value-expected) <= tolerance, `${value} differs from ${expected}`);
 }
 for (const [i, model] of replay.models.entries()) {
-  const reference = original.models[i];
+  const reference = original.models[i] ?? original.buildModel(model.a,model.b);
   const field = replay.restricted[i];
   for (let j=0; j<=160; j++) {
     const x=model.a+(model.b-model.a)*j/160;
@@ -89,4 +89,54 @@ close(positiveArea(64,69),0);
 close(positiveArea(76,81),16*Math.log(73)*(1/Math.sqrt(76)-1/9));
 console.log('MATCHED_C_PATH',JSON.stringify({first:[64,69],second:[76,81],
   firstPositiveArea:positiveArea(64,69),secondPositiveArea:positiveArea(76,81)}));
-console.log('CORNER_REPLAY_PASS four windows, 644 common poses and three backward velocities');
+// All three labeled corners match on these two swaps, after translating the rail cutoff.
+const pair=[[1,157,154,160],[4,373,370,376]];
+// Independent integer arithmetic: on 1 mod 12 the field coefficient is 8(1 - root count).
+function contributingPrimes(x) {
+  const terms=[];
+  for(let p=13;p<x;p+=12) {
+    if(2*p<x)continue;
+    let prime=true;
+    for(let d=2;d*d<=p;d++)if(p%d===0){prime=false;break;}
+    if(!prime)continue;
+    let roots=0;
+    for(let r=0;r<p;r++)if((r*r*r-r-1)%p===0)roots++;
+    if(roots!==1)terms.push([p,8*(1-roots)]);
+  }
+  return terms;
+}
+const match=pair.map(([i,p,a,b])=>{
+  const model=replay.models[i], field=replay.restricted[i];
+  const step=model.steps.find(s=>s.p===p);
+  assert.deepEqual([step.from,step.to],[a,b]);
+  assert.equal(step.move.kind,'swap');
+  assert.deepEqual(Array.from(step.slots),[0,1,2]);
+  assert.equal(step.weighted.length,1);
+  close(step.weighted[0].phase,0);
+  close(step.weighted[0].slope,Math.PI/6);
+  const primeWeights=field.shell.filter(item=>item.p<a+.75 && a+.75<=2*item.p);
+  for(let twiceX=2*a;twiceX<=2*b;twiceX++) {
+    const terms=contributingPrimes(twiceX/2);
+    assert.deepEqual(terms,p===157?[]:[[193,8],[277,8],[349,8]]);
+  }
+  for(const item of field.shell) {
+    assert(!(a<item.p&&item.p<b) && !(a<2*item.p&&2*item.p<b));
+  }
+  const score=replay.scoreAt(field.shell,a+.75);
+  const gain=replay.boxVolumesAt(field,b).above-replay.boxVolumesAt(field,a).above;
+  close(gain,2*Math.max(score,0)*(1/Math.sqrt(a)-1/Math.sqrt(b)));
+  return {model,a,score,gain,primes:Array.from(primeWeights,item=>item.p)};
+});
+assert.deepEqual(match[0].primes,[]);
+assert.deepEqual(match[1].primes,[193,277,349]);
+close(match[1].score,8*(Math.log(193)+Math.log(277)+Math.log(349)));
+for(let j=0;j<=120;j++) {
+  const t=6*j/120;
+  const [left,right]=match.map(m=>replay.stateAt(m.model,m.a+t));
+  for(let k=0;k<3;k++){
+    left.points[k].forEach((v,l)=>close(v,right.points[k][l]));
+    if(j<120)close(left.speeds[k],right.speeds[k]);
+  }
+}
+console.log('MATCHED_ABC_PATH',JSON.stringify(match.map(({a,score,gain,primes})=>({a,score,gain,primes}))));
+console.log('CORNER_REPLAY_PASS five segments, 805 poses from the archived model, two matched-window comparisons');
