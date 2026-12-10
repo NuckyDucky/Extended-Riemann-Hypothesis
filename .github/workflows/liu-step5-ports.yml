@@ -36,9 +36,15 @@ jobs:
           cmp "$evidence/intake.json" "$RUNNER_TEMP/catalog/intake.json"
           mapfile -t modules < <(python3 -c 'import json,sys; print(*[m["module"] for m in json.load(open(sys.argv[1]))["selectedSources"]], sep="\n")' "$evidence/intake.json")
           python3 "$ports/recovery.py" extract "$RUNNER_TEMP/recovery" "$RUNNER_TEMP/selected/source" "${modules[@]}"
-          for path in Lib/Adelic/Adeles/Basic.lean New/Reduction/Data/GeneralFieldsAndPlaces.lean; do
-            install -D "$RUNNER_TEMP/recovery/source/$path" "$RUNNER_TEMP/selected/source/$path"
-          done
+          # The freeze packages compiled source. These two blocked definition owners
+          # are authenticated from their upstream snapshot and immutable Git blob.
+          field=New/Reduction/Data/GeneralFieldsAndPlaces.lean
+          alias_path="$RUNNER_TEMP/selected/source/Lib/Adelic/Adeles/Basic.lean"
+          install -D "verification/liu-pr12-assimilation/upstream/src/$field" "$RUNNER_TEMP/selected/source/$field"
+          mkdir -p "$(dirname "$alias_path")"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            repos/liubaiying101/extended-riemann-hypothesis-totally-real-CM/git/blobs/c5150289a934137c2f8eb83429dcd83a638bedb3 > "$alias_path"
+          echo "5d28ea45c3d60dba4b6968a556db0ef0ebb9e64cad4f3f0a54ba9b0070f8a1e5  $alias_path" | sha256sum --check
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: liu-step5-recovered-sources
