@@ -1,0 +1,24 @@
+# ERH backward research ledger
+
+Anchor: `FieldTarget.supplied_erh_of_all_field_gaussian_areas`, clean replay run 48465791829, job 148877348920. The exact obligation is `∀ (K : Type) [Field K] [NumberField K], AllFieldGaussianAreaBudget K`. Keep every quantifier and the one-sided cofinal positive-area target. No RH/ERH input, no new axioms, no sorryAx, no new branches.
+
+## Work cycle (repeat at each verified frontier)
+
+1. Start from the anchor's remaining hypothesis. Record exact declaration, module, pinned source/commit, expected result, and all hypotheses.
+2. Inventory every tracked Lean source (including archived and stable sources, not just new files) and all tracked textual receipts. Use the existing provider indices and historical archives as additional supplier sources. The census is lexical triage, not proof: it records all files and candidate spans; validate types by Lean, not name matches. Retrieve unexpired Actions evidence and bind receipts to their exact source revision and objects; local archives not in GitHub are an explicit coverage gap.
+3. Find candidate conclusions that discharge an open obligation, including equivalent formulations with explicit Lean transport. For each route, open its remaining hypotheses recursively. Keep independent routes even if another succeeds. Never conflate finite tests with cofinal quantifiers, min-volume with positive volume, or special fields with arbitrary fields.
+4. Preserve the existing source and use exact imports, pinned supplier hashes, Lean 4.35.0, strict compile, standard axiom allowlist, independent kernel replay, and full evidence artifact. Only promote an edge after source-bound clean replay. Check for circular hypotheses and imported conjectures; a conditional theorem's hypotheses remain open.
+5. Run independent tests on GitHub Actions on the existing integration branch. Coordinate with the currently running growth/cylinder repairs; do not edit their files or re-run their jobs unnecessarily. Commit successful repairs on this branch, and retain every reusable verified lemma.
+6. Audit unresolved candidates, rejected certificates, missing artifacts, and dependencies regularly. Produce a coverage report; do not mark the audit complete merely because a search found nothing. Keep the proof ledger synchronized with new commits and actual replay logs.
+
+## Initial frontier
+
+- Certified anchor and all-field receiver: run 48465791829 job 148877348920.
+- Certified finite signed upper envelope and prefix envelope on arbitrary fields: run 48465791829 job 148877349196. The new `GaussianBackwardWindows` test asks Lean to transport these bounds to the exact anchor budget (candidate pending replay), and to establish the exact centered prefix identity.
+- Existing dyadic-growth route: run 48466405626; check current results before promoting or repairing. Do not depend on it in the new window target.
+- Historical centered cell, green ranks, arbitrary-field residue masses, signed reciprocal cutoff telescope, ordered products, overlap allocations, inner motion and prime-power returns: index and test relevance via exact conclusions and explicit bridges. The discriminant-23 channels are specialized; they cannot discharge the universal hypothesis absent a certified generalization or descent.
+- Remaining arithmetic work after each accepted bridge is its exact hypothesis. Search the entire corpus again using that hypothesis. The present candidate finite/prefix budgets retain the full cofinal quantifiers. No unconditional area budget is claimed.
+
+## Outputs
+
+The audit job stores the complete tracked-source census, lexical declaration index, route-candidate index, historical receipt text and coverage summary. The separate Lean job uses the existing Gaussian runner and exact verified dependencies, without altering its active plan; it publishes build/axiom/replay receipts and source hashes. A clean audit index alone is not a Lean certificate.
