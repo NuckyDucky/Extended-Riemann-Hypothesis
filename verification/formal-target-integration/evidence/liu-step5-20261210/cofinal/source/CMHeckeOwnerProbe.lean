@@ -1,0 +1,4 @@
+import Discriminant23CMHeckeCharacter
+
+#check FieldTarget.discriminant23HeckeChar_atUnif_eq_classWeight
+#check FieldTarget.discriminant23ClassSeries_hasProd_heckeChar

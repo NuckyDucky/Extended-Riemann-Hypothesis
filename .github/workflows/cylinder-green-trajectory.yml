@@ -6,6 +6,9 @@ on:
       - '.github/workflows/cylinder-green-trajectory.yml'
       - 'verification/ordered-mass-cylinder/CylinderGreenTrajectory*.lean'
       - 'verification/ordered-mass-cylinder/minimal-compositum/*.lean'
+      - 'verification/cylinder-painting-research/CylinderPlanimeter.lean'
+      - 'docs/figures/sextic-cylinder-2026-12-02.html'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs'
       - 'verification/ordered-mass-cylinder/replay_green_trajectory.py'
       - 'verification/ordered-mass-cylinder/verify_axioms.py'
       - 'verification/stable-prime-horn-all-ranks/ReplayOne.lean'
@@ -24,7 +27,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-          sparse-checkout: verification/formal-target-integration/evidence/liu-step5-20261210
+          sparse-checkout: |
+            verification/formal-target-integration/evidence/liu-step5-20261210
+            docs/figures
+      - name: Calibrate the original arithmetic and animated planimeters at prime 829
+        run: node verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs --restricted
       - name: Enclose every cell in the eight fixed-width log windows
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
         run: |
@@ -45,6 +52,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             verification/ordered-mass-cylinder
+            verification/cylinder-painting-research
             verification/stable-prime-horn-all-ranks
             verification/formal-target-integration/local/liu-step5
       - name: Install the official pinned Windows compiler

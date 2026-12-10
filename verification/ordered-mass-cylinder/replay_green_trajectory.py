@@ -14,6 +14,7 @@ REPO = HERE.parents[1]
 REPLAY = REPO / "verification/stable-prime-horn-all-ranks/ReplayOne.lean"
 ROOTS = {"CylinderGreenTrajectoryRankBound": 1, "CylinderGreenTrajectory": 11}
 COMPOSITUM = HERE / "minimal-compositum"
+PAINT = REPO / "verification/cylinder-painting-research"
 REPLAY_SOURCES = {
     **{HERE / f"{name}.lean": count for name, count in ROOTS.items()},
     COMPOSITUM / "MinimalCompositumFields.lean": 7,
@@ -22,6 +23,13 @@ REPLAY_SOURCES = {
     REPO / "verification/formal-target-integration/local/liu-step5/Step5CharacterFilter.lean": 2,
     COMPOSITUM / "MinimalCompositumCharacters.lean": 3,
     COMPOSITUM / "MinimalCompositumFiniteCells.lean": 3,
+    COMPOSITUM / "MinimalCompositumUnboundedPrimes.lean": 3,
+    COMPOSITUM / "MinimalCompositumClosedWindows.lean": 3,
+    COMPOSITUM / "MinimalCompositumCofinalBound.lean": 3,
+    COMPOSITUM / "MinimalCompositumPrimeEvents.lean": 3,
+    COMPOSITUM / "MinimalCompositumExponentBound.lean": 4,
+    PAINT / "CylinderPlanimeter.lean": 13,
+    COMPOSITUM / "MinimalCompositumPlanimeter.lean": 6,
 }
 PACKET_MANIFEST = "b5681a094430c2a4fd78e823787a68576d0fe6d54788b3baab9f22113d8b3d92"
 FILE_MANIFEST = "e08906e0f0ad02bf23eb3c519d1ae5a187bab20524cf600926187896a6f33b81"
