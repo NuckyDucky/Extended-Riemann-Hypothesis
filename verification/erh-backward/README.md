@@ -30,3 +30,11 @@ Certified before this batch: GaussianBackwardWindows, run 48469457862 job 148889
 GaussianHistoricalCells imports the historical centered-cell closure and both certified Gaussian receivers. It tests the exact dyadic prefix/cell identity, the old residue-degree product with the integer baseline restored, the Galois split-cell identity after the original discriminant cutoff, and the corresponding historical cofinal cell-area equivalence. It additionally tests two routes to the Section 7 budget: the sufficient global cell-power bound and finite historical cell envelopes. Each retains its explicit hypotheses. The historical cofinal cell-area equivalence does not assert that a cofinal cell-area bound alone controls raw Gaussian area. All new statements are candidates until clean replay; this batch does not claim any arithmetic growth estimate.
 
 Relative Riesz / two-cutoff and factorial/GCD masks, Liu's telescope and the historical green-rank grouping remain in the ledger as separate supplier families; further bridges require exact coefficient, centering, sign, and cutoff transport, not just matching names.
+
+## Step 1 / 8 — completed
+
+Run 48479314157, job 148922629379, commit add4e16cada691197ef0e1f37d06be4bab9a2618: HISTORICAL_SUPPLIERS_PASS 1227, AXIOM_ALLOWLIST_PASS 11, KERNEL_REPLAY GaussianHistoricalCells, APPLICATION_PASS GaussianHistoricalCells. The exact historical cell, residue-product and Galois split-cell identities and both conditional receivers are accepted.
+
+## Step 2 / 8 — factorial/GCD product reconstruction
+
+Reuse the historical `factorialProductCellScore_eq_of_large` and `exists_integral_element_exponent_pos` in the authenticated closure and the now-certified `backward_historical_product_cell`. New `GaussianFactorialCells` checks the exact integer-centered log-factorial-product formula, the correct lower-product/upper-cell inequality direction, an existential integral-generator representation, and exact retention of exceptional early cells. Both historical cell-power and finite-envelope receiver interfaces are transported; their hypotheses remain explicit. All new declarations are candidates pending clean compilation, axiom audit and independent kernel replay. The shared CI continues to replay all existing targets.

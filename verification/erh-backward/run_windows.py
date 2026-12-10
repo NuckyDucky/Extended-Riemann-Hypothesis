@@ -32,12 +32,17 @@ def closure(target, suppliers, roots=(), extra_prereqs=()):
 backward = closure("GaussianBackwardWindows", [jobs["GaussianSuppliedERH"], jobs["GaussianSignedFiniteTail"]])
 runner.PLAN["jobs"].append(backward)
 target = "GaussianBackwardWindows"
-if len(sys.argv) > 1 and sys.argv[1] in {"GaussianBackwardWindows", "GaussianHistoricalCells"}:
+if len(sys.argv) > 1 and sys.argv[1] in {"GaussianBackwardWindows", "GaussianHistoricalCells", "GaussianFactorialCells"}:
     target = sys.argv.pop(1)
 install_source("GaussianBackwardWindows")
-if target == "GaussianHistoricalCells":
-    install_source(target)
-    runner.PLAN["jobs"].append(closure(target, [backward, jobs["GaussianAllFieldGrowth"]],
-        roots=["DedekindCenteredPrimeArea"]))
+if target in {"GaussianHistoricalCells", "GaussianFactorialCells"}:
+    install_source("GaussianHistoricalCells")
+    historical = closure("GaussianHistoricalCells", [backward, jobs["GaussianAllFieldGrowth"]],
+        roots=["DedekindCenteredPrimeArea"])
+    runner.PLAN["jobs"].append(historical)
+    if target == "GaussianFactorialCells":
+        install_source(target)
+        runner.PLAN["jobs"].append(closure(target, [historical],
+            roots=["DedekindPrimeAreaFinite", "DedekindIntegralGenerator"]))
 sys.argv.insert(1, target)
 runner.main()
