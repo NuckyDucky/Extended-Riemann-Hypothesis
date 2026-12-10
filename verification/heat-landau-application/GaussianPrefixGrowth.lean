@@ -64,7 +64,7 @@ theorem powerEnvelope_prefix {C a : ℝ} (hC : 0≤C) (ha : 0<a) (ha1 : a≤1) (
   have hNpos : (0:ℝ)<N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
   unfold signedPrefix
   rw [Finset.sum_range_succ']
-  simp only [powerEnvelope_zero,add_zero,zero_add]
+  simp only [powerEnvelope_zero,add_zero]
   calc
     _ = (N:ℝ)*(C*(N:ℝ)^(a-1)) := by
       rw [Real.rpow_sub_one hNpos.ne']
