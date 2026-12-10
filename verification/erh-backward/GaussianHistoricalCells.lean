@@ -102,8 +102,12 @@ theorem backward_historical_cell_power_iff :
   simp_rw [backward_historical_cell_eq K]
 
 theorem allFieldGaussian_area_of_historical_cell_power
-    (h : HistoricalCenteredCellPowerUpper K) : AllFieldGaussianAreaBudget K :=
-  allFieldGaussian_area_of_dyadic K ((backward_historical_cell_power_iff K).mp h)
+    (h : HistoricalCenteredCellPowerUpper K) : AllFieldGaussianAreaBudget K := by
+  have hb (n : ℕ) :
+      |allFieldGaussianCoeff K n| ≤ ((Module.finrank ℚ K : ℝ)+1)*(n:ℝ) := by
+    simpa only [Complex.norm_real, Real.norm_eq_abs] using allFieldGaussianCoeff_bound K n
+  exact gaussian_area_of_dyadic_upper (allFieldGaussianCoeff_zero K) hb
+    (backward_window_summable K) ((backward_historical_cell_power_iff K).mp h)
 
 /-- Finite, non-global route: a recursively compatible historical cell
 envelope supplies the signed prefix envelope on precisely the same cutoff. -/
