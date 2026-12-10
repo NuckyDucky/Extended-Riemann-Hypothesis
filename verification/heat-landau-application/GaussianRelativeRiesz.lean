@@ -19,7 +19,7 @@ theorem relative_mangoldt_residue_identity (n : ℕ) :
         (residueDegreeMass K n.minFac (Nat.log n.minFac n) : ℝ)
       else 0) := by
   by_cases hn : IsPrimePow n
-  · simp only [numberFieldMangoldt,ArithmeticFunction.vonMangoldt_apply,if_pos hn]
+  · simp only [numberFieldMangoldt,ArithmeticFunction.vonMangoldt_apply,ite_eq_left hn]
     ring
   · simp [numberFieldMangoldt,hn]
 

@@ -70,9 +70,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 7
       matrix:
-        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows]
+        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows, CylinderCommutatorProbe, CylinderCornerResolved]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -107,6 +107,8 @@ jobs:
             case "$TARGET" in
               CylinderCubeProbe|CylinderSquareProbe) mods="PrimeHorn $TARGET" ;;
               CylinderCornerInteraction) mods="PrimeHornFrobenius $TARGET" ;;
+              CylinderCornerResolved) mods="PrimeHornFrobenius CylinderCornerInteraction $TARGET" ;;
+              CylinderCommutatorProbe) mods="PrimeHorn CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
               CylinderProbeGeometry) mods="PrimeHorn PrimeHornFrobenius PrimeHornCoordinates CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
               CylinderPaintedPrimeWindows) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction $TARGET" ;;
               *) exit 1 ;;
@@ -116,7 +118,16 @@ jobs:
               if [[ ! -f "$src" ]]; then src="$original/$mod.lean"; fi
               cp "$src" "$out/source/"
               lean -j1 -M10000 --tstack=400000 --root="$PWD/$(dirname "$src")" -o "$out/objects/$mod.olean" "$src" 2>&1 | tee "$out/logs/$mod.build.log"
-              python3 verification/ordered-mass-cylinder/verify_axioms.py "$src" "$out/logs/$mod.build.log" | tee "$out/logs/$mod.axioms.log"
+              audit_src="$src"
+              case "$mod" in
+                PrimeHorn|PrimeHornFrobenius)
+                  # Their source commands are inside namespace PrimeHorn.
+                  # Keep the compiled bytes unchanged; qualify only the audit request.
+                  audit_src="$out/logs/$mod.audit-requests.lean"
+                  sed -n "s/^#print axioms /#print axioms PrimeHorn./p" "$src" > "$audit_src"
+                  ;;
+              esac
+              python3 verification/ordered-mass-cylinder/verify_axioms.py "$audit_src" "$out/logs/$mod.build.log" | tee "$out/logs/$mod.axioms.log"
               ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 -M10000 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
               test "$(cat "$out/logs/$mod.replay.log")" = "KERNEL_REPLAY $mod"
             done
@@ -127,5 +138,29 @@ jobs:
         with:
           name: quaternion-research-${{ matrix.target }}
           path: ${{ runner.temp }}/quaternion
+          if-no-files-found: warn
+          retention-days: 30
+
+  inner-window-scan:
+    name: Finite corner-resolved prime-window scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Reproduce actual ordered labels and compare both complementary probes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean)" = 1b2823c590bd12992d2bb7ad7a2e1b50fd5a12b4
+          out="$RUNNER_TEMP/inner-window-scan"
+          python3 -u verification/cylinder-painting-research/scan_inner_windows.py --limit 8192 --out "$out"
+          git rev-parse HEAD > "$out/commit.txt"
+          (cd "$out" && sha256sum *.json *.csv commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: quaternion-inner-window-scan
+          path: ${{ runner.temp }}/inner-window-scan
           if-no-files-found: warn
           retention-days: 30

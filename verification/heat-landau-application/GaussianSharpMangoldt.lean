@@ -16,7 +16,7 @@ theorem numberFieldMangoldt_rational_majorant (n : ℕ) :
   by_cases hn : IsPrimePow n
   · obtain ⟨p,k,hp,hk,rfl⟩ := (isPrimePow_nat_iff n).mp hn
     have hPow : IsPrimePow (p^k) := (isPrimePow_nat_iff _).mpr ⟨p,k,hp,hk,rfl⟩
-    rw [ArithmeticFunction.vonMangoldt_apply,if_pos hPow,hp.pow_minFac hk.ne']
+    rw [ArithmeticFunction.vonMangoldt_apply,ite_eq_left hPow,hp.pow_minFac hk.ne']
     exact numberFieldMangoldt_primePower_degree_bound K p hp k hk
   · rw [numberFieldMangoldt_off_primePowers K hn]
     simp [ArithmeticFunction.vonMangoldt_apply,hn]
@@ -38,9 +38,9 @@ theorem allFieldGaussianCoeff_le_one (n : ℕ) :
     allFieldGaussianCoeff K n ≤ 1 := by
   by_cases hn : n = 0
   · simp [allFieldGaussianCoeff,hn]
-  · rw [allFieldGaussianCoeff,if_neg hn,GaussianCenteredHistoric.centeredDedekindPrimeScore]
+  · rw [allFieldGaussianCoeff,ite_eq_right hn,GaussianCenteredHistoric.centeredDedekindPrimeScore]
     by_cases hp : n.Prime
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       linarith only [(numberFieldMangoldt_rational_majorant K n).1]
     · simp [hp]
 
