@@ -12,7 +12,7 @@ from recovery import EVIDENCE, HERE, module_path, read, require, sha, verified, 
 REPO = HERE.parents[3]
 COMPILER = "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
 MATHLIB = "56a005855ea17e0b0958f73ec801ae140b0a1679"
-PORTS = ["LiuStepFive", "LiuSplitComparison", "Step5PrimeSupport", "Step5CharacterFilter"]
+PORTS = ["LiuStepFive", "LiuSplitComparison", "Step5PrimeSupport", "Step5CharacterFilter", "LiuDyadicSplitCount"]
 CHECKER = REPO / "verification/stable-prime-horn-all-ranks/ReplayOne.lean"
 AUDITOR = REPO / "verification/ordered-mass-cylinder/verify_axioms.py"
 
@@ -66,6 +66,10 @@ def main():
         require(all(x in contents for x in excerpts), "split-predicate source mismatch: " + path)
     items = [(x["module"], x["sourceSHA256"], src) for x in intake["selectedSources"]]
     if not args.sources_only:
+        split_sources = HERE / "split-suppliers"
+        provenance = read(split_sources / "provenance.json")
+        require(provenance["commit"] == intake["tauCetiPin"], "different Tau Ceti source revision")
+        items.extend((row["module"], row["sourceSHA256"], split_sources) for row in provenance["modules"])
         items.extend((name, None, HERE) for name in PORTS)
     records = {}
     for name, expected, base in items:
