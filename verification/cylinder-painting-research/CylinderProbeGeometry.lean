@@ -23,7 +23,6 @@ theorem cube_reverse_turn :
 theorem square_quarter_turn :
     paint SquareProbe.root cornerA = ⟨0,0,0,-1⟩ := by
   rw [cornerA,SquareProbe.conjugate_coordinates]
-  apply Quaternion.ext <;> norm_num
 
 theorem same_axial_projection_test {a b : ℂ} (h : a=b) (f : ℂ → ℝ) :
     f a = f b := congrArg f h

@@ -70,9 +70,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 9
       matrix:
-        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows, CylinderCommutatorProbe, CylinderCornerResolved]
+        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderProbeGeometry, CylinderPaintedPrimeWindows, CylinderCommutatorProbe, CylinderCornerResolved, CylinderCornerLocal, CylinderInnerChannels]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -107,7 +107,9 @@ jobs:
             case "$TARGET" in
               CylinderCubeProbe|CylinderSquareProbe) mods="PrimeHorn $TARGET" ;;
               CylinderCornerInteraction) mods="PrimeHornFrobenius $TARGET" ;;
-              CylinderCornerResolved) mods="PrimeHornFrobenius CylinderCornerInteraction $TARGET" ;;
+              CylinderCornerLocal) mods="PrimeHornFrobenius CylinderCornerInteraction $TARGET" ;;
+              CylinderCornerResolved) mods="PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal CylinderCornerSlots $TARGET" ;;
+              CylinderInnerChannels) mods="PrimeHorn PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal CylinderCubeProbe CylinderSquareProbe CylinderCommutatorProbe $TARGET" ;;
               CylinderCommutatorProbe) mods="PrimeHorn CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
               CylinderProbeGeometry) mods="PrimeHorn PrimeHornFrobenius PrimeHornCoordinates CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
               CylinderPaintedPrimeWindows) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction $TARGET" ;;
@@ -142,9 +144,13 @@ jobs:
           retention-days: 30
 
   inner-window-scan:
-    name: Finite corner-resolved prime-window scan
+    name: Finite corner-resolved prime-window scan ${{ matrix.limit }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        limit: [8192, 32768]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -154,13 +160,13 @@ jobs:
           set -euo pipefail
           test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean)" = 1b2823c590bd12992d2bb7ad7a2e1b50fd5a12b4
           out="$RUNNER_TEMP/inner-window-scan"
-          python3 -u verification/cylinder-painting-research/scan_inner_windows.py --limit 8192 --out "$out"
+          python3 -u verification/cylinder-painting-research/scan_inner_windows.py --limit ${{ matrix.limit }} --out "$out"
           git rev-parse HEAD > "$out/commit.txt"
           (cd "$out" && sha256sum *.json *.csv commit.txt > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: quaternion-inner-window-scan
+          name: quaternion-inner-window-scan-${{ matrix.limit }}
           path: ${{ runner.temp }}/inner-window-scan
           if-no-files-found: warn
           retention-days: 30

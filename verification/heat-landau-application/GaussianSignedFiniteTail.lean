@@ -23,7 +23,7 @@ theorem signedGaussianTailRate_pos (N : ℕ) {t0 : ℝ} (ht0 : 0<t0) :
   positivity
 
 theorem signedGaussianTailBudget_nonneg (N : ℕ) {t0 : ℝ} (ht0 : 0<t0) :
-    0≤signedGaussianTailBudget N t0 := by
+    0 ≤ signedGaussianTailBudget N t0 := by
   unfold signedGaussianTailBudget
   exact div_nonneg (Real.exp_pos _).le
     (sub_pos.mpr (Real.exp_lt_one_iff.mpr
@@ -98,7 +98,7 @@ theorem rawGaussian_signed_finite_upper {b : ℕ → ℝ} {B t0 t : ℝ}
     rw [he,Complex.ofReal_re,tsum_pnat_eq_tsum_of_eq_zero hzero]
   rw [hread,←hsplit]
   change finiteGaussian b t N + (∑' k,F (k+(N+1)))≤_
-  exact add_le_add_left (signed_gaussian_tail_upper hb hb' ht0 ht N) _
+  exact add_le_add (le_refl _) (signed_gaussian_tail_upper hb hb' ht0 ht N)
 
 theorem logGaussian_signed_finite_window {b : ℕ → ℝ} {B U V u : ℝ}
     (hb0 : b 0=0) (hb : ∀ n, |b n|≤B*(n:ℝ)) (hb' : ∀ n, b n≤1)
@@ -152,7 +152,7 @@ theorem allFieldGaussian_signed_window_of_prefix {U V u : ℝ}
           gaussianIndexWeight (Real.exp (-u)) (n+1)) := by
     simpa only [finiteGaussian,gaussianIndexWeight] using h
   exact (allFieldGaussian_signed_window K hu hv N).trans
-    (add_le_add_right (mul_le_mul_of_nonneg_left h' (Real.exp_pos _).le) _)
+    (add_le_add (mul_le_mul_of_nonneg_left h' (Real.exp_pos _).le) (le_refl _))
 
 end
 end FieldTarget

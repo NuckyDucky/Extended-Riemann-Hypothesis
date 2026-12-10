@@ -25,3 +25,17 @@ Candidate lanes:
 All gates use the pinned 4.35 compiler and Mathlib, named transitive axiom
 audit and exact-object independent kernel replay. Historical source blobs are
 pinned; no historical source, main branch, or existing theorem is modified.
+
+## Follow-up: separate corner channels
+
+The successful run 48447382361 independently replayed 36 declarations in the five
+new accepted modules. The original finite scan is artifact 16355086312.
+The chronological slot calculation is now factored into source-identical
+prime-list extensions with at most four primes per fold certificate, starting
+from the existing certified 167 anchor. Local corner identities have their own
+root, so their verification does not depend on the long chronological replay.
+The new inner-channel module attempts the exact swap-only contrast identity
+and recombination of the three chronological readings for arbitrary finite
+sets and weights. The expanded numerical scan checks the swap-only contrast
+independently at every integer cutoff through 8,192 and 32,768. All new
+claims remain candidates until their respective verification jobs pass.

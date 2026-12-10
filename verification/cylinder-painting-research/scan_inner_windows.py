@@ -101,6 +101,10 @@ def main():
     rolling = [[0.0]*4 for _ in range(3)]
     snapshots = {}
     max_contrast = 0.0
+    swap_contrast = [0.0]*3
+    max_normalized_contrast = 0.0
+    max_swap_reconstruction_error = 0.0
+    pairs = [(0,1),(0,2),(1,2)]
     with (a.out/"windows.csv").open("w",newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["m","strict_cutoff","scalar_score","direction",
@@ -110,6 +114,11 @@ def main():
         for m in range(1,a.limit+1):
             for p,sign,terms in events[m]:
                 weight = sign*math.log(p)
+                if records[p]["kind"] == "swap":
+                    for k,(i,j) in enumerate(pairs):
+                        swap_contrast[k] += weight*(terms[i][2]-terms[j][2])
+                else:
+                    assert terms[0] == terms[1] == terms[2], (p,terms)
                 for i,q in enumerate(terms):
                     for j,v in enumerate(q):
                         rolling[i][j] += weight*v
@@ -118,6 +127,10 @@ def main():
             assert abs(x-y) < 1e-8 and abs(x+z) < 1e-8
             contrasts = [rolling[i][2]-rolling[j][2] for i,j in [(0,1),(0,2),(1,2)]]
             max_contrast = max(max_contrast,*(abs(v) for v in contrasts))
+            max_normalized_contrast = max(max_normalized_contrast,*(abs(v)/math.sqrt(m+1) for v in contrasts))
+            error = max(abs(a-b) for a,b in zip(contrasts,swap_contrast))
+            max_swap_reconstruction_error = max(max_swap_reconstruction_error,error)
+            assert error < 1e-7, (m,error)
             wr.writerow([m,m+1,w,x,*[v for row in rolling for v in row],
                          *contrasts,z,-y,math.sqrt(2)*z,-math.sqrt(2)*y])
             if m in (826,827,828,829,838,839,852):
@@ -132,7 +145,9 @@ def main():
               "limit":a.limit,"primeCount":len(records),"moveCounts":counts,
               "swap827":records[827],"split829":records[829],
               "swap839":records[839],"windows":snapshots,
-              "maxAbsCornerJContrast":max_contrast}
+              "maxAbsCornerJContrast":max_contrast,
+              "maxNormalizedCornerJContrast":max_normalized_contrast,
+              "maxSwapOnlyReconstructionError":max_swap_reconstruction_error}
     (a.out/"summary.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 
