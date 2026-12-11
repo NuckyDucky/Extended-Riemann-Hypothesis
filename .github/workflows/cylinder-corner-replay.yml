@@ -19,6 +19,7 @@ on:
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_late_envelopes.py'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*cycle*paint*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*triplet*gains*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*short*signed*tower*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*paint*trails*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*dual*green*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*green*cycle*forecast*'
@@ -91,6 +92,7 @@ jobs:
         run: |
           python3 check_triplet_gains.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
           python3 check_dual_triplet_gains.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
+          python3 check_short_signed_tower.py "$RUNNER_TEMP/late.tsv" --check
       - name: Reproduce the late-window measurements
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
         run: |
