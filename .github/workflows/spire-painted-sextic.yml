@@ -50,7 +50,10 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-          sparse-checkout: verification/painted-disk-203
+          sparse-checkout: |
+            verification/painted-disk-203
+            verification/height33-class-count
+            validation/dottie-score/dedekind-mixed-theta
       - name: Install pinned ball arithmetic
         run: |
           python3 -m venv "$RUNNER_TEMP/paint-venv"
@@ -80,6 +83,8 @@ jobs:
           python count32.py --check
           python count33.py --height 33 --check
           python count33.py --height 34 --check
+      - name: Check the two small height-34 readings with the refined folded quadrature
+        run: python verification/height33-class-count/compare_refined_values.py --check
       - name: Replay the held-out slopes before generating the height-204 field model
         working-directory: verification/painted-disk-203
         run: |
