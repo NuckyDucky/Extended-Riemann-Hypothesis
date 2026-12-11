@@ -15,3 +15,25 @@ The field is the splitting field of \(x^3-x-1\). Use \(c=129/256+203i\), \(r=31/
 ## Forward and reverse tests on the two field slots
 
 The height-203 output suggested a second experiment. If the quadratic completed slot is \(B\) and the cubic class slot is \(C\), then \(F\) is proportional to \(BC^2\). At a nonzero center the actual logarithmic derivative is \(B'/B+2C'/C\). Round \(B'/B\) to the nearest eighth in each component, giving \(b\). Test slopes \(b\), \(b+2h\), and \(b-2h\). Reversing means negating the two copies of the spire-predicted slope in this formula. The experiment at 203 selected the minus sign after measuring the field. For a held-out test at **height 204**, keep the same \(h=(-9-5i)/8\) transported from height 203, independently measure the new base at its center, and use the same disk radii, common rotation rule, mesh, factor of two, and error treatment. Success for the selected direction means a larger guaranteed margin than base alone on this second disk. This definition also records a miss if the base already does better. The original 203 result stands either way.
+
+## What the two disks showed
+
+The guaranteed margins below use the archived sample formula, including its full allowance between nodes, for \(G=10^{414}F\). Multiplying by \(10^{-414}\) restores the original units. Larger values give stronger sign bounds. The entries are rounded down. Both disks are zero-free by the independent field enclosures. [Arithmetic model](../../verification/painted-disk-203/field_check_sextic_203.py) · [Height 203](../../verification/painted-disk-203/comparison.json) · [Frozen height-204 predictions](../../verification/painted-disk-203/field_freeze_204.json) · [Height 204](../../verification/painted-disk-203/comparison_204.json)
+
+| Prediction used in the weight | At 203 | At 204 |
+| --- | ---: | ---: |
+| Constant rotation | 29.9497 | 0.003226 |
+| Original spire alone | 29.8615 | 0.003206 |
+| Quadratic base | 30.6869 | 0.004572 |
+| Base plus two spire turns | 30.5077 | 0.004608 |
+| Base minus two spire turns | 30.7942 | 0.004494 |
+
+The base helped twice. The reverse choice improved its margin at 203 and missed the held-out target at 204. At 204 the forward choice improved it. A tighter calculation encloses the worst projection over every point of the circle and gives the same ordering on each disk. The actual class slope explains why tracking the two slots matters. Its imaginary part changes from approximately \(+4.13307\) at 203 to \(-0.29930\) at 204. [Continuous projection check](../../verification/painted-disk-203/compare.py) · [203 field slots](../../verification/painted-disk-203/field_model.json) · [204 field slots](../../verification/painted-disk-203/field_model_204.json)
+
+At the center there is an exact direction test. Write \(d=F'/F-b\). The reverse squared residual minus the forward squared residual is \(|d+2h|^2-|d-2h|^2=8\Re(d\bar h)\). Thus a positive projection selects forward for smaller center variation, and a negative projection selects reverse. The quadratic and cubic center readings determine this projection independently of the boundary. Its values are about \(-5.33769\) at 203 and \(+0.21635\) at 204. Each disk has its own boundary check. [Lean direction theorem](../../verification/painted-disk-203/PairedPaintSlopes.lean) · [Interval signs](../../verification/painted-disk-203/paired_paint_slopes.json)
+
+For the concrete frozen weight at 203, Lean proves the weighted imaginary part is below \(-29\) throughout the disk given a uniform scaled error at most \(1/100\) for the specified rational polynomial. Arb independently bounds that error by \(1.559\times10^{-26}\). The analytic error is an explicit premise in Lean. [Concrete field theorem](../../verification/painted-disk-203/PaintedDisk203Certificate.lean) · [Kernel replay](../../verification/painted-disk-203/comparison-replay.md) · [Arb enclosure](../../verification/painted-disk-203/field_sextic_203.json)
+
+## Independent class-factor census
+
+On the full rectangle \(0\le\Re w\le1,\ 31\le\Im w\le32\), interval arithmetic certifies that the class factor winds once around zero on the boundary. The finite check uses 163 boundary segments. A sign change on the critical line locates the zero at a height in \([4287101818971,4287101818972]/2^{37}\). One total zero counted with multiplicity and one line zero imply a simple line zero and exclude any other zero in that rectangle. Conjugation gives its negative-height partner. Together with the existing count of 42 through absolute height 31, this gives 44 through 32 for the class factor. The square in the sextic doubles that factor’s multiplicities. [Argument-principle check](../../verification/painted-disk-203/count32.py) · [Exact bracket and count](../../verification/painted-disk-203/count32.json) · [Earlier complete count](../../validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23ThirtyOneCount.lean)

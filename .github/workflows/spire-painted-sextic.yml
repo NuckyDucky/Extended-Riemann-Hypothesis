@@ -5,12 +5,33 @@ on:
     paths:
       - '.github/workflows/spire-painted-sextic.yml'
       - 'verification/painted-disk-203/**'
+      - 'verification/height32-class-count/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  integer-cover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/height32-class-count
+            validation/dottie-score/dedekind-mixed-theta
+            validation/alpoge-super-zeta
+      - name: Regenerate all four Lean certificate sources from directed integer intervals
+        run: |
+          mkdir -p "$RUNNER_TEMP/height32"
+          owner=verification/height32-class-count
+          python3 "$owner/port_height32_precision.py" . "$RUNNER_TEMP/height32"
+          python3 "$owner/generate_height32_cover.py" validation/dottie-score/dedekind-mixed-theta "$RUNNER_TEMP/height32"
+          for module in Gauss23Height32Precision Gauss23Height32HiValues31 Gauss23Height32HiValues32 DedekindDiscriminant23ThirtyTwoCount; do
+            cmp "$RUNNER_TEMP/height32/$module.lean" "$owner/$module.lean"
+          done
   intervals:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -51,6 +72,7 @@ jobs:
           python field_freeze_204.py --check
           python field_check_sextic_203.py --height 204 --check
           python compare.py --height 204 --check
+          python field_check_paired_slopes.py --check
   independent:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
