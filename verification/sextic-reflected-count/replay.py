@@ -32,7 +32,8 @@ def main():
         obj = next(p / file for p in imports if (p / file).is_file())
         receipt["imports_sha256"][file] = hash_file(obj)
     flags = [args.lean, "-j1", "-M10000", "--tstack=65536", "-DwarningAsError=true"]
-    for name, count in (("ReflectedClassCounts", 7), ("BoundaryPhasePaint", 3), ("ExteriorPhaseBudget", 2)):
+    for name, count in (("ReflectedClassCounts", 7), ("BoundaryPhasePaint", 3), ("ExteriorPhaseBudget", 2),
+                        ("FlippedEdgeBounds", 14)):
         src, obj = HERE / f"{name}.lean", out / f"{name}.olean"
         build = out / f"{name}.build.log"
         compilation = run([*flags, f"--root={HERE}", "-o", obj, src], env, build)

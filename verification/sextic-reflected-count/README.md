@@ -87,6 +87,10 @@ Eight equal slices of width \(1/8\) cover heights 34–35 and satisfy the width 
 
 All eight slices pass. Six have total forward bounds below **one** turn, proving the entire class rectangle has zero zeros there. Only two slices can contain a zero. Their upper bounds are \(1.399489\) on \([34.375,34.5]\) and \(1.629146\) on \([34.875,35]\). Each can hold at most one zero counted with multiplicity. The full-band winding is two, which puts one simple line zero in each of those two slices even without a critical-line search. The largest horizontal upper bound was \(1.206951\) turns. The largest vertical upper bound was \(0.422196\) turns. [Wide certificates](wide_horizontal.json) · [Two-turn winding](census.json)
 
+### Flipping and joining bands
+
+The signed readout at the top of one band cancels its copy at the bottom of the next. Across 40 consecutive slices, two outer horizontal cuts suffice to count six zeros between heights 34 and 39. The two vertical sides have an endpoint Euler error below 0.065462 turns for any span when the primes 2, 3 and 5 are retained. The same calculation detects a planted off-line pair in a control. [Derivation, quaternion identity and reproducible checks](flipped-edges.md)
+
 ## Reproducing the checks
 
 From this directory run the following with Python, python-flint 0.8.0, and PARI/GP for the last command.
