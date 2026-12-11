@@ -9,32 +9,44 @@ from flint import acb, acb_poly, arb
 from phase_turns import complex_error, model_on_slab, outward_interval
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    coefficients, error, _ = model_on_slab(35, wide=True)
+CELLS, SCALE = 512, 2**24
+
+
+def edge_slopes(ceiling, cells=CELLS, scale=SCALE, offsets=range(9)):
+    """Enclose left-to-right slopes on the requested eighth-height cuts."""
+    coefficients, error, _ = model_on_slab(ceiling, wide=True)
     p = acb_poly(coefficients)
     deriv = p.derivative()
     value_error, slope_error = complex_error(error), complex_error(32*error)
-    cells, scale = 512, 2**24
     # Reflection gives identical slopes at x and 1-x. One half-edge runs from 1/2 to 2.
     dx = arb(3)/(2*cells)
-    edges = []
-    for k in range(9):
+    edges = {}
+    for k in offsets:
+        if k not in range(9):
+            raise ValueError("Height must be inside the model's unit band")
         y = arb(k-4)/8
         floors, ceilings = [], []
         for j in range(cells):
             z = acb(arb((arb(j)+arb(1)/2)*dx, dx/2), y)
             value = p(z) + value_error
             if value.contains(0):
-                raise ArithmeticError(f"Unresolved horizontal edge {k}, cell {j}")
+                raise ArithmeticError(f"Unresolved horizontal edge {ceiling-1}+{k}/8, cell {j}")
             speed = ((deriv(z) + slope_error) / value).imag
             if not speed.is_finite():
                 raise ArithmeticError("Unbounded phase slope")
             floors.append(int((scale*speed.lower()).floor().unique_fmpz()))
             ceilings.append(int((scale*speed.upper()).ceil().unique_fmpz()))
-        edges.append((floors, ceilings))
+        edges[k] = (floors, ceilings)
+    return edges
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    cells, scale = CELLS, SCALE
+    edges = edge_slopes(35)
+    dx = arb(3)/(2*cells)
     bands = []
     for k in range(8):
         bottom, top = edges[k][1], edges[k+1][0]

@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        program: [phase_turns, census, wide_horizontal]
+        program: [phase_turns, census, wide_horizontal, flipped_edges, flipped_census]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -33,6 +33,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/phase-venv"
           "$RUNNER_TEMP/phase-venv/bin/pip" install --only-binary=:all: python-flint==0.8.0
           "$RUNNER_TEMP/phase-venv/bin/python" "verification/sextic-reflected-count/${{ matrix.program }}.py" --check
+      - name: Check the five-unit count using only its two outer cuts
+        if: matrix.program == 'flipped_edges'
+        run: '"$RUNNER_TEMP/phase-venv/bin/python" verification/sextic-reflected-count/flipped_edges.py --endpoints 34 39 --check'
   pari:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
