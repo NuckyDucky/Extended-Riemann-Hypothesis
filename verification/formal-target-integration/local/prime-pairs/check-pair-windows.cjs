@@ -74,6 +74,7 @@ function scan(t){
   const X=t**4,Y=t**5,H=t;
   assert(X/2>=2**18 && Y<=254803968);
   let left=0,right=0,x=X,events=0;
+  let strongest=0n, where=0, eligible=0;
   while (2*p[left]<=X)left++;
   right=left;
   let sl=0n,sh=0n,dl=0n,dh=0n,nl=0n,nh=0n;
@@ -99,11 +100,22 @@ function scan(t){
     // On [x,y) the integral of dx / x^2 is exactly (y-x)/(x*y).
     const dx=BigInt(y-x), den=BigInt(x)*BigInt(y)*(W*W/R);
     const [a,b]=square(sl,sh);
+    // This certifies every active state. If S might be positive, bound
+    // S^2/diagonal and the sign of the radicand in SignedPrimePairPeaks.
+    if(sh>0n){
+      assert(dl>0n);
+      const ratio=ceilDiv(sh*sh*R,dl);
+      if(ratio>strongest){ strongest=ratio;where=x; }
+      if(b-nl>2n*(2n*BigInt(H)+1n)*dl)eligible++;
+    }
     El+=floorDiv(a*dx,den);Eh+=ceilDiv(b*dx,den);
     Dl+=floorDiv(dl*dx,den);Dh+=ceilDiv(dh*dx,den);
     Nl+=floorDiv(nl*dx,den);Nh+=ceilDiv(nh*dx,den);
     x=y;events++;
   }
+  console.error("Peak audit t="+t+" states="+events+" possiblePeaks="+eligible+
+    " max(S_+^2 / diagonal) <= "+show(strongest)+" at upper-bound cutoff "+where);
+  assert.equal(eligible,0);
   assert(El<=Eh && Dl<=Dh && Nl<=Nh && Eh<Nl);
   // The Lean scaled area bound with scale 6 is 3 log t + E/6.
   // Integer certificate for 3 log t + E/6 < t.

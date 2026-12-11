@@ -49,7 +49,7 @@ def main():
     green.require(not out.exists(), "Choose a new output directory")
     shared = shared_source(out.parent / (out.name + "-sources"))
     sources = {HERE / f"SignedPrimePair{k}.lean": n for k, n in
-               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3)]}
+               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 7)]}
     for src, n in green.REPLAY_SOURCES.items():
         if src.stem.startswith("MinimalCompositum") or src.stem == "Step5CharacterFilter":
             sources[src] = n
@@ -74,6 +74,7 @@ def main():
                "manifest": green.PACKET_MANIFEST, "modules": {}}
     command = [lean, "-j1", "-M10000", "--tstack=65536", "-DwarningAsError=true"]
     print(f"Verified {verified} supplier files. {version}", flush=True)
+    independent_failures = []
     for src, count in sources.items():
         name = src.stem
         obj = objects / (name + ".olean")
@@ -81,17 +82,24 @@ def main():
         build = logs / (name + ".build.log")
         print("Compiling", name, flush=True)
         flags = ["-DautoImplicit=false", "-DmaxHeartbeats=4000000"] if src in (shared,) or src.parent == HERE else []
-        green.run([*command, *flags, f"--root={src.parent}", "-o", str(obj), str(src)], env, build)
-        audit = green.run([sys.executable, "-X", "utf8", str(green.HERE / "verify_axioms.py"),
-                           str(src), str(build)], env, logs / (name + ".axioms.log"))
-        green.require(audit == f"AXIOM_ALLOWLIST_PASS {count}", audit)
-        replay_env = dict(env, ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(obj))
-        result = green.run([*command, str(green.REPLAY)], replay_env, logs / (name + ".replay.log"))
-        green.require(result == f"KERNEL_REPLAY {name}", result)
-        print(f"{audit}\n{result}", flush=True)
-        receipt["modules"][name] = {"sourceSha256": green.sha256(src),
-                                    "objectSha256": green.sha256(obj), "audited": count}
-        (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
+        try:
+            green.run([*command, *flags, f"--root={src.parent}", "-o", str(obj), str(src)], env, build)
+            audit = green.run([sys.executable, "-X", "utf8", str(green.HERE / "verify_axioms.py"),
+                               str(src), str(build)], env, logs / (name + ".axioms.log"))
+            green.require(audit == f"AXIOM_ALLOWLIST_PASS {count}", audit)
+            replay_env = dict(env, ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(obj))
+            result = green.run([*command, str(green.REPLAY)], replay_env, logs / (name + ".replay.log"))
+            green.require(result == f"KERNEL_REPLAY {name}", result)
+            print(f"{audit}\n{result}", flush=True)
+            receipt["modules"][name] = {"sourceSha256": green.sha256(src),
+                                        "objectSha256": green.sha256(obj), "audited": count}
+            (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
+        except RuntimeError as exc:
+            if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks"}:
+                raise
+            print(f"Independent check failed for {name}: {exc}", file=sys.stderr, flush=True)
+            independent_failures.append(name)
+    green.require(not independent_failures, f"Unverified modules: {independent_failures}")
 
 
 if __name__ == "__main__":
