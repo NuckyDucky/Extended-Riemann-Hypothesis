@@ -86,9 +86,11 @@ jobs:
         run: |
           g++ -std=c++17 -O3 scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan-late-cylinder"
           "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv"
-      - name: Replay both signed triplets and certify the bidirectional rank bounds
+      - name: Replay both signed triplets, the bidirectional ranks, and the dual endpoint bounds
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
-        run: python3 check_triplet_gains.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
+        run: |
+          python3 check_triplet_gains.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
+          python3 check_dual_triplet_gains.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
       - name: Reproduce the late-window measurements
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
         run: |
