@@ -11,6 +11,40 @@ permissions:
   contents: read
 
 jobs:
+  intervals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/painted-disk-203
+      - name: Install pinned ball arithmetic
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paint-venv"
+          "$RUNNER_TEMP/paint-venv/bin/pip" install --only-binary=:all: python-flint==0.8.0
+          echo "$RUNNER_TEMP/paint-venv/bin" >> "$GITHUB_PATH"
+      - name: Replay both spire precisions before reading the field
+        working-directory: verification/painted-disk-203
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from spire_predictor import compute
+          saved = json.loads(Path('spire_predictor.json').read_text())
+          keys = ('target','first_root_height_bracket','log_derivative_real_interval','log_derivative_imag_interval','predictor_real','predictor_imag','field_inputs')
+          for bits in (192, 256):
+              fresh = compute(bits)
+              assert all(fresh[key] == saved[key] for key in keys), bits
+          PY
+      - name: Reproduce the field model and both signed boundary readings
+        working-directory: verification/painted-disk-203
+        run: |
+          python field_check_sextic_203.py --check
+          python compare.py --check
+      - name: Count the zeros in the full height-31-to-32 rectangle
+        working-directory: verification/painted-disk-203
+        run: python count32.py --check
   independent:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
