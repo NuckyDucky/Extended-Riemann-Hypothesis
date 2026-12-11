@@ -13,30 +13,31 @@ STOP = START + 2**18
 FROZEN = Path(__file__).with_name("weil-spire-labels.tsv")
 
 
-def eligible_primes():
+def eligible_primes(start=START, stop=STOP):
     """Segmented prime sieve and known support of the restricted score."""
-    limit = isqrt(STOP - 1)
+    limit = isqrt(stop - 1)
     small = bytearray([1]) * (limit + 1)
-    segment = bytearray([1]) * (STOP - START)
+    segment = bytearray([1]) * (stop - start)
     for p in range(2, limit + 1):
         if not small[p]:
             continue
         if p*p <= limit:
             small[p*p::p] = bytes((limit-p*p)//p + 1)
-        start = (-START) % p
-        segment[start::p] = bytes((len(segment)-1-start)//p + 1)
-    for p in range(START + (1-START) % 12, STOP, 12):
-        if segment[p-START] and pow(-23, (p-1)//2, p) == 1:
+        offset = max(p*p, start + (-start) % p) - start
+        if offset < len(segment):
+            segment[offset::p] = bytes((len(segment)-1-offset)//p + 1)
+    for p in range(max(13, start + (1-start) % 12), stop, 12):
+        if segment[p-start] and pow(-23, (p-1)//2, p) == 1:
             yield p
 
 
-def predict(precision):
+def predict(precision, start=START, stop=STOP):
     """Nearest cube root to p^(-it), merging the two possible turns."""
     with localcontext() as context:
         context.prec = precision
         cycles = dottie_spectral_height()/(2*PI)
         rows = []
-        for p in eligible_primes():
+        for p in eligible_primes(start, stop):
             phase = (cycles*Decimal(p).ln()) % 1
             label = "fixed" if 6*min(phase, 1-phase) <= 1 else "turn"
             rows.append((p, label))

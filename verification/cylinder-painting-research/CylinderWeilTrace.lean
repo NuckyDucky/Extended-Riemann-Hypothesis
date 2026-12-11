@@ -151,6 +151,33 @@ theorem fixed_turn_ratio_ne_zero (z : ℂ) (hz : ‖z‖ < 1) :
   exact div_ne_zero (pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm h₃)))
     (pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm h₁)))
 
+/-- Active restricted primes, using the right-continuous cutoff convention. -/
+def primesWithRootCount (cutoff roots : ℕ) : List ℕ :=
+  ((primesBelow (cutoff+1)).filter fun p => cutoff < 2*p && p%12 == 1).filter
+    fun p => cubicRootCount p == roots
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 8000000 in
+theorem examples_829_853 :
+    primesWithRootCount 829 0 = [541, 577, 601, 673] ∧
+    primesWithRootCount 829 3 = [829] ∧
+    primesWithRootCount 853 0 = [541, 577, 601, 673] ∧
+    primesWithRootCount 853 3 = [829, 853] := by decide +kernel
+
+/-- In the weighted paint total, correct labels cancel in the difference.
+The two directions of error contribute opposite signs and retain log p.
+The unweighted mismatch-count identity is the specialization weight = 1. -/
+theorem signed_label_error {ι : Type*} (primes : Finset ι) (actualFixed predictedFixed : ι → Bool)
+    (weight : ι → ℝ) :
+    (∑ p ∈ primes, (if actualFixed p then -2 else 1) * weight p) -
+      (∑ p ∈ primes, (if predictedFixed p then -2 else 1) * weight p) =
+      3 * ((∑ p ∈ primes, if predictedFixed p && !actualFixed p then weight p else 0) -
+           (∑ p ∈ primes, if actualFixed p && !predictedFixed p then weight p else 0)) := by
+  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro p _
+  cases actualFixed p <;> cases predictedFixed p <;> simp <;> ring
+
 end CylinderWeilTrace
 
 #print axioms CylinderWeilTrace.first_paint
@@ -165,3 +192,5 @@ end CylinderWeilTrace
 #print axioms CylinderWeilTrace.pulse_boundary
 #print axioms CylinderWeilTrace.positive_decay_from_jumps
 #print axioms CylinderWeilTrace.fixed_turn_ratio_ne_zero
+#print axioms CylinderWeilTrace.examples_829_853
+#print axioms CylinderWeilTrace.signed_label_error
