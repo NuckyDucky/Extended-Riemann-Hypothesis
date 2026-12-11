@@ -1,4 +1,4 @@
-"""Strictly compile, audit and independently replay the four height-32 roots."""
+"""Strictly compile, audit and independently replay the count and optional sextic link."""
 
 import argparse
 import hashlib
@@ -40,6 +40,8 @@ def main():
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--lean", required=True, type=Path)
     p.add_argument("--lean-path-file", required=True, type=Path)
+    p.add_argument("--linked-base-objects", type=Path,
+                   help="also replay the sextic theorem using the linked quadratic-base objects")
     a = p.parse_args()
     repo, sources, out, lean = (x.resolve() for x in (a.repo,a.sources,a.out,a.lean))
     out.mkdir()
@@ -55,7 +57,16 @@ def main():
     receipt_path = out / "receipt.json"
     replay = repo / "verification/stable-prime-horn-all-ranks/ReplayOne.lean"
     auditor = repo / "verification/ordered-mass-cylinder/verify_axioms.py"
-    for mod, count in MODULES.items():
+    modules = dict(MODULES)
+    if a.linked_base_objects:
+        linked = a.linked_base_objects.resolve(strict=True)
+        if not (linked / 'DirectAbelianScope.olean').is_file():
+            raise ValueError('Linked base requires DirectAbelianScope.olean')
+        modules['DedekindDiscriminant23SexticThirtyTwo'] = 2
+    for mod, count in modules.items():
+        if mod == 'DedekindDiscriminant23SexticThirtyTwo':
+            env['LEAN_PATH'] = os.pathsep.join([str(out), str(linked), *supplies])
+            receipt['linkedBaseSha256'] = hash_file(linked / 'DirectAbelianScope.olean')
         src, obj = sources / f"{mod}.lean", out / f"{mod}.olean"
         build, audit, kernel = (out / f"{mod}.{stage}.log" for stage in ("build","axioms","replay"))
         print(f"Checking {mod}", flush=True)
