@@ -10,6 +10,7 @@ on:
       - 'docs/figures/painted-prime-lines.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*counterexample*lines*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*wheel*count*area*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*weil*'
       - 'docs/figures/sextic-cylinder-2026-12-02.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*smooth*'
@@ -26,6 +27,22 @@ on:
 permissions:
   contents: read
 jobs:
+  weil-base:
+    name: Certify the class group of the degree-eight base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/formal-target-integration/evidence/liu-step5-20261210
+      - name: Compute and certify the ideal class group
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp
+          gp -fq check_weil_base.gp | tee "$RUNNER_TEMP/weil-base.log"
+          grep -q '^WEIL_BASE_CERTIFIED ' "$RUNNER_TEMP/weil-base.log"
   corner:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -66,6 +83,8 @@ jobs:
           python3 check_dual_green_windows.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_counterexample_lines.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_wheel_count_area.py "$RUNNER_TEMP/field-orientations.tsv"
+          python3 check_weil_norm_panels.py "$RUNNER_TEMP/field-orientations.tsv"
+          python3 check_weil_powers.py
           python3 check_green_cycle_forecast.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_green_exit_forecast.py "$RUNNER_TEMP/late.tsv"
           python3 check_late_cylinder.py "$RUNNER_TEMP/late.tsv" --original-html sextic-primes-to-120.original.html --check
