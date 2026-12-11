@@ -9,6 +9,7 @@ on:
       - 'docs/figures/dual-green-marker-windows.html'
       - 'docs/figures/painted-prime-lines.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*counterexample*lines*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*wheel*count*area*'
       - 'docs/figures/sextic-cylinder-2026-12-02.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*smooth*'
@@ -64,6 +65,7 @@ jobs:
           python3 check_late_cycle_paint.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
           python3 check_dual_green_windows.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_counterexample_lines.py "$RUNNER_TEMP/late.tsv" --check
+          python3 check_wheel_count_area.py "$RUNNER_TEMP/field-orientations.tsv"
           python3 check_green_cycle_forecast.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_green_exit_forecast.py "$RUNNER_TEMP/late.tsv"
           python3 check_late_cylinder.py "$RUNNER_TEMP/late.tsv" --original-html sextic-primes-to-120.original.html --check

@@ -86,6 +86,52 @@ function phaseWedgeRate(model, x, mode) {
   return edge(across(model, x, mode), [(hiX - loX) / (2 * eps), (hiY - loY) / (2 * eps)]);
 }
 
+// Read only synchronized corner positions. The arc and the straight return
+// chord both enter every channel. Each step is one unblended source move.
+function readWheelMotion(pointsAt, from, to) {
+  const start = pointsAt(from);
+  let previous = start, mixed = 0;
+  const hingeAreas = [0,0,0];
+  function addEdge(next) {
+    const yz = p => [p[1],p[2]], xz = p => [p[0],p[2]];
+    mixed += edge(yz(previous[0]),yz(next[1])) + edge(yz(previous[1]),yz(next[0]));
+    for (let i=0; i<3; ++i) hingeAreas[i] += edge(xz(previous[i]),xz(next[i]));
+    previous = next;
+  }
+  for (let k=1; k<=256; ++k) addEdge(pointsAt(from+(to-from)*k/256));
+  addEdge(start);
+  const hinge = hingeAreas.reduce((s,v) => s+Math.abs(v),0);
+  const turnArea = Math.PI/3-Math.sqrt(3)/4;
+  if (Math.abs(mixed)>turnArea/2) {
+    close('turn transverse mixed amplitude', Math.abs(mixed), turnArea, 0.001);
+    close('turn hinge signal', hinge, 0, 1e-9);
+    return mixed>0 ? 'clockwise' : 'counterclockwise';
+  }
+  close('zero transverse mixed signal', mixed, 0, 1e-9);
+  if (hinge>1) {
+    close('two moving corners on the swap hinge', hinge, 3*Math.PI/4, 0.001);
+    return 'swap';
+  }
+  close('stationary hinge signal',hinge,0,1e-9);
+  return 'fixed';
+}
+
+function auditMotionMarks() {
+  const model = buildModel(59,853);
+  const tally = {clockwise:0,counterclockwise:0,swap:0,fixed:0};
+  for (const step of model.steps) {
+    // The reader sees no cubic label, prime weight, score or angular speed.
+    const read = mode => readWheelMotion(x=>stateAt(model,x,mode).points,step.from,step.to);
+    const mark = read('gap');
+    assert.equal(read('weighted'), mark);
+    const expected = step.move.kind === 'turn'
+      ? (step.move.angle>0 ? 'counterclockwise' : 'clockwise') : step.move.kind;
+    assert.equal(mark,expected,'source rotor at '+step.p);
+    tally[mark]++;
+  }
+  return tally;
+}
+
 function sumEdges(edges, project = point => point) {
   return edges.reduce((sum, [from, to]) => sum + edge(project(from), project(to)), 0);
 }
@@ -245,6 +291,7 @@ close('821–853 join cancellation', join, below);
 const receipt = {
   sourceSha256: createHash('sha256').update(sourceBytes).digest('hex'),
   turns,
+  motionMarks59to853: auditMotionMarks(),
   fixed829: { before, after, jump: after - before, above, below, inside, join },
 };
 

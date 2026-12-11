@@ -52,3 +52,25 @@ G(A+tB)=G(A)+tM+t^2G(B).
 On each edge \(M\) adds \((\det(A_i,B_{i+1})+\det(B_i,A_{i+1}))/2\), including the closing edge from \(n\) to 0. For \(C=-A-B\), area is unchanged by simultaneous negation of both planar coordinates, giving \(G(C)=G(A)+G(B)+M\). The coefficient of a square-zero perturbation of \(A\) in direction \(B\) reads precisely \(M\). Recovering \(G(C)\) also requires \(G(B)\). [Lean edge and closed-path identities](../../verification/cylinder-painting-research/CylinderPlanimeter.lean)
 
 In the plane perpendicular to the rail, at the clockwise turn at 73, each corner contributes approximately \(-1.047198\) along the arc and \(+0.433013\) on its return chord, for \(-0.614185\) closed. The two-wheel mixed contribution is \(+0.614185\) closed. Summing the A and B readings alone therefore doubles the magnitude of C in this fixture. At 163 the orientations reverse. The replay samples the source quaternion poses along each arc and checks the analytic unit-circle arc and chord magnitudes. These are geometric areas. The Step 5 arithmetic endpoint height and positive rail area have separate definitions. [Pair-of-wheels replay](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs)
+
+## From the motion to a bound on the positive area
+
+On an isolated rail turn, the mixed A/B edge is the negative of the signed edge of one unit corner, including its closing chord. Its full magnitude is \(\pi/3-\sqrt3/4\) in either direction. During a swap, the tracks projected across the rail are straight and retrace on closure. In the \(xz\) plane through the rail, two corners sweep semicircles of radius \(\sqrt3/2\); their unsigned areas add to \(3\pi/4\). A fixed prime leaves both meters at zero. Reading sampled corner positions recovered 23 clockwise turns, 18 counterclockwise turns, 69 swaps and 21 fixed marks at the 131 primes from 59 to 853 under both published single-move clocks. This calibration uses a unit corner radius and known event boundaries. A completely stationary mark requires a prime tick to detect it. [Motion test](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs)
+
+In the shell \(x/2<p\le x\), start a counter at zero and select \(p\equiv1\bmod12\). Add one for a turn, subtract two for a fixed mark, and leave the counter unchanged for a swap. Call its value at \(y\) inside the shell \(D_x(y)\), and its minimum there \(m_x\), including the initial zero. The raw arithmetic score \(S(x)\) obeys the finite partial-summation identity
+
+\[
+ S(x)/8=D_x(x)\log x-\int_{x/2}^x D_x(y)\,\frac{dy}{y}
+ \ \le\ D_x(x)\log x-m_x\log2 .
+\]
+
+The signed integral is the area of the count staircase in log position. Each plateau and its width give an ordinary signed rectangle. The earlier corner return chord and this staircase integral are distinct measurements. The finite upper bound uses only the ending count and the lowest count. Taking positive parts and integrating with weight \(x^{-3/2}\,dx\) bounds the specified Step 5 area. Lean checks the finite identity, the lower bound on the signed integral, and the sum on the field's clipped log windows. [Count identity](../../verification/cylinder-painting-research/CylinderWheelCountArea.lean) · [Field application](../../verification/ordered-mass-cylinder/minimal-compositum/MinimalCompositumWheelArea.lean)
+
+| Full cutoff interval | Archived positive area, approximately | Count-only bound, rounded up | Allowance |
+|---|---:|---:|---:|
+| \([32^4,32^5]\) | 8.89304 | 9.415354 | 32 |
+| \([36^4,36^5]\) | 8.57912 | 9.108735 | 36 |
+| \([40^4,40^5]\) | 8.22960 | 8.734880 | 40 |
+| \([48^4,48^5]\) | 12.87259 | 13.518698 | 48 |
+
+The full-window test consumes cubic orientation labels, filters by residue, and updates both ends of the prime shell. It does not render the late paths or use the measured score to calculate the bound. The allowance tests cover four finite windows. A cofinal proof requires control of the signed ending imbalance and the minimum-prefix correction as the windows move out. [Exact enclosures](../../verification/formal-target-integration/evidence/liu-step5-20261210/wheel-count-area.json) · [Integer replay](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_wheel_count_area.py)
