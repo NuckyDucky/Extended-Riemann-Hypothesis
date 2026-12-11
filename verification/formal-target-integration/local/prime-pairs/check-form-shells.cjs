@@ -6,6 +6,7 @@ function checkFormShells(limit=2147483647) {
 const assert = test => {if(!test) throw Error('certificate failed')};
 assert(Number.isSafeInteger(limit) && limit>=254803968 && limit<=2147483647);
 const T = 10n**22n;
+const floorDiv = (n,d) => n>=0n ? n/d : -((-n+d-1n)/d);
 const ceilDiv = (n,d) => -floorDiv(-n,d);
 // 2 atanh(z) with z=(n-d)/(n+d). For 0<=z<=1/3, the tail
 // starting at odd j is at most 2*z^j/(j*(1-z^2)) <= 3*z^j/j.
