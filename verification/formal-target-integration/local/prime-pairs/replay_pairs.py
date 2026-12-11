@@ -75,9 +75,9 @@ def main():
     green.require(not out.exists(), "Choose a new output directory")
     shared = shared_source(out.parent / (out.name + "-sources"))
     sources = {HERE / f"SignedPrimePair{k}.lean": n for k, n in
-               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 9)]}
+               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 9), ("Count", 5)]}
     sources[suffix_source(shared.parent)] = 2
-    sources[hosted(shared.parent, "Witness", "LiuStepFive", "HostedLiuSuffix")] = 2
+    sources[hosted(shared.parent, "Witness", "LiuStepFive", "HostedLiuSuffix")] = 4
     for src, n in green.REPLAY_SOURCES.items():
         if src.stem.startswith("MinimalCompositum") or src.stem == "Step5CharacterFilter":
             sources[src] = n
@@ -124,7 +124,8 @@ def main():
                                         "objectSha256": green.sha256(obj), "audited": count}
             (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
         except RuntimeError as exc:
-            if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "HostedLiuSuffix", "HostedPairWitness"}:
+            if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
+                            "HostedLiuSuffix", "HostedPairWitness"}:
                 raise
             print(f"Independent check failed for {name}: {exc}", file=sys.stderr, flush=True)
             independent_failures.append(name)

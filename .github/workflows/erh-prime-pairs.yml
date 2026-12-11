@@ -32,6 +32,7 @@ jobs:
         working-directory: verification/formal-target-integration/local/prime-pairs
         run: |
           set -euo pipefail
+          python3 replay_local.py --check-plan
           g++ -std=c++17 -O3 ../../evidence/liu-step5-20261210/scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan"
           "$RUNNER_TEMP/scan" 254803968 "$RUNNER_TEMP/scan.tsv"
           # Match the archived Windows text format before the SHA-256 check.
@@ -45,6 +46,12 @@ jobs:
           node check-pair-windows.cjs "$RUNNER_TEMP/scan.tsv" "$RUNNER_TEMP/actual.json"
           diff -u pair-windows.json "$RUNNER_TEMP/actual.json"
           cat "$RUNNER_TEMP/actual.json"
+      - name: Cross-check every retained coefficient with two quadratic forms
+        working-directory: verification/formal-target-integration/local/prime-pairs
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Werror -O3 check_binary_forms.cpp -o "$RUNNER_TEMP/forms"
+          "$RUNNER_TEMP/forms" "$RUNNER_TEMP/scan.tsv"
   prime-pairs:
     name: Replay signed pairs, area and the degree-24 tower on Lean 4.35.0
     runs-on: windows-2025
