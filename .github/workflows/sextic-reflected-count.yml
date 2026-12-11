@@ -1,0 +1,48 @@
+name: Sextic reflected zero count
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/sextic-reflected-count.yml'
+      - 'verification/sextic-reflected-count/**'
+      - 'verification/painted-disk-203/count32.py'
+      - 'verification/painted-disk-203/count34.json'
+      - 'verification/painted-disk-203/field_check_sextic_203.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  intervals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        program: [phase_turns, census]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/sextic-reflected-count
+            verification/painted-disk-203
+      - name: Recompute the interval certificate
+        run: |
+          python3 -m venv "$RUNNER_TEMP/phase-venv"
+          "$RUNNER_TEMP/phase-venv/bin/pip" install --only-binary=:all: python-flint==0.8.0
+          "$RUNNER_TEMP/phase-venv/bin/python" "verification/sextic-reflected-count/${{ matrix.program }}.py" --check
+  pari:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/sextic-reflected-count
+      - name: Locate the line zeros independently with the eta product
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp
+          python3 verification/sextic-reflected-count/check_pari.py
