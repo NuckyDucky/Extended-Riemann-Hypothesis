@@ -1,4 +1,4 @@
-import HostedSharedPairs
+import SignedPrimePairTower
 
 /-! Standalone strip consequence and stronger obstruction without a height cutoff.
 Compiled after the shared declarations in the hosted replay. -/

@@ -40,6 +40,32 @@ def shared_source(out):
     return path
 
 
+def suffix_source(folder):
+    """Replay the two exact field lemmas that use no external Riesz objects."""
+    src = (HERE.parent / "liu-step5/LiuStepFive.lean").read_text(encoding="utf8")
+    parts = ["import DedekindCenteredPrimeArea",
+             src[src.index("namespace FieldTarget.LiuStepFive"):src.index("/-- A difference")],
+             src[src.index("universe u"):src.index("/-- The upper and lower costs")],
+             src[src.index("def splitCellSuffixCount"):src.index("#print axioms")]]
+    for name in ["relative_cell_eq_suffix_counts", "relative_cell_le_of_suffix_counts"]:
+        check = "#print axioms FieldTarget.LiuStepFive." + name
+        green.require(check in src.splitlines(), f"Missing audit: {name}")
+        parts.append(check)
+    path = folder / "HostedLiuSuffix.lean"
+    path.write_text("\n".join(parts) + "\n", encoding="utf8")
+    return path
+
+
+def hosted(folder, stem, old, new):
+    """Change only an import to its audited subset. Keep the full theorem text."""
+    src = (HERE / ("SignedPrimePair" + stem + ".lean")).read_text(encoding="utf8")
+    before, after = f"import {old}\n", f"import {new}\n"
+    green.require(src.count(before) == 1, f"Unexpected import in {stem}")
+    path = folder / ("HostedPair" + stem + ".lean")
+    path.write_text(src.replace(before, after), encoding="utf8")
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("packet", "packages", "out", "lean"):
@@ -49,21 +75,24 @@ def main():
     green.require(not out.exists(), "Choose a new output directory")
     shared = shared_source(out.parent / (out.name + "-sources"))
     sources = {HERE / f"SignedPrimePair{k}.lean": n for k, n in
-               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 7)]}
+               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 9)]}
+    sources[suffix_source(shared.parent)] = 2
+    sources[hosted(shared.parent, "Witness", "LiuStepFive", "HostedLiuSuffix")] = 2
     for src, n in green.REPLAY_SOURCES.items():
         if src.stem.startswith("MinimalCompositum") or src.stem == "Step5CharacterFilter":
             sources[src] = n
         if src.stem == "MinimalCompositumFiniteCells":
             break
     sources[shared] = 8
-    sources[HERE / "SignedPrimePairStrip.lean"] = 2
+    sources[hosted(shared.parent, "Strip", "SignedPrimePairTower", "HostedSharedPairs")] = 2
     packet, manifest, verified = green.verify_packet(args.packet.resolve(strict=True))
     packages = green.package_roots(args.packages.resolve(strict=True), manifest["externalPackagePins"])
     lean = str(args.lean.resolve(strict=True))
     logs, objects = out / "logs", out / "objects"
     logs.mkdir(parents=True)
     objects.mkdir()
-    (out / shared.name).write_bytes(shared.read_bytes())
+    for generated in shared.parent.glob("*.lean"):
+        (out / generated.name).write_bytes(generated.read_bytes())
     env = os.environ.copy()
     for key in ("LEAN_SRC_PATH", "LEAN_SYSROOT", "ERH_BATCH_MODULE", "ERH_BATCH_OLEAN", "GH_TOKEN"):
         env.pop(key, None)
@@ -81,7 +110,7 @@ def main():
         green.require(not (packet / "objects" / obj.name).exists(), f"Precompiled root {name}")
         build = logs / (name + ".build.log")
         print("Compiling", name, flush=True)
-        flags = ["-DautoImplicit=false", "-DmaxHeartbeats=4000000"] if src in (shared,) or src.parent == HERE else []
+        flags = ["-DautoImplicit=false", "-DmaxHeartbeats=4000000"] if src.parent in (shared.parent, HERE) else []
         try:
             green.run([*command, *flags, f"--root={src.parent}", "-o", str(obj), str(src)], env, build)
             audit = green.run([sys.executable, "-X", "utf8", str(green.HERE / "verify_axioms.py"),
@@ -95,7 +124,7 @@ def main():
                                         "objectSha256": green.sha256(obj), "audited": count}
             (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
         except RuntimeError as exc:
-            if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks"}:
+            if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "HostedLiuSuffix", "HostedPairWitness"}:
                 raise
             print(f"Independent check failed for {name}: {exc}", file=sys.stderr, flush=True)
             independent_failures.append(name)

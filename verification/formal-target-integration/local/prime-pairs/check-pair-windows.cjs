@@ -116,6 +116,8 @@ function scan(t){
   console.error("Peak audit t="+t+" states="+events+" possiblePeaks="+eligible+
     " max(S_+^2 / diagonal) <= "+show(strongest)+" at upper-bound cutoff "+where);
   assert.equal(eligible,0);
+  // With the exact diagonal at H=0, this excludes every H simultaneously.
+  assert(strongest<2n*R);
   assert(El<=Eh && Dl<=Dh && Nl<=Nh && Eh<Nl);
   // The Lean scaled area bound with scale 6 is 3 log t + E/6.
   // Integer certificate for 3 log t + E/6 < t.

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/erh-prime-pairs.yml'
       - 'verification/formal-target-integration/local/prime-pairs/**'
+      - 'verification/formal-target-integration/local/liu-step5/LiuStepFive.lean'
       - 'verification/ordered-mass-cylinder/minimal-compositum/*.lean'
       - 'verification/ordered-mass-cylinder/replay_green_trajectory.py'
       - 'verification/ordered-mass-cylinder/verify_axioms.py'
@@ -118,6 +119,6 @@ jobs:
           path: |
             ${{ runner.temp }}/trajectory/logs
             ${{ runner.temp }}/trajectory/receipt.json
-            ${{ runner.temp }}/trajectory/HostedSharedPairs.lean
+            ${{ runner.temp }}/trajectory/Hosted*.lean
           retention-days: 30
           if-no-files-found: warn

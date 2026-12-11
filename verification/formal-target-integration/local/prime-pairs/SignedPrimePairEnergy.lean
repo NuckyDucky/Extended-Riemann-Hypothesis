@@ -20,7 +20,7 @@ theorem scaled_young {l r c : ℝ} (hl : l ≤ r) (hc : 0 < c) (s : ℝ) :
     · rw [max_eq_right hs,zero_div,max_eq_right (div_nonpos_of_nonpos_of_nonneg hs hc.le)]
     · rw [max_eq_left hs,max_eq_left (div_nonneg hs hc.le)]
   rw [hm] at h
-  convert h using 1 <;> field_simp <;> ring
+  convert h using 1 <;> field_simp
 
 theorem area_of_energy (a : ℕ → ℝ) {U V c : ℝ}
     (hu : 0 ≤ U) (hv : U ≤ V) (hc : 0 < c) :
