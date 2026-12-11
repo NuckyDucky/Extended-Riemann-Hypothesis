@@ -53,7 +53,11 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -O3 check_binary_forms.cpp -o "$RUNNER_TEMP/forms"
           "$RUNNER_TEMP/forms" "$RUNNER_TEMP/scan.tsv"
   prime-pairs:
-    name: Replay signed pairs, area and the degree-24 tower on Lean 4.35.0
+    name: Lean 4.35.0 replay (${{ matrix.lane }})
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [arithmetic, tower]
     runs-on: windows-2025
     timeout-minutes: 115
     env:
@@ -117,12 +121,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Cylinder packet extraction failed' }
           $lean = (elan which lean).Trim()
           if ((Get-FileHash -LiteralPath $lean).Hash -ne 'ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea') { throw 'Unexpected native compiler binary' }
-          python -X utf8 verification/formal-target-integration/local/prime-pairs/replay_pairs.py --packet $packet --lean $lean --packages "$env:RUNNER_TEMP/trajectory-lake/.lake/packages" --out "$env:RUNNER_TEMP/trajectory"
+          python -X utf8 verification/formal-target-integration/local/prime-pairs/replay_pairs.py --lane ${{ matrix.lane }} --packet $packet --lean $lean --packages "$env:RUNNER_TEMP/trajectory-lake/.lake/packages" --out "$env:RUNNER_TEMP/trajectory"
           if ($LASTEXITCODE -ne 0) { throw 'Cylinder verification failed' }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
-          name: signed-prime-pair-windows
+          name: signed-prime-pair-windows-${{ matrix.lane }}
           path: |
             ${{ runner.temp }}/trajectory/logs
             ${{ runner.temp }}/trajectory/receipt.json

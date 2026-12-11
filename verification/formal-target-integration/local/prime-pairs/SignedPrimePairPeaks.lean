@@ -26,7 +26,7 @@ theorem peak_bounds (a : ℕ → ℝ) (H m : ℕ) :
   obtain ⟨h1,h2⟩ := abs_le.mp ha
   unfold rest peak
   by_cases hs : 0 < score a m
-  · rw [if_pos hs, max_eq_left hs.le]
+  · rw [ite_eq_left hs, max_eq_left hs.le]
     let x := distant a H m - 2*bandCost a H m
     change 0 ≤ Real.sqrt x ∧ 0 ≤ score a m - Real.sqrt x ∧
       (score a m - Real.sqrt x)^2 ≤ 3*bandCost a H m
@@ -39,7 +39,7 @@ theorem peak_bounds (a : ℕ → ℝ) (H m : ℕ) :
       · exact (Real.sq_sqrt hx').ge
       · exact hx'.trans (sq_nonneg _)
     exact ⟨hr,sub_nonneg.mpr hl,by nlinarith only [ht,ht',mul_nonneg hr (sub_nonneg.mpr hl)]⟩
-  · rw [if_neg hs, max_eq_right (le_of_not_gt hs)]
+  · rw [ite_eq_right hs, max_eq_right (le_of_not_gt hs)]
     exact ⟨le_rfl,by simp,by linarith only [hb]⟩
 
 theorem peak_witness (a : ℕ → ℝ) (H m : ℕ) (h : 0 < peak a H m) :
@@ -59,13 +59,18 @@ theorem distant_zero (a : ℕ → ℝ) (m : ℕ) :
   unfold distant distinct
   refine sum_congr rfl fun p _ => ?_
   have hs : (shell m).filter (fun q => ¬ near 0 p q) = (shell m).erase p := by
-    ext q
-    simp only [mem_filter, mem_erase, near, Nat.add_zero]
+    apply Finset.ext
+    intro q
     constructor
-    · rintro ⟨hq,hpq⟩
-      exact ⟨by omega,hq⟩
-    · rintro ⟨hpq,hq⟩
-      exact ⟨hq,by omega⟩
+    · intro hq
+      obtain ⟨hmq,hn⟩ := Finset.mem_filter.mp hq
+      refine Finset.mem_erase.mpr ⟨?_,hmq⟩
+      intro heq
+      subst q
+      exact hn ⟨le_rfl,le_rfl⟩
+    · intro hq
+      obtain ⟨hne,hmq⟩ := Finset.mem_erase.mp hq
+      exact Finset.mem_filter.mpr ⟨hmq,fun ht => hne (Nat.le_antisymm ht.2 ht.1)⟩
   rw [hs]
 
 /-- A positive excess at any distance requires a strict three-diagonal

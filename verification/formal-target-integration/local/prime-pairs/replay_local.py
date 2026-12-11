@@ -18,7 +18,7 @@ LEAN_SHA = "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea"
 MODULES = {"LiuTauCetiCeiling": 4, **{"SignedPrimePair" + k: n for k, n in [
     ("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3),
     ("Peaks", 9), ("Count", 5), ("ERH", 4), ("Readings", 6), ("Endgame", 5),
-    ("Tower", 6), ("Strip", 2), ("Witness", 4), ("Linked", 3)]}}
+    ("Tower", 6), ("Strip", 2), ("SmallShell", 3), ("Witness", 4), ("Linked", 3)]}}
 
 
 def require(test, message):

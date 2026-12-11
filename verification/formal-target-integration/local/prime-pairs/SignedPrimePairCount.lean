@@ -84,7 +84,7 @@ theorem peak_area_count (H : ℕ) {U V : ℝ} (hu : 0 ≤ U) (hv : U ≤ V) :
   rw [← hc]
   refine sum_le_sum fun m hm => ?_
   by_cases h : 0 < peak a H m
-  · rw [if_pos h,max_eq_left h.le,div_mul_eq_mul_div,mul_div_assoc]
+  · rw [ite_eq_left h,max_eq_left h.le,div_mul_eq_mul_div,mul_div_assoc]
     have hp : peak a H m ≤ (m:ℝ) * (degreeSum K L * V) :=
       (sub_nonneg.mp (peak_bounds a H m).2.1).trans (positive_score_le K L hu hv hm)
     have hw := (clip_bounds hu hm).2.2.2
@@ -95,7 +95,7 @@ theorem peak_area_count (H : ℕ) {U V : ℝ} (hu : 0 ≤ U) (hv : U ≤ V) :
     calc
       _ = (width U V m * (m:ℝ)) * R := by dsimp [R]; ring
       _ ≤ R := mul_le_of_le_one_left hr (cell_width_times_index hu hm)
-  · rw [if_neg h,max_eq_right (le_of_not_gt h),zero_div,zero_mul]
+  · rw [ite_eq_right h,max_eq_right (le_of_not_gt h),zero_div,zero_mul]
 
 def FewPeakCells (a : ℕ → ℝ) : Prop :=
   ∀ κ : ℝ, 0 < κ → κ < 1/2 → ∃ δ > 0, ∀ t : ℝ, ∃ U ≥ t, 0 ≤ U ∧

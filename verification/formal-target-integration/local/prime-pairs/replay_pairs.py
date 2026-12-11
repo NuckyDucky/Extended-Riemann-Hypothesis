@@ -70,12 +70,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("packet", "packages", "out", "lean"):
         parser.add_argument("--" + flag, required=True, type=Path)
+    parser.add_argument("--lane", choices=("arithmetic", "tower", "all"), default="all")
     args = parser.parse_args()
     out = args.out.resolve()
     green.require(not out.exists(), "Choose a new output directory")
     shared = shared_source(out.parent / (out.name + "-sources"))
     sources = {HERE / f"SignedPrimePair{k}.lean": n for k, n in
-               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 9), ("Count", 5)]}
+               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 9), ("Count", 5), ("SmallShell", 3)]}
     sources[suffix_source(shared.parent)] = 2
     sources[hosted(shared.parent, "Witness", "LiuStepFive", "HostedLiuSuffix")] = 4
     for src, n in green.REPLAY_SOURCES.items():
@@ -85,21 +86,28 @@ def main():
             break
     sources[shared] = 8
     sources[hosted(shared.parent, "Strip", "SignedPrimePairTower", "HostedSharedPairs")] = 2
+    common = {"SignedPrimePairCells", "SignedPrimePairArea", "SignedPrimePairDistance"}
+    arithmetic = {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
+                  "SignedPrimePairSmallShell", "HostedLiuSuffix", "HostedPairWitness"}
+    if args.lane != "all":
+        sources = {src: n for src, n in sources.items()
+                   if src.stem in common or (src.stem in arithmetic) == (args.lane == "arithmetic")}
     packet, manifest, verified = green.verify_packet(args.packet.resolve(strict=True))
     packages = green.package_roots(args.packages.resolve(strict=True), manifest["externalPackagePins"])
     lean = str(args.lean.resolve(strict=True))
     logs, objects = out / "logs", out / "objects"
     logs.mkdir(parents=True)
     objects.mkdir()
-    for generated in shared.parent.glob("*.lean"):
-        (out / generated.name).write_bytes(generated.read_bytes())
+    for generated in sources:
+        if generated.parent == shared.parent:
+            (out / generated.name).write_bytes(generated.read_bytes())
     env = os.environ.copy()
     for key in ("LEAN_SRC_PATH", "LEAN_SYSROOT", "ERH_BATCH_MODULE", "ERH_BATCH_OLEAN", "GH_TOKEN"):
         env.pop(key, None)
     env["LEAN_PATH"] = os.pathsep.join(map(str, [objects, packet / "objects", *packages]))
     version = green.run([lean, "--version"], env, logs / "version.log")
     green.require(version == manifest["compiler"], version)
-    receipt = {"compiler": version, "verifiedPacketMembers": verified,
+    receipt = {"lane": args.lane, "compiler": version, "verifiedPacketMembers": verified,
                "manifest": green.PACKET_MANIFEST, "modules": {}}
     command = [lean, "-j1", "-M10000", "--tstack=65536", "-DwarningAsError=true"]
     print(f"Verified {verified} supplier files. {version}", flush=True)
@@ -125,7 +133,7 @@ def main():
             (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
         except RuntimeError as exc:
             if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
-                            "HostedLiuSuffix", "HostedPairWitness"}:
+                            "HostedLiuSuffix", "HostedPairWitness", "SignedPrimePairSmallShell"}:
                 raise
             print(f"Independent check failed for {name}: {exc}", file=sys.stderr, flush=True)
             independent_failures.append(name)
