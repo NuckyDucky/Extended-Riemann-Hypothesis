@@ -1,6 +1,7 @@
 import CylinderCornerInteraction
 import S3PrimePowerHarvest
 import CylinderWheelCountArea
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 namespace CylinderWeilTrace
 open FieldTarget PrimeHorn
@@ -32,6 +33,18 @@ theorem first_paint (g : RootPerm) (m : Move) (r : ZMod 12)
   by_cases hr : r=1 <;> simp [powerMark,hr,InnerPaint.interaction_scalar,
     s3StandardTrace,h,htab m hu]
   ring
+
+/-- Dividing the integral paint by -6 sends the fixed mark to 1 and
+the two turns to mutually inverse cube roots of unity in the same plane.
+Clearing denominators keeps these identities in Hamilton's integral algebra. -/
+theorem paint_cubic_orbit :
+    InnerPaint.interaction .fixed = (-6 : Quaternion ℤ) ∧
+    (InnerPaint.interaction .turn)^2 = -6 * InnerPaint.interaction .reverseTurn ∧
+    (InnerPaint.interaction .reverseTurn)^2 = -6 * InnerPaint.interaction .turn ∧
+    InnerPaint.interaction .turn * InnerPaint.interaction .reverseTurn = 36 := by
+  rw [InnerPaint.interaction_table.1, InnerPaint.interaction_table.2.1,
+    InnerPaint.interaction_table.2.2.1]
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem square_loses_residue_filter (g : RootPerm) (r : ZMod 12)
     (hr : r=1 ∨ r=5 ∨ r=7 ∨ r=11) :
@@ -91,9 +104,23 @@ theorem two_panel_score (first second : Events) (a b d f₁ f₂ : ℝ)
   linarith [shadow_lower first f₁ a 0 b h₁,
     shadow_lower second f₂ b (first.map Prod.snd).sum d h₂]
 
+/-- Weak derivative of a finite family of raw window pulses. An event of
+mass w at t enters with +w and leaves with -w one window width later. -/
+theorem pulse_boundary {ι : Type*} (events : Finset ι) (time mass : ι → ℝ)
+    (width : ℝ) (f df : ℝ → ℝ) (hf : ∀ x, HasDerivAt f (df x) x)
+    (hc : Continuous df) :
+    (∑ e ∈ events, -(mass e) * ∫ u in time e..time e + width, df u) =
+      ∑ e ∈ events, mass e * (f (time e) - f (time e + width)) := by
+  apply Finset.sum_congr rfl
+  intro e _
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hf u)
+    (hc.intervalIntegrable _ _)]
+  ring
+
 end CylinderWeilTrace
 
 #print axioms CylinderWeilTrace.first_paint
+#print axioms CylinderWeilTrace.paint_cubic_orbit
 #print axioms CylinderWeilTrace.relative_trace
 #print axioms CylinderWeilTrace.square_loses_residue_filter
 #print axioms CylinderWeilTrace.trace_sums
@@ -101,3 +128,4 @@ end CylinderWeilTrace
 #print axioms CylinderWeilTrace.two_panel_lower
 #print axioms CylinderWeilTrace.shadow_split
 #print axioms CylinderWeilTrace.two_panel_score
+#print axioms CylinderWeilTrace.pulse_boundary
