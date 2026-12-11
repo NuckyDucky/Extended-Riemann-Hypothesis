@@ -24,7 +24,7 @@ REPLAY_SOURCES = {
     COMPOSITUM / "MinimalCompositumCharacters.lean": 3,
     COMPOSITUM / "MinimalCompositumFiniteCells.lean": 3,
     COMPOSITUM / "MinimalCompositumUnboundedPrimes.lean": 3,
-    COMPOSITUM / "MinimalCompositumClosedWindows.lean": 3,
+    COMPOSITUM / "MinimalCompositumClosedWindows.lean": 7,
     COMPOSITUM / "MinimalCompositumOccupation.lean": 5,
     COMPOSITUM / "MinimalCompositumCofinalBound.lean": 3,
     COMPOSITUM / "MinimalCompositumPrimeEvents.lean": 3,
