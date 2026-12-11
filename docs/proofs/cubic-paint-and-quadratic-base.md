@@ -1,0 +1,38 @@
+# Recovering the sextic paint from its quadratic base
+
+Let \(W\) be the splitting field of \(X^3-X-1\) and \(F=\mathbb Q(\sqrt{-23})\). The quadratic character records the sign of the permutation of the three roots. Within the even permutations, the remaining possibilities are the identity and two three-cycles. They form the order-three group of \(W/F\). The sextic is the Hilbert class field of \(F\), so principal versus nonprincipal prime ideals of the quadratic field distinguish these possibilities up to inversion. The project supplies its quadratic RH input by Dirichlet descent. [Field and ideal-class splitting theorem](../../validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23Hilbert.lean) · [Remaining sextic factor](../../validation/prime-cylinder/SexticContributionAudit.lean)
+
+## The actual Step 5 input
+
+For the restricted tower take \(p\equiv1\bmod12\) with \(-23\) a nonzero square modulo \(p\). The other unramified prime types have zero first-prime weight. Among the eligible primes, \(p\) is fixed exactly when \(p=a^2+23b^2\) for integers \(a,b\). Indeed, the principal form is \(u^2+uv+6v^2\). An odd value forces \(u\) odd and \(v\) even. Completing the square gives \(a=u+v/2,\ b=v/2\), with converse \(u=a-b,\ v=2b\). The other split-quadratic primes are turns. [Serre, §5.3](https://www.math.mcgill.ca/goren/SeminarOnCohomology/Serre.pdf#page=9) · [Zagier, equation (47)](https://www.its.caltech.edu/~matilde/Zagier123ModularForms.pdf#page=42)
+
+Thus the raw score in a shell is eight times the log weight of **all eligible primes** minus twenty-four times the log weight of **fixed primes**, with each prime counted once. Step 5 seeks a cofinal positive-area bound for this signed difference after division by \(\sqrt{x}\). The same score can be computed directly from cubic roots. The mod-12 filter is part of the degree-24 application. [Exact area criterion](../../validation/dottie-score/dedekind-mixed-theta/DedekindPrimeAreaFinite.lean) · [Degree-24 implication](../../verification/formal-target-integration/evidence/liu-step5-20261210/cofinal/source/MinimalFourTwistApplicability.lean)
+
+## An exact cubic residue test for the paint
+
+For example, modulo 829 the roots of \(X^3-X-1\) are 82, 218 and 529. Frobenius fixes each one. Modulo 541 the same cubic has no root in the prime field and Frobenius cycles all three in the cubic extension. On the two-dimensional standard representation the turn has eigenvalues \(\omega,\omega^2\), giving \((1-\omega z)(1-\omega^2z)=1+z+z^2\). This explains how the polynomial defining the splitting field determines the Euler denominator at a turn prime.
+
+At an eligible \(p\), both \(-3\) and \(-23\) are squares, hence so is 69. Choose \(r^2=69\bmod p\), set \(d=(9+r)/18\), and compute \(\chi=d^{(p-1)/3}\bmod p\). It is a cube root of unity. The fixed mark has \(\chi=1\); the other two marks turn.
+
+To verify this, \(d\) and \(1-d\) have product \(1/27\) and are distinct. In an algebraic closure choose \(u^3=d\), \(v=1/(3u)\), so \(v^3=1-d\). Then \(u+v\) is a root of \(X^3-X-1\). For a primitive cube root \(\omega\) in the prime field the three roots are \(\omega^j u+\omega^{-j}v,\ j=0,1,2\). They are distinct since the cubic has discriminant \(-23\). Frobenius sends \(u\) to \(\chi u\) and \(v\) to \(\chi^{-1}v\); it rotates the three roots by the exponent of \(\omega\) in \(\chi\). Switching the sign of \(r\) exchanges \(d\) with \(1-d\) and inverts \(\chi\). The fixed/turn label is independent of that choice. [Cardano and Frobenius identities](../../verification/cylinder-painting-research/CylinderCubicCorrection.lean)
+
+## Forward tests of error correction
+
+The original 1,703 calls and their known labels supplied the calibration. The follow-up protocol fixed eight new blocks of width \(2^{18}\), four adjoining the first test and four beginning at \(2^{30},2^{32},2^{34},2^{36}\). One correction adjusted each block's estimated count imbalance by the observed calibration error per eligible prime. Another predicted the next label using the current phase call and the previous raw error direction. Its decision table was fitted once on the calibration primes, weighting fixed and turn equally. It had access to previous actual labels and no current actual label. The two arithmetic rules were evaluated before the cubic root reference for each prime. [Frozen protocol](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/6fb60f3cb6eed3d332bab71c07fd853f29dde9ef/verification/formal-target-integration/evidence/liu-step5-20261210/check_weil_spire_correction.py) · [Independent Linux verification](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/48690223579)
+
+| Measurement | Eight new blocks |
+|---|---:|
+| Eligible primes | 12,378 |
+| Signed excess of the two error directions, in block order | −54, +25, +24, −13, −16, +44, −5, +28 |
+| Blocks improved by the calibration bias | 4 of 8 |
+| Mean absolute error in count imbalance, before and after bias correction | 78.375 and 78.235 |
+| Balanced accuracy, raw phase and history correction | 49.61% and 49.96% |
+| Matches to cubic roots, independently for the cubic residue and quadratic norm rules | 12,378 of 12,378 |
+
+For instance the phase guessed turn at \(268436821=6203^2+23\cdot3162^2\). The residue was 1 and the cubic split. At 268436797 the phase guessed fixed and the residue was 84228566, a nontrivial cube root modulo that prime. These are consistent arithmetic corrections; the observed direction of phase errors varied between blocks.
+
+## Square-zero paint and the doubled spectral input
+
+In the value ring \(\mathbb Z[\omega]\) of the normalized cubic paint, set \(\epsilon=\omega-1\). The relation \(\omega^2+\omega+1=0\) gives \(\epsilon^2=-3\omega\). Reducing the **paint coefficients** modulo 3 therefore gives \(\mathbb F_3[\epsilon]/(\epsilon^2)\). The three marks \(1,\omega,\omega^2\) become \(1,1+\epsilon,1-\epsilon\); their dual coefficients are distinct. Conjugation switches the last two. On the three marked units, rotation and reflection act on the dual coefficient by \(t\mapsto k+t\) and \(t\mapsto k-t\). These give all six permutations. Counting their fixed labels over the integers recovers the weights \(-2,+1,0\). This reduction applies to the normalized paint order. The quadratic *number field* remains a field, and the signed log score uses the decoded integer weights.
+
+At \(w=2s\) the field identity is \(\zeta_W(2s)=\zeta_F(2s)L_F(2s,\psi)^2\) as meromorphic functions, where \(\psi\) is either of the two conjugate nontrivial class characters. The completed, pole-cleared identity holds without a division even at a zero. Locally for an eligible prime put \(z=p^{-2s}\). Its two degree-one primes in \(F\) give \((1-z)^{-2}\). A fixed prime gives \((1-z)^{-6}\) upstairs, while a turn gives \((1-z^3)^{-2}\). The corresponding **sextic/quadratic quotients** are \((1-z)^{-4}\) and \((1+z+z^2)^{-2}\). The quadratic supplies the common base factor and the order-three paint supplies the extra factor. The change of variable puts both at the same spectral input, with the \(w\)-critical line \(\Re w=1/2\) at \(\Re s=1/4\). [Completed product](../../validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23CompletedProduct.lean) · [Square-zero paint and evaluation at \(2s\)](../../verification/cylinder-painting-research/CylinderCubicCorrection.lean)
