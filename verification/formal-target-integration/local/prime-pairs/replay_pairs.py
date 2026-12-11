@@ -76,7 +76,7 @@ def main():
     green.require(not out.exists(), "Choose a new output directory")
     shared = shared_source(out.parent / (out.name + "-sources"))
     sources = {HERE / f"SignedPrimePair{k}.lean": n for k, n in
-               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 9), ("Count", 5), ("SmallShell", 3), ("Support", 3)]}
+               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 7), ("Count", 5), ("SmallShell", 3), ("Support", 5)]}
     sources[suffix_source(shared.parent)] = 2
     sources[hosted(shared.parent, "Witness", "LiuStepFive", "HostedLiuSuffix")] = 4
     for src, n in green.REPLAY_SOURCES.items():

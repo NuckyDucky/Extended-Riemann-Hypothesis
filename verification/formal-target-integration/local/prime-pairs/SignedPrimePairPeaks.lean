@@ -53,47 +53,6 @@ theorem peak_witness (a : ℕ → ℝ) (H m : ℕ) (h : 0 < peak a H m) :
     exact ⟨hs,hd,by linarith [(abs_le.mp ha).1]⟩
   next => exact (lt_irrefl _ h).elim
 
-/-- Distance zero deletes exactly the diagonal. -/
-theorem distant_zero (a : ℕ → ℝ) (m : ℕ) :
-    distant a 0 m = distinct a m := by
-  unfold distant distinct
-  refine sum_congr rfl fun p _ => ?_
-  have hs : (shell m).filter (fun q => ¬ near 0 p q) = (shell m).erase p := by
-    apply Finset.ext
-    intro q
-    constructor
-    · intro hq
-      obtain ⟨hmq,hn⟩ := Finset.mem_filter.mp hq
-      refine Finset.mem_erase.mpr ⟨?_,hmq⟩
-      intro heq
-      subst q
-      exact hn ⟨le_rfl,le_rfl⟩
-    · intro hq
-      obtain ⟨hne,hmq⟩ := Finset.mem_erase.mp hq
-      have hn : ¬ near 0 p q := by
-        intro ht
-        exact hne (Nat.le_antisymm ht.2 ht.1)
-      exact Finset.mem_filter.mpr ⟨hmq,hn⟩
-  rw [hs]
-
-/-- A positive excess at any distance requires a strict three-diagonal
-crossing. At zero distance use the exact identity rather than the band bound. -/
-theorem peak_requires_three (a : ℕ → ℝ) (H m : ℕ) (h : 0 < peak a H m) :
-    3*diagonal a m < (max (score a m) 0)^2 := by
-  obtain ⟨hs,hf,hb⟩ := peak_witness a H m h
-  rw [max_eq_left hs.le]
-  cases H with
-  | zero =>
-    rw [distant_zero] at hf
-    rw [split_square]
-    simp only [bandCost, Nat.cast_zero, mul_zero, zero_add, one_mul] at hf
-    linarith only [hf]
-  | succ H =>
-    have hd : 0 ≤ diagonal a m := sum_nonneg fun _ _ => sq_nonneg _
-    refine lt_of_le_of_lt ?_ hb
-    unfold bandCost
-    exact mul_le_mul_of_nonneg_right (by push_cast; linarith [(Nat.cast_nonneg (α := ℝ) H)]) hd
-
 theorem area_split (a : ℕ → ℝ) (H : ℕ) (U V : ℝ) :
     positiveAreaCellSum (score a) (1/2) U V =
     positiveAreaCellSum (peak a H) (1/2) U V +
@@ -188,8 +147,6 @@ end FieldTarget.PrimePairs
 
 #print axioms FieldTarget.PrimePairs.peak_bounds
 #print axioms FieldTarget.PrimePairs.peak_witness
-#print axioms FieldTarget.PrimePairs.distant_zero
-#print axioms FieldTarget.PrimePairs.peak_requires_three
 #print axioms FieldTarget.PrimePairs.area_split
 #print axioms FieldTarget.PrimePairs.area_nonneg
 #print axioms FieldTarget.PrimePairs.rest_area
