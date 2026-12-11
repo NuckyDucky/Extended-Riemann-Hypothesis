@@ -10,6 +10,9 @@ for mod in "${@:3}" "$target"; do
   if [[ ! -f "$src" ]]; then
     src="$PWD/verification/external-research/lean/$mod.lean"
   fi
+  if [[ "$mod" == "CylinderPlanimeter" ]]; then
+    src="$PWD/verification/cylinder-painting-research/CylinderPlanimeter.lean"
+  fi
   cp "$src" "$out/source/"
   lean -j1 -M10000 --tstack=400000 -DwarningAsError=true -DautoImplicit=false \
     --root="$(dirname "$src")" -o "$out/objects/$mod.olean" "$src" \
