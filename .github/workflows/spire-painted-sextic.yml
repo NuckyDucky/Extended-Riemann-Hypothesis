@@ -1,0 +1,29 @@
+name: Spire paint and sextic checks
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/spire-painted-sextic.yml'
+      - 'verification/painted-disk-203/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/painted-disk-203
+      - name: Evaluate the number-field zetas and independently locate line roots
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp
+          gp -fq verification/painted-disk-203/independent.gp > "$RUNNER_TEMP/paint-pari.log" 2>&1
+          cat "$RUNNER_TEMP/paint-pari.log"
+          if grep -Fq '***' "$RUNNER_TEMP/paint-pari.log"; then exit 1; fi
+          grep -qx 'PARI_DIAGNOSTIC_FINISHED' "$RUNNER_TEMP/paint-pari.log"
