@@ -43,6 +43,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends pari-gp
           gp -fq check_weil_base.gp | tee "$RUNNER_TEMP/weil-base.log"
           grep -q '^WEIL_BASE_CERTIFIED ' "$RUNNER_TEMP/weil-base.log"
+          grep -q '^WEIL_CLASS_PAINT_MATCH 131 small plus 4 late' "$RUNNER_TEMP/weil-base.log"
   corner:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
