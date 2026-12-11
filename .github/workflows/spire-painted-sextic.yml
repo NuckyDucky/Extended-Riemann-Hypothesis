@@ -43,6 +43,20 @@ jobs:
           for file in Gauss23Height32HiValues33.lean cells-33.json diagnostic-34.json; do
             cmp "$RUNNER_TEMP/next-cover/$file" "$owner/$file"
           done
+      - name: Match the published Lean sources to the local kernel replay receipts
+        working-directory: verification/height33-class-count
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          receipt = json.loads(Path("native-replay.json").read_text())
+          sources = {p.stem for p in Path(".").glob("*.lean")}
+          assert sources == set(receipt["modules"])
+          for name, entry in receipt["modules"].items():
+              source = Path(name + ".lean").read_bytes()
+              assert hashlib.sha256(source).hexdigest() == entry["source_sha256_lf"], name
+              assert entry["replay"] == "KERNEL_REPLAY " + name
+          PY
   intervals:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

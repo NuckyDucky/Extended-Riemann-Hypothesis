@@ -14,6 +14,9 @@ MODULES = {
     "Gauss23Height32HiValues33": 1,
     "DedekindDiscriminant23ThirtyThreeCount": 3,
     "DedekindDiscriminant23SexticThirtyThree": 2,
+    "Discriminant23CharacterFoldRefinedValue": 3,
+    "Discriminant23CharacterFoldRefinedDerivative": 1,
+    "Discriminant23CharacterFoldExactPanelDerivative": 1,
 }
 
 
@@ -56,6 +59,12 @@ def main():
                  previous / "DedekindDiscriminant23ThirtyTwoCount.olean",
                  linked / "DirectAbelianScope.olean"):
         receipt["imports_sha256"][path.name] = prior.hash_file(path)
+    for name in ("Gauss23RightHeightError", "Discriminant23ClassMellinRefined",
+                 "Discriminant23ClassMellinExactPanel"):
+        filename = name + ".olean"
+        search = (Path(x) / filename for x in env["LEAN_PATH"].split(os.pathsep))
+        obj = next(path for path in search if path.is_file())
+        receipt["imports_sha256"][filename] = prior.hash_file(obj)
     for name in args.module or MODULES:
         count = MODULES[name]
         src, obj = sources / f"{name}.lean", out / f"{name}.olean"
