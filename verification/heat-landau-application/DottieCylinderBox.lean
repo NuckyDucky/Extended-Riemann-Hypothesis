@@ -51,10 +51,10 @@ theorem dyadic_box_zero {k : ℤ} (hk : k ≠ 0) (a : ℂ) (v : ℝ) :
     (∫ u in v..v + Real.log 2, a * slice (dyadic k) u) = 0 := by
   simp [box_integral _ _ _ (dyadic_ne_zero hk), dyadic_return]
 
-#print axioms slice_tangent
-#print axioms box_integral
-#print axioms dyadic_return
-#print axioms dyadic_box_zero
+#print axioms DottieCylinderBox.slice_tangent
+#print axioms DottieCylinderBox.box_integral
+#print axioms DottieCylinderBox.dyadic_return
+#print axioms DottieCylinderBox.dyadic_box_zero
 
 /-- At a nonzero return the slope of a weighted box transform recovers its
 input spectrum up to the explicit factor log(2)/w. -/
@@ -76,7 +76,7 @@ theorem return_slope {spectrum : ℂ → ℂ} {w derivative : ℂ}
   field_simp
   ring
 
-#print axioms return_slope
+#print axioms DottieCylinderBox.return_slope
 
 open scoped BigOperators
 
@@ -165,10 +165,10 @@ theorem weights_eq_of_return_slopes {n : ℕ} {v : Fin n → ℝ} {a b : Fin n �
   have hj : (a j - b j) * z j = 0 := congrFun zero j
   exact sub_eq_zero.mp ((mul_eq_zero.mp hj).resolve_right (Complex.exp_ne_zero _))
 
-#print axioms dyadic_ne_zero
-#print axioms dyadic_phase_separates
-#print axioms dyadic_slice_pow
-#print axioms weights_eq_of_return_slopes
+#print axioms DottieCylinderBox.dyadic_ne_zero
+#print axioms DottieCylinderBox.dyadic_phase_separates
+#print axioms DottieCylinderBox.dyadic_slice_pow
+#print axioms DottieCylinderBox.weights_eq_of_return_slopes
 
 /-- A real projection through the center phase estimates the signed mass.
 Its error is quadratic in the spread of the phase offsets. -/
@@ -189,6 +189,6 @@ theorem centered_projection_error {ι : Type*} (s : Finset ι) (a phase : ι →
   rw [← mul_sub_one, abs_mul]
   exact mul_le_mul_of_nonneg_left hcos (abs_nonneg _)
 
-#print axioms centered_projection_error
+#print axioms DottieCylinderBox.centered_projection_error
 end
 end DottieCylinderBox
