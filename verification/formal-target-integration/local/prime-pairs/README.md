@@ -95,3 +95,15 @@ The four overlapping windows together cover 253,755,392 integer shell indices. D
 `check_binary_forms.cpp` builds a separate sieve on numbers congruent to one modulo 12. It enumerates the values of $x^2+xy+6y^2$ and $2x^2+xy+3y^2$ using $4An=(2Ax+y)^2+23y^2$ for $A=1,2$. For each prime in the progression from $2^{18}$ to 254803968 it compares the predicted weights −16, 8 and 0 (first form, second form, neither) with the scanner. This tests both present and omitted labels. The program checks a finite equality, with no claim of an all-prime classification theorem.
 
 The small-shell check in `SignedPrimePairSmallShell.lean` uses a direct trial divisor and cubic root enumeration at $m=673$. The seven contributing primes are 349, 397, 409, 541, 577, 601 and 673, with coefficient 8. Their squared sum exceeds six times the diagonal. The finite upper bound from the larger windows cannot be imposed on all small cutoffs.
+
+## The full progression through 2,147,483,647
+
+The separate program `check-form-shells.cjs` assigns the two quadratic-form coefficients to the primes 1 modulo 12. It uses a two-bit sieve, counts each change at $p$ or $2p$, and bounds the signed score from above and the sum of squares from below. The common factor of 8 cancels. The logarithm grid uses a directed integer series with a geometric tail bound. Every squared integer and running sum is checked for exact representation. Ratio comparisons use big integers. The reported upper bounds for $(S_m)_+^2/D_m$ apply when $D_m>0$. Both quantities vanish when $D_m=0$.
+
+| Integer cutoff range | Constant states tested | Upper bound | First state with this rounded upper bound |
+|---:|---:|---:|---:|
+| 46–1,048,575 | 15,554 | 6.991 | 673 |
+| 1,048,576–254,803,967 | 2,629,194 | 1.947 | 133,804,273 |
+| 254,803,968–2,147,483,647 | 17,288,105 | 1.271 | 1,186,326,241 |
+
+In `SignedPrimePairSupport.lean`, any positive peak at any $H\ge1$ on this residue class requires $(S_m)_+^2>7D_m$. For $H<3$, the only nonzero pairs at distance at most $H$ are diagonal, so positivity forces $S_m^2>(4H+3)D_m$. For $H\ge3$ the general bound already suffices. Thus no shell in this finite form calculation contributes for any positive integer separation. The archived degree-24 cubic comparison covers primes from 262,144 through 254,803,968. The other ranges rely on the form calculation alone. These finite programs are separate from Lean's abstract implications.

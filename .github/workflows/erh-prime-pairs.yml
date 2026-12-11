@@ -52,6 +52,28 @@ jobs:
           set -euo pipefail
           g++ -std=c++17 -Wall -Wextra -Werror -O3 check_binary_forms.cpp -o "$RUNNER_TEMP/forms"
           "$RUNNER_TEMP/forms" "$RUNNER_TEMP/scan.tsv"
+      - name: Bound every quadratic-form shell through 2147483647
+        working-directory: verification/formal-target-integration/local/prime-pairs
+        run: |
+          set -euo pipefail
+          node check-form-shells.cjs > "$RUNNER_TEMP/forms.json"
+          diff -u form-shells.json "$RUNNER_TEMP/forms.json"
+          cat "$RUNNER_TEMP/forms.json"
+      - name: Assemble a standalone source overlay for the Windows checkpoint
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=prime-pairs-replay/ -o "$RUNNER_TEMP/prime-pairs-replay.zip" HEAD \
+            verification/formal-target-integration/local/prime-pairs \
+            verification/ordered-mass-cylinder/verify_axioms.py \
+            verification/stable-prime-horn-all-ranks/ReplayOne.lean
+          unzip -tq "$RUNNER_TEMP/prime-pairs-replay.zip"
+          sha256sum "$RUNNER_TEMP/prime-pairs-replay.zip"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: prime-pairs-local-replay
+          path: ${{ runner.temp }}/prime-pairs-replay.zip
+          if-no-files-found: error
+          retention-days: 30
   prime-pairs:
     name: Lean 4.35.0 replay (${{ matrix.lane }})
     strategy:

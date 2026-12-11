@@ -70,7 +70,10 @@ theorem distant_zero (a : ℕ → ℝ) (m : ℕ) :
       exact hn ⟨le_rfl,le_rfl⟩
     · intro hq
       obtain ⟨hne,hmq⟩ := Finset.mem_erase.mp hq
-      exact Finset.mem_filter.mpr ⟨hmq,fun ht => hne (Nat.le_antisymm ht.2 ht.1)⟩
+      have hn : ¬ near 0 p q := by
+        intro ht
+        exact hne (Nat.le_antisymm ht.2 ht.1)
+      exact Finset.mem_filter.mpr ⟨hmq,hn⟩
   rw [hs]
 
 /-- A positive excess at any distance requires a strict three-diagonal
