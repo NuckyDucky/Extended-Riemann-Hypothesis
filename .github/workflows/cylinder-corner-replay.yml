@@ -18,6 +18,7 @@ on:
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_descending_cylinder.cjs'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_late_envelopes.py'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*cycle*paint*'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*triplet*gains*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*paint*trails*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*dual*green*'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*green*cycle*forecast*'
@@ -80,11 +81,17 @@ jobs:
           sparse-checkout: |
             docs/figures
             verification/formal-target-integration/evidence/liu-step5-20261210
-      - name: Classify the complete prefix and reproduce the late-window measurements
+      - name: Classify the complete prefix
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
         run: |
           g++ -std=c++17 -O3 scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan-late-cylinder"
           "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv"
+      - name: Replay both signed triplets and certify the bidirectional rank bounds
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: python3 check_triplet_gains.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
+      - name: Reproduce the late-window measurements
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: |
           python3 check_late_cycle_paint.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
           python3 check_dual_green_windows.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_counterexample_lines.py "$RUNNER_TEMP/late.tsv" --check

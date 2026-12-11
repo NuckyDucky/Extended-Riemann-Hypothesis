@@ -74,6 +74,39 @@ theorem shell_bound (groups : List (ℝ × ℝ)) (x K residual E : ℝ) (hx : 0 
   apply div_le_div_of_nonneg_right _ (Real.sqrt_pos.2 hx).le
   linarith [abs_add_le (groups.map Prod.fst).sum residual, sum_span groups hg]
 
+/-- Both logarithm bounds use only field operations on the positive inputs. -/
+theorem log_ratio_bounds {n d : ℝ} (hn : 0 < n) (hd : 0 < d) :
+    (n - d) / n ≤ Real.log (n / d) ∧ Real.log (n / d) ≤ (n - d) / d := by
+  constructor
+  · have h := Real.log_le_sub_one_of_pos (div_pos hd hn)
+    rw [Real.log_div hd.ne' hn.ne'] at h
+    rw [sub_div, div_self hn.ne', Real.log_div hn.ne' hd.ne']
+    linarith
+  · rw [sub_div, div_self hd.ne']
+    exact Real.log_le_sub_one_of_pos (div_pos hn hd)
+
+/-- Width of the rational enclosure for the logarithm of a positive ratio. -/
+theorem log_ratio_bound_width {n d : ℝ} (hn : 0 < n) (hd : 0 < d) :
+    (n - d) / d - (n - d) / n = (n - d)^2 / (n * d) := by
+  field_simp [hn.ne', hd.ne']
+
+/-- The signed score of two turns at `p, q` and one fixed prime at `r`. -/
+theorem triple_log_eq {p q r : ℝ} (hp : 0 < p) (hq : 0 < q) (hr : 0 < r) :
+    triple (Real.log p) (Real.log q) (Real.log r) =
+      8 * Real.log (p * q / r^2) := by
+  rw [Real.log_div (mul_ne_zero hp.ne' hq.ne') (pow_ne_zero _ hr.ne'),
+    Real.log_mul hp.ne' hq.ne', Real.log_pow]
+  norm_num [triple]
+
+/-- The two assignments of the fixed slot can have identical forward and reverse
+    products, yet their signed scores have opposite signs. -/
+theorem reversible_frame_collision {G : Type*} [Monoid G] (t : G)
+    {l m r : ℝ} (hl : l < m) (hr : m < r) :
+    (([1, t, t] : List G).prod, ([1, t, t] : List G).reverse.prod) =
+      (([t, t, 1] : List G).prod, ([t, t, 1] : List G).reverse.prod) ∧
+    0 < triple m r l ∧ triple l m r < 0 := by
+  exact ⟨by simp, opposite_scores hl hr⟩
+
 end CylinderCounterexampleLines
 
 #print axioms CylinderCounterexampleLines.end_products
@@ -84,3 +117,7 @@ end CylinderCounterexampleLines
 #print axioms CylinderCounterexampleLines.layer_mul
 #print axioms CylinderCounterexampleLines.local_inverse
 #print axioms CylinderCounterexampleLines.prime_layer_product
+#print axioms CylinderCounterexampleLines.log_ratio_bounds
+#print axioms CylinderCounterexampleLines.log_ratio_bound_width
+#print axioms CylinderCounterexampleLines.triple_log_eq
+#print axioms CylinderCounterexampleLines.reversible_frame_collision

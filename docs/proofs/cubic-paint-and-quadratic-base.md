@@ -54,3 +54,36 @@ Write \(V=i+j-k\), so \(V^2=-3\). The integer corner calculation gives \(3+3V\) 
 Each parenthesis denotes one cycle in the displayed order. The earlier class normalization by \(-6\) gives the two cube-root marks \(-h_+=h^4\) and \(-h_-=h^2\). On the six labels the permutation has Euler denominator \((1-z^3)^2\). Here \(z=p^{-w}\) carries the spectral input. Substituting the rotor itself into that polynomial gives \(4\). [Recorded integral marks](../../verification/cylinder-painting-research/CylinderCornerInteraction.lean#L25) · [Exact axis cycles and weighted determinant](../../verification/cylinder-painting-research/CylinderTripletFrames.lean)
 
 For a cycle \(A\mapsto aB,\ B\mapsto bC,\ C\mapsto cA\) with commuting gains, the denominator is \(1-abc\,z^3\). The arithmetic denominator survives on each triplet with \(abc=1\). For nonzero quaternion frames \(q,r,s\), express the same turn \(h\) in each successive frame. Composing in travel order gives \((qhs^{-1})(shr^{-1})(rhq^{-1})=qh^3q^{-1}=-1\), whose conjugation fixes every vector. For independent quaternion gains, the norm records the product of the magnitudes and the ordered product retains the rotation. In particular, \(\log\lVert qr^2s^{-1}\rVert=\log\lVert q\rVert+2\log\lVert r\rVert-\log\lVert s\rVert\). The arithmetic window paint \(S+D V\) has magnitude \(\sqrt{S^2+3D^2}\) and, when nonzero, angle \(\operatorname{atan2}(\sqrt{3}D,S)\) in the plane spanned by \(1,V\). [Window paint and magnitude](cylinder-corner-interactions.md#what-survives-on-the-late-windows)
+
+## What returns on the two triplets
+
+The scalar link gains of the recorded unit rotations have product \(abc=1\). Multiplying the three signed axes themselves gives the following exact results at every cyclic starting point. A shared quaternion rotation conjugates the product, so its real sign persists. [Lean theorem](../../verification/cylinder-painting-research/CylinderTripletFrames.lean#L44)
+
+| Axes in positive-turn order | Product in this order | Product in reverse order |
+| --- | ---: | ---: |
+| \(i,-k,j\) | \(-1\) | \(+1\) |
+| \(-i,k,-j\) | \(+1\) | \(-1\) |
+
+In the restricted arithmetic shell \(x/2<p\le x\), the unit prime marks are \(h,h^{-1},h^3=-1\). Their product is \(h^{N_+-N_-+3N_f}\), with exponent read modulo six. Reading the same prime marks in descending order gives the same product. Walking the cutoff back undoes each entry or exit. The replay implemented both orders with Hamilton multiplication tables and checked every event in both directions. The raw prime marks have norm \(16\log p\) in all three classes, so the log norm of their product measures the total \(\sum_p\log(16\log p)\). The scalar endpoint instead adds \(+8\log p\) for either turn and \(-16\log p\) for a fixed prime. On the largest window, the exact rotor \(+1\) occurred with certified positive score in 326,511 states and certified negative score in 102,933 states. [Replay and sign counts](../../verification/formal-target-integration/evidence/liu-step5-20261210/triplet-gains.json)
+
+### Bounding the endpoint with the prime positions
+
+Sort the turns and fixed primes by position. Pair each successive fixed prime \(r\) with two successive turns \(p,q\), then repeat the matching from the high end of the shell. With \(n=pq,d=r^2\), each matched triple contributes exactly \(8\log(n/d)\). Each order gives an interval because
+\[
+ (n-d)/n \ \leq\ \log(n/d)\ \leq\ (n-d)/d,
+ \qquad (n-d)/d-(n-d)/n=(n-d)^2/(nd).
+\]
+For each nonempty unmatched class the calculation bounds its logs about one integer reference prime position, using the same inequality. All bounds use directed integer rounding and the prime positions and labels. The independently summed endpoint checks them. [Lean identities](../../verification/cylinder-painting-research/CylinderCounterexampleLines.lean#L78) · [Replay implementation](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_triplet_gains.py)
+
+Each of the four overlapping windows \([t^4,t^5]\) was traced throughout. Their union contains 2,629,194 distinct right-hand arithmetic states. The rank bounds were evaluated at 17 equally spaced integer cutoffs per window, including both ends. At all 68 cutoffs the intersected interval contained the independently rounded score interval. The widest intersection in normalized height units was less than 0.001430. The low-end matching gave the narrower enclosure at 38 cutoffs and the high-end matching at 30.
+
+| \(t\) | Right endpoint \(x=t^5\) | Direct \(S(x)/\sqrt{x}\), approx. | Rank bound, rounded outward |
+| ---: | ---: | ---: | ---: |
+| 32 | 33,554,432 | −3.265873 | [−3.265947, −3.265799] |
+| 36 | 60,466,176 | +0.564328 | [+0.564231, +0.564425] |
+| 40 | 102,400,000 | +1.145231 | [+1.145156, +1.145306] |
+| 48 | 254,803,968 | −3.212145 | [−3.212173, −3.212117] |
+
+At the last endpoint there are 278,385 positive turns, 278,620 negative turns, and 278,673 fixed primes. Both directions form 278,502 complete triples and leave one turn and 171 fixed primes. In the high-end matching the complete triples contribute between −0.022652 and −0.022596 normalized units. The leftovers contribute between −3.189521 and −3.189520. The split between the two contributions depends on the pairing order. [Integer bounds and paired prime examples](../../verification/formal-target-integration/evidence/liu-step5-20261210/triplet-gains.json)
+
+The bounds assume the actual primes and class labels inside each tested shell. Step 5 requires control of the integrated positive score on arbitrarily late windows, for each permitted exponent. At fixed log width parameter \(1/4\) and exponent \(1/8\), the four archived positive areas all exceed the threshold \(\sqrt t\), including the two windows whose right endpoint is negative. [Whole-window areas](../../verification/formal-target-integration/evidence/liu-step5-20261210/late-cylinder-areas.json) · [Cofinal theorem](../../verification/ordered-mass-cylinder/minimal-compositum/MinimalCompositumClosedWindows.lean#L97)

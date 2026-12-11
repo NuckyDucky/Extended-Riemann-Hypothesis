@@ -39,6 +39,15 @@ theorem two_axis_cycles : ∀ t : Fin 3,
   rw [turnRotor_eq]
   decide +kernel
 
+/-- At every cyclic offset, reversing the order or negating all three axes
+    changes the sign of the quaternion product. Offset zero starts with `i, -k, j`. -/
+theorem signed_axis_triple_products : ∀ t : Fin 3,
+    axisMark t * axisMark (t + 1) * axisMark (t + 2) = -1 ∧
+    axisMark (t + 2) * axisMark (t + 1) * axisMark t = 1 ∧
+    (-axisMark t) * (-axisMark (t + 1)) * (-axisMark (t + 2)) = 1 ∧
+    (-axisMark (t + 2)) * (-axisMark (t + 1)) * (-axisMark t) = -1 := by
+  decide +kernel
+
 /-- Multiply the maps from right to left in travel order. The intermediate frames cancel. -/
 theorem three_frame_product {G : Type*} [Group G] (q r s h : G) :
     (q*h*s⁻¹)*(s*h*r⁻¹)*(r*h*q⁻¹) = q*h^3*q⁻¹ := by
@@ -63,6 +72,7 @@ end CylinderTripletFrames
 #print axioms CylinderTripletFrames.turnRotor_eq
 #print axioms CylinderTripletFrames.rotor_powers
 #print axioms CylinderTripletFrames.two_axis_cycles
+#print axioms CylinderTripletFrames.signed_axis_triple_products
 #print axioms CylinderTripletFrames.three_frame_product
 #print axioms CylinderTripletFrames.two_cycle_polynomial
 #print axioms CylinderTripletFrames.weighted_cycle_denominator
