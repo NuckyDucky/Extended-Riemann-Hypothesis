@@ -7,6 +7,8 @@ on:
       - 'docs/figures/prime-cylinder-corner-replay.html'
       - 'docs/figures/smooth-cylinder-replay.html'
       - 'docs/figures/dual-green-marker-windows.html'
+      - 'docs/figures/painted-prime-lines.html'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/*counterexample*lines*'
       - 'docs/figures/sextic-cylinder-2026-12-02.html'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs'
       - 'verification/formal-target-integration/evidence/liu-step5-20261210/*smooth*'
@@ -42,6 +44,7 @@ jobs:
           node check_smooth_window_replay.cjs
           node check_smooth_cylinder_pythagoras.cjs late-cylinder-excerpts.json
           node check_late_paint_trails.cjs
+          node check_counterexample_lines.cjs
           node -e "const fs=require('fs'), assert=require('assert/strict'); const html=fs.readFileSync('../../../../docs/figures/dual-green-marker-windows.html','utf8'); assert.deepEqual(JSON.parse(html.match(/id=\x22dg-data\x22>([^<]+)/)[1]),require('./dual-green-windows.json').bands)"
   late-windows:
     runs-on: ubuntu-24.04
@@ -58,6 +61,7 @@ jobs:
           "$RUNNER_TEMP/scan-late-cylinder" 254803968 "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv"
           python3 check_late_cycle_paint.py "$RUNNER_TEMP/late.tsv" "$RUNNER_TEMP/field-orientations.tsv" --check
           python3 check_dual_green_windows.py "$RUNNER_TEMP/late.tsv" --check
+          python3 check_counterexample_lines.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_green_cycle_forecast.py "$RUNNER_TEMP/late.tsv" --check
           python3 check_green_exit_forecast.py "$RUNNER_TEMP/late.tsv"
           python3 check_late_cylinder.py "$RUNNER_TEMP/late.tsv" --original-html sextic-primes-to-120.original.html --check
