@@ -26,7 +26,7 @@ theorem discriminant23_field_counts_equal_through_thirty_two :
   exact discriminant23_field_line_through_thirty_two h0 h1 him
     ((mixedThetaEntireReading_zero_iff Discriminant23GaloisField w h0 h1).mp hz)
 
-#print axioms discriminant23_field_line_through_thirty_two
-#print axioms discriminant23_field_counts_equal_through_thirty_two
-
 end FieldTarget
+
+#print axioms FieldTarget.discriminant23_field_line_through_thirty_two
+#print axioms FieldTarget.discriminant23_field_counts_equal_through_thirty_two
