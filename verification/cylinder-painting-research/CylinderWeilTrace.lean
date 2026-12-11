@@ -117,6 +117,40 @@ theorem pulse_boundary {ι : Type*} (events : Finset ι) (time mass : ι → ℝ
     (hc.intervalIntegrable _ _)]
   ring
 
+/-- Half the positive area accumulated between consecutive jumps, where a
+normalized score decays by the factor exp(-Δu/2). Each pair stores the
+one-sided normalized scores before and after a jump. -/
+def positiveDecay (start finish : ℝ) : List (ℝ × ℝ) → ℝ
+  | [] => max start 0 - max finish 0
+  | (before, after) :: rest =>
+      max start 0 - max before 0 + positiveDecay after finish rest
+
+theorem positive_decay_from_jumps (events : List (ℝ × ℝ)) (start finish : ℝ) :
+    positiveDecay start finish events = max start 0 - max finish 0 +
+      (events.map (fun e => max e.2 0 - max e.1 0)).sum := by
+  induction events generalizing start with
+  | nil => simp [positiveDecay]
+  | cons e rest ih =>
+    rcases e with ⟨before, after⟩
+    simp only [positiveDecay, List.map_cons, List.sum_cons, ih]
+    ring
+
+/-- Replacing the cubic-turn Euler factor by the fixed one in the
+degree-24 field multiplies the relative product by this nonzero factor. -/
+theorem fixed_turn_ratio_ne_zero (z : ℂ) (hz : ‖z‖ < 1) :
+    (1-z^3)^8 / (1-z)^24 ≠ 0 := by
+  have h₁ : z ≠ 1 := by
+    rintro rfl
+    simp at hz
+  have h₃ : z^3 ≠ 1 := by
+    intro h
+    have hn : ‖z^3‖ < 1 := by
+      rw [norm_pow]
+      exact pow_lt_one₀ (norm_nonneg _) hz (by decide)
+    simp [h] at hn
+  exact div_ne_zero (pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm h₃)))
+    (pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm h₁)))
+
 end CylinderWeilTrace
 
 #print axioms CylinderWeilTrace.first_paint
@@ -129,3 +163,5 @@ end CylinderWeilTrace
 #print axioms CylinderWeilTrace.shadow_split
 #print axioms CylinderWeilTrace.two_panel_score
 #print axioms CylinderWeilTrace.pulse_boundary
+#print axioms CylinderWeilTrace.positive_decay_from_jumps
+#print axioms CylinderWeilTrace.fixed_turn_ratio_ne_zero
