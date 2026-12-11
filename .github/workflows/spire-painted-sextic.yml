@@ -6,6 +6,7 @@ on:
       - '.github/workflows/spire-painted-sextic.yml'
       - 'verification/painted-disk-203/**'
       - 'verification/height32-class-count/**'
+      - 'verification/height33-class-count/**'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +22,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             verification/height32-class-count
+            verification/height33-class-count
             validation/dottie-score/dedekind-mixed-theta
             validation/alpoge-super-zeta
       - name: Regenerate all four Lean certificate sources from directed integer intervals
@@ -31,6 +33,15 @@ jobs:
           python3 "$owner/generate_height32_cover.py" validation/dottie-score/dedekind-mixed-theta "$RUNNER_TEMP/height32"
           for module in Gauss23Height32Precision Gauss23Height32HiValues31 Gauss23Height32HiValues32 DedekindDiscriminant23ThirtyTwoCount; do
             cmp "$RUNNER_TEMP/height32/$module.lean" "$owner/$module.lean"
+          done
+      - name: Regenerate the height-33 witness and locate the height-34 precision limit
+        run: |
+          owner=verification/height33-class-count
+          for height in 33 34; do
+            python3 "$owner/generate_next_cover.py" validation/dottie-score/dedekind-mixed-theta "$RUNNER_TEMP/next-cover" --height "$height"
+          done
+          for file in Gauss23Height32HiValues33.lean cells-33.json diagnostic-34.json; do
+            cmp "$RUNNER_TEMP/next-cover/$file" "$owner/$file"
           done
   intervals:
     runs-on: ubuntu-24.04
@@ -63,9 +74,12 @@ jobs:
         run: |
           python field_check_sextic_203.py --check
           python compare.py --check
-      - name: Count the zeros in the full height-31-to-32 rectangle
+      - name: Count the zeros in the three full rectangles from height 31 to 34
         working-directory: verification/painted-disk-203
-        run: python count32.py --check
+        run: |
+          python count32.py --check
+          python count33.py --height 33 --check
+          python count33.py --height 34 --check
       - name: Replay the held-out slopes before generating the height-204 field model
         working-directory: verification/painted-disk-203
         run: |

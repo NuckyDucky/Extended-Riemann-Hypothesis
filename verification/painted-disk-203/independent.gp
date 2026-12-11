@@ -17,5 +17,6 @@ eta23 = lfunetaquo([1,1;23,1]);
 roots = lfunzeros(eta23,[31,32],32);
 print("CLASS_LINE_CANDIDATES_31_32 ",roots);
 print("CLASS_LINE_CANDIDATES_32_33 ",lfunzeros(eta23,[32,33],32));
+print("CLASS_LINE_CANDIDATES_33_34 ",lfunzeros(eta23,[33,34],32));
 print("PARI_DIAGNOSTIC_FINISHED");
 quit;

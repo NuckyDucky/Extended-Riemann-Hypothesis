@@ -1,4 +1,4 @@
-"""Independent argument-principle count of the class-factor zeros at heights 31 to 32."""
+"""Independent argument-principle and critical-line count in a unit height slab."""
 
 import argparse
 import json
@@ -15,10 +15,10 @@ DEGREE, NODES = 56, 128
 GRID = 2**72
 
 
-def model_on_slab():
+def model_on_slab(upper_height=32):
     """Approximate 10^21 C(c+z) for |z|<=3/4 by a rational polynomial."""
     ctx.prec = 320
-    c = acb(arb(1)/2, arb(63)/2)
+    c = acb(arb(1)/2, arb(2*upper_height-1)/2)
     radius = arb(3)/4
     alpha = 2 * arb.pi() / arb(23).sqrt()
     sums = GammaSum(alpha, forms(), theta_tail(alpha))
@@ -45,8 +45,8 @@ def model_on_slab():
     return coefficients, error, lipschitz
 
 
-def count():
-    coefficients, error, lipschitz = model_on_slab()
+def count_slab(upper_height):
+    coefficients, error, lipschitz = model_on_slab(upper_height)
 
     def model(z):
         value = acb(0)
@@ -89,41 +89,58 @@ def count():
         cover(z0, mid, left, middle, depth+1)
         cover(mid, z1, middle, right, depth+1)
 
-    # In offsets about c=1/2+31.5i, these are the four corners of the
-    # counterclockwise boundary of 0<=Re(w)<=1, 31<=Im(w)<=32.
+    # Relative to the slab center, these are the corners of the positively
+    # oriented boundary with 0 <= Re(w) <= 1.
     corners = [acb(x,y)/2 for x,y in [(-1,-1),(1,-1),(1,1),(-1,1),(-1,-1)]]
     for z0,z1 in zip(corners, corners[1:]):
         cover(z0,z1,node(z0),node(z1))
 
     def sign(t):
         # The two folded powers are conjugate at 1/2+it. C is real there.
-        value = model(acb(0,t-arb(63)/2)).real
+        value = model(acb(0,t-arb(2*upper_height-1)/2)).real
         if value > error:
             return 1
         if value < -error:
             return -1
         raise ArithmeticError('Unresolved critical-line sign')
 
-    lower, upper = arb(998)/32, arb(999)/32
-    left_sign, right_sign = sign(lower), sign(upper)
-    if left_sign == right_sign or winding != 1:
-        raise ArithmeticError(f'Line signs {left_sign}, {right_sign}; rectangle count {winding}')
-    denominator = 32
-    for _ in range(32):
-        mid = (lower+upper)/2
-        if sign(mid) == left_sign:
-            lower = mid
-        else:
-            upper = mid
-        denominator *= 2
-    return {'rectangle': {'real':[0,1],'imaginary':[31,32]}, 'class_factor_scale':str(AMPLIFY),
+    partition = [arb(upper_height-1) + arb(j)/32 for j in range(33)]
+    signs = [sign(t) for t in partition]
+    roots = []
+    for j, (left_sign, right_sign) in enumerate(zip(signs, signs[1:])):
+        if left_sign == right_sign:
+            continue
+        lower, upper = partition[j:j+2]
+        denominator = 32
+        for _ in range(32):
+            mid = (lower+upper)/2
+            if sign(mid) == left_sign:
+                lower = mid
+            else:
+                upper = mid
+            denominator *= 2
+        roots.append({'signs':[left_sign,right_sign],
+                      'numerators':[int((v*denominator).unique_fmpz()) for v in (lower,upper)],
+                      'denominator':denominator})
+    if len(roots) != winding:
+        raise ArithmeticError(f'{len(roots)} distinct sign changes; rectangle count {winding}')
+    return {'rectangle': {'real':[0,1],'imaginary':[upper_height-1,upper_height]}, 'class_factor_scale':str(AMPLIFY),
             'model_radius':'3/4', 'model_degree':DEGREE, 'dft_nodes':NODES,
             'uniform_scaled_model_error_below':'1/10^15', 'certified_boundary_segments':edges,
             'scaled_boundary_clearance_above':str(int((min_clearance.lower()*10**6).floor().unique_fmpz()))+'/1000000',
-            'winding_count_with_multiplicity':winding, 'critical_line_signs':[left_sign,right_sign],
-            'root_height_bracket_numerators':[int((v*denominator).unique_fmpz()) for v in (lower,upper)],
-            'root_height_bracket_denominator':denominator, 'reflected_increment':2,
-            'class_factor_count_through_abs_height_32':42+2*winding}
+            'winding_count_with_multiplicity':winding, 'critical_line_root_brackets':roots,
+            'reflected_increment':2*winding}
+
+
+def count():
+    # Preserve the original height-32 certificate schema for past replays.
+    result = count_slab(32)
+    root, = result.pop('critical_line_root_brackets')
+    result['critical_line_signs'] = root['signs']
+    result['root_height_bracket_numerators'] = root['numerators']
+    result['root_height_bracket_denominator'] = root['denominator']
+    result['class_factor_count_through_abs_height_32'] = 42+result['reflected_increment']
+    return result
 
 
 if __name__ == '__main__':

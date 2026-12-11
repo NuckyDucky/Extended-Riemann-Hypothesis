@@ -166,14 +166,14 @@ def boolean(x):
     return str(x).lower()
 
 
-def find_cover(values_by_height):
+def find_cover(values_by_height, low_height=31, margin=MARGIN):
     @lru_cache(maxsize=None)
     def find_rectangle(m, mode, l, r, b, t):
         box = polynomial_box(values_by_height[m], m, mode is not None, (l, r, b, t))
         directions = [(i,p) for i in (False,True) for p in (False,True)] if mode is None else [(True,mode)]
         choices = [(clearance(box,i,p), i,p) for i,p in directions]
         gap, imaginary, positive = max(choices)
-        if gap > MARGIN:
+        if gap > margin:
             return f".leaf {boolean(imaginary)} {boolean(positive)}", gap
         for real_axis in sorted((True,False), key=lambda x: r-l if x else t-b, reverse=True):
             low, high = (l,r) if real_axis else (b,t)
@@ -196,7 +196,7 @@ def find_cover(values_by_height):
         right = polynomial_box(values_by_height[m], m, False, (16,16,hi,hi))
         for sign in (False,True):
             ends = min(clearance(left,False,sign),clearance(right,False,not sign))
-            if ends <= MARGIN:
+            if ends <= margin:
                 continue
             slope = find_rectangle(m, sign, 16,20,lo,hi)
             exterior = find_rectangle(m, None, 20,28,lo,hi)
@@ -217,17 +217,13 @@ def find_cover(values_by_height):
                 return ((m,lo,hi,*cell),) + rest
         return None
 
-    lower = segment(31,992,1008)
-    upper = segment(32,1008,1024)
+    low = 32 * low_height
+    middle = low + 16
+    high = low + 32
+    lower = segment(low_height, low, middle)
+    upper = segment(low_height + 1, middle, high)
     if lower is None or upper is None:
-        for m,low,high in [(31,992,1008),(32,1008,1024)]:
-            for lo in range(low,high):
-                if find_cell(m,lo,lo+1) is None:
-                    print('unit failure',m,lo,polynomial_box(values_by_height[m],m,False,(16,16,lo,lo+1)))
-        for lo,hi in [(996,999),(997,999),(997,1000),(997,1001),(996,1000)]:
-            print('crossing',lo,hi,find_cell(31,lo,hi),find_rectangle(31,False,16,20,lo,hi),
-                  find_rectangle(31,None,20,28,lo,hi))
-        raise ValueError(f"Could not close segment(s): height 31 {lower is not None}, height 32 {upper is not None}")
+        raise ValueError(f"No complete cover of [{low_height},{low_height + 1}] at allowance {margin}")
     return lower + upper
 
 
@@ -270,6 +266,15 @@ theorem gauss23_height32_hi_values_at_{m}_contain (k : ℕ) (hk : k ≤ 36) :
 
 end FieldTarget
 """
+
+
+def table_source(m, values, weights):
+    def emit_pair(pair):
+        return ", ".join(f"⟨{lo}, {hi}⟩" for lo, hi in pair)
+
+    v_text = "".join(f"  ⟨{emit_pair(pair)}⟩,\n" for pair in values)
+    w_text = "".join("  #[\n" + "".join(f"    ({emit_pair(pair)}),\n" for pair in row) + "  ],\n" for row in weights)
+    return emit_table(m, v_text, w_text)
 
 
 def emit_count(cells):
@@ -378,9 +383,6 @@ def main():
         raise ValueError("height-31 control: all 37 published coefficient intervals must match")
     if [x for row in w31 for pair in row for x in pair] != [tuple(map(int,p)) for p in re.findall(pattern,weights)]:
         raise ValueError("height-31 control: all 384 published complex weights must match")
-    def emit_pair(pair):
-        return ", ".join(f"⟨{lo}, {hi}⟩" for lo,hi in pair)
-
     err = Fraction(1,10**23) + 20880*Fraction(11,4)**25*Fraction(1,6)**48 + \
         6960*Fraction(11,4)**9/10**30 + 8352*2*Fraction(5,2)**36/factorial(36)
     if err >= Fraction(MARGIN, SCALE):
@@ -388,9 +390,7 @@ def main():
     values = {}
     for m in (31,32):
         weights, values[m] = high_precision_tables(args.source,m)
-        v_text = "".join(f"  ⟨{emit_pair(pair)}⟩,\n" for pair in values[m])
-        w_text = "".join("  #[\n" + "".join(f"    ({emit_pair(pair)}),\n" for pair in row) + "  ],\n" for row in weights)
-        output = emit_table(m, v_text, w_text)
+        output = table_source(m, values[m], weights)
         (args.out / f"Gauss23Height32HiValues{m}.lean").write_text(output, encoding="utf-8")
     cells = find_cover(values)
     (args.out / "DedekindDiscriminant23ThirtyTwoCount.lean").write_text(emit_count(cells), encoding="utf-8")
