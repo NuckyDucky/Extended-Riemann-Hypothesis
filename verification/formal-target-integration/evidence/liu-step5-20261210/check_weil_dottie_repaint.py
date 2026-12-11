@@ -9,6 +9,14 @@ from check_wheel_count_area import read_orientations
 
 PRIME = 133_975_921
 RIGHT = 254_803_968
+PI = Decimal("3.141592653589793238462643383279502884197169399375105820974944592307816406")
+ARCHIVED_MID = Decimal("0.509892982511772")
+
+
+def dottie_spectral_height():
+    """Archived flank calibration. Call inside a high-precision decimal context."""
+    flank = Decimal("0.00000004749479070945369")
+    return 2*PI / (160*(1+(flank/ARCHIVED_MID)**2).ln()) - Decimal(1)/512
 
 
 def phase_at_spire(p):
@@ -16,16 +24,12 @@ def phase_at_spire(p):
     # Reduce the phase before conversion to binary64 at this very large height.
     with localcontext() as context:
         context.prec = 75
-        pi = Decimal("3.141592653589793238462643383279502884197169399375105820974944592307816406")
-        flank = Decimal("0.00000004749479070945369")
-        mid = Decimal("0.509892982511772")
-        height = 2*pi / (160*(1+(flank/mid)**2).ln())
-        t = height - Decimal(1)/512
+        t = dottie_spectral_height()
         log_p = Decimal(p).ln()
-        phase = float((t*log_p) % (2*pi))
-        period = float(2*pi/log_p)
-        next_real = t + (2*pi - (t*log_p) % (2*pi))/log_p
-        inverse_flank = mid*((2*pi/(160*(next_real+Decimal(1)/512))).exp()-1).sqrt()
+        phase = float((t*log_p) % (2*PI))
+        period = float(2*PI/log_p)
+        next_real = t + (2*PI - (t*log_p) % (2*PI))/log_p
+        inverse_flank = ARCHIVED_MID*((2*PI/(160*(next_real+Decimal(1)/512))).exp()-1).sqrt()
         print(f"Dottie spectral height {t:.15f}, next positive-real phase {next_real:.15f}, flank {inverse_flank:.24E}")
     z = exp(-33/64*log(p)) * complex(cos(phase), -sin(phase))
     # Difference of log derivatives for fixed versus turn. The base cancels.

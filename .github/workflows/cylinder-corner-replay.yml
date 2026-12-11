@@ -56,6 +56,9 @@ jobs:
             verification/formal-target-integration/evidence/liu-step5-20261210
       - name: Compare the original quaternion poses and both prime-window readings
         run: node verification/formal-target-integration/evidence/liu-step5-20261210/check_corner_replay.cjs
+      - name: Score the frozen spire labels against cubic Frobenius and the principal form
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: python3 check_weil_spire_labels.py
       - name: Check the screenshot readings and linked-corner disk bounds
         working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
         run: |
