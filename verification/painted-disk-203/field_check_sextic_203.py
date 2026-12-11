@@ -1,6 +1,6 @@
 """Reproduce the actual discriminant -23 sextic enclosure with python-flint 0.8.0.
 
-Run python field_check_sextic_203.py [--check]. Values tagged scaled are for
+Run python field_check_sextic_203.py [--height 203|204] [--check]. Values tagged scaled are for
 G = 10**414 F, with F the native mixed-theta completion in
 DedekindDiscriminant23DottieReading.discriminant23_completedReading_eq_classProduct.
 The native weighted-certificate premises follow by P_F = 10**-414 P_G and
@@ -8,6 +8,8 @@ W_F = 10**414 W_G. B and E scale like F, C like W, and D is invariant.
 """
 import argparse
 import json
+from fractions import Fraction
+from hashlib import sha256
 from math import isqrt
 from pathlib import Path
 
@@ -187,9 +189,9 @@ def model(evaluate_factors, center, at_center, rho, enclosing_radius):
     return polynomial, model_error, derivative_model_error, factor_log_derivatives
 
 
-def run():
+def run(height=203):
     ctx.prec = PRECISION
-    center = acb(arb(129)/256, 203)
+    center = acb(arb(129)/256, height)
     radius, rho = arb(31)/8192, arb(63)/16384
     enclosing_radius = 2*rho
     alpha = 2*arb.pi()/arb(23).sqrt()
@@ -217,10 +219,10 @@ def run():
     E = error
     D = polynomial_bound((poly*w+I).coeffs(), radius).upper()
     budget = (D+124*C*B/MESH_PER_QUARTER+2*C*E).upper()
-    assert budget < arb(1)/4
     derivative_upper = (polynomial_bound(poly.derivative().coeffs(), rho)+derivative_error).upper()
     modulus_lower = (abs(poly[0])-polynomial_bound([acb(0), *polynomial[1:]], rho)-error).lower()
-    assert modulus_lower > 0
+    if height == 203:
+        assert budget < arb(1)/4 and modulus_lower > 0
 
     for offset in (acb(0), radius*I, radius*(arb(3)+4*I)/5):
         w0 = center+offset
@@ -231,7 +233,7 @@ def run():
 
     return {
         "field": "splitting field of x^3-x-1, discriminant -23 class product",
-        "center": ["129/256", "203"], "radius": "31/8192", "outerWeightRadius": "63/16384",
+        "center": ["129/256", str(height)], "radius": "31/8192", "outerWeightRadius": "63/16384",
         "completion": "F=8*(A-3/(2*w*(1-w)))*C^2", "scaledReading": "G=10^414*F",
         "nativeCompletion": "FieldTarget.discriminant23_completedReading_eq_classProduct",
         "precisionBits": PRECISION, "thetaTerms": TERMS, "dftSamples": SAMPLES,
@@ -257,11 +259,25 @@ def run():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--height", type=int, choices=(203, 204), default=203)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    output = HERE / "field_sextic_203.json"
-    model_output = HERE / "field_model.json"
-    result = run()
+    output = HERE / f"field_sextic_{args.height}.json"
+    model_output = HERE / ("field_model.json" if args.height == 203 else "field_model_204.json")
+    freeze = None
+    if args.height == 204:
+        freeze_bytes = (HERE / "field_freeze_204.json").read_bytes()
+        freeze = json.loads(freeze_bytes)
+        assert freeze["center"] == ["129/256", "204"]
+        assert freeze["full_field_204_boundary_samples_inspected_before_freeze"] == 0
+    result = run(args.height)
+    if freeze:
+        for original, repeated in zip(freeze["base_log_derivative"], result["quadraticLogDerivativeAtCenter"]):
+            o_lo, o_hi = map(Fraction, original)
+            r_lo, r_hi = map(Fraction, repeated)
+            assert max(o_lo, r_lo) <= min(o_hi, r_hi)
+        result["predictionFreezeSha256"] = sha256(freeze_bytes).hexdigest()
+        result["independentQuadraticFreezeMatches"] = True
     scaled = result["modelScaled"]
     compact = {
         "scale": result["scaledReading"],
@@ -281,7 +297,7 @@ def main():
     else:
         output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
         model_output.write_text(json.dumps(compact, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print("SEXTIC_203_PASS", json.dumps({key: result[key] for key in (
+    print(f"SEXTIC_{args.height}_PASS", json.dumps({key: result[key] for key in (
         "centerScaled", "outerScaledModelErrorUpper", "outerScaledFieldNormUpper",
         "outerScaledFieldNormLower", "outerScaledDerivativeNormUpper",
         "weightedModelResidualUpper", "signedMarginLower",

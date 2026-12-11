@@ -45,6 +45,12 @@ jobs:
       - name: Count the zeros in the full height-31-to-32 rectangle
         working-directory: verification/painted-disk-203
         run: python count32.py --check
+      - name: Replay the held-out slopes before generating the height-204 field model
+        working-directory: verification/painted-disk-203
+        run: |
+          python field_freeze_204.py --check
+          python field_check_sextic_203.py --height 204 --check
+          python compare.py --height 204 --check
   independent:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

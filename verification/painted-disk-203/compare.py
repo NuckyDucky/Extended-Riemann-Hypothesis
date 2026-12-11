@@ -78,6 +78,12 @@ def compare(field, spire, height):
         base = acb(*(number(rounded_eighth(v)) for v in intervals))
         arms.update(base_only=base, base_plus_two_spires=base + 2 * slope,
                     base_minus_two_spires=base - 2 * slope)
+    if height == 204:
+        freeze = json.loads((HERE/'field_freeze_204.json').read_text())
+        fixed_arms = {name: acb(*map(number, coordinates)) for name, coordinates in freeze['slopes'].items()}
+        if (arms != fixed_arms or freeze['primary_comparison'] != ['base_minus_two_spires', 'base_only']):
+            raise ArithmeticError('Held-out arms must match the independently frozen center predictions')
+        arms = fixed_arms
 
     field_bound = sum(abs(a) * outer**k for k, a in enumerate(model)) + error
     results = {}
