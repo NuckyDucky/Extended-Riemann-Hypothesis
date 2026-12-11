@@ -15,6 +15,24 @@ def edge (p q : ℝ × ℝ) : ℝ :=
 def closedArea (z : ℕ → ℝ × ℝ) (n : ℕ) : ℝ :=
   (∑ k ∈ range n, edge (z k) (z (k+1))) + edge (z n) (z 0)
 
+/-- Symmetric mixed contribution from the two projected corner motions. -/
+def mixedEdge (a b a' b' : ℝ × ℝ) : ℝ := edge a b' + edge b a'
+
+theorem superposed_edge (t : ℝ) (a b a' b' : ℝ × ℝ) :
+    edge (a.1+t*b.1,a.2+t*b.2) (a'.1+t*b'.1,a'.2+t*b'.2) =
+      edge a a' + t*mixedEdge a b a' b' + t^2*edge b b' := by
+  unfold mixedEdge edge
+  dsimp
+  ring
+
+/-- The mixed reading includes its return chord just as both wheels do. -/
+theorem superposed_closed_area (t : ℝ) (a b : ℕ → ℝ × ℝ) (n : ℕ) :
+    closedArea (fun k ↦ ((a k).1+t*(b k).1,(a k).2+t*(b k).2)) n =
+      closedArea a n + t*((∑ k ∈ range n, mixedEdge (a k) (b k) (a (k+1)) (b (k+1))) +
+        mixedEdge (a n) (b n) (a 0) (b 0)) + t^2*closedArea b n := by
+  simp only [closedArea, superposed_edge, Finset.sum_add_distrib, ← Finset.mul_sum]
+  ring
+
 theorem radial_edge (p : ℝ × ℝ) (c d : ℝ) :
     edge (c*p.1,c*p.2) (d*p.1,d*p.2) = 0 := by
   unfold edge
@@ -127,3 +145,5 @@ end PrimeHorn.Planimeter
 #print axioms PrimeHorn.Planimeter.square_probe_area
 #print axioms PrimeHorn.Planimeter.reflected_area
 #print axioms PrimeHorn.Planimeter.signed_cell_integral
+#print axioms PrimeHorn.Planimeter.superposed_edge
+#print axioms PrimeHorn.Planimeter.superposed_closed_area

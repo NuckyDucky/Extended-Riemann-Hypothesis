@@ -30,7 +30,7 @@ REPLAY_SOURCES = {
     COMPOSITUM / "MinimalCompositumPrimeEvents.lean": 3,
     COMPOSITUM / "MinimalCompositumExponentBound.lean": 4,
     COMPOSITUM / "MinimalCompositumWindowTransfer.lean": 5,
-    PAINT / "CylinderPlanimeter.lean": 13,
+    PAINT / "CylinderPlanimeter.lean": 15,
     COMPOSITUM / "MinimalCompositumShortGaps.lean": 5,
     COMPOSITUM / "MinimalCompositumPlanimeter.lean": 9,
     COMPOSITUM / "MinimalCompositumRieszNet.lean": 2,

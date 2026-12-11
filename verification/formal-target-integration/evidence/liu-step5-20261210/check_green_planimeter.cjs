@@ -48,6 +48,37 @@ function closedPhaseArea(model, { from, to }, mode) {
   return area + edge(previous, start);
 }
 
+// Project all three centered quaternion-rotated corners onto the same plane
+// perpendicular to the rail. Close every wheel with its own straight chord.
+function pairedWheelReadings(model, step) {
+  const project = x => Array.from(stateAt(model, x, 'weighted').points, ([,y,z]) => [y,z]);
+  const first = project(step.from);
+  let previous = first;
+  function wheelEdge(from, to) {
+    const [a,b,c] = from, [nextA,nextB,nextC] = to;
+    return [edge(a,nextA), edge(b,nextB), edge(c,nextC), edge(a,nextB) + edge(b,nextA)];
+  }
+  const arc = [0,0,0,0], samples = 8192;
+  for (let k = 1; k <= samples; ++k) {
+    const next = project(step.from + (step.to-step.from)*k/samples);
+    wheelEdge(previous,next).forEach((term,i) => { arc[i] += term; });
+    previous = next;
+  }
+  const chord = wheelEdge(previous,first);
+  const wheels = ['A','B','C','mixed'].map((label,i) =>
+    [label,{arc:arc[i],chord:chord[i],closed:arc[i]+chord[i]}]);
+  const readings = Object.fromEntries(wheels);
+  for (const part of ['arc','chord','closed']) {
+    close('centered two-wheel reconstruction '+part, readings.C[part],
+      readings.A[part]+readings.B[part]+readings.mixed[part], 1e-11);
+  }
+  for (const wheel of ['A','B','C']) {
+    close('absolute corner arc '+wheel, Math.abs(readings[wheel].arc), Math.PI/3, 3e-8);
+    close('absolute corner chord '+wheel, Math.abs(readings[wheel].chord), Math.sqrt(3)/4);
+  }
+  return readings;
+}
+
 function phaseWedgeRate(model, x, mode) {
   const eps = 1e-5;
   const [loX, loY] = across(model, x - eps, mode);
@@ -186,7 +217,7 @@ const turns = [
     close(`${prime} recovered score at ${x}`, recovered, expected, 2e-8);
     return { x, expected, recovered };
   });
-  return { prime, weightedArea, gapArea, scores };
+  return { prime, weightedArea, gapArea, scores, pairedWheels: pairedWheelReadings(model, step) };
 });
 
 const model = buildModel(821, 853);

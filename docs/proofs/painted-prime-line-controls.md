@@ -40,3 +40,15 @@ The four cutoffs below are the archived outer green endpoints. Bounds use intege
 | 240,007,109 | 263,223 | 1 / 184 | 0.074535 | 3.751383 | 3.605854 |
 
 These measurements identify the unmatched primes as the main source of endpoint height at these four cutoffs. To transfer the estimate to Step 5, one needs quantitative control of the matching spans and the imbalance along enough arbitrarily late windows, including arrivals and departures between endpoints. [Reproduce the outward bounds](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_counterexample_lines.py)
+
+## Two corner wheels and their return chords
+
+For any projected corner path with vertices \(z_0,\ldots,z_n\), the phase planimeter adds the signed return chord \(\det(z_n,z_0)/2\) to the sum of its motion edges. A straight chord is already part of the measured area. For two synchronized paths \(A,B\) on the same oriented plane, let \(G\) denote this closed reading. There is also a mixed term \(M\):
+
+\[
+G(A+tB)=G(A)+tM+t^2G(B).
+\]
+
+On each edge \(M\) adds \((\det(A_i,B_{i+1})+\det(B_i,A_{i+1}))/2\), including the closing edge from \(n\) to 0. For \(C=-A-B\), area is unchanged by simultaneous negation of both planar coordinates, giving \(G(C)=G(A)+G(B)+M\). The coefficient of a square-zero perturbation of \(A\) in direction \(B\) reads precisely \(M\). Recovering \(G(C)\) also requires \(G(B)\). [Lean edge and closed-path identities](../../verification/cylinder-painting-research/CylinderPlanimeter.lean)
+
+In the plane perpendicular to the rail, at the clockwise turn at 73, each corner contributes approximately \(-1.047198\) along the arc and \(+0.433013\) on its return chord, for \(-0.614185\) closed. The two-wheel mixed contribution is \(+0.614185\) closed. Summing the A and B readings alone therefore doubles the magnitude of C in this fixture. At 163 the orientations reverse. The replay samples the source quaternion poses along each arc and checks the analytic unit-circle arc and chord magnitudes. These are geometric areas. The Step 5 arithmetic endpoint height and positive rail area have separate definitions. [Pair-of-wheels replay](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs)
