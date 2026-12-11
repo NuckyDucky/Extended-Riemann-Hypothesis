@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        program: [phase_turns, census]
+        program: [phase_turns, census, wide_horizontal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -41,6 +41,20 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: verification/sextic-reflected-count
+      - name: Match the Lean sources to the local kernel replay
+        working-directory: verification/sextic-reflected-count
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          modules = json.loads(Path("native-replay.json").read_text())["modules"]
+          assert {p.stem for p in Path(".").glob("*.lean")} == set(modules)
+          for name, entry in modules.items():
+              src = Path(name + ".lean").read_text(encoding="utf-8")
+              assert hashlib.sha256(src.encode()).hexdigest() == entry["source_sha256_lf"], name
+              assert entry["audit"] == f"AXIOM_ALLOWLIST_PASS {src.count('#print axioms ')}", name
+              assert entry["replay"] == "KERNEL_REPLAY " + name, name
+          PY
       - name: Locate the line zeros independently with the eta product
         run: |
           sudo apt-get update -qq

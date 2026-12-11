@@ -15,30 +15,34 @@ DEGREE, NODES = 56, 128
 GRID = 2**72
 
 
-def model_on_slab(upper_height=32):
-    """Approximate 10^21 C(c+z) for |z|<=3/4 by a rational polynomial."""
+def model_on_slab(upper_height=32, *, wide=False):
+    """Approximate 10^21 C(c+z) on the radius-3/4 disk, or radius 13/8 for exterior contours."""
     ctx.prec = 320
     c = acb(arb(1)/2, arb(2*upper_height-1)/2)
-    radius = arb(3)/4
+    if wide:
+        radius, sampling_radius, degree, nodes = arb(13)/8, 2, 128, 256
+    else:
+        radius, sampling_radius, degree, nodes = arb(3)/4, 1, DEGREE, NODES
     alpha = 2 * arb.pi() / arb(23).sqrt()
     sums = GammaSum(alpha, forms(), theta_tail(alpha))
-    roots = [(2*arb.pi()*acb(0, 1)*j/NODES).exp() for j in range(NODES)]
-    values = [AMPLIFY*sums.factors(c+u)[1] for u in roots]
+    roots = [(2*arb.pi()*acb(0, 1)*j/nodes).exp() for j in range(nodes)]
+    values = [AMPLIFY*sums.factors(c+sampling_radius*u)[1] for u in roots]
     coefficients = []
     rounding = arb(0)
-    for k in range(DEGREE+1):
-        coefficient = sum((v*roots[(-j*k) % NODES] for j,v in enumerate(values)), acb(0))/NODES
+    for k in range(degree+1):
+        coefficient = sum((v*roots[(-j*k) % nodes] for j,v in enumerate(values)), acb(0))/(nodes*sampling_radius**k)
         rounded = rational_midpoint(coefficient, 2**100)
         coefficients.append(rounded)
         rounding += abs(coefficient-rounded)*radius**k
     # On |z|<=4 the unscaled folded integrand is bounded by t^4 times
     # sum 48*n*exp(-alpha*n*t), t>=1. Its integral <= 48*65/(e-1)<4096.
-    # The DFT on radius one aliases Taylor coefficients k+j*N into k.
+    # On either sampling circle, the normalized k-th DFT coefficient aliases
+    # Taylor coefficients k+j*nodes with weight sampling_radius**(j*nodes).
     outer = arb(4)
     big = AMPLIFY*4096
-    alias = (1/outer)**NODES
+    alias = (sampling_radius/outer)**nodes
     ratio = radius/outer
-    error = (rounding + big*(alias/(1-alias) + ratio**(DEGREE+1))/(1-ratio)).upper()
+    error = (rounding + big*(alias/(1-alias) + ratio**(degree+1))/(1-ratio)).upper()
     if not error < arb('1e-15'):
         raise ArithmeticError(f'Taylor model remainder too large: {error}')
     lipschitz = sum((k*abs(a)*radius**(k-1) for k,a in enumerate(coefficients) if k),arb(0)).upper()
