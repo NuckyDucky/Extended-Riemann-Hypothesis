@@ -153,7 +153,7 @@ Alpöge's Dirichlet theorem supplies Dedekind RH for the maximal abelian subfiel
 
 ### Windows replay
 
-The native plan has 31 modules with 194 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
+The native plan has 35 modules with 222 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
 
 ## Quotients, the sextic field and quaternion paint
 
@@ -214,3 +214,30 @@ At zero the formula returns zero with either sign convention. The data retain th
 In the cubic display, $71$ and $127$ are turns. Both add to $S$. The former adds to $M$ and the latter subtracts from it. These directions describe the chosen signed sum. They do not distinguish the two orientations of a cubic turn, whose coefficients agree.
 
 In `SignedPrimePairMoon.lean`, `decode_twist` recovers each of the original weighted marks for every real mass. `decode_field_window` sums the decoded readings to obtain the degree-24 field score for every integer $m\ge46$ and the supplied place choices. This theorem requires the observations before aggregation. It provides no cancellation estimate on its own.
+
+## Three normals and two complex readings
+
+Triple the paint frame by conjugating the original normal with the turn. The three normals
+$$n=(i-j)/\sqrt2,\qquad m=-(i+k)/\sqrt2,\qquad o=(j+k)/\sqrt2$$
+have sum zero and square $-1$ individually. They satisfy $nm=mo=on=h$ and $mn=\bar h$. Thus three projected readings have only two independent real coordinates. There is no requirement for those three signed projections to have different absolute values.
+
+For $Q=w+xi+yj+zk$, use the ordinary complex unit $\mathrm i$ in
+$$
+A=w+\mathrm i(x+y-z)/\sqrt3,\qquad
+C=(x-y)/\sqrt2-\mathrm i(x+y+2z)/\sqrt6 .
+$$
+These preserve the entire quaternion. The degree-24 upper reading equals $\Re A+\sqrt3\Im A$. For one nonzero twist, residue 1 puts all squared size in $A$, while residues 5, 7 and 11 put one third in $A$ and two thirds in $C$. For total masses $a,b,c,d$ in residue order,
+$$
+|A|^2=4a^2+\tfrac43(b+c+d)^2,\qquad
+|C|^2=\tfrac43((b-c)^2+(c-d)^2+(d-b)^2).
+$$
+In particular, $C$ is independent of $a$, which is precisely the mass selected by the upper reading $4a$.
+
+For integer quaternion coordinates times any common real factor, equal squared sizes imply zero paint. After clearing denominators the equality takes the form $u^2+3v^2=2(r^2+3s^2)$. Reduction modulo 3 forces both $u,r$ to be divisible by 3. Divide by 3 to obtain the same conclusion for $v,s$, then descend. With arbitrary real masses the totals $(1,\sqrt3,0,0)$ give the nonzero tie $8=8$. The full cubic shell at 131 with log weights satisfies $|A|^2<|C|^2$ by separate logarithm inequalities.
+
+The project convention for the direction of a cubic turn depends on the least discriminant root. Inside the shell at 179, the primes 179 and 151 are turns. The primes 131 and 127 are reverse turns. The mixed reading is positive on 179 and 131 and negative on 151 and 127. Equal weight gives identical paints to the two members of each sign pair. The separate orientation bit and the nonzero coefficient recover the active cubic move. This calculation does not supply an intrinsic orientation on a conjugacy class.
+
+- `CylinderOrientation.lean` checks the cubic labels and loss of orientation.
+- `CylinderTriplePaint.lean` checks the frame, complex coordinates, energy split and real tie.
+- `CylinderIntegerPlanes.lean` proves the descent.
+- `CylinderComplexReadout.lean` connects the descent, three projections, actual field score and log-weighted shell.
