@@ -1,0 +1,32 @@
+name: ERH local fourth-pass launcher syntax
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - 'verification/formal-target-integration/local/fourth-pass/*.ps1'
+      - '.github/workflows/erh-local-fourth-pass-syntax.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Parse exact PowerShell launcher without executing it
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem 'verification/formal-target-integration/local/fourth-pass/*.ps1') {
+              $tokens = $null
+              $parseErrors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors)
+              if ($parseErrors.Count -gt 0) {
+                  $parseErrors | Format-List *
+                  throw "PowerShell parser gate failed: $($file.Name)"
+              }
+              Get-FileHash -Algorithm SHA256 $file.FullName
+              Write-Host "POWERSHELL_PARSE_PASS $($file.Name)"
+          }

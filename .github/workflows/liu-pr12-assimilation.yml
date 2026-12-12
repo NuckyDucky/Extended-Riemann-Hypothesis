@@ -1,0 +1,106 @@
+name: Liu PR12 additive assimilation
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - 'verification/liu-pr12-assimilation/**'
+      - '.github/workflows/liu-pr12-assimilation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harvest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Preserve pinned dependency closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/liu-src"
+          git init "$src"
+          git -C "$src" fetch --depth=1 --no-tags https://github.com/liubaiying101/extended-riemann-hypothesis-totally-real-CM.git 254a97f8bcce66a678bc1a3c28b86c629b8415e9
+          git -C "$src" checkout --detach FETCH_HEAD
+          python3 verification/liu-pr12-assimilation/run.py harvest --repo "$src" --out "$RUNNER_TEMP/liu-result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: liu-pr12-source-closure
+          path: ${{ runner.temp }}/liu-result
+          retention-days: 30
+          if-no-files-found: error
+  native:
+    name: Lean 4.35 native (${{ matrix.probe }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [statements, analytic, brumer]
+    env:
+      PROBE: ${{ matrix.probe }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: python3 verification/liu-pr12-assimilation/run.py native --probe "$PROBE" --repo "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/liu-result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: liu-pr12-native-${{ matrix.probe }}
+          path: ${{ runner.temp }}/liu-result
+          retention-days: 30
+          if-no-files-found: error
+  upstream:
+    name: Lean 4.37 source and replay (${{ matrix.probe }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [analytic, descent, hecke, split, brumer]
+    env:
+      PROBE: ${{ matrix.probe }}
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install pinned elan
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned upstream and run selected source audit
+        timeout-minutes: 330
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/liu-src"
+          git init "$src"
+          git -C "$src" fetch --depth=1 --no-tags https://github.com/liubaiying101/extended-riemann-hypothesis-totally-real-CM.git 254a97f8bcce66a678bc1a3c28b86c629b8415e9
+          git -C "$src" checkout --detach FETCH_HEAD
+          python3 verification/liu-pr12-assimilation/run.py upstream --probe "$PROBE" --repo "$src" --out "$RUNNER_TEMP/liu-result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: liu-pr12-upstream-${{ matrix.probe }}
+          path: ${{ runner.temp }}/liu-result
+          retention-days: 30
+          if-no-files-found: error

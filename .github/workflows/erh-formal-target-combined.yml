@@ -1,0 +1,85 @@
+name: ERH complete combined source compilation
+
+on:
+  push:
+    branches: ['research/formal-target-integration-*']
+    paths:
+      - '.github/workflows/erh-formal-target-combined.yml'
+      - 'verification/formal-target-integration/compile_all.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: complete-combined-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  combined:
+    name: Compile every jointly resolvable source owner in one Lake graph
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify unchanged source and preserved revisions
+        run: |
+          python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+          python3 verification/formal-target-integration/verify_staging.py
+          python3 -m unittest discover -s verification/formal-target-integration/tests -v
+      - uses: ./verification/full-rebuild
+      - name: Prepare the pinned diagnostic package environment
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Full joint compile without mathematical selection
+        run: python3 verification/formal-target-integration/compile_all.py --out "$RUNNER_TEMP/erh-joint-compilation" --budget-seconds 18000
+      - name: Preserve exact compiler verdicts, source inventory and resource evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-joint-compilation-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/erh-joint-compilation
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Retain all partial or complete project and compact-GRH build objects
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-joint-build-checkpoint-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            .lake/build/
+            .lake/packages/GRH/grh-compact/.lake/build/
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 30
+          if-no-files-found: warn
+  regression:
+    name: Existing complete Python verification registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run the unchanged complete verification suite
+        run: python3 verification/python-verification-suite/run_suite.py --repo . --out "$RUNNER_TEMP/erh-complete-regression"
+      - name: Retain every test verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-complete-regression-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/erh-complete-regression
+          retention-days: 30
+          if-no-files-found: warn

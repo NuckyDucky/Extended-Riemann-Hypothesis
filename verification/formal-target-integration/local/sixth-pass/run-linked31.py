@@ -1,0 +1,668 @@
+"""Sixth-pass Windows integration: actual Hu census plus compact Dirichlet.
+
+Authenticate prior evidence and preserve all 39 count objects. Compile the
+source-pinned quadratic link and weighted certificate consumers. Require
+independent replay, exact dependency owners, full proof-body axiom audit,
+and an actual dependency path to both providers before issuing a receipt.
+No full ERH acceptance is issued.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+import traceback
+
+ORIGINAL = "388230f992d2b49255e26b648716bc497be9a781"
+BASELINE = "1fe4d2f87d7e52241fe37d0a9991a4f9cb9ca743"
+ACTUAL_CONTROL = "618bd7ae871fdb76e143a81d99fd1356ab56396f"
+LEAN = "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+MATHLIB = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+PILOT = "verification/formal-target-integration/local/sixth-pass/"
+COUNT_CONTROL = "66da27c1f2292383da12b835b8e2b8e843279dfd"
+COUNT_TAG = "count31-hu-audit-retry-20261208-115015-windows"
+COUNT_SIZE = 1847222
+COUNT_SHA = "ff2d683994fbfad4f8cf271ff68de9c5696b458a4d9d3fbcdb9f57fb63d694d2"
+COUNT_AUDIT = "cde7f77ccbdefc2eef84440d8e8d736bcda2c8367de31bd1da9282bb2338cb5a"
+GRH = "72fead102f663d5c7a407964a13dc0cf9d977207"
+WEIGHTED = "verification/stable-weighted-dottie-scope/"
+REINFORCEMENT = "verification/dottie-certificate-reinforcement/source/"
+REPO = "NuckyDucky/Extended-Riemann-Hypothesis"
+TAG = "hu-dottie-actual-windows-20261208-111248"
+FOURTH = "fourth-pass-windows-20261208-111248"
+ARCHIVES = {
+    TAG: (142681, "e292bbe27322b99f9ed052226431b8041d2fe846d2ef94ee46657c6fac5fa854"),
+    FOURTH: (629265, "0df5ff7ca5b154c85e44247c3bafe055acc180e37b03b5201756335570a56ae4"),
+}
+HU = {
+    "HeckeStableChallenge.olean": "d41360f9cb1e63016a27f54b03827aaf1611d0835f34b9085f0267df14e0e7e0",
+    "HeckeStableChallenge.olean.private": "e72d3ab6f81df6215a0dfb00b501e5d959b1c017fed5d7a48d7103482f269097",
+    "HeckeStableChallenge.olean.server": "8efc8b67f0ef77e730a8f97c6aa1e8fd8b2e2ad9886429da541076c0cb498230",
+    "HuTransportedCandidate.olean": "89c396476a097c498862ebd3c68c75f5d0c3c95f4e060a313153cc0a9ab31c22",
+    "HuDifferentiabilityCompatibility.olean": "d81936e7081f4d782237fbe6631679d7c13628bd906e87896c46972f403a29e5",
+    "HeckeSevenEighthsSolution.olean": "ac91396122550907e216f285915a707fb4d9375c29734ff44e3a39129358dfb1",
+}
+AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+COUNT = "DedekindDiscriminant23ThirtyOneCount"
+EXCLUSION = "Discriminant23FiniteClassExclusion"
+ROOTS = ["DirectAbelianScope", "DottieReinforcementCore", "DottieHeight31Reinforcement", "DottieHeight31Linked"]
+ACTUAL = "HuDottieFiniteRightEdgeLegacy"
+SUPPLIER = "DedekindDiscriminant23SevenEighths"
+COVERAGE = "DedekindSevenEighthsCoverage"
+BLOCKED = {"HeckeSevenEighthsTransfer", "HuTransportedProof"}
+IMPORT = re.compile(r"(?m)^(?:(?:public|private|meta) )*import[ \t]+([^\n]+)")
+BAD = re.compile(r"sorryAx|declaration uses .sorry.", re.IGNORECASE)
+
+def require(ok, msg):
+    if not ok:
+        raise RuntimeError(msg)
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def blob(data):
+    return hashlib.sha1(("blob %d\0" % len(data)).encode() + data).hexdigest()
+
+def imports(data):
+    # Remove nested Lean block comments so commented import examples are not owners.
+    s = data.decode("utf-8-sig")
+    depth = 0
+    buf = []
+    i = 0
+    while i < len(s):
+        if s.startswith("/-", i):
+            depth += 1
+            i += 2
+        elif depth and s.startswith("-/", i):
+            depth -= 1
+            i += 2
+        elif depth:
+            if s[i] == "\n":
+                buf.append("\n")
+            i += 1
+        else:
+            buf.append(s[i])
+            i += 1
+    return [w for line in IMPORT.findall("".join(buf))
+            for w in line.split("--", 1)[0].split() if w != "all"]
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+def save(path, data):
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+def module_path(name):
+    return Path(*name.split("."))
+
+def flags(options, prefix=""):
+    out = []
+    for k, v in options.items():
+        name = prefix + "." + k if prefix else k
+        if isinstance(v, dict):
+            out.extend(flags(v, name))
+        else:
+            out.append("-D" + name + "=" + (str(v).lower() if isinstance(v, bool) else str(v)))
+    return out
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--pilot-commit", required=True)
+    ap.add_argument("--actual-root", type=Path)
+    ap.add_argument("--count-root", type=Path)
+    ap.add_argument("--memory-mib", type=int, default=18000)
+    ap.add_argument("--plan-only", action="store_true")
+    ap.add_argument("--resume-from", type=Path, help="Reuse hash-checked completed sixth-pass objects and replay logs from the same control commit.")
+    ap.add_argument("--upload", action="store_true")
+    a = ap.parse_args()
+    require(not (a.resume_from and a.plan_only), "--resume-from and --plan-only are mutually exclusive")
+    resume = a.resume_from.resolve(strict=True) if a.resume_from else None
+    repo = Path.cwd().resolve()
+    actual_root = (a.actual_root or Path.home() / "ERH-Local/RESULTS/hu-dottie-actual-20261208-111248").resolve()
+    count_root = (a.count_root or actual_root.parent / "count31-hu-audit-retry-20261208-115015").resolve()
+    out = actual_root.parent / ("sixth-pass-linked31-" + time.strftime("%Y%m%d-%H%M%S"))
+    out.mkdir()
+    src = out / "source"
+    objs = out / "objects"
+    logs = out / "logs"
+    for p in (src, objs, logs):
+        p.mkdir()
+    summary = {"schema": "erh-windows-linked31-certificates-v1", "controlCommit": a.pilot_commit,
+               "original": ORIGINAL, "actualControl": ACTUAL_CONTROL,
+               "count31InputAuthenticated": False, "linkedHeight31Accepted": False,
+               "weightedCertificateIntegrationAccepted": False, "fullERHAccepted": False,
+               "originalHuReplayRepeated": False, "records": {}}
+    summary_path = out / "summary.json"
+    env = dict(os.environ)
+
+    def state():
+        save(summary_path, summary)
+
+    def capture(argv):
+        return subprocess.check_output([str(x) for x in argv], cwd=repo, env=env)
+
+    def git(*argv):
+        return capture(["git", *argv])
+
+    def show(ref, path):
+        return git("show", ref + ":" + path)
+
+    def pinned(ref, path):
+        raw = show(ref, path)
+        expected = git("rev-parse", ref + ":" + path).decode().strip()
+        require(blob(raw) == expected, "Source blob mismatch: " + path)
+        return raw
+
+    def logrun(argv, label, *, strict=True):
+        print("\n" + label, flush=True)
+        target = logs / (label + ".txt")
+        with target.open("wb") as f:
+            p = subprocess.Popen([str(x) for x in argv], cwd=repo, env=env,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            for line in iter(p.stdout.readline, b""):
+                f.write(line)
+                f.flush()
+                print(line.decode("utf-8", errors="replace").rstrip(), flush=True)
+            rc = p.wait()
+        if strict:
+            require(rc == 0, label + " failed with exit " + str(rc))
+            require(not BAD.search(target.read_text(encoding="utf-8", errors="replace")),
+                    label + " reported an untrusted declaration")
+        return target, rc
+
+    def lean(argv, label):
+        return logrun(["lean", "-j1", "-M" + str(a.memory_mib), "--tstack=65536", *argv], label)
+
+    def check_receipt(s, r, expected_roots):
+        report = load(r)
+        require(s["denseAuditPassed"] is True and digest(r) == s["auditReportSHA256"],
+                "Prior dense audit report mismatch")
+        require(report["accepted"] is True and report["allTransitivePrivateBodiesLoaded"] is True
+                and not report["additionalAxioms"] and set(report["actualAxioms"]) <= AXIOMS
+                and report["rootModules"] == expected_roots, "Prior dense audit scope mismatch")
+
+    def object_family(p):
+        return {x.name: digest(x) for x in sorted(p.parent.glob(p.name + "*"))
+                if x.is_file() and (x.name == p.name or x.name.startswith(p.name + "."))}
+
+    def verify_family_records(records, root):
+        for rec in records:
+            primary = root / module_path(rec["module"]).with_suffix(".olean")
+            items = {x["name"]: x["sha256"] for x in rec["objectFamily"]}
+            require(primary.name in items, "Missing object receipt: " + rec["module"])
+            for name, sha in items.items():
+                require(Path(name).name == name and
+                        (name == primary.name or name.startswith(primary.name + ".")),
+                        "Invalid object family name")
+                require(digest(primary.parent / name) == sha, "Prior object changed: " + name)
+
+    try:
+        state()
+        require(re.fullmatch(r"[0-9a-f]{40}", a.pilot_commit), "Use full pilot commit")
+        require(git("rev-parse", "HEAD").decode().strip() == ORIGINAL, "Original checkout changed")
+        require(git("-C", str(repo / ".lake/packages/mathlib"), "rev-parse", "HEAD").decode().strip() == MATHLIB,
+                "Mathlib checkout changed")
+        subprocess.run(["git", "merge-base", "--is-ancestor", COUNT_CONTROL, a.pilot_commit], cwd=repo, check=True)
+        require(git("-C", str(repo / ".lake/packages/GRH"), "rev-parse", "HEAD").decode().strip() == GRH,
+                "Compact Dirichlet package revision changed")
+        version = capture(["lean", "--version"]).decode().strip()
+        require(LEAN in version and "version 4.35.0," in version, "Compiler mismatch")
+        summary["lean"] = version
+        seven = shutil.which("7z.exe") or str(Path(os.environ["ProgramFiles"]) / "7-Zip/7z.exe")
+        evidence = out / "authenticated-evidence"
+        evidence.mkdir()
+        for tag, (size, sha) in ARCHIVES.items():
+            archive = actual_root / (tag + ".7z")
+            require(archive.is_file() and archive.stat().st_size == size and digest(archive) == sha,
+                    "Local release archive not present or wrong digest: " + str(archive))
+            dest = evidence / tag
+            dest.mkdir()
+            logrun([seven, "t", archive], "test-" + tag)
+            logrun([seven, "x", "-y", "-o" + str(dest), archive], "extract-" + tag)
+        actual = evidence / TAG
+        fourth = evidence / FOURTH
+        old = fourth / "previous"
+        retry = fourth / "retry"
+        actual_s = load(actual / "summary.json")
+        retry_s = load(retry / "summary.json")
+        prior = load(old / "summary.json")
+        require(actual_s["pilotCommit"] == ACTUAL_CONTROL and actual_s["actualCompileOK"] is True
+                and actual_s["actualReplayOK"] is True and actual_s["finished"] is True,
+                "Actual supplier receipt differs")
+        check_receipt(actual_s, actual / "declaration-audit.json", [ACTUAL])
+        check_receipt(retry_s, retry / "declaration-audit.json", ["SzpiroFieldMonotone",
+                      "BombieriHypersurfaceTransport", "HuDottieRightMatch",
+                      "SzpiroConstantComparison", "HuDottieFiniteConditionalLegacy"])
+        require(digest(actual / "objects" / (ACTUAL + ".olean")) == actual_s["actualObjectSHA256"],
+                "Actual consumer object digest mismatch")
+        require((actual / "logs" / (ACTUAL + ".replay.txt")).read_text(encoding="utf-8-sig").splitlines().count(
+                    "KERNEL_REPLAY " + ACTUAL) == 1, "Actual replay marker missing")
+        verify_family_records(retry_s["reused"], old / "objects")
+        verify_family_records(retry_s["records"], retry / "objects")
+        hu_root = actual_root / "hu-inputs"
+        for name, sha in HU.items():
+            p = (old / "objects" if name.startswith("HeckeStableChallenge.") else hu_root) / name
+            require(p.is_file() and digest(p) == sha, "Authenticated Hu input missing or changed: " + str(p))
+            if name == "HuTransportedCandidate.olean":
+                require(p.stat().st_size == 2035415096, "Wrong Hu candidate size")
+        summary["priorArchives"] = {tag: {"bytes": n, "sha256": h} for tag, (n,h) in ARCHIVES.items()}
+        summary["actualObjectSHA256"] = actual_s["actualObjectSHA256"]
+        summary["priorActualAuditSHA256"] = actual_s["auditReportSHA256"]
+        summary["priorArchivesAuthenticated"] = True
+        state()
+        print("Both uploaded fourth-pass evidence archives authenticated; actual Hu input and prior audit verified.", flush=True)
+        count_archive = count_root / (COUNT_TAG + ".7z")
+        require(count_archive.is_file() and count_archive.stat().st_size == COUNT_SIZE and
+                digest(count_archive) == COUNT_SHA, "Height-31 archive absent or wrong digest: " + str(count_archive))
+        count_evidence = evidence / COUNT_TAG
+        count_evidence.mkdir()
+        logrun([seven, "t", count_archive], "test-" + COUNT_TAG)
+        logrun([seven, "x", "-y", "-o" + str(count_evidence), count_archive], "extract-" + COUNT_TAG)
+        count_s = load(count_evidence / "summary.json")
+        require(count_s["controlCommit"] == COUNT_CONTROL and count_s["original"] == ORIGINAL
+                and count_s["actualControl"] == ACTUAL_CONTROL and count_s["lean"] == version
+                and count_s["count31Accepted"] is True and count_s["actualHuDependencyVerified"] is True
+                and count_s["finished"] is True and count_s["auditReportSHA256"] == COUNT_AUDIT
+                and count_s["actualObjectSHA256"] == actual_s["actualObjectSHA256"]
+                and count_s["priorActualAuditSHA256"] == actual_s["auditReportSHA256"]
+                and count_s["huInputSHA256"] == HU, "Height-31 acceptance receipt mismatch")
+        check_receipt(count_s, count_evidence / "declaration-audit.json", [COUNT, EXCLUSION])
+        count_plan = load(count_evidence / "build-plan.json")
+        count_modules = count_s["plannedRebuild"]
+        require(len(count_modules) == 39 and set(count_modules) == set(count_s["records"])
+                and len(set(count_modules)) == 39 and set(count_s["replays"]) == {COUNT, EXCLUSION},
+                "Height-31 compiled/replayed inventory incomplete")
+        for n in count_modules:
+            rec = count_s["records"][n]
+            file = count_evidence / "source" / module_path(n).with_suffix(".lean")
+            raw = file.read_bytes()
+            require(blob(raw) == rec["sourceBlob"] and digest(file) == rec["sourceSHA256"]
+                    and count_plan[n]["source"] == rec["source"] and count_plan[n]["sourceBlob"] == rec["sourceBlob"],
+                    "Count source receipt mismatch: " + n)
+            ref = COUNT_CONTROL if rec["source"].startswith("verification/") else ORIGINAL
+            require(git("rev-parse", ref + ":" + rec["source"]).decode().strip() == rec["sourceBlob"],
+                    "Count source no longer matches exact pinned Git blob: " + n)
+            dest = count_evidence / "objects" / module_path(n).with_suffix(".olean")
+            require(dest.is_file() and object_family(dest) == rec["objects"], "Count object family changed: " + n)
+            log = count_evidence / "logs" / ("compile-" + n + ".txt")
+            require(digest(log) == rec["compileLogSha256"]
+                    and not BAD.search(log.read_text(encoding="utf-8", errors="replace")),
+                    "Count compilation log differs: " + n)
+        for n in (COUNT, EXCLUSION):
+            log = count_evidence / "logs" / ("replay-" + n + ".txt")
+            require(digest(log) == count_s["replays"][n] and
+                    log.read_text(encoding="utf-8", errors="replace").splitlines().count("KERNEL_REPLAY " + n) == 1,
+                    "Count replay log mismatch: " + n)
+        require(digest(actual / "objects/FullRebuildAudit.olean") == count_s["auditorObjectSHA256"],
+                "Prior auditor object differs")
+        summary["count31InputAuthenticated"] = True
+        summary["count31Input"] = {"tag": COUNT_TAG, "archiveSHA256": COUNT_SHA,
+                                   "auditSHA256": COUNT_AUDIT, "preservedModules": count_modules,
+                                   "replays": count_s["replays"]}
+        summary["count31SourceCommit"] = COUNT_CONTROL
+        state()
+        print("COUNT31_INPUT_AUTHENTICATED: 39 object families and both independent replays", flush=True)
+        summary["huInputSHA256"] = HU
+        config_path = repo / "lakefile.dottie-local.toml"
+        require(config_path.is_file(), "Existing Dottie Lake config missing")
+        summary["localLakeSHA256"] = digest(config_path)
+        require(summary["localLakeSHA256"] == count_s["localLakeSHA256"], "Dottie Lake configuration changed since count verification")
+        local = capture(["lake", "-f", str(config_path), "env", "pwsh", "-NoProfile",
+                         "-Command", "$env:LEAN_PATH"]).decode().strip()
+        require(local, "Empty existing LEAN_PATH")
+        prefix = Path(capture(["lean", "--print-prefix"]).decode().strip())
+        cache_paths = [Path(x).resolve() for x in local.split(os.pathsep) if x]
+        prior_paths = [count_evidence / "objects", actual / "objects", hu_root, retry / "objects", old / "objects"]
+        search = [objs, *prior_paths, *cache_paths, prefix / "lib/lean"]
+        env["LEAN_PATH"] = os.pathsep.join(map(str, search))
+
+        def find_object(name):
+            rel = module_path(name).with_suffix(".olean")
+            return next((p / rel for p in search[1:] if (p / rel).is_file()), None)
+
+        # Source ownership: actual local Lake registry takes precedence, followed
+        # by the pinned original registry and the original count roots. All
+        # rebuilt source bytes must come from the exact Git trees.
+        tree = {}
+        for row in git("ls-tree", "-r", "-z", ORIGINAL).split(b"\0"):
+            if row:
+                meta, path = row.split(b"\t", 1)
+                tree[path.decode("utf-8")] = meta.decode().split()[2]
+        configs = [tomllib.loads(config_path.read_text(encoding="utf-8-sig")),
+                   tomllib.loads(show(ORIGINAL, "lakefile.toml").decode("utf-8-sig"))]
+        registry = []
+        for config in configs:
+            entries = []
+            for lib in config.get("lean_lib", []):
+                root = repo / lib.get("srcDir", ".")
+                names = list(lib.get("roots", [lib["name"]])) + list(lib.get("globs", []))
+                args = list(lib.get("moreLeanArgs", [])) + flags(lib.get("leanOptions", {}))
+                entries.append((root.resolve(), names, args))
+            registry.append(entries)
+
+        scoped = {}
+        weighted_plan = json.loads(pinned(ORIGINAL, WEIGHTED + "plan.json"))
+        for entry in weighted_plan["modules"]:
+            n = entry["module"]
+            if n not in {"DedekindWeightedDottieSamples", "DedekindWeightedDottieCompleteness"}:
+                continue
+            path = WEIGHTED + entry["isolatedSource"]
+            raw = pinned(ORIGINAL, path)
+            require(hashlib.sha256(raw).hexdigest() == entry["stableSha256"]
+                    and imports(raw) == entry["imports"], "Weighted scope provenance mismatch: " + n)
+            require(hashlib.sha256(pinned(ORIGINAL, entry["source"])).hexdigest() == entry["upstreamSha256"],
+                    "Weighted upstream source mismatch: " + n)
+            scoped[n] = (path, raw, [], "pinned-weighted-scope")
+        require(len(scoped) == 2, "Weighted source scope missing")
+        # The stable compact Dirichlet ports are exact, already published owners.
+        for n, path in {
+            "ERH.StableCompactDirichlet": "stable-ports/lean/ERH/StableCompactDirichlet.lean",
+            "CompactDirichletFieldStatements": "stable-ports/validation/prime-cylinder/CompactDirichletFieldStatements.lean",
+            "CompactDirichletFieldLink": "stable-ports/validation/prime-cylinder/CompactDirichletFieldLink.lean",
+            "DirectAbelianScope": "stable-ports/validation/prime-cylinder/DirectAbelianScope.lean",
+        }.items():
+            scoped[n] = (path, pinned(ORIGINAL, path), [], "pinned-compact-dirichlet-port")
+        for n in ("DottieReinforcementCore", "DottieHeight31Reinforcement"):
+            path = REINFORCEMENT + n + ".lean"
+            scoped[n] = (path, pinned(COUNT_CONTROL, path), [], "pinned-reinforcement")
+        n = "DottieHeight31Linked"
+        path = PILOT + n + ".lean"
+        scoped[n] = (path, pinned(a.pilot_commit, path), [], "sixth-pass-linked-consumer")
+        # Every imported count object is held fixed as an authenticated input.
+        fixed = set(count_modules) | {ACTUAL, "HuDottieFiniteConditionalLegacy", "HuDottieRightMatch",
+                 "HeckeStableChallenge", "HuTransportedCandidate",
+                 "HuDifferentiabilityCompatibility", "HeckeSevenEighthsSolution"}
+
+        def registry_match(name, entries):
+            matches = {}
+            for root, patterns, args in entries:
+                if not any(name == q or (q.endswith((".+", ".*")) and name.startswith(q[:-1]))
+                           for q in patterns):
+                    continue
+                p = root / module_path(name).with_suffix(".lean")
+                try:
+                    relative = p.relative_to(repo).as_posix()
+                except ValueError:
+                    continue
+                if relative in tree or p.is_file():
+                    matches[relative] = args
+            require(len(matches) <= 1, "Ambiguous configured source owner: " + name + " " + str(list(matches)))
+            return next(iter(matches.items()), None)
+
+        def raw_original(relative):
+            path = repo / relative
+            if path.is_file():
+                raw = path.read_bytes()
+                if blob(raw) == tree[relative]:
+                    return raw
+                lf = raw.replace(b"\r\n", b"\n")
+                if blob(lf) == tree[relative]:
+                    return lf
+            return pinned(ORIGINAL, relative)
+
+        owners = {}
+        def owner(name):
+            if name in owners:
+                return owners[name]
+            if name in scoped:
+                e = scoped[name]
+            else:
+                match = next((x for reg in registry if (x := registry_match(name, reg))), None)
+                if not match:
+                    suffix = module_path(name).with_suffix(".lean").as_posix()
+                    for root in ("validation/dottie-score/dedekind-mixed-theta", "lean-ideal73",
+                                 "vendor/dedekind-zeta-zero-free", "."):
+                        rel = (Path(root) / suffix).as_posix()
+                        if rel in tree:
+                            match = (rel, [])
+                            break
+                if not match:
+                    return None
+                rel, args = match
+                if rel not in tree:
+                    # Generated local owners may be reused but cannot be rebuilt
+                    # under a claim of original-source provenance.
+                    e = (rel, (repo / rel).read_bytes(), args, "local-generated-existing")
+                else:
+                    e = (rel, raw_original(rel), args, "pinned-original")
+            owners[name] = e
+            return e
+
+        plan = {}
+        visiting = set()
+        def visit(name):
+            require(name not in BLOCKED, "Unexpected broad original Hu owner needed: " + name +
+                    "; inspect its actual declarations before porting")
+            if name in plan:
+                return plan[name]["rebuild"]
+            require(name not in visiting, "Import cycle at " + name)
+            existing = find_object(name)
+            if name in fixed:
+                require(existing is not None, "Missing authenticated leaf: " + name)
+                if name in count_modules:
+                    require(existing.is_relative_to(count_evidence / "objects"), "Count owner was shadowed: " + name)
+                plan[name] = {"rebuild": False, "kind": "authenticated-prior", "existing": str(existing)}
+                return False
+            # Upstream installed package/toolchain modules cannot import project
+            # count sources. Actual final module inventory and proof audit remain
+            # decisive, including transitive bodies of all used dependencies.
+            if name not in scoped and existing is not None and (".lake/packages/" in existing.as_posix()
+                    or existing.is_relative_to(prefix / "lib/lean")):
+                plan[name] = {"rebuild": False, "kind": "installed-package", "existing": str(existing)}
+                return False
+            entry = owner(name)
+            require(entry is not None, "No explicitly resolved source owner for " + name +
+                    " (existing object " + str(existing) + "); inspect before continuing")
+            path, raw, args, kind = entry
+            visiting.add(name)
+            deps = imports(raw)
+            children = [visit(dep) for dep in deps]
+            visiting.remove(name)
+            dirty = name in scoped or existing is None or any(children)
+            require(not dirty or kind != "local-generated-existing",
+                    "Generated local owner needs rebuild, but provenance must be established: " + name)
+            plan[name] = {"rebuild": dirty, "kind": kind, "source": path,
+                          "sourceBlob": blob(raw), "sourceSHA256": hashlib.sha256(raw).hexdigest(),
+                          "imports": deps, "existing": str(existing) if existing else None,
+                          "reason": "scoped/new owner" if name in scoped else "missing object" if existing is None
+                              else "affected importer" if dirty else "unchanged existing object"}
+            return dirty
+        for root in ROOTS:
+            visit(root)
+        build = [n for n, e in plan.items() if e["rebuild"]]
+        require(set(ROOTS) <= set(build) and COUNT in plan and EXCLUSION in plan
+                and set(build).isdisjoint(count_modules),
+                "The linked certificate plan must preserve the verified count owners and build all new roots")
+        save(out / "build-plan.json", plan)
+        summary["plannedRebuild"] = build
+        summary["plannedReuseCount"] = len(plan) - len(build)
+        print("\nRebuild plan (%d modules; %d existing imports reused):" % (len(build), len(plan)-len(build)), flush=True)
+        for n in build:
+            print("  " + n + ": " + plan[n]["reason"], flush=True)
+        state()
+        if a.plan_only:
+            summary["finished"] = True
+            state()
+            print("PLAN ONLY; no linked certificate acceptance issued.")
+            return
+        prev = None
+        if resume:
+            prev = load(resume / "summary.json")
+            repaired_leaf = "DottieHeight31Linked"
+            repair_resume = prev["controlCommit"] == "82a0647f990c00b4866ba46f87db5aa3d8065ec7" and prev["controlCommit"] != a.pilot_commit
+            if repair_resume:
+                require(not prev.get("finished") and repaired_leaf not in prev["records"]
+                        and "compile-DottieHeight31Linked failed with exit 1" in prev.get("error", "")
+                        and set(prev["records"]) == set(build) - {repaired_leaf}
+                        and not prev.get("replays"), "Expected exact failed-leaf checkpoint")
+                require(all(repaired_leaf not in entry.get("imports", []) for entry in plan.values()),
+                        "Repaired leaf has affected importers; plan a fresh rebuild")
+                subprocess.run(["git", "merge-base", "--is-ancestor", prev["controlCommit"], a.pilot_commit], cwd=repo, check=True)
+            require(prev["schema"] == summary["schema"] and (prev["controlCommit"] == a.pilot_commit or repair_resume)
+                    and prev["original"] == ORIGINAL and prev["plannedRebuild"] == build
+                    and prev["count31Input"] == summary["count31Input"]
+                    and prev["localLakeSHA256"] == summary["localLakeSHA256"] and prev["lean"] == version,
+                    "Previous sixth-pass scope or environment changed")
+            oldplan = load(resume / "build-plan.json")
+            require(set(oldplan) == set(plan), "Previous source graph changed")
+            for n, entry in plan.items():
+                for key in ("rebuild", "kind", "source", "sourceBlob", "sourceSHA256", "imports"):
+                    if repair_resume and n == repaired_leaf and key in ("sourceBlob", "sourceSHA256"):
+                        continue
+                    require(entry.get(key) == oldplan[n].get(key), "Previous source owner changed: " + n)
+            summary["resumeFrom"] = str(resume)
+            summary["priorSummarySHA256"] = digest(resume / "summary.json")
+            if repair_resume:
+                old_log = resume / "logs/compile-DottieHeight31Linked.txt"
+                old_src = resume / "source/DottieHeight31Linked.lean"
+                old_raw = pinned(prev["controlCommit"], PILOT + "DottieHeight31Linked.lean")
+                require(old_src.read_bytes() == old_raw and blob(old_raw) == oldplan[repaired_leaf]["sourceBlob"],
+                        "Original failed source differs")
+                shutil.copyfile(old_log, logs / "prior-compile-DottieHeight31Linked.txt")
+                shutil.copyfile(old_src, out / "prior-DottieHeight31Linked.lean")
+                summary["priorFailedLeafSourceBlob"] = blob(old_raw)
+                summary["priorFailedLeafLogSHA256"] = digest(old_log)
+                summary["repairedLeaf"] = repaired_leaf
+                state()
+                print("Targeted repair: preserving all successful sixth-pass objects.", flush=True)
+        for i, n in enumerate(build, 1):
+            path, raw, args, kind = owners[n]
+            rel = module_path(n).with_suffix(".lean")
+            source = src / rel
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_bytes(raw)
+            dest = objs / module_path(n).with_suffix(".olean")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            log = logs / ("compile-" + n + ".txt")
+            if prev is not None and n in prev["records"]:
+                rec = prev["records"][n]
+                require(rec["sourceBlob"] == blob(raw) and rec["sourceSHA256"] == digest(source)
+                        and rec["source"] == path and (resume / "source" / rel).read_bytes() == raw,
+                        "Resume source differs: " + n)
+                prev_obj = resume / "objects" / rel.with_suffix(".olean")
+                require(prev_obj.is_file() and object_family(prev_obj) == rec["objects"],
+                        "Resume object family differs: " + n)
+                for name, sha in rec["objects"].items():
+                    require(Path(name).name == name and (name == dest.name or name.startswith(dest.name+".")),
+                            "Invalid resume object filename")
+                    shutil.copyfile(prev_obj.parent / name, dest.parent / name)
+                    require(digest(dest.parent / name) == sha, "Resume object staging failed")
+                priorlog = resume / "logs" / log.name
+                require(digest(priorlog) == rec["compileLogSha256"]
+                        and not BAD.search(priorlog.read_text(encoding="utf-8", errors="replace")),
+                        "Resume compilation receipt differs: " + n)
+                shutil.copyfile(priorlog, log)
+                summary["records"][n] = rec
+                print("[%d/%d] REUSED %s" % (i, len(build), n), flush=True)
+            else:
+                args = [str(v) for v in args if not re.match(r"^-[jM]\d+$|^--tstack=", str(v))]
+                print("\n[%d/%d] %s" % (i, len(build), n), flush=True)
+                log, _ = lean([*args, "--root=" + str(src), "-o", dest, source], "compile-" + n)
+                require(dest.is_file(), "No compiled object: " + n)
+                summary["records"][n] = {"source": path, "sourceBlob": blob(raw),
+                    "sourceSHA256": hashlib.sha256(raw).hexdigest(), "objects": object_family(dest),
+                    "compileLogSha256": digest(log)}
+            state()
+        replay_src = src / "ReplayOne.lean"
+        replay_src.write_bytes(pinned(BASELINE, "verification/stable-prime-horn-all-ranks/ReplayOne.lean"))
+        summary["replays"] = {}
+        for n in ROOTS:
+            dest = objs / module_path(n).with_suffix(".olean")
+            env["ERH_BATCH_MODULE"] = n
+            env["ERH_BATCH_OLEAN"] = str(dest)
+            log = logs / ("replay-" + n + ".txt")
+            if prev is not None and n in prev.get("replays", {}):
+                old_log = resume / "logs" / log.name
+                require(digest(old_log) == prev["replays"][n], "Resume replay log differs")
+                shutil.copyfile(old_log, log)
+                print("REUSED independent replay " + n, flush=True)
+            else:
+                log, _ = lean([replay_src], "replay-" + n)
+            require(log.read_text(encoding="utf-8", errors="replace").splitlines().count("KERNEL_REPLAY " + n) == 1,
+                    "Missing independent replay marker: " + n)
+            require(object_family(dest) == summary["records"][n]["objects"], "Replay object changed")
+            summary["replays"][n] = digest(log)
+            state()
+        # Reuse the exact previous auditor; the legacy caller loads private bodies.
+        require((actual / "objects/FullRebuildAudit.olean").is_file(), "Previous auditor object absent")
+        auditor_source = pinned(BASELINE, "verification/full-rebuild/FullRebuildAudit.lean")
+        (src / "FullRebuildAudit.lean").write_bytes(auditor_source)
+        summary["auditorObjectSHA256"] = digest(actual / "objects/FullRebuildAudit.olean")
+        caller = src / "AuditLinked31.lean"
+        code = pinned(a.pilot_commit, PILOT + "AuditLinked31.lean")
+        report = out / "declaration-audit.json"
+        roots_file = out / "root-modules.txt"
+        roots_file.write_bytes("\n".join(ROOTS).encode("ascii"))
+        require(roots_file.read_bytes() == b"\n".join(n.encode("ascii") for n in ROOTS), "Root inventory bytes differ")
+        summary["rootInventorySHA256"] = digest(roots_file)
+        env["ERH_ROOT_MODULES_FILE"] = str(roots_file)
+        caller.write_bytes(code + ("\n#full_rebuild_audit " + json.dumps(report.as_posix()) + "\n").encode())
+        log, _ = lean([caller], "audit-linked31")
+        audit = load(report)
+        require(audit["accepted"] is True and audit["allTransitivePrivateBodiesLoaded"] is True
+                and set(audit["actualAxioms"]) <= AXIOMS and not audit["additionalAxioms"]
+                and audit["rootModules"] == ROOTS, "Dense count audit did not pass")
+        text = log.read_text(encoding="utf-8", errors="replace")
+        for theorem in ("FieldTarget.SixthPass.discriminant23_field_line_through_thirty_one",
+                        "FieldTarget.SixthPass.discriminant23_field_counts_equal_through_thirty_one",
+                        "FieldTarget.discriminant23_field_nonzero_right_through_thirty_one",
+                        "FieldTarget.discriminant23ThirtyOneCertificate",
+                        "FieldTarget.discriminant23_thirty_one_boundary_nonzero_via_weighted_samples",
+                        "FieldTarget.discriminant23QuadraticWeightedCertificate"):
+            require(text.count("LINKED31_PATH_PASS " + theorem) == 1,
+                    "Missing explicit provider dependency witness: " + theorem)
+        summary["denseAuditPassed"] = True
+        summary["auditReportSHA256"] = digest(report)
+        summary["actualAxioms"] = audit["actualAxioms"]
+        summary["actualHuDependencyVerified"] = True
+        summary["actualDirichletDependencyVerified"] = True
+        summary["linkedHeight31Accepted"] = True
+        summary["weightedCertificateIntegrationAccepted"] = True
+        summary["finished"] = True
+        state()
+        print("LINKED31_ACTUAL_PROVIDERS_AND_WEIGHTED_CERTIFICATES_PASS", flush=True)
+        if a.upload:
+            tag = out.name + "-windows"
+            archive = out / (tag + ".7z")
+            members = ["summary.json", "build-plan.json", "declaration-audit.json", "root-modules.txt",
+                       "source", "objects", "logs"]
+            if (out / "prior-DottieHeight31Linked.lean").is_file():
+                members.append("prior-DottieHeight31Linked.lean")
+            subprocess.run([seven, "a", "-t7z", "-mx=5", str(archive), *members], cwd=out, check=True)
+            subprocess.run([seven, "t", str(archive)], cwd=out, check=True)
+            sha = digest(archive)
+            checksum = out / (tag + ".sha256.txt")
+            checksum.write_text(sha + "  " + archive.name + "\n", encoding="ascii")
+            subprocess.run(["gh", "release", "create", tag, str(archive), str(checksum),
+                            "--repo", REPO, "--target", a.pilot_commit,
+                            "--title", "Linked discriminant-23 height-31 and weighted Dottie certificates",
+                            "--notes", "Finite sextic zero location, both actual suppliers, independent replay, dense axiom audit. No explicit coefficient tables or full ERH claim."], check=True)
+            remote = json.loads(capture(["gh", "api", "repos/" + REPO + "/releases/tags/" + tag]))
+            asset = next(x for x in remote["assets"] if x["name"] == archive.name)
+            require(asset["size"] == archive.stat().st_size and asset.get("digest") == "sha256:" + sha,
+                    "Release metadata digest mismatch")
+            summary["release"] = {"tag": tag, "url": remote["html_url"], "assetId": asset["id"], "sha256": sha}
+            state()
+    except Exception:
+        summary["error"] = traceback.format_exc()
+        summary["finished"] = False
+        state()
+        (out / "ERROR.txt").write_text(summary["error"], encoding="utf-8")
+        print(summary["error"], file=sys.stderr, flush=True)
+        raise
+    finally:
+        print("RESULT DIRECTORY: " + str(out), flush=True)
+        print("SUMMARY: " + str(summary_path), flush=True)
+
+if __name__ == "__main__":
+    main()

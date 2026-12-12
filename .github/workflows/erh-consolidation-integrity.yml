@@ -1,0 +1,28 @@
+name: ERH consolidated branch integrity
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - 'verification/branch-consolidation/**'
+      - '.github/workflows/erh-consolidation-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check all pinned branch tips, exact source trees and syntax
+        run: python3 verification/branch-consolidation/verify.py "$RUNNER_TEMP/consolidation-report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: consolidation-integrity-report
+          path: ${{ runner.temp }}/consolidation-report.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,2659 @@
+name = "erh"
+defaultTargets = ["StableResults"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "StableSpectralUmbrella"
+srcDir = "lean"
+roots = []
+globs = [
+  "SuperZeta",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "Reciprocal"
+srcDir = "lean"
+roots = ["SuperZeta.Reciprocal"]
+
+[[lean_lib]]
+name = "DottieFold"
+srcDir = "lean-ideal73"
+roots = ["SuperZeta.Dottie"]
+
+[[lean_lib]]
+name = "QuaternionPlaces"
+srcDir = "validation/quaternion-place-paths"
+roots = ["QuaternionPlaceMatrices", "QuaternionPlaceLifts", "QuaternionPrimePowerPaths", "QuaternionDottieSwap"]
+
+[[lean_lib]]
+name = "AngularHecke73"
+srcDir = "validation/angular-hecke"
+
+[[lean_lib]]
+name = "QuarticDualLine"
+srcDir = "archive/2026-11-21-quartic-projections-v001"
+
+[[lean_lib]]
+name = "StableResults"
+
+[[lean_lib]]
+name = "StableSpectralCompatibility"
+srcDir = "stable-ports/lean"
+roots = [
+  "SuperZeta.MellinRootPeeling",
+  "SuperZeta.PrimeCylinderMellin",
+  "SuperZeta.QuarterLine.QuarterScalar",
+  "SuperZeta.QuarterLine.QuartetBandTail",
+  "SuperZeta.QuarterLine.QuartetLeading",
+  "SuperZeta.QuarterLine.QuartetShiftBounds",
+  "SuperZeta.QuarterLine.QuartetShiftBoundsSeries",
+  "SuperZeta.QuarterLine.QuartetShiftBoundsTotal",
+  "SuperZeta.QuarterLine.QuartetShiftContinuation",
+  "SuperZeta.Recovery",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralIdeal73"
+srcDir = "lean-ideal73"
+roots = [
+  "SuperZeta.Barnes",
+  "SuperZeta.CoupledDeterminant",
+  "SuperZeta.CoupledProduct",
+  "SuperZeta.DeterminantProduct",
+  "SuperZeta.DiskGrowth",
+  "SuperZeta.DiskLog",
+  "SuperZeta.DiskProductLimit",
+  "SuperZeta.DiskRigidity",
+  "SuperZeta.Kernel",
+  "SuperZeta.MellinContinuation",
+  "SuperZeta.MellinStep",
+  "SuperZeta.Multiplicity",
+  "SuperZeta.Quartet",
+  "SuperZeta.QuartetLevels",
+  "SuperZeta.QuartetRadius",
+  "SuperZeta.Ray",
+  "SuperZeta.Reference",
+  "SuperZeta.ReferenceProduct",
+  "SuperZeta.ReferenceResolvent",
+  "SuperZeta.RootBounds",
+  "SuperZeta.Stieltjes",
+  "SuperZeta.TaylorKernel",
+  "SuperZeta.UnitSpectrum",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralIdeal73Compatibility"
+srcDir = "stable-ports/lean-ideal73"
+roots = [
+  "SuperZeta.DiskRemoval",
+  "SuperZeta.Spectrum",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectral"
+srcDir = "lean"
+roots = [
+  "SuperZeta.CorrectionHighBand",
+  "SuperZeta.CylinderPhase",
+  "SuperZeta.CylinderWindowStability",
+  "SuperZeta.MellinCylinderRotation",
+  "SuperZeta.MellinCylinderShell",
+  "SuperZeta.QuarterLine.QuarterEuler",
+  "SuperZeta.QuarterLine.QuartetBandDominance",
+  "SuperZeta.QuarterLine.QuartetBandParts",
+  "SuperZeta.QuarterLine.QuartetLeadingParts",
+  "SuperZeta.QuarterLine.QuartetShiftBoundsApplied",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "SharedFieldTarget"
+srcDir = "lean-ideal73"
+roots = [
+  "FieldTarget",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDottieHeight1"
+srcDir = "lean-ideal73"
+roots = [
+  "ArchivedDottieHeight",
+  "QuarticFiniteFourier",
+  "QuarticPrimitive",
+  "GenThetaFE",
+  "GaussQuad",
+  "GaussPrime",
+  "GaussCRT",
+  "MurphyOddStep",
+  "PrimeIdealCoefficient",
+  "QuarticModel",
+  "GoodPrime",
+  "QuarticAt73",
+  "RelativeQuartic",
+  "RelativeGaussianBase",
+  "RelativeQuarticPrimeNorms",
+  "RelativeQuarticSplitting",
+  "RelativeQuarticNormCharacter",
+  "RelativeQuarticSplitPrimes",
+  "RelativeQuarticConductorPrimes",
+  "ArchivedGaussianIdealCharacter",
+  "QuarticDualArithmetic",
+  "QuarticPoisson",
+  "QuarticDualIndex",
+  "QuarticLatticeTransform",
+  "QuarticQuadrants",
+  "IdealPrimePowerExponents",
+  "PrimePowerExponents",
+  "FieldCoefficientTransfer",
+  "PrimePowerEulerSeries",
+  "QuarticEulerTower",
+  "GaussianBaseEuler",
+  "QuarticEulerFactorization",
+  "RelativeQuarticDyadicSign",
+  "RelativeQuarticInertSign",
+  "RelativeQuarticSplitEuler",
+  "GaussianReciprocityNorm",
+  "RelativeQuarticSplitSign",
+  "QuarticArchivedEuler",
+  "QuarticArchivedPrimePowers",
+  "GaussianPrimePowerCoefficients",
+  "GaussianQuarterLattice",
+  "QuarticArchivedCoefficients",
+  "IdealMul",
+  "QuarticSignedMultiplicativity",
+  "ArchivedQuarticLatticeCoefficients",
+  "ArchivedGaussianSeries",
+  "ArchivedGaussianMellin",
+  "ArchivedThetaBounds",
+  "ArchivedGaussianContinuation",
+  "ArchivedThetaPoisson",
+  "QuarticConductorSign",
+  "ArchivedQuarticZeroTransport",
+  "DottieHeightCalibration",
+  "DottieModulusStrip",
+  "DottieHeightTransport",
+  "DottieMarkedHeight",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableDottieHeight2"
+srcDir = "stable-ports/lean-ideal73"
+roots = [
+  "RelativeQuarticIntegerBasis",
+  "GaussianIntegralBasis",
+  "IdealNormCoprime",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralPublic"
+srcDir = "lean"
+roots = [
+  "SuperZeta.CapRecovery.AxisReading",
+  "SuperZeta.CapRecovery.Coalescence",
+  "SuperZeta.CapRecovery.DyadicCap",
+  "SuperZeta.CapRecovery.DyadicWeights",
+  "SuperZeta.CapRecovery.OrientationMark",
+  "SuperZeta.CorrectionKernel",
+  "SuperZeta.CylinderAdaptiveProjection",
+  "SuperZeta.FactorialPell",
+  "SuperZeta.FractionalTurnPower",
+  "SuperZeta.FractionalTurnWinding",
+  "SuperZeta.GaussianRingMidpoint",
+  "SuperZeta.GaussianSideIntegral",
+  "SuperZeta.GaussianSidePair",
+  "SuperZeta.GaussianSideReal",
+  "SuperZeta.GaussianSideSign",
+  "SuperZeta.MellinAdaptiveMarks",
+  "SuperZeta.MellinKernelSeries",
+  "SuperZeta.Oriented.BranchInverse",
+  "SuperZeta.Oriented.GrowthProduct",
+  "SuperZeta.Oriented.HurwitzSpeedMoment",
+  "SuperZeta.Oriented.LiuConnection",
+  "SuperZeta.Oriented.PhaseSymmetry",
+  "SuperZeta.Oriented.SpectralInverse",
+  "SuperZeta.PinchRadius",
+  "SuperZeta.QuarterLine.DominanceCriterion",
+  "SuperZeta.QuarterLine.QuarterHorizontal",
+  "SuperZeta.QuarterLine.QuarterLiftOrientation",
+  "SuperZeta.QuartetRate",
+  "SuperZeta.Results",
+  "SuperZeta.TwoRootMoments",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralIdeal73Public"
+srcDir = "lean-ideal73"
+roots = [
+  "SuperZeta.QuarterLine.QuarterOriginalUnivalent",
+  "SuperZeta.QuarterLine.QuarterUnivalent",
+  "SuperZeta.QuarterLine.QuartetActualSpiral",
+  "SuperZeta.QuarterLine.QuartetBandCauchy",
+  "SuperZeta.QuarterLine.QuartetSpiral",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralCompatibilityPublic"
+srcDir = "stable-ports/lean"
+roots = [
+  "SuperZeta.Binary",
+  "SuperZeta.BinaryAux",
+  "SuperZeta.BinaryInteger",
+  "SuperZeta.BinaryLaw",
+  "SuperZeta.BinaryReference",
+  "SuperZeta.BinaryTrig",
+  "SuperZeta.CapRecovery.CapJets",
+  "SuperZeta.CapRecovery.Dominance",
+  "SuperZeta.CapRecovery.GeneralWeights",
+  "SuperZeta.CapRecovery.HiddenLift",
+  "SuperZeta.CapRecovery.Resonant",
+  "SuperZeta.CapRecovery.SpectrumRatio",
+  "SuperZeta.DedekindLift",
+  "SuperZeta.DeformedZeta",
+  "SuperZeta.FactorialPhase",
+  "SuperZeta.FieldWeights",
+  "SuperZeta.Flow",
+  "SuperZeta.FractionalTurn",
+  "SuperZeta.FractionalTurnAt73",
+  "SuperZeta.GaussianBends",
+  "SuperZeta.GaussianDiskCount",
+  "SuperZeta.GaussianDiskKernel",
+  "SuperZeta.GaussianEndpointParity",
+  "SuperZeta.GaussianIdealEuler",
+  "SuperZeta.GaussianPrimeResidue",
+  "SuperZeta.GaussianSideConstants",
+  "SuperZeta.GaussianSideError",
+  "SuperZeta.GaussianSpectralTransfer",
+  "SuperZeta.GaussianZeroFiber",
+  "SuperZeta.Germ",
+  "SuperZeta.Hasse",
+  "SuperZeta.HasseCover",
+  "SuperZeta.HasseLocal",
+  "SuperZeta.MarkedBranch",
+  "SuperZeta.MellinDottieRecovery",
+  "SuperZeta.Meme",
+  "SuperZeta.MemePrecision",
+  "SuperZeta.Order",
+  "SuperZeta.Oriented.FirstCorrection",
+  "SuperZeta.Oriented.GrowthCount",
+  "SuperZeta.Oriented.LiuEndpointTransfer",
+  "SuperZeta.Oriented.MarkedCharacteristic",
+  "SuperZeta.Oriented.OrderedStages",
+  "SuperZeta.Oriented.ProductTrace",
+  "SuperZeta.Oriented.TraceRecovery",
+  "SuperZeta.Oriented.TwistedGrowth",
+  "SuperZeta.Oriented.TwoInputSpectrum",
+  "SuperZeta.QuarterLine.QuarterGaussianContrast",
+  "SuperZeta.QuarterLine.QuarterReflectedReadings",
+  "SuperZeta.QuarterLine.QuartetDominance",
+  "SuperZeta.SignWords",
+  "SuperZeta.SpecialValues",
+  "SuperZeta.SpireDisk",
+  "SuperZeta.StirlingCorrection",
+  "SuperZeta.StirlingExpansion",
+  "SuperZeta.Touchard",
+  "SuperZeta.TwoRootCircleIntegral",
+  "SuperZeta.ZeroMoment",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralQuarticTurn"
+srcDir = "lean-ideal73"
+roots = [
+  "SuperZeta.QuarterLine.QuarticTurn",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableArithmetic1_1"
+srcDir = "validation/quaternion-place-paths"
+roots = []
+globs = [
+  "ReturnWordCancellation",
+  "DottieReturnWordCancellation",
+  "ScaledDottieTurns",
+  "WeightedWordPolynomials",
+  "ReturnWordGap73",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableArithmetic1_2"
+srcDir = "stable-ports/validation/quaternion-place-paths"
+roots = []
+globs = [
+  "QuaternionTurnProduct",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableArithmetic2_1"
+srcDir = "lean-ideal73"
+roots = []
+globs = [
+  "OriginalQuarticBranch",
+  "PrimeDecomposition73",
+  "PrimePowerIdealCount",
+  "GaussianZeroFiber",
+  "QuarticRingMidpoint",
+  "DerivativeRectangle",
+  "StripCover",
+  "IdealCount73",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "PrimeHornField"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "PrimeHorn",
+  "PrimeHornFrobenius",
+  "PrimeHornVolume",
+  "PrimeHornWindowBounds",
+]
+
+[[lean_lib]]
+name = "SexticArithmeticFoundations"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindRationalPrimeFibers",
+  "DedekindFiniteRamification",
+  "DedekindDiscriminant23Field",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "SexticFrobeniusFoundations"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "S3PrimePowerHarvest",
+  "DedekindDiscriminant23Quadratic",
+  "S3QuadraticSign",
+  "DedekindUnramifiedFrobenius",
+  "DedekindDiscriminant23Unramified",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "SexticArithmetic"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindDiscriminant23Integers",
+  "Discriminant23ThetaEnvelope",
+  "DedekindDiscriminant23NormForms",
+  "DedekindDiscriminant23ClassRepresentatives",
+  "DedekindDiscriminant23ClassNumber",
+  "DedekindCyclicSubgroupWeights",
+  "DedekindPrimeFiberCounting",
+  "DedekindCyclicEulerCoefficients",
+  "DedekindCyclicEulerFactors",
+  "DedekindCyclicZetaLocal",
+  "RationalPrimePowers",
+  "EulerFactorLogDerivative",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldWindowFoundations"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DyadicLogResidue",
+  "DyadicLogMellin",
+  "PrimeHornCoordinates",
+  "PrimeHornPrefixDeadlines",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "PrimeCylinderFieldWindow"
+srcDir = "validation/prime-cylinder"
+roots = [
+  "DyadicPrimeBox",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldFiniteWeil"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "Discriminant23ThreeOrder",
+  "Discriminant23FiniteWeil",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "CubicWeilPrimeField"
+srcDir = "validation/prime-cylinder"
+roots = [
+  "CubicWeilGroupedScale",
+  "CubicWeilGroupedVacuum",
+  "CubicWeilPrimeTags",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldCubicThetaFoundations"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "Discriminant23CubicUnit",
+  "Discriminant23ThetaCoupling",
+  "Discriminant23ThetaPaint",
+  "PrimeHornFlipData",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "PrimeCylinderPrefixForms"
+srcDir = "validation/prime-cylinder"
+roots = [
+  "PrimeHornPrefixForms",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldPolynomialPrimeCounts"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "PolynomialQuotientCount",
+  "PolynomialCutoffPrimePowers",
+  "PrimeWindowDenominator",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldContourFoundations"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DottieRationalWeight",
+  "CenteredExponentialSum",
+  "ContourTaylor",
+  "RationalPanelQuadrature",
+  "Gauss24PanelTable",
+  "ComplexMellinFoldEstimates",
+  "DedekindDiscriminant23CharacterPolynomial",
+  "WeightedContourTaylor",
+  "ComplexNewtonCotes",
+  "ExponentialMoments",
+  "NinePointGrid",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "MellinFixedPointField"
+srcDir = "validation/alpoge-super-zeta"
+roots = [
+  "MellinFixedInterval",
+  "MellinFixedFunctions",
+  "MellinFixedIntervalSound",
+  "MellinFixedElementary",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldFixedPointContour"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "MellinFixedComplexPolynomial",
+  "Gauss23CenteredHorner",
+  "ComplexStripSingleZero",
+  "FoldedExponentialTaylor",
+  "MellinFixedTaylorTail",
+  "ContourCircleSamples",
+  "DottieGaussianPolynomial",
+  "ContourGaussianDFT",
+  "GaussianRationalPolynomial",
+  "ComplexExponentialDyadic",
+  "GaussianFixedPointExponential",
+  "GaussianFixedPointSquaring",
+  "GaussianFixedPointHorner",
+  "GaussianFixedPointFast",
+  "DedekindIntegralGenerator",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldGaussIntervals"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindDiscriminant23GaussIntervals",
+  "Gauss23AmplitudeCache",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "DottieDyadicSharedGeometry"
+srcDir = "lean-ideal73"
+roots = [
+  "DottieDyadicGeometry",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "FieldDottieMellinDisk"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DottieCompletedProductSign",
+  "DottieClassMellinBounds",
+  "Discriminant23DottieDisk",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "AxiomDedekindEulerProducts"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = [
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Character",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.PrimeFactorization",
+  "DedekindZetaZeroFree.Analysis.FiniteFiberDirichletSeries",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.LocalFactor",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.PrimeIdealFactor",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.IdealNormCoefficients",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.DirichletSeriesConvergence",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.PrimeIdealSummability",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.IdealNormSeries",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.WeightedIdealSummability",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.PrimeIdealEulerProduct",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.MultiplicativeWeightEncoding",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.MultiplicativeIdealEulerProduct",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.WeightedIdealEulerProducts",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.EulerProductRegrouping",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableFieldAnalyticInputs"
+srcDir = "stable-ports/lean-ideal73"
+roots = [
+  "DedekindDottieSetup",
+  "DedekindFieldInputs",
+  "DedekindFieldUniverses",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableFieldEulerConsumers"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindEulerByRationalPrime",
+  "DedekindRationalLogDerivative",
+  "DedekindFactorialRootCount",
+  "DottieRationalContour",
+  "DedekindCyclicZetaProducts",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "AxiomDedekindThetaContinuation"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = [
+  "DedekindZetaZeroFree.LFunctions.Dedekind.GammaFactors",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.ReciprocalGammaFactor",
+  "DedekindZetaZeroFree.Analysis.EntireDivisionAtZero",
+  "DedekindZetaZeroFree.Arithmetic.Units.FundamentalDomainIntegration",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Poisson.GaussianLattice",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.TraceDualIdeal",
+  "DedekindZetaZeroFree.Adeles.Lattices.TraceIdealDuality",
+  "DedekindZetaZeroFree.Theta.Profiles.FractionalIdealShapeLattice",
+  "DedekindZetaZeroFree.Theta.Profiles.MixedTraceNorm",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.PolynomialGaussianAbsorption",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.GaussianExistence",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.UnitReindexing",
+  "DedekindZetaZeroFree.Theta.Profiles.MixedGaussian",
+  "DedekindZetaZeroFree.Theta.Unfolding.MixedRadialJacobian",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.ArchimedeanGaussianMellin",
+  "DedekindZetaZeroFree.Nonvanishing.Mellin.ArchimedeanGaussianFactors",
+  "DedekindZetaZeroFree.Nonvanishing.Mellin.MixedGaussianProduct",
+  "DedekindZetaZeroFree.Arithmetic.Units.TorsionFreeDecomposition",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.IdealElementDecomposition",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.IdealClassConeSeries",
+  "DedekindZetaZeroFree.Theta.Unfolding.MixedConeMellinSummability",
+  "DedekindZetaZeroFree.Theta.Unfolding.UnitSlabRadialAngularIntegration",
+  "DedekindZetaZeroFree.Theta.Unfolding.MixedConeMellin",
+  "DedekindZetaZeroFree.Theta.Profiles.MixedThetaDefinitions",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.UniformGaussianTail",
+  "DedekindZetaZeroFree.Geometry.TranslatedLatticeGap",
+  "DedekindZetaZeroFree.Theta.Profiles.UniformMixedThetaTail",
+  "DedekindZetaZeroFree.Theta.Profiles.AngularAverageRegularityAndDecay",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.IdealClassThetaMellin",
+  "DedekindZetaZeroFree.Theta.Profiles.CenteredPoissonSummation",
+  "DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.MixedThetaPairMellin",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.MixedThetaMellinModel",
+  "DedekindZetaZeroFree.Nonvanishing.Mellin.WeakFunctionalEquationUncompletion",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.HolomorphicContinuation",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Mellin.WeakPairPoleClearing",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.TraceDualClassInvolution",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Haar.PeriodicCubeIntegration",
+  "DedekindZetaZeroFree.Theta.Profiles.PrincipalIdealCenteredShapeCovariance",
+  "DedekindZetaZeroFree.Theta.Periods.AngularAverageClassInvariance",
+  "DedekindZetaZeroFree.Theta.Inversion.MixedPairConstantTermSelfDuality",
+  "DedekindZetaZeroFree.Theta.Inversion.MixedPairGlobalSelfDuality",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableFieldMixedThetaConsumers"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindMixedTheta",
+  "DedekindIdealClassThetaPair",
+  "DedekindZetaRegularization",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "AxiomDedekindClassTheta"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = [
+  "DedekindZetaZeroFree.HarmonicAnalysis.Poisson.RayLatticePeriodization",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.IntegralIdealClasses",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.CosetSignsAndNorms",
+  "DedekindZetaZeroFree.Arithmetic.Units.RayUnitFiniteIndex",
+  "DedekindZetaZeroFree.Arithmetic.Units.RayUnitLogLattice",
+  "DedekindZetaZeroFree.Arithmetic.Units.RayUnitHalfOpenDomain",
+  "DedekindZetaZeroFree.Arithmetic.Units.RayUnitTorsionFibers",
+  "DedekindZetaZeroFree.Theta.Periods.CenteredLogarithmicIdealAverages",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Mellin.TailRemainder",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "ClassFieldTheoryRayClass"
+srcDir = "vendor/class-field-theory/Lean4"
+roots = [
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassModulus",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.NarrowRayClassModulus",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.OrdinaryRayClassModulus",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.NumberFieldFractionalIdealGroup",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassPrimeToIdeals",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayLocalHigherUnitGroup",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.IsRayCongruent",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayPrincipalIdealSubgroup",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassGroup",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.FinitePrimeFractionalIdeal",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassOfFinitePrime",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDiscriminant23ClassTheta"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindMixedThetaTail",
+  "DedekindMixedThetaOscillation",
+  "DedekindDiscriminant23ClassTheta",
+  "DedekindDiscriminant23ThetaForms",
+  "DedekindDiscriminant23ThetaProfiles",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "ClassFieldTheoryArithmeticFrobenius"
+srcDir = "vendor/class-field-theory/Lean4"
+roots = [
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.ArithmeticFrobeniusAt",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "AxiomCyclotomicEuler"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = [
+  "DedekindZetaZeroFree.LFunctions.Hecke.PrimeArtinValues",
+  "DedekindZetaZeroFree.RepresentationTheory.FiniteAbelian.CharacterEvaluationFibers",
+  "DedekindZetaZeroFree.Algebra.RootsOfUnityEulerPolynomial",
+  "DedekindZetaZeroFree.RepresentationTheory.FiniteAbelian.RegularCharacterEulerPolynomial",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableCyclotomicContinuation"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = [
+  "DedekindCyclotomicLocalEuler",
+  "DedekindMixedThetaSignedRings",
+  "DedekindCyclotomicContinuation",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableCyclotomicSignedRings"
+srcDir = "stable-ports/lean-ideal73"
+roots = [
+  "DedekindFiniteDottieCover",
+  "DedekindCofinalSignedRings",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableArithmetic3_1"
+srcDir = "lean-ideal73"
+roots = []
+globs = [
+  "CrossleyQuarterWindow",
+  "CrossleySignedTail",
+  "DottieHeightVerification",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableArithmetic4_1"
+srcDir = "validation/angular-hecke"
+roots = []
+globs = [
+  "DottieAngularOrbit",
+  "DottieAngularEuler73",
+  "DottieAngularDepthSix",
+  "DottieAngularMellinTest",
+  "DottieAngularVariation",
+  "DottieAngularContinuation",
+  "GaussianAngularNormGrouping",
+  "PierreTransformComparison",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableArithmetic4_2"
+srcDir = "archive/2026-11-21-quartic-projections-v001"
+roots = []
+globs = [
+  "ScaleAndShape",
+  "DyadicPoleFilter",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableQuarticOrders1_1"
+srcDir = "stable-ports/lean-quartic-orders"
+roots = []
+globs = [
+  "QuartetShiftBounds",
+  "QuartetShiftBoundsSeries",
+  "QuartetShiftContinuation",
+  "QuartetLeading",
+  "QuartetBandCauchy",
+  "QuartetBandTail",
+  "QuarterScalar",
+  "QuartetActualSpiral",
+  "QuarticTurn",
+  "QuartetShiftBoundsTotal",
+  "QuartetDominance",
+  "QuarterGaussianContrast",
+  "QuarterReflectedReadings",
+  "RingReversibility",
+  "HiddenQuarticQuaternion",
+  "QuarticOrderedTurns",
+  "GaussTwo",
+  "GaussSign",
+  "GaussianSideError",
+  "QuarticMurphyBridge",
+  "GaussianSideConstants",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableQuarticOrders1_2"
+srcDir = "lean-quartic-orders"
+roots = []
+globs = [
+  "QuartetLeadingParts",
+  "QuarterEuler",
+  "QuartetBandParts",
+  "QuartetBandDominance",
+  "QuarterUnivalent",
+  "QuartetSpiral",
+  "QuarterOriginalUnivalent",
+  "QuartetShiftBoundsApplied",
+  "QuarterLineTest",
+  "QuarterHorizontal",
+  "ReflectedGaussianReading",
+  "GaussPow",
+  "GenChi4",
+  "GaussianSideIntegral",
+  "GaussianSideReal",
+  "GaussianSideSign",
+  "OrderedSignControl",
+  "NegativeIntegerPaint",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableQuarticOrders1_3"
+srcDir = "stable-ports/verification/quartic-kernel/source"
+roots = []
+globs = [
+  "QuarticKernel",
+  "QuarticThetaNormalize",
+  "QuarticMellin",
+  "QuarticIntegrable",
+  "QuarticMellinFold",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableQuarticSignedOrdersBridge"
+srcDir = "stable-ports/lean-quartic-orders"
+roots = []
+globs = [
+  "QuarticSignedOrders",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSignedField1"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindMixedThetaCompletedRings",
+  "DedekindFiniteStripCounts",
+  "DedekindMixedThetaFiniteSamples",
+  "DedekindMixedThetaSampleCover",
+  "ComplexStripCrossingCount",
+  "ComplexStripCrossingMesh",
+  "ComplexStripBracketLowerCount",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableSignedField2"
+srcDir = "validation/prime-cylinder"
+roots = []
+globs = [
+  "ThetaPartnerBudget",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableFieldCenteredMellin"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "CenteredFoldedMellin",
+  "ReflectedMellinNormalization",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableFieldLiuThetaWeyl"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "LiuThetaSectionShear",
+  "LiuFixedClassTwist",
+  "LiuFrobeniusReturn",
+  "LiuSignedWeylProjection",
+  "LiuWeylJetTransport",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableAxiomAreaSupport"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = []
+globs = [
+  "DedekindZetaZeroFree.Arithmetic.Ideals.ExteriorIdeals.EulerWeights",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.Counting.NormSeries",
+  "DedekindZetaZeroFree.Arithmetic.Kummer.TwelfthRootsTotallyComplex",
+  "DedekindZetaZeroFree.Arithmetic.Kummer.TwelfthCyclotomicExtension",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100Arithmetic"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["GaussianFixedPointProducts", "RationalPanelIntegerWitness", "RationalFoldedMellinTaylor", "Discriminant23ThetaScaleFine", "GaussianPolynomialDiskWitness", "Discriminant23ThetaScaleDyadic"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableGrantTwoScaleSupport"
+srcDir = "validation/prime-cylinder"
+roots = []
+globs = ["GrantTwoScale"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableLiuThetaDeterminant"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["LiuThetaJetDeterminant"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100WitnessPrerequisites"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["Discriminant23GaussExponentials", "Discriminant23ThetaScale320", "RationalPanelPowerMoments", "RationalFoldedMellinQuadratureBound", "Gauss24RefinedTable", "RationalFoldedIntegerCoefficients", "Height100ExactDiskData", "Chebyshev96ExactPanel"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100HeatInputs"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["Discriminant23GaussHeat", "Height100ExactDiskChecks", "RationalFoldedSplitCoefficients"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100HeatCoefficients"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["Discriminant23GaussMoments", "Discriminant23Height100Exponentials"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100Heat"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["Discriminant23Height100Heat"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[require]]
+name = "GRH"
+git = "https://github.com/lsernau/grh-lean"
+rev = "72fead102f663d5c7a407964a13dc0cf9d977207"
+subDir = "grh-compact"
+
+[[lean_lib]]
+name = "StableCompactDirichlet"
+srcDir = "stable-ports/lean"
+roots = ["ERH.StableCompactDirichlet"]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableCompactFieldLink"
+srcDir = "stable-ports/validation/prime-cylinder"
+roots = []
+globs = ["CompactDirichletFieldStatements", "CompactDirichletFieldLink"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableSpectralDirichletApplication"
+srcDir = "stable-ports/validation/alpoge-super-zeta"
+roots = []
+globs = ["SpectralBridge", "SpectralDirichletApplication"]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableClassFieldTheory"
+srcDir = "vendor/class-field-theory/Lean4"
+roots = []
+globs = [
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.Fields",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.Frobenius",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.FrobeniusFixedField",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.FrobeniusLift",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.Indices",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.Norm",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.NormConjugation",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.NormLaws",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.PadicCyclicClosure",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.PrimeElements",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.Valuation",
+  "ClassFieldTheory.AbstractClassFieldTheory.Degree.ValuationLaws",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.ClassFieldAxiom",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.ClassFieldCandidate",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.CanonicalUnramifiedNormQuotient",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.ChosenDegreeOneFrobenius",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.CoreFrobeniusNorm",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.DoubleCosetOrbitGeometry",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FiniteFieldUnitMaps",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FiniteIntermediateCompositum",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FiniteIntermediateFieldCompositum",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FiniteNormQuotient",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FixedTowerUnitCorrection",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FixedTowerUnitDescent",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusClosureCommutation",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusDescent",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusField",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusFixedFieldAction",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusFixedFieldTower",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusPowerFixedField",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusQuotientDescent",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.FrobeniusSemigroup",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.InfiniteUnitDescent",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.InfiniteUnitNormSubgroup",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainFiniteReciprocity",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.ConjugatePrimeNorm",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.CorrectionSum",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.FiniteStageCorrections",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.FrobeniusActionRemainder",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.FrobeniusPowerSumRelation",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.NormClassRelation",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.PrimeUnitDifferences",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainMultiplicativity.ReciprocityMapMul",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainNaturality",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainTransfer",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainTransferFrobenius",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.MainTransferFrobeniusGeometry",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.NormSubgroup",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.PrimeChoice",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.ReciprocityDefinition",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.ReciprocityIndependence",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.RelativeNormDoubleCoset",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.TransferNaturality",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.TransferOrbitClosure",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.UnitCohomologyAxiom",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.Universal",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.UniversalNormDescent",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Construction.UnramifiedNormQuotient",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Core",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.CyclicNormQuotient",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.FieldRepresentation",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.FiniteAbelianClassification",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.FiniteAbelianSubextension",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.FiniteGaloisSubextension",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.IntermediateExtension",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Main",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.MaximalUnramifiedReciprocity",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.MaximalUnramifiedSymbol",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.NormTopology",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Reduction",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.Sylow",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamified",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamifiedCase.Conclusion",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamifiedCase.FixedSource",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamifiedCase.FrobeniusLift",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamifiedCase.FrobeniusNorms",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamifiedCase.RestrictionCosets",
+  "ClassFieldTheory.AbstractClassFieldTheory.Reciprocity.TotallyRamifiedCase.RestrictionEquiv",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.Coordinates",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.FinitePlaceTensorBlock",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.FiniteRestrictedProductBaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.InfinitePlaceTensorBlock",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralLocalFactor",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralTensorSupport.AbsoluteValue",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralTensorSupport.FinitePlaceCompletion",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralTensorSupport.IdeleSupport",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralTensorSupport.Lattice",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralTensorSupport.LocalTensorDecomposition",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.IntegralTensorSupport.Localization",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.LocalComponents",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.RestrictedAction",
+  "ClassFieldTheory.AlgebraicNumberTheory.Adele.RestrictedProduct",
+  "ClassFieldTheory.AlgebraicNumberTheory.AdeleBaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.AdicCompletionComparison",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.AdicCompletionMap",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.ChosenLocalization",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.Comparison",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.ExtensionIndex",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.IntegerRingComparison",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.LocalizedValuation",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.UnramifiedComparison.CompletionToIdeal",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.UnramifiedComparison.IdealToCompletion",
+  "ClassFieldTheory.AlgebraicNumberTheory.Completion.UnramifiedComparison.LocalNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.CompositumEmbedding",
+  "ClassFieldTheory.AlgebraicNumberTheory.FiniteAbelianCompositum",
+  "ClassFieldTheory.AlgebraicNumberTheory.Galois.AbsoluteAbelianization",
+  "ClassFieldTheory.AlgebraicNumberTheory.Galois.CyclicPrimeDegreeSubextension",
+  "ClassFieldTheory.AlgebraicNumberTheory.Galois.CyclicPrimeSubextension",
+  "ClassFieldTheory.AlgebraicNumberTheory.Galois.FixedFieldLattice",
+  "ClassFieldTheory.AlgebraicNumberTheory.Galois.InfiniteBaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Galois.NormalFieldRange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.BaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Basic",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.AlgEquiv",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.BaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.Core",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.NormComparison",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.NormalClosureNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.Tower",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.TowerAlgEquivNaturality",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.ClassGroup.TowerBaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.Decomposition",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.Herbrand",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.HerbrandExactSequence",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.Herbrand.Factors",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.Herbrand.FamilyCardinality",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.Herbrand.FamilyFinite",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.Herbrand.Local",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.LocalBlocks",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlace",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceAction",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceIntegralBlock",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceIntegralBlockEquiv",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceIntegralBlockEquivApply",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceIntegralBlockInclusion",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceIntegralBlockInducedSmul",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.ChosenPlaceIntegralBlockTensorSmul",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.CompletionTransport",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.LocalInduction.Action",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.LocalInduction.Equiv",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.LocalInduction.Inclusion",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.OutsideIntegralInduced.LocalInduction.Spine",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SPlaces.Reassociation",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Cohomology.SupportedBridge",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.BaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.ClassGroup",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.EmbeddingNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.GaloisDescent",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.GaloisNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.IdealClass",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.IdeleClassBaseChange",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.IdeleNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.IdeleNormComponents",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.InfiniteOnePlaceBaseNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.LocalComponent",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.LocalNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.NormLocalOrder",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.NormProperties",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.OnePlaceBaseNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.FinitePrime",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.IdealMap",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.IdentityComponent",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.LocallyCompact",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Norm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormApproximation.FinitePlaces",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormApproximation.InfinitePlaces",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormCore",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormOneCompact",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormTopology.ArchimedeanNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormTopology.Continuity",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormTopology.ExtensionBehavior",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormTopology.FiniteNormArithmetic",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.NormTopology.IdeleClassNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.PositiveArchimedeanSection",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Principal",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalCore",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.PrincipalTopology",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Relative.FiniteIntegralNormPreimage",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Relative.FinitePlaceTensorNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Relative.InfinitePlaceTensorNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Relative.SPlaces",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Relative.Support",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.SPlaces",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.SinglePlace",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.SufficientlyLarge",
+  "ClassFieldTheory.AlgebraicNumberTheory.Idele.Topology",
+  "ClassFieldTheory.AlgebraicNumberTheory.NormalClosure",
+  "ClassFieldTheory.AlgebraicNumberTheory.NumberField.EverywhereUnramifiedTower",
+  "ClassFieldTheory.AlgebraicNumberTheory.NumberField.FiniteUnramifiedTower",
+  "ClassFieldTheory.AlgebraicNumberTheory.NumberField.MathlibUnramifiedInterface",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.DegreeFromChosenPrimes",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.DegreeProduct",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.FiniteRamifiedPrimes",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.RationalPrime",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.Splitting.FinitePlace",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.Splitting.FinitePlaceIdeal",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.Splitting.NormalClosure",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.Splitting.PrimeOrderFixedField",
+  "ClassFieldTheory.AlgebraicNumberTheory.Ramification.UnramifiedRationals",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.Approximation",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.Basic",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.FullModulus",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.Ideal",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.IdealNorm",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.LocalConductor",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.Narrow",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.PrimeGeneration",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.Rational",
+  "ClassFieldTheory.AlgebraicNumberTheory.RayClass.Topology",
+  "ClassFieldTheory.AlgebraicNumberTheory.SUnit.GaloisAction",
+  "ClassFieldTheory.AlgebraicNumberTheory.SUnit.Herbrand",
+  "ClassFieldTheory.AlgebraicNumberTheory.SUnit.LogLattice",
+  "ClassFieldTheory.AlgebraicNumberTheory.SUnit.Rank",
+  "ClassFieldTheory.AlgebraicNumberTheory.SeparableClosureEmbedding",
+  "ClassFieldTheory.AlgebraicNumberTheory.TensorProduct",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.EmbedsInRayClassField",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.FractionalIdealNorm",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.FractionalIdealNormExponentMap",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.IsAbelianConductor",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.IsUnramifiedOutsideModulus",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassFieldRealization",
+  "ClassFieldTheory.Definitions.ConductorsAndRayClassFields.RayClassSubgroupRealization",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.FinitePrimeSplitsCompletely",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsBigHilbertClassField",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsEverywhereUnramified",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsSmallHilbertClassField",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.IsUnramifiedAtFinitePlaces",
+  "ClassFieldTheory.Definitions.FrobeniusAndHilbertClassFields.NumberFieldFractionalIdealFactorization",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.All",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianExtension",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianReciprocityData",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.FiniteAbelianReciprocityQuotientEquiv",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.FinitePlaceTensorNormSubgroup",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.IdeleClassConnectedQuotient",
+  "ClassFieldTheory.Definitions.GlobalClassFieldTheory.IsMaximalAbelianGlobalArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.CyclicIdeleClassNormIndex",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.HasseNormPrinciple",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassFormation",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.ArchimedeanPowerIndex",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.FinitePlaceCompletionInstances",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.FinitePlacePowerIndex",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.LocalResidueArithmetic",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.NormContainment",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.PrimePowerKummerIndex",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.SupportedIdeleIndex",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdeleClassPowerLocalUnitQuotient.SupportedPrincipalQuotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdelePowerLocalUnitNormContainment",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.IdelePowerLocalUnitSubgroup",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.KummerLocalNormContainment",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.BasePlaceSelection",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.Conclusion",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.CoordinatePlaces",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.DecompositionFields",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.FinitePlaceDecomposition",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.PrimeSet",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitKummerPrimeSelection.RestrictionKernel",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SUnitLocalPowerMap",
+  "ClassFieldTheory.GlobalClassFieldTheory.ClassFieldAxiom.SupportedIdelePowerLocalUnitQuotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.Cohomology.CofinitelySplitFiniteExtension",
+  "ClassFieldTheory.GlobalClassFieldTheory.Cohomology.CyclicPrimePowerFullDecomposition",
+  "ClassFieldTheory.GlobalClassFieldTheory.Cohomology.IdeleClassHerbrandSupportedFinal",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.AbelianConductorExactness",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.AbelianConductorRamification",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.AbelianLocalConductorComparison",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.AbelianNormConductor",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ArithmeticClassFieldCorrespondence",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ArithmeticHilbertClassFieldReciprocity",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ArithmeticRayClassFieldReciprocity",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ArithmeticUnramifiedPrimeArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.BigHilbertClassField",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.BigHilbertClassFieldNaturality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.BigHilbertClassFieldOverOriginalBase",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClassFieldRealization",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldConstruction",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldNormRange",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldOriginalField",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Algebraic.Construction",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Algebraic.Evaluation",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Degree",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.GlobalNormResidue",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Topological.Construction",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Topological.Evaluation",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Topological.EvaluationCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Topological.EvaluationValue",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ClosedFiniteIndexClassFieldReciprocity.Topological.QuotientTransport",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.Conductor",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ConductorFrobenius",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ConductorInfinitePart",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ConductorLattice",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ConductorLocalComparison",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ConductorRayClassMaximality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.ConductorSupport",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.CyclicNormConductor",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.CyclicRayClassMaximality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.CyclotomicKummerNormDescent",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.EmbeddedAbelianSubextension",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.FiniteAbelianClassFieldContainment",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.FiniteAbelianClassFieldCorrespondence",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.FiniteAbelianClassFieldCorrespondenceTopology",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.FiniteIndexNormClassField",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.FullConductorRayClassField",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldComparison",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldMaximalSubextension",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldMaximality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldPrimeSplitting",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldRealization",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.BigActual",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.BigOriginal",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.SmallActual",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.SmallOriginal",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldReciprocity.Transport",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertClassFieldUnramifiedMaximality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.HilbertNormCharacterization",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.InfiniteAbelianClassFieldCorrespondence",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.KummerNormDescent",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.MathlibFrobeniusHilbertComparison",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.MathlibGlobalReciprocity",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormConductor",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormRayClassMaximality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.NormTowerConductor",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.OrdinaryNormClassField",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.PowerCongruenceCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.PublicRayClassComparison",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayClassFieldRealization",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayClassPrimeIdele",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayClassSubgroupPrimeArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayFrobeniusRigidity",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.RayPrimeGeneration",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SUnitKummerNormCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SUnitKummerNormRealization",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertClassField",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertClassFieldMaximalSubextension",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertClassFieldNaturality",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertClassFieldOverOriginalBase",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.SmallHilbertNormCharacterization",
+  "ClassFieldTheory.GlobalClassFieldTheory.GlobalClassFields.UnramifiedPrimeArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.AbstractCapitulation",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.ArithmeticIdealArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealArtinMap",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealArtinQuotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealDecompositionLaw",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.IdealFrobenius",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.PrincipalIdealTheorem",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.PrincipalIdealTower",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.PrincipalIdealTransfer",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalAbstractExtensionToOrdinary",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.Compatibility",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.FieldSpine",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.FiniteNormClass",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.MembershipTypes",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.Quotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.Representatives",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFiniteNormTransfer.ZeroTransport",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.RationalFixedFieldBaseChange",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.SmallHilbertPrincipalization",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.SmallHilbertSplitting",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.SmallHilbertTowerConjugation",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.SmallHilbertTowerRealization",
+  "ClassFieldTheory.GlobalClassFieldTheory.IdealClassFieldTheory.SmallHilbertTowerUnramified",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.AbstractFixedFieldGlobalNormResidue",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ArithmeticNormalization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ComplexificationArtin.InfinitePlaceCompatibility",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ComplexificationArtin.InfinitePlaceOverfield",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ComplexificationArtin.NumberFieldComplexification",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ComplexificationArtin.OverextensionArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ComplexificationArtin.RamifiedOverextension",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.ComplexificationArtin.RationalComplexification",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicAbstractFixedFieldArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicIdeleClassValuation",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicIdeleValue",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicIdeleValueTopology",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicNormOneCorrection",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicPrincipalIdele",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicTorsionFixedField",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicUnramifiedGeometricRestriction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicUnramifiedLocalGlobalCompatibility",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicUnramifiedRestriction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.CyclotomicZHatBaseChange",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteGaloisRealization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteGaloisRealizationCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteGaloisRealizationFinitePlace",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteGaloisRealizationNormQuotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteGaloisRealizationSubextension",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteIdeleArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FiniteLocalFamily",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.Conjugation",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.Construction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.Core",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.CrossLocalRestriction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.NormRestriction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.TowerRestriction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceArtin.UnramifiedNormalization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.FinitePlaceCyclotomicFrobeniusLift",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalArtinCompatibility",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalArtinFiniteSupportApproximation",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalNormResidue",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalNormResidueAbelianization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.GlobalNormResidueNaturality",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitAbstractFixedField",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitExtension",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitExtensionAction",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitExtensionNorm",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitFiniteLevel",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitFiniteLevelCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitFixedPointDescent",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitFixedPointDescentCore",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitFixedPoints",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassDirectLimitNormQuotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.IdeleClassNormTopology",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.InfiniteGlobalArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.InfiniteGlobalArtinDescent",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.InfiniteGlobalArtinSurjectivity",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.InfiniteLocalGlobalArtinCompatibility",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.InfinitePlaceArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.LocalGlobalArtinCompatibility.Factorization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.LocalGlobalArtinCompatibility.FinitePadicAuxiliaryField",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.LocalGlobalArtinCompatibility.FinitePadicCyclicData",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.LocalGlobalArtinCompatibility.SeparableClosurePadicLift",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.MaximalAbelianGlobalArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.MaximalAbelianKernel",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.NormQuotient",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.OnePlaceNormKernel",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicCharacterRigidity",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicFinitePlace",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicFinitePlaceArtin",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicLocalization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicPrincipalAwayProduct",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicPrincipalPrimeFactor",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicPrincipalProduct",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicRayNorm",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalCyclotomicZHatRigidity",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalPrimeFactorization",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.RationalPrincipalLocalUnit",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.TopologicalGlobalNormResidue",
+  "ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.TopologicalGlobalNormResidueAbelianization",
+  "ClassFieldTheory.KroneckerWeber.Core",
+  "ClassFieldTheory.KroneckerWeber.Final",
+  "ClassFieldTheory.KroneckerWeber.GlobalCompositumCyclotomicTarget",
+  "ClassFieldTheory.KroneckerWeber.GlobalCompositumGlobalEmbedding",
+  "ClassFieldTheory.KroneckerWeber.GlobalCompositumLeftFactors",
+  "ClassFieldTheory.KroneckerWeber.GlobalCompositumLocalizationEmbedding",
+  "ClassFieldTheory.KroneckerWeber.GlobalCompositumValuationInertiaBound",
+  "ClassFieldTheory.KroneckerWeber.GlobalCompositumValuedEmbedding",
+  "ClassFieldTheory.KroneckerWeber.GlobalPadicPrimePowInertiaBound",
+  "ClassFieldTheory.KroneckerWeber.LocalCyclotomicEmbedding",
+  "ClassFieldTheory.KroneckerWeber.RationalCyclotomicArithmeticReciprocity",
+  "ClassFieldTheory.KroneckerWeber.RationalRayClassFieldCyclotomic",
+  "ClassFieldTheory.KroneckerWeber.RayClassComparison",
+  "ClassFieldTheory.KroneckerWeber.Setup",
+  "ClassFieldTheory.KroneckerWeber.UnramifiedCompositumSupport",
+  "ClassFieldTheory.KummerTheory.Concrete.CyclotomicPrimeBaseChange",
+  "ClassFieldTheory.KummerTheory.Concrete.FinitePlaceDecomposition",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitKummerUnramified",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.Core",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.EnlargedSUnitRestriction",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.FiniteRadicalSupport",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.FullSUnitKummerExtension",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.SUnitLocalPowerKernel",
+  "ClassFieldTheory.KummerTheory.Concrete.SUnitPreparation.SUnitPowerQuotient",
+  "ClassFieldTheory.KummerTheory.Concrete.SimpleExtensionLocalBehavior",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.ArchimedeanHilbert90",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.ArchimedeanNormQuotient",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.CohomologyBridge",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.FieldUnitsHerbrand",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.FilteredLiftingSequence",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.Hilbert90",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.IntegerUnitsHerbrand",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.Family.H0",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.Family.HMinusOne",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.Family.Instances",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.FamilyClassAxiom",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.Induced",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.Tensor",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalBlocks.TensorNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Algebra",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Cardinality.H0",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Cardinality.HMinusOne",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Cardinality.Quotient",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Cardinality.Trivial",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.CompMulEquiv",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Finite",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.Generator",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.LocalizedCompletionCohomology.HerbrandEquiv",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.Main",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasis",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasisCohomology",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasisFiniteQuotient",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasisGaloisAction",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasisGradedLifting",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasisInfiniteProduct",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.NormalBasisRecursiveLifting",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.PrincipalUnitGraded",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.Valuation",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.ValuationHerbrand",
+  "ClassFieldTheory.LocalClassFieldTheory.ClassFormation.ValueGroupCohomology",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Conductor",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.CyclotomicNorm.PrincipalUnits",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.CyclotomicNorm.StandardSubgroup",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.CyclotomicNorm.Unramified",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.LocalAbsoluteData",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.NormSubgroupOrderEmbedding",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.OrderReversal",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.StandardSubgroupIntersection",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Existence.UnramifiedNormSubgroup",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.AbsoluteUnitsFixedField",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.AbstractFixedFieldNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.AbstractFixedFieldUnits",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ConcreteReciprocityCanonical",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ConcreteReciprocityPrimeNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ConcreteReciprocityTransport",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteAbstractFixedField",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteExtensionClassFieldAxiom",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteGaloisRealization",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteResidueFinrankTransfer",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteResidueFrobenius",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteResidueValuationComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FiniteSubgroupResidueDegree",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.AmbientNormResidue",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.AmbientPrimeComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.AmbientPrimeNormTransport",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.AmbientPrimeSymbolSetup",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.AmbientPrimeWitness",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.AmbientPrimeWitnessComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.BaseComparison.EmbeddedExtensionQuotient",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.BaseComparison.EmbeddedInertiaComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.BaseComparison.FixedFieldNormQuotient",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.BaseComparison.FixedFieldSpecialization",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.BaseComparison.IntrinsicBaseEquivalence",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.EmbeddedFrobeniusTransport",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldIntrinsicReciprocity.NormRestriction",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldLocalData",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldNormResidueNaturality",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.FixedFieldRelativeNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.GaloisExtensionQuotient",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.GeneralTowerNaturality",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.HenselianValuationBase",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.IntermediateFieldNormResidueNaturality",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.IntrinsicAbsoluteData",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.LocalClassFieldAxiom",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.LocalHenselianValuation",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.LocalResidueDatum",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.Main",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.NormResidue",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.NormResidueNaturality",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ResidueAbsoluteDegree",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ResidueAbsoluteFrobenius",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ResidueActionIndex",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ResidueAlgebraicClosureDegree",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ResidueAlgebraicallyClosed",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.ResidueDatum",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.SemilinearNaturality",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.SeparableFixedFieldNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.SeparableNormProduct",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.SeparableUnitsNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.TateTransport",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.TopologicalReciprocity",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.UnramifiedComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.UnramifiedNormComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.UnramifiedNormalization",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.LocalReciprocity.UnramifiedReciprocity",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.Cohomology",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.Norm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.PrincipalUnits.Basic",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.PrincipalUnits.Lift",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.PrincipalUnits.NormSide",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.PrincipalUnits.Trace",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.ResidueNorm",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.Unramified.Uniformizer",
+  "ClassFieldTheory.LocalClassFieldTheory.Finite.UnramifiedConductor",
+  "ClassFieldTheory.LocalClassFieldTheory.LubinTateApplication.PadicMultiplicativeArtinComparison",
+  "ClassFieldTheory.LocalClassFieldTheory.LubinTateApplication.StandardSubgroupIndex",
+  "ClassFieldTheory.LocalFieldTheory.Padic.Cyclotomic.Unramified.CanonicalExtension",
+  "ClassFieldTheory.LubinTate.FiniteLevel.ChangedLevelCompositum",
+  "ClassFieldTheory.LubinTate.FiniteLevel.ChangedPrimitiveEvaluation",
+  "ClassFieldTheory.LubinTate.FiniteLevel.ChangedUniformizer",
+  "ClassFieldTheory.LubinTate.FiniteLevel.CompletedEvaluation",
+  "ClassFieldTheory.LubinTate.FiniteLevel.CompletedIterates",
+  "ClassFieldTheory.LubinTate.FiniteLevel.DivisionPolynomial",
+  "ClassFieldTheory.LubinTate.FiniteLevel.FiniteParameters",
+  "ClassFieldTheory.LubinTate.FiniteLevel.HigherUnitLevelEquiv",
+  "ClassFieldTheory.LubinTate.FiniteLevel.LevelAbelian",
+  "ClassFieldTheory.LubinTate.FiniteLevel.LevelAutomorphisms",
+  "ClassFieldTheory.LubinTate.FiniteLevel.LevelValuation",
+  "ClassFieldTheory.LubinTate.FiniteLevel.NormSubgroup",
+  "ClassFieldTheory.LubinTate.FiniteLevel.NormUniformizer",
+  "ClassFieldTheory.LubinTate.FiniteLevel.ParameterCongruence",
+  "ClassFieldTheory.LubinTate.FiniteLevel.PrimitiveAction",
+  "ClassFieldTheory.LubinTate.FiniteLevel.PrimitiveDisplacement",
+  "ClassFieldTheory.LubinTate.FiniteLevel.PrimitiveEisenstein",
+  "ClassFieldTheory.LubinTate.FiniteLevel.PrimitiveRoot",
+  "ClassFieldTheory.LubinTate.FiniteLevel.PrimitiveTorsion",
+  "ClassFieldTheory.LubinTate.FiniteLevel.PrimitiveUniformizer",
+  "ClassFieldTheory.LubinTate.FiniteLevel.StandardLocalField",
+  "ClassFieldTheory.LubinTate.FormalModule.CoefficientEquation",
+  "ClassFieldTheory.LubinTate.FormalModule.DegreeStabilization",
+  "ClassFieldTheory.LubinTate.FormalModule.Intertwiner",
+  "ClassFieldTheory.LubinTate.FormalModule.LinearTerm",
+  "ClassFieldTheory.LubinTate.FormalModule.RecursiveCoefficient",
+  "ClassFieldTheory.LubinTate.FormalModule.RecursiveCorrection",
+  "ClassFieldTheory.LubinTate.FormalModule.RecursiveIntertwiner",
+  "ClassFieldTheory.LubinTate.FormalModule.Reduction",
+  "ClassFieldTheory.LubinTate.FormalModule.Series",
+  "ClassFieldTheory.LubinTate.FormalModule.StandardFormalGroup",
+  "ClassFieldTheory.LubinTate.FormalModule.StandardSeries",
+  "ClassFieldTheory.LubinTate.Padic.ChangedUniformizerCoefficient",
+  "ClassFieldTheory.LubinTate.Padic.ChangedUniformizerIntertwiner.CompletedSeries",
+  "ClassFieldTheory.LubinTate.Padic.ChangedUniformizerIntertwiner.DefectCorrection",
+  "ClassFieldTheory.LubinTate.Padic.ChangedUniformizerIntertwiner.IntertwinerConstruction",
+  "ClassFieldTheory.LubinTate.Padic.ChangedUniformizerIntertwiner.ScalarCompatibility",
+  "ClassFieldTheory.LubinTate.Padic.ChangedUniformizerIntertwiner.ScalarEndomorphisms",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedStandardCompositum",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedStandardFixedField",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedStandardFrobenius",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedStandardResidue",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedStandardUnramified",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedUniformizerFixedField",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedUniformizerPrimitive",
+  "ClassFieldTheory.LubinTate.Padic.CompletedChangedUniformizerThetaFixed",
+  "ClassFieldTheory.LubinTate.Padic.CompletedFrobeniusEvaluation",
+  "ClassFieldTheory.LubinTate.Padic.CompletedFrobeniusLift",
+  "ClassFieldTheory.LubinTate.Padic.CompletedLevel",
+  "ClassFieldTheory.LubinTate.Padic.CompletedPrimitiveAction",
+  "ClassFieldTheory.LubinTate.Padic.CompletedPrimitiveIrreducible",
+  "ClassFieldTheory.LubinTate.Padic.CompletedPrimitiveUniformizer",
+  "ClassFieldTheory.LubinTate.Padic.CompletedResidueFrobenius",
+  "ClassFieldTheory.LubinTate.Padic.CompletedStandardLevelTransport",
+  "ClassFieldTheory.LubinTate.Padic.CompletedUnramifiedField",
+  "ClassFieldTheory.LubinTate.Padic.CompletedUnramifiedFrobeniusFixed",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeEvaluation.CompletedCoefficientEvaluation",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeEvaluation.CompletedPrimitivePoint",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeEvaluation.CompletedScalarEndomorphism",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeEvaluation.Core",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeEvaluation.FiniteLevelEvaluation",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeEvaluation.FiniteLevelPrimitiveRoot",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeIntertwiner",
+  "ClassFieldTheory.LubinTate.Padic.MultiplicativeSeries",
+  "ClassFieldTheory.RamificationTheory.HilbertRamification.Dedekind.ChosenInertiaCoverage",
+  "ClassFieldTheory.RamificationTheory.HilbertRamification.Dedekind.InertiaGeneration",
+  "ClassFieldTheory.RamificationTheory.HilbertRamification.Dedekind.PadicValuationInertia",
+  "ClassFieldTheory.RamificationTheory.HilbertRamification.PadicCyclotomicInertiaBound",
+  "ClassFieldTheory.RamificationTheory.HilbertRamification.PadicCyclotomicRamificationIndexBound",
+  "ClassFieldTheory.RamificationTheory.HilbertRamification.PadicLocalizationCanonicalValuation",
+  "ClassFieldTheory.RamificationTheory.RamificationIndexComparison",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassGroupFinite",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassGroupHomExtFinitePrime",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayLocalHigherUnitMembership",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayLocalHigherUnitOneAdd",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayPrincipalIdealMembership",
+  "ClassFieldTheory.Theorems.FrobeniusAndHilbertClassFields.SmallHilbertClassFieldExists",
+  "ClassFieldTheory.Theorems.FrobeniusAndHilbertClassFields.SmallHilbertClassFieldPrimeSplitting",
+  "GaloisCohomology.Cyclic.GaloisCohomology",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandFiniteness",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.Basic",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.BinaryProduct",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.Cardinality",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.Core",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.EquivariantEquiv",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.Index",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.Product",
+  "GaloisCohomology.Cyclic.Herbrand.HerbrandLowDegree.TateComparison",
+  "GaloisCohomology.Cyclic.Herbrand.Induced",
+  "GaloisCohomology.Cyclic.Herbrand.NormalBasisLattice",
+  "GaloisCohomology.Cyclic.Herbrand.Permutation.Lattice",
+  "GaloisCohomology.Cyclic.Herbrand.Permutation.LatticeHerbrand",
+  "GaloisCohomology.Cyclic.Herbrand.Permutation.Module",
+  "GaloisCohomology.Cyclic.Herbrand.PrincipalUnits.QuotientReps",
+  "GaloisCohomology.Cyclic.Herbrand.PrincipalUnits.QuotientTower",
+  "GaloisCohomology.Cyclic.Herbrand.Product",
+  "GaloisCohomology.Cyclic.IntegralRepUniverse",
+  "GaloisCohomology.Cyclic.NormKernelVanishing",
+  "GaloisCohomology.Cyclic.TateComparison",
+  "GaloisCohomology.Cyclic.TateH0.Invariants",
+  "GaloisCohomology.Cyclic.TateH0.Main",
+  "GaloisCohomology.Cyclic.TateH0.NormImage",
+  "GaloisCohomology.GroupTheory.Augmentation",
+  "GaloisCohomology.GroupTheory.Finite",
+  "GaloisCohomology.GroupTheory.QuotientTower",
+  "GaloisCohomology.GroupTheory.Transfer.RelativeAugmentation",
+  "GaloisCohomology.GroupTheory.Transfer.Witt",
+  "GaloisCohomology.Kummer.Abstract.KummerAbelianAssembly",
+  "GaloisCohomology.Kummer.Abstract.KummerAbelianCyclicFactors",
+  "GaloisCohomology.Kummer.Abstract.KummerCyclicOperator",
+  "GaloisCohomology.Kummer.Abstract.KummerDelta",
+  "GaloisCohomology.Kummer.Abstract.KummerFixedField",
+  "GaloisCohomology.Kummer.Abstract.KummerGlobalOperator",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.Basic",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.CyclotomicQuotient",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.Decomposition",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.DenseTorsion",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.FiniteFree",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.FiniteOrder",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.FreeCoordinate",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.Gather",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.Local",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.Swap",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.TorsionQuotientEquiv",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.ProfiniteUnitDecomposition.TorsionQuotientMk",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.RationalCyclotomicCharacter",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.RationalCyclotomicCharacterEquiv",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.RationalCyclotomicField",
+  "GaloisCohomology.Kummer.Concrete.Cyclotomic.RationalCyclotomicTorsionField",
+  "GaloisCohomology.Kummer.Concrete.CyclotomicField",
+  "GaloisCohomology.Kummer.Concrete.ExtensionRoundTrip",
+  "GaloisCohomology.Kummer.Concrete.FiniteCharacterEquiv",
+  "GaloisCohomology.Kummer.Concrete.FiniteDualSeparation",
+  "GaloisCohomology.Kummer.Concrete.FiniteGeneration",
+  "GaloisCohomology.Kummer.Concrete.FiniteSupport",
+  "GaloisCohomology.Kummer.Concrete.GaloisCohomology",
+  "GaloisCohomology.Kummer.Concrete.InfiniteContinuity",
+  "GaloisCohomology.Kummer.Concrete.InfiniteGeneration",
+  "GaloisCohomology.Kummer.Concrete.InfiniteInverse",
+  "GaloisCohomology.Kummer.Concrete.KummerCorrespondenceFormula",
+  "GaloisCohomology.Kummer.Concrete.LocalMaximalKummerExtension",
+  "GaloisCohomology.Kummer.Concrete.LocalUnitKummerUnramified",
+  "GaloisCohomology.Kummer.Concrete.MaximalKummerSubgroup",
+  "GaloisCohomology.Kummer.Concrete.RadicalExtension",
+  "GaloisCohomology.Kummer.Concrete.RadicalQuotient",
+  "GaloisCohomology.Kummer.Concrete.RestrictedFinite",
+  "GaloisCohomology.Kummer.Concrete.RootCharacters",
+  "GaloisCohomology.Kummer.Concrete.SUnitPreparation.PrimePowerKernelCoordinates",
+  "GaloisCohomology.Kummer.Concrete.SimpleExtension",
+  "GaloisCohomology.ProfiniteIntegers.CyclotomicTorsionQuotient",
+  "GaloisCohomology.ProfiniteIntegers.ProfiniteInteger",
+  "GaloisCohomology.ProfiniteIntegers.ProfiniteIntegerCore",
+  "GaloisCohomology.ProfiniteIntegers.ProfiniteIntegerPrimeProduct",
+  "GaloisCohomology.ProfiniteIntegers.ProfiniteIntegerUnits",
+  "GaloisCohomology.ProfiniteIntegers.TopologicalGeneration",
+  "GaloisCohomology.Topology.TotallyDisconnectedQuotients",
+  "ProCGroups.InducedFunctions",
+  "ValuedFieldTheory.LocalField.Analytic.Arithmetic",
+  "ValuedFieldTheory.LocalField.Analytic.ContinuousFieldUnitLog",
+  "ValuedFieldTheory.LocalField.Analytic.DenominatorValuation",
+  "ValuedFieldTheory.LocalField.Analytic.FieldUnitLogExtension",
+  "ValuedFieldTheory.LocalField.Analytic.FieldUnitLogUniqueness",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpAdditivity",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpComposition",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpContinuity",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.ExpConvergence",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCore",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCoreBase.BasicFactors",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCoreBase.ChoiceCountSystem",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCoreBase.ChoicePositions",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCoreBase.ExplicitChoiceCounts",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCoreBase.PowerSeriesComposition",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalCoreBase.ProductArgument",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.FormalProduct",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.Homomorphisms",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.InverseEstimates",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.LogConvergence",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.PrincipalUnitExp",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.PrincipalUnitLog",
+  "ValuedFieldTheory.LocalField.Analytic.LogExpSeries.SeriesTerms",
+  "ValuedFieldTheory.LocalField.Analytic.PrincipalUnitExpLogEquiv",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.Basic",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.EqualCharacteristicLaurent",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.FieldNorm",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.FieldNormBase",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.FieldUnitDecomposition",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.FieldUnitFactors",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.FieldUnitPowerIndexFormulas",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.FieldUnitStructure",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.IwasawaIndexing",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.IwasawaPrincipalUnits",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.MixedCharacteristicQp",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.MixedCharacteristicStructure.Core",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.MixedCharacteristicStructure.DeepPrincipalUnits",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.MixedCharacteristicStructure.IntegralLattice",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.Norm.Basic",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.Norm.Quotients",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.NormFiltration",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PadicField",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PadicLinearOfContinuous",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PadicModuleStructure",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PadicPowerIndex",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PadicValuationComparison",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PolynomialRootProximity",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PowerIndex",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitInverseLimitSurjectivity",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.AdicPadicModule",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.AdicProdiscreteComparison",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.Core",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.FiniteQuotientPadicModule",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.InverseLimitCore",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.InverseLimitTopology",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.PadicReductionContinuous",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.ProdiscretePadicModule",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.QuotientTransition",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.TopologyModelTypes",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnitPadicAction.WithZeroValuationTopology",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.AutomorphismTransport",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.Core",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.Filtration",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.ResidueQuotient",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.ResidueRoots",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.TeichmullerDecomposition",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.PrincipalUnits.TeichmullerLift",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.RamificationAddVal",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.RamificationIdeal",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.RamificationInvariants",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.Units",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.CompleteRangeRestriction",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.CyclicValueGroup",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.IntegerValuation",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.IntegerValuationUniformizer",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.LocalFieldRangeRestriction",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.RangeRestrictedTopology",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.RangeRestriction",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.SeriesValuationEstimates",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.UniformizerIntegerValuation",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.ValuationSubringUnitMap",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValuationSubringUnits.ValuedExtensionUnitMap",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.ValueGroup",
+  "ValuedFieldTheory.LocalField.DiscreteValuationField.WithZeroValuationTopology",
+  "ValuedFieldTheory.LocalField.GroupTheory.ContinuousQuotientEquiv",
+  "ValuedFieldTheory.LocalField.GroupTheory.IntegerMultipleSubgroup",
+  "ValuedFieldTheory.LocalField.GroupTheory.PowerIndex",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.AdditiveEquiv",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.Basic",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteExtensionCompleteDVF",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteExtensionTopology",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.FiniteUnramified",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.GaloisIntegerRing",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.IdealQuotients",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.Norm",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormContinuity",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormQuotient",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormSubgroupFunctoriality",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.NormalizedIntegerValuation",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.PowerClassFiniteness",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.PrincipalUnitActions",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.PrincipalUnitQuotients",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.PrincipalUnits",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.ResidueExtension",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.ResidueGalois",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.ResidueUnits",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.SeparableNormValuation",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.StandardOpenSubgroups",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.UniformizerPrincipalQuotient",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.UnitTopology",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.UnramifiedFrobenius",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.Valuation",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.ValuationExactSequence",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.ValuativeExtension",
+  "ValuedFieldTheory.LocalField.NonarchimedeanLocalField.ValuedTopology",
+  "ValuedFieldTheory.LocalField.NormUnits",
+  "ValuedFieldTheory.LocalField.Padic.ClosedAddSubgroup",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.EisensteinPolynomial",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.EisensteinRelation",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.Existence",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.IntegralClosure",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.IntegralTranslate",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.PrimeElement",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.RamificationIndex",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.TotallyRamified.ValuationRingEquiv",
+  "ValuedFieldTheory.LocalField.Padic.Cyclotomic.Unramified.ArithmeticFrobenius",
+  "ValuedFieldTheory.LocalField.Padic.NonarchimedeanLocalField",
+  "ValuedFieldTheory.LocalField.Padic.PrincipalUnits",
+  "ValuedFieldTheory.LocalField.Padic.UnitDecomposition",
+  "ValuedFieldTheory.LocalField.Unramified.BaseChangeCore",
+  "ValuedFieldTheory.LocalField.Unramified.BasicInvariants",
+  "ValuedFieldTheory.LocalField.Unramified.Definitions",
+  "ValuedFieldTheory.LocalField.Unramified.HenselReduction",
+  "ValuedFieldTheory.LocalField.Unramified.HenselianAlgebraicExtension",
+  "ValuedFieldTheory.LocalField.Unramified.RamificationIndexTower",
+  "ValuedFieldTheory.LocalField.Unramified.Separable",
+  "ValuedFieldTheory.Ramification.ClosedSubgroups",
+  "ValuedFieldTheory.Ramification.Different",
+  "ValuedFieldTheory.Ramification.GaloisValuation.AbsoluteGalois.AbsoluteRamification",
+  "ValuedFieldTheory.Ramification.GaloisValuation.AbsoluteGalois.FiniteExtensionCorrespondence",
+  "ValuedFieldTheory.Ramification.GaloisValuation.AbsoluteGalois.FiniteLevelValuationRestriction",
+  "ValuedFieldTheory.Ramification.GaloisValuation.AbsoluteGalois.InfiniteGaloisCorrespondence",
+  "ValuedFieldTheory.Ramification.GaloisValuation.ClosedFixingSubgroup",
+  "ValuedFieldTheory.Ramification.GaloisValuation.IntermediateFieldRestriction",
+  "ValuedFieldTheory.Ramification.GaloisValuation.Ramification",
+  "ValuedFieldTheory.Ramification.GaloisValuation.RamificationQuotients",
+  "ValuedFieldTheory.Ramification.Herbrand.Average",
+  "ValuedFieldTheory.Ramification.Herbrand.Function",
+  "ValuedFieldTheory.Ramification.Herbrand.Tower",
+  "ValuedFieldTheory.Ramification.HilbertRamification.AbsoluteValueConjugacy",
+  "ValuedFieldTheory.Ramification.HilbertRamification.AlgebraicLocalization",
+  "ValuedFieldTheory.Ramification.HilbertRamification.BaseChange",
+  "ValuedFieldTheory.Ramification.HilbertRamification.CompleteDVF",
+  "ValuedFieldTheory.Ramification.HilbertRamification.CyclotomicDegreeBound",
+  "ValuedFieldTheory.Ramification.HilbertRamification.DecompositionField",
+  "ValuedFieldTheory.Ramification.HilbertRamification.DecompositionFieldExtension",
+  "ValuedFieldTheory.Ramification.HilbertRamification.DecompositionFieldLocalization",
+  "ValuedFieldTheory.Ramification.HilbertRamification.DecompositionGroup",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.Basic",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.CompositumUnramified",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.Conjugation",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.FixedFieldTower",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.FixedFieldUnramified",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.FixedFields",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.NumberFieldPrimes",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.OrbitCardinality",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.PrimeContractions",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.TowerInvariants",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Dedekind.ValuedGalois",
+  "ValuedFieldTheory.Ramification.HilbertRamification.GaloisStabilizer",
+  "ValuedFieldTheory.Ramification.HilbertRamification.InertiaRamificationCard",
+  "ValuedFieldTheory.Ramification.HilbertRamification.InertiaRestrictionCard",
+  "ValuedFieldTheory.Ramification.HilbertRamification.LocalizationDensity",
+  "ValuedFieldTheory.Ramification.HilbertRamification.LocalizationRamificationGroups",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Monogeneity",
+  "ValuedFieldTheory.Ramification.HilbertRamification.PadicLocalization",
+  "ValuedFieldTheory.Ramification.HilbertRamification.Polynomial",
+  "ValuedFieldTheory.Ramification.HilbertRamification.RamificationDepth",
+  "ValuedFieldTheory.Ramification.HilbertRamification.RamificationGroup",
+  "ValuedFieldTheory.Ramification.HilbertRamification.RamificationNumber",
+  "ValuedFieldTheory.Ramification.HilbertRamification.RealLowerGroups",
+  "ValuedFieldTheory.Ramification.HilbertRamification.ResidueExactSequence",
+  "ValuedFieldTheory.Ramification.HilbertRamification.UniformizerGradedHom",
+  "ValuedFieldTheory.Ramification.HilbertRamification.UniqueExtensionIntegralClosure",
+  "ValuedFieldTheory.Ramification.HilbertRamification.ValuationKrasner",
+  "ValuedFieldTheory.Ramification.HilbertRamification.ValuationRestriction",
+  "ValuedFieldTheory.Ramification.HilbertRamification.ValuationSubring",
+  "ValuedFieldTheory.Ramification.InertiaCardinality",
+  "ValuedFieldTheory.Ramification.ProfiniteInvariant",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.Core",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.FiniteNormExtension",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.NormFormula",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.NormFormulaAbsoluteValue",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.NormFormulaCoefficients",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.NormFormulaExtension",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.NormFormulaIntegralClosure",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.RamificationInvariants",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.UniqueExtensionCoefficients",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicExtension.UniqueValuationSubring",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.AlgebraicLocalization",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Completeness",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Completion",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.ExponentialValuation",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Extension",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Nonarchimedean",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Ostrowski",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.PrincipalAdicCompleteness",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.SpectralExtension",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Theory.AbsoluteValues",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Theory.Core",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.Theory.ExponentialValuations",
+  "ValuedFieldTheory.Valuation.AbsoluteValue.ValuationSubring",
+  "ValuedFieldTheory.Valuation.Completion.AbsoluteValueExtensions",
+  "ValuedFieldTheory.Valuation.Completion.BaseChangeAdjoinRoot",
+  "ValuedFieldTheory.Valuation.Completion.BaseChangeNormTrace",
+  "ValuedFieldTheory.Valuation.Completion.CanonicalTensorMap",
+  "ValuedFieldTheory.Valuation.Completion.DegreeNormTrace",
+  "ValuedFieldTheory.Valuation.Completion.ExtensionFactorClassification",
+  "ValuedFieldTheory.Valuation.Completion.ExtensionInvariants",
+  "ValuedFieldTheory.Valuation.Completion.FiniteLocalization",
+  "ValuedFieldTheory.Valuation.Completion.FiniteProductNormTrace",
+  "ValuedFieldTheory.Valuation.Completion.Padic",
+  "ValuedFieldTheory.Valuation.Completion.PolynomialCRT",
+  "ValuedFieldTheory.Valuation.Completion.PolynomialFactors",
+  "ValuedFieldTheory.Valuation.Completion.SeparablePolynomialFactors",
+  "ValuedFieldTheory.Valuation.Completion.TensorProductDecomposition",
+  "ValuedFieldTheory.Valuation.Completion.TensorProductProductFormulas",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.AddVal",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.AdicPower",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.AmbientUniformizer",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.Basic",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.ChevalleyExtension",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.Complete",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.CompleteDVRExpansion",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.Compositum",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.Extensions",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.Core",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.Defectless",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.Degree",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteExtension.Uniqueness",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.FiniteIntegralClosure",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.Henselian",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.HenselianFinite",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.HenselianValuationExtension",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.IntegralClosure",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.ResidueField",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.ValuationExtension",
+  "ValuedFieldTheory.Valuation.DiscreteValuationField.ValuationTransport",
+  "ValuedFieldTheory.Valuation.HenselLemma",
+  "ValuedFieldTheory.Valuation.Henselian.Complete",
+  "ValuedFieldTheory.Valuation.Henselian.Core",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.AdicLimits",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.Assembly",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.Basic",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.CoefficientMinimum",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.Complete",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.DegreeBounds",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.DivisionBounds",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.ErrorPowers",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.FiniteApproximation",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.InfiniteApproximation",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.Iteration",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.PrincipalLimits",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.Step",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.Truncation",
+  "ValuedFieldTheory.Valuation.Henselian.Factorization.WeakLimits",
+  "ValuedFieldTheory.Valuation.Henselian.IrreduciblePolynomialBounds",
+  "ValuedFieldTheory.Valuation.Henselian.IrreduciblePolynomialLifting",
+  "ValuedFieldTheory.Valuation.Henselian.MonicFactorization",
+  "ValuedFieldTheory.Valuation.Henselian.NonmonicReduction",
+  "ValuedFieldTheory.Valuation.Henselian.PrimitiveFactorization",
+  "ValuedFieldTheory.Valuation.Henselian.PrimitiveReduction",
+  "ValuedFieldTheory.Valuation.Henselian.UniqueAlgebraicExtensions",
+  "ValuedFieldTheory.Valuation.Henselian.UniqueExtensionPrimitive",
+  "ValuedFieldTheory.Valuation.Henselian.UniqueExtensionReduction",
+  "ValuedFieldTheory.Valuation.Henselian.ValuationExtensionCriterion",
+  "ValuedFieldTheory.Valuation.LocalRingEquiv",
+  "ValuedFieldTheory.Valuation.Topology.AdicCompletionInverseLimit",
+  "ValuedFieldTheory.Valuation.Topology.AdicCompletionInverseLimitRing",
+  "ValuedFieldTheory.Valuation.Topology.AdicContractingFixedPoint",
+  "ValuedFieldTheory.Valuation.Topology.CompatibleInverseLimit",
+  "ValuedFieldTheory.Valuation.Topology.Models",
+  "ValuedFieldTheory.Valuation.UniqueRing",
+  "ValuedFieldTheory.Valuation.ValuedAdicComplete",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableAxiomAbelianQuotient"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = []
+globs = [
+  "DedekindZetaZeroFree.Adeles.Lattices.NormalizedRayCosetLattice",
+  "DedekindZetaZeroFree.Analysis.EntireDividedDifference",
+  "DedekindZetaZeroFree.Analysis.FiniteCharacterPoleCancellation",
+  "DedekindZetaZeroFree.Analysis.StretchedExponentialDecay",
+  "DedekindZetaZeroFree.Arithmetic.Galois.CharacterFixedFieldDescent",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.FieldDenominatorIdeal",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.TotallyPositiveChineseRemainder",
+  "DedekindZetaZeroFree.Arithmetic.Ideals.WeightedFractionalCharacter",
+  "DedekindZetaZeroFree.Arithmetic.LocalFields.ArithmeticFrobeniusRestriction",
+  "DedekindZetaZeroFree.Arithmetic.LocalFields.CompletionIdealPowerPullback",
+  "DedekindZetaZeroFree.Arithmetic.LocalFields.FrobeniusOrderModuloInertia",
+  "DedekindZetaZeroFree.Arithmetic.LocalFields.InertiaRestriction",
+  "DedekindZetaZeroFree.Arithmetic.LocalFields.IntegralRayCongruence",
+  "DedekindZetaZeroFree.Arithmetic.LocalFields.UnramifiedInertiaCriterion",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.CharacterDescent",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.CharacterOfGroupCharacter",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.FractionalIdealCharacterExtension",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.FractionalIdealCharacterKernel",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.PrimeDetermination",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.PrincipalCriterion",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.TrivialCharacter",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Conductors.NormConductorFiniteSupport",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Moduli.FiniteModulusIdealEncoding",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Moduli.IntegralNarrowCongruence",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Moduli.NarrowModulusPrimePowers",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Moduli.NarrowRealPositivity",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Reciprocity.ConductorRealization",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Reciprocity.GaloisCharacterAtFieldConductor",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Reciprocity.GaloisCharacterRealization",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.CosetIdealCorrespondence",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.DenominatorIdealCoprimality",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.IntegralIdealClassOperations",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.IntegralRepresentatives",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.PositiveDenominator",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.PositivePrimeProducts",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Representatives.PrimeClassFactorization",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Fourier.AffineCovariance",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Fourier.ParityAffineCovariance",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Fourier.RayParityTensorTransform",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Fourier.RealParityGaussian",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Fourier.SchwartzPeriodizationCoefficients",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Poisson.SchwartzLattice",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Poisson.ShiftedParityGaussian",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.LatticeDecay",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.RayParityKernels",
+  "DedekindZetaZeroFree.HarmonicAnalysis.Schwartz.ShiftedGaussianSummability",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.AbelianRayCharacterFactorization",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.EntireAbelianQuotient",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.GaloisCharacterFactorization",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.LocalEulerPolynomial",
+  "DedekindZetaZeroFree.LFunctions.Hecke.CompletedRayZetaRegularization",
+  "DedekindZetaZeroFree.LFunctions.Hecke.InertiaCharacterEulerPolynomial",
+  "DedekindZetaZeroFree.LFunctions.Hecke.ParityReciprocalGammaFactors",
+  "DedekindZetaZeroFree.LFunctions.Hecke.PartialRayZetaRegularization",
+  "DedekindZetaZeroFree.LFunctions.Hecke.RayCharacterEntireContinuation",
+  "DedekindZetaZeroFree.LFunctions.Hecke.RayGammaPoleRemoval",
+  "DedekindZetaZeroFree.Nonvanishing.Mellin.RealParityGaussian",
+  "DedekindZetaZeroFree.Theta.Profiles.DominatedAngularContinuity",
+  "DedekindZetaZeroFree.Theta.Profiles.ParityShapeBounds",
+  "DedekindZetaZeroFree.Theta.Profiles.RayParityFourierMellin",
+  "DedekindZetaZeroFree.Theta.Profiles.RayParityKernels",
+  "DedekindZetaZeroFree.Theta.Profiles.RayThetaKernelsAndZeroModes",
+  "DedekindZetaZeroFree.Theta.RayClasses.AveragedContinuity",
+  "DedekindZetaZeroFree.Theta.RayClasses.FunctionalEquationPair",
+  "DedekindZetaZeroFree.Theta.RayClasses.RapidDecay",
+  "DedekindZetaZeroFree.Theta.RayClasses.ZeroModeTail",
+  "DedekindZetaZeroFree.Theta.Unfolding.NarrowRayParityProjection",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParityOrbitSlabMellin",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParityOrbitSummability",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParityRayUnitOrbits",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParityScaledMellin",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParitySeriesMellin",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParitySlabAbsoluteSummability",
+  "DedekindZetaZeroFree.Theta.Unfolding.ParityThetaMellinIntegral",
+  "DedekindZetaZeroFree.Theta.Unfolding.RayParityProductMellin",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDedekindAbelianFieldConsumers"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindAbelianFields",
+  "DedekindCyclotomicSubfields",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDiscriminant23ClassProduct"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23Hilbert",
+  "DedekindDiscriminant23EulerProduct",
+  "DedekindDiscriminant23ClassSeries",
+  "DedekindDiscriminant23CompletedProduct",
+  "DedekindDiscriminant23DottieReading",
+  "DedekindDiscriminant23DirichletReduction",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDirectAbelianScope"
+srcDir = "stable-ports/validation/prime-cylinder"
+roots = []
+globs = ["DirectAbelianScope"]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableLandauWindow"
+srcDir = ".lake/verified-source/landau"
+roots = []
+globs = [
+  "Development.AutomorphicArithmetic.DedekindLFunctions.CharFamily",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauZeroFreeCriterion",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCauchy",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleAsym",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.kernelIntegral",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauTails",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauKernelMax",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindowIneq",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauPoleReLe",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.IteratedDerivLaplace",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauCoeff",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauFinite",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauNearest",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauDichotomy",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LandauGrowthContra",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauWindow",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.MellinRamp",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.GchiGrowth",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.measurableGchi",
+]
+moreLeanArgs = ["-j1", "-M3500", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-DmaxSynthPendingDepth=3", "-Dpp.unicode.fun=true", "-DmaxHeartbeats=4000000"]
+
+[[lean_lib]]
+name = "StableDiscriminant23AreaInputs"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DyadicPoleData",
+  "DyadicWindowArea",
+  "RampLogMellin",
+  "TwoCutoffRamp",
+  "TwoCutoffMellin",
+  "TwoCutoffContourInversion",
+  "RampWindowPoleData",
+  "TwoCutoffPoleData",
+  "TwoCutoffPrefixArea",
+  "FactorialTwoCutoffIndex",
+  "LiuCutoffTelescope",
+  "Discriminant23RationalEulerLog",
+  "Discriminant23RationalFrobenius",
+  "Discriminant23EulerFrobenius",
+  "Discriminant23PrimePowerRemainder",
+  "Discriminant23RamifiedPrime",
+  "Discriminant23RationalLogRegroup",
+  "Discriminant23ClassLogDerivative",
+  "Discriminant23RealFold",
+  "Discriminant23PrimeMellin",
+  "Discriminant23PrimeArea",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableDiscriminant23SplitBandFrontier"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindCyclotomicRightInput",
+  "DedekindDiscriminant23ZeroCounts",
+  "DedekindDiscriminant23CharacterIntegral",
+  "DedekindDiscriminant23CharacterQuadrature",
+  "DedekindDiscriminant23CharacterSamples",
+  "DedekindDiscriminant23CharacterGrid",
+  "DedekindDiscriminant23CharacterGridLower",
+  "DedekindDiscriminant23CharacterGridUpper",
+  "DedekindDiscriminant23CharacterBracket",
+  "DedekindDiscriminant23CharacterReflectedCounts",
+  "Discriminant23PrimeAreaClosure",
+]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableDiscriminant23CutoffTelescopeFrontier"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindPositivePrimeArea",
+  "DyadicCellArea",
+  "DedekindPrimeAreaFinite",
+  "DedekindSolvableQuotient",
+  "DedekindSolvableClosure",
+  "DedekindCyclicZetaDescent",
+  "DedekindGaloisSplitCells",
+  "DedekindCenteredPrimeArea",
+  "DedekindRelativePrimeArea",
+  "DedekindRelativeGaloisArea",
+  "DedekindRelativeRampArea",
+  "Discriminant23FactorialSplitMask",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight31PreciseValues"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23CharacterComplex",
+  "DedekindDiscriminant23CharacterPanel",
+  "DedekindDiscriminant23PhaseQuadrature",
+  "DedekindDiscriminant23PhaseEvaluation",
+  "DedekindDiscriminant23AdaptivePhase",
+  "DedekindDiscriminant23AdaptiveParameters",
+  "DedekindDiscriminant23GaussQuadrature",
+  "DedekindDiscriminant23GaussPoint",
+  "DedekindDiscriminant23GaussCentered",
+  "DedekindDiscriminant23GaussEndpoint",
+  "Gauss23ReducedPhase",
+  "Gauss23CoefficientIntervals",
+  "Gauss23SharedCoefficients",
+  "Gauss23UnitPhaseTable",
+  "Gauss23CoefficientTable",
+  "Gauss23PrecisePhase",
+  "Gauss23PreciseHeight28Values",
+  "Gauss23PreciseHeight29Values",
+  "Gauss23PreciseHeight30Values",
+  "Gauss23PreciseHeight31Values",
+]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableCftRayHeckeBoundary"
+srcDir = "vendor/class-field-theory/Lean4"
+roots = []
+globs = [
+  "ClassFieldTheory.Definitions.LocalClassFieldTheory.FieldNormHom",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassSubgroupExistence",
+  "ClassFieldTheory.Definitions.LocalClassFieldTheory.FieldNormSubgroup",
+  "ClassFieldTheory.Theorems.ConductorsAndRayClassFields.RayClassFieldReciprocity",
+  "ClassFieldTheory.Definitions.LocalClassFieldTheory.FiniteAbelianLocalExtension",
+]
+moreLeanArgs = ["-j1", "-M3500", "--tstack=65536"]
+
+[[lean_lib]]
+name = "StableAxiomRayHeckeBoundary"
+srcDir = "vendor/dedekind-zeta-zero-free"
+roots = []
+globs = [
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Characters.FiniteOrderAndNormBounds",
+  "DedekindZetaZeroFree.LFunctions.Dedekind.AbelianFactorizationNonvanishingAtOne",
+  "DedekindZetaZeroFree.LFunctions.Hecke.EulerProducts.RayCharacterFiniteCorrection",
+  "DedekindZetaZeroFree.Arithmetic.RayClasses.Reciprocity.RayCharacterGaloisRealization",
+]
+moreLeanArgs = ["-j1", "-M3500", "--tstack=65536"]
+
+[[lean_lib]]
+name = "StableHeight31Continuation"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "Gauss23StripReflection",
+  "DedekindDiscriminant23CountFromSigns",
+  "DedekindDiscriminant23ReadingIntervals",
+  "DedekindDiscriminant23ReadingCells",
+  "DedekindDiscriminant23ReadingCover",
+  "DedekindDiscriminant23CountCertificate",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight31ContinuationTables"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23CharacterSparse",
+  "DedekindDiscriminant23CharacterMoments",
+  "DedekindDiscriminant23AmplitudeData",
+  "DedekindDiscriminant23CoefficientData",
+  "DedekindDiscriminant23AboveCellSigns",
+  "DedekindDiscriminant23BelowCellSigns",
+  "DedekindDiscriminant23SlopeCellSigns",
+  "DedekindDiscriminant23HigherPanel",
+  "DedekindDiscriminant23EightError",
+  "DedekindDiscriminant23EightSigns",
+  "DedekindDiscriminant23GaussPilotArithmetic",
+  "DedekindDiscriminant23NineteenHalvesCellChecks",
+  "DedekindDiscriminant23NineteenHalvesError",
+]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableHeight31ContinuationTailPort"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23ReadingTail",
+]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableHeight100CertificateWitnesses"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "Height100IntegerTrace.Seeds",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100CertificateWitnessesTables"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "Height100IntegerTrace.Panels00",
+  "Height100IntegerTrace.Panels01",
+  "Height100IntegerTrace.Panels02",
+  "Height100IntegerTrace.Panels03",
+  "Height100IntegerTrace.Panels04",
+  "Height100IntegerTrace.Panels05",
+  "Height100IntegerTrace.Panels06",
+  "Height100IntegerTrace.Panels07",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableHeight100Certificate"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "Discriminant23ClassMellinTruncation",
+  "Discriminant23ClassMellinRefined",
+  "Discriminant23ClassMellinCentered",
+  "DedekindDiscriminant23Height100ExactDisk",
+  "Discriminant23GaussCoefficientData",
+  "Discriminant23GaussArithmetic",
+  "Height100IntegerTrace.Arithmetic",
+  "Discriminant23Height100IntegerComparison",
+  "Height100IntegerTrace.Table",
+  "Height100IntegerTrace.ArchiveChecked",
+  "DedekindDiscriminant23Height100KernelCertificate",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight100CertificateTables"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "Discriminant23ClassMellinGauss",
+  "Discriminant23GaussTheta",
+  "Discriminant23ClassMellinExactPanel",
+  "Discriminant23Height100Theta",
+  "Discriminant23Height100CoefficientError",
+  "Height100IntegerTrace.Check00",
+  "Height100IntegerTrace.Check01",
+  "Height100IntegerTrace.Check02",
+  "Height100IntegerTrace.Check03",
+  "Height100IntegerTrace.Check04",
+  "Height100IntegerTrace.Check05",
+  "Height100IntegerTrace.Check06",
+  "Height100IntegerTrace.Check07",
+  "Height100IntegerTrace.StaticChecks",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+
+[[lean_lib]]
+name = "StableHeight100StripBand"
+srcDir = "stable-ports/validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = ["DedekindDiscriminant23Height100StripBand"]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight31RemainingSupport"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23NineteenHalvesSigns",
+  "Gauss23CellSigns",
+  "Gauss23TwentyValues",
+  "Gauss23RightValues",
+  "Gauss23PanelEndpoint",
+  "Gauss23RectangleCover",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableHeight31RemainingTables"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindDiscriminant23NineteenHalvesWings",
+  "DedekindDiscriminant23NineteenHalvesUpperCells",
+  "DedekindDiscriminant23SixBandSigns",
+  "Gauss23Height10Values",
+  "Gauss23Height11Values",
+  "Gauss23Height12Values",
+  "Gauss23Height13Values",
+  "Gauss23Height14Values",
+  "Gauss23Height15Values",
+  "Gauss23Height16Values",
+  "Gauss23Height17Values",
+  "Gauss23Height18Values",
+  "Gauss23Height19Values",
+  "Gauss23Height20Values",
+  "Gauss23Height21Values",
+  "Gauss23Height22Values",
+  "Gauss23Height23Values",
+  "Gauss23Height24Values",
+  "Gauss23Height25Values",
+  "Gauss23Height26Values",
+  "Gauss23Height27Values",
+  "Gauss23Height28Values",
+  "Gauss23TwentyEndpointsA",
+  "Gauss23TwentyEndpointsB",
+]
+moreLeanArgs = ["-j1", "-M5500"]
+
+[[lean_lib]]
+name = "StableSexticIndependentSupport"
+srcDir = "validation/dottie-score/dedekind-mixed-theta"
+roots = []
+globs = [
+  "DedekindRelativeNonsplitArea",
+  "Discriminant23NormTwist",
+  "Discriminant23PaintedFrobenius",
+  "Discriminant23PrimePowerMoebius",
+  "Discriminant23ThetaPaintChart",
+  "WeightedThetaPaint",
+]
+moreLeanArgs = ["-j1", "-M3500"]
+
+[[lean_lib]]
+name = "StableGaussianPairAlpogeFormalism"
+srcDir = ".lake/verified-source/landau"
+roots = []
+globs = [
+  "Formalism.GammaFactorNonvanishing.RhOfRight",
+  "Formalism.Statement",
+  "Formalism.StatementOC",
+  "Formalism.ZeroFreeRegion.Statement",
+  "Formalism.ZeroFreeRegion.SmallHeightLogDeriv",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormCpowSubLePoint",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.DzDifferentiableOn",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.RiemannZetaOneEqOneSubOfRePos",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaGrowth",
+  "Formalism.LandauZeroFreeBounds.Statement",
+  "Formalism.LandauZeroFreeBounds.NoZeroComplexOf",
+  "Formalism.StatementU",
+  "Formalism.ZetaNonvanishingGeneralWeights",
+  "Formalism.ZetaNonvanishingChebyshevWeights",
+  "Formalism.StatementFL",
+  "Formalism.LFunctionBounds.Statement",
+  "Formalism.LFunctionBounds.PositivityBound",
+  "Formalism.LFunctionBounds.LFunctionBoundsProofs.LFunctionEqGOfOneLt",
+  "Formalism.LFunctionBounds.LFunctionBoundsProofs.LPartialSum",
+  "Formalism.LandauZeroFreeBounds.ExceptionalZeroBounds.LGrowth",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.ZetaInvBound",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.NormLogDerivLeLamF",
+  "Formalism.ZeroFreeRegion.ZetaLogDerivativeBounds.LogDerivRight",
+  "Formalism.LandauZeroFreeBounds.ExceptionalZeroBounds.LRight",
+]
+moreLeanArgs = ["-j1", "-M4500", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-DmaxSynthPendingDepth=3", "-Dpp.unicode.fun=true", "-DmaxHeartbeats=4000000"]
+
+[[lean_lib]]
+name = "StableGaussianPairLandauExtension"
+srcDir = ".lake/verified-source/landau"
+roots = []
+globs = [
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LogDerivLocal",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.LFunctionConj",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.CharFamilyLFunctionNeZeroOfOneLeRe",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.mellinGchiOfNeOne",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.mellinGchiModOne",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.GchiConj",
+  "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.poleData",
+]
+moreLeanArgs = ["-j1", "-M4500", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-DmaxSynthPendingDepth=3", "-Dpp.unicode.fun=true", "-DmaxHeartbeats=4000000"]
+
+[[lean_lib]]
+name = "StableGaussianPairPrerequisites1"
+srcDir = "lean-ideal73"
+roots = []
+globs = [
+  "ArchivedDottieRing",
+  "ArchivedGaussianHalfMellin",
+  "ArchivedDottieTailPartition",
+  "ArchivedGaussianStripBound",
+  "ArchivedQuarticTotal",
+  "ArchivedDottieContourSum",
+  "ArchivedQuarticOrders",
+  "ArchivedDottieContourShift",
+  "ArchivedDottieSmoothedIdentity",
+  "ArchivedQuarticSpectralAddress",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableGaussianPairPrerequisites2"
+srcDir = "validation/alpoge-super-zeta/gaussian-prime-windows"
+roots = []
+globs = [
+  "GaussianCMPrimeBarrier",
+  "GaussianFrobeniusJetScaffold",
+  "GaussianLogDerivativeDisk",
+  "GaussianQuarticClosure",
+  "GaussianVaughanGammaStrip",
+  "MellinContourShift",
+  "QuarticRealFormula",
+  "GaussianFrobeniusJetSeparation",
+  "GaussianFrobeniusOrdinaryJet",
+  "GaussianQuarticD4",
+  "GaussianShortPerron",
+  "GaussianFrobeniusFactorial",
+  "GaussianHermitePrimePolynomial",
+  "GaussianShortPerronBounds",
+]
+moreLeanArgs = ["-j1", "-M3000"]
+
+[[lean_lib]]
+name = "StableGaussianPairPrerequisites3"
+srcDir = "validation/alpoge-super-zeta"
+roots = []
+globs = [
+  "GaussianEndpoint",
+]
+moreLeanArgs = ["-j1", "-M3000"]
+
+[[lean_lib]]
+name = "StableGaussianPairCriterion1"
+srcDir = "stable-ports/validation/alpoge-super-zeta"
+roots = []
+globs = [
+  "AlpogeAdapters",
+]
+moreLeanArgs = ["-j1", "-M4500"]
+
+[[lean_lib]]
+name = "StableGaussianPairCriterion2"
+srcDir = "validation/alpoge-super-zeta"
+roots = []
+globs = [
+  "GaussianPolePort",
+  "GaussianWindowPort",
+  "GaussianRealPoles",
+]
+moreLeanArgs = ["-j1", "-M4500"]
+
+[[lean_lib]]
+name = "StableGaussianPairCriterion3"
+srcDir = "validation/alpoge-super-zeta/gaussian-prime-windows"
+roots = []
+globs = [
+  "GaussianSeventhFreeMellin",
+  "GaussianPrimeRamp",
+  "ArchivedGaussianPrimeWeights",
+  "GaussianMoebiusContent",
+  "GaussianHigherPrimePowers",
+  "GaussianBalancedMoebius",
+  "GaussianPrimeOnlyWindow",
+  "GaussianPrimeSupport",
+  "GaussianIndexRamp",
+  "GaussianLowerPrimeWindow",
+  "GaussianHermiteOddValue",
+  "GaussianVaughanWindow",
+  "GaussianMoebiusCommonDivisor",
+  "GaussianIndexedCutoff",
+  "GaussianInertPrimeWeights",
+  "GaussianVaughanLargestPrime",
+  "GaussianIndexWeights",
+  "GaussianSquaredRamp",
+  "GaussianVaughanLogWindow",
+  "GaussianPrimitiveIndexWindow",
+  "GaussianFrobeniusTriangle",
+  "GaussianSquaredSmoothing",
+  "GaussianIndexFamily",
+  "GaussianPrimitiveIndexMellin",
+  "GaussianDivisorWindow",
+  "GaussianRawWindowRounding",
+  "GaussianRawWindowCriterion",
+  "GaussianHalfWindowMultiplicity",
+  "GaussianDivisorSquaredWindow",
+  "GaussianHalfWindowShift",
+  "GaussianVaughanKernelBounds",
+  "GaussianCenteredHalfWindowShift",
+  "GaussianVaughanMellinSeries",
+  "GaussianRawPrimeWindow",
+  "GaussianVaughanConvolvedKernel",
+  "GaussianPrimePrefix",
+  "GaussianVaughanPrimePowers",
+  "GaussianPrimeSquaredWindow",
+  "GaussianVaughanRationalSquares",
+  "ArchivedGaussianTriangleWindow",
+  "GaussianDyadicPrimeWindow",
+  "GaussianVaughanHigherContinuation",
+  "GaussianLogCutTriangleWindow",
+  "GaussianVaughanRationalSplit",
+  "GaussianVaughanFilteredGrowth",
+  "GaussianVaughanGaussianStrip",
+  "GaussianSqrtTriangleWindow",
+  "GaussianVaughanContourDecay",
+  "GaussianVaughanPrimeInversion",
+  "GaussianFrobeniusMinorIdeal",
+  "GaussianSharpRationalMainTerm",
+  "GaussianFrobeniusMinorPowers",
+  "GaussianD4MinorSupport",
+  "GaussianSharpRationalPrefix",
+  "GaussianFrobeniusIdentityIdeal",
+  "GaussianFrobeniusCentralIdeal",
+  "GaussianD4MinorExponents",
+  "ArchivedGaussianRetainedNormWindow",
+  "GaussianClosureUnramified",
+  "GaussianClosureFrobenius",
+  "GaussianClosurePrimeTrace",
+  "GaussianDyadicFrobeniusWindow",
+  "GaussianDyadicCentralPrimeCriterion",
+  "GaussianHermiteSharpCount",
+  "GaussianHermiteResidueLattice",
+  "GaussianHermiteIntegratedWindow",
+  "GaussianDyadicPairMoment",
+  "GaussianDyadicPairBounds",
+  "GaussianDyadicPairCriterion",
+]
+moreLeanArgs = ["-j1", "-M4500"]
+
+[[lean_lib]]
+name = "StableGaussianPairCriterion4"
+srcDir = "stable-ports/validation/alpoge-super-zeta/gaussian-prime-windows"
+roots = []
+globs = [
+  "ArchivedGaussianEulerDerivative",
+  "ArchivedGaussianLogDerivative",
+  "GaussianVaughanWindowCriterion",
+  "GaussianVaughanFilteredDirichlet",
+  "GaussianDirichletVerticalGrowth",
+  "GaussianSqrtFrobeniusBudget",
+  "GaussianFrobeniusIdentityMinor",
+]
+moreLeanArgs = ["-j1", "-M4500"]

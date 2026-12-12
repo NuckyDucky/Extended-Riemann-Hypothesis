@@ -1,0 +1,64 @@
+name: ERH formal target first-pass source census
+
+on:
+  push:
+    branches: ['research/formal-target-integration-*']
+    paths:
+      - 'verification/formal-target-integration/**'
+      - '.github/workflows/erh-formal-target-census.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-target-census-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-census:
+    name: Inventory all pinned branches, declarations, and target leads
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact inventory and source controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s verification/formal-target-integration/tests -v
+          if test -f verification/formal-target-integration/first-pass-migration.json; then
+            python3 verification/formal-target-integration/verify_staging.py
+          fi
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          p = json.loads(Path("verification/formal-target-integration/inputs.json").read_text())
+          for row in p["branchPins"]+p["historicalPins"]:
+              subprocess.run(["git","cat-file","-e",row["sha"]+"^{commit}"],check=True)
+          print("ALL_PINNED_SOURCE_COMMITS_PRESENT")
+          PY
+      - name: Build revision-aware source and lexical target graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/census.py --repo . --out "$RUNNER_TEMP/formal-target-census"
+      - name: Revisit historical arithmetic frontiers across exact source versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/frontier_review.py --repo . --census "$RUNNER_TEMP/formal-target-census" --out "$RUNNER_TEMP/formal-target-census/frontier-review"
+      - name: Preserve complete census and mandatory second-pass queue
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: formal-target-census-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/formal-target-census
+          retention-days: 30
+          if-no-files-found: warn
+          compression-level: 6

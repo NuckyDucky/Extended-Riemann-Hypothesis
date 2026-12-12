@@ -1,0 +1,118 @@
+name: ERH narrow Hu-Dottie integration and Windows checkpoint intake
+
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - '.github/workflows/erh-hu-dottie-continuation.yml'
+      - 'verification/dottie-hu-compatible/run_narrow.py'
+      - 'verification/dottie-hu-compatible/source/HuDottieFinite*.lean'
+      - 'verification/formal-target-integration/windows-dottie-checkpoint.json'
+      - 'verification/formal-target-integration/intake_windows_dottie.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: erh-hu-dottie-continuation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checkpoint:
+    name: Authenticate uploaded Windows checkpoint and index actual target imports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Validate every asset and test complete split archive
+        run: |
+          set -euo pipefail
+          command -v 7z >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y p7zip-full; }
+          python3 -m py_compile verification/formal-target-integration/intake_windows_dottie.py
+          python3 verification/formal-target-integration/intake_windows_dottie.py --work "$RUNNER_TEMP/windows-dottie-intake"
+      - name: Preserve metadata and owner inventory without copying the 3.3 GB release
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-windows-intake-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/windows-dottie-intake/*.json
+            ${{ runner.temp }}/windows-dottie-intake/archive-test.log
+            ${{ runner.temp }}/windows-dottie-intake/archived-*
+
+  narrow-supplier:
+    name: Reuse authenticated Hu and Linux dependencies; replay new finite supplier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: '388230f992d2b49255e26b648716bc497be9a781'
+          path: audited
+          persist-credentials: false
+      - name: Preserve expiring authenticated Linux dependency checkpoint
+        run: |
+          python3 changes/verification/dottie-finite-height-bridge/run_bridge.py fetch --out "$RUNNER_TEMP/dottie-linux-checkpoint"
+      - name: Retain exact Linux archive and source-bound metadata
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-linux-checkpoint-retained-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+          path: ${{ runner.temp }}/dottie-linux-checkpoint
+      - name: Existing targeted source and rejection controls
+        working-directory: changes
+        run: |
+          set -euo pipefail
+          python3 -m py_compile verification/dottie-hu-compatible/run_narrow.py
+          python3 -m unittest discover -s verification/dottie-hu-compatible/tests -p 'test_*.py' -v
+          python3 -m unittest discover -s verification/dottie-finite-height-bridge/tests -p 'test_*.py' -v
+      - name: Install exact pinned elan
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Authenticate and compile conditional bridge, then actual Hu instantiation
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 150m python3 changes/verification/dottie-hu-compatible/run_narrow.py \
+            --repo "$GITHUB_WORKSPACE/audited" --changes "$GITHUB_WORKSPACE/changes" \
+            --checkpoint "$RUNNER_TEMP/dottie-linux-checkpoint" \
+            --work "$RUNNER_TEMP/dottie-narrow-work" \
+            --evidence "$RUNNER_TEMP/dottie-narrow-evidence" --objects "$RUNNER_TEMP/dottie-narrow-objects"
+      - name: Preserve fresh exact proof records, source and objects
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-narrow-supplier-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/dottie-narrow-evidence
+            ${{ runner.temp }}/dottie-narrow-objects/HuDottieRightMatch.olean*
+            ${{ runner.temp }}/dottie-narrow-objects/HuDottieFinite*.olean*
+            ${{ github.workspace }}/changes/verification/dottie-hu-compatible/source/HuDottieFinite*.lean
+            ${{ runner.temp }}/dottie-narrow-work/provider-input/fetch-receipt.json
+            ${{ runner.temp }}/dottie-narrow-work/candidate-input/download-receipt.json

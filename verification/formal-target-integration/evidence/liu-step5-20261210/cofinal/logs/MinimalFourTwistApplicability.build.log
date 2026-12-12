@@ -1,0 +1,29 @@
+FieldTarget.discriminant23_isSmallHilbertClassField :
+  ClassFieldTheory.IsSmallHilbertClassField FieldTarget.discriminant23AbelianExtension
+FieldTarget.discriminant23_relative_residue_degree_eq_class_order
+  (v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield))
+  (P : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers FieldTarget.Discriminant23GaloisField))
+  (hOver : P.asIdeal.LiesOver v.asIdeal) :
+  P.asIdeal.inertiaDeg (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield) =
+    orderOf
+      ((ClassGroup.mk ↥FieldTarget.discriminant23QuadraticSubfield) (ClassFieldTheory.finitePrimeFractionalIdeal v))
+FieldTarget.discriminant23_classWeight_not_norm_composed (f : ℕ → ℂ) :
+  ¬∀ (I : Ideal (NumberField.RingOfIntegers ↥FieldTarget.discriminant23QuadraticSubfield)),
+      FieldTarget.discriminant23ClassWeight 1 I = f (Ideal.absNorm I)
+FieldTarget.discriminant23_classFactor_eq_classSeries {k : ℕ} (hk : k = 1 ∨ k = 2) {w : ℂ} (hw : 1 < w.re) :
+  FieldTarget.discriminant23ClassFactor w = FieldTarget.discriminant23ClassSeries k w
+FieldTarget.discriminant23_classFactor_primeLogDeriv_hasSum {s : ℂ} (hs : 1 < s.re) :
+  LSeriesHasSum (fun n => ↑(FieldTarget.discriminant23PrimeLogWeight n)) s
+    (logDeriv FieldTarget.discriminant23ClassFactor s - FieldTarget.discriminant23PrimeLogCorrection s)
+FieldTarget.discriminant23_offline_zero_forces_both_prime_areas {κ δ : ℝ} (hκ : 0 < κ) (hκ₁ : κ < 1) (hδ : 0 < δ)
+  {w : ℂ} (hw : 1 / 2 + κ < w.re) (hz : FieldTarget.discriminant23CharacterFold w = 0) :
+  ∃ U₀, ∀ U ≥ U₀, Real.exp (κ * U) < FieldTarget.discriminant23SmallerPrimeArea δ U
+FieldTarget.discriminant23_classFold_ne_zero_of_cofinal_prime_area {κ δ : ℝ} (hκ : 0 < κ) (hκ₁ : κ < 1) (hδ : 0 < δ)
+  (hArea : ∀ (U₀ : ℝ), ∃ U ≥ U₀, FieldTarget.discriminant23SmallerPrimeArea δ U ≤ Real.exp (κ * U)) {w : ℂ}
+  (hw : 1 / 2 + κ < w.re) : FieldTarget.discriminant23CharacterFold w ≠ 0
+FieldTarget.MinimalCompositum.minimalRH_of_four_twist_area (P : PrimeHorn.PlaceChoices)
+  (h :
+    DyadicPrimeWindow.CofinalPositiveCellArea fun m =>
+      (2 * ∑ χ, FieldTarget.MinimalCompositum.twistedSexticReading P (DyadicPrimeWindow.cellIndices m) χ).re) :
+  ArtinPrimitiveRootsConjecture.DedekindZetaRH FieldTarget.MinimalCompositum.Upper
+'FieldTarget.MinimalCompositum.minimalRH_of_four_twist_area' depends on axioms: [propext, Classical.choice, Quot.sound]

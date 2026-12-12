@@ -1,0 +1,180 @@
+name: ERH cylinder smoothing Lean certificate
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208, research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/erh-cylinder-smoothing-lean.yml'
+      - 'verification/ordered-mass-cylinder/CylinderSmoothingBound.lean'
+      - 'verification/cylinder-painting-research/**'
+      - 'verification/heat-landau-application/CylinderRouteLibrary.lean'
+      - 'verification/heat-landau-application/InnerMotionS3.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile audit and independently replay smoothing inequality
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/evidence"
+          base=verification/ordered-mass-cylinder
+          mod=CylinderSmoothingBound
+          mkdir -p "$out/objects" "$out/source"
+          cp "$base/$mod.lean" "$out/source/"
+          cp lean-toolchain lake-manifest.json "$out/"
+          git rev-parse HEAD > "$out/commit.txt"
+          lean --version > "$out/lean-version.txt"
+          lake env bash -c '
+            set -euo pipefail
+            out="$1"; base="$2"; mod="$3"
+            export LEAN_PATH="$out/objects:${LEAN_PATH:-}"
+            lean -j1 -DwarningAsError=true --root="$PWD/$base" -o "$out/objects/$mod.olean" "$base/$mod.lean" 2>&1 | tee "$out/$mod.build.log"
+            python3 "$base/verify_axioms.py" "$base/$mod.lean" "$out/$mod.build.log" | tee "$out/axioms.txt"
+            ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/$mod.replay.log"
+            test "$(cat "$out/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+          ' _ "$out" "$base" "$mod"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: cylinder-smoothing-kernel-certificate
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: cylinder-smoothing-lean-errors
+          path: ${{ runner.temp }}/evidence/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  quaternion-research:
+    name: Quaternion ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        target: [CylinderCubeProbe, CylinderSquareProbe, CylinderCornerInteraction, CylinderTripletFrames, CylinderProbeGeometry, CylinderPaintedPrimeWindows, CylinderCommutatorProbe, CylinderCornerResolved, CylinderCornerLocal, CylinderInnerChannels, CylinderMotionReconstruction, CylinderMotionReturn, CylinderMotionChronological, CylinderRouteLibrary, CylinderPlanimeter]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile audit and independently replay exact source
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/quaternion"
+          mkdir -p "$out/objects" "$out/source" "$out/logs"
+          git rev-parse HEAD > "$out/commit.txt"
+          cp lean-toolchain lake-manifest.json "$out/"
+          lean --version | tee "$out/compiler.txt"
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHorn.lean)" = c6e5e30f669e6deae3a7672d71003717d08f0432
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean)" = 1b2823c590bd12992d2bb7ad7a2e1b50fd5a12b4
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornCoordinates.lean)" = 65923935358849a690e7235c064c2f1209b5e267
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFlipData.lean)" = d26cb1c31c03f93c84dd2c5a0036f57f2c8befb7
+          lake env bash -c '
+            set -euo pipefail
+            out="$1"
+            export LEAN_PATH="$out/objects:${LEAN_PATH:-}"
+            original="validation/dottie-score/dedekind-mixed-theta"
+            current="verification/cylinder-painting-research"
+            case "$TARGET" in
+              CylinderCubeProbe|CylinderSquareProbe) mods="PrimeHorn $TARGET" ;;
+              CylinderCornerInteraction) mods="PrimeHornFrobenius $TARGET" ;;
+              CylinderRouteLibrary) mods="InnerMotionS3 $TARGET" ;;
+              CylinderPlanimeter) mods="$TARGET" ;;
+              CylinderCornerLocal|CylinderTripletFrames) mods="PrimeHornFrobenius CylinderCornerInteraction $TARGET" ;;
+              CylinderMotionReconstruction) mods="PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal InnerMotionS3 $TARGET" ;;
+              CylinderMotionReturn) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction CylinderCornerLocal InnerMotionS3 CylinderMotionReconstruction CylinderPaintedPrimeWindows $TARGET" ;;
+              CylinderMotionChronological) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction CylinderCornerLocal InnerMotionS3 CylinderMotionReconstruction CylinderPaintedPrimeWindows CylinderMotionReturn CylinderCornerSlots CylinderCornerResolved $TARGET" ;;
+              CylinderCornerResolved) mods="PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal CylinderCornerSlots $TARGET" ;;
+              CylinderInnerChannels) mods="PrimeHorn PrimeHornFrobenius CylinderCornerInteraction CylinderCornerLocal CylinderCubeProbe CylinderSquareProbe CylinderCommutatorProbe $TARGET" ;;
+              CylinderCommutatorProbe) mods="PrimeHorn CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
+              CylinderProbeGeometry) mods="PrimeHorn PrimeHornFrobenius PrimeHornCoordinates CylinderCubeProbe CylinderSquareProbe $TARGET" ;;
+              CylinderPaintedPrimeWindows) mods="PrimeHorn PrimeHornFrobenius PrimeHornFlipData CylinderCubeProbe CylinderSquareProbe CylinderCornerInteraction $TARGET" ;;
+              *) exit 1 ;;
+            esac
+            for mod in $mods; do
+              src="$current/$mod.lean"
+              if [[ ! -f "$src" ]]; then src="$original/$mod.lean"; fi
+              if [[ ! -f "$src" ]]; then src="verification/heat-landau-application/$mod.lean"; fi
+              cp "$src" "$out/source/"
+              lean -j1 -M10000 --tstack=400000 --root="$PWD/$(dirname "$src")" -o "$out/objects/$mod.olean" "$src" 2>&1 | tee "$out/logs/$mod.build.log"
+              audit_src="$src"
+              case "$mod" in
+                PrimeHorn|PrimeHornFrobenius)
+                  # Their source commands are inside namespace PrimeHorn.
+                  # Keep the compiled bytes unchanged; qualify only the audit request.
+                  audit_src="$out/logs/$mod.audit-requests.lean"
+                  sed -n "s/^#print axioms /#print axioms PrimeHorn./p" "$src" > "$audit_src"
+                  ;;
+              esac
+              python3 verification/ordered-mass-cylinder/verify_axioms.py "$audit_src" "$out/logs/$mod.build.log" | tee "$out/logs/$mod.axioms.log"
+              ERH_BATCH_MODULE="$mod" ERH_BATCH_OLEAN="$out/objects/$mod.olean" lean -j1 -M10000 --tstack=400000 verification/stable-prime-horn-all-ranks/ReplayOne.lean 2>&1 | tee "$out/logs/$mod.replay.log"
+              test "$(cat "$out/logs/$mod.replay.log")" = "KERNEL_REPLAY $mod"
+            done
+          ' _ "$out"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: quaternion-research-${{ matrix.target }}
+          path: ${{ runner.temp }}/quaternion
+          if-no-files-found: warn
+          retention-days: 30
+
+  inner-window-scan:
+    name: Finite corner-resolved prime-window scan ${{ matrix.limit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        limit: [8192, 32768]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Reproduce actual ordered labels and compare both complementary probes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean)" = 1b2823c590bd12992d2bb7ad7a2e1b50fd5a12b4
+          out="$RUNNER_TEMP/inner-window-scan"
+          python3 -u verification/cylinder-painting-research/scan_inner_windows.py --limit ${{ matrix.limit }} --out "$out"
+          git rev-parse HEAD > "$out/commit.txt"
+          (cd "$out" && sha256sum *.json *.csv commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: quaternion-inner-window-scan-${{ matrix.limit }}
+          path: ${{ runner.temp }}/inner-window-scan
+          if-no-files-found: warn
+          retention-days: 30

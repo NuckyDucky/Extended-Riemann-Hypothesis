@@ -1,0 +1,157 @@
+name: Signed prime pairs and Section 7
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/erh-prime-pairs.yml'
+      - 'verification/formal-target-integration/local/prime-pairs/**'
+      - 'verification/formal-target-integration/local/liu-step5/LiuStepFive.lean'
+      - 'verification/ordered-mass-cylinder/minimal-compositum/*.lean'
+      - 'verification/ordered-mass-cylinder/replay_green_trajectory.py'
+      - 'verification/ordered-mass-cylinder/verify_axioms.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/scan_late_cylinder.cpp'
+      - 'verification/stable-prime-horn-all-ranks/ReplayOne.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+jobs:
+  windows-of-primes:
+    name: Recompute four interval enclosures through 254803968
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/formal-target-integration/local/prime-pairs
+            verification/formal-target-integration/evidence/liu-step5-20261210
+      - name: Rebuild the native scan and compare every bound
+        working-directory: verification/formal-target-integration/local/prime-pairs
+        run: |
+          set -euo pipefail
+          python3 replay_local.py --check-plan
+          g++ -std=c++17 -O3 ../../evidence/liu-step5-20261210/scan_late_cylinder.cpp -o "$RUNNER_TEMP/scan"
+          "$RUNNER_TEMP/scan" 254803968 "$RUNNER_TEMP/scan.tsv"
+          # Match the archived Windows text format before the SHA-256 check.
+          python3 - "$RUNNER_TEMP/scan.tsv" <<'PY'
+          import hashlib, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          data = p.read_bytes()
+          if hashlib.sha256(data).hexdigest() != "a8594c30c06beb27e29d3bf64fcb073a983572dc5801294589718e30f77c6255":
+              p.write_bytes(data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+          PY
+          node check-pair-windows.cjs "$RUNNER_TEMP/scan.tsv" "$RUNNER_TEMP/actual.json"
+          diff -u pair-windows.json "$RUNNER_TEMP/actual.json"
+          cat "$RUNNER_TEMP/actual.json"
+      - name: Cross-check every retained coefficient with two quadratic forms
+        working-directory: verification/formal-target-integration/local/prime-pairs
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Werror -O3 check_binary_forms.cpp -o "$RUNNER_TEMP/forms"
+          "$RUNNER_TEMP/forms" "$RUNNER_TEMP/scan.tsv"
+      - name: Bound every quadratic-form shell through 2147483647
+        working-directory: verification/formal-target-integration/local/prime-pairs
+        run: |
+          set -euo pipefail
+          node check-form-shells.cjs > "$RUNNER_TEMP/forms.json"
+          diff -u form-shells.json "$RUNNER_TEMP/forms.json"
+          cat "$RUNNER_TEMP/forms.json"
+      - name: Assemble a standalone source overlay for the Windows checkpoint
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=prime-pairs-replay/ -o "$RUNNER_TEMP/prime-pairs-replay.zip" HEAD \
+            verification/formal-target-integration/local/prime-pairs \
+            verification/ordered-mass-cylinder/verify_axioms.py \
+            verification/stable-prime-horn-all-ranks/ReplayOne.lean
+          unzip -tq "$RUNNER_TEMP/prime-pairs-replay.zip"
+          sha256sum "$RUNNER_TEMP/prime-pairs-replay.zip"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: prime-pairs-local-replay
+          path: ${{ runner.temp }}/prime-pairs-replay.zip
+          if-no-files-found: error
+          retention-days: 30
+  prime-pairs:
+    name: Lean 4.35.0 replay (${{ matrix.lane }})
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [arithmetic, tower]
+    runs-on: windows-2025
+    timeout-minutes: 115
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/ordered-mass-cylinder
+            verification/formal-target-integration/local/prime-pairs
+            verification/cylinder-painting-research
+            verification/stable-cylinder-readouts/source
+            verification/stable-prime-cylinder-finite/source
+            validation/dottie-score/dedekind-mixed-theta
+            verification/stable-prime-horn-all-ranks
+            verification/formal-target-integration/local/liu-step5
+      - name: Install the official pinned Windows compiler
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'elan-bootstrap.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'elan-bootstrap'
+          curl.exe --fail --location --retry 3 'https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-pc-windows-msvc.zip' -o $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $zip).Hash -ne '58dfd3e290560027abe28a4351aee22c216c61e2dda4e259935683ab412e83d8') { throw 'Elan bootstrap integrity check failed' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          & (Join-Path $dir 'elan-init.exe') -y --default-toolchain none --no-modify-path
+          if ($LASTEXITCODE -ne 0) { throw 'Elan installation failed' }
+          $bin = Join-Path $env:USERPROFILE '.elan/bin'
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & (Join-Path $bin 'elan.exe') toolchain install leanprover/lean4:v4.35.0
+          if ($LASTEXITCODE -ne 0) { throw 'Lean toolchain installation failed' }
+      - name: Load the nine pinned public packages
+        shell: pwsh
+        run: |
+          $pkg = Join-Path $env:RUNNER_TEMP 'trajectory-lake'
+          New-Item -ItemType Directory -Path $pkg | Out-Null
+          Copy-Item -LiteralPath 'lean-toolchain' -Destination $pkg
+          $manifest = Get-Content -LiteralPath 'lake-manifest.json' -Raw | ConvertFrom-Json -AsHashtable
+          $manifest.packages = @($manifest.packages | Where-Object { $_.name -ne 'GRH' })
+          $manifest | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath (Join-Path $pkg 'lake-manifest.json') -Encoding utf8NoBOM
+          @('name = "erh"', '[[require]]', 'name = "mathlib"', 'git = "https://github.com/leanprover-community/mathlib4"', 'rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"') | Set-Content -LiteralPath (Join-Path $pkg 'lakefile.toml') -Encoding utf8NoBOM
+          Push-Location -LiteralPath $pkg
+          try {
+            lake exe cache get Mathlib
+            if ($LASTEXITCODE -ne 0) { throw 'Mathlib cache installation failed' }
+          } finally { Pop-Location }
+      - name: Rebuild and replay signed pairs and the minimal compositum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $asset = 'step5-cylinder-suppliers-4.35.0-windows.7z'
+          gh release download 'step5-native-ports-20261210' --repo $env:GITHUB_REPOSITORY --pattern $asset --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder supplier download failed' }
+          $packet = Join-Path $env:RUNNER_TEMP 'suppliers'
+          7z x -y "-o$packet" (Join-Path $env:RUNNER_TEMP $asset) | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder packet extraction failed' }
+          $lean = (elan which lean).Trim()
+          if ((Get-FileHash -LiteralPath $lean).Hash -ne 'ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea') { throw 'Unexpected native compiler binary' }
+          python -X utf8 verification/formal-target-integration/local/prime-pairs/replay_pairs.py --lane ${{ matrix.lane }} --packet $packet --lean $lean --packages "$env:RUNNER_TEMP/trajectory-lake/.lake/packages" --out "$env:RUNNER_TEMP/trajectory"
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder verification failed' }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: signed-prime-pair-windows-${{ matrix.lane }}
+          path: |
+            ${{ runner.temp }}/trajectory/logs
+            ${{ runner.temp }}/trajectory/receipt.json
+            ${{ runner.temp }}/trajectory/Hosted*.lean
+          retention-days: 30
+          if-no-files-found: warn

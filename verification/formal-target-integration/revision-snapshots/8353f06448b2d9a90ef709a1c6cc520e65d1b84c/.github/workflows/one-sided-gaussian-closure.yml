@@ -1,0 +1,196 @@
+name: Check the one-sided Gaussian closure
+
+on:
+  push:
+    branches: [proof/one-sided-gaussian-closure]
+    paths:
+      - 'verification/one-sided-field/**'
+      - '.github/workflows/one-sided-gaussian-closure.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: one-sided-gaussian-closure
+  cancel-in-progress: false
+
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the existing pinned Landau sources and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/one-sided-field/dependencies"
+          python3 verification/stable-discriminant23-frontier/fetch_landau.py
+          python3 verification/stable-discriminant23-frontier/fetch_landau.py --manifest verification/stable-gaussian-pair-upstream/source-inputs.json
+          python3 verification/stable-discriminant23-frontier/fetch_landau.py --manifest verification/stable-gaussian-pair-landau/source-inputs.json
+          lean --version | tee "$RUNNER_TEMP/one-sided-field/lean-version.txt"
+          lake exe cache get | tee "$RUNNER_TEMP/one-sided-field/mathlib-cache.log"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+          test "$(git -C .lake/packages/GRH rev-parse HEAD)" = 72fead102f663d5c7a407964a13dc0cf9d977207
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        id: proof-cache
+        with:
+          path: |
+            .lake/build
+            .lake/packages/GRH/grh-compact/.lake/build
+          key: gaussian-closure-linux-435-388230f-v1
+      - name: Build only the imported proof dependencies, in order
+        shell: bash
+        env:
+          PROOF_CACHE_HIT: ${{ steps.proof-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import tomllib
+
+          repo = Path.cwd()
+          sys.path.insert(0, str(repo / "verification/stable-release"))
+          from clean_replay import IMPORT, MEMORY_MIB, digest, linux_memory_limits, run_logged
+
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "one-sided-field"
+          logdir = evidence / "dependencies"
+          config = tomllib.loads((repo / "lakefile.toml").read_text())
+          owners = {}
+          for library in config["lean_lib"]:
+              names = [*library.get("roots", [library["name"]]),
+                       *(name for name in library.get("globs", []) if not name.endswith((".+", ".*")))]
+              for name in dict.fromkeys(names):
+                  source = Path(library.get("srcDir", ".")) / Path(*name.split(".")).with_suffix(".lean")
+                  if name in owners:
+                      raise RuntimeError(f"Multiple source owners: {name}")
+                  owners[name] = repo / source
+          upstream = repo / ".lake/packages/GRH/grh-compact/src"
+          external = {"Init", "Lean", "Std", "Mathlib", "Batteries", "Aesop", "Qq",
+                      "Cli", "ProofWidgets", "ImportGraph", "LeanSearchClient", "Plausible"}
+          ordered = {}
+          pending = set()
+
+          def visit(name):
+              if name in ordered:
+                  return
+              if name in pending:
+                  raise RuntimeError(f"Import cycle: {name}")
+              if name in owners:
+                  source, package = owners[name], ""
+              else:
+                  source = upstream / Path(*name.split(".")).with_suffix(".lean")
+                  if source.is_file():
+                      package = "GRH"
+                  elif name.split(".", 1)[0] in external:
+                      return
+                  else:
+                      raise RuntimeError(f"No pinned source owner: {name}")
+              source = source.resolve(strict=True)
+              pending.add(name)
+              for line in IMPORT.findall(source.read_text(encoding="utf-8-sig")):
+                  for dependency in line.split("--", 1)[0].split():
+                      visit(dependency)
+              pending.remove(name)
+              ordered[name] = (source, package)
+
+          for target in ("GaussianPrimeOnlyWindow", "CompactDirichletFieldLink"):
+              visit(target)
+          (evidence / "dependency-plan.json").write_text(json.dumps([
+              {"module": name, "package": package, "source": str(source.relative_to(repo)),
+               "sha256": digest(source)}
+              for name, (source, package) in ordered.items()
+          ], indent=2) + "\n")
+          print(f"Building {len(ordered)} imported modules sequentially.", flush=True)
+          with linux_memory_limits(repo / "lakefile.toml", MEMORY_MIB["field"]):
+              if os.environ.get("PROOF_CACHE_HIT") == "true":
+                  print("Validating the complete cached dependency closure.", flush=True)
+                  run_logged([
+                      "lake", "build", "+GaussianPrimeOnlyWindow:olean",
+                      "+CompactDirichletFieldLink:olean"
+                  ], repo, logdir / "cached-targets.log", timed=True)
+              else:
+                  for index, (name, (_, package)) in enumerate(ordered.items(), 1):
+                      print(f"[{index}/{len(ordered)}] {package or 'ERH'} {name}", flush=True)
+                      target = f"@{package}/+{name}:olean" if package else f"+{name}:olean"
+                      run_logged(["lake", "build", target], repo, logdir / f"{name}.log", timed=True)
+          PY
+          git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: steps.proof-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .lake/build
+            .lake/packages/GRH/grh-compact/.lake/build
+          key: gaussian-closure-linux-435-388230f-v1
+      - name: Ask Lean to check the one-file argument and final field target
+        shell: bash
+        run: |
+          set -euo pipefail
+          source=verification/one-sided-field/OneSidedFieldClosure.lean
+          git rev-parse HEAD | tee "$RUNNER_TEMP/one-sided-field/commit.txt"
+          sha256sum "$source" | tee "$RUNNER_TEMP/one-sided-field/source.sha256"
+          lake env lean -j1 -M11000 --tstack=65536 --root=verification/one-sided-field \
+            -o "$RUNNER_TEMP/one-sided-field/OneSidedFieldClosure.olean" "$source" \
+            2>&1 | tee "$RUNNER_TEMP/one-sided-field/lean-verdict.log"
+      - name: Read the previous Hu transport diagnostics
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: hu-native-provider-diagnostics-47328804222
+          path: ${{ runner.temp }}/one-sided-field/prior-diagnostics/hu
+          github-token: ${{ github.token }}
+          run-id: 47407847312
+      - name: Read the previous AxiomMath transport diagnostics
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: axiom-main-native-diagnostics-47328804222
+          path: ${{ runner.temp }}/one-sided-field/prior-diagnostics/axiommath
+          github-token: ${{ github.token }}
+          run-id: 47408593069
+      - name: Show the recorded transport errors
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP']) / 'one-sided-field/prior-diagnostics'
+          for provider in ('hu', 'axiommath'):
+              logs = sorted((root / provider).rglob('transport.log'))
+              if not logs:
+                  print(f'{provider}: transport.log was not downloaded.')
+              for path in logs:
+                  print(f'::group::{provider}: {path.relative_to(root)}')
+                  print(path.read_text(encoding='utf-8', errors='replace')[-30000:])
+                  print('::endgroup::')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: one-sided-field-verdict-${{ github.sha }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/one-sided-field

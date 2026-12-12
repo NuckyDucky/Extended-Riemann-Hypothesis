@@ -1,0 +1,43 @@
+name: ERH ordered mass Lean repair only
+on:
+  push:
+    branches: [research/ordered-mass-lean-repair-20261208, research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/erh-ordered-mass-lean-repair.yml'
+      - 'verification/ordered-mass-cylinder/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    name: Repair A-${{ matrix.index }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1,2]
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile and replay corrected modules
+        run: lake env bash verification/ordered-mass-cylinder/formal.sh "$RUNNER_TEMP/evidence" ${{ matrix.index }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: ordered-mass-repair-A-${{ matrix.index }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
+          retention-days: 30
+          include-hidden-files: true
