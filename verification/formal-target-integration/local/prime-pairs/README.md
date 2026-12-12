@@ -153,4 +153,52 @@ Alpöge's Dirichlet theorem supplies Dedekind RH for the maximal abelian subfiel
 
 ### Windows replay
 
-The native plan has 23 modules with 115 named checks. The hosted arithmetic lane additionally checks Motion, while the full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
+The native plan has 30 modules with 188 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
+
+## Quotients, the sextic field and quaternion paint
+
+For a finite Galois group $G$ with derived subgroup $D$, let
+$$C_G(g)=[G:D]\mathbf1_{g\in D}-|G|\mathbf1_{g=1}.$$
+For a surjection $f:G\to H$ and any weights $A(g)$, the theorem `quotient_residual_formula` gives the exact identity
+$$
+\sum_g C_G(g)A(g)=\sum_g C_H(f(g))A(g)+
+ \sum_g(C_G(g)-C_H(f(g)))(A(g)-u(f(g))).
+$$
+The comparison $u$ can be chosen separately for every fiber. When $H$ is abelian the first term is zero. A nonabelian $G$ has two elements with the same abelian image and opposite signs. In contrast, every required overfield restricts onto the actual nonabelian Galois group of $W$. The arithmetic specialization `transfer_weighted_primes` states the four splitting rules it requires explicitly.
+
+On each selected subset of a square-block window, form the difference of the two signed gains for the overfield and $W$. If the sextic estimate holds on arbitrarily late windows and this difference has the required one-sided bound on every sufficiently late window of some fixed relative width, the budgets synchronize. Use the smaller of the two widths, apply the two estimates at half the desired exponent and absorb the factor two. This is a sufficient test for the remaining fields. Its two arithmetic estimates are open.
+
+### Four conjugate paints
+
+For the minimal compositum define $b$ to be twice the signed sextic coefficient, optionally multiplied by the window weight. For units modulo 12 let $s,t$ be the nontrivial character signs modulo 3 and 4. Represent the four twists by
+$$Q=b(1+s i+t j-st k).$$
+For $p\equiv1,5,7,11\bmod12$ the respective conjugators of the first paint are $1,j,i,k$. With $Q=w+xi+yj+zk$, the ordered difference is $iQj-jQi=2z+2wk$. The commutators with $(\sqrt3+j)/2$ and $(\sqrt3-i)/2$ supply the other two coordinates. The real-linear reading $w+x+y-z$ is $4b$ on residue 1 and zero on the other three. The theorem `field_window` recovers the actual upper-field shell score for every integer cutoff at least 46 on this compositum.
+
+The finite display uses the project cubic move. The four labels are fixed in each test packet. Equal weights cancel the correction. At logarithmic weights the correction in residue order $1,5,7,11$ is
+$$4\log(p_5p_7p_{11}/p_1^3).$$
+It is strictly negative for $(829,821,691,719)$ and strictly positive for $(829,1097,883,1151)$. These are selected subsets of two shells. The global estimate requires control over the actual selected gains, including their weights and overlaps.
+
+- `SignedPrimePairProjection.lean` proves the quotient identities and the restriction onto the sextic group.
+- `SignedPrimePairLifts.lean` proves the synchronization theorem and the obstruction if the supplied statement fails under the sextic budget.
+- `SignedPrimePairTwistPaint.lean` reads the minimal compositum with the three quaternion probes.
+- `SignedPrimePairPaintPackets.lean` checks the two finite packets with the cubic classifier.
+
+## Fourth reading, signed turns and the spire clock
+
+The fourth reading is the mixed contrast of the four residue totals in the order $1,5,7,11$. In the $i+j-k$ orientation write
+$$
+(S,X,Y,-M)=(a+b+c+d,\ a-b+c-d,\ a+b-c-d,\ -a+b+c-d).
+$$
+Then $M=a-b-c+d$, $S+X+Y+M=4a$ and $SM-XY=4(ad-bc)$. A perturbation $(t,-t,-t,t)$ preserves the first three readings and changes the fourth by $4t$. In the **full cubic display** shell $131/2<p\le131$ only $71,73,101,127,131$ have nonzero weights. The first three total $2\log(73^3\cdot127/(101^2\cdot71\cdot131))<0$. Including $M$ gives $8\log73>0$. This is a display certificate. The separate theorem for the degree-24 field uses its actual signed prime coefficients.
+
+The quaternion lift uses $h=(1+i+j-k)/2$ from the recorded turn and $\ell=(i-j)/\sqrt2$. It has $\ell^2=h^3=-1$ and $\ell h\bar\ell=\bar h$. The mirror interchanging $i$ and $j$ sends $q$ to $\ell\bar q\bar\ell$. It reverses multiplication. Thus the commutator transforms with an extra minus under this reflection. A quaternion commuting with both $i$ and $j$ cannot square to $-1$.
+
+Two rotated axes determine the unit quaternion up to the pair $q,-q$. Retain one additional bit, the sign of $w+2x+4y+8z$. Lean verifies that this functional is nonzero on all twelve words $\pm h^r,\ \pm\ell h^r$ with $r=0,1,2$, and that the signed reading recovers each word's quaternion. This bit is supplied during transport. No choice of sign can reconstruct the order of an arbitrary product after the individual steps have been discarded.
+
+The spire module embeds the four proof bodies from the archived stable Super Zeta prime-cylinder Mellin file with fully qualified audit names. For arbitrary modulus tests the four signed Mellin cells select the intersection exactly, even at a Dottie height. This is a finite linear identity. A residue test modulo an arbitrary integer need not be a multiplicative character.
+
+For log step $d\ne0$ and period $p>0$, use $H=2\pi k/(p d)$ and $T=H/2$ in the project's spectral input $1/2+2iT$. After $j$ phase steps the return condition is $p\mid jk$. Two one-winding clocks return together at multiples of their least common multiple. Setting $T=H$ instead squares the phase. This erases the two-cycle, reverses the three-cycle and makes a 320-step clock return in 160 steps. These are phase calculations at the specified log step. A claim about a nonlinear orbit requires its own period and winding data, and no equality between a prime gap and that step is assumed.
+
+- `SignedPrimePairFourth.lean` checks the missing contrast, reflection law and sign change.
+- `SignedPrimePairLiftPaint.lean` proves the signed reconstruction.
+- `SignedPrimePairSpire.lean` proves the modular intersection and Mellin clock normalization.

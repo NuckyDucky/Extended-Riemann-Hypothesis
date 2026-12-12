@@ -86,6 +86,8 @@ def main():
             break
     sources[shared] = 8
     sources[hosted(shared.parent, "Strip", "SignedPrimePairTower", "HostedSharedPairs")] = 2
+    sources[HERE.parent / "liu-step5/CommutatorSplitPushforward.lean"] = 3
+    sources[hosted(shared.parent, "Projection", "SignedPrimePairERH", "HostedSharedPairs")] = 13
     common = {"SignedPrimePairCells", "SignedPrimePairArea", "SignedPrimePairDistance"}
     arithmetic = {"SignedPrimePairMotion", "SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
                   "SignedPrimePairSmallShell", "SignedPrimePairSupport", "HostedLiuSuffix", "HostedPairWitness"}
