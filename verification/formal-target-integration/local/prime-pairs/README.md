@@ -153,7 +153,7 @@ Alpöge's Dirichlet theorem supplies Dedekind RH for the maximal abelian subfiel
 
 ### Windows replay
 
-The native plan has 30 modules with 188 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
+The native plan has 31 modules with 194 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
 
 ## Quotients, the sextic field and quaternion paint
 
@@ -202,3 +202,15 @@ For log step $d\ne0$ and period $p>0$, use $H=2\pi k/(p d)$ and $T=H/2$ in the p
 - `SignedPrimePairFourth.lean` checks the missing contrast, reflection law and sign change.
 - `SignedPrimePairLiftPaint.lean` proves the signed reconstruction.
 - `SignedPrimePairSpire.lean` proves the modular intersection and Mellin clock normalization.
+
+## Recovering signed prime marks on the cylinder
+
+For the unnormalized twist $Q=b(1+s i+t j-st k)$ record the two real numbers
+$$u=(Qi\bar Q)_k=-4tb^2,\qquad v=(Qj\bar Q)_i=4stb^2$$
+and the bit $[w+2x+4y+8z>0]$ for $Q=w+xi+yj+zk$. This bit is set precisely when $M=-z$ is negative. Read $|M|=\sqrt{|v|}/2$. When $v$ is nonzero, recover $t$ from the sign of $-u$, $d=st$ from the sign of $v$ and then
+$$Q=(dM,tM,dtM,-M).$$
+At zero the formula returns zero with either sign convention. The data retain the magnitude because the measurements use the original scaled quaternion. Changing the sign of $b$ preserves both measurements and reverses the bit whenever $b\ne0$.
+
+In the cubic display, $71$ and $127$ are turns. Both add to $S$. The former adds to $M$ and the latter subtracts from it. These directions describe the chosen signed sum. They do not distinguish the two orientations of a cubic turn, whose coefficients agree.
+
+In `SignedPrimePairMoon.lean`, `decode_twist` recovers each of the original weighted marks for every real mass. `decode_field_window` sums the decoded readings to obtain the degree-24 field score for every integer $m\ge46$ and the supplied place choices. This theorem requires the observations before aggregation. It provides no cancellation estimate on its own.

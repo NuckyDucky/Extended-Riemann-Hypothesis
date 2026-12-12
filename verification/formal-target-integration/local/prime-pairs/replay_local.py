@@ -23,7 +23,7 @@ MODULES = {"LiuTauCetiCeiling": 4, **{"SignedPrimePair" + k: n for k, n in [
     ("Motion", 7), ("Riesz", 10), ("Blocks", 5), ("Variation", 5), ("BlockERH", 5),
     ("Grounding", 6), ("Selection", 5),
     ("Projection", 13), ("Lifts", 4), ("TwistPaint", 12), ("PaintPackets", 5),
-    ("Fourth", 10), ("Spire", 12), ("LiftPaint", 17)]}}
+    ("Fourth", 10), ("Spire", 12), ("LiftPaint", 17), ("Moon", 6)]}}
 
 
 def require(test, message):
