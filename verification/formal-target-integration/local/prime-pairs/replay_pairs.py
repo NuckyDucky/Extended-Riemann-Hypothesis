@@ -76,7 +76,7 @@ def main():
     green.require(not out.exists(), "Choose a new output directory")
     shared = shared_source(out.parent / (out.name + "-sources"))
     sources = {HERE / f"SignedPrimePair{k}.lean": n for k, n in
-               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 7), ("Count", 5), ("SmallShell", 3), ("Support", 5)]}
+               [("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3), ("Peaks", 7), ("Count", 5), ("SmallShell", 3), ("Support", 5), ("Motion", 7)]}
     sources[suffix_source(shared.parent)] = 2
     sources[hosted(shared.parent, "Witness", "LiuStepFive", "HostedLiuSuffix")] = 4
     for src, n in green.REPLAY_SOURCES.items():
@@ -87,7 +87,7 @@ def main():
     sources[shared] = 8
     sources[hosted(shared.parent, "Strip", "SignedPrimePairTower", "HostedSharedPairs")] = 2
     common = {"SignedPrimePairCells", "SignedPrimePairArea", "SignedPrimePairDistance"}
-    arithmetic = {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
+    arithmetic = {"SignedPrimePairMotion", "SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
                   "SignedPrimePairSmallShell", "SignedPrimePairSupport", "HostedLiuSuffix", "HostedPairWitness"}
     if args.lane != "all":
         sources = {src: n for src, n in sources.items()
@@ -132,7 +132,7 @@ def main():
                                         "objectSha256": green.sha256(obj), "audited": count}
             (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
         except RuntimeError as exc:
-            if name not in {"SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
+            if name not in {"SignedPrimePairMotion", "SignedPrimePairEnergy", "SignedPrimePairPeaks", "SignedPrimePairCount",
                             "HostedLiuSuffix", "HostedPairWitness", "SignedPrimePairSmallShell", "SignedPrimePairSupport"}:
                 raise
             print(f"Independent check failed for {name}: {exc}", file=sys.stderr, flush=True)

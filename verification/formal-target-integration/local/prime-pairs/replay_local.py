@@ -9,6 +9,7 @@ import subprocess
 import sys
 from datetime import datetime
 from time import monotonic
+from native_paths import merge_new
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -18,7 +19,9 @@ LEAN_SHA = "ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea"
 MODULES = {"LiuTauCetiCeiling": 4, **{"SignedPrimePair" + k: n for k, n in [
     ("Cells", 6), ("Area", 5), ("Distance", 4), ("Energy", 3),
     ("Peaks", 7), ("Count", 5), ("ERH", 4), ("Readings", 6), ("Endgame", 5),
-    ("Tower", 6), ("Strip", 2), ("SmallShell", 3), ("Support", 5), ("Witness", 4), ("Linked", 3)]}}
+    ("Tower", 6), ("Strip", 2), ("SmallShell", 3), ("Support", 5), ("Witness", 4), ("Linked", 3),
+    ("Motion", 7), ("Riesz", 10), ("Blocks", 5), ("Variation", 5), ("BlockERH", 5),
+    ("Grounding", 6), ("Selection", 5)]}}
 
 
 def require(test, message):
@@ -91,7 +94,12 @@ def execute(args):
     env = os.environ.copy()
     for k in ("LEAN_SRC_PATH", "LEAN_SYSROOT", "ERH_BATCH_MODULE", "ERH_BATCH_OLEAN", "PYTHONOPTIMIZE"):
         env.pop(k, None)
-    paths = [str(objects), *checkpoint_paths(root, spec)]
+    # Lean resolves the first directory for a namespace. The Liu and GRH
+    # checkpoints each own a distinct subset of New. Keep both in view.
+    ns = run / "namespaces"
+    entries = merge_new(root, ns)
+    (run / "namespace-sha256.json").write_text(json.dumps(entries, indent=2) + "\n", encoding="utf8")
+    paths = [str(objects), str(ns), *checkpoint_paths(root, spec)]
     env.update(PYTHONUTF8="1", LEAN_PATH=os.pathsep.join(paths), LEAN_NUM_THREADS=str(args.threads))
     (run / "import-roots.txt").write_text("\n".join(paths) + "\n", encoding="utf8")
     def call(command, logfile, extra=None):
@@ -105,7 +113,11 @@ def execute(args):
         return output
     version = call([lean, "--version"], "version.log")
     require("version 4.35.0" in version, version)
+    if args.check_paths:
+        print("CHECKPOINT_LAYOUT_PASS", len(paths), "roots. No proof has been replayed.", flush=True)
+        return
     result = {"compiler": version, "memoryMiB": args.memory, "threads": args.threads,
+              "namespaceManifest": digest(run / "namespace-sha256.json"),
               "checker": digest(CHECKER), "environment": digest(data), "modules": {}, "complete": False}
     failed = set()
     for name, expected in MODULES.items():
@@ -148,6 +160,7 @@ if __name__ == "__main__":
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--memory", type=int, default=16384, help="Lean memory threshold in MiB")
     parser.add_argument("--check-plan", action="store_true", help="Static source check only")
+    parser.add_argument("--check-paths", action="store_true", help="Check native paths and compiler without replay")
     options = parser.parse_args()
     plan()
     if not options.check_plan:

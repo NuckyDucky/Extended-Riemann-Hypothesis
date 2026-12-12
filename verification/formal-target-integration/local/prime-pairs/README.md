@@ -107,3 +107,50 @@ The separate program `check-form-shells.cjs` assigns the two quadratic-form coef
 | 254,803,968–2,147,483,647 | 17,288,105 | 1.271 | 1,186,326,241 |
 
 In `SignedPrimePairSupport.lean`, any positive peak at any $H\ge1$ on this residue class requires $(S_m)_+^2>7D_m$. For $H<3$, the only nonzero pairs at distance at most $H$ are diagonal, so positivity forces $S_m^2>(4H+3)D_m$. For $H\ge3$ the general bound already suffices. Thus no shell in this finite form calculation contributes for any positive integer separation. The archived degree-24 cubic comparison covers primes from 262,144 through 254,803,968. The other ranges rely on the form calculation alone. These finite programs are separate from Lean's abstract implications.
+
+## Twice-square blocks and the abelian base
+
+Use the **prime-only** signed mask from `SignedPrimePairReadings.lean`. Write $R_f$ for its Tau Ceti Riesz reading. For positive integers $n$ put
+$$
+C_f(n)=R_f(2n)/(2n)-R_f(n)/(2n),\quad
+\Delta_k=C_f(k^2)-C_f((k-1)^2).
+$$
+The two even and odd shell terms have the same half-cutoff. Pairing them and telescoping gives
+$$
+\Delta_k=\sum_{m=2(k-1)^2}^{2k^2-1}\frac{S_m}{m(m+1)}.
+$$
+Thus four Riesz evaluations recover a **signed weighted mean** after division by $1/(2(k-1)^2)-1/(2k^2)$. A high mean forces at least one high shell and hence an actual Liu suffix discrepancy there.
+
+For $k=\lfloor\sqrt{m/2}\rfloor\ge2$, assign the mean of the preceding block to $m$. Retain the original score below 8. With $D=d_B+d_L$, $0\le U\le V$, the error in the positive area at exponent $1/2$ is at most
+$$
+(1/2+(16DV)^2)(V-U).
+$$
+The error is polynomial in $U$ at a fixed relative width. The original and block cofinal area conditions are equivalent. Their failure means that one exponent in $(0,1/2)$ exceeds its budget on **every sufficiently late** window for each fixed positive relative width. The start threshold may depend on the width.
+
+### The open estimate
+
+For each required field and each $0<\kappa<1/2$, seek some fixed $\delta>0$ and arbitrarily large $U$ such that, with $V=(1+\delta)U$,
+$$
+\sum_{k\in I(U,V)}12k[\Delta_k]_+ \le e^{\kappa U}.
+$$
+Here $I(U,V)$ is the set of distinct block indices of the integer cutoffs in the window. The estimate suffices for the supplied ERH statement. Equivalently, bound the signed sum over **every subset** of $I(U,V)$ with the same budget and the same chosen window. The subset of positive increments attains the maximum. The estimate itself remains open.
+
+The finite script `check-block-cancellation.py` tests the cubic labels $8(1-\#\{x\bmod p:x^3=x+1\})$ on primes $p\equiv1\bmod 12$. The exact rational log enclosures for $k=21,22,23$ give weighted net change between $-4.180$ and $-4.179$ and positive variation between $3.132$ and $3.133$. The script checks the formula by both direct and compressed summation. This calculation is independent of the abstract Lean proofs.
+
+### What remains if a field resists this estimate
+
+Alpöge's Dirichlet theorem supplies Dedekind RH for the maximal abelian subfield $B$. Its mixed-theta continuation is nonzero throughout $1/2<\Re w<1$. Division by that continuation preserves zeros of the upper-field continuation there. The theorem `supplied_erh_iff_remaining_fields` limits the remaining relative nonvanishing test to nonabelian overfields with persistent block excess, many peak cells and no distant-pair budget, on $1/2<\Re w\le7/8$, $\Im w\ge0$. Failure of a sufficient arithmetic test alone gives no zero.
+
+| File suffix | Checked content |
+| --- | --- |
+| Motion | Shell displacement and area transfer |
+| Riesz | Four endpoint readings, block mean and Liu suffix witness |
+| Blocks | Twice-square comparison, two-way transfer and negation |
+| Variation | Sufficient positive variation estimate |
+| BlockERH | Supplied target and same-field failure implications |
+| Grounding | Abelian base nonvanishing and residual field equivalence |
+| Selection | Exact equivalence to uniform signed subset tests |
+
+### Windows replay
+
+The native plan has 23 modules with 115 named checks. The hosted arithmetic lane additionally checks Motion, while the full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
