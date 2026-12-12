@@ -25,7 +25,9 @@ MODULES = {"LiuTauCetiCeiling": 4, **{"SignedPrimePair" + k: n for k, n in [
     ("Projection", 13), ("Lifts", 4), ("TwistPaint", 12), ("PaintPackets", 5),
     ("Fourth", 10), ("Spire", 12), ("LiftPaint", 17), ("Moon", 6)]},
     "CylinderOrientation": 6, "CylinderTriplePaint": 12,
-    "CylinderIntegerPlanes": 3, "CylinderComplexReadout": 7}
+    "CylinderIntegerPlanes": 3, "CylinderComplexReadout": 7,
+    "CylinderOrderedPaint": 20, "SignedPrimePairFixedWindow": 9,
+    "SignedPrimePairSexticCorrection": 8, "SignedPrimePairRatio": 5, "SignedPrimePairCluster": 7}
 
 
 def require(test, message):

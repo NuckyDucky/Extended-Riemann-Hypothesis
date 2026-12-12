@@ -153,7 +153,7 @@ Alpöge's Dirichlet theorem supplies Dedekind RH for the maximal abelian subfiel
 
 ### Windows replay
 
-The native plan has 35 modules with 222 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
+The native plan has 40 modules with 271 named checks. The hosted arithmetic lane checks Motion. The hosted tower lane checks Projection with the audited tower imports. The full link uses the native checkpoint. The launcher copies the separate GRH and Liu parts of the New namespace into a fresh output directory, rejects conflicting files and records hashes. Allow about 1.2 GiB of extra disk for this copy. Run one instance at a time. The optional `--check-plan` and `--check-paths` switches check the source plan and native checkpoint layout respectively. Neither switch performs kernel replay.
 
 ## Quotients, the sextic field and quaternion paint
 
@@ -241,3 +241,43 @@ The project convention for the direction of a cubic turn depends on the least di
 - `CylinderTriplePaint.lean` checks the frame, complex coordinates, energy split and real tie.
 - `CylinderIntegerPlanes.lean` proves the descent.
 - `CylinderComplexReadout.lean` connects the descent, three projections, actual field score and log-weighted shell.
+
+## Rebound beyond the original scan
+
+The reported upper bounds 6.991, 1.947 and 1.271 were computed on three disjoint finite ranges. The next experiment isolates a shell at $m=13\,360\,686\,397$ where the ratio $R_m=(S_m)_+^2/D_m$ is enclosed between 1.720203 and 1.720204. The value stays above 1.271 from 13,322,851,466 through 13,420,852,705. The first states outside both ends have directed upper bounds below 1.271. This run contains 98,001,240 integer cutoffs. Adjacent cutoffs reuse most of the same primes.
+
+For this display, only primes congruent to 1 modulo 12 contribute. Remove the common factor 8. The active weights are $+\log p$ for either turn and $-2\log p$ for a fixed mark. A swap contributes zero. The shell contains 24,197,833 turns and 12,093,339 fixed marks, leaving a surplus of 11,155. With the logarithms replaced by one, the ratio is
+$$
+\frac{11155^2}{24197833+4\cdot12093339}\approx1.714648 .
+$$
+Already at the preceding cutoff the log-weighted ratio exceeds 1.719891. The change at the reported cutoff is one turn entering. The run above 1.271 begins with the exit of fixed prime 6,661,425,733. It ends at the exit of turn prime 6,710,426,353. Neither boundary event explains the size of the interior surplus.
+
+An interval of closed width 246 has at most 21 candidates in one residue class modulo 12. Even removing any 750 active primes from the witness shell leaves its ratio above 1.271. The Lean implication uses the three numerical inputs $S/8\ge257068$, $D/64\le38416436000$ and $w_p/8\le47$. The external integer calculation checks those inputs. It also yields a direct conservative guarantee for 774 deletions.
+
+### How to reproduce the finite check
+
+Run the Windows launcher in the rebound folder with Node.js and the MSVC 2022 x64 tools. It writes a new mask of about 342 MiB and the reports under results. The search is exploratory. The integer check and separate cubic classifier verify the selected interval.
+
+1. Enumerate the two quadratic forms and sieve the progression. Look for a large value in the state changes through $2^{34}-1$ using floating point. No claim of global maximality is needed.
+2. Recompute the witness shell and walk in both directions until crossing 1.271. Use directed integer bounds at scale $2^{34}$ for logarithms and its square for the diagonal. After binary reduction the short final log increment is bounded using $r/(t+r)\le\log(1+r/t)\le r/t$. All sums and comparisons at the threshold use integers. Every entry and exit uses the same endpoints.
+3. Independently sieve the progression in segments. Compute $X^p-X$ modulo $X^3-X-1$ over the prime field. A zero remainder identifies complete splitting. For a nonzero remainder the multiplication determinant distinguishes a shared root from a three-cycle. The classifier agrees with every mask entry in the test interval $(2^{32},2^{34}-1]$, including 139,911,120 primes congruent to 1 modulo 12. The witness alone has 72,587,480 such primes. The prime sieve and arithmetic checks run outside the Lean kernel.
+
+The observed run is not a peak in the formal sense for this field. The existing support theorem rules out a positive peak when $R_m\le7$ and the band width is at least one. The new work checks what would follow from an eventual ratio bound for each field. If $R_m\le C$ throughout the cells of $[U,V]$, then
+$$
+A_+(U,V)\le\sqrt C(d_B+d_L)V(V-U).
+$$
+At fixed relative width this grows at most quadratically in $U$. That is sufficient for the exponential budgets. It does not assert that the undamped positive area is finite over the entire half-line. A failing Galois field would force some fixed $\kappa>0$ with more than $\exp((1/2+\kappa/2)U)$ cells above ratio $\exp(\kappa U)$ on every sufficiently late window of each fixed positive relative width.
+
+## Fixed windows and ordered paints
+
+Let $x_k,y_k$ be the signed block gains of the overfield and sextic. Pay the common part $\min((x_k)_+,(y_k)_+)$ once. Write $E(f,g)$ for the sum of $[(x_k)_+-(y_k)_+]_+$ over exactly those blocks. Then $V_f-V_g=E(f,g)-E(g,f)$. The identity uniquely fixes the net correction. It permits subtracting genuine losses before imposing a bound. A preselected sextic schedule at exponent $\kappa/2$ can be shared across all fields. Failure of the supplied statement would force one field and one exponent for which the net gain exceeds $\exp(\kappa U/2)$ on **every sufficiently late good sextic window** at each fixed width. Good windows must be established independently for this assertion to be nonvacuous.
+
+The sextic maximal abelian base is the discriminant −23 quadratic field. In the minimal compositum and for $m\ge46$, put $b_p=2c_p\log p$ for the true sextic field weight, where $c_p$ is the raw signed coefficient. The upper field weight is $4b_p$ in class 1 modulo 12 and zero otherwise. Its difference from the sextic weight is $3b_p$ or $-b_p$, giving the absolute estimate $3\sum|b_p|$ for this field pair on the same shell. No universal signed cancellation rate follows just by taking absolute values.
+
+For the three normals the score is $2\Re(nQm)$. The full product recovers the paint via $Q=n(nQm)m$. The mirrored frame has $cQb=mQo$ and $|nQm-mQo|^2=3|C|^2$. Under a full mirror the scalar score stays fixed while the $i$ component of the difference changes sign. Reversing the order alone gives $2\Re(mQn)=2w-\mathrm{upperRead}(Q)$. The products $iQj$ and $jQi$ always have equal length. The squared size of their half-difference minus that of their half-sum is $8(ad+bc)$ on the four residue totals. This vanishes for a single twist and is strictly negative in the full cubic shell at 131.
+
+- `CylinderOrderedPaint.lean` proves the ordered and reflected product identities.
+- `SignedPrimePairFixedWindow.lean` proves the schedule implication and fixed-field obstruction.
+- `SignedPrimePairSexticCorrection.lean` checks both field normalizations and the same-window bound.
+- `SignedPrimePairRatio.lean` proves the ratio area estimate and failure criterion.
+- `SignedPrimePairCluster.lean` proves the support and removal implications with explicit numerical premises.
