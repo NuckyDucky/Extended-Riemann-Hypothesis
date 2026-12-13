@@ -234,7 +234,10 @@ def main():
         require(not obj.exists() and not (packet / 'objects' / path).exists(), f'Shadowed {name}')
         digest = sha(src)
         root = out / 'upstream' if upstream else src.parent
-        flags = ['-j1', '-M10000', '--tstack=65536', '-DwarningAsError=true']
+        # This supplier enumerates the full 829 and 853 examples via decide +kernel.
+        # On the hosted image its live allocations can exceed the 10 GB process cap.
+        memory = [] if name == 'CylinderWeilTrace' else ['-M10000']
+        flags = ['-j1', *memory, '--tstack=65536', '-DwarningAsError=true']
         if upstream:
             flags = ['-j1', '-M4500', '--tstack=400000', '-DautoImplicit=false',
                      '-DrelaxedAutoImplicit=false', '-DmaxSynthPendingDepth=3',
@@ -248,7 +251,7 @@ def main():
         require('sorryAx' not in result and "uses 'sorry'" not in result, name)
         audited = None if upstream else audit(name, src, result)
         replay_env = dict(env, ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(obj))
-        replay = green.run([lean, '-j1', '-M10000', '--tstack=65536',
+        replay = green.run([lean, '-j1', *memory, '--tstack=65536',
                             '-DwarningAsError=true', str(green.REPLAY)], replay_env, replay_log)
         require(replay == 'KERNEL_REPLAY ' + name and digest == sha(src), name)
         receipt['modules'][name] = dict(sourceSha256=digest, objectSha256=sha(obj),
