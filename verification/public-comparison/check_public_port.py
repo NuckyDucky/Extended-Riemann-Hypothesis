@@ -1,4 +1,4 @@
-"""Check only intermediate public comparison lemmas with our Lean 4.35 Mathlib pin."""
+"""Check selected public comparison lemmas with our Lean 4.35 Mathlib pin."""
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from pathlib import Path
 import hashlib
@@ -30,14 +30,25 @@ groups = {
     "primes":["Primes.Theorem","Primes.Digit.Exists","Comparison.CriticalLine"],
     "arithmetic":["Activation.Theorem"],
     "geometry":["Comparison.UnboundedGain"],
+    "strip":["LFunction.CriticalStrip"],
+    "abc":["OAI.NumberTheory.ABC.Main","OAI.NumberTheory.ABC.Rational.Reduction",
+           "OAI.NumberTheory.ABC.FiniteObstruction"],
+    "hoffman":["OAI.NumberTheory.Transcendence.MixedTate.HoffmanBasis"],
 }
 names = {
     "primes":["Primes.primeTarget","hasDigitPrimes","critical_line_of_comparison"],
     "arithmetic":["arithmeticBound"],
     "geometry":["gainLowerBound"],
+    "strip":["heckeCriticalStrip_of_criticalLine","artinCriticalStrip_of_criticalLine",
+             "CriticalLine.riemannHypothesis"],
+    "abc":["OAI.NumberTheory.ABC.abc.variants.lt_constant_mul",
+           "OAI.NumberTheory.ABC.Rational.reduction","OAI.NumberTheory.ABC.finite_obstruction"],
+    "hoffman":["OAI.NumberTheory.Transcendence.MixedTate.Hoffman.algebraicIndependent_pi_oddZeta"],
 }
 group = sys.argv[1]
-targets = [ns+x for x in groups[group]]
+def qualify(t):
+    return t if t.startswith("OAI.") else ns+t
+targets = [qualify(x) for x in groups[group]]
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 def path(base,n,ext):
@@ -115,7 +126,7 @@ print("result",len(ok),"errors",sorted(bad),"blocked",len(blocked),flush=True)
 if bad or len(ok)!=len(graph):
     sys.exit(1)
 audit=evidence/"Audit.lean"
-audit.write_text("".join(f"import {n}\n" for n in targets)+"".join(f"#print axioms {ns}{x}\n" for x in names[group]))
+audit.write_text("".join(f"import {n}\n" for n in targets)+"".join(f"#print axioms {qualify(x)}\n" for x in names[group]))
 r=subprocess.run([lean,"-j2",audit],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 (evidence/"axioms.log").write_bytes(r.stdout)
 print(r.stdout.decode(),flush=True)

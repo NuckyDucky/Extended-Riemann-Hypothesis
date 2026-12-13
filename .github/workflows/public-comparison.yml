@@ -19,11 +19,11 @@ jobs:
   check:
     name: Public ${{ matrix.part }} lemmas
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        part: [primes, arithmetic, geometry]
+        part: [primes, arithmetic, geometry, strip, abc]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -52,6 +52,10 @@ jobs:
           sparse-checkout: |
             lean/OAI/Analysis/AffineBernstein
             lean/OAI/LinearAlgebra/SpectralBooks
+            lean/OAI/LinearAlgebra/Determinant
+            lean/OAI/LinearAlgebra/Unitriangular
+            lean/OAI/RingTheory/AdditivePolynomial
+            lean/OAI/NumberTheory/ABC
             lean/OAI/NumberTheory/ExtendedRiemannHypothesis
             lean/OAI/NumberTheory/Transcendence
             lean/OAI/Probability/Perceptron
