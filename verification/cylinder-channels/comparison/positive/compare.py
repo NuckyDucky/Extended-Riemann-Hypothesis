@@ -5,7 +5,8 @@ For the original, use the closure-0.ndjson emitted by Trace.lean on the
 pinned upstream Main.lean compiled in its original scale environment as
 StandaloneOriginal. Alternatively supply the positive-scale closure followed
 by --uniform with the OrbitResidues closure or --guarded with the
-GuardedCylinder closure to compare all-field arguments in one environment. This does not compare types or theorem bodies.
+GuardedCylinder closure or --focused with the FocusedCylinder closure.
+This compares names in one environment. Types and bodies can differ.
 """
 import argparse
 from collections import Counter
@@ -49,7 +50,8 @@ def compare(positive, squares, reference):
 
 def compare_variant(positive, other, kind):
     p,ps = scan(positive,'FieldTarget.PrimePairs.CylinderAny.supplied_erh')
-    targets = {'uniform':'FieldTarget.OrbitResidues.supplied_erh',
+    targets = {'focused':'FieldTarget.PrimePairs.FocusedCylinder.supplied_erh',
+               'uniform':'FieldTarget.OrbitResidues.supplied_erh',
                'guarded':'FieldTarget.PrimePairs.GuardedCylinder.supplied_erh'}
     u,us = scan(other,targets[kind])
     change = dict(shared=len(us & ps),dropped=sorted(ps-us),added=sorted(us-ps))
@@ -64,12 +66,13 @@ if __name__=='__main__':
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--uniform',type=Path)
     group.add_argument('--guarded',type=Path)
+    group.add_argument('--focused',type=Path)
     args=parser.parse_args()
-    other = args.uniform or args.guarded
+    other = args.uniform or args.guarded or args.focused
     if other and not (args.squares or args.reference):
-        result = compare_variant(args.positive,other,'uniform' if args.uniform else 'guarded')
+        result = compare_variant(args.positive,other,'uniform' if args.uniform else 'guarded' if args.guarded else 'focused')
     elif args.squares and args.reference and not other:
         result = compare(args.positive,args.squares,args.reference)
     else:
-        parser.error('give either squares and reference or --uniform/--guarded with the second closure')
+        parser.error('give either squares and reference or --uniform/--guarded/--focused with the second closure')
     print(json.dumps(result,sort_keys=True,ensure_ascii=False,indent=2))

@@ -2,7 +2,9 @@
 
 This checkpoint isolates the remaining arithmetic estimate in the degree-24 cylinder and gives a related criterion for general Galois overfields. The Lean files include every hypothesis. The positive-area upper bound for the nonabelian part remains an input to the field implications in this checkpoint.
 
-A later [all-field comparison](comparison/positive/README.md#three-proofs-of-the-same-statement) proves the supplied ERH statement in a separate positive-scale environment. [GuardedCylinder](comparison/positive/source/GuardedCylinder.lean#L143) uses the twelve-class decoder, the signed determinant and the Super Zeta observations at the degree-24 step. [OrbitResidues](comparison/positive/source/OrbitResidues.lean#L69) uses vanishing residues in every Frobenius direction. The [replay records](comparison/positive/README.md#reproduce-the-checks) cover each argument separately. The conditional results below keep their original hypotheses.
+A later [all-field comparison](comparison/positive/README.md#four-proofs-of-the-same-statement) proves the supplied ERH statement in a separate positive-scale environment. [GuardedCylinder](comparison/positive/source/GuardedCylinder.lean#L143) uses the twelve-class decoder, the signed determinant and the Super Zeta observations at the degree-24 step. [OrbitResidues](comparison/positive/source/OrbitResidues.lean#L69) uses vanishing residues in every Frobenius direction. The [replay records](comparison/positive/README.md#reproduce-the-checks) cover each argument separately. The conditional results below keep their original hypotheses.
+
+[FocusedCylinder](comparison/positive/source/FocusedCylinder.lean#L166) fixes a single turn at the degree-24 step. The two inverse turns have equal weights, so each carries half the difference of the normalized orders. [The residue calculation](comparison/positive/Inputs.md) shows why a simple upper-field zero would contribute $1/48$ to either reading once the lower field is clear. [Replay log](comparison/positive/evidence/focused-replay.log)
 
 ## What the matrix measures
 

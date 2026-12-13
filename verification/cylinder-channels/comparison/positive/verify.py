@@ -90,7 +90,78 @@ guard_forbid = {
     'FieldTarget.PrimePairs.AnySelector.upper',
     'FieldTarget.PrimePairs.AnySelector.strip'}
 # Each key fixes a root, a positive control, a required set and a receipt prefix.
+focus_required = [
+    'FieldTarget.PrimePairs.FocusedCylinder.rational',
+    'FieldTarget.PrimePairs.FocusedCylinder.lift_layer',
+    'FieldTarget.PrimePairs.FocusedCylinder.lower',
+    'FieldTarget.PrimePairs.FocusedCylinder.checks',
+    'FieldTarget.PrimePairs.FocusedCylinder.upper',
+    'FieldTarget.PrimePairs.FocusedCylinder.strip',
+    'FieldTarget.PrimePairs.FocusedCylinder.conclusion',
+    'FieldTarget.PrimePairs.CylinderCertified.of_checks',
+    'FieldTarget.PrimePairs.AnySelector.signal_on_powers',
+    'FieldTarget.PrimePairs.AnySelector.forced',
+    'FieldTarget.PrimePairs.CylinderERH.reverse',
+    'FieldTarget.PrimePairs.CylinderDet.exact_scale_pass',
+    'FieldTarget.PrimePairs.SpireReader.matrix_decoded',
+    'FieldTarget.OrbitGuard.matrix',
+    'CylinderBand.Twelve.row_dot',
+    'SuperZeta.Moments.observations_exist',
+    'FieldTarget.PrimePairs.AnySelector.common_signal',
+    'FieldTarget.OrbitTogether.synchronized',
+    'FieldTarget.OrbitFieldPowers.frequent',
+    'FieldTarget.OrbitAny.rounded',
+    'FieldTarget.OrbitGauss.all',
+    'FieldTarget.OrbitGuard.crosses',
+    'FieldTarget.OrbitContext.Block.realize',
+    'FieldTarget.OrbitContext.from_circuits',
+    'FieldTarget.OrbitJob.digit',
+    'FieldTarget.OrbitJob.jobs',
+    'FieldTarget.OrbitJob.geometry',
+    'FieldTarget.OrbitGrid.optimal',
+    'FieldTarget.OrbitOptimal.uniform',
+    'FieldTarget.OrbitFits.eventually_fits',
+    'FieldTarget.OrbitPrices.ceiling_eq',
+    'FieldTarget.OrbitUnitHigh.extend',
+    'FieldTarget.OrbitReadout.fixed',
+    'FieldTarget.OrbitCatalyst.fixed',
+    'FieldTarget.OrbitResidueBox.count',
+    'FieldTarget.PrimePairs.FocusedCylinder.boundary',
+    'FieldTarget.PrimePairs.FocusedCylinder.lift_of_exact',
+    'FieldTarget.OrbitFocused.input',
+    'FieldTarget.OrbitFocused.from_inputs',
+    'FieldTarget.OrbitFocused.raw',
+    'FieldTarget.OrbitFocused.matrices',
+    'FieldTarget.OrbitFocused.cylinder',
+    'FieldTarget.OrbitAnalyticTurn.turn',
+    'FieldTarget.OrbitAnalyticTurn.layer',
+    'FieldTarget.OrbitReciprocity.of_l_theory',
+    'FieldTarget.OrbitReciprocity.of_reciprocity',
+    'FieldTarget.OrbitReciprocity.analytic',
+    'FieldTarget.OrbitIntegerPrice.restrict_iff',
+    'FieldTarget.OrbitIntegerPrice.of_upper',
+    'FieldTarget.OrbitIntegerPrice.at_embedding',
+    'FieldTarget.OrbitIntegerPrice.local_product',
+    'FieldTarget.OrbitIntegerPrice.thermalize',
+    'FieldTarget.OrbitPrices.bounded',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.hecke_hasResidues',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Height.heightObstruction']
+focus_forbid = {
+    'FieldTarget.PrimePairs.GuardedCylinder.supplied_erh',
+    'FieldTarget.PrimePairs.PaintedTower.analytic',
+    'FieldTarget.PrimePairs.AnySelector.lift_of_exact',
+    'FieldTarget.OrbitGuard.cylinder',
+    'FieldTarget.OrbitGuard.sufficient',
+    'FieldTarget.OrbitPrices.prices',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice.exists_pf',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Price.localProductFormula',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.classFieldTheory',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.frobAnalytic',
+    'OAI.NumberTheory.Transcendence.Arith.CFT.Full',
+    'OAI.NumberTheory.Transcendence.Arith.CFT.Full.assemblyStep'}
 variants = {
+    'focused': ('focusj','FocusedCylinder','FieldTarget.PrimePairs.FocusedCylinder.supplied_erh',
+                'FieldTarget.OrbitAnalyticTurn.turn',focus_required,'focused'),
     'dependencies': ('anyj',root,target,'FieldTarget.OrbitGauss.all',required,''),
     'field': ('uniformj','OrbitResidues','FieldTarget.OrbitResidues.supplied_erh',
               'FieldTarget.OrbitJoint.all_labels',field_required,'uniform'),
@@ -147,7 +218,7 @@ def report(n, source, log):
 
 
 def inputs(manifest, upstream=None, recipe=None):
-    assert manifest['roots'] == [root,'OrbitResidues','GuardedCylinder','OrbitTuned']
+    assert manifest['roots'] == [root,'OrbitResidues','GuardedCylinder','OrbitTuned','FocusedCylinder']
     assert manifest['root'] == root and manifest['target'] == target and manifest['scale'] == scale
     assert manifest['upstreamCommit'] == commit and manifest['portRecipe'] == recipe_hash
     assert 'version 4.35.0,' in manifest['version'] and lean_commit in manifest['version']
@@ -245,23 +316,29 @@ def check_build(manifest, bodies, affected):
     print('Verified positive-scale build records',len(vendor),'upstream,',len(local),'project,',total,'axiom reports')
     return objects
 
+path_checks = [('guarded','ValuePaths.lean','values',9),
+               ('focused','FocusedPaths.lean','focused-values',13)]
+
+
 def check_trace(manifest, objects):
     for key,(_,module,expected,witness,needs,kind) in variants.items():
         check_root(manifest,objects,key,module,expected,witness,needs,kind)
     modules = record('modules')
     assert set(modules) == {'OrbitAt52','OrbitGuard','OrbitResidues','OrbitAllPowers','OrbitPositiveCap',
-                           'AnySelector',root,'GuardedCylinder','OrbitTuned'}
+                           'AnySelector',root,'GuardedCylinder','OrbitTuned',
+                           'OrbitReciprocity','OrbitAnalyticTurn','OrbitFocused','FocusedCylinder'}
     for n,r in modules.items():
         assert r['module'] == n and r['exit'] == 0 and r['object'] == objects[n],n
         assert digest.fullmatch(r['driver']) and r['output'].strip() == 'KERNEL_REPLAY '+n,n
 
-    values = record('values')
-    assert values['exit']==0 and values['object']==objects['GuardedCylinder']
-    driver=read(base/'ValuePaths.lean')
-    assert sha(driver)==values['driver']
-    paths=[re.findall(r'`([\w.]+)',block) for block in driver.split('  checkPath [')[1:]]
-    assert len(paths)==9 and all(len(p)>1 and p[0]==variants['guarded'][2] for p in paths)
-    assert values['output'].splitlines()==['VALUE_PATH '+' -> '.join(p) for p in paths]
+    for key,filename,receipt,count in path_checks:
+        values = record(receipt)
+        assert values['exit'] == 0 and values['object'] == objects[variants[key][1]]
+        driver = read(base/filename)
+        assert sha(driver) == values['driver']
+        paths = [re.findall(r'`([\w.]+)',block) for block in driver.split('  checkPath [')[1:]]
+        assert len(paths) == count and all(len(p)>1 and p[0] == variants[key][2] for p in paths)
+        assert values['output'].splitlines() == ['VALUE_PATH '+' -> '.join(p) for p in paths]
 
 
 def check_root(manifest,objects,key,module,expected,witness,needs,kind):
@@ -291,7 +368,9 @@ def check_root(manifest,objects,key,module,expected,witness,needs,kind):
         assert t['watched'][name]['used'],name
     if kind:
         assert removed | {target,'FieldTarget.PrimePairs.AnySelector.conclusion'} <= set(trace['denyNames'])
-    if kind == 'guarded':
+    if kind == 'focused':
+        assert focus_forbid <= set(trace['denyNames'])
+    if kind in {'guarded','focused'}:
         assert guard_forbid <= set(trace['denyNames'])
     stem = kind+'-replay' if kind else 'replay'
     meta = record(stem)
@@ -381,10 +460,11 @@ def rebuild(path, bodies, order, exe, fresh):
         if i%20 == 0 or n == root:
             print(i,len(order),n,flush=True)
     if fresh:
-        values = subprocess.run([exe,'-j1','--tstack=65536','-DwarningAsError=true',
-                                 '-DautoImplicit=false','ValuePaths.lean'],cwd=base,env=env,
-                                check=True,capture_output=True,text=True,encoding='utf8')
-        assert values.stdout.splitlines() == record('values')['output'].splitlines()
+        for _,filename,receipt,_ in path_checks:
+            values = subprocess.run([exe,'-j1','--tstack=65536','-DwarningAsError=true',
+                                     '-DautoImplicit=false',filename],cwd=base,env=env,
+                                    check=True,capture_output=True,text=True,encoding='utf8')
+            assert values.stdout.splitlines() == record(receipt)['output'].splitlines()
         folder = path/'audit'
         folder.mkdir()
         for tool in ['dependencies.py','Trace.lean','Fresh.lean','fresh_replay.py','fresh_modules.py']:

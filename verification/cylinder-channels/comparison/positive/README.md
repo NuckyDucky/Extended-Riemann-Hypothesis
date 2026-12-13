@@ -15,15 +15,22 @@ Here $E>0$ even for $J=0$. The comparison uses the auxiliary scale's regular ban
 
 For example, choose $(A,J)=(1326,0),(1300,1),(1275,2)$. Each gives $E=66250$, so the three readings test the same center $t^{132600}$ at threshold $t^{-66249}$ on the same bands. [OrbitExample.readings](../source/OrbitExample.lean) proves the equivalence. [OrbitTogether](../source/OrbitTogether.lean) synchronizes arbitrarily long finite lists with a common direction. The [sampling proof](../source/OrbitAny.lean) works for every fixed natural exponent. A single large-base cutoff for arbitrary window subsets also works whenever $(2000J)^2\le b$. See [the exponent guide](../Exponents.md) for the quantifiers.
 
-## Three proofs of the same statement
+## Four proofs of the same statement
 
-All three roots have type `ExtendedRiemannHypothesis.Statement`. The table counts the kernel declarations reachable from each root and the modules defining them. Within each row, the last two columns count only names defined by modules beginning with `OAI.`.
+All four roots have type `ExtendedRiemannHypothesis.Statement`. The table counts the kernel declarations reachable from each root and the modules defining them. Within each row, the last two columns count only names defined by modules beginning with `OAI.`.
 
 | Root | Declarations | Modules | OAI declarations | OAI modules |
 |---|---:|---:|---:|---:|
+| [FocusedCylinder](source/FocusedCylinder.lean) | 167,132 | 5,598 | 21,049 | 914 |
 | [GuardedCylinder](source/GuardedCylinder.lean) | 167,549 | 5,624 | 21,239 | 922 |
 | [OrbitResidues](source/OrbitResidues.lean) | 130,783 | 4,169 | 21,239 | 922 |
 | [CylinderAny](source/CylinderAny.lean) | 167,349 | 5,601 | 21,279 | 925 |
+
+### The fixed-turn argument
+
+[FocusedCylinder](source/FocusedCylinder.lean) fixes one turn before selecting a zero, point or scale. A simple upper-field zero in the right half of the strip would contribute exactly $1/48$ to that reading once the lower field is clear. [The calculation and input map](Inputs.md) show how this signal meets the signed determinant. The general field lifts use forward reciprocity. The product formula is obtained from a height condition and a tensor bound restricted to integer coefficients.
+
+[The focused trace](evidence/focused.json) checks 55 required declarations, excludes 171 and uses the single-turn theorem as its positive control. [FocusedPaths.lean](FocusedPaths.lean) compares the imported target with the explicit all-field formula by definitional equality and checks 13 direct chains in the proof bodies. [Its output](evidence/focused-values.json) includes the paths to the retained height and Hecke results. [The comparison](evidence/focused-counts.json) drops 230 upstream declaration–module pairs relative to CylinderAny and adds none. The 40 pairs dropped by GuardedCylinder are included in those 230. This accounts for 190 further removals.
 
 ### The signed cylinder argument
 
@@ -44,25 +51,26 @@ The [dependency report](evidence/guarded.json) checks 50 required names and excl
 
 ### What changed relative to CylinderAny
 
-[The original trace](evidence/dependencies.json) uses [CylinderComparison.no_excess](source/CylinderComparison.lean). Both later proofs replace its estimates, including eight named results for the clock, grid, width and extraction. Compare [the signed route](evidence/guarded-counts.json) and [the residue route](evidence/uniform-counts.json) with [the original positive scale](evidence/counts.json). Each drops the same 40 upstream name–module pairs and adds none. The signed route keeps the matrix and observations. [compare.py](compare.py) regenerates the comparisons from the corresponding closure files. The counts measure reuse by name and module. They do not compare proof bodies or measure originality.
+[The original trace](evidence/dependencies.json) uses [CylinderComparison.no_excess](source/CylinderComparison.lean). GuardedCylinder and OrbitResidues replace its estimates, including eight named results for the clock, grid, width and extraction. Compare [the signed route](evidence/guarded-counts.json) and [the residue route](evidence/uniform-counts.json) with [the original positive scale](evidence/counts.json). Each drops the same 40 upstream name–module pairs and adds none. The signed route keeps the matrix and observations. [compare.py](compare.py) regenerates the comparisons from the corresponding closure files. The counts measure reuse by name and module. They do not compare proof bodies or measure originality.
 
-The proofs use substantial results of [OpenAI math](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1), under the [Apache 2.0 license](../UPSTREAM-LICENSE). Examples include the arithmetic tensor height obstruction, analytic continuation for Frobenius weights, fan splitting and resonance. In the signed proof, `OrbitPrices.prices` calls `ColdPrice.exists_pf` and `PaintedTower.analytic` calls `Primes.frobAnalytic`. The project extensions and the upstream results can be checked separately.
+The proofs use substantial results of [OpenAI math](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1), under the [Apache 2.0 license](../UPSTREAM-LICENSE). Examples include the arithmetic tensor height obstruction, analytic continuation for Frobenius weights, fan splitting and resonance. In GuardedCylinder, `OrbitPrices.prices` calls `ColdPrice.exists_pf` and `PaintedTower.analytic` calls `Primes.frobAnalytic`. FocusedCylinder avoids both calls and still uses the underlying tensor height obstruction and Hecke residues.
 
 ## Reproduce the checks
 
 This directory is a separate Lean environment. It preserves the pinned original tree and the earlier comparison. [Scale.lean](source/Scale.lean) changes the hypothesis `J_large` from $100000\le J$ to $1\le J$. The [source manifest](evidence/sources.json) describes the complete graph and identifies the other overlays. Never combine a stock and a modified `Scale.olean` in one proof.
 
-The recorded run used Lean 4.35.0. It rebuilt all 144 affected sources, comprising 44 upstream and 100 project modules, and reused unchanged compiled dependencies. There are 466 project axiom reports in [the build record](evidence/build.json). [Nine module replays](evidence/modules.json) supplement three independent runs of Lean's kernel replay from an empty environment at trust level zero.
+The recorded run used Lean 4.35.0. It rebuilt all 148 affected sources, comprising 44 upstream and 104 project modules, and reused unchanged compiled dependencies. There are 491 project axiom reports in [the build record](evidence/build.json). [Thirteen module replays](evidence/modules.json) supplement four independent runs of Lean's kernel replay from an empty environment at trust level zero.
 
 | Root | Replay evidence |
 |---|---|
+| FocusedCylinder | [log](evidence/focused-replay.log) and [receipt](evidence/focused-replay.json) |
 | GuardedCylinder | [log](evidence/guarded-replay.log) and [receipt](evidence/guarded-replay.json) |
 | OrbitResidues | [log](evidence/uniform-replay.log) and [receipt](evidence/uniform-replay.json) |
 | CylinderAny | [log](evidence/replay.log) and [receipt](evidence/replay.json) |
 
 Each run compares the original theorem's universe parameters, type and body with the replayed declaration. Each reports `BODY_EQUAL` and only `propext`, `Classical.choice` and `Quot.sound`. The final environment also contains kernel-generated declarations. These checks refer to the recorded executable and source versions.
 
-From this directory, the first command checks stored evidence offline. The second checks all 1,197 source inputs against the pinned OpenAI `lean/` directory and the repository's 4.35 port recipe, and materializes a new source tree. Use a new destination on each run.
+From this directory, the first command checks stored evidence offline. The second checks all 1,202 source inputs against the pinned OpenAI `lean/` directory and the repository's 4.35 port recipe, and materializes a new source tree. Use a new destination on each run.
 
 ```sh
 python -B -X utf8 verify.py
