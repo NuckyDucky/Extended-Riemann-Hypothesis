@@ -111,6 +111,17 @@ def finite_readings(folder):
             + lhs + ' := by rfl\n\n'
             + src[src.index('theorem prefix_eq'):src.index('theorem tauCell_high_suffix')]
             + 'end\nend FieldTarget.PrimePairs\n')
+    # The finite moment estimate uses this elementary inequality from the
+    # counting module. Retain its exact proof without importing the endgame.
+    count = text(PAIRS / 'SignedPrimePairCount.lean')
+    start = count.index('theorem cell_kernel_width ')
+    stop = count.index('\nvariable (K L', start)
+    proof = count[start:stop].rstrip()
+    require(proof.count('theorem ') == 1 and ' := by' in proof, 'kernel width extraction')
+    body += '\nnamespace FieldTarget.PrimePairs\n' + proof + '\nend FieldTarget.PrimePairs\n'
+    query = '#print axioms FieldTarget.PrimePairs.cell_kernel_width'
+    require(query in count.splitlines(), query)
+    body += query + '\n'
     for name in ('tauPrefix_eq', 'prefix_eq', 'tauCell_eq', 'tauCell_eq_liu'):
         query = '#print axioms FieldTarget.PrimePairs.' + name
         require(query in src.splitlines(), query)
