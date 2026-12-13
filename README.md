@@ -40,6 +40,8 @@ What happens at the edge of the strip? In [CylinderDirect.supplied_erh](verifica
 
 In the [isolated positive-scale variant](verification/cylinder-channels/comparison/positive/README.md), I can take $J=0$ at the prime center and use a positive auxiliary exponent at that same center. [CylinderAny.supplied_erh](verification/cylinder-channels/comparison/positive/source/CylinderAny.lean#L14) proves the statement for every number field. Its [trust-zero replay](verification/cylinder-channels/comparison/positive/evidence/replay.log) checked 167,349 reachable declarations across 5,601 modules and recovered the same theorem type and proof body.
 
+The [fixed gain ceiling, exact packing test and two clock minima](#which-bands-fit-and-how-many-clock-steps-they-need) have separate Lean checks. The 167,349-declaration replay above covers the earlier assembly. The all-field proof using the new bounds is in progress.
+
 I can check a disk by [testing a triangular matrix](verification/cylinder-channels/comparison/source/DiskMatrixComplete.lean). The inner disk has to be clear. Zeros may still lie between it and the outer measuring circle. For a [finite Dottie grid](verification/cylinder-channels/comparison/source/FixedDottieTwoGrid.lean) I can use one row count $m$ and one cutoff $2^m$ for every address, with a separate rational inverse at each address. [How a relative prime bound supplies the grid records](verification/cylinder-channels/comparison/source/RelativeGrid.lean)
 
 For the abelian step, the linked rational Dirichlet theorem and the checked cyclotomic transfer prove Dedekind RH for every abelian Galois extension of $\mathbb Q$, including the sextic's quadratic base $\mathbb Q(\sqrt{-23})$. The linked field proofs and the 1,027-declaration cylinder audit report only `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorryAx` or project-declared axioms in the checked dependencies. [Abelian results](stable-ports/validation/prime-cylinder/DirectAbelianScope.lean#L8) · [Abelian proof audit](verification/stable-discriminant23/named-proofs.log) · [Cylinder proof audit](validation/prime-cylinder/cylinder-audit-replay.txt)
@@ -76,7 +78,7 @@ I started with a quadratic that gave me an unusually good approximation to $\pi$
 
 By *novel* I mean the constructions, identities and proof steps we worked out here. The links show what each step builds on and which parts I checked numerically. I’m leaving the question of historical priority open.
 
-[The reciprocal lift](#from-my-quadratic-to-the-dottie-fold) · [Two grids](#two-reference-grids-for-the-same-roots) · [The product](#the-dottie-number-from-the-nonreal-pairs) · [110 decimal places](#the-dottie-number-from-integer-arithmetic) · [The shuffle](#what-survives-a-shuffle-and-a-complex-multiplier) · [Quaternion paint](#what-the-quaternion-paint-preserves) · [Prime inversion](#which-primes-survive-the-inversion) · [The field argument](#what-remains-after-i-remove-the-identity)
+[The reciprocal lift](#from-my-quadratic-to-the-dottie-fold) · [Two grids](#two-reference-grids-for-the-same-roots) · [The product](#the-dottie-number-from-the-nonreal-pairs) · [110 decimal places](#the-dottie-number-from-integer-arithmetic) · [The shuffle](#what-survives-a-shuffle-and-a-complex-multiplier) · [Quaternion paint](#what-the-quaternion-paint-preserves) · [Regular bands and clocks](#which-bands-fit-and-how-many-clock-steps-they-need) · [Prime inversion](#which-primes-survive-the-inversion) · [The field argument](#what-remains-after-i-remove-the-identity)
 
 ### From my quadratic to the Dottie fold
 
@@ -269,6 +271,14 @@ The determinant tells me how much I spent. The matrix still tells me which way t
 Try $R=3^2$ and $L=5$. The first row is $(7,-2)$. Reverse the turns and it becomes $(7,2)$. Both determinants are $45$, but only the first row gives $9\mid x-y$ and $5\mid x+y$. [Run this finite example](verification/cylinder-channels/comparison/orientation_example.py)
 
 [My estimate](verification/cylinder-channels/comparison/source/CylinderERH.lean#L42) gives one auxiliary prime $q$. For every choice of scale parameters, at every sufficiently late scale I can choose **one dilation for every painting** so that $\log\det M<N((\log q)/24+b/m)$. Equality fails the test. A [missed disk upstairs](verification/cylinder-channels/comparison/source/PaintedTower.lean#L33), with the field below already checked, would force failure at every dilation on arbitrarily late scales. That is where the matrix enters the field proof.
+
+### Which bands fit and how many clock steps they need
+
+With $c=1/2$ I can fit a regular dilation band at every sufficiently large base for $J=1$ through $7$. At $J=8$ I cannot fit one at **any** integer base $b\ge2$. The [exact packing test](verification/cylinder-channels/comparison/source/OrbitStrict.lean#L58) for $J>0$ and $c>0$ is $c<1$ and $c^2J<2$. At equality the square of the interval count would be a positive integer multiple of $(\log b)^2$. [That square of the logarithm is irrational](verification/cylinder-channels/comparison/source/OrbitLog.lean#L114).
+
+For the digit construction I can choose the [least admissible clock size](verification/cylinder-channels/comparison/source/OrbitOptimal.lean#L74) at sufficiently late scales. Once the opening and closing times are fixed, they divide the clock into three spans. I round up the number of steps for each span separately. [Their sum is the minimum](verification/cylinder-channels/comparison/source/OrbitGrid.lean#L156), at most two steps above $16000mB$.
+
+[Working backward from the gain inequality](verification/cylinder-channels/comparison/Gain.md), I can fix a ceiling from the field degree and band regularity before choosing the output width. A single admissible block at each sufficiently late scale suffices if its gain after the carry cost beats that ceiling. The positive gap can shrink with the scale.
 
 ### Which primes survive the inversion
 

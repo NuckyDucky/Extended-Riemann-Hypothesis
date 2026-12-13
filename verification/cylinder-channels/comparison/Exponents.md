@@ -90,7 +90,26 @@ The shared auxiliary core and the physical response have distinct roles. The mix
 
 [OrbitHorizon.shrinking](source/OrbitHorizon.lean) starts from the positive-exponent upper bounds for a fixed family of prime weights. It gives one nondecreasing $R(b)\to\infty$ that works simultaneously for $2\le A\le R(b)$, $0\le J\le R(b)$ and $c\ge1/(R(b)+1)$. One takes finite maxima of the base cutoffs and inverts the sequence. This does not specify a growth rate. The stronger [floors](source/OrbitHorizon.lean) accepts any prescribed positive lower bound depending on $R(b),A,J$.
 
+## Exactly when a band exists
+
+Let $J>0$ and $c>0$. [OrbitStrict](source/OrbitStrict.lean) proves the equivalence
+
+$$
+(\exists b\ge2,\ \exists H,\ \mathrm{RegularH}(b,b^J,c,H))
+\quad\Longleftrightarrow\quad c<1\quad\text{and}\quad c^2J<2.
+$$
+
+The same criterion works if we require a band at unboundedly many bases, or at every sufficiently large base. For example, $c=1/2$ allows $J=1,\ldots,7$. The boundary $J=8$ already fails at every integer base $b\ge2$.
+
+The proof counts intervals. Each occupies log length at least $c$ out of the available $2\log b$. The number $k$ of intervals satisfies $cJ\log b\le k\le J\log b/c$. [Packing](source/OrbitCapacity.lean) gives the weak inequalities. At either equality the integer $k^2$ would be $J^2(\log b)^2$ or $2J(\log b)^2$. [OrbitLog](source/OrbitLog.lean) proves the irrationality of $(\log b)^2$ in Mathlib using the polynomial approximation for the pair of roots $z,-z$. This rules out exact saturation. With strict slack, a construction supplies the intervals.
+
+[OrbitUniformField](source/OrbitUniformField.lean) and [OrbitUniversal](source/OrbitUniversal.lean) give a uniform consequence for any family satisfying the fixed-exponent bounds. There is a positive function $f(b)\to0$ such that, for all sufficiently large $b$, all $c\ge f(b)$ and **all** $J$, the regular-band tests hold with their stated endpoint conventions. The proof adds the explicit sampling floor $\sqrt{4000/\sqrt b}$ to the field condition by taking their maximum. For $J$ outside the packing range no regular band exists. For each fixed $c>0$ one cutoff suffices. No effective rate for the field part of $f$ is claimed.
+
+The [positive-scale build](positive/README.md) records how the all-field proof uses physical exponent zero with a positive auxiliary exponent.
+
 ## A smaller gain suffices
+
+[Working backward from the gain inequality](Gain.md) gives a second comparison with an explicit fixed ceiling. It uses two width boxes, a count modulo three and one terminal block.
 
 Given the excess assumption, [OrbitCeiling.prices](source/OrbitCeiling.lean) bounds the gain by any fixed $\varepsilon>0$ at every sufficiently late scale. The earlier bound was $4+\varepsilon$. [OrbitLow](source/OrbitLow.lean) separates the number of signals from the resolution charged for each one. [OrbitHigh](source/OrbitHigh.lean) extends the sensor family with arbitrarily small extra cost per lane. Both steps use upstream arithmetic and tensor results. [OrbitSurplus](source/OrbitSurplus.lean) gives explicit sufficient thresholds for paying the carry from the extra digits.
 
