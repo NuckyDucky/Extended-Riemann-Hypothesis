@@ -157,6 +157,16 @@ def check_cylinder():
           ns+'CylinderCertified.supplied_erh','FieldTarget.CylinderComparison.all_late'])
     assert [t['target'] for t in par['targets']]==[ns+'CylinderParity.supplied_erh']
     check_erh_replay('fresh-parity','CylinderParity',par)
+    sq=check_trace('squares',[x for x in keep if x != ns+'RelativeSelector.disk_excess']+[
+          'FieldTarget.SquareMesh.no_collision','FieldTarget.SquareMesh.make',
+          'FieldTarget.SquareRound.rounded','FieldTarget.CylinderDyadic.real_nonzero',
+          ns+'CylinderSquares.square_signal',ns+'CylinderSquares.square_relative_excess',
+          ns+'CylinderSquares.upper_of_one',ns+'CylinderSquares.lift_of_exact',ns+'CylinderERH.reverse',
+          ns+'CylinderDirect.boundary',oai+'Primes.Round.Mesh.sample',oai+'Primes.Round.choose_options'],
+          list(par['denyNames'])+[oai+'Primes.round_statement',oai+'Primes.Round.exists_dispersing_mesh',
+          ns+'CylinderParity.supplied_erh',ns+'RelativeSelector.signal',ns+'RelativeSelector.relative_excess'])
+    assert [t['target'] for t in sq['targets']]==[ns+'CylinderSquares.supplied_erh']
+    assert sq['positiveControl']['extraForbidden']=='FieldTarget.SquareMesh.no_collision'
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
