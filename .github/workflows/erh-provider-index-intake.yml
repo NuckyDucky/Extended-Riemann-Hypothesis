@@ -1,0 +1,54 @@
+name: ERH completed provider index intake
+
+on:
+  push:
+    branches: ['research/formal-target-integration-*']
+    paths:
+      - '.github/workflows/erh-provider-index-intake.yml'
+      - 'verification/formal-target-integration/completed-provider-inputs.json'
+      - 'verification/formal-target-integration/ingest_provider_index.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provider-index-intake-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Authenticate the existing provider release and download its two assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v 7z
+          mkdir -p "$RUNNER_TEMP/provider-assets"
+          gh release download provider-index-complete-20261208-012326 \
+            --repo NuckyDucky/Extended-Riemann-Hypothesis \
+            --pattern 'provider-index-complete-20261208-012326.7z.001' \
+            --pattern 'SHA256SUMS.txt' --dir "$RUNNER_TEMP/provider-assets"
+      - name: Verify every original and repaired row and construct the dependency graph
+        run: |
+          python3 verification/formal-target-integration/ingest_provider_index.py \
+            --assets "$RUNNER_TEMP/provider-assets" \
+            --out "$RUNNER_TEMP/provider-index-intake"
+      - name: Retain complete graph and intake receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-provider-index-intake-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/provider-index-intake/provider-dependencies.sqlite
+            ${{ runner.temp }}/provider-index-intake/intake.json
+          retention-days: 30
+          if-no-files-found: warn

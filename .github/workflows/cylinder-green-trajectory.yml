@@ -1,0 +1,137 @@
+name: Green trajectory Windows kernel replay
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/cylinder-green-trajectory.yml'
+      - 'verification/ordered-mass-cylinder/CylinderGreenTrajectory*.lean'
+      - 'verification/ordered-mass-cylinder/minimal-compositum/*.lean'
+      - 'verification/cylinder-painting-research/CylinderPlanimeter.lean'
+      - 'verification/cylinder-painting-research/CylinderWheelCountArea.lean'
+      - 'verification/cylinder-painting-research/CylinderWeilTrace.lean'
+      - 'verification/cylinder-painting-research/CylinderCubicCorrection.lean'
+      - 'verification/cylinder-painting-research/SexticPointDifferences.lean'
+      - 'verification/cylinder-painting-research/CylinderCubeProbe.lean'
+      - 'verification/cylinder-painting-research/CylinderSquareProbe.lean'
+      - 'verification/cylinder-painting-research/CylinderCornerInteraction.lean'
+      - 'verification/cylinder-painting-research/CylinderTripletFrames.lean'
+      - 'verification/cylinder-painting-research/CylinderCenteredCornerDisk.lean'
+      - 'verification/cylinder-painting-research/CylinderUnitCornerPaint.lean'
+      - 'verification/cylinder-painting-research/CylinderDualPlanimeter.lean'
+      - 'verification/cylinder-painting-research/CylinderCounterexampleLines.lean'
+      - 'verification/cylinder-painting-research/CylinderPaintedPrimeWindows.lean'
+      - 'verification/ordered-mass-cylinder/OrientedSexticPlanimeter.lean'
+      - 'verification/ordered-mass-cylinder/OrientedDisplayPlaces.lean'
+      - 'verification/stable-cylinder-readouts/source/PrimeHornPhaseCylinders.lean'
+      - 'verification/stable-prime-cylinder-finite/source/PrimeHornFlip829.lean'
+      - 'validation/dottie-score/dedekind-mixed-theta/PrimeHornFlipData.lean'
+      - 'docs/figures/sextic-cylinder-2026-12-02.html'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_green_budgets.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/green-budgets.json'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/green-budgets-farther.json'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/farther-positive-areas.json'
+      - 'verification/ordered-mass-cylinder/replay_green_trajectory.py'
+      - 'verification/ordered-mass-cylinder/verify_axioms.py'
+      - 'verification/stable-prime-horn-all-ranks/ReplayOne.lean'
+      - 'verification/formal-target-integration/local/liu-step5/Step5CharacterFilter.lean'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_restricted_area.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/check_rational_riesz.py'
+      - 'verification/formal-target-integration/evidence/liu-step5-20261210/restricted-positive-areas.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restricted-area:
+    name: Recompute the planimeter and restricted area budgets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/formal-target-integration/evidence/liu-step5-20261210
+            docs/figures
+      - name: Calibrate the original arithmetic and animated planimeters at prime 829
+        run: node verification/formal-target-integration/evidence/liu-step5-20261210/check_green_planimeter.cjs --restricted
+      - name: Enclose every cell in the eight fixed-width log windows
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: |
+          python3 check_restricted_area.py
+          git diff --exit-code -- restricted-positive-areas.json
+          python3 check_green_budgets.py --check
+      - name: Resolve the green budget through cutoff 33,554,432
+        working-directory: verification/formal-target-integration/evidence/liu-step5-20261210
+        run: python3 check_green_budgets.py --farther --check
+  trajectory:
+    runs-on: windows-2025
+    timeout-minutes: 115
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Enable long checkout paths
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/ordered-mass-cylinder
+            verification/cylinder-painting-research
+            verification/stable-cylinder-readouts/source
+            verification/stable-prime-cylinder-finite/source
+            validation/dottie-score/dedekind-mixed-theta
+            verification/stable-prime-horn-all-ranks
+            verification/formal-target-integration/local/liu-step5
+      - name: Install the official pinned Windows compiler
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'elan-bootstrap.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'elan-bootstrap'
+          curl.exe --fail --location --retry 3 'https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-pc-windows-msvc.zip' -o $zip
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $zip).Hash -ne '58dfd3e290560027abe28a4351aee22c216c61e2dda4e259935683ab412e83d8') { throw 'Elan bootstrap integrity check failed' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          & (Join-Path $dir 'elan-init.exe') -y --default-toolchain none --no-modify-path
+          if ($LASTEXITCODE -ne 0) { throw 'Elan installation failed' }
+          $bin = Join-Path $env:USERPROFILE '.elan/bin'
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & (Join-Path $bin 'elan.exe') toolchain install leanprover/lean4:v4.35.0
+          if ($LASTEXITCODE -ne 0) { throw 'Lean toolchain installation failed' }
+      - name: Load the nine pinned public packages
+        shell: pwsh
+        run: |
+          $pkg = Join-Path $env:RUNNER_TEMP 'trajectory-lake'
+          New-Item -ItemType Directory -Path $pkg | Out-Null
+          Copy-Item -LiteralPath 'lean-toolchain' -Destination $pkg
+          $manifest = Get-Content -LiteralPath 'lake-manifest.json' -Raw | ConvertFrom-Json -AsHashtable
+          $manifest.packages = @($manifest.packages | Where-Object { $_.name -ne 'GRH' })
+          $manifest | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath (Join-Path $pkg 'lake-manifest.json') -Encoding utf8NoBOM
+          @('name = "erh"', '[[require]]', 'name = "mathlib"', 'git = "https://github.com/leanprover-community/mathlib4"', 'rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"') | Set-Content -LiteralPath (Join-Path $pkg 'lakefile.toml') -Encoding utf8NoBOM
+          Push-Location -LiteralPath $pkg
+          try {
+            lake exe cache get Mathlib
+            if ($LASTEXITCODE -ne 0) { throw 'Mathlib cache installation failed' }
+          } finally { Pop-Location }
+      - name: Rebuild and replay the trajectory and minimal compositum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $asset = 'step5-cylinder-suppliers-4.35.0-windows.7z'
+          gh release download 'step5-native-ports-20261210' --repo $env:GITHUB_REPOSITORY --pattern $asset --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder supplier download failed' }
+          $packet = Join-Path $env:RUNNER_TEMP 'suppliers'
+          7z x -y "-o$packet" (Join-Path $env:RUNNER_TEMP $asset) | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder packet extraction failed' }
+          $lean = (elan which lean).Trim()
+          if ((Get-FileHash -LiteralPath $lean).Hash -ne 'ec7a472d1c12a09b0c0c718f7427c2be527b3f5f07810fdbe076c2507c7a91ea') { throw 'Unexpected native compiler binary' }
+          python -X utf8 verification/ordered-mass-cylinder/replay_green_trajectory.py --packet $packet --lean $lean --packages "$env:RUNNER_TEMP/trajectory-lake/.lake/packages" --out "$env:RUNNER_TEMP/trajectory"
+          if ($LASTEXITCODE -ne 0) { throw 'Cylinder verification failed' }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: cylinder-green-trajectory-windows
+          path: ${{ runner.temp }}/trajectory
+          retention-days: 30
+          if-no-files-found: warn

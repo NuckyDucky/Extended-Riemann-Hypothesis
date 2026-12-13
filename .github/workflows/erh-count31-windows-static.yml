@@ -1,0 +1,22 @@
+name: ERH count-31 Windows pilot static checks
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - 'verification/formal-target-integration/local/fifth-pass/**'
+      - '.github/workflows/erh-count31-windows-static.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-syntax:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Compile Python source and inspect declared launch arguments
+        run: |
+          python3 -m py_compile verification/formal-target-integration/local/fifth-pass/run-count31.py
+          python3 verification/formal-target-integration/local/fifth-pass/run-count31.py --help

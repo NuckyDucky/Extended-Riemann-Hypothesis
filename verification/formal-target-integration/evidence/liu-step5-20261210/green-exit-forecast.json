@@ -1,0 +1,153 @@
+{
+  "scanSha256NormalizedLineEndings": "0367f159917a8708f3e63dc3f79b3b49681e0b9b2a59acfed16ffe3594439da4",
+  "protocol": {
+    "cutoff": "Use half-integers t+1/2 and t+64+1/2, with p < x <= 2p",
+    "target": "Signed restricted score change, without normalization by height",
+    "horizon": 64,
+    "spacing": 64,
+    "persistence": "Zero score change",
+    "lastSlope": "Previous 64-cutoff score change",
+    "lastCurvature": "Twice the last change minus the preceding change",
+    "scheduledExits": "Apply only the known exits from the prime prefix through t",
+    "status": "Retrospective prefix-only comparison on all four archived geometry bands",
+    "scoreEpsilon": 1e-07
+  },
+  "forecastCount": 1024,
+  "actualSignFlips": 0,
+  "nonzeroScoreChanges": 507,
+  "nonzeroScheduledExitChanges": 220,
+  "nonzeroNewEntryChanges": 373,
+  "prefixBand": {
+    "rule": "Known score plus [-16*N*log(t+64), 8*N*log(t+64)] for the N possible entries that are 1 mod 12",
+    "measurement": "The band formula is deterministic; reported checks use floating-point scores",
+    "covered": 1024,
+    "positive": 512,
+    "negative": 512,
+    "containsZero": 0,
+    "minimumObservedSlack": 415.89427235,
+    "minimumDistanceToZero": 17803.37079896
+  },
+  "metrics": {
+    "persistence": {
+      "mae": 101.16342813,
+      "rmse": 165.25914353,
+      "changeDirectionHits": 517,
+      "finalScoreSignHits": 1024,
+      "trueFlipHits": 0,
+      "falseFlips": 0
+    },
+    "lastSlope": {
+      "mae": 172.78691703,
+      "rmse": 238.66450932,
+      "changeDirectionHits": 341,
+      "finalScoreSignHits": 1024,
+      "trueFlipHits": 0,
+      "falseFlips": 0
+    },
+    "lastCurvature": {
+      "mae": 313.48171733,
+      "rmse": 415.85553503,
+      "changeDirectionHits": 280,
+      "finalScoreSignHits": 1024,
+      "trueFlipHits": 0,
+      "falseFlips": 0
+    },
+    "scheduledExits": {
+      "mae": 75.94517683,
+      "rmse": 138.27429168,
+      "changeDirectionHits": 690,
+      "finalScoreSignHits": 1024,
+      "trueFlipHits": 0,
+      "falseFlips": 0
+    }
+  },
+  "byBand": [
+    {
+      "start": 33554432,
+      "end": 33570816,
+      "forecastCount": 256,
+      "actualSignFlips": 0,
+      "prefixBandPositive": 0,
+      "prefixBandNegative": 256,
+      "mae": {
+        "persistence": 104.94830689,
+        "lastSlope": 175.30371308,
+        "lastCurvature": 313.82675647,
+        "scheduledExits": 77.43858015
+      }
+    },
+    {
+      "start": 67108864,
+      "end": 67125248,
+      "forecastCount": 256,
+      "actualSignFlips": 0,
+      "prefixBandPositive": 256,
+      "prefixBandNegative": 0,
+      "mae": {
+        "persistence": 103.53960071,
+        "lastSlope": 185.59148689,
+        "lastCurvature": 335.57230497,
+        "scheduledExits": 75.46693112
+      }
+    },
+    {
+      "start": 134217728,
+      "end": 134234112,
+      "forecastCount": 256,
+      "actualSignFlips": 0,
+      "prefixBandPositive": 256,
+      "prefixBandNegative": 0,
+      "mae": {
+        "persistence": 93.40189296,
+        "lastSlope": 158.27636439,
+        "lastCurvature": 289.25995217,
+        "scheduledExits": 73.69045536
+      }
+    },
+    {
+      "start": 240000000,
+      "end": 240016384,
+      "forecastCount": 256,
+      "actualSignFlips": 0,
+      "prefixBandPositive": 0,
+      "prefixBandNegative": 256,
+      "mae": {
+        "persistence": 102.76391197,
+        "lastSlope": 171.97610378,
+        "lastCurvature": 315.26785571,
+        "scheduledExits": 77.18474067
+      }
+    }
+  ],
+  "oneStepCrossings": {
+    "status": "Known crossing neighborhood, separate from the fixed-64 comparison",
+    "start": 1000000,
+    "end": 1065536,
+    "forecastCount": 65536,
+    "cutoff": "At event k compare the half-integer scores at k-1/2 and k+1/2",
+    "rule": "An even k above 2 has no incoming prime. Apply the previously known exit k/2.",
+    "evenEndpointsWithExactForecast": 32768,
+    "evenEndpointsWithNonzeroExit": 327,
+    "actualSignFlips": 4,
+    "exactForecastSignFlipsAtEvenExits": 3,
+    "otherSignFlips": 1,
+    "examples": [
+      {
+        "cutoff": 1017026,
+        "exitingPrime": 508513,
+        "before": 65.37487145,
+        "exitChange": -105.11396848,
+        "prefixForecast": -39.73909703,
+        "after": -39.73909703
+      },
+      {
+        "cutoff": 1041218,
+        "exitingPrime": 520609,
+        "before": -64.65332178,
+        "exitChange": 210.60407295,
+        "prefixForecast": 145.95075117,
+        "after": 145.95075117
+      }
+    ]
+  }
+}

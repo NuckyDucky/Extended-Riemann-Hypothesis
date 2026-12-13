@@ -1,0 +1,367 @@
+import Lean.Elab.Command
+import Lean.Replay
+import Lean.Util.CollectAxioms
+import Lean.Util.FoldConsts
+import Lean.Util.InstantiateLevelParams
+import Lean.Util.ReplaceExpr
+import LeanExport.Parse
+
+/-! Replay the original Hecke theorem alone against the stable native challenge.
+The two public adèle-ring dependencies are preserved after independently replaying the
+archived instance's private declarations under distinct names and checking its value. -/
+
+open Lean
+
+namespace HuNative
+
+private def helpers : List Name :=
+  [`HeckeSevenEighths.HeckeCharacter, `HeckeSevenEighths.IsUnramifiedAt,
+    `HeckeSevenEighths.primeValue, `HeckeSevenEighths.coeff]
+
+private def coeffProofs : Array Name :=
+  #[`HeckeSevenEighths.coeff._proof_1, `HeckeSevenEighths.coeff._proof_2,
+    `HeckeSevenEighths.coeff._proof_3]
+
+private def root : Name := `HeckeSevenEighths.heckeL_zeroFree
+private def stableStatement : Name := `HeckeSevenEighths.heckeL_zeroFreeStatement
+private def adeleInstance : Name := `NumberField.instCommRingAdeleRing
+private def principalSubgroup : Name := `NumberField.IdeleGroup.principalSubgroup
+private def completionValuation : Name := `IsDedekindDomain.HeightOneSpectrum.adicCompletion.instValuedWithZeroMultiplicativeInt
+private def completionHomomorphism : Name := `NumberField.IdeleClassGroup.ofAdicCompletion
+private def instanceAnchors : Array Name :=
+  #[adeleInstance, principalSubgroup, completionValuation, completionHomomorphism]
+private def standard : NameSet := .ofList [`propext, `Classical.choice, `Quot.sound]
+
+private def rename (moved : NameSet) (name : Name) : Name :=
+  if moved.contains name then `HuArchived ++ name else name
+
+private partial def changeExpr (moved : NameSet) (expr : Expr) : Expr :=
+  expr.replace fun e => match e with
+    | .const n levels => if moved.contains n then some (.const (rename moved n) levels) else none
+    | .proj n i value =>
+      if moved.contains n then some (.proj (rename moved n) i (changeExpr moved value)) else none
+    | _ => none
+
+private def relocate (moved : NameSet) (info : ConstantInfo) : ConstantInfo :=
+  let rn := rename moved
+  let re := changeExpr moved
+  let common := {info.toConstantVal with name := rn info.name, type := re info.type}
+  match info with
+  | .defnInfo v => .defnInfo {v with toConstantVal := common, value := re v.value, all := v.all.map rn}
+  | .thmInfo v => .thmInfo {v with toConstantVal := common, value := re v.value, all := v.all.map rn}
+  | .opaqueInfo v => .opaqueInfo {v with toConstantVal := common, value := re v.value, all := v.all.map rn}
+  | .inductInfo v => .inductInfo {v with toConstantVal := common, all := v.all.map rn, ctors := v.ctors.map rn}
+  | .ctorInfo v => .ctorInfo {v with toConstantVal := common, induct := rn v.induct}
+  | .recInfo v => .recInfo {v with
+      toConstantVal := common
+      all := v.all.map rn
+      rules := v.rules.map fun r => {r with ctor := rn r.ctor, rhs := re r.rhs}}
+  | .axiomInfo v => .axiomInfo {v with toConstantVal := common}
+  | .quotInfo v => .quotInfo {v with toConstantVal := common}
+
+private def sameExpr (env : Environment) (old native : ConstantInfo) (a b : Expr) : Bool :=
+  old.levelParams.length == native.levelParams.length &&
+    (a == b || (a.getUsedConstants.all fun n => (env.find? n).isSome) &&
+      Kernel.isDefEqGuarded env {}
+        (a.instantiateLevelParams old.levelParams (native.levelParams.map Level.param)) b)
+
+private def compatible (env : Environment) (old native : ConstantInfo) : Bool :=
+  !old.isUnsafe && !old.isPartial && !native.isUnsafe && !native.isPartial &&
+  sameExpr env old native old.type native.type &&
+  match old, native with
+  | .defnInfo a, .defnInfo b => sameExpr env old native a.value b.value
+  | .thmInfo a, .thmInfo b =>
+    !coeffProofs.contains a.name || (a.type == b.type && a.value == b.value)
+  | .axiomInfo a, .axiomInfo b => standard.contains a.name && a.name == b.name
+  | .quotInfo a, .quotInfo b => a.kind == b.kind
+  | .opaqueInfo a, .opaqueInfo b => sameExpr env old native a.value b.value
+  | .inductInfo a, .inductInfo b =>
+    a.ctors == b.ctors && a.all == b.all && a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.numNested == b.numNested && a.isRec == b.isRec
+  | .ctorInfo a, .ctorInfo b =>
+    a.induct == b.induct && a.cidx == b.cidx && a.numFields == b.numFields && a.numParams == b.numParams
+  | .recInfo a, .recInfo b =>
+    a.all == b.all && a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.numMotives == b.numMotives && a.numMinors == b.numMinors && a.k == b.k &&
+      a.rules.length == b.rules.length &&
+      (a.rules.zip b.rules).all fun (r, s) =>
+        r.ctor == s.ctor && r.nfields == s.nfields && sameExpr env old native r.rhs s.rhs
+  | _, _ => false
+
+private abbrev Constants := Std.HashMap Name ConstantInfo
+private abbrev Recursors := Std.HashMap Name (Array Name)
+
+private def recursorsFor (archive : Constants) : Recursors := Id.run do
+  let mut output : Recursors := {}
+  for (name, info) in archive do
+    if let .recInfo val := info then
+      for parent in val.all do
+        output := output.alter parent fun prior => some ((prior.getD #[]).push name)
+  return output
+
+private def family (archive : Constants) (recursors : Recursors) (info : ConstantInfo) : Array Name := Id.run do
+  let parents := match info with
+    | .inductInfo val => val.all
+    | .ctorInfo val => [val.induct]
+    | .recInfo val => val.all
+    | _ => []
+  let mut result := #[]
+  for n in parents do
+    if let some (ConstantInfo.inductInfo val) := archive[n]? then
+      for parent in val.all do
+        if let some (ConstantInfo.inductInfo peer) := archive[parent]? then
+          result := result ++ #[parent] ++ peer.ctors.toArray ++ recursors[parent]?.getD #[]
+  return result
+
+private def signatureDeps (info : ConstantInfo) : Array Name :=
+  info.type.getUsedConstants ++ match info with
+  | .defnInfo val => val.value.getUsedConstants
+  | .opaqueInfo val => val.value.getUsedConstants
+  | .inductInfo val => val.all.toArray ++ val.ctors.toArray
+  | .ctorInfo val => #[val.induct]
+  | .recInfo val => val.all.toArray ++ val.rules.toArray.flatMap (fun rule => #[rule.ctor] ++ rule.rhs.getUsedConstants)
+  | _ => #[]
+
+private def helperAgreement (env : Environment) (archive : Constants)
+    (moved : NameSet := {}) : IO Unit := do
+  for name in helpers do
+    let some saved := archive[name]? | throw (IO.userError s!"Missing exact original helper {name}")
+    let saved := relocate moved saved
+    unless saved.name == name do
+      throw (IO.userError s!"The proof delta relocated the public interface helper {name}")
+    let some current := env.find? name | throw (IO.userError s!"Missing stable native helper {name}")
+    let some owner := env.getModuleIdxFor? name | throw (IO.userError s!"Missing native owner {name}")
+    unless env.allImportedModuleNames[owner.toNat]! == `HeckeStableChallenge do
+      throw (IO.userError s!"Unexpected stable owner {name}")
+    let .defnInfo _ := saved | throw (IO.userError s!"Original helper is not transparent: {name}")
+    let .defnInfo _ := current | throw (IO.userError s!"Stable helper is not transparent: {name}")
+    unless compatible env saved current do
+      let missing := (signatureDeps saved).filter fun n => (env.find? n).isNone
+      throw (IO.userError s!"Native helper type or value differs: {name}; missing native references: {missing}")
+    IO.println s!"HU_NATIVE_HELPER_AGREEMENT {name}"
+  for name in coeffProofs do
+    let some (.thmInfo original) := archive[name]? |
+      throw (IO.userError s!"Missing exact original coefficient proof {name}")
+    let some (.thmInfo current) := env.find? name |
+      throw (IO.userError s!"Missing stable native coefficient proof {name}")
+    let some owner := env.getModuleIdxFor? name |
+      throw (IO.userError s!"Missing stable coefficient proof owner {name}")
+    unless !moved.contains name && env.allImportedModuleNames[owner.toNat]! == `HeckeStableChallenge &&
+        compatible env (relocate moved (.thmInfo original)) (.thmInfo current) do
+      throw (IO.userError s!"Original coefficient proof type, value, or native owner differs: {name}")
+    IO.println s!"HU_NATIVE_COEFF_PROOF_AGREEMENT {name}"
+
+private def checkedInstanceSupport (env : Environment) (archive : Constants) (instanceName : Name) :
+    IO (Environment × NameSet) := do
+  let some original := archive[instanceName]? | throw (IO.userError s!"Missing original instance {instanceName}")
+  let recursors := recursorsFor archive
+  let mut pending := signatureDeps original
+  let mut offset := 0
+  let mut support : Constants := {}
+  while offset < pending.size do
+    let name := pending[offset]!
+    offset := offset + 1
+    if support.contains name || name == instanceName ||
+        ((env.find? name).isSome && !instanceName.isPrefixOf name) then continue
+    let some info := archive[name]? | throw (IO.userError s!"Missing archived instance dependency: {name}")
+    if info.isUnsafe || info.isPartial then
+      throw (IO.userError s!"Unsafe or partial instance dependency: {name}")
+    if let .axiomInfo _ := info then throw (IO.userError s!"The instance support cannot introduce an axiom: {name}")
+    if let .quotInfo _ := info then throw (IO.userError s!"The instance support cannot introduce a quotient: {name}")
+    support := support.insert name info
+    pending := pending ++ signatureDeps info ++ family archive recursors info
+    if let some value := info.value? (allowOpaque := true) then
+      pending := pending ++ value.getUsedConstants
+  let moved : NameSet := support.fold (fun names name _ => names.insert name) {}
+  let translated : Constants := support.fold (fun result _ info =>
+    let renamed := relocate moved info
+    result.insert renamed.name renamed) {}
+  let checked ← env.toKernelEnv.replay translated
+  let native := Environment.ofKernelEnv checked
+  IO.println s!"HU_NATIVE_INSTANCE_SUPPORT {instanceName} declarations={support.size}"
+  return (native, moved)
+
+private def prepareInstanceAnchors (env : Environment) (archive : Constants) : IO (Environment × NameSet) := do
+  let (withAdele, adeleSupport) ← checkedInstanceSupport env archive adeleInstance
+  let (withValuation, valuationSupport) ← checkedInstanceSupport withAdele archive completionValuation
+  let support := valuationSupport.toList.foldl (fun names name => names.insert name) adeleSupport
+  return (withValuation, support)
+
+private def verifyInstanceAnchors (env : Environment) (archive : Constants) (moved : NameSet) : IO Unit := do
+  for name in instanceAnchors do
+    unless !moved.contains name do
+      throw (IO.userError s!"The stable instance anchor was relocated: {name}")
+    let some original := archive[name]? | throw (IO.userError s!"Missing original instance anchor: {name}")
+    let some stable := env.find? name | throw (IO.userError s!"Missing stable instance anchor: {name}")
+    let some owner := env.getModuleIdxFor? name | throw (IO.userError s!"Missing stable instance owner: {name}")
+    let expectedOwner := if name == completionValuation then `Mathlib.RingTheory.DedekindDomain.AdicValuation
+      else `Mathlib.NumberTheory.NumberField.AdeleRing
+    unless env.allImportedModuleNames[owner.toNat]! == expectedOwner do
+      throw (IO.userError s!"Unexpected native owner of checked anchor: {name}")
+    if name == completionHomomorphism then
+      let .defnInfo saved := original |
+        throw (IO.userError "The archived completion homomorphism is not transparent.")
+      let .defnInfo current := stable |
+        throw (IO.userError "The stable completion homomorphism is not transparent.")
+      unless compatible env original stable && saved.type == current.type && saved.value == current.value do
+        throw (IO.userError "The original completion homomorphism type or value changed.")
+      -- Recheck the original definition against the native dependencies and keep its public name.
+      let archived := relocate (.ofList [name]) original
+      let kernel ← env.toKernelEnv.replay (({} : Constants).insert archived.name archived)
+      let some issued := (Environment.ofKernelEnv kernel).find? archived.name |
+        throw (IO.userError "The stable kernel did not recheck the archived completion homomorphism.")
+      unless issued.type == archived.type && issued.value? == archived.value? do
+        throw (IO.userError "The replayed completion homomorphism changed its original type or proof value.")
+      IO.println s!"HU_NATIVE_EXACT_COMPLETION_HOMOMORPHISM {name}"
+    else
+      unless compatible env (relocate moved original) stable do
+        throw (IO.userError s!"Original value of the checked instance anchor disagrees: {name}")
+    IO.println s!"HU_NATIVE_INSTANCE_ANCHOR {name}"
+
+private def canonicalOwner (env : Environment) (name : Name) : Bool :=
+  match env.getModuleIdxFor? name with
+  | none => false
+  | some owner =>
+    let moduleName := env.allImportedModuleNames[owner.toNat]!
+    ((helpers.contains name || coeffProofs.contains name) && moduleName == `HeckeStableChallenge) ||
+      moduleName == `Batteries.Classes.RatCast ||
+      [`Mathlib, `Init, `Lean, `Std].any (·.isPrefixOf moduleName)
+
+private def closurePass (env : Environment) (archive : Constants) (recursors : Recursors)
+    (targets : Array Name) (forced checkedSupport : NameSet) (memo : Std.HashMap Name Bool) :
+    IO (Constants × NameSet × Std.HashMap Name Bool) := do
+  let mut todo := targets
+  let mut i := 0
+  let mut moved := forced
+  let mut seen : NameSet := {}
+  let mut selected : Constants := {}
+  let mut cache := memo
+  while i < todo.size do
+    let n := todo[i]!
+    i := i + 1
+    if seen.contains n || checkedSupport.contains n || instanceAnchors.contains n then continue
+    seen := seen.insert n
+    let some info := archive[n]? | throw (IO.userError s!"Missing proof dependency: {n}")
+    if info.isUnsafe || info.isPartial then throw (IO.userError s!"Unsafe or partial proof dependency {n}")
+    let familyNames := family archive recursors info
+    let signature := signatureDeps info
+    if !moved.contains n && !signature.any moved.contains && !familyNames.any moved.contains then
+      let ownShape ← match cache[n]? with
+        | some result => pure result
+        | none =>
+          let result := match env.find? n with
+            | some native => canonicalOwner env n && compatible env info native
+            | none => false
+          cache := cache.insert n result
+          pure result
+      if ownShape then
+        -- The stable kernel environment already supplies this declaration and its dependencies.
+        -- The final proof replay checks every archived term that uses it.
+        continue
+    if helpers.contains n then
+      let changed := (signature ++ familyNames).filter moved.contains
+      throw (IO.userError s!"Helper {n} would require relocation. Changed direct dependencies: {changed}")
+    if let .axiomInfo _ := info then throw (IO.userError s!"The proof delta cannot introduce an axiom: {n}")
+    if let .quotInfo _ := info then throw (IO.userError s!"The proof delta cannot relocate a quotient primitive: {n}")
+    moved := moved.insert n
+    for member in familyNames do moved := moved.insert member
+    selected := selected.insert n info
+    todo := todo ++ signature ++ familyNames
+    if let some value := info.value? (allowOpaque := true) then
+      todo := todo ++ value.getUsedConstants
+  return (selected, moved, cache)
+
+private partial def closedDelta (env : Environment) (archive : Constants) (recursors : Recursors)
+    (targets : Array Name) (forced checkedSupport : NameSet) (memo : Std.HashMap Name Bool)
+    (pass : Nat := 1) : IO (Constants × NameSet) := do
+  let (selected, moved, cache) ← closurePass env archive recursors targets forced checkedSupport memo
+  IO.println s!"HU_NATIVE_CLOSURE pass={pass} selected={selected.size} relocated={moved.size}"
+  if moved.size == forced.size then return (selected, moved)
+  closedDelta env archive recursors targets moved checkedSupport cache (pass + 1)
+
+private def nativeEnvironment (originalMathlib : Bool) : IO Environment := do
+  initSearchPath (← findSysroot)
+  let modules : Array Import := #[{module := `HeckeStableChallenge}]
+  importModules (if originalMathlib then modules.push {module := `Mathlib} else modules) {}
+
+private def readExport (file : System.FilePath) : IO LeanExport.ExportedEnv :=
+  IO.FS.withFile file .read fun handle => LeanExport.parseStream (.ofHandle handle)
+
+private def checkAxioms (env : Environment) (name : Name) : IO Unit := do
+  let (axs, _) ← (Lean.collectAxioms name : CoreM (Array Name)).toIO
+    {fileName := "HuNativeReplay", fileMap := default} {env}
+  unless axs.all standard.contains do throw (IO.userError s!"Nonstandard transitive native proof axioms: {axs}")
+  IO.println s!"HU_NATIVE_AXIOMS {name} {axs}"
+
+private def verifyTheorem (archive : Constants) (checked : Environment) (moved : NameSet)
+    (originalName statement : Name) : IO Unit := do
+  let some (.thmInfo original) := archive[originalName]?
+    | throw (IO.userError s!"Missing actual original theorem {originalName}")
+  unless original.levelParams.isEmpty do throw (IO.userError s!"Unexpected theorem level parameters: {originalName}")
+  let targetName := rename moved originalName
+  let some (.thmInfo transported) := checked.find? targetName
+    | throw (IO.userError s!"The stable kernel did not issue the transported theorem: {originalName}")
+  unless transported.value == changeExpr moved original.value && transported.type == changeExpr moved original.type do
+    throw (IO.userError s!"The accepted theorem differs from the original renamed proof term or type: {originalName}")
+  unless Kernel.isDefEqGuarded checked {} transported.type (mkConst statement) do
+    throw (IO.userError s!"The original transported theorem does not discharge the exact stable interface: {statement}")
+  checkAxioms checked targetName
+  IO.println s!"HU_NATIVE_EXACT_TYPE {targetName} {statement}"
+
+private def exactModuleImports (env : Environment) (data : Array ConstantInfo) : Array Import := Id.run do
+  let mut owners : NameSet := .ofList [`HeckeStableChallenge]
+  for info in data do
+    let mut names := signatureDeps info
+    if let some value := info.value? (allowOpaque := true) then
+      names := names ++ value.getUsedConstants
+    for n in names do
+      if let some i := env.getModuleIdxFor? n then
+        owners := owners.insert env.allImportedModuleNames[i.toNat]!
+  return owners.toList.toArray.map fun moduleName => { module := moduleName }
+
+private def replayProof (source target : System.FilePath) : IO Unit := do
+  let exported ← readExport source
+  IO.println s!"HU_NATIVE_PARSED declarations={exported.constMap.size}"
+  let base ← nativeEnvironment true
+  IO.println s!"HU_NATIVE_MATHLIB_CONTEXT imports={base.allImportedModuleNames.size}"
+  helperAgreement base exported.constMap
+  let (env, alreadyChecked) ← prepareInstanceAnchors base exported.constMap
+  verifyInstanceAnchors env exported.constMap alreadyChecked
+  let some (.thmInfo _) := exported.constMap[root]? | throw (IO.userError s!"Missing original proof {root}")
+  let (selected, moved) ← closedDelta env exported.constMap (recursorsFor exported.constMap)
+    (#[root] ++ helpers.toArray) (alreadyChecked.insert root) alreadyChecked {}
+  let mut renamed : Constants := {}
+  for (_, originalInfo) in selected do
+    let info := relocate moved originalInfo
+    unless (env.find? info.name).isNone && !renamed.contains info.name do
+      throw (IO.userError s!"Native or renamed proof declaration collision: {info.name}")
+    renamed := renamed.insert info.name info
+  let checkedKernel ← env.toKernelEnv.replay renamed
+  let checked := Environment.ofKernelEnv checkedKernel
+  verifyInstanceAnchors checked exported.constMap moved
+  helperAgreement checked exported.constMap moved
+  verifyTheorem exported.constMap checked moved root stableStatement
+  let constants := checkedKernel.constants.map₂.toList.toArray.map Prod.snd
+  unless constants.any (·.name == rename moved root) do
+    throw (IO.userError s!"The native module is missing {root}.")
+  let imports := exactModuleImports base constants
+  saveModuleData target `HuTransportedProof {
+    isModule := false, imports, constNames := constants.map (·.name), constants,
+    extraConstNames := #[], entries := #[]}
+  IO.println s!"HU_NATIVE_PROOF_REPLAY {rename moved root} declarations={constants.size} imports={imports.size}"
+
+def run : List String → IO Unit
+  | ["interface", source] => do
+    let exported ← readExport source
+    let base ← nativeEnvironment false
+    helperAgreement base exported.constMap
+    let (checked, moved) ← prepareInstanceAnchors base exported.constMap
+    verifyInstanceAnchors checked exported.constMap moved
+    helperAgreement checked exported.constMap moved
+    IO.println "HU_NATIVE_INTERFACE_AGREEMENT"
+  | ["proof", source, target] => replayProof source target
+  | _ => throw (IO.userError "Use interface EXPORT or proof EXPORT OUTPUT_OLEAN.")
+
+end HuNative
+
+def main := HuNative.run

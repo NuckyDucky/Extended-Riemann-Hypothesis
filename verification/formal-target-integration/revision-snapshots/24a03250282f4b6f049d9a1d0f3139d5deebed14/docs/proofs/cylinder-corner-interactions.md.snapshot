@@ -1,0 +1,130 @@
+# Three quaternion corners and the discriminant −23 prime box
+
+Take the splitting field of $T^3-T-1$. The signed box at cutoff $x$ uses $x/2\le p<x$ and omits the ramified prime 23. There are two ways to read this box. The painted triangle keeps the direction of each labeled move. A classical weight-one modular form gives the scalar contribution at every prime. The second calculation below uses the modular form at integer indices and recovers the box without looking up its primes.
+
+## What the three corners measure together
+
+Use the integral marks $A=i-j$, $B=j+k$, $C=-k-i$, and write $N=i+j-k$. Their squared lengths are 2, every off-diagonal dot product is $-1$, and $A\times B=B\times C=C\times A=-N$. For a permutation $g$ of the marked corners define
+
+$$
+H(g)=-\tfrac13\bigl(g(A)\overline A+g(B)\overline B+g(C)\overline C\bigr).
+$$
+
+The scalar part of each product before the minus sign is a dot product. Its imaginary part is the cross product of the incoming and outgoing marks. A fixed triangle gives $-2$. A swap gives zero because its fixed corner contributes 2, its moving corners contribute $-1$ each, and their cross products cancel. On a turn the three cross products point in the same direction.
+
+| Labeled move | $H(g)$ | Scalar box coefficient |
+| --- | --- | --- |
+| All three fixed | $-2$ | $-2$ |
+| $A\mapsto B\mapsto C\mapsto A$ | $1+N$ | $+1$ |
+| $A\mapsto C\mapsto B\mapsto A$ | $1-N$ | $+1$ |
+| Any swap | $0$ | $0$ |
+
+To read which swap occurred, fix the reference swap $s=(B\ C)$ and keep $H(gs)$ as well, applying $s$ first. The second reading vanishes on the three even moves. On $s,(A\ B),(A\ C)$ it takes the values $-2,1+N,1-N$, respectively. The ordered pair distinguishes all six labeled moves. Choosing the opposite orientation of the labels exchanges the two directions. A Frobenius conjugacy class determines the scalar at a rational prime. Reading its direction uses a choice of labels and place. [Integral corners and their words](../../validation/prime-cylinder/CylinderQuaternionCorners.lean) · [Existing directed sextic reading](../../validation/prime-cylinder/PrimeHornPhaseCylinders.lean)
+
+Write $c(g)=\Re H(g)$. A second identity explains what two moves contribute to a squared box score. On the plane of the corners the standard matrix $G$ of $g$ has trace $-c(g)$. For the matrix $D$ of another move $h$, Cayley–Hamilton gives $D+\det(D)D^{-1}=\operatorname{tr}(D)I$. Multiplying by $G$ and taking the trace gives
+
+$$
+c(g)c(h)=-c(gh)-\operatorname{sgn}(h)c(gh^{-1}).
+$$
+
+Two forward turns and a forward and backward turn both give a scalar product of $+1$. In the two readings on the right, the identity changes places with the nontrivial turn. A swap is its own inverse and has negative sign, so its two terms cancel. These statements concern the total three-corner motion at each prime. They use no choice of continuous path between primes.
+
+## An integer-coefficient calculation of the box
+
+For $q=e^{2\pi i\tau}$ write
+
+$$
+f(\tau)=\eta(\tau)\eta(23\tau)
+=q\prod_{n\ge1}(1-q^n)(1-q^{23n})=\sum_{n\ge1}a_nq^n.
+$$
+
+Van der Blij's formula and its Frobenius interpretation give $a_p=\#\{t\bmod p:t^3-t-1=0\}-1$. In this cylinder $c(g_p)=-a_p$ for $p\ne23$. The archive already used twice the eta product in the fixed-band calculation and the three quadratic forms of discriminant $-23$ to obtain the class factor. Here the normalization is $a_1=1$. [Serre, §5.3 and its notes](https://www.math.mcgill.ca/goren/SeminarOnCohomology/Serre.pdf#page=6) · [Zagier, Proposition 14, crediting van der Blij](https://www.its.caltech.edu/~matilde/Zagier123ModularForms.pdf#page=43) · [Archived eta calculation](../../validation/dottie-score/dedekind-mixed-theta/check_character_fixed_bands.py#L221) · [Archived class decomposition](../../archive/2026-11-20-dedekind-phase-v001/README.md#L123)
+
+Define $b_f(n)$ by the triangular recursion
+
+$$
+\sum_{d\mid n}a_d\,b_f(n/d)=a_n\log n.
+$$
+
+These are the coefficients of $-L_f'/L_f$ in the half-plane of absolute convergence, with $L_f(s)=\sum a_n n^{-s}$. At an unramified prime power $p^r$, $b_f(p^r)=\operatorname{tr}(g_p^r)\log p$. At integers with two distinct prime factors it vanishes. The scalar box uses only the first powers.
+
+To extract those powers exactly, let $\chi$ denote the character of the standard two-dimensional representation and let $\epsilon$ denote the sign character. The three possible prime actions have orders 1, 2 and 3. The function $g\mapsto\chi(g^m)$ therefore has just four cases.
+
+| $\gcd(m,6)$ | Character $g\mapsto\chi(g^m)$ | Corresponding log-derivative coefficients $b^{[m]}$ away from 23 |
+| --- | --- | --- |
+| 1 | $\chi$ | $b_f$ |
+| 2 | $\chi+1-\epsilon$ | $b_f+b_{\rm triv}-b_\epsilon$ |
+| 3 | $1+\epsilon$ | $b_{\rm triv}+b_\epsilon$ |
+| 6 | $2$ | $2b_{\rm triv}$ |
+
+Here $b_{\rm triv}$ comes from the same divisor recursion with $a_n=1$. For $23\nmid n$, $b_\epsilon(n)=(\frac{n}{23})b_{\rm triv}(n)$. For $23\nmid n$ set
+
+$$
+t(n)=-\sum_{m\ge1,\ v\ge2:\ v^m=n}\mu(m)b^{[m]}(v),\qquad
+S(x)=\sum_{x/2\le n<x}t(n).
+$$
+
+Set $t(n)=0$ when $23\mid n$. At $n=p^r$ every term before the Möbius weight has the same value $\chi(g_p^r)\log p$. The factor $\sum_{m\mid r}\mu(m)$ keeps $r=1$ and removes every higher power. This proves the displayed formula for the actual signed box. The archive proves the corresponding power law for the actual sextic Euler coefficients. [Prime-power inversion](../../validation/dottie-score/dedekind-mixed-theta/Discriminant23PrimePowerMoebius.lean#L33)
+
+The script evaluates $\exp(t(n))$ by rational arithmetic. Its ordinary evaluation uses integer coefficients and divisors. The optional check separately counts cubic roots at primes. At $x=60$ it gives $\exp S(60)=59737/3481=31\cdot41\cdot47/59^2$. From $x=829$ to $x=830$ the quotient is exactly $1/829^2$ and the raw score changes from approximately $11.601763$ to $-1.838677$. At the exact entry cutoff 829 the new prime is still excluded. [Analysis script](../../validation/prime-cylinder/corner_interactions.py) · [Archived sign change at 829](../../validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L90)
+
+## Which estimate survives keeping all prime powers?
+
+There is a simpler analytic target if the aim is the bound on arbitrarily late windows. Use $S_f(x)=-\sum_{x/2\le n<x,\;23\nmid n} b_f(n)$ directly. Each discarded power $p^r$, $r\ge2$, has coefficient of absolute value at most $2\log p$. For $x\ge2$ there are at most $\sqrt{x}$ candidate bases for each exponent, and at most $\log x/\log 2$ exponents. Thus
+
+$$
+\frac{|S_f(x)-S(x)|}{\sqrt{x}}\le \frac{2(\log x)^2}{\log 2}.
+$$
+
+Let $g(u)=e^{-u/2}S(e^u)$, define $g_f$ the same way using $S_f$, and write $M(g;I)=\min(\int_I(g)_+,\int_I(-g)_+)$. Each of the two volumes changes by at most $\int_I|g-g_f|$, since $|v_+-w_+|\le|v-w|$. The same bound holds for their minimum. On $I=[U,(1+\delta)U]$ with $U\ge\log 2$, this gives the unconditional comparison
+
+$$
+|M(g;I)-M(g_f;I)|
+\le \frac{2((1+\delta)^3-1)}{3\log 2}\,U^3.
+$$
+
+The cofinal budget for every positive $\kappa<1/2$ is equivalent for these two functions. In either direction choose good windows for $\kappa/2$. Their fixed width determines the constant multiplying $U^3$, and $e^{\kappa U/2}+C_\delta U^3\le e^{\kappa U}$ for all sufficiently large $U$. The remaining estimate can therefore be studied on sums of $-b_f(n)$ over all integers in a box. These coefficients are determined by the one level-23 series. Establishing the small volume on cofinal windows still requires control of their signed sums. [All-rank area identity](../../validation/prime-cylinder/PrimeHornAllRanks.lean#L94) · [Cofinal field criterion](../../validation/prime-cylinder/FieldResults.lean)
+
+## Four sums approximate every late volume with vanishing absolute error
+
+For $m=1,2,3,6$ let $B_m(x)$ be the sum of $b^{[m]}(v)$ over integers $v\ge2$ with $x/2\le v^m<x$ and $23\nmid v$. Form the raw reading
+
+$$
+S_4(x)=-B_1(x)+B_2(x)+B_3(x)-B_6(x).
+$$
+
+At a particular $p^r$ the coefficient in $S_4$ is $-\chi(g_p^r)\log p$ times $1-\mathbf1_{2\mid r}-\mathbf1_{3\mid r}+\mathbf1_{6\mid r}$. This keeps every prime exactly. The first possible extra exponent is five. Every surviving exponent is coprime to six, so $\chi(g_p^r)=\chi(g_p)$ and the surviving copy carries the original scalar sign. Counting the candidate bases gives
+
+$$
+\frac{|S_4(x)-S(x)|}{\sqrt x}
+\le \frac{2}{\log 2}\,x^{-3/10}(\log x)^2\qquad(x\ge2).
+$$
+
+Set $g_4(u)=e^{-u/2}S_4(e^u)$ and $\lambda=3/10$. For every $V\ge U\ge\log2$, integrating the last bound all the way to infinity gives
+
+$$
+|M(g;[U,V])-M(g_4;[U,V])|
+\le \frac{2e^{-\lambda U}}{\log2}
+\left(\frac{U^2}{\lambda}+\frac{2U}{\lambda^2}+\frac{2}{\lambda^3}\right).
+$$
+
+This tends to zero independently of the right endpoint and of how many green blocks lie inside. The bound controls the error in the four-sum representation. The size of $M(g_4;[U,V])$ itself is the arithmetic question.
+
+For the entire cutoff interval $821\le x\le853$, the four sums give the *exact* score. A surviving extra index would be an integer power $v^r$ between 411 and 852 with $v\ge2$, $r\ge5$, and $\gcd(r,6)=1$. For $v\ge4$ the fifth power already exceeds 852. For $v=3$, the only power in range is $3^6$; for $v=2$ it is $2^9$. Both are removed. The positive and negative volumes on this interval evaluate to approximately $0.003347185254$ and $0.001809581061$. The smaller volume is the full join because each side of 829 separately has smaller volume zero. For comparison, the earlier interval $[59,94]$ does see a surviving copy at $2^5=32$, which leaves the box just after cutoff 64. [Sign and join at 829](../../validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L127) · [Coefficient and volume calculation](../../validation/prime-cylinder/corner_interactions.py)
+
+## Pair contributions to the square integral
+
+For a second-moment calculation, put $I=[\log X,\log Y]$ and $E=\int_Ig(u)^2\,du$. Expanding the square assigns the pair $p,q$ the factor
+
+$$
+\log p\log q\;c(g_p)c(g_q)
+\left(\frac{1}{\max(X,p,q)}-\frac{1}{\min(Y,2p,2q)}\right)_+ .
+$$
+
+This is an ordered double sum over unramified primes. The two-product trace identity above computes its coefficient. With $D=\int_Ig$ and $\ell=\log(Y/X)$, Cauchy–Schwarz gives $4M(M+|D|)\le\ell E-D^2$. This supplies a sufficient upper test from the variation of the centered score. The eta comparison above gives an equivalence for the cofinal budget independently of this stronger second-moment test.
+
+The quaternion formulas and the all-index comparison in this note are written derivations. The script checks all six moves, all 36 ordered pairs, and every primitive coefficient through the requested cutoff. Its event positions and signs are exact. Its printed volumes are numerical evaluations of the cell integrals.
+
+```sh
+python validation/prime-cylinder/corner_interactions.py 59 60 829 830 --window 821 853 --check 10000
+```

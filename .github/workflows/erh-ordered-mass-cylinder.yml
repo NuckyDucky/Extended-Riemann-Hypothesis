@@ -1,0 +1,204 @@
+name: ERH ordered mass cylinder - 16 workers
+on:
+  push:
+    branches: [research/ordered-mass-cylinder-20261208]
+    paths:
+      - '.github/workflows/erh-ordered-mass-cylinder.yml'
+      - 'verification/ordered-mass-cylinder/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ordered-mass-cylinder-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+jobs:
+  formal:
+    name: A-${{ matrix.index }} ordered mass Lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        index: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, node24
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install exact pinned Lean
+        uses: ./verification/full-rebuild
+      - name: Reuse official pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          python3 - <<'PY'
+          import json
+          p={x['name']:x['rev'] for x in json.load(open('lake-manifest.json'))['packages']}
+          assert p['mathlib']=='56a005855ea17e0b0958f73ec801ae140b0a1679'
+          assert p['GRH']=='72fead102f663d5c7a407964a13dc0cf9d977207'
+          PY
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile and independently replay generic finite-mass proofs
+        run: lake env bash verification/ordered-mass-cylinder/formal.sh "$RUNNER_TEMP/evidence" ${{ matrix.index }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, node24
+        if: always()
+        with:
+          name: ordered-mass-A-${{ matrix.index }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+          include-hidden-files: true
+
+  arithmetic:
+    name: ${{ matrix.kind }}-${{ matrix.index }} arithmetic and technique revisit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {kind: B, index: 0}
+          - {kind: B, index: 1}
+          - {kind: B, index: 2}
+          - {kind: B, index: 3}
+          - {kind: C, index: 0}
+          - {kind: C, index: 1}
+          - {kind: D, index: 0}
+          - {kind: D, index: 1}
+          - {kind: E, index: 0}
+          - {kind: E, index: 1}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, node24
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7, node24
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/prime-data
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7, node24
+        if: matrix.kind == 'B' && matrix.index == 0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          pattern: arithmetic-evidence-pair-*
+          path: ${{ runner.temp }}/prior
+      - name: Evaluate existing data without reclassification
+        env:
+          KIND: ${{ matrix.kind }}
+          INDEX: ${{ matrix.index }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          set -o pipefail
+          python3 -u verification/ordered-mass-cylinder/run.py worker --data "$RUNNER_TEMP/prime-data" --prior "$RUNNER_TEMP/prior" --out "$RUNNER_TEMP/evidence" --kind "$KIND" --index "$INDEX" 2>&1 | tee "$RUNNER_TEMP/worker.log"
+          cp "$RUNNER_TEMP/worker.log" "$RUNNER_TEMP/evidence/"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, node24
+        if: always()
+        with:
+          name: ordered-mass-${{ matrix.kind }}-${{ matrix.index }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+          include-hidden-files: true
+
+  extension:
+    name: Extend -23 classifications only beyond existing 2^21 cutoff
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, node24
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7, node24
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/prime-data
+      - name: Exact new finite-field root counts
+        run: python3 -u verification/ordered-mass-cylinder/run.py extend --data "$RUNNER_TEMP/prime-data" --out "$RUNNER_TEMP/extension" --limit 6000000
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, node24
+        if: always()
+        with:
+          name: ordered-mass-extension
+          path: ${{ runner.temp }}/extension
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+          include-hidden-files: true
+
+  extended:
+    name: C-${{ matrix.index }} larger windows
+    needs: extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [2,3]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, node24
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7, node24
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/prime-data
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: ordered-mass-extension
+          path: ${{ runner.temp }}/extension
+      - name: Extended finite window diagnostics
+        run: python3 -u verification/ordered-mass-cylinder/run.py worker --data "$RUNNER_TEMP/prime-data" --extension "$RUNNER_TEMP/extension" --out "$RUNNER_TEMP/evidence" --kind C --index ${{ matrix.index }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, node24
+        if: always()
+        with:
+          name: ordered-mass-C-${{ matrix.index }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+          include-hidden-files: true
+
+  aggregate:
+    name: Authenticate all worker receipts
+    needs: [formal, arithmetic, extended]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, node24
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: ordered-mass-*
+          path: ${{ runner.temp }}/workers
+      - name: Verify digests and report incomplete lanes
+        run: python3 verification/ordered-mass-cylinder/run.py aggregate --root "$RUNNER_TEMP/workers" --out "$RUNNER_TEMP/summary"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, node24
+        if: always()
+        with:
+          name: ordered-mass-summary
+          path: ${{ runner.temp }}/summary
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+          include-hidden-files: true

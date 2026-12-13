@@ -1,0 +1,86 @@
+name: ERH exact combined-source checkpoint continuation
+
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - '.github/workflows/erh-joint-checkpoint-resume.yml'
+      - 'verification/formal-target-integration/resume_joint.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: erh-exact-joint-checkpoint-resume
+  cancel-in-progress: false
+
+jobs:
+  resume:
+    name: Authenticate and resume the original combined source graph
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify consolidated source identities and recovery controls
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/verify_staging.py
+          cp verification/formal-target-integration/resume_joint.py "$RUNNER_TEMP/resume_joint.py"
+          python3 "$RUNNER_TEMP/resume_joint.py" --self-test
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: 05aebd26dde1e5063f34f7e7011fb06146e009da
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact historical compilation sources
+        run: |
+          python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+          python3 verification/formal-target-integration/verify_staging.py
+          python3 -m unittest discover -s verification/formal-target-integration/tests -v
+      - uses: ./verification/full-rebuild
+      - name: Prepare pinned diagnostic package environment
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Retrieve the exact original run archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/47999285553/artifacts" -o "$RUNNER_TEMP/joint-original-metadata.json"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/16161811152/zip" -o "$RUNNER_TEMP/joint-original-diagnostics.zip"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/16160842745/zip" -o "$RUNNER_TEMP/joint-original-checkpoint.zip"
+      - name: Restore exact build files and resume with the original driver
+        run: |
+          python3 "$RUNNER_TEMP/resume_joint.py" --source "$GITHUB_WORKSPACE" --metadata "$RUNNER_TEMP/joint-original-metadata.json" --diagnostic "$RUNNER_TEMP/joint-original-diagnostics.zip" --checkpoint "$RUNNER_TEMP/joint-original-checkpoint.zip" --control-sha "$GITHUB_SHA" --out "$RUNNER_TEMP/erh-joint-compilation-resume" --budget-seconds 18000
+      - name: Preserve exact continuation diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-joint-resume-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/erh-joint-compilation-resume
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Preserve continuation build objects
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-joint-resume-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .lake/build/
+            .lake/packages/GRH/grh-compact/.lake/build/
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 30
+          if-no-files-found: warn

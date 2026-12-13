@@ -1,0 +1,49 @@
+name: Liu repaired import closures
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/liu-frontier-replay.yml'
+      - 'verification/formal-target-integration/local/liu-step5/frontier_packet.py'
+      - 'verification/formal-target-integration/local/liu-step5/retry_repairs.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    name: Recompile and replay ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [liu, tau-algebra, tau-arithmetic]
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Install pinned Mathlib
+        run: lake exe cache get Mathlib
+      - name: Authenticate sources and independently recompile the complete group
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          archive=liu-step5-frontier-portable.7z
+          gh release download step5-native-ports-20261210 --repo "$GITHUB_REPOSITORY" -p "$archive" -D "$RUNNER_TEMP"
+          echo "c521039b39370966b254a80c21da6827876c012b994e6213044431a34c892452  $RUNNER_TEMP/$archive" | sha256sum --check
+          7z x -y "-o$RUNNER_TEMP/input" "$RUNNER_TEMP/$archive" >/dev/null
+          lake env python3 -u verification/formal-target-integration/local/liu-step5/frontier_packet.py rebuild \
+            "$RUNNER_TEMP/input/portable" "$RUNNER_TEMP/replay" "$GROUP" 9a6bb3e317fee084fadb48a9bf5ea27a44e4889fc4a9167e4e9f7e5ab4398ff1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: liu-recompiled-${{ matrix.group }}
+          path: ${{ runner.temp }}/replay
+          retention-days: 30
+          if-no-files-found: warn

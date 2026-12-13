@@ -1,0 +1,124 @@
+name: Spire paint and sextic checks
+on:
+  push:
+    branches: [research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/spire-painted-sextic.yml'
+      - 'verification/painted-disk-203/**'
+      - 'verification/height32-class-count/**'
+      - 'verification/height33-class-count/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integer-cover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/height32-class-count
+            verification/height33-class-count
+            validation/dottie-score/dedekind-mixed-theta
+            validation/alpoge-super-zeta
+      - name: Regenerate all four Lean certificate sources from directed integer intervals
+        run: |
+          mkdir -p "$RUNNER_TEMP/height32"
+          owner=verification/height32-class-count
+          python3 "$owner/port_height32_precision.py" . "$RUNNER_TEMP/height32"
+          python3 "$owner/generate_height32_cover.py" validation/dottie-score/dedekind-mixed-theta "$RUNNER_TEMP/height32"
+          for module in Gauss23Height32Precision Gauss23Height32HiValues31 Gauss23Height32HiValues32 DedekindDiscriminant23ThirtyTwoCount; do
+            cmp "$RUNNER_TEMP/height32/$module.lean" "$owner/$module.lean"
+          done
+      - name: Regenerate the height-33 witness and locate the height-34 precision limit
+        run: |
+          owner=verification/height33-class-count
+          for height in 33 34; do
+            python3 "$owner/generate_next_cover.py" validation/dottie-score/dedekind-mixed-theta "$RUNNER_TEMP/next-cover" --height "$height"
+          done
+          for file in Gauss23Height32HiValues33.lean cells-33.json diagnostic-34.json; do
+            cmp "$RUNNER_TEMP/next-cover/$file" "$owner/$file"
+          done
+      - name: Match the published Lean sources to the local kernel replay receipts
+        working-directory: verification/height33-class-count
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          receipt = json.loads(Path("native-replay.json").read_text())
+          sources = {p.stem for p in Path(".").glob("*.lean")}
+          assert sources == set(receipt["modules"])
+          for name, entry in receipt["modules"].items():
+              source = Path(name + ".lean").read_bytes()
+              assert hashlib.sha256(source).hexdigest() == entry["source_sha256_lf"], name
+              assert entry["replay"] == "KERNEL_REPLAY " + name
+          PY
+  intervals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/painted-disk-203
+            verification/height33-class-count
+            validation/dottie-score/dedekind-mixed-theta
+      - name: Install pinned ball arithmetic
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paint-venv"
+          "$RUNNER_TEMP/paint-venv/bin/pip" install --only-binary=:all: python-flint==0.8.0
+          echo "$RUNNER_TEMP/paint-venv/bin" >> "$GITHUB_PATH"
+      - name: Replay both spire precisions before reading the field
+        working-directory: verification/painted-disk-203
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from spire_predictor import compute
+          saved = json.loads(Path('spire_predictor.json').read_text())
+          keys = ('target','first_root_height_bracket','log_derivative_real_interval','log_derivative_imag_interval','predictor_real','predictor_imag','field_inputs')
+          for bits in (192, 256):
+              fresh = compute(bits)
+              assert all(fresh[key] == saved[key] for key in keys), bits
+          PY
+      - name: Reproduce the field model and both signed boundary readings
+        working-directory: verification/painted-disk-203
+        run: |
+          python field_check_sextic_203.py --check
+          python compare.py --check
+      - name: Count the zeros in the three full rectangles from height 31 to 34
+        working-directory: verification/painted-disk-203
+        run: |
+          python count32.py --check
+          python count33.py --height 33 --check
+          python count33.py --height 34 --check
+      - name: Check the two small height-34 readings with the refined folded quadrature
+        run: python verification/height33-class-count/compare_refined_values.py --check
+      - name: Replay the held-out slopes before generating the height-204 field model
+        working-directory: verification/painted-disk-203
+        run: |
+          python field_freeze_204.py --check
+          python field_check_sextic_203.py --height 204 --check
+          python compare.py --height 204 --check
+          python field_check_paired_slopes.py --check
+  independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/painted-disk-203
+      - name: Evaluate the number-field zetas and independently locate line roots
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp
+          gp -fq verification/painted-disk-203/independent.gp > "$RUNNER_TEMP/paint-pari.log" 2>&1
+          cat "$RUNNER_TEMP/paint-pari.log"
+          if grep -Fq '***' "$RUNNER_TEMP/paint-pari.log"; then exit 1; fi
+          grep -qx 'PARI_DIAGNOSTIC_FINISHED' "$RUNNER_TEMP/paint-pari.log"

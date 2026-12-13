@@ -1,0 +1,91 @@
+name: ERH fixed heat differences
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208]
+    paths:
+      - '.github/workflows/erh-fixed-heat-differences.yml'
+      - 'verification/ordered-mass-cylinder/heat_differences.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+concurrency:
+  group: fixed-heat-differences-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    name: Fixed heat differences ${{ matrix.field }} K=${{ matrix.K }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        field: [sextic, cyclotomic, joint]
+        K: [14,15,16]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48231091798
+          name: two-cubic-extended-dataset
+          path: ${{ runner.temp }}/dataset
+      - name: Install pinned numerical dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/heat-env"
+          "$RUNNER_TEMP/heat-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+      - name: Compare all four fixed kernels with signed Abel and numerical error allowances
+        env:
+          FIELD: ${{ matrix.field }}
+          K: ${{ matrix.K }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          "$RUNNER_TEMP/heat-env/bin/python" -u verification/ordered-mass-cylinder/heat_differences.py worker --data "$RUNNER_TEMP/dataset" --field "$FIELD" --K "$K" --out "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/difference.log"
+          cp "$RUNNER_TEMP/difference.log" "$RUNNER_TEMP/evidence/"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: fixed-heat-${{ matrix.field }}-${{ matrix.K }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: difference-errors-${{ matrix.field }}-${{ matrix.K }}
+          path: ${{ runner.temp }}/difference.log
+          retention-days: 7
+          if-no-files-found: ignore
+  aggregate:
+    needs: compare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: fixed-heat-*
+          path: ${{ runner.temp }}/workers
+      - name: Install pinned numerical dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/heat-env"
+          "$RUNNER_TEMP/heat-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+      - name: Require all 36 comparisons and matching dataset hashes
+        run: |
+          "$RUNNER_TEMP/heat-env/bin/python" -u verification/ordered-mass-cylinder/heat_differences.py aggregate --root "$RUNNER_TEMP/workers" --out "$RUNNER_TEMP/summary"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: fixed-heat-differences-summary
+          path: ${{ runner.temp }}/summary
+          retention-days: 30
+          if-no-files-found: error

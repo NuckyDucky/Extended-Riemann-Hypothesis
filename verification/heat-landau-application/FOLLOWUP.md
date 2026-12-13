@@ -1,0 +1,5 @@
+# Application follow-up: 2026-12-09
+
+The field inputs in run 48262898553 passed: 1,010 matched restored modules and 13 fresh builds, with standard-axiom auditing and replay of the three field suppliers. Four coercion errors in the subsequent field specialization and the two smaller rewrite failures are repaired in this batch. The exact field-input archive is authenticated by SHA-256; every recorded object digest and source/import closure is checked before a fresh supplier replay. No failed bridge object is restored.
+
+The additional independent jobs use the already replayed compact modules to address signed auxiliary-scale selection, admissible twists for Holtz's Q=18480, multiplicative height cancellation, normalization of linearly growing Gaussian coefficients, and finite Frobenius return indicators and traces. These are concrete bridge candidates; no new declaration is accepted until compilation, axiom audit and independent kernel replay pass. The field theorem still explicitly assumes a cofinal heat-area bound. No local historical probe or existing workflow is interrupted.

@@ -1,0 +1,26 @@
+# Discriminant −23. Ordered paint and the prime window
+
+## If I keep the root labels
+
+- If I write the two complex slots as `Q = A + Bj`, then `jQk − kQj` gives `2i conj(A)`. If I multiply by `j` on the right first, the same test gives `−2i conj(B)`. Lean checks recovery of both slots and the image of any selected region under a reversible chart. The existing Super Zeta chart supplies such an equivalence. [Ordered paint](Discriminant23PaintedFrobenius.lean) · [Super Zeta chart](../../../lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L65)
+- If I express the permutation matrix in the basis $e_0-e_2,e_1-e_2$ and pack its columns, Lean recovers the labeled permutation. Its four integer entries still distinguish all six permutations modulo $3$. Two different transpositions have the same polynomial $1-X^2$ and different paint. [Residue and denominator theorems](Discriminant23PaintedFrobenius.lean)
+- If $p$ is unramified and the marked Frobenius matrix is $M_p$, the actual coefficient at $p^n$ in the class factor's logarithmic derivative is $-\log p\,\operatorname{tr}(M_p^n)$. For a transposition, the trace is zero at odd exponents and two at even exponents. If $p=23$, the unique prime in the quadratic base has principal generator $2\omega-1$ and residue degree one. The corresponding coefficient is $-\log 23$ at each positive exponent. [Trace check](Discriminant23PaintedFrobenius.lean) · [Ramified prime](Discriminant23RamifiedPrime.lean)
+
+## If I pass from the Euler product to the contour
+
+- If $\Re w>1$, the entire uncompleted class factor agrees with both class-character series. Their averaged logarithmic derivative regroups exactly over rational integers. [Euler product](DedekindDiscriminant23EulerProduct.lean) · [Full derivative](Discriminant23ClassLogDerivative.lean) · [Regrouping](Discriminant23RationalLogRegroup.lean)
+- If I subtract the ramified contribution and the unramified higher powers, the remaining Dirichlet series is the real signed prime reading. Both subtracted functions are holomorphic on $\Re w>1/2$. The dyadic window has support $x/2\le p<x$, with the multiplier $(1-2^{-w})/w$. A zero of multiplicity $m$ in that half-plane gives residue $m(1-2^{-w})/w$. [Prime-only sum and pole data](Discriminant23PrimeMellin.lean) · [Mellin identity](DyadicLogMellin.lean) · [Pole calculation](DyadicLogResidue.lean)
+- If $C_J(x)$ sums $\log p$ over unramified rational primes in that window splitting completely in $J$, the signed reading is $C_F(x)-3C_L(x)$ for the quadratic base $F$ and the sextic $L$. Transpositions contribute zero to this prime reading. [Checked split indicators and the previous reduction](discriminant23-after-axiom.md#the-one-sided-estimate)
+- If `Deduction.WindowHypU` holds for this real reading in logarithmic coordinates with exponent $\beta-1/2$ and width $\delta>0$, then Lean excludes zeros of the class factor in $\Re w>\beta$, for $1/2<\beta<1$. I still need the cofinal one-sided estimate. One sufficient input is to bound the integral of $\max(C_F(x)-3C_L(x),0)x^{-\beta-1}$ over $[Y,Y^{1+\delta}]$ by $Y^\eta$ for each $\eta>0$ and arbitrarily large $Y$. [Exact Lean implication](Discriminant23PrimeWindow.lean) · [Signed window premise](https://github.com/Deicyde/riemann-hypothesis/blob/ba2a065656ec7c638baa601994de3e0245ff6665/src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauZeroFreeCriterion.lean#L25)
+
+The general-field version uses the difference between the field and ordinary Euler coefficients. [Signed prime windows for any number field](dedekind-prime-area.md)
+
+## Replay
+
+Use Lean `4.35.0-rc3` at `470d5ce1400764999581fd26d5d72b00d990b0f4`, Mathlib at `0493595ecd5da8ef14742febab99728f98e948e8` and DedekindZetaZeroFree at `09afbb4ce6570c1615d58509dc197fc9f0956b7d`. Use the compiled imports and pinned Lake library paths from the [prior Euler replay](discriminant23-after-axiom.md#replay). Pass the `src` directory from the Deicyde checkout at `ba2a065656ec7c638baa601994de3e0245ff6665`. The script records source hashes, builds serially, and checks the axiom output. The pinned Landau files are compiled unchanged with their toolchain compatibility warnings visible. Tracked Lean and Lake files in the cached dependency checkouts matched their Git revisions. [Replay and axiom output](discriminant23-spectral-log-audit.txt)
+
+~~~powershell
+& ./replay-discriminant23-spectral-log.ps1 -LeanBin '<pinned-lean-bin>' -ImportPaths $imports -LandauSource '<pinned-Deicyde-src>' -OutputFolder '<replay-output>'
+~~~
+
+The logarithmic derivative follows the Euler prime-power route in Axiom Math's work. The signed-window receiver is Alpöge's method from the pinned Deicyde reconstruction. The ordered quaternion readout uses the Hamilton convention in the original quartic. [Axiom Math](https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/lean/New/Reduction/Zeros/PrimeError.lean#L1050) · [Deicyde reconstruction](https://github.com/Deicyde/riemann-hypothesis/blob/ba2a065656ec7c638baa601994de3e0245ff6665/src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauWindow.lean#L83) · [Archived ordered turns](../../../lean-ideal73/ArchivedQuarticOrders.lean)

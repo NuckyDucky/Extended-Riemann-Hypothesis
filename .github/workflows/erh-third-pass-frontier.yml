@@ -1,0 +1,148 @@
+name: ERH third-pass repair frontier of 23 relationships
+
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - '.github/workflows/erh-third-pass-frontier.yml'
+      - 'verification/formal-target-integration/frontier_repairs.py'
+      - 'verification/formal-target-integration/third-pass-frontier.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: erh-third-pass-frontier
+  cancel-in-progress: false
+
+jobs:
+  authenticate:
+    name: Authenticate all 25 completed packet archives and exact frontier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      sha256: ${{ steps.frontier.outputs.sha256 }}
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source identity and syntax
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/verify_staging.py
+          python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+          python3 -m py_compile verification/formal-target-integration/second_pass_queue.py verification/formal-target-integration/frontier_repairs.py
+      - name: Authenticate the original 101-edge wave and exact 23 remaining identities
+        id: frontier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 verification/formal-target-integration/frontier_repairs.py authenticate --out "$RUNNER_TEMP/frontier"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-third-pass-frontier-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frontier
+          if-no-files-found: error
+          retention-days: 30
+  investigate:
+    name: Exact remaining relationship packet ${{ matrix.packet }}
+    needs: authenticate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 19
+      matrix:
+        packet: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: erh-third-pass-frontier-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frontier
+      - name: Verify unchanged source and frontier receipt
+        env:
+          FRONTIER_SHA: ${{ needs.authenticate.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/verify_staging.py
+          python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+          echo "$FRONTIER_SHA  $RUNNER_TEMP/frontier/frontier-receipt.json" | sha256sum --check
+      - uses: ./verification/full-rebuild
+      - name: Prepare exact pinned diagnostic dependencies
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Authenticate completed overlap wave and replay receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/runs/47994617119/artifacts" -o "$RUNNER_TEMP/overlap-metadata.json"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/16139695214/zip" -o "$RUNNER_TEMP/overlap-original.zip"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/runs/48051989029" -o "$RUNNER_TEMP/replay-run.json"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/runs/48051989029/jobs?per_page=100" -o "$RUNNER_TEMP/replay-jobs.json"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/runs/48051989029/artifacts" -o "$RUNNER_TEMP/replay-artifacts.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          d={k:json.loads((p/f"replay-{k}.json").read_text()) for k in ("run","jobs","artifacts")}
+          (p/"replay-metadata.json").write_text(json.dumps(d))
+          PY
+      - name: Compile repaired or supporting relation and independently replay and audit
+        env:
+          FRONTIER_SHA: ${{ needs.authenticate.outputs.sha256 }}
+        run: |
+          python3 verification/formal-target-integration/second_pass_queue.py --packet ${{ matrix.packet }} --artifact "$RUNNER_TEMP/overlap-original.zip" --metadata "$RUNNER_TEMP/overlap-metadata.json" --replay-metadata "$RUNNER_TEMP/replay-metadata.json" --frontier "$RUNNER_TEMP/frontier/frontier-receipt.json" --frontier-sha256 "$FRONTIER_SHA" --out "$RUNNER_TEMP/third-pass"
+      - name: Preserve exact source, all attempts, replay, and audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-third-pass-packet-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.packet }}
+          path: |
+            ${{ runner.temp }}/third-pass
+            !${{ runner.temp }}/third-pass/inputs/**
+          retention-days: 30
+          if-no-files-found: warn
+  summarize:
+    name: Account for all 23 remaining relationships
+    needs: [authenticate, investigate]
+    if: always() && needs.authenticate.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: erh-third-pass-frontier-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frontier
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: erh-third-pass-packet-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/packets
+      - name: Retain complete frontier accounting without promoting supporting lemmas
+        env:
+          FRONTIER_SHA: ${{ needs.authenticate.outputs.sha256 }}
+        run: python3 verification/formal-target-integration/frontier_repairs.py aggregate --receipt "$RUNNER_TEMP/frontier/frontier-receipt.json" --sha256 "$FRONTIER_SHA" --packets "$RUNNER_TEMP/packets" --out "$RUNNER_TEMP/third-pass-summary.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: erh-third-pass-summary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/third-pass-summary.json
+          if-no-files-found: warn
+          retention-days: 30

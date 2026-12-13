@@ -1,0 +1,14 @@
+import LiuDyadicSplitCount
+
+open FieldTarget.LiuStepFive Filter
+
+/-- Diagnostic only. Ask for the sharp split count after choosing its window and level. -/
+example (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (A : ℝ) :
+    ∀ᶠ Y : ℝ in atTop, ∀ (q : ℕ) [NeZero q] (κ H E : ℝ),
+      (q : ℝ) ≤ (Real.log Y)^A → 1 / ((Module.finrank ℚ K : ℝ)*q) ≤ κ →
+      24*E ≤ κ/8 → κ/32 * (Y/Real.log Y) ≤ ((dyadicSplitPrimes K q Y).card : ℝ) := by
+  filter_upwards [eventually_split_count_log_levels K A] with Y hY
+  intro q _ κ H E hq hk he
+  apply fun hread ↦ (hY q κ H E hq hk he hread).1
+  trace_state
+  done

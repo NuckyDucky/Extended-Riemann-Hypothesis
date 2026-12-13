@@ -1,0 +1,87 @@
+name: ERH signed heat prefix audit
+on:
+  push:
+    branches: [research/ordered-mass-linked-20261208]
+    paths:
+      - '.github/workflows/erh-cylinder-heat-prefix.yml'
+      - 'verification/ordered-mass-cylinder/heat_prefix.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+concurrency:
+  group: cylinder-heat-prefix-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        field: [sextic, cyclotomic, joint]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48201828674
+          name: arithmetic-shared-primes
+          path: ${{ runner.temp }}/prime-data
+      - name: Install pinned numerical dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/heat-env"
+          "$RUNNER_TEMP/heat-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+      - name: Evaluate signed prefixes, prime squares, and heat panels
+        env:
+          FIELD: ${{ matrix.field }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          "$RUNNER_TEMP/heat-env/bin/python" -u verification/ordered-mass-cylinder/heat_prefix.py worker --data "$RUNNER_TEMP/prime-data" --out "$RUNNER_TEMP/evidence" --field "$FIELD" 2>&1 | tee "$RUNNER_TEMP/heat.log"
+          cp "$RUNNER_TEMP/heat.log" "$RUNNER_TEMP/evidence/"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: heat-prefix-${{ matrix.field }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: heat-error-${{ matrix.field }}
+          path: ${{ runner.temp }}/heat.log
+          retention-days: 7
+          if-no-files-found: ignore
+  aggregate:
+    needs: diagnostics
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: heat-prefix-*
+          path: ${{ runner.temp }}/workers
+      - name: Install pinned numerical dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/heat-env"
+          "$RUNNER_TEMP/heat-env/bin/pip" install --disable-pip-version-check numpy==2.2.6
+      - name: Validate all nine window reports
+        run: |
+          "$RUNNER_TEMP/heat-env/bin/python" -u verification/ordered-mass-cylinder/heat_prefix.py aggregate --root "$RUNNER_TEMP/workers" --out "$RUNNER_TEMP/summary"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: cylinder-heat-prefix-summary
+          path: ${{ runner.temp }}/summary
+          retention-days: 30
+          if-no-files-found: error

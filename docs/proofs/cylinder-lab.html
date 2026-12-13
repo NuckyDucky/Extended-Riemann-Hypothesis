@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>When the counts balance · Prime cylinder lab</title>
+<style>
+:root{--ink:#18283a;--paper:#fbfaf5;--blue:#174caa;--rust:#a93e23;--teal:#00695b;--mid:#526171;--faint:#e5e7e3;--line:#bdc6cb;--tint:#e4ecfb;--warm:#f9e4d7;--serif:Georgia,'Times New Roman',serif;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1230px;margin:auto;padding:0 4% 64px}
+header,nav,.row,.key,.spread,.controls,.formula,.fraction,.bar{display:flex;align-items:center;gap:16px}header,.spread{justify-content:space-between}header{padding:24px 0 18px;border-bottom:1px solid var(--ink)}
+.brand,.tag,.eyebrow,th,.small{font:bold 12px/1.4 'Segoe UI',sans-serif;letter-spacing:.105em;text-transform:uppercase}.brand{letter-spacing:.15em;display:flex;align-items:center;gap:10px}.tag{color:var(--blue)}nav a{font-size:14px;color:var(--mid);text-decoration:none}nav a:hover{text-decoration:underline;color:var(--blue)}
+h1,h2,h3,p{margin:0}h1,h2,h3,.display,.formula{font-family:var(--serif);font-weight:400;line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(42px,5.2vw,76px);margin:30px 0 12px}h2{font-size:clamp(32px,3vw,46px)}h3{font-size:26px;letter-spacing:-.02em}.lead{font:21px/1.48 var(--serif);max-width:820px;color:#34475b;margin-bottom:30px}
+p{max-width:78ch}.note,small,figcaption{font-size:14px;color:var(--mid)}.note{margin-top:10px}.mono,td,output,.math{font-family:var(--mono)}.math{font-size:.94em}.small{font-size:11px;color:var(--mid)}.blue{color:var(--blue)}.red{color:var(--rust)}.teal{color:var(--teal)}
+section{border-top:1px solid var(--ink);padding:25px 0 40px;scroll-margin:12px}.head{display:grid;grid-template-columns:55px 1fr;gap:10px;margin-bottom:24px}.head p{margin-top:9px;color:var(--mid)}.number{font:italic 26px var(--serif);color:var(--blue);padding-top:5px}
+.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(296px,1fr);gap:32px;padding-top:19px}.hero>div{min-width:0}.aside{padding-left:27px;border-left:1px solid var(--line)}
+.display{font-size:clamp(35px,3.2vw,52px);margin:6px 0 12px;letter-spacing:-.025em}.key{font-size:13px;flex-wrap:wrap;gap:10px 17px;color:var(--mid)}.key span{display:inline-flex;align-items:center;gap:6px}.key i{display:inline-block;width:19px;height:3px;background:currentColor}.key .dash{background:transparent;border-top:2px dashed;height:0}.key input{accent-color:var(--teal);vertical-align:middle}
+figure{margin:0}#graph{width:100%;display:block;cursor:crosshair;touch-action:pan-y}svg text{font:12px 'Segoe UI',sans-serif;fill:var(--mid);font-variant-numeric:tabular-nums}svg .graphLabel{font-weight:600;fill:var(--ink)}
+button,select,input{font:inherit;color:inherit;accent-color:var(--blue);cursor:pointer}button,select{border:1px solid var(--line);background:transparent;border-radius:4px;padding:6px 11px}button:hover,button.on{border-color:var(--blue);background:var(--tint);color:var(--blue)}:focus-visible{outline:3px solid #efa866;outline-offset:3px}button:disabled{opacity:.4;cursor:default}button.step{width:35px;height:35px;padding:0;font-size:21px;line-height:1}
+.controls{gap:9px}.controls input{min-width:60px;flex:1}.controls label{white-space:nowrap;font-weight:600}.controls output{display:inline-block;color:var(--blue);min-width:3ch;font-size:20px}.formula{font-size:24px;margin:17px 0;gap:12px;letter-spacing:0;line-height:1.35;flex-wrap:wrap}.fraction{gap:0;flex-direction:column;line-height:1.6;font:17px/1.7 var(--mono)}.fraction span:first-child{border-bottom:1px solid currentColor}.rule{border-top:1px solid var(--line);margin-top:17px;padding-top:16px}.bar{gap:8px;flex-wrap:wrap}.bar button{font-size:13px;padding:4px 9px}.measure{margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:35px}.grid>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid var(--faint);padding:7px 9px}th:first-child,td:first-child{text-align:left}th{color:var(--mid);font-size:11px;letter-spacing:.06em;border-bottom:1px solid var(--line)}.scroll{overflow:auto;max-width:100%}tr:last-child td{border-bottom:0}td{font-variant-numeric:tabular-nums}td button,th button{padding:0 4px;border:1px solid transparent;border-radius:2px}summary{cursor:pointer;color:var(--blue);font-weight:600;padding:12px 0}details{margin-top:12px;border-top:1px solid var(--line)}details .scroll{max-height:380px}thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+.band{background:#172f50;color:white;margin-bottom:28px;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.band .small{color:#cbd7ec}.band select{color:white;background:#172f50;font:18px var(--mono)}.band output{font-size:19px}.band .row{gap:10px}.band input{width:150px;accent-color:#f0ad66}
+#heat table{border-collapse:separate;border-spacing:3px;text-align:center;table-layout:fixed;min-width:320px}#heat td,#heat th{text-align:center;padding:0;border:0;font-size:13px}#heat td button{display:block;width:100%;font-size:14px;line-height:34px;padding:0;border-radius:2px}#heat td button.on{outline:2px solid var(--ink);outline-offset:0;font-weight:bold}#heat td .near{color:#56616e;background:#e8eae7}#heat td .plus{color:#123d85;background:#cedffa}#heat td .minus{color:#883521;background:#f8d5c3}#heat td .strong{background:var(--blue);color:white}
+#matrix table{font-size:14px;min-width:690px}#matrix td,#matrix th{text-align:center;padding:6px 5px}#matrix td:first-child,#matrix th:first-child{text-align:left;position:sticky;left:0;background:var(--paper);z-index:1}#matrix th:first-child{z-index:2}#matrix .neg{background:var(--warm);color:#87361e}#matrix .pos{background:var(--tint);color:#16449a}#matrix tr:nth-child(3n) td,#matrix tfoot td{border-bottom:2px solid var(--line)}#matrix :is(td,th):nth-child(3n+2){border-right:2px solid var(--paper)}#matrix .pick td{border-top:2px solid var(--blue);border-bottom:2px solid var(--blue)}#matrix .pick td:first-child{font-weight:bold;color:var(--blue)}#matrix tfoot{font-weight:bold;color:var(--teal)}
+#matrix .arow{box-shadow:inset 4px 0 var(--blue)}#matrix .brow{box-shadow:inset 4px 0 var(--rust)}#matrix .abrow{box-shadow:inset 2px 0 var(--rust),inset 4px 0 var(--blue)}
+.endpoint{padding:14px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:15px}.endpoint b{font-size:18px}.endpoint .math{overflow-wrap:anywhere}.reading{padding:15px 0;font-size:18px;border-bottom:1px solid var(--line)}
+#integrals td{padding:12px 5px}#integrals td:first-child{font-family:inherit}#integrals td:nth-child(3){font-weight:bold;color:var(--blue)}.end{border-top:1px solid var(--ink);padding-top:16px;color:var(--mid);font-size:14px}.onlyMobile{display:none}
+@media(max-width:900px){.hero,.grid{grid-template-columns:1fr;gap:24px}.aside{border-left:0;padding:18px 0 0;border-top:1px solid var(--line)}.hero .aside{display:grid;grid-template-columns:1fr 1fr;gap:22px}.hero .rule{margin:0;padding:0;border-top:0}nav{display:none}.onlyMobile{display:block}}
+@media(max-width:580px){body{font-size:15px}main{padding:0 16px 35px}header{padding:16px 0}.brand{font-size:10px;letter-spacing:.09em}.tag{font-size:10px}h1{margin-top:24px}.lead{font-size:18px}.hero .aside{display:block}.hero .rule{padding-top:14px}.key{gap:8px;font-size:12px}.head{grid-template-columns:32px 1fr;gap:5px}.number{font-size:21px}.band{padding:12px;gap:10px}.band input{width:127px}.spread{flex-wrap:wrap;gap:8px}.controls{gap:5px}.controls label{font-size:14px}.controls input{min-width:40px;width:65px}.controls output{font-size:18px}.display{font-size:36px}th,td{padding:6px 5px;font-size:13px}th{font-size:10px}.formula{font-size:22px}.bar{gap:5px}.bar button{font-size:12px}section{padding:20px 0 28px}#heat table{min-width:290px}#heat td button{font-size:12px}#heat th{font-size:11px}}
+</style>
+<main>
+<header><div class="brand"><svg width="39" height="28" viewBox="0 0 39 28" aria-hidden="true"><g fill="none" stroke="#174caa" stroke-width="1.7"><ellipse cx="19" cy="6" rx="17" ry="4"/><path d="M2 6v15a17 4 0 0 0 34 0V6M2 13a17 4 0 0 0 34 0"/></g><path stroke="#a93e23" stroke-width="2.3" d="M13 10v15m9-15v15"/></svg>Prime cylinder lab</div><nav><a href="#weights">Weights</a><a href="#pairs">Pairs</a><a href="#decoder">Decoder</a><a href="#window">Integrals</a></nav><span class="tag">Finite illustration</span></header>
+<h1>When the counts balance</h1>
+<p class="lead">At 853, four turns offset two fully split primes by count. Weight each prime by its logarithm and the score turns negative. Move the shell to see where it happens.</p>
+<section class="hero">
+<div>
+<div class="spread"><span class="eyebrow">Signed score by shell</span><button id="reset">Reset example</button></div>
+<figure><svg id="graph" role="img" aria-label="Step graph of the degree-24 and sextic scores"></svg>
+<div class="key"><span class="blue"><i></i>Degree 24</span><span class="red"><i></i>Sextic</span><label class="teal"><input id="blocks" type="checkbox"> Previous block</label></div></figure>
+<div class="controls rule"><label for="m">Shell <em>m</em> = <output id="mv" for="m">853</output></label><button class="step" id="back" aria-label="Previous shell">−</button><input id="m" type="range" min="829" max="876" value="853"><button class="step" id="next" aria-label="Next shell">+</button></div>
+<div class="spread measure"><div class="bar"><button data-m="852">852 · before</button><button data-m="853">853 · entry</button><button data-m="863">863 · later</button></div><span class="small" style="text-transform:none">829 ≤ m &lt; 877</span></div>
+<p class="note" id="shellNote"></p>
+</div>
+<div class="aside" aria-live="polite"><div><span class="eyebrow blue">Degree-24 score · S(m)</span><div class="display" id="score"></div><div id="balance"></div><div class="formula"><span>S / 8 = ln</span><span class="fraction" id="ratio"></span></div><div id="ratioGap" class="mono note"></div></div><div class="rule"><h3 id="verdict"></h3><p class="note" id="explain"></p><p class="note" id="sextic"></p></div></div>
+</section>
+<section id="weights"><div class="head"><span class="number">01</span><div><h2>From primes to a fraction</h2><p>Only primes congruent to 1 modulo 12 contribute to S. A turn adds 8 ln p, a fully split prime adds −16 ln p, and a swap adds zero.</p></div></div>
+<div class="grid"><div><h3>Prime products</h3><div id="products"></div><p class="note">The two products are coprime because they use disjoint sets of primes. The denominator is B² because the split coefficient is −2.</p></div><div><div id="active" class="scroll"></div><p class="note">Each row shows the signed weight used in the graph. The count uses the coefficient alone.</p></div></div>
+<details><summary id="ledgerName">All shell primes</summary><div class="scroll" id="ledger"></div></details>
+</section>
+<section id="pairs"><div class="head"><span class="number">02</span><div><h2>Which pairs survive?</h2><p>Keep an ordered pair exactly when |p − q| &gt; H. Try H = 23 and H = 24 for 829 and 853. Equality belongs to the near sum. The pair 577 and 601 crosses the same boundary.</p></div></div>
+<div class="band"><div class="row"><label for="p">First p</label><select id="p"></select><label for="q">Second q</label><select id="q"></select></div><div class="row"><label for="h">Distance H</label><input id="h" type="range" min="2" max="28" value="24"><output id="hv" for="h">24</output></div><div class="row"><button id="boundary" style="color:var(--ink);background:white">Try the boundary</button></div></div>
+<div class="grid"><div><div class="spread"><h3>Ordered contributions</h3><span class="small">Rows p · columns q</span></div><p class="note">Choose a cell to inspect it. The grid includes all primes with nonzero weight. The menus also include every zero-weight prime.</p><div id="heat" class="scroll"></div><div class="key"><span class="blue"><i></i>Positive</span><span class="red"><i></i>Negative</span><span><i style="background:#c9cfd2"></i>Near · excluded</span></div></div>
+<div><div id="pairMath" aria-live="polite"></div><div id="farMath"></div><p class="note">The diagonal stays near. Each off-diagonal pair occurs twice, once in each order. The signed far sum can be negative even though near + far = S².</p></div></div>
+</section>
+<section id="decoder"><div class="head"><span class="number">03</span><div><h2>Read the twelve labels</h2><p>Reduce x³ − x − 1 modulo each prime. Three roots give identity (fully split), one gives swap, and none gives turn. Combine that type with the residue modulo 12.</p></div></div>
+<div class="grid" id="ends"></div><p id="dot" class="note"></p>
+<div class="spread rule"><h3>Matrix M = Q ⊗ A</h3><div class="row"><label for="decode">Decode row</label><select id="decode"></select></div></div>
+<p class="note">Each residue contributes three rows. The twelve columns come in four groups of three, ordered as total, parity and signed trace. The last row gives the channel vector c = counts × M.</p>
+<div id="matrix" class="scroll"></div><p class="onlyMobile note">Swipe across the matrix to read every column.</p>
+<div id="inverse" class="reading"></div><p class="note">Distinct rows have dot product zero. Dividing by the chosen row’s squared length recovers its count. The squared lengths are 24, 8 and 12 for identity, swap and turn.</p>
+<details><summary>See the two factor matrices and the multiplication rule</summary><div class="grid" id="factors"></div><p class="note">An entry at row (residue r, class t) and column (axis j, channel k) is Q[r,j] × A[t,k]. Here A denotes the class matrix, separate from the prime product above.</p></details>
+</section>
+<section id="window"><div class="head"><span class="number">04</span><div><h2>Integrate the 48 cells</h2><p>Each cell spans [ln m, ln(m + 1)). The full window starts at ln 829 and ends just before ln 877. Moving m inspects a single cell. Changing H also recomputes the signed distant integral.</p></div></div>
+<div id="integrals" class="scroll"></div><p id="param" class="note"></p>
+<div class="grid rule"><div><h3>Positive areas</h3><p class="note">Use the positive part of the score or previous block mean, then multiply by 2(1/√m − 1/√(m + 1)). This is the integral of e<sup>−u/2</sup> across the log cell.</p><p id="prior" class="note"></p></div><div><h3>Signed distant integral</h3><p class="note">Keep both signs. Each ordered far sum gets the exact cell mass 1/m − 1/(m + 1) = 1/(m(m + 1)), the integral of e<sup>−u</sup> across that cell.</p><p class="note" id="onecell"></p></div></div>
+<details><summary>Inspect all 48 summands</summary><div class="scroll" id="summands"></div></details>
+</section>
+<footer class="end">Finite illustration only. Prime tests, root lists, matrix entries and products use exact integer arithmetic. Natural logarithms, weighted scores and integrals use floating-point approximations. These finite comparisons make no claim about larger windows.</footer>
+</main>
+<script id="arithmetic">
+'use strict';
+const R=[1,5,7,11], kinds=['Identity','Swap','Turn'], Q=[[1,1,1,-1],[1,-1,1,1],[1,1,-1,1],[1,-1,-1,-1]], A=[[1,1,-2],[1,-1,0],[1,1,1]];
+const M=Q.flatMap(q=>A.map(a=>q.flatMap(x=>a.map(y=>x*y))));
+const sum=a=>a.reduce((s,x)=>s+x,0), dot=(a,b)=>sum(a.map((x,i)=>x*b[i])), label=i=>R[Math.floor(i/3)]+' · '+kinds[i%3];
+const data=[];
+for(let p=5;p<877;p++){
+ if(p===23)continue;
+ let d=2;while(d*d<=p&&p%d)d++;
+ if(d*d<=p)continue;
+ const roots=[];for(let x=0;x<p;x++)if((x*x*x-x-1)%p===0)roots.push(x);
+ const r=p%12,t=({3:0,1:1,0:2})[roots.length], i=R.indexOf(r)*3+t, mark=A[t][2], log=Math.log(p), w=r===1?8*mark*log:0;
+ data.push({p,roots,r,t,i,mark,log,w});
+}
+const cache=new Map(),byP=p=>data.find(t=>t.p===p);
+function cell(m){
+ if(cache.has(m))return cache.get(m);
+ const primes=data.filter(t=>2*t.p>m&&t.p<=m),active=primes.filter(t=>t.w!==0),counts=M.map((_,i)=>primes.filter(t=>t.i===i).length);
+ const channels=M.map((_,i)=>sum(M.map((row,j)=>row[i]*counts[j])));
+ const product=ts=>ts.reduce((s,t)=>s*BigInt(t.p),1n),turns=active.filter(t=>t.i===2),split=active.filter(t=>t.i===0),a=product(turns),b=product(split);
+ const score=sum(active.map(t=>t.w)),sextic=sum(primes.map(t=>t.mark*t.log));
+ const c={m,primes,active,turns,split,a,b,counts,channels,score,sextic};cache.set(m,c);return c;
+}
+function previous(m){
+ const k=Math.floor(Math.sqrt(m/2)),lo=2*(k-1)**2,hi=2*k*k;
+ let s=0;for(let n=lo;n<hi;n++)s+=cell(n).score/(n*(n+1));
+ return {lo,hi,value:s/(1/lo-1/hi)};
+}
+function totals(m,h){
+ const c=cell(m);let near=0,far=0,kept=0;
+ for(const p of c.active)for(const q of c.active){
+  const v=p.w*q.w;
+  if(Math.abs(p.p-q.p)>h){far+=v;kept++}else near+=v;
+ }
+ const block=previous(m).value,area=2*(1/Math.sqrt(m)-1/Math.sqrt(m+1));
+ return {m,far,near,kept,block,positive:area*Math.max(c.score,0),mean:area*Math.max(block,0),signed:far/(m*(m+1))};
+}
+function windowData(h){
+ const rows=Array.from({length:48},(_,i)=>totals(829+i,h));
+ return {rows,values:['positive','mean','signed'].map(k=>sum(rows.map(t=>t[k])))};
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),html=(id,s)=>$(id).innerHTML=s,txt=(id,s)=>$(id).textContent=s;
+const num=(x,n=6)=>x.toFixed(n).replace(/^-/,'−'), sign=x=>x>0?'+'+x:String(x).replace(/^-/,'−');
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const option=(v,s)=>'<option value="'+v+'">'+s+'</option>',tone=w=>w<0?'red':w>0?'blue':'';
+const fmtW=(w,n=5)=>'<span class="'+tone(w)+'">'+num(w,n)+'</span>';
+let m=853,h=24,p=829,q=853,sel=0,wd=windowData(h);
+const cells=wd.rows.map(x=>cell(x.m));
+function plot(){
+ const el=$('graph'),W=Math.max(280,Math.floor(el.getBoundingClientRect().width)),H=W<500?244:268,L=36,R=W-13,show=$('blocks').checked,top=show?330:125,min=-36,Y=v=>12+(top-v)*(H-48)/(top-min),X=v=>L+(v-829)*(R-L)/48;
+ el.setAttribute('viewBox','0 0 '+W+' '+H);
+ let s='<title>Shell m = '+m+', signed score '+num(cell(m).score)+'</title>';
+ for(let y of show?[0,100,200,300]:[-20,0,40,80,120]){
+  s+='<path d="M'+L+' '+Y(y)+'H'+R+'" stroke="'+(y===0?'#596879':'#dce0df')+'"/><text x="'+(L-7)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+sign(y).replace('+','')+'</text>';
+ }
+ for(let x of [829,841,853,865,877])s+='<text x="'+X(x)+'" y="'+(H-10)+'" text-anchor="middle">'+x+'</text>';
+ const line=(values,color,width,dash='')=>{
+  let d='M'+L+' '+Y(values[0]);
+  values.forEach((v,i)=>d+='V'+Y(v)+'H'+X(830+i));
+  s+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+ };
+ const a=cells.map(t=>t.score),b=cells.map(t=>t.sextic);
+ for(let i=0;i<48;i++)s+='<rect x="'+X(829+i)+'" width="'+((R-L)/48+.15)+'" y="'+Math.min(Y(0),Y(a[i]))+'" height="'+Math.abs(Y(a[i])-Y(0))+'" fill="#174caa" opacity=".085"/>';
+ if(show)line(wd.rows.map(t=>t.block),'#00695b',2,'6 4');
+ line(b,'#a93e23',2);line(a,'#174caa',3);
+ const x=X(m+.5);
+ s+='<path d="M'+x+' 9V'+(H-33)+'" stroke="#18283a" stroke-dasharray="3 3"/>';
+ for(const [v,c] of [[b[m-829],'#a93e23'],[a[m-829],'#174caa']])s+='<circle cx="'+x+'" cy="'+Y(v)+'" r="4.5" fill="'+c+'" stroke="white" stroke-width="1.4"/>';
+ s+='<text class="graphLabel" x="'+X(830)+'" y="'+(Y(a[0])-10)+'">+96.97</text><text class="graphLabel" x="'+X(854)+'" y="'+(Y(show?110:57))+'">853 enters</text><text class="graphLabel" x="'+X(854)+'" y="'+(Y(show?110:57)+17)+'">−16 ln 853</text>';
+ html('graph',s);
+}
+function products(){
+ const c=cell(m),n=c.turns.length-2*c.split.length;
+ txt('mv',m);$('m').value=m;$('back').disabled=m===829;$('next').disabled=m===876;
+ document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
+ txt('score',num(c.score,9));$('score').className='display '+tone(c.score);
+ html('balance','<b>'+c.turns.length+' turns − 2 × '+c.split.length+' split = '+n+'</b> by count');
+ html('ratio','<span>'+c.a+'</span><span>'+c.b*c.b+'</span>');
+ txt('ratioGap','A − B² = '+sign(c.a-c.b*c.b));
+ txt('verdict',n===0?'Why the sign changes':'Before 853 enters');
+ txt('explain',n===0?'The coefficients add to zero. Both split primes exceed every turn prime, so A is smaller than B² and the logarithm is negative.':'Only 829 is fully split here. Entering 853 leaves the four turns in place and subtracts '+num(16*Math.log(853),5)+' from the score.');
+ html('sextic','Sextic score <b class="red">'+num(c.sextic)+'</b> sums the unscaled marks times ln p across all residues.');
+ html('shellNote','<b>'+c.primes.length+' primes</b> satisfy '+Math.floor(m/2)+' &lt; p ≤ '+m+'. The lower endpoint is excluded. The upper endpoint is included. The graph stops just before 877.');
+ html('products',[['A · Turns',c.turns,c.a],['B · Fully split',c.split,c.b]].map(([name,ts,v])=>'<div class="reading"><span class="small">'+name+'</span><div class="math">'+ts.map(t=>t.p).join(' × ')+'<br>= '+v+'</div></div>').join(''));
+ html('active',table(['Prime','Class','Mark','S weight'],c.active.map(t=>[t.p,kinds[t.t],sign(t.mark),fmtW(t.w,6)])));
+ txt('ledgerName','All '+c.primes.length+' primes, roots and weights');
+ html('ledger',table(['p','Mod 12','Roots x','Label','Mark','ln p','Sextic','S weight'],c.primes.map(t=>[t.p,t.r,t.roots.join(', ')||'none',kinds[t.t],t.mark,num(t.log),num(t.mark*t.log),fmtW(t.w)])));
+ if(!c.primes.some(t=>t.p===p))p=c.active.find(t=>t.p!==q).p;
+ if(!c.primes.some(t=>t.p===q))q=c.active.find(t=>t.p!==p).p;
+ for(const id of ['p','q']){html(id,c.primes.map(t=>option(t.p,t.p)).join(''));$(id).value=id==='p'?p:q}
+}
+function pairs(){
+ const c=cell(m),r=wd.rows[m-829],f=byP(p),g=byP(q),d=Math.abs(p-q),far=d>h,prod=f.w*g.w;
+ txt('hv',h);$('h').value=h;
+ html('pairMath','<div class="small">Selected pair · ('+p+', '+q+')</div><h3 class="measure">'+d+(far?' &gt; ':d===h?' = ':' &lt; ')+h+' · '+(far?'Far':'Near')+'</h3><p class="note">w('+p+') × w('+q+') = '+num(f.w)+' × '+num(g.w)+' = '+num(prod)+'</p><div class="reading">This order contributes <b class="mono">'+num(far?prod:0)+'</b> to far.</div>');
+ html('farMath',table(['Shell total','Value'],[['Far · '+r.kept+' nonzero pairs',fmtW(r.far,7)],['Near · diagonal included',num(r.near,7)],['Near + far = S²',num(c.score*c.score,7)]]));
+ let head='<tr><th>p / q</th>'+c.active.map(t=>'<th>'+t.p+'</th>').join('')+'</tr>';
+ let heat=c.active.map(u=>'<tr><th>'+u.p+'</th>'+c.active.map(v=>{
+  const x=u.w*v.w,near=Math.abs(u.p-v.p)<=h,msg='('+u.p+', '+v.p+') '+(near?'near, excluded':'far')+' · '+num(x,6);
+  return '<td><button aria-label="'+msg+'" title="'+msg+'" class="'+(near?'near':x<0?'minus':x>8000?'strong':'plus')+(p===u.p&&q===v.p?' on':'')+'" data-p="'+u.p+'" data-q="'+v.p+'">'+(near?'—':sign(Math.round(x)))+'</button></td>';
+ }).join('')+'</tr>').join('');
+ html('heat','<table>'+head+heat+'</table><div class="note">Grid entries are rounded. Select a pair for more digits.</div>');
+ html('ends',[f,g].map((t,i)=>'<div class="endpoint"><b class="'+(i?'red':'blue')+'">'+(i?'q':'p')+' = '+t.p+' · '+label(t.i)+'</b><div class="note">Roots '+(t.roots.join(', ')||'none')+' · mark '+sign(t.mark)+' · weight '+num(t.w,6)+'</div><div class="math">['+M[t.i].join(', ')+']</div></div>').join(''));
+ const z=dot(M[f.i],M[g.i]);
+ txt('dot','Row dot product = '+z+'. The normalized matrix entry is '+z+'/24 = '+(z===0?'0':z===24?'1':'1/'+(24/z))+'. This compares labels. The far sum above uses signed prime weights.');
+ matrix();
+}
+function matrix(){
+ const c=cell(m),len=dot(M[sel],M[sel]),v=dot(M[sel],c.channels),names=M.map((_,j)=>['N','D','Z'][j%3]+Math.floor(j/3));
+ const row=(cells,t='td')=>'<tr>'+cells.map(s=>'<'+t+'>'+s+'</'+t+'>').join('')+'</tr>';
+ const body=M.map((r,i)=>{
+ const cls=i===byP(p).i?(i===byP(q).i?'abrow':'arow'):i===byP(q).i?'brow':'';
+ return '<tr class="'+(sel===i?'pick':'')+'"><td class="'+cls+'"><button data-row="'+i+'">'+label(i)+'</button></td><td><b>'+c.counts[i]+'</b></td>'+r.map(v=>'<td class="'+(v<0?'neg':v>0?'pos':'')+'">'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ html('matrix','<table><thead>'+row(['Label','Count',...names],'th')+'</thead><tbody>'+body+'</tbody><tfoot>'+row(['Channels','',...c.channels])+'</tfoot></table>');
+ $('decode').value=sel;
+ html('inverse','<b>'+label(sel)+'</b> &nbsp; <span class="math">row · c / ‖row‖² = '+v+' / '+len+' = '+v/len+'</span><div class="note">Dot product terms &nbsp; '+M[sel].map((x,i)=>x*c.channels[i]).join(' + ').replaceAll('+ -','− ')+'</div>');
+}
+function integrals(){
+ const r=wd.rows[m-829],a=previous(m);
+ const rows=['Positive score area','Positive block area','Signed distant integral'].map((s,i)=>{
+ const lim=i===2?3*h/4:h,ok=i===2?wd.values[i]<lim:wd.values[i]<=lim;
+ return [s,num([r.positive,r.mean,r.signed][i],9),num(wd.values[i],9),(i===2?'&lt; ':'≤ ')+lim+' · '+(ok?'yes':'no')];
+ });
+ html('integrals',table(['Integral','Cell '+m,'Window','Comparison'],rows));
+ txt('param','H = '+h+'   ·   ε = ln H / ln 829 ≈ '+num(Math.log(h)/Math.log(829),9)+'   ·   δ = ln 877 / ln 829 − 1 ≈ '+num(Math.log(877)/Math.log(829)-1,9)+'. Compare the areas with H and the signed integral with 3H/4.');
+ txt('prior','For m = '+m+', k = ⌊√(m/2)⌋ = '+Math.floor(Math.sqrt(m/2))+'. The previous block [2(k − 1)², 2k²) = ['+a.lo+', '+a.hi+') has mean '+num(a.value,9)+'. Weight each S(n) by 1/(n(n + 1)) and divide by 1/'+a.lo+' − 1/'+a.hi+'.');
+ txt('onecell','At m = '+m+', '+num(r.far,6)+' / ('+m+' × '+(m+1)+') = '+num(r.signed,9)+'.');
+ html('summands',table(['m','Sextic','S','Block','Far','Area','Block area','Signed'],wd.rows.map(t=>[t.m,...[cell(t.m).sextic,cell(t.m).score,t.block,t.far,t.positive,t.mean,t.signed].map(v=>num(v,9))])));
+}
+function render(){products();plot();pairs();integrals()}
+function move(n){m=Math.max(829,Math.min(876,n));render()}
+$('m').oninput=e=>move(+e.target.value);$('h').oninput=e=>{h=+e.target.value;wd=windowData(h);pairs();integrals()};
+$('back').onclick=()=>move(m-1);$('next').onclick=()=>move(m+1);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>move(+b.dataset.m));
+$('p').onchange=e=>{p=+e.target.value;sel=byP(p).i;pairs()};$('q').onchange=e=>{q=+e.target.value;sel=byP(q).i;pairs()};
+$('boundary').onclick=()=>{m=853;p=829;q=853;sel=0;h=h===24?23:24;wd=windowData(h);render()};
+$('reset').onclick=()=>{m=853;h=24;p=829;q=853;sel=0;$('blocks').checked=false;wd=windowData(h);render()};
+$('heat').onclick=e=>{const b=e.target.closest('button');if(!b)return;p=+b.dataset.p;q=+b.dataset.q;$('p').value=p;$('q').value=q;sel=byP(p).i;pairs();$('heat').querySelector('.on').focus({preventScroll:true})};
+$('matrix').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.row;matrix();$('matrix').querySelector('.pick button').focus({preventScroll:true})}};
+html('decode',M.map((_,i)=>option(i,label(i))).join(''));
+$('decode').onchange=e=>{sel=+e.target.value;matrix()};
+html('factors',table(['Q','0','1','2','3'],Q.map((r,i)=>[R[i],...r]))+table(['A','N','D','Z'],A.map((r,i)=>[kinds[i],...r])));
+$('blocks').onchange=plot;window.addEventListener('resize',plot);
+$('graph').onclick=e=>{const rect=$('graph').getBoundingClientRect();move(829+Math.floor((e.clientX-rect.left-36)*48/(rect.width-49)))};
+render();
+</script></html>

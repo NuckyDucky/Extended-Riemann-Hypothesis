@@ -1,0 +1,37 @@
+name: ERH integrated source-context regression
+
+on:
+  push:
+    branches: ['research/formal-target-integration-*']
+    paths:
+      - '.github/workflows/erh-integrated-context-regression.yml'
+      - 'verification/formal-target-integration/run_context_regression.py'
+      - 'verification/formal-target-integration/source-context-activation.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify original and integrated source identities
+        run: python3 verification/formal-target-integration/verify_staging.py
+      - name: Execute complete registry in exact source contexts
+        run: python3 verification/formal-target-integration/run_context_regression.py --out "$RUNNER_TEMP/integrated-context-regression"
+      - name: Preserve every verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-context-regression-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/integrated-context-regression
+          retention-days: 30
+          if-no-files-found: warn

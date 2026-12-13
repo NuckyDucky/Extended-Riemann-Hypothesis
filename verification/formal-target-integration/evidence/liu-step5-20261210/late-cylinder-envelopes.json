@@ -1,0 +1,415 @@
+{
+  "fixedPointScale": 1000000000000,
+  "rounding": "inclusive bounds in units of 1/fixedPointScale",
+  "anchorConvention": "right-limit score at both cutoffs, entries included and expirations excluded",
+  "partition": "cut at every kth nonzero field event after the left cutoff and include the final window boundary",
+  "forward": "S(a) + sum of positive jumps at a < m <= x",
+  "backward": "S(b) + sum of absolute negative jumps at x < m <= b",
+  "twoSided": "pointwise minimum of forward and backward envelopes",
+  "area": "integral of the positive part against dx/x^(3/2)",
+  "generalOverhead": {
+    "scope": "excess of the two-sided positive area over actual positive area on [P,Q]",
+    "hypotheses": [
+      "0 < P <= Q and Q >= 1, with exact arithmetic right-limit anchors for each block",
+      "at most k nonzero jumps in each (blockStart,blockEnd], including any right-anchor jump",
+      "each counted jump has magnitude at most 16 log Q"
+    ],
+    "pointwiseExcess": "min(negative loss before x, positive gain after x) <= 8 k log Q",
+    "areaUpperBound": "16 k log Q (P^(-1/2) - Q^(-1/2))"
+  },
+  "proofInputs": {
+    "classifiedThrough": 254803968,
+    "allPrimesClassified": 13927652,
+    "CumulativeSlotsAfterLastPrime": [
+      2,
+      1,
+      0
+    ]
+  },
+  "windows": [
+    {
+      "t": 36,
+      "cutoffStart": 1679616,
+      "cutoffEnd": 60466176,
+      "allowance": 36,
+      "partitions": [
+        {
+          "eventsPerFullBlock": 32,
+          "blockCount": 20543,
+          "cells": 657369,
+          "areasScaled": {
+            "actual": [
+              8579119088803,
+              8579119137119
+            ],
+            "forwardOnly": [
+              9598649116686,
+              9598649167693
+            ],
+            "backwardOnly": [
+              9663617223656,
+              9663617274837
+            ],
+            "twoSided": [
+              9074968408865,
+              9074968458504
+            ]
+          },
+          "verdicts": {
+            "actual": "below",
+            "forwardOnly": "below",
+            "backwardOnly": "below",
+            "twoSided": "below"
+          },
+          "anchorSamples": [
+            {
+              "cutoff": 1679616,
+              "scoreScaled": [
+                6915345162078872,
+                6915345162158680
+              ]
+            },
+            {
+              "cutoff": 1682509,
+              "scoreScaled": [
+                6904292629245720,
+                6904292629325720
+              ]
+            },
+            {
+              "cutoff": 60463729,
+              "scoreScaled": [
+                4834870470308672,
+                4834870472596240
+              ]
+            },
+            {
+              "cutoff": 60466176,
+              "scoreScaled": [
+                4388212436726712,
+                4388212439014416
+              ]
+            }
+          ],
+          "generalTwoSidedOverheadUpperScaled": 5898796606513
+        },
+        {
+          "eventsPerFullBlock": 64,
+          "blockCount": 10272,
+          "cells": 657369,
+          "areasScaled": {
+            "actual": [
+              8579119088803,
+              8579119137119
+            ],
+            "forwardOnly": [
+              10738510846686,
+              10738510900580
+            ],
+            "backwardOnly": [
+              10798010388529,
+              10798010442591
+            ],
+            "twoSided": [
+              9615853906689,
+              9615853957732
+            ]
+          },
+          "verdicts": {
+            "actual": "below",
+            "forwardOnly": "below",
+            "backwardOnly": "below",
+            "twoSided": "below"
+          },
+          "anchorSamples": [
+            {
+              "cutoff": 1679616,
+              "scoreScaled": [
+                6915345162078872,
+                6915345162158680
+              ]
+            },
+            {
+              "cutoff": 1684477,
+              "scoreScaled": [
+                6565763230613856,
+                6565763230693864
+              ]
+            },
+            {
+              "cutoff": 60463729,
+              "scoreScaled": [
+                4834870470308672,
+                4834870472596240
+              ]
+            },
+            {
+              "cutoff": 60466176,
+              "scoreScaled": [
+                4388212436726712,
+                4388212439014416
+              ]
+            }
+          ],
+          "generalTwoSidedOverheadUpperScaled": 11797593213025
+        }
+      ]
+    },
+    {
+      "t": 40,
+      "cutoffStart": 2560000,
+      "cutoffEnd": 102400000,
+      "allowance": 40,
+      "partitions": [
+        {
+          "eventsPerFullBlock": 32,
+          "blockCount": 33864,
+          "cells": 1083619,
+          "areasScaled": {
+            "actual": [
+              8229604006449,
+              8229604093846
+            ],
+            "forwardOnly": [
+              9014051932811,
+              9014052024739
+            ],
+            "backwardOnly": [
+              9066659381720,
+              9066659473946
+            ],
+            "twoSided": [
+              8609826761365,
+              8609826850991
+            ]
+          },
+          "verdicts": {
+            "actual": "below",
+            "forwardOnly": "below",
+            "backwardOnly": "below",
+            "twoSided": "below"
+          },
+          "anchorSamples": [
+            {
+              "cutoff": 2560000,
+              "scoreScaled": [
+                -5228040190886680,
+                -5228040190768456
+              ]
+            },
+            {
+              "cutoff": 2562914,
+              "scoreScaled": [
+                -5453049096859256,
+                -5453049096740920
+              ]
+            },
+            {
+              "cutoff": 102399877,
+              "scoreScaled": [
+                12026041891295864,
+                12026041895062760
+              ]
+            },
+            {
+              "cutoff": 102400000,
+              "scoreScaled": [
+                11588921550809168,
+                11588921554576072
+              ]
+            }
+          ],
+          "generalTwoSidedOverheadUpperScaled": 4968986239479
+        },
+        {
+          "eventsPerFullBlock": 64,
+          "blockCount": 16932,
+          "cells": 1083619,
+          "areasScaled": {
+            "actual": [
+              8229604006449,
+              8229604093846
+            ],
+            "forwardOnly": [
+              9892136853669,
+              9892136950433
+            ],
+            "backwardOnly": [
+              9956921064427,
+              9956921161503
+            ],
+            "twoSided": [
+              9024983874976,
+              9024983966953
+            ]
+          },
+          "verdicts": {
+            "actual": "below",
+            "forwardOnly": "below",
+            "backwardOnly": "below",
+            "twoSided": "below"
+          },
+          "anchorSamples": [
+            {
+              "cutoff": 2560000,
+              "scoreScaled": [
+                -5228040190886680,
+                -5228040190768456
+              ]
+            },
+            {
+              "cutoff": 2565769,
+              "scoreScaled": [
+                -5357189579709392,
+                -5357189579591016
+              ]
+            },
+            {
+              "cutoff": 102396961,
+              "scoreScaled": [
+                10982066318561136,
+                10982066322327944
+              ]
+            },
+            {
+              "cutoff": 102400000,
+              "scoreScaled": [
+                11588921550809168,
+                11588921554576072
+              ]
+            }
+          ],
+          "generalTwoSidedOverheadUpperScaled": 9937972478958
+        }
+      ]
+    },
+    {
+      "t": 48,
+      "cutoffStart": 5308416,
+      "cutoffEnd": 254803968,
+      "allowance": 48,
+      "partitions": [
+        {
+          "eventsPerFullBlock": 32,
+          "blockCount": 80462,
+          "cells": 2574759,
+          "areasScaled": {
+            "actual": [
+              12872593529773,
+              12872594010040
+            ],
+            "forwardOnly": [
+              13535297767277,
+              13535298259421
+            ],
+            "backwardOnly": [
+              13576471969971,
+              13576472462890
+            ],
+            "twoSided": [
+              13194502132901,
+              13194502619024
+            ]
+          },
+          "verdicts": {
+            "actual": "below",
+            "forwardOnly": "below",
+            "backwardOnly": "below",
+            "twoSided": "below"
+          },
+          "anchorSamples": [
+            {
+              "cutoff": 5308416,
+              "scoreScaled": [
+                10760250641916848,
+                10760250642149728
+              ]
+            },
+            {
+              "cutoff": 5310637,
+              "scoreScaled": [
+                10636360906855520,
+                10636360907088488
+              ]
+            },
+            {
+              "cutoff": 254803202,
+              "scoreScaled": [
+                -51113724063271224,
+                -51113724054347672
+              ]
+            },
+            {
+              "cutoff": 254803968,
+              "scoreScaled": [
+                -51274117253271744,
+                -51274117244348168
+              ]
+            }
+          ],
+          "generalTwoSidedOverheadUpperScaled": 3680490304972
+        },
+        {
+          "eventsPerFullBlock": 64,
+          "blockCount": 40231,
+          "cells": 2574759,
+          "areasScaled": {
+            "actual": [
+              12872593529773,
+              12872594010040
+            ],
+            "forwardOnly": [
+              14262830246914,
+              14262830751610
+            ],
+            "backwardOnly": [
+              14307019113171,
+              14307019618659
+            ],
+            "twoSided": [
+              13540310263267,
+              13540310755553
+            ]
+          },
+          "verdicts": {
+            "actual": "below",
+            "forwardOnly": "below",
+            "backwardOnly": "below",
+            "twoSided": "below"
+          },
+          "anchorSamples": [
+            {
+              "cutoff": 5308416,
+              "scoreScaled": [
+                10760250641916848,
+                10760250642149728
+              ]
+            },
+            {
+              "cutoff": 5312809,
+              "scoreScaled": [
+                9785809614959408,
+                9785809615192416
+              ]
+            },
+            {
+              "cutoff": 254800081,
+              "scoreScaled": [
+                -52048356783088944,
+                -52048356774165504
+              ]
+            },
+            {
+              "cutoff": 254803968,
+              "scoreScaled": [
+                -51274117253271744,
+                -51274117244348168
+              ]
+            }
+          ],
+          "generalTwoSidedOverheadUpperScaled": 7360980609943
+        }
+      ]
+    }
+  ]
+}

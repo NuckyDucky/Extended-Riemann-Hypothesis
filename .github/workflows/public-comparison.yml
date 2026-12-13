@@ -1,0 +1,80 @@
+name: Public ERH comparison lemmas on Lean 4.35
+on:
+  push:
+    branches: [main, research/formal-target-integration-20261207]
+    paths:
+      - '.github/workflows/public-comparison.yml'
+      - 'verification/public-comparison/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: comparison-435-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  LEAN_NUM_THREADS: '2'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  check:
+    name: Public ${{ matrix.part }} lemmas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [primes, arithmetic, geometry, strip, abc, hoffman]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/full-rebuild
+            verification/public-comparison
+            verification/stable-prime-horn-all-ranks
+            verification/cylinder-channels/comparison
+            lean-ideal73/SuperZeta
+            stable-ports/lean-ideal73/SuperZeta
+            stable-ports/lean/SuperZeta
+      - uses: ./verification/full-rebuild
+      - name: Verify and fetch the official Mathlib cache
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          python3 - <<'PY'
+          import json
+          deps = {p["name"]:p["rev"] for p in json.load(open("lake-manifest.json"))["packages"]}
+          assert deps["mathlib"] == "56a005855ea17e0b0958f73ec801ae140b0a1679"
+          PY
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          persist-credentials: false
+          path: comparison-upstream
+          sparse-checkout: |
+            lean/OAI/Analysis/AffineBernstein
+            lean/OAI/LinearAlgebra/SpectralBooks
+            lean/OAI/LinearAlgebra/Determinant
+            lean/OAI/LinearAlgebra/Unitriangular
+            lean/OAI/RingTheory/AdditivePolynomial
+            lean/OAI/NumberTheory/ABC
+            lean/OAI/NumberTheory/ExtendedRiemannHypothesis
+            lean/OAI/NumberTheory/Transcendence
+            lean/OAI/Probability/Perceptron
+      - name: Check the pinned intermediate modules and replay their proofs
+        run: lake env python3 verification/public-comparison/check_public_port.py ${{ matrix.part }}
+      - name: Connect the Hoffman theorem to the actual root sums
+        if: matrix.part == 'hoffman'
+        run: |
+          set -euo pipefail
+          lake env bash -c 'export LEAN_PATH="$RUNNER_TEMP/comparison-olean:$LEAN_PATH"; python3 -B -X utf8 verification/cylinder-channels/comparison/replay_spectrum.py --hoffman' | tee "$RUNNER_TEMP/comparison-evidence/bridge.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: comparison-435-${{ matrix.part }}
+          path: ${{ runner.temp }}/comparison-evidence
+          retention-days: 10
+          if-no-files-found: warn

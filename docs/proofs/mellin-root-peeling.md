@@ -81,6 +81,57 @@ $$
 
 For the displayed green-to-green interval the first and last prime boxes can be clipped. The figure integrates each cell only over the portion between the start of the segment and the selected cutoff. Both panels can use the same $w$. The cylinder sums actual prime weights and the root panel samples the log-determinant integral. An identity relating the two sums would be a further result. [Signed volume of a cylinder cell](../../validation/dottie-score/dedekind-mixed-theta/PrimeHornVolume.lean#L122) · [Cell at zero and at nonzero height](../../lean/SuperZeta/PrimeCylinderMellin.lean#L22) · [Finite prime transform](../../lean/SuperZeta/PrimeCylinderMellin.lean#L65)
 
+## Following the Dottie branch across a cylinder box
+
+The blue fourth-zero sweep and its seventh-zero continuation give an archived path of ordinary spectral inputs \(w(b)\). The path leaves the critical line. Evaluating the cylinder slice \(K(w,v)=\exp(-wv)\) at the full complex input retains both the change in radius and the change in angle. Along a simple branch of \(H(w,b)=0\),
+
+$$
+\frac{dK}{db}=-vK\,w'(b),\qquad w'(b)=-H_b/H_w.
+$$
+
+At cutoff \(x\), put \(v=\log x\). The change in log radius per unit \(b\) is \(-v\,\Re w'\), and the change in unwrapped phase is \(-v\,\Im w'\). This describes the motion of the spectral reading at a fixed rail coordinate. The recorded A/B/C pose there comes from the labeled sextic action. [Archived blue sweep](../../archive/2026-11-19-zero-transport-v001/Dottie-Forward-Iteration/sweep_2.json) · [Field comparison](spire-predicted-quaternion-paint.md)
+
+For a finite set of unramified sextic primes let \(S_P(w)=\sum_{p\in P}c_p\log(p)\,p^{-w}\), with weights \(-2,0,+1\) for a fixed mark, swap and three-cycle respectively. Integrating each signed slice over its complete box gives \(F_P(w)=(1-2^{-w})S_P(w)/w\) for \(w\ne0\). At the shared landing and reset \(w_*=8\pi i/\log 2\), the phase makes four clockwise turns across one doubling and the radius stays constant. The value and slope there are
+
+$$
+F_P(w_*)=0,\qquad F'_P(w_*)=\frac{\log 2}{w_*}S_P(w_*).
+$$
+
+The slope recovers one complex reading of the selected signed prime spectrum. The two orientations of a three-cycle have the same coefficient. The formula applies to complete boxes for the selected primes. A window cutting through a box retains its boundary term. Along a sweep the derivative with respect to \(b\) also includes the branch velocity \(w'(b)\). [Lean 4.35 box, tangent and return theorems](../../verification/heat-landau-application/DottieCylinderBox.lean) · [Interactive cylinder](../figures/green-triangle-quaternion-lab.html)
+
+In the widget, select **Dottie transport**, the interval containing \(134{,}220{,}181\), and **Landing**. At that cursor the four recorded primes from the start of the interval up to the cursor give \(\lvert F'_P(w_*)\rvert\approx0.357767\). Starting the second sweep at the reset gives the same reading. Advancing its angle then follows the branch toward the seventh zero. Both views use the same archived cutoff when switching back to A/B/C.
+
+### Recovering weights from several returns
+
+Take \(n\) distinct, known log marks \(v_j=\log p_j\) in one half-open interval of width \(\log 2\). Set \(z_j=\exp(-2\pi i v_j/\log 2)\) and \(a_j=c_{p_j}\log p_j\). At each positive dyadic return \(w_k=2\pi i k/\log 2\), normalize the slope by \(w_k/\log 2\). This gives the moment
+
+$$
+\frac{w_k}{\log 2}F_P'(w_k)=\sum_{j=1}^n a_j z_j^k.
+$$
+
+The phases \(z_j\) are nonzero and distinct within that interval. Thus the first \(n\) positive returns determine all \(a_j\) by a Vandermonde system with unknowns \(a_jz_j\). In particular they determine the signed sum \(\sum_j a_j\) for that shell. This statement assumes exact slopes at these spectral inputs and known mark locations. The archived Dottie sweep reaches \(k=4\). The two orientations of a three-cycle yield identical \(a_j\) at every spectral input. [Lean weight recovery](../../verification/heat-landau-application/DottieCylinderBox.lean)
+
+The fourth return has a concrete resolution limit in the archived examples. For \(p<q\), the unwrapped phase separation at harmonic \(k\) is \(2\pi k\log(q/p)/\log 2\). For two unit marks the difference in the normalized spectral reading has magnitude \(2|\sin(\pi k\log(q/p)/\log 2)|\), at most that phase separation.
+
+| Three-cycle mark | Fixed mark | Prime gap | Phase separation at \(k=4\) |
+| ---: | ---: | ---: | ---: |
+| 33,561,089 | 33,561,103 | 14 | \(1.51254\times10^{-5}\) rad |
+| 134,220,137 | 134,220,143 | 6 | \(1.62087\times10^{-6}\) rad |
+| 240,011,419 | 240,011,449 | 30 | \(4.53214\times10^{-6}\) rad |
+
+The six-unit pair reaches one radian of unwrapped separation near \(k=2{,}467{,}812\). One radian is a scale comparison. The precision needed to distinguish the pair depends on the reading error and the other marks in the shell. [Archived marks](../../verification/formal-target-integration/evidence/liu-step5-20261210/late-cylinder-excerpts.json)
+
+### Reading the signed sum of a short interval
+
+For a log interval centered at \(v_0\), multiply the normalized slope by \(\exp(w_k v_0)\) and take its real part. For real weights \(a_j\) the result is \(\sum_j a_j\cos\theta_j\) with \(\theta_j=(\Im w_k)(v_j-v_0)\). Its error as an estimate of \(\sum_j a_j\) obeys
+
+$$
+\left|\sum_j a_j\cos\theta_j-\sum_j a_j\right|
+\le \frac12\sum_j |a_j|\theta_j^2 .
+$$
+
+At \(k=4\), applying this to the marks inside the three displayed archive excerpts gives error budgets of approximately \(4.66\times10^{-9}\), \(4.96\times10^{-9}\), and \(3.91\times10^{-9}\), respectively. Each calculation uses the log midpoint of its archived interval and the complete boxes for the marks in that interval. These are numerical evaluations of the formula. The exact inequality is independent of any cutoff or class assignment. For Section 7 the remaining input is a field-side estimate for the normalized local slopes with the actual coefficients, including the error and the contributions from clipping and joining. [Lean projection bound](../../verification/heat-landau-application/DottieCylinderBox.lean) · [Sextic signed bound](../../validation/prime-cylinder/SexticBoxCriterion.lean)
+
 ## Reproducibility
 
 1. From the repository root, run `python3 tools/check_lean.py --fetch-cache` with elan installed. This builds the pinned Lean 4.19.0 library and audits every theorem in the imported Super Zeta modules. The three new modules are available through `SuperZeta.Results`. [Named theorems](../../lean/SuperZeta/Results.lean) · [Recorded replay](../../verification/mellin-root-peeling/lean-4.19-audit.txt)

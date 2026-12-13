@@ -1,0 +1,1052 @@
+<div id="smooth-cylinder-lab"><div class="viz-controls"><label class="form-label">Prime window<select id="smooth-example" class="form-select"></select></label><label class="form-label">Disk around the rail<select id="smooth-disk" class="form-select"><option>A</option><option selected>B</option><option>C</option></select></label></div>
+<section id="sextic-primes-to-120" aria-label="Linked corner motion on the prime rail">
+  <div class="spx-key text-small" aria-label="Motion legend">
+    <span><span class="spx-key-turn" aria-hidden="true"></span>Turn</span>
+    <span><span class="spx-key-swap" aria-hidden="true"></span>Swap</span>
+    <span><span class="spx-key-both" aria-hidden="true"></span>Turn and swap together</span>
+    <span><span class="spx-key-still" aria-hidden="true"></span>No rotation</span>
+    <span><span class="spx-fixed-mark" aria-hidden="true"></span>All roots fixed</span>
+    <span><span class="spx-key-ramified" aria-hidden="true"></span>Ramified</span>
+  </div>
+  <div class="spx-panels">
+    <section aria-labelledby="spx-sequential-heading">
+      <h3 id="spx-sequential-heading">Sequential · 2–120</h3>
+      <p id="spx-sequential-status" class="spx-status text-small tabular-nums" aria-live="polite">Start at 120</p>
+      <div id="spx-sequential" class="spx-scene" role="img" aria-label="The labeled triangle moves along the prime line one turn or swap at a time. Green triangles mark primes that fix all roots. A line from corner B shows its perpendicular distance to the rail. Drag to orbit both views.">
+        <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+        <div class="spx-labels" aria-hidden="true">
+          <span class="spx-letter">A</span><span class="spx-letter">B</span><span class="spx-letter">C</span>
+        </div>
+      </div>
+      <p id="spx-sequential-measure" class="spx-measure text-small tabular-nums" aria-live="off"></p>
+    </section>
+    <section aria-labelledby="spx-blended-heading">
+      <h3 id="spx-blended-heading">Blended · 2–120</h3>
+      <p id="spx-blended-status" class="spx-status text-small tabular-nums" aria-live="polite">Start at 120</p>
+      <div id="spx-blended" class="spx-scene" role="img" aria-label="The same triangle follows the same prime line. Adjacent turns and swaps overlap briefly, shown in purple. Green triangles mark primes that fix all roots. A line from corner B shows its perpendicular distance to the rail. Drag to orbit both views.">
+        <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
+        <div class="spx-labels" aria-hidden="true">
+          <span class="spx-letter">A</span><span class="spx-letter">B</span><span class="spx-letter">C</span>
+        </div>
+      </div>
+      <p id="spx-blended-measure" class="spx-measure text-small tabular-nums" aria-live="off"></p>
+    </section>
+  </div>
+  <div id="spx-exchange">
+    <table class="table table-sm tabular-nums">
+      <caption>Disk areas at the same cutoff</caption>
+      <thead><tr><th></th><th scope="col" class="text-end">Ascending</th><th scope="col" class="text-end">Descending</th><th scope="col" class="text-end">Change¹</th></tr></thead>
+      <tbody id="spx-exchange-rows"></tbody>
+    </table>
+    <div class="text-small">¹ Descending minus ascending, in radius-normalized area units.</div>
+  </div>
+  <div class="spx-controls">
+    <label class="form-label spx-timeline" for="spx-time">
+      <span class="text-small">Rail position <output id="spx-position" class="tabular-nums" aria-live="off">120.0</output><span id="spx-window" class="tabular-nums"></span></span>
+      <input class="form-range" id="spx-time" aria-label="Position on both rails" min="0" max="1" step="any" value="0" type="range">
+    </label>
+    <div class="spx-actions">
+      <label class="form-label text-small">Inspect prime
+        <select class="form-select" id="spx-prime"></select>
+      </label>
+      <label class="form-label text-small">Order
+        <select class="form-select" id="spx-order">
+          <option value="compare">Both at the same cutoff</option><option value="up">Ascending</option><option value="down">Descending</option>
+        </select>
+      </label>
+      <label class="form-label text-small">Camera
+        <select class="form-select" id="spx-camera">
+          <option value="oblique">Oblique</option><option value="side">Side</option><option value="front">End-on</option><option value="free" disabled>Free orbit</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" id="spx-play" type="button">Play both</button>
+      <button class="btn" id="spx-focus" type="button">Return to example</button>
+    </div>
+  </div>
+  <p id="spx-factorization" class="spx-factors text-small tabular-nums" aria-live="polite"></p>
+  <section aria-labelledby="paint-heading">
+    <h3 id="paint-heading">Quaternion paint</h3>
+    <div class="viz-controls">
+      <label class="form-label">Ordered probes<select class="form-select" id="paint-probe">
+        <option value="hamilton">Hamilton i, j</option>
+        <option value="scaled">Weighted axes · I² = 2J² = 3K²</option>
+        <option value="roots">Spire roots · I³ = J² = −i</option>
+        <option value="seven">Seven-cycle · I³ = J² = IJ⁻¹</option>
+      </select></label>
+      <label class="form-label">Read paint from<select class="form-select" id="paint-target">
+        <option value="mix">Weighted sum · a₁q + b₁r + c₁s</option>
+        <option value="0">A · q</option><option value="1">B · r</option><option value="2" selected>C · s</option>
+      </select></label>
+    </div>
+    <div class="viz-controls" id="paint-weights" hidden></div>
+    <div class="table-responsive"><table class="table table-sm tabular-nums">
+      <caption>Paint components in order (real, i, j, k)</caption>
+      <thead><tr><th scope="col">Reading</th><th scope="col" id="paint-left"></th><th scope="col" id="paint-right"></th></tr></thead>
+      <tbody id="paint-values"></tbody>
+    </table></div>
+  </section>
+  <p id="spx-score" class="text-small tabular-nums"></p>
+  <figure class="spx-circle">
+    <svg viewBox="0 0 220 115" role="img" aria-label="A semicircle of radius one. The moving dot shows the blended corner's signed lead and perpendicular distance.">
+      <path d="M 14 104 A 96 96 0 0 1 206 104 M 14 104 H 206 M 110 104 V 8" fill="none" stroke="var(--muted-foreground)" stroke-width="1"/>
+      <path id="spx-legs" fill="none" stroke="var(--viz-series-1)" stroke-width="2"/>
+      <circle id="spx-point" r="4" fill="var(--viz-series-1)" cx="110" cy="8"/>
+    </svg>
+    <figcaption class="text-small" id="spx-circle-detail"></figcaption>
+  </figure>
+</section></div>
+
+<style>
+  #paint-weights[hidden] { display: none; }
+  #sextic-primes-to-120 { container-type: inline-size; }
+  #sextic-primes-to-120 .spx-circle { display:flex; flex-wrap:wrap; align-items:center; gap:var(--font-size-base); margin:.5em 0 0; }
+  #sextic-primes-to-120 .spx-circle svg { width:140px; }
+  #sextic-primes-to-120 .spx-circle figcaption { flex:1 1 165px; }
+  #sextic-primes-to-120 .spx-key { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .3) var(--font-size-base); margin-bottom: calc(var(--font-size-base) * .8); }
+  #sextic-primes-to-120 .spx-key > span { display: inline-flex; align-items: center; gap: calc(var(--font-size-base) * .35); }
+  #sextic-primes-to-120 .spx-key span span { width: 12px; height: 3px; border-radius: 2px; }
+  #sextic-primes-to-120 .spx-key-turn { background: var(--viz-series-1); }
+  #sextic-primes-to-120 .spx-key-swap { background: var(--viz-series-2); }
+  #sextic-primes-to-120 .spx-key-both { background: var(--viz-series-5); }
+  #sextic-primes-to-120 .spx-key-still { background: var(--muted-foreground); }
+  #sextic-primes-to-120 .spx-key-ramified { background: var(--viz-series-4); }
+  #sextic-primes-to-120 .spx-fixed-mark { background: var(--green); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  #sextic-primes-to-120 :is(.spx-key, .spx-labels) .spx-fixed-mark { width: 12px; height: 10px; border-radius: 0; }
+  #sextic-primes-to-120 .spx-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--font-size-base); }
+  #sextic-primes-to-120 .spx-status { margin-top: calc(var(--font-size-base) * .25); }
+  #sextic-primes-to-120 .spx-scene { position: relative; height: clamp(220px, 33cqi, 314px); isolation: isolate; overflow: hidden; touch-action: none; cursor: grab; }
+  #sextic-primes-to-120 .spx-scene:active { cursor: grabbing; }
+  #sextic-primes-to-120 .spx-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #sextic-primes-to-120 .spx-scene [hidden] { display: none; }
+  #sextic-primes-to-120 .spx-labels { position: absolute; inset: 0; pointer-events: none; }
+  #sextic-primes-to-120 .spx-labels span { position: absolute; inset: 0 auto auto 0; color: var(--foreground); text-shadow: 0 0 3px var(--background), 0 0 5px var(--background); }
+  #sextic-primes-to-120 .spx-letter { font-weight: 500; }
+  #sextic-primes-to-120 .spx-measure { display: flex; flex-wrap: wrap; gap: 0 calc(var(--font-size-base) * .75); }
+  #sextic-primes-to-120 .spx-measure > span { white-space: nowrap; }
+  #sextic-primes-to-120 .spx-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--font-size-base); margin-top: calc(var(--font-size-base) * .35); }
+  #sextic-primes-to-120 .spx-actions { display: flex; align-items: end; flex-wrap: wrap; gap: calc(var(--font-size-base) * .5); }
+  #sextic-primes-to-120 .spx-factors { margin-top: calc(var(--font-size-base) * .65); }
+  #sextic-primes-to-120 :is(.spx-actions, .spx-controls) .form-label { margin: 0; }
+  @container (max-width: 600px) {
+    #sextic-primes-to-120 :is(.spx-panels, .spx-controls) { grid-template-columns: minmax(0, 1fr); }
+    #sextic-primes-to-120 .spx-scene { height: clamp(212px, 49cqi, 283px); }
+    #sextic-primes-to-120 .spx-controls { gap: calc(var(--font-size-base) * .4); }
+  }
+</style>
+
+<script>
+(() => {
+  const host = document.getElementById('smooth-cylinder-lab');
+  const exampleSelect = host.querySelector('#smooth-example'), diskSelect = host.querySelector('#smooth-disk');
+  const template = host.querySelector('#sextic-primes-to-120').cloneNode(true);
+  const excerpts = /* EXCERPT_DATA */ [{"focus":1017026,"prime":1017031,"lo":1016959,"hi":1017077,"outerLeft":1016944,"outerRight":1017108,"marks":[[1016947,"fixed"],[1016959,"swap"],[1016971,"+"],[1017007,"-"],[1017011,"swap"],[1017031,"swap"],[1017041,"-"],[1017043,"+"],[1017061,"fixed"],[1017077,"swap"],[1017097,"swap"]],"slots":[0,2,1],"initial":65.37487145086114,"events":[[1017026,-8,508513],[1017061,-16,1017061]],"before":65.37487145086114,"after":-39.73909702539774,"left":1017021,"right":1017036,"label":"score crosses zero"},{"focus":1041218,"prime":1041221,"lo":1041163,"hi":1041253,"outerLeft":1041150,"outerRight":1041275,"marks":[[1041151,"swap"],[1041163,"swap"],[1041167,"-"],[1041169,"swap"],[1041203,"fixed"],[1041221,"swap"],[1041223,"fixed"],[1041239,"+"],[1041241,"fixed"],[1041253,"swap"],[1041269,"+"]],"slots":[2,1,0],"initial":-64.6533217811073,"events":[[1041218,16,520609],[1041241,-16,1041241],[1041242,16,520621]],"before":-64.6533217811073,"after":145.95075116510202,"left":1041212,"right":1041222,"label":"score crosses zero"},{"label":"C in retrograde","focus":33561074,"lo":33561019,"hi":33561161,"outerLeft":33561010,"outerRight":33561171,"marks":[[33561013,"swap"],[33561019,"swap"],[33561023,"swap"],[33561053,"swap"],[33561067,"swap"],[33561079,"-"],[33561089,"-"],[33561103,"still"],[33561139,"swap"],[33561161,"swap"],[33561169,"-"]],"slots":[0,2,1],"initial":-21097.22691938101,"events":[[33561074,-8,16780537]]},{"label":"C in retrograde","focus":134220181,"lo":134220137,"hi":134220239,"outerLeft":134220075,"outerRight":134220258,"marks":[[134220089,"+"],[134220137,"+"],[134220143,"still"],[134220167,"swap"],[134220179,"swap"],[134220181,"+"],[134220193,"+"],[134220211,"-"],[134220217,"swap"],[134220239,"+"],[134220257,"+"]],"slots":[1,2,0],"initial":162668.9855862883,"events":[[134220146,-8,67110073],[134220181,8,134220181],[134220193,8,134220193]]},{"label":"C advancing","focus":240011426,"lo":240011347,"hi":240011521,"outerLeft":240011310,"outerRight":240011538,"marks":[[240011327,"still"],[240011347,"swap"],[240011357,"still"],[240011383,"still"],[240011419,"+"],[240011437,"swap"],[240011449,"still"],[240011459,"swap"],[240011501,"swap"],[240011521,"-"],[240011537,"swap"]],"slots":[1,2,0],"initial":-55410.45282642389,"events":[[240011402,-8,120005701],[240011426,16,120005713],[240011449,-16,240011449],[240011498,16,120005749],[240011521,8,240011521]]}];
+  exampleSelect.add(new Option('Dec 1 · blended turn at 50.1','0'));
+  excerpts.forEach((e,i)=>exampleSelect.add(new Option(e.focus.toLocaleString('en-US')+' · '+e.label,String(i+1))));
+  let dispose=()=>{};
+  function mount(index,savedState) {
+  dispose();
+  host.querySelector('#sextic-primes-to-120').replaceWith(template.cloneNode(true));
+  const preset=excerpts[index-1]??null, listeners=new AbortController();
+  let disposed=false;
+  const root = document.getElementById('sextic-primes-to-120');
+  const timeline = root.querySelector('#spx-time');
+  const position = root.querySelector('#spx-position');
+  const windowDetail = root.querySelector('#spx-window');
+  const order = root.querySelector('#spx-order');
+  const primeSelect = root.querySelector('#spx-prime');
+  const factorDetail = root.querySelector('#spx-factorization');
+  const cameraSelect = root.querySelector('#spx-camera');
+  const play = root.querySelector('#spx-play');
+  const exchange=root.querySelector('#spx-exchange');
+  const rows=['A','B','C','Total'].map(name=>{
+    const row=root.querySelector('#spx-exchange-rows').insertRow();
+    const label=document.createElement('th');
+    label.scope='row'; label.textContent=name; row.append(label);
+    return Array.from({length:3},()=>{
+      const cell=row.insertCell(); cell.className='text-end'; return cell;
+    });
+  });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const colorScheme = matchMedia('(prefers-color-scheme: dark)');
+
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const scale = (v, n) => [v[0] * n, v[1] * n, v[2] * n];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = v => scale(v, 1 / (Math.hypot(...v) || 1));
+  const i = [1, 0, 0];
+  const j = [0, 1, 0];
+  const k = [0, 0, 1];
+  const identity = [1, 0, 0, 0];
+
+  function multiply([a, ...u], [b, ...v]) {
+    return [a * b - dot(u, v), ...add(add(scale(u, b), scale(v, a)), cross(u, v))];
+  }
+  function rotor(axis, angle) {
+    return [Math.cos(angle / 2), ...scale(axis, Math.sin(angle / 2))];
+  }
+  function rotate([scalar, ...axis], v) {
+    const w = cross(axis, v);
+    return add(v, scale(add(scale(w, scalar), cross(axis, w)), 2));
+  }
+
+  // Identify the model's reference triangle with the original marks in their own frame.
+  // The rail is the oriented face normal, and the initial A corner points along model j.
+  const paintJ = unit([1,-1,0]);
+  const paintI = unit([-1,-1,1]);
+  const paintK = cross(paintI, paintJ);
+  function cornerPaint(vector) {
+    const [x,y,z] = unit(vector);
+    return [0, ...add(scale(paintI,x), add(scale(paintJ,y), scale(paintK,z)))];
+  }
+  function paintProbes(mode) {
+    if (mode === 'roots') return [rotor(i,-Math.PI/3), rotor(i,-Math.PI/2)];
+    if (mode === 'seven') return [rotor(i,4*Math.PI/7), rotor(i,-8*Math.PI/7)];
+    return [[0,...i], [0,0,mode === 'scaled' ? Math.SQRT1_2 : 1,0]];
+  }
+  function readPaint(vectors, target, weights, mode) {
+    const corners = vectors.map(cornerPaint);
+    const Q = target === 'mix'
+      ? corners[0].map((_,d)=>corners.reduce((sum,q,n)=>sum+weights[n]*q[d],0))
+      : corners[Number(target)];
+    const [I,J] = paintProbes(mode);
+    const L = multiply(multiply(I,Q),J), R = multiply(multiply(J,Q),I);
+    return [Q,L,R,L.map((v,n)=>(v+R[n])/2),L.map((v,n)=>(v-R[n])/2)];
+  }
+
+  const radius = .85;
+  const lower = preset ? preset.outerLeft : 2;
+  const upper = preset ? preset.outerRight : 120;
+  const floorY = -1.91;
+  const tilt = rotor(k, Math.atan(.36));
+  const toWorld = point => rotate(tilt, point);
+  const railAxis = toWorld(i);
+  const ascendingStart = [[0, radius, 0], [0, -radius / 2, radius * Math.sqrt(3) / 2], [0, -radius / 2, -radius * Math.sqrt(3) / 2]];
+  const start = preset ? preset.slots.map(s=>ascendingStart[s]) : ascendingStart;
+  const primePoint = prime => toWorld([(prime - (lower + upper) / 2) * .074, 0, 0]);
+  const primeNames = preset ? preset.marks.map(m=>m[0]) : [];
+  for (let p = lower; !preset && p <= upper; p++) {
+    let prime = true;
+    for (let d = 2; d * d <= p; d++) {
+      if (p % d === 0) { prime = false; break; }
+    }
+    if (prime) primeNames.push(p);
+  }
+  const forwardTurn = {axis: i, angle: 2 * Math.PI / 3, color: 'turn', label: '+120° turn', permutation: [1, 2, 0]};
+  const reverseTurn = {axis: i, angle: -2 * Math.PI / 3, color: 'turn', label: '−120° turn', permutation: [2, 0, 1]};
+  const swap = {axis: j, angle: Math.PI, color: 'swap', label: '180° swap', permutation: [0, 2, 1]};
+  const still = {axis: i, angle: 0, color: 'still', label: 'No rotation', permutation: [0, 1, 2]};
+
+  function primeAction(p) {
+    if (p === 23) return {...still, color: 'ramified', label: 'Ramified', detail: '(t − 10)²(t − 3) · ramified'};
+    const mod = value => (value % p + p) % p;
+    const residues = Array.from({length: p}, (_, value) => value);
+    const roots = residues.filter(x => mod(x * x * x - x - 1) === 0);
+    if (roots.length === 3) return {...still, fixed: true, label: 'All roots fixed', detail: `Degrees 1 + 1 + 1 · roots ${roots.join(', ')} · identity`};
+    if (roots.length === 1) return {...swap, detail: `Degrees 1 + 2 · root ${roots[0]} fixed · swap`};
+    if (roots.length !== 0) throw new Error('Unexpected cubic factorization at ' + p);
+
+    // For an irreducible cubic, compute its conjugate roots in F_p[t]/(t³−t−1).
+    function fieldMultiply(a, b) {
+      const product = [0, 0, 0, 0, 0];
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) product[i + j] += a[i] * b[j];
+      }
+      for (let degree = 4; degree >= 3; degree--) {
+        product[degree - 2] += product[degree];
+        product[degree - 3] += product[degree];
+      }
+      return product.slice(0, 3).map(mod);
+    }
+    function fieldPower(base, exponent) {
+      let product = [1, 0, 0];
+      while (exponent > 0) {
+        if (exponent % 2) product = fieldMultiply(product, base);
+        base = fieldMultiply(base, base);
+        exponent = Math.floor(exponent / 2);
+      }
+      return product;
+    }
+    const a = [0, 1, 0];
+    const b = fieldPower(a, p);
+    const c = fieldPower(b, p);
+    const delta = fieldMultiply(fieldMultiply(sub(a, b), sub(b, c)), sub(c, a));
+    const small = residues.find(value => mod(value * value + 23) === 0);
+    if (delta[1] !== 0 || delta[2] !== 0 || (delta[0] !== small && delta[0] !== p - small)) {
+      throw new Error('Unexpected discriminant residue at ' + p);
+    }
+    // At 2 the two signs of the discriminant coincide. Label the roots t, t², t⁴.
+    const action = delta[0] === small ? forwardTurn : reverseTurn;
+    const mark = p === 2 ? 'root order t, t², t⁴' : `least √(−23) residue ${small}`;
+    return {...action, detail: `Irreducible cubic · ${action.label} · ${mark}`};
+  }
+  const prepared={'+':forwardTurn,'-':reverseTurn,swap,fixed:{...still,fixed:true},still:{...still,fixed:true}};
+  const moves = preset ? Object.fromEntries(preset.marks.map(([p,key])=>[p,{...prepared[key],detail:prepared[key].fixed?'All roots fixed':prepared[key].label}])) : Object.fromEntries(primeNames.map(p => [p, primeAction(p)]));
+  if(!preset) moves[upper] = still;
+  const fixedPrimes = primeNames.filter(prime => moves[prime].fixed);
+  const railMarks = preset ? primeNames : [...primeNames, upper];
+  for (const prime of primeNames) {
+    if(!preset || (prime>=preset.lo && prime<=preset.hi)) primeSelect.add(new Option(String(prime), String(prime)));
+  }
+
+  const ease = s => s * s * (3 - 2 * s);
+  const fractionAt = (step, time) => ease(clamp((time - step.from) / (step.to - step.from), 0, 1));
+  function poseAt(windows, time) {
+    // Later moves multiply on the left, with the same order even during an overlap.
+    let pose = identity;
+    for (const step of windows) {
+      if (step.move.angle === 0 || time <= step.from) continue;
+      pose = multiply(rotor(step.move.axis, step.move.angle * fractionAt(step, time)), pose);
+    }
+    return pose;
+  }
+  function activeAt(windows, time) {
+    return windows.filter(step => step.move.angle !== 0 && time >= step.from && time < step.to);
+  }
+  function colorAt(windows, time) {
+    const active = activeAt(windows, time);
+    return active.length > 1 ? 'both' : active[0]?.move.color ?? 'still';
+  }
+  function pointsAt(route, windows, time) {
+    const center = primePoint(route.primeAt(time));
+    const pose = poseAt(windows, time);
+    return route.initial.map(point => add(center, toWorld(rotate(pose, point))));
+  }
+  const motionBoundaries = windows => [...new Set(windows.flatMap(step => [step.from, step.to]))].sort((a, b) => a - b);
+
+  function buildVolumeProfile(windows, corner=1, initial=start) {
+    function squaredRadius(time) {
+      const [alongRail] = rotate(poseAt(windows, time), initial[corner]);
+      return Math.max(0, 1 - (alongRail / radius) ** 2);
+    }
+    function integrate(from, to) {
+      if (from === to) return 0;
+      const count = 32;
+      const width = (to - from) / count;
+      let sum = squaredRadius(from) + squaredRadius(to);
+      for (let n = 1; n < count; n++) sum += (n % 2 ? 4 : 2) * squaredRadius(from + n * width);
+      return width * sum / 3;
+    }
+    const cuts = motionBoundaries(windows);
+    let total = 0;
+    const cells = cuts.slice(1).map((to, index) => {
+      const from = cuts[index];
+      const prefix = total;
+      const swapping = activeAt(windows, (from + to) / 2).some(step => step.move.color === 'swap');
+      total += swapping ? integrate(from, to) : to - from;
+      return {from, to, prefix, swapping};
+    });
+    return time => {
+      if (time >= 1) return total;
+      const {from, prefix, swapping} = cells.find(cell => time < cell.to);
+      return prefix + (swapping ? integrate(from, time) : time - from);
+    };
+  }
+
+  function windowVolume(route, kind, start, end) {
+    const startTime = (start - route.first) / (route.last - route.first);
+    const endTime = (end - route.first) / (route.last - route.first);
+    const integral = route.volumeProfiles[kind];
+    return Math.PI * (upper - lower) * Math.abs(integral(endTime) - integral(startTime));
+  }
+  function expandWindows(steps) {
+    const windows = steps.map(step => ({...step}));
+    const overlaps = [];
+    for (let n = 0; n < steps.length - 1; n++) {
+      const before = steps[n];
+      const after = steps[n + 1];
+      if (before.move.angle === 0 || after.move.angle === 0 || before.move.color === after.move.color) continue;
+      // Each seam can borrow two fifths of the shorter adjacent interval, so seams stay disjoint.
+      const width = .4 * Math.min(before.to - before.from, after.to - after.from);
+      windows[n].to += width;
+      windows[n + 1].from -= width;
+      overlaps.push({from: before.to - width, to: before.to + width, middle: before.to});
+    }
+    return {windows, overlaps};
+  }
+  function buildTrace(route, windows) {
+    const cuts = motionBoundaries(windows);
+    const segments = [];
+    let preceding = pointsAt(route, windows, 0);
+    for (let index = 1; index < cuts.length; index++) {
+      const from = cuts[index - 1];
+      const to = cuts[index];
+      const color = colorAt(windows, (from + to) / 2);
+      const count = Math.max(6, Math.ceil((to - from) * 300));
+      for (let sample = 1; sample <= count; sample++) {
+        const left = sample === 1 ? from : from + (to - from) * (sample - 1) / count;
+        const right = sample === count ? to : from + (to - from) * sample / count;
+        const ending = pointsAt(route, windows, right);
+        segments.push({from: left, to: right, start: preceding, end: ending, color});
+        preceding = ending;
+      }
+    }
+    return segments;
+  }
+  function buildRoute(primes, initial) {
+    const descending = primes[0] > primes.at(-1);
+    const first = descending ? upper : lower;
+    const last = descending ? lower : upper;
+    const primeAt = time => first + (last - first) * time;
+    const boundaries = [0, ...primes.slice(1).map((p, index) => ((p + primes[index]) / 2 - first) / (last - first)), 1];
+    const steps = primes.map((prime, n) => ({prime, from: boundaries[n], to: boundaries[n + 1], move: moves[prime]}));
+    const permutation = steps.reduce((pose, {move}) => pose.map(slot => move.permutation[slot]), [0, 1, 2]);
+    const {windows, overlaps} = expandWindows(steps);
+    const route = {first, last, primeAt, steps, overlaps, windows, permutation, initial};
+    route.sequential = buildTrace(route, steps);
+    route.blended = buildTrace(route, windows);
+    route.volumeProfiles = {sequential: buildVolumeProfile(steps,1,initial), blended: buildVolumeProfile(windows,1,initial)};
+    route.checkpoints = [...new Set([...boundaries, ...overlaps.map(seam => seam.middle)])].sort((a, b) => a - b);
+    return route;
+  }
+  // Conjugation by the reference swap sends every generator to its inverse.
+  // For the omitted high suffix, its reverse word is T P_end P_total⁻¹ T.
+  function descendingStart() {
+    if (!preset) return ascendingStart;
+    const fullPrefix = [2,1,0]; // Classified through 254,803,968.
+    const swapSlots = [0,2,1];
+    const endSlots = railMarks.reduce((slots,p) => slots.map(s => moves[p].permutation[s]),preset.slots);
+    return swapSlots.map(s => ascendingStart[swapSlots[endSlots[fullPrefix.indexOf(s)]]]);
+  }
+  const routes = {up:buildRoute(railMarks,start), down:buildRoute([...railMarks].reverse(),descendingStart())};
+
+  const endX = primePoint(upper)[0];
+  const grid = [-1.18, -.59, 0, .59, 1.18].map(z => [[-endX, floorY, z], [endX, floorY, z]]);
+  for (const prime of primeNames) {
+    const [x] = primePoint(prime);
+    grid.push([[x, floorY, -1.18], [x, floorY, 1.18]]);
+  }
+  const rim = Array.from({length: 45}, (_, index) => {
+    const angle = 2 * Math.PI * index / 44;
+    return toWorld([0, Math.cos(angle), Math.sin(angle)]);
+  });
+  const fitPoints = grid.flat();
+  for (const route of Object.values(routes)) {
+    for (const trace of [route.sequential, route.blended]) {
+      for (let index = 0; index < trace.length; index += 7) fitPoints.push(...trace[index].start);
+      fitPoints.push(...trace.at(-1).end);
+    }
+  }
+  const presets = {oblique: [1.25, .23], side: [Math.PI / 2, .17], front: [0, .45]};
+  const focalScale = 1 / Math.tan(18 * Math.PI / 180);
+  let direction='up', view='free', yaw=1.5874, pitch=-.01744;
+  order.value='compare'; cameraSelect.value=view;
+  let minTime=0, maxTime=1;
+  let progress=((preset?preset.focus:50.1015)-lower)/(upper-lower);
+  function setOrder(mode) {
+    const x=routes[direction].primeAt(progress);
+    order.value=mode;
+    direction=mode==='down'?'down':'up';
+    const route=routes[direction];
+    const timeAt=x=>(x-route.first)/(route.last-route.first);
+    const ends=[timeAt(preset?preset.lo:lower),timeAt(preset?preset.hi:upper)];
+    minTime=Math.min(...ends); maxTime=Math.max(...ends);
+    timeline.min=minTime; timeline.max=maxTime;
+    progress=clamp(timeAt(x),minTime,maxTime);
+    const titles=mode==='compare'?['Ascending · blended','Descending · blended']:['Sequential','Blended'];
+    ['sequential','blended'].forEach((name,j)=>{
+      root.querySelector('#spx-'+name+'-heading').textContent=titles[j];
+      root.querySelector('#spx-'+name).setAttribute('aria-label',titles[j]+' prime trail. Drag to orbit both views.');
+    });
+  }
+  setOrder('compare');
+  const probeSelect = root.querySelector('#paint-probe'), targetSelect = root.querySelector('#paint-target');
+  const weightGroup = root.querySelector('#paint-weights');
+  const weights = ['a₁','b₁','c₁'].map(name=>{
+    const label = document.createElement('label'), input = document.createElement('input');
+    label.className='form-label'; label.append(name);
+    input.type='number'; input.step='any'; input.value='1'; input.className='form-control';
+    label.append(input); weightGroup.append(label); return input;
+  });
+  const paintCells = ['Input Q','L = IQJ','R = JQI','(L + R)/2','(L − R)/2'].map(name=>{
+    const row = root.querySelector('#paint-values').insertRow(), title = document.createElement('th');
+    title.scope='row'; title.textContent=name; row.append(title);
+    return [row.insertCell(),row.insertCell()];
+  });
+  for (const control of [probeSelect,targetSelect,...weights]) control.addEventListener('input',()=>{
+    weightGroup.hidden=targetSelect.value!=='mix'; save(); requestDraw();
+  });
+  function updateDisk() {
+    for(const route of Object.values(routes)) {
+      route.volumeProfiles.sequential=buildVolumeProfile(route.steps,diskSelect.selectedIndex,route.initial);
+      route.volumeProfiles.blended=buildVolumeProfile(route.windows,diskSelect.selectedIndex,route.initial);
+    }
+    requestDraw();
+  }
+  let previousTime = null;
+  let playing = false;
+  let scheduled = false;
+  let drag = null;
+  let palette;
+
+  function camera(width, height) {
+    const radial = [Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw)];
+    const forward = scale(radial, -1);
+    const right = unit(cross(forward, j));
+    const up = cross(right, forward);
+    const focal = height * focalScale / 2;
+    const safeX = Math.max(1, width / 2 - 24);
+    const safeY = Math.max(1, height / 2 - 26);
+    let distance = 6.25;
+    for (const point of fitPoints) {
+      const required = focal * Math.max(Math.abs(dot(point, right)) / safeX, Math.abs(dot(point, up)) / safeY);
+      distance = Math.max(distance, required + dot(point, radial));
+    }
+    const eye = scale(radial, distance);
+    return {
+      width, height, eye, forward, right, up, focal,
+      project(point) {
+        const d = sub(point, eye);
+        const z = dot(d, forward);
+        return [width / 2 + focal * dot(d, right) / z, height / 2 - focal * dot(d, up) / z, z];
+      }
+    };
+  }
+  const sampler = document.createElement('span');
+  sampler.hidden = true;
+  root.append(sampler);
+  const swatch = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  function themeColor(token) {
+    sampler.style.color = 'var(--' + token + ')';
+    swatch.clearRect(0, 0, 1, 1);
+    swatch.fillStyle = getComputedStyle(sampler).color;
+    swatch.fillRect(0, 0, 1, 1);
+    return [...swatch.getImageData(0, 0, 1, 1).data].slice(0, 3).map(value => value / 255);
+  }
+  function refreshTheme() {
+    palette = {
+      ink: themeColor('foreground'),
+      still: themeColor('muted-foreground'),
+      turn: themeColor('viz-series-1'),
+      swap: themeColor('viz-series-2'),
+      both: themeColor('viz-series-5'),
+      ramified: themeColor('viz-series-4')
+    };
+    requestDraw();
+  }
+  const tint = (rgb, alpha) => [...rgb, alpha];
+
+  function makeWebGLRenderer(mesh) {
+    const gl = mesh.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!gl) return null;
+    function compile(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+      return shader;
+    }
+    const program = gl.createProgram();
+    const vertexShader = compile(gl.VERTEX_SHADER, `
+      attribute vec3 position;
+      attribute vec4 ink;
+      attribute float size;
+      uniform vec3 eye, right, up, forward;
+      uniform vec2 projection;
+      uniform float resolution;
+      varying lowp vec4 color;
+      void main() {
+        vec3 d = position - eye;
+        float z = dot(d, forward);
+        gl_Position = vec4(projection.x * dot(d, right), projection.y * dot(d, up), 1.01005 * z - 0.201005, z);
+        gl_PointSize = size * resolution;
+        color = ink;
+      }
+    `);
+    const fragmentShader = compile(gl.FRAGMENT_SHADER, `
+      precision mediump float;
+      uniform bool dots;
+      varying lowp vec4 color;
+      void main() {
+        float opacity = color.a;
+        if (dots) {
+          float r = length(gl_PointCoord - vec2(0.5));
+          opacity *= 1.0 - smoothstep(0.38, 0.5, r);
+          if (opacity <= 0.0) discard;
+        }
+        gl_FragColor = vec4(color.rgb, opacity);
+      }
+    `);
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    const buffer = gl.createBuffer();
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const [name, count, offset] of [['position', 3, 0], ['ink', 4, 12], ['size', 1, 28]]) {
+      const location = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, count, gl.FLOAT, false, 32, offset);
+    }
+    const uniforms = Object.fromEntries(['eye', 'right', 'up', 'forward', 'projection', 'dots', 'resolution'].map(name => [name, gl.getUniformLocation(program, name)]));
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.clearColor(0, 0, 0, 0);
+
+    function paint(data, primitive, dots) {
+      if (!data.length) return;
+      gl.uniform1i(uniforms.dots, dots);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+      gl.drawArrays(primitive, 0, data.length / 8);
+    }
+    return (frame, ratio, geometry) => {
+      gl.viewport(0, 0, mesh.width, mesh.height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      for (const name of ['eye', 'right', 'up', 'forward']) gl.uniform3fv(uniforms[name], frame[name]);
+      gl.uniform2f(uniforms.projection, focalScale * frame.height / frame.width, focalScale);
+      gl.uniform1f(uniforms.resolution, ratio);
+      gl.depthMask(false);
+      const triangles = [];
+      const points = [];
+      const vertex = (out, point, color, size) => out.push(...point, ...color, size);
+      for (const layer of geometry) {
+        if (layer.points.length === 3) {
+          for (const point of layer.points) vertex(triangles, point, layer.color, 0);
+        } else if (layer.points.length === 2) {
+          const [a, b] = layer.points;
+          const longitudinal = sub(b, a);
+          const side = unit(cross(longitudinal, sub(frame.eye, scale(add(a, b), .5))));
+          const z = (frame.project(a)[2] + frame.project(b)[2]) / 2;
+          const w = scale(side, layer.width * z / (2 * frame.focal));
+          for (const point of [add(a, w), sub(a, w), add(b, w), sub(a, w), sub(b, w), add(b, w)]) {
+            vertex(triangles, point, layer.color, 0);
+          }
+        } else {
+          vertex(points, layer.points[0], layer.color, layer.width);
+        }
+      }
+      paint(triangles, gl.TRIANGLES, 0);
+      gl.depthMask(true);
+      paint(points, gl.POINTS, 1);
+    };
+  }
+
+  function makeCanvasRenderer(flat) {
+    const ctx = flat.getContext('2d');
+    return (frame, ratio, geometry) => {
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, frame.width, frame.height);
+      ctx.lineCap = 'round';
+      for (const {points, color, width} of geometry) {
+        const p = points.map(frame.project);
+        const [r, g, b, a] = color;
+        ctx.strokeStyle = ctx.fillStyle = `rgba(${r * 255},${g * 255},${b * 255},${a})`;
+        ctx.beginPath();
+        if (p.length === 1) {
+          ctx.arc(p[0][0], p[0][1], width * .44, 0, 2 * Math.PI);
+          ctx.fill();
+          continue;
+        }
+        ctx.moveTo(p[0][0], p[0][1]);
+        for (const pt of p.slice(1)) ctx.lineTo(pt[0], pt[1]);
+        if (p.length === 3) ctx.fill();
+        else {
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+      }
+    };
+  }
+
+  function makeSurface(scene) {
+    const [mesh, flat] = scene.querySelectorAll('canvas');
+    let render3d;
+    try { render3d = makeWebGLRenderer(mesh); }
+    catch { render3d = null; }
+    const projectedFallback = makeCanvasRenderer(flat);
+    function useFallback() {
+      render3d = null;
+      mesh.hidden = true;
+      flat.hidden = false;
+      requestDraw();
+    }
+    if (!render3d) useFallback();
+    mesh.addEventListener('webglcontextlost', useFallback);
+    return (frame, geometry) => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const canvas = render3d ? mesh : flat;
+      const width = Math.round(frame.width * ratio);
+      const height = Math.round(frame.height * ratio);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      (render3d || projectedFallback)(frame, ratio, geometry);
+    };
+  }
+
+  const panels = ['sequential', 'blended'].map(kind => {
+    const scene = root.querySelector('#spx-' + kind);
+    const container = scene.querySelector('.spx-labels');
+    const letters = [...container.querySelectorAll('.spx-letter')];
+    const fixedMarkers = new Map(fixedPrimes.map(prime => {
+      const node = document.createElement('span');
+      node.className = 'spx-fixed-mark';
+      node.dataset.prime = prime;
+      container.prepend(node);
+      return [prime, node];
+    }));
+    const primeLabels = new Map(railMarks.map(prime => {
+      const node = document.createElement('span');
+      node.className = 'text-small tabular-nums';
+      node.textContent = preset ? (prime>=preset.lo?'+':'')+(prime-preset.lo) : prime;
+      container.append(node);
+      return [prime, node];
+    }));
+    const measure = root.querySelector('#spx-' + kind + '-measure');
+    for (const label of ['B to rail', 'Disk area', 'Window volume']) {
+      const item = document.createElement('span');
+      item.textContent = label;
+      measure.append(item);
+    }
+    return {kind, scene, letters, primeLabels, fixedMarkers, measure, paint: makeSurface(scene), status: root.querySelector('#spx-' + kind + '-status')};
+  });
+
+  function showLabels(panel, frame, current, center, inspectedPrime, activePrimes) {
+    const [cx, cy] = frame.project(center);
+    const occupied = [];
+    const conflicts = (x, y, gapX = 17, gapY = 13) => occupied.some(([a, b]) => Math.abs(a - x) < gapX && Math.abs(b - y) < gapY);
+    function place(label, x, y) {
+      label.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) translate(-50%,-50%)`;
+      occupied.push([x, y]);
+    }
+    for (const [prime, marker] of panel.fixedMarkers) {
+      const [x, y] = frame.project(primePoint(prime));
+      place(marker, x, y);
+    }
+    for (const [index, letter] of panel.letters.entries()) {
+      const [x, y] = frame.project(current[index]);
+      const length = Math.hypot(x - cx, y - cy) || 1;
+      let px = clamp(x + 13 * (x - cx) / length, 10, frame.width - 10);
+      const py = clamp(y + 13 * (y - cy) / length, 10, frame.height - 10);
+      if (conflicts(px, py)) px = clamp(px + 15, 10, frame.width - 10);
+      place(letter, px, py);
+    }
+    for (const prime of new Set([inspectedPrime, ...fixedPrimes, ...activePrimes, lower, upper, 23, ...primeNames])) {
+      const label = panel.primeLabels.get(prime);
+      if(!label) continue;
+      const [x, y] = frame.project(primePoint(prime));
+      const px = clamp(x, 11, frame.width - 11);
+      const choices = [y + 14, y - 14, y + 27].map(value => clamp(value, 10, frame.height - 10));
+      const py = choices.find(value => !conflicts(px, value, 23, 13));
+      label.hidden = py === undefined && prime !== inspectedPrime;
+      if (!label.hidden) place(label, px, py ?? choices[0]);
+    }
+  }
+
+  function drawPanel(panel, frame, route, inspectedPrime, railPosition, windowStart, kind) {
+    const progress=clamp((railPosition-route.first)/(route.last-route.first),0,1);
+    const blended = kind === 'blended';
+    const windows = blended ? route.windows : route.steps;
+    const active = activeAt(windows, progress);
+    const color = palette[progress === 0 || progress === 1 ? 'ink' : colorAt(windows, progress)];
+    const center = primePoint(railPosition);
+    const current = pointsAt(route, windows, progress);
+    const geometry = [];
+    const line = (a, b, color, width = 1) => geometry.push({points: [a, b], color, width});
+    const marker = (point, color, width) => geometry.push({points: [point], color, width});
+
+    for (const [a, b] of grid) line(a, b, tint(palette.ink, .13));
+    line(primePoint(lower), primePoint(upper), tint(palette.ink, .43), 1.35);
+    line(primePoint(windowStart), center, tint(palette.ink, .32), 3.5);
+    if (blended) {
+      for (const seam of route.overlaps) {
+        line(primePoint(route.primeAt(seam.from)), primePoint(route.primeAt(seam.to)), tint(palette.both, .66), 2.35);
+      }
+    }
+    const activePrimes = active.map(step => step.prime);
+    for (const prime of primeNames) {
+      const point = primePoint(prime);
+      const move = moves[prime];
+      const ink = palette[move.color];
+      const highlighted = prime === inspectedPrime || activePrimes.includes(prime);
+      line([point[0], floorY, 0], point, tint(ink, highlighted ? .44 : .17), highlighted ? 1.35 : 1);
+      if (!move.fixed) marker(point, tint(ink, highlighted ? 1 : .83), highlighted ? 10 : 7);
+    }
+    marker(primePoint(upper), tint(palette.still, .65), 5);
+    line([center[0], floorY, 0], center, tint(color, .54), 1.3);
+    for (const segment of route[kind]) {
+      const ink = palette[segment.color];
+      const drawn = segment.to <= progress;
+      const inside = segment.from < progress && progress < segment.to;
+      const combined = segment.color === 'both';
+      const traceOpacity = drawn ? (combined ? .90 : .63) : (combined ? .45 : .29);
+      for (let vertex = 0; vertex < 3; vertex++) {
+        const a = segment.start[vertex];
+        const b = segment.end[vertex];
+        if (inside) {
+          line(a, current[vertex], tint(ink, combined ? .91 : .70), combined ? 2.4 : 1.70);
+          line(current[vertex], b, tint(ink, traceOpacity), 1.05);
+        } else {
+          line(a, b, tint(ink, traceOpacity), drawn && combined ? 2.25 : 1.2);
+        }
+      }
+    }
+    const normal = unit(cross(sub(current[1], current[0]), sub(current[2], current[0])));
+    const b = current[diskSelect.selectedIndex];
+    const radial = sub(b, center);
+    const foot = add(center, scale(railAxis, dot(radial, railAxis)));
+    const railDistance = Math.hypot(...sub(b, foot));
+    const distance = railDistance / radius;
+    const area = Math.PI * distance ** 2;
+    const disk = rim.map(radialPoint => add(center, scale(radialPoint, railDistance)));
+    for (let index = 1; index < disk.length; index++) {
+      geometry.push({points: [center, disk[index - 1], disk[index]], color: tint(palette.ink, .045)});
+      line(disk[index - 1], disk[index], tint(palette.ink, .40));
+    }
+    geometry.push({points: current, color: tint(color, .10 + .16 * Math.abs(dot(normal, frame.forward)))});
+    line(b, foot, tint(palette.ink, .80), 1.5);
+    marker(foot, tint(palette.ink, .68), 4);
+    for (let n = 0; n < 3; n++) {
+      line(current[n], current[(n + 1) % 3], tint(color, .94), 2.05);
+      marker(current[n], tint(color, .99), 11);
+    }
+    marker(center, tint(color, .92), 5);
+    panel.paint(frame, geometry);
+    showLabels(panel, frame, current, center, inspectedPrime, activePrimes);
+
+    const volume = windowVolume(route, kind, windowStart, railPosition);
+    const readings = [`${diskSelect.value} to rail ${distance.toFixed(2)}`, `Disk area ${area.toFixed(2)}`, `Window volume ≈ ${volume.toFixed(2)}`];
+    const dt=.0001/(upper-lower), t0=Math.max(0,progress-dt), t1=Math.min(1,progress+dt);
+    const oldPose=poseAt(windows,t0), newPose=poseAt(windows,t1);
+    const speeds=route.initial.map(p=>1+(rotate(newPose,p)[0]-rotate(oldPose,p)[0])/(.074*(t1-t0)*(route.last-route.first)));
+    if(panel.measure.children.length===3) panel.measure.append(document.createElement('span'),document.createElement('span'));
+    readings.push('Rail speeds  A '+speeds[0].toFixed(2)+' · B '+speeds[1].toFixed(2)+' · C '+speeds[2].toFixed(2)+' ('+(speeds[2]<0?'retrograde':'anterograde')+' as cutoff rises)');
+    const axialSquare=(dot(radial,railAxis)/radius)**2;
+    if(blended && panel.kind==='blended') {
+      const h=dot(radial,railAxis)/radius, px=110+96*h, py=104-96*distance;
+      root.querySelector('#spx-legs').setAttribute('d',`M110 104 H${px} V${py} Z`);
+      const point=root.querySelector('#spx-point');
+      point.setAttribute('cx',px); point.setAttribute('cy',py);
+      root.querySelector('#spx-circle-detail').textContent=(route===routes.down?'Descending':'Ascending')+' blended '+diskSelect.value+' · signed lead from center '+h.toFixed(3)+' radii · perpendicular distance '+distance.toFixed(3)+' radii';
+      const disks=current.map(point=>{
+        const lead=dot(sub(point,center),railAxis)/radius;
+        return Math.PI*Math.max(0,1-lead*lead);
+      });
+      const cap=Math.sqrt(Math.max(0,3*disks[2]*(Math.PI-disks[2])));
+      root.querySelector('#spx-circle-detail').textContent+=' · A − B disk area '+(disks[0]-disks[1]).toFixed(3)+' · absolute bound from C '+cap.toFixed(3);
+    }
+    readings.push(diskSelect.value+' along² '+axialSquare.toFixed(4)+' + across² '+(distance*distance).toFixed(4)+' = 1');
+    for (const [index, item] of [...panel.measure.children].entries()) {
+      if (item.textContent !== readings[index]) item.textContent = readings[index];
+    }
+    const restored = route.permutation.every((slot, label) => slot === label);
+    const local = route.steps.find(step => step.from <= progress && progress < step.to);
+    const status = progress === 0 ? `Start at ${route.first}` :
+      progress === 1 ? `${restored ? 'Start pose restored' : 'Same final pose'} at ${route.last}` :
+      active.length > 1 ? active.map(step => `${step.prime} ${step.move.color}`).join(' + ') :
+      active.length === 1 ? `${active[0].prime} · ${active[0].move.label}` :
+      local?.move.color === 'ramified' || local?.move.fixed ? `${local.prime} · ${local.move.label}` : 'No rotation';
+    if (status !== panel.status.textContent) panel.status.textContent = status;
+    const pose = poseAt(windows,progress);
+    const vectors = route.initial.map(p=>rotate(pose,p));
+    const paint = readPaint(vectors,targetSelect.value,weights.map(w=>Number(w.value)),probeSelect.value);
+    const side = panel.kind==='sequential'?0:1;
+    root.querySelector(side?'#paint-right':'#paint-left').textContent =
+      root.querySelector(side?'#spx-blended-heading':'#spx-sequential-heading').textContent;
+    paint.forEach((q,n)=>{
+      const value = q.map(v=>(Math.abs(v)<.0005?0:v).toFixed(3)).join(', ');
+      if (paintCells[n][side].textContent !== value) paintCells[n][side].textContent=value;
+    });
+    return current.map(p=>Math.PI*Math.max(0,1-(dot(sub(p,center),railAxis)/radius)**2));
+  }
+
+  function draw() {
+    if (!palette || panels.some(panel => !panel.scene.clientWidth || !panel.scene.clientHeight)) return;
+    const route = routes[direction];
+    const width = Math.min(...panels.map(panel => panel.scene.clientWidth));
+    const height = Math.min(...panels.map(panel => panel.scene.clientHeight));
+    const frame = camera(width, height);
+    const railPosition = route.primeAt(progress);
+    const windowStart = preset ? preset.lo : Math.max(lower, railPosition / 2);
+    const inspected = primeNames.reduce((best, p) => Math.abs(p - railPosition) < Math.abs(best - railPosition) ? p : best);
+    const compare=order.value==='compare';
+    const diskReadings=panels.map((panel,j)=>drawPanel(panel,frame,compare&&j===1?routes.down:route,inspected,railPosition,windowStart,compare?'blended':panel.kind));
+    exchange.hidden=!compare;
+    if(compare) {
+      const [ascending,descending]=diskReadings.map(areas=>[...areas,areas.reduce((a,b)=>a+b,0)]);
+      rows.forEach((cells,k)=>{
+        const difference=descending[k]-ascending[k], rounded=Math.abs(difference)<.0000005?0:difference;
+        const values=[ascending[k].toFixed(6),descending[k].toFixed(6),(rounded>0?'+':'')+rounded.toFixed(6)];
+        cells.forEach((cell,j)=>{if(cell.textContent!==values[j]) cell.textContent=values[j];});
+      });
+    }
+    const scoreStart=preset?preset.lo:lower;
+    const events=preset?preset.events:primeNames.flatMap(p=>{
+      const c=p%12!==1?0:moves[p].fixed?-16:moves[p].color==='turn'?8:0;
+      return c?[[p,c,p],[2*p,-c,p]]:[];
+    }).sort((a,b)=>a[0]-b[0]);
+    let raw=preset?preset.initial:0, previous=scoreStart, gain=0;
+    function advance(x) {
+      gain+=2*Math.max(raw,0)*(x-previous)/(Math.sqrt(previous)*Math.sqrt(x)*(Math.sqrt(previous)+Math.sqrt(x)));
+      previous=x;
+    }
+    for(const [cut,c,p] of events) {
+      if(cut<scoreStart || cut>railPosition) continue;
+      advance(cut); raw+=c*Math.log(p);
+    }
+    advance(railPosition);
+    const seq=windowVolume(route,'sequential',windowStart,railPosition), blend=windowVolume(route,'blended',windowStart,railPosition);
+    const comparison=compare?'':'Blended − sequential volume '+(blend-seq).toFixed(5)+' · ';
+    root.querySelector('#spx-score').textContent=comparison+'Restricted raw score (right limit) '+raw.toFixed(4)+' · Positive arithmetic area since '+scoreStart.toLocaleString('en-US')+'  '+gain.toPrecision(5);
+    const detail = `${inspected} · ${moves[inspected].detail}`;
+    if (detail !== factorDetail.textContent) factorDetail.textContent = detail;
+    primeSelect.value = inspected;
+    const current = railPosition.toFixed(1);
+    position.value = current;
+    const windowText = ` · Window ${windowStart.toFixed(1)}–${current}`+(preset?' · rail labels relative to '+preset.lo.toLocaleString('en-US'):'');
+    if (windowDetail.textContent !== windowText) windowDetail.textContent = windowText;
+    timeline.value = progress;
+    timeline.setAttribute('aria-valuetext', 'Rail position ' + current);
+    play.textContent = playing ? 'Pause both' : reducedMotion.matches ? 'Step both' : 'Play both';
+  }
+  function requestDraw() {
+    if (scheduled || disposed) return;
+    scheduled = true;
+    requestAnimationFrame(now => {
+      if(disposed) return;
+      scheduled = false;
+      if (playing) {
+        if (previousTime !== null) progress = Math.min(maxTime, progress + (now - previousTime) / 22000);
+        previousTime = now;
+        if (progress >= maxTime) {
+          pause();
+          save();
+        }
+      }
+      draw();
+      if (playing) requestDraw();
+    });
+  }
+  function pause() {
+    playing = false;
+    previousTime = null;
+  }
+  function save() {
+    window.openai?.setWidgetState?.({
+      modelContent: {example:index,disk:diskSelect.value,progress, direction, order:order.value, primes: [lower, upper],
+        paintProbe:probeSelect.value,paintTarget:targetSelect.value,paintWeights:weights.map(w=>Number(w.value))},
+      privateContent: {view, yaw, pitch}
+    })?.catch(() => {});
+  }
+  function restore(state) {
+    const content = state?.modelContent;
+    if (Array.from(probeSelect.options).some(o=>o.value===content?.paintProbe)) probeSelect.value=content.paintProbe;
+    if (Array.from(targetSelect.options).some(o=>o.value===content?.paintTarget)) targetSelect.value=content.paintTarget;
+    weights.forEach((w,n)=>{if(Number.isFinite(content?.paintWeights?.[n])) w.value=content.paintWeights[n];});
+    weightGroup.hidden=targetSelect.value!=='mix';
+    if (!playing && content?.example===index && Number.isFinite(content?.progress) && Object.hasOwn(routes, content.direction)) {
+      setOrder(['up','down','compare'].includes(content.order)?content.order:content.direction);
+      progress = clamp(content.progress,minTime,maxTime);
+    }
+    const saved = state?.privateContent;
+    if (!drag && Number.isFinite(saved?.yaw) && Number.isFinite(saved.pitch)) {
+      [yaw, pitch] = [saved.yaw, clamp(saved.pitch, -1.45, 1.45)];
+      cameraSelect.value = view = Object.hasOwn(presets, saved.view) ? saved.view : 'free';
+    }
+    requestDraw();
+  }
+
+  root.querySelector('#spx-focus').addEventListener('click',()=>{
+    pause(); setOrder('compare');
+    progress=((preset?preset.focus:50.1015)-lower)/(upper-lower);
+    save(); requestDraw();
+  });
+  play.addEventListener('click', () => {
+    if (reducedMotion.matches) {
+      progress = routes[direction].checkpoints.find(time => time > progress + 1e-8 && time<=maxTime) ?? (progress<maxTime?maxTime:minTime);
+      save();
+    } else if (playing) {
+      pause();
+      save();
+    } else {
+      if (progress >= maxTime) progress = minTime;
+      playing = true;
+    }
+    requestDraw();
+  });
+  timeline.addEventListener('input', () => {
+    pause();
+    progress = Number(timeline.value);
+    requestDraw();
+  });
+  timeline.addEventListener('change', save);
+  primeSelect.addEventListener('change', () => {
+    pause();
+    const {first, last} = routes[direction];
+    progress = clamp((Number(primeSelect.value) - first) / (last - first),minTime,maxTime);
+    save();
+    requestDraw();
+  });
+  order.addEventListener('change', () => {
+    pause();
+    setOrder(order.value);
+    save();
+    requestDraw();
+  });
+  cameraSelect.addEventListener('change', () => {
+    view = cameraSelect.value;
+    [yaw, pitch] = presets[view];
+    save();
+    requestDraw();
+  });
+
+  function finishDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    save();
+  }
+  const observer = new ResizeObserver(requestDraw);
+  for (const {scene} of panels) {
+    scene.addEventListener('pointerdown', event => {
+      if (drag || event.button !== 0) return;
+      drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+      scene.setPointerCapture(event.pointerId);
+    });
+    scene.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!dx && !dy) return;
+      yaw = (yaw - dx * .009) % (2 * Math.PI);
+      pitch = clamp(pitch + dy * .009, -1.45, 1.45);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      cameraSelect.value = view = 'free';
+      requestDraw();
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) scene.addEventListener(event, finishDrag);
+    observer.observe(scene);
+  }
+  const styleWatcher=new MutationObserver(refreshTheme);
+  styleWatcher.observe(document.documentElement,{attributes:true});
+  colorScheme.addEventListener('change',refreshTheme,{signal:listeners.signal});
+  reducedMotion.addEventListener('change', () => { pause(); requestDraw(); },{signal:listeners.signal});
+  dispose=()=>{disposed=true; pause(); observer.disconnect(); styleWatcher.disconnect(); listeners.abort();};
+  diskSelect.addEventListener('change',()=>{updateDisk();save();},{signal:listeners.signal});
+  updateDisk(); restore(savedState); refreshTheme();
+  }
+  function loadState(state) {
+    const value=Number(state?.modelContent?.example);
+    const selected=Number.isInteger(value)&&value>=0&&value<=excerpts.length?value:0;
+    exampleSelect.value=String(selected);
+    if(['A','B','C'].includes(state?.modelContent?.disk)) diskSelect.value=state.modelContent.disk;
+    mount(selected,state);
+  }
+  exampleSelect.addEventListener('change',()=>{
+    const example=Number(exampleSelect.value);
+    const modelContent={example,disk:diskSelect.value,
+      paintProbe:host.querySelector('#paint-probe').value,paintTarget:host.querySelector('#paint-target').value,
+      paintWeights:Array.from(host.querySelectorAll('#paint-weights input'),w=>Number(w.value))};
+    mount(example,{modelContent});
+    window.openai?.setWidgetState?.({modelContent})?.catch(()=>{});
+  });
+  window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)loadState(e.detail.globals.widgetState);});
+  loadState(window.openai?.widgetState);
+})();
+</script>

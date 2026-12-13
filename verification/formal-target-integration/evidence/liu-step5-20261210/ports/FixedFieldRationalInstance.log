@@ -1,0 +1,4 @@
+rational_split_count_one_of_tail_integral {g : ℝ → ℝ} {H : ℝ}
+  (hTail :
+    ∀ᶠ (x : ℝ) in atTop, (fixedFieldRieszReading ℚ x - (x * (Real.log x - 1) + H * x)) / x = -∫ (t : ℝ) in Ioi x, g t) :
+  ∀ᶠ (Y : ℝ) in atTop, 1 / 32 * (Y / Real.log Y) ≤ ↑(dyadicSplitPrimes ℚ 1 Y).card

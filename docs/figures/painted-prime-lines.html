@@ -1,0 +1,96 @@
+<section id="painted-prime-lines" aria-label="Compare painted finite prime lines">
+  <h2>Two paints on one prime line</h2>
+  <div class="viz-controls">
+    <button type="button" class="btn" id="pl-triple">Move the fixed mark</button>
+    <button type="button" class="btn" id="pl-real">Use the actual shell at 120</button>
+  </div>
+  <label class="form-label">Prime, paint A, paint B · one row per prime
+    <textarea class="form-control" rows="4" id="pl-marks" maxlength="5000" spellcheck="false">97 F +
+109 + +
+157 + F</textarea>
+  </label>
+  <p class="text-small">F fixed · + forward turn · − reverse turn (enter -) · S swap</p>
+  <div class="viz-controls">
+    <label class="form-label">Cutoff x<input class="form-control" type="number" min="2" max="1000000000" id="pl-x" value="158"></label>
+    <label class="form-label">Prime layer exponent s<select class="form-select" id="pl-s"><option>0</option><option>1</option><option>2</option></select></label>
+    <label class="form-label">A · residue mod 12<select class="form-select" id="pl-a"></select></label>
+    <label class="form-label">B · residue mod 12<select class="form-select" id="pl-b"></select></label>
+  </div>
+  <p id="pl-error" role="alert"></p>
+  <div id="pl-result">
+    <p id="pl-range" aria-live="polite"></p>
+    <table class="table table-sm tabular-nums"><thead><tr><th>Shell reading</th><th>A</th><th>B</th></tr></thead><tbody id="pl-rows"></tbody></table>
+  </div>
+</section>
+<script>
+(()=>{
+  const root=document.getElementById('painted-prime-lines'), el=name=>root.querySelector('#pl-'+name);
+  const controls=['marks','x','s','a','b'];
+  const modClasses=['1','5','7','11','all'];
+  for(const key of ['a','b']) for(const r of modClasses) el(key).add(new Option(r,r));
+  const slots={F:[0,1,2],'+':[1,2,0],'-':[2,0,1],S:[0,2,1]};
+  const marks={F:-16,'+':8,'-':8,S:0};
+  const triple={marks:'97 F +\n109 + +\n157 + F',x:'158',s:'0',a:'1',b:'1'};
+  const actual={marks:'61 S S\n67 S S\n71 - -\n73 - -\n79 S S\n83 S S\n89 S S\n97 S S\n101 F F\n103 S S\n107 S S\n109 S S\n113 S S',x:'120',s:'0',a:'1',b:'5'};
+  function prime(p){
+    if(!Number.isInteger(p)||p<2||p>1e9) return false;
+    for(let d=2;d*d<=p;d++) if(p%d===0) return false;
+    return true;
+  }
+  function read(text){
+    if(!text.trim()) throw Error('Enter a prime and two paint marks.');
+    const rows=text.trim().split(/\r?\n/).map((line,n)=>{
+      const parts=line.trim().split(/\s+/), p=Number(parts[0]);
+      if(parts.length!==3||!prime(p)||!parts.slice(1).every(v=>Object.hasOwn(slots,v)))
+        throw Error('Row '+(n+1)+' needs a prime up to 1,000,000,000 and two marks from F, +, -, S.');
+      return [p,parts[1],parts[2]];
+    }).sort((a,b)=>a[0]-b[0]);
+    if(rows.some((row,n)=>n && row[0]===rows[n-1][0])) throw Error('Each prime needs its own unique row.');
+    return rows;
+  }
+  function word(moves){
+    return moves.reduce((v,m)=>v.map(i=>slots[m][i]),[0,1,2]).map(i=>'ABC'[i]).join('');
+  }
+  function run(input){
+    const x=Number(input.x), s=Number(input.s);
+    if(!Number.isInteger(x)||x<2||x>1e9) throw Error('Use an integer cutoff from 2 to 1,000,000,000.');
+    const active=read(input.marks).filter(([p])=>x/2<p&&p<=x);
+    return [1,2].map(n=>{
+      const mask=n===1?input.a:input.b, moves=active.map(row=>row[n]);
+      let ordinary=0, painted=0, score=0;
+      for(const row of active){
+        const p=row[0], a=p**(-s), c=mask==='all'||p%12===Number(mask)?marks[row[n]]:0;
+        ordinary+=a; painted+=a*c*Math.log(p); score+=c*Math.log(p);
+      }
+      return {count:active.length,ordinary,painted,score,up:word(moves),down:word([...moves].reverse())};
+    });
+  }
+  const state=()=>Object.fromEntries(controls.map(k=>[k,el(k).value]));
+  function render(){
+    try {
+      const input=state(), pair=run(input), body=el('rows');
+      body.replaceChildren();
+      const show=(name,fn)=>{
+        const tr=body.insertRow(), th=document.createElement('th');
+        th.scope='row'; th.textContent=name; tr.append(th);
+        pair.forEach(v=>{tr.insertCell().textContent=fn(v);});
+      };
+      el('range').textContent=pair[0].count+' listed primes in ('+(Number(input.x)/2)+', '+input.x+']';
+      show('Ascending end slots',v=>v.up); show('Descending end slots',v=>v.down);
+      show('Ordinary prime layer',v=>v.ordinary.toFixed(6)); show('Painted prime layer',v=>v.painted.toFixed(6));
+      show('Raw score',v=>v.score.toFixed(6)); show('Score / √x',v=>(v.score/Math.sqrt(Number(input.x))).toFixed(6));
+      el('error').textContent=''; el('result').hidden=false;
+    } catch(error){el('error').textContent=error.message;el('result').hidden=true;}
+  }
+  function restore(values){
+    for(const k of controls) el(k).value=values?.[k]??triple[k];
+    render();
+  }
+  function save(){window.openai?.setWidgetState?.({modelContent:state()})?.catch(()=>{});}
+  el('triple').onclick=()=>{restore(triple);save();};
+  el('real').onclick=()=>{restore(actual);save();};
+  controls.forEach(k=>el(k).addEventListener('input',()=>{render();save();}));
+  window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState?.modelContent));
+  restore(window.openai?.widgetState?.modelContent);
+})();
+</script>

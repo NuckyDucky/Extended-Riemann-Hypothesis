@@ -1,0 +1,22 @@
+name: ERH sixth-pass Windows static checks
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - 'verification/formal-target-integration/local/sixth-pass/**'
+      - '.github/workflows/erh-linked31-windows-static.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Python launcher static check
+        run: |
+          python3 -m py_compile verification/formal-target-integration/local/sixth-pass/run-linked31.py
+          python3 verification/formal-target-integration/local/sixth-pass/run-linked31.py --help

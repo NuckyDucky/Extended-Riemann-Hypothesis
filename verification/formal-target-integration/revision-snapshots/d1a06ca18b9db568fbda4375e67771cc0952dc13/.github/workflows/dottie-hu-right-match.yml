@@ -1,0 +1,126 @@
+name: Dottie source-exact Dedekind right-match replay
+
+on:
+  push:
+    branches: ['audit/dottie-axiom-compatibility-*']
+    paths:
+      - '.github/workflows/dottie-hu-right-match.yml'
+      - 'verification/dottie-hu-compatible/source/HuDottieRightMatch.lean'
+      - 'verification/dottie-hu-compatible/tests/test_supplier_integration.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dottie-source-exact-right-match-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-verification:
+    name: Entire current Python verification gate
+    uses: ./.github/workflows/erh-python-verification.yml
+
+  original-theorem:
+    name: Source-bound compile, axiom audit, and independent LeanChecker replay
+    needs: python-verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out current source-preserving verification controls
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: changes
+          persist-credentials: false
+      - name: Check out immutable original ERH proof sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          path: original
+          ref: 388230f992d2b49255e26b648716bc497be9a781
+          persist-credentials: false
+      - name: Install pinned Lean release
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact original proof chunk and minimize the import ancestry
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd changes
+          python3 -m unittest discover \
+            -s verification/dottie-hu-compatible/tests \
+            -p test_supplier_integration.py -v
+          test "$(git -C ../original rev-parse HEAD)" = "388230f992d2b49255e26b648716bc497be9a781"
+          test "$(git -C ../original hash-object --no-filters -- validation/dottie-score/dedekind-mixed-theta/RayHeckeRightBand.lean)" = "85e5b508219c9ea4951ec9d35f50dc118d319569"
+          echo "DOTTIE_RIGHT_MATCH_SOURCE_PROOF_BODY_UNCHANGED"
+      - name: Execute original Dottie compiler, type/axiom audit and kernel replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          from types import SimpleNamespace
+          import json,os,sys
+          root=Path(os.environ["GITHUB_WORKSPACE"])
+          changes=root/"changes"
+          original=root/"original"
+          program=changes/"verification/dottie-certificate-reinforcement/run_audit.py"
+          spec=importlib.util.spec_from_file_location("unchanged_dottie_compiler", program)
+          module=importlib.util.module_from_spec(spec)
+          sys.modules[spec.name]=module
+          spec.loader.exec_module(module)
+          output=Path(os.environ["RUNNER_TEMP"])
+          audit=module.Audit(SimpleNamespace(
+              repo=original, changes=changes,
+              evidence=output/"dottie-right-match-evidence",
+              objects=output/"dottie-right-match-objects"))
+          try:
+              audit.setup()
+              source=changes/"verification/dottie-hu-compatible/source/HuDottieRightMatch.lean"
+              audit.add("HuDottieRightMatch", source, source.parent, "new-adapter")
+              audit.stage("RightMatch", ["HuDottieRightMatch"],
+                          ["FieldTarget.eq_mixedThetaContinuation_of_right_match"],
+                          ["HuDottieRightMatch"])
+              ax=audit.axioms["FieldTarget.eq_mixedThetaContinuation_of_right_match"]
+              if set(ax)-module.ALLOWED_AXIOMS:
+                  raise ValueError("Original theorem acquired an unapproved axiom")
+              receipt=json.loads((audit.evidence/"stage-acceptance/RightMatch.json").read_text())
+              if (receipt["stage"]!="RightMatch" or receipt["accepted"] is not True or
+                  set(receipt["independentReplay"])!={"HuDottieRightMatch"} or
+                  set(receipt["axioms"])!={"FieldTarget.eq_mixedThetaContinuation_of_right_match"} or
+                  (audit.evidence/"accepted.json").exists() or
+                  "HuProvider" in audit.completed):
+                  raise ValueError("A scoped right-match receipt was promoted to an unrelated proof")
+              print("DOTTIE_RIGHT_MATCH_KERNEL_REPLAY_AND_AXiOMS_PASSED_SCOPE_ONLY")
+              print("DOTTIE_HU_AND_HEIGHT31_ACCEPTED_FALSE")
+          except BaseException as exc:
+              audit.context["error"]=str(exc)
+              audit.state("incomplete")
+              import traceback
+              (audit.evidence/"failure.txt").write_text(traceback.format_exc(),encoding="utf-8")
+              raise
+          PY
+      - name: Preserve the exact source, logs and stage receipt even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dottie-right-match-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
+          path: |
+            ${{ runner.temp }}/dottie-right-match-evidence
+            ${{ runner.temp }}/dottie-right-match-objects/HuDottieRightMatch.olean
+            ${{ github.workspace }}/changes/verification/dottie-hu-compatible/source/HuDottieRightMatch.lean

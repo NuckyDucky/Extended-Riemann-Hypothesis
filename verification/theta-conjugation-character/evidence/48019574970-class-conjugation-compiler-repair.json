@@ -1,0 +1,48 @@
+{
+  "schema": "erh-theta-conjugation-compiler-repair-v1",
+  "failedRun": 48019574970,
+  "failedJob": 147318490740,
+  "sourceCommit": "05a5fac35c8ce3905b4c6cc55276c731feecbcb0",
+  "sourcePath": "verification/theta-conjugation-character/source/Discriminant23ClassConjugation.lean",
+  "oldSource": {
+    "sha256": "009cdc53151f2919ea886785aee507e23833e68da7b57e95eab6e4c88d2e4ba6",
+    "gitBlob": "c5c9427a1ace909ecc4e70330f26bebe0f51f059",
+    "bytes": 6780
+  },
+  "newSource": {
+    "sha256": "866a9a94acc498b5384c502b12f2fe0f05934835250f9df635614519e2993290",
+    "gitBlob": "1aa421ab7d9e9a6c3a32e5ef2c6dc0ad592c823f",
+    "bytes": 6945
+  },
+  "changes": [
+    {
+      "from": "local notation \"σ\" => (IsCMField.ringOfIntegersComplexConj F23).toRingEquiv",
+      "to": "local notation \"σ\" => AlgEquiv.toRingEquiv (IsCMField.ringOfIntegersComplexConj F23)"
+    },
+    {
+      "from": "    exact_mod_cast discriminant23Omega_sq",
+      "to": "    change (algebraMap (𝓞 F23) F23 ω) ^ 2 = algebraMap (𝓞 F23) F23 ω - 6\n    simpa only [map_pow, map_sub, map_ofNat] using\n      congrArg (algebraMap (𝓞 F23) F23) discriminant23Omega_sq"
+    }
+  ],
+  "pinnedMathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "sourceReferences": [
+    "Mathlib/NumberTheory/NumberField/CMField.lean: ringOfIntegersComplexConj",
+    "Mathlib/NumberTheory/NumberField/Basic.lean: RingOfIntegers.coe_eq_algebraMap"
+  ],
+  "completedDiagnosticStages": [
+    "AbstractCharacter",
+    "Discriminant23Character",
+    "Discriminant23FiniteIdeleCharacter",
+    "Discriminant23TopologicalCharacter",
+    "Discriminant23CMHeckeCharacter"
+  ],
+  "namedTargetsPassed": 69,
+  "restoredModules": 977,
+  "totalModules": 984,
+  "retainedArtifact": {
+    "id": 16150670407,
+    "sha256": "5f3601fb5b8e2304f60c80d115afbf144e800f25591e8f5f5f438cc4da055b44"
+  },
+  "statementHeadersUnchanged": true,
+  "proofAcceptanceIssued": false
+}

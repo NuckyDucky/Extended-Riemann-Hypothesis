@@ -1,0 +1,67 @@
+name: ERH independent replay of retained overlap objects
+
+on:
+  push:
+    branches: ['research/formal-target-integration-20261207']
+    paths:
+      - '.github/workflows/erh-overlap-independent-replay.yml'
+      - 'verification/formal-target-integration/replay_overlaps.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: erh-retained-overlap-replay
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    name: Exact overlap object and dense axiom audit shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Authenticate consolidated source and exact specifications
+        run: |
+          set -euo pipefail
+          python3 verification/formal-target-integration/verify_staging.py
+          python3 verification/formal-target-integration/overlap_diagnostics.py --verify-only
+          python3 -m unittest discover -s verification/formal-target-integration/tests -v
+      - uses: ./verification/full-rebuild
+      - name: Prepare the same pinned diagnostic package environment
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Download authenticated completed overlap evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/runs/47994617119/artifacts" -o "$RUNNER_TEMP/overlap-metadata.json"
+          curl --fail --location --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$api/artifacts/16139695214/zip" -o "$RUNNER_TEMP/overlap-original.zip"
+      - name: Independently replay the exact original objects and audit all owned declarations
+        run: |
+          python3 verification/formal-target-integration/replay_overlaps.py --artifact "$RUNNER_TEMP/overlap-original.zip" --metadata "$RUNNER_TEMP/overlap-metadata.json" --shard ${{ matrix.shard }} --out "$RUNNER_TEMP/overlap-replay"
+      - name: Preserve replay verdicts and all original source and object identities
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erh-overlap-independent-replay-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/overlap-replay
+          retention-days: 30
+          if-no-files-found: warn

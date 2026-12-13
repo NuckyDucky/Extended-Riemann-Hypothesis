@@ -128,3 +128,52 @@ The quaternion formulas and the all-index comparison in this note are written de
 ```sh
 python validation/prime-cylinder/corner_interactions.py 59 60 829 830 --window 821 853 --check 10000
 ```
+
+## Unit paint on the moving corners
+
+Divide the original three marks by their common length $\sqrt 2$ to obtain $q,r,s$. In the replay the positive rail axis corresponds to the oriented unit normal $(-i-j+k)/\sqrt 3$, and the initial A corner corresponds to $q$. This fixes a single frame for both orders. All three marks rotate together and $q+r+s=0$ throughout. For real weights and $Q=a_1q+b_1r+c_1s$,
+
+$$
+\|Q\|^2=\tfrac12\big((a_1-b_1)^2+(b_1-c_1)^2+(c_1-a_1)^2\big).
+$$
+
+The three pairwise inner products stay at $-1/2$ under rotation. Equal weights erase the input before either probe acts. Unequal fixed weights retain direction while the input length stays fixed.
+
+For Hamilton axes and $Q=w+xi+yj+zk$, the half-sum of $iQj$ and $jQi$ is $-yi-xj$. Their half-difference is $z+wk$. Applied to the existing arithmetic quaternion in `CylinderPaintedPrimeWindows`, the latter's $k$ coefficient recovers the scalar score with its original sign. Applying the same probes to an individual corner uses $w=0$. To recover the unnormalized arithmetic scale after normalizing an arithmetic quaternion one must also retain its norm (and handle zero separately).
+
+The replay also compares scaled probes $I=i,J=j/\sqrt 2$ (with $K=k/\sqrt 3$), the previously defined cubic and square roots of $-i$, and a seven-cycle. In the last case $I^3=J^2=IJ^{-1}$ forces $J=I^{-2}$ and $I^7=1$ in any group. The replay uses $I=\exp(2\pi i/7)$ and $J=I^{-2}$. These probes commute with each other, though either can fail to commute with the intervening paint. The historical pair instead has $I^3=J^2=-i$. A bound on the arithmetic endpoint scores on cofinally late windows remains open. [Lean identities](../../verification/cylinder-painting-research/CylinderUnitCornerPaint.lean) · [Arithmetic window at 829](../../verification/cylinder-painting-research/CylinderPaintedPrimeWindows.lean)
+
+## What survives on the late windows
+
+The arithmetic shell uses $x/2<p\le x$, restricted to $p\equiv1\pmod {12}$. Let $S$ be its signed log score, and let $D$ sum $8\log p$ with the archived cubic orientation sign over its turns. With $Q=S+D(i+j-k)$, record $M=\|Q\|$ and $O=\|(IQJ-JQI)/2\|$. For the axial probes $I=e^{i\alpha},J=e^{i\beta}$ put $g=|\sin(\alpha-\beta)|$. The two probes have gains $|\sin(6\pi/7)|$ and $\sin(\pi/12)$. In this fixed frame both recover the same quantity $O/g=\sqrt2|D|$. Consequently
+
+$$
+\left(\frac{S}{\sqrt{x}}\right)^2=\frac{M^2-3(O/g)^2/2}{x}.
+$$
+
+For a rigidly transported input, $O/g$ measures the length of the imaginary component perpendicular to the probe axis. Each route gives $|S|/\sqrt x\le\sqrt{M^2-(O/g)^2}/\sqrt x$. Take the smaller upper bound at a common cutoff. At $33{,}561{,}161$ the magnitude alone gives about $7.3870$, the ascending route gives $3.66484$, and the measured absolute score is $3.66470$. These geometry readings use floating-point rotations. The fixed-frame score and signed-direction sums have outward integer bounds.
+
+We scanned the 32-event block endpoints of $[t^4,t^5]$ for $t=36,40,48$, the five trajectory excerpts (left, focus, right), and the final fixed-prime witness. The arithmetic scan recomputed the shell in ascending and descending prime order at 102,102 distinct cutoffs. The transported comparison uses the actual independently seeded blended routes at the 15 excerpt positions. At $119{,}477{,}234$, $S/\sqrt x$ reaches about $12.39549$ while the two raw odd norms are only $12.42947$ and $7.41439$. At $254{,}803{,}669$ a fixed prime changes $S$ by $-16\log p$ and leaves both fixed-frame odd readings exactly unchanged. The identity would give an a priori cofinal estimate from an independent upper bound on the normalized residual energy. Computing $M$ from the same shell already uses $S$. [Endpoint measurements](../../verification/formal-target-integration/evidence/liu-step5-20261210/late-cycle-paint.json) · [Both moving trails](../../verification/formal-target-integration/evidence/liu-step5-20261210/late-paint-trails.json)
+## Dual paint across consecutive green markers
+
+Use a central square-zero tag $w$ in the dual quaternion extension, so a reading has the form $Q+wR$. The existing rotors still act on $Q$. A nonzero Hamilton quaternion cannot itself square to zero. In the arithmetic phase plane add a constant raw tag to the second coordinate. At a prime entry $p$ write $m_p=c_p\log p$ for its signed restricted contribution and $n_p$ for its oriented increment. Across the straight jump, take the normalized endpoints $(S,D+w)/\sqrt p$ and $(S+m_p,D+n_p+w)/\sqrt p$. The coefficient of $w$ in their oriented Green edge is $-m_p/(2p)$, independent of the incoming $S,D$. This is an open-edge measurement. The computation below uses entries of primes in the active shell and excludes the polygon closing chord and the separate expiration events. [Lean edge identity and finite summation](../../verification/cylinder-painting-research/CylinderDualPlanimeter.lean)
+
+At cutoff $x$ define $a=x/2$ and $B(t)=\sum_{t<p\le x}m_p/p$. The exact finite identity
+
+$$
+S(x)=a B(a)+\int_a^x B(t)\,dt
+$$
+
+follows by counting each term over its length $p-a$. In particular $|S(x)|/\sqrt{x}\le\sqrt{x}\sup_{a\le t\le x}|B(t)|$. The numerical test builds $B$ solely from cycle classes, logs and prime positions. Minimum and maximum suffix sums on 1, 8 or 64 equal panels enclose the integral. All signed bounds use outward integer rounding. The direct shell score enters only the final cross-check. The enclosure uses all marks through $x$. A uniform estimate for unseen future marks remains a separate requirement.
+
+The 64-panel enclosure certified the sign at all 16 nested endpoints in four bands, compared with nine signs using one panel. From the first to the 65th green marker in each band the four sequences cover 1,520 prime arrivals and 256 green-to-green gaps. All four visited every permutation of the three labels. In 77 gaps the ascending slot assignment agreed at both ends. Every green endpoint had zero longitudinal lead of each corner relative to the triangle center. At the last band, C accumulated about 27.32 display units of retrograde travel in ascending order and 25.70 in descending order. Retrograde travel is midpoint quadrature of the negative part of velocity; the file records the grid refinement changes. [Full consecutive sequences and enclosure receipts](../../verification/formal-target-integration/evidence/liu-step5-20261210/dual-green-windows.json)
+
+### Forecasts using only the prefix
+
+After a 16-gap warmup per band, an expanding historical analogue predicted the next green-to-green raw score change from the longest matching suffix of at most six observed prime moves. The 192 retrospective forecasts had mean absolute error 182.95, compared with 135.39 for the expanding mean and 126.25 for a zero-change forecast. All methods made their estimate before revealing the next green position or its score. [Forecast protocol and predictions](../../verification/formal-target-integration/evidence/liu-step5-20261210/green-cycle-forecast.json)
+
+A separate 1,024-window test fixes the forward horizon at 64 cutoff units. Every prime already in the shell has a known exit at twice its position. Applying the scheduled exits reduced the raw change error from 101.16 to 75.95. Previous slope and curvature gave 172.79 and 313.48. The remaining error is exactly the signed weight of future arrivals. All 1,024 final scores retained their starting sign. [Fixed-horizon receipt](../../verification/formal-target-integration/evidence/liu-step5-20261210/green-exit-forecast.json)
+
+The November Hurwitz holdout fixed its seeds, cutoff and tolerance before continuation. Its quadratic extrapolation predicted the landing later identified with the eleventh Riemann zero to about 0.000307. A separate Dottie harmonic missed both inherited test intervals. For the restricted prime box, the relevant analytic transform involves the logarithmic derivative of the relative Dedekind zeta quotient and a higher-prime-power correction. Transferring a zero forecast would require a prediction for that spectrum with an error bound in this shell. [Hurwitz holdout](../../archive/2026-11-19-dottie-plane-atlas-v001/holdout/README.md) · [Dottie harmonic comparison](../../archive/2026-11-17-quartet-angle-v001/README.md) · [Relative transform](../../validation/dottie-score/dedekind-mixed-theta/DedekindRelativePrimeArea.lean)
+
+In the previously identified crossing neighborhood from 1,000,000 to 1,065,536, all 32,768 steps ending at even cutoffs had their full change determined by the prefix. A prime cannot enter at an even cutoff in this range. Three of the four observed sign changes occurred at such steps. At cutoff 1,041,218 the known departure of 520,609 changes the raw score from about −64.65332 to +145.95075. This checks a causal one-step rule exhaustively within a selected neighborhood. A signed-box crossing is a discrete change of sign and can jump over zero.

@@ -1,0 +1,160 @@
+name: ERH heat Landau and external application bridges (5 targets)
+on:
+  push:
+    branches: [research/heat-landau-field-application-20261209]
+    paths:
+      - 'verification/heat-landau-application/**'
+      - '.github/workflows/erh-heat-landau-application.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+concurrency:
+  group: heat-landau-field-application-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  field:
+    name: Actual discriminant-23 full heat coefficients and receiver
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48104211299
+          name: dottie-linux-checkpoint-retained-48104211299
+          path: ${{ runner.temp }}/old-checkpoint
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48257218755
+          name: heat-landau-receiver
+          path: ${{ runner.temp }}/receiver
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48257218755
+          name: heat-landau-integration-kernel-certificate
+          path: ${{ runner.temp }}/heat
+      - name: Restore authenticated field closure or build only unmatched sources
+        timeout-minutes: 300
+        run: |
+          set -euo pipefail
+          free -h
+          mkdir -p "$RUNNER_TEMP/field-inputs"
+          lake env python3 -u verification/heat-landau-application/field_inputs.py \
+            --out "$RUNNER_TEMP/field-inputs" --checkpoint "$RUNNER_TEMP/old-checkpoint/checkpoint.zip" --memory 10000 \
+            2>&1 | tee "$RUNNER_TEMP/field-inputs/console.log"
+      - name: Check verified Heat-Landau objects and replay actual specialization
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/field-inputs/FIELD_INPUTS_PASS"
+          recv="$RUNNER_TEMP/receiver"; heat="$RUNNER_TEMP/heat"
+          (cd "$recv" && sha256sum -c SHA256SUMS)
+          (cd "$heat" && sha256sum -c SHA256SUMS)
+          test "$(cat "$recv/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+          test "$(cat "$heat/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+          cmp "$recv/SHA256SUMS" "$heat/receiver-SHA256SUMS"
+          cmp "$heat/source/CylinderSmoothingBound.lean" verification/ordered-mass-cylinder/CylinderSmoothingBound.lean
+          cmp "$heat/source/CylinderHeatLandau.lean" verification/ordered-mass-cylinder/CylinderHeatLandau.lean
+          lake env bash -c 'export LEAN_PATH="$1/objects:$2/objects:$3/objects:$LEAN_PATH"; bash verification/heat-landau-application/compile_bridge.sh Discriminant23HeatLandau "$4"' \
+            _ "$RUNNER_TEMP/field-inputs" "$heat" "$recv" "$RUNNER_TEMP/field-application"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: discriminant23-heat-application-evidence
+          path: |
+            ${{ runner.temp }}/field-inputs
+            ${{ runner.temp }}/field-application
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: warn
+  bridge:
+    name: Application ${{ matrix.module }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - module: FrobeniusOrbitBridge
+            input: external-pass-frobenius-orbits
+            run: 48259435189
+            seed: ''
+          - module: HigherHeatMultiplier
+            input: heat-landau-integration-kernel-certificate
+            run: 48257218755
+            seed: ''
+          - module: HoltzWeightedVolumeBridge
+            input: external-pass-HoltzVolumeComparison
+            run: 48260721117
+            seed: HoltzVolumeComparison
+          - module: HoltzCompactCutoffBridge
+            input: external-pass-prime-error
+            run: 48259435189
+            seed: HoltzCutoffScale
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Exact Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.input }}
+          path: ${{ runner.temp }}/input
+      - name: Authenticate completed input and compile new bridge
+        env:
+          MODULE: ${{ matrix.module }}
+          INPUT: ${{ matrix.input }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"; out="$RUNNER_TEMP/application"
+          (cd "$input" && sha256sum -c SHA256SUMS)
+          case "$MODULE" in
+            HigherHeatMultiplier)
+              test "$(cat "$input/commit.txt")" = 0b92c1b61be92179398184e0d7b7c3669eacadb3
+              cmp "$input/source/CylinderSmoothingBound.lean" verification/ordered-mass-cylinder/CylinderSmoothingBound.lean
+              ;;
+            FrobeniusOrbitBridge)
+              test "$(cat "$input/PASS")" = 'upstream frobenius-orbits Lib.LocalGL.Green.FrobeniusOrbits'
+              ;;
+            HoltzWeightedVolumeBridge)
+              test "$(cat "$input/PASS")" = 'seed HoltzVolumeComparison HoltzVolumeComparison'
+              cmp "$input/target.lean" verification/external-research/lean/HoltzVolumeComparison.lean
+              ;;
+            HoltzCompactCutoffBridge)
+              test "$(cat "$input/PASS")" = 'upstream prime-error New.Endgame.PrimeError'
+              ;;
+          esac
+          lake env bash -c 'export LEAN_PATH="$1/objects:$LEAN_PATH"; args=(); if [[ -n "$3" ]]; then args+=("$3"); fi; bash verification/heat-landau-application/compile_bridge.sh "$2" "$4" "${args[@]}"' _ "$input" "$MODULE" "$SEED" "$out"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: application-${{ matrix.module }}
+          path: ${{ runner.temp }}/application
+          retention-days: 30
+          if-no-files-found: warn

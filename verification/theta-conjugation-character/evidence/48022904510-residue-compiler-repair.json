@@ -1,0 +1,42 @@
+{
+  "schema": "erh-theta-residue-compiler-repair-v1",
+  "failedRun": 48022904510,
+  "failedJob": 147329958967,
+  "sourceCommit": "c38e2f9022e7642d81fb3ca943d66892ae38d88e",
+  "sourcePath": "verification/theta-conjugation-character/source/Discriminant23ClassConjugation.lean",
+  "oldSource": {
+    "sha256": "866a9a94acc498b5384c502b12f2fe0f05934835250f9df635614519e2993290",
+    "gitBlob": "1aa421ab7d9e9a6c3a32e5ef2c6dc0ad592c823f",
+    "bytes": 6945
+  },
+  "newSource": {
+    "sha256": "016c060e4d4b041fb7a4b4e8be32a4bd136e2a83fea52f9518ae73af7d837e64",
+    "gitBlob": "5e4a54c24588225689e2e6f26e58aa6ce0fc543e",
+    "bytes": 7409
+  },
+  "changes": [
+    {
+      "from": "    change\n      discriminant23ResidueHom (1 : ZMod 2) (by decide +kernel)\n          (σ ((m : 𝓞 F23) + n * ω)) = 0 ↔\n        discriminant23ResidueHom (0 : ZMod 2) (by decide +kernel)\n          ((m : 𝓞 F23) + n * ω) = 0\n    simp [hcoords, discriminant23ResidueHom_apply]",
+      "to": "    have h6 : (6 : ZMod 2) = 0 := by\n      change ((6 : ℕ) : ZMod 2) = 0\n      exact (ZMod.natCast_eq_zero_iff 6 2).mpr ⟨3, rfl⟩\n    have hrootOne : (1 : ZMod 2) ^ 2 - 1 + 6 = 0 := by\n      simp [h6]\n    have hrootZero : (0 : ZMod 2) ^ 2 - 0 + 6 = 0 := by\n      simp [h6]\n    change\n      discriminant23ResidueHom (1 : ZMod 2) hrootOne\n          (σ ((m : 𝓞 F23) + n * ω)) = 0 ↔\n        discriminant23ResidueHom (0 : ZMod 2) hrootZero\n          ((m : 𝓞 F23) + n * ω) = 0\n    rw [hcoords, discriminant23ResidueHom_apply, discriminant23ResidueHom_apply]\n    have hcancel : ((m + n : ℤ) : ZMod 2) + ((-n : ℤ) : ZMod 2) * 1 =\n        (m : ZMod 2) := by\n      push_cast\n      ring\n    rw [hcancel, mul_zero, add_zero]"
+    },
+    {
+      "from": "(σ : 𝓞 F23 →+* 𝓞 F23) σ.surjective,",
+      "to": "(σ : 𝓞 F23 →+* 𝓞 F23) (RingEquiv.surjective σ),"
+    }
+  ],
+  "pinnedMathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "sourceReferences": [
+    "Mathlib/Data/ZMod/Basic.lean: ZMod.natCast_eq_zero_iff",
+    "388230f992d2b49255e26b648716bc497be9a781: validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23NormForms.lean: discriminant23ResidueHom_apply"
+  ],
+  "namedTargetsPassed": 69,
+  "priorNotationAndCoercionErrorsAbsent": true,
+  "restoredModules": 977,
+  "totalModules": 984,
+  "retainedArtifact": {
+    "id": 16151353943,
+    "sha256": "3f66d49d805531a27cbda20f3504fd1b1ef691b45537b7b820bd0796cbc6d185"
+  },
+  "statementHeadersUnchanged": true,
+  "proofAcceptanceIssued": false
+}
