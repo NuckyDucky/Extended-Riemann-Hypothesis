@@ -6,6 +6,8 @@ The [two-input proof](interfaces/README.md) isolates the mirror and crossing est
 
 The [integer mask proof](square/README.md) keeps the binary tables and reduces one coefficient per column. Its [kernel replay](square/evidence/replay.log) checks the closed field theorem after removing the intermediate complex approximation and table conversion.
 
+The [finite phase proof](phase/README.md) uses a weighted sum on a residue grid to sharpen both the integer test and the coefficient bound for crossing masks. Its [replay](phase/evidence/replay.log) checks the same field statement.
+
 ## Encode first, lift once
 
 Fix a digit prime with underlying rational prime $q$, log cost $c$ and width constant $C>0$. Let $x$ and $y$ be residues modulo $q^m$ and $q^e$, using their least nonnegative representatives. Form
