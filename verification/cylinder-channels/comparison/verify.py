@@ -168,6 +168,27 @@ def check_cylinder():
     assert [t['target'] for t in sq['targets']]==[ns+'CylinderSquares.supplied_erh']
     assert sq['positiveControl']['extraForbidden']=='FieldTarget.SquareMesh.no_collision'
     check_erh_replay('fresh-squares','CylinderSquares',sq)
+    orbit_required = [x for x in keep if x != ns+'RelativeSelector.disk_excess']+[
+          'FieldTarget.CylinderDyadic.real_nonzero',ns+'CylinderERH.reverse',ns+'CylinderDirect.boundary',
+          ns+'RelativeSelector.layer_disk_detects',ns+'CylinderCertified.of_checks',
+          'FieldTarget.FixedDottieMesh.checked_grid_sound','FieldTarget.ShiftRank.events',
+          'FieldTarget.OrbitChoice.product_test','FieldTarget.OrbitChoice.partition',
+          'FieldTarget.OrbitChoice.moments','FieldTarget.OrbitEnergy.budget',
+          'FieldTarget.OrbitWeights.tail','FieldTarget.GlobalSquareMesh.make',
+          'FieldTarget.SquareSeparation.separated','FieldTarget.OrbitSample.simultaneous',
+          'FieldTarget.OrbitSample.all_shifts','FieldTarget.OrbitExposure.bound',
+          'FieldTarget.OrbitBands.pair','FieldTarget.OrbitTransfer.exact_sum',
+          'FieldTarget.OrbitRates.of_size','FieldTarget.OrbitRound.uniform',
+          'FieldTarget.OrbitRound.rounded', ns+'OrbitSelector.powers', ns+'OrbitSelector.checks',
+          ns+'OrbitSelector.lift_of_exact',ns+'OrbitSelector.conclusion',oai+'Primes.Round.Mesh.score']
+    orbit_excluded = list(sq['denyNames'])+[
+          oai+'Primes.Round.Mesh.sample',oai+'Primes.Round.choose_options',
+          oai+'Primes.Round.eventually_fits',oai+'Primes.Round.Mesh.realize',
+          oai+'Primes.Round.sum_ite_le_unique',ns+'CylinderSquares.supplied_erh',
+          'FieldTarget.SquareRound.rounded','FieldTarget.SquareMesh.make',ns+'RelativeSelector.disk_excess']
+    orbit=check_trace('orbit',orbit_required,orbit_excluded)
+    assert [t['target'] for t in orbit['targets']]==[ns+'CylinderOrbit.supplied_erh']
+    assert orbit['positiveControl']['extraForbidden']=='FieldTarget.OrbitChoice.product_test'
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
