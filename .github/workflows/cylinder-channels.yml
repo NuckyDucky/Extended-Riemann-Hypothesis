@@ -39,6 +39,12 @@ jobs:
           python3 -B -X utf8 shuffled_example.py 2048 --scale=2+3j --seed 73
       - name: Check linked proof records and hashes
         run: python3 -B -X utf8 verification/cylinder-channels/comparison/verify.py
+      - name: Check the interface and strip proof records
+        working-directory: verification/cylinder-channels/comparison/axis/collision/radix
+        run: |
+          set -euo pipefail
+          python3 -B -X utf8 interfaces/verify_inputs.py
+          python3 -B -X utf8 strip/verify_strip.py
   mathlib:
     name: Mathlib-only proofs with kernel replay
     runs-on: ubuntu-24.04

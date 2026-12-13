@@ -2,6 +2,8 @@
 
 This version keeps the [signed proof](../README.md) and changes the two ends of its digit construction. [AxisRadix](source/AxisRadix.lean) proves the improved width bounds. [AxisLedger](source/AxisLedger.lean) uses them to start the digit induction and close its final read. The [replay](evidence/replay.log) is for `FieldTarget.AxisSigned.supplied_erh` in this separate build. Its target is unchanged.
 
+The [two-input proof](interfaces/README.md) isolates the mirror and crossing estimates. The [vertical transport proof](strip/README.md) supplies both and removes the general flat-width construction from the closed theorem. Its [kernel replay](strip/evidence/replay.log) checks the same field statement.
+
 ## Encode first, lift once
 
 Fix a digit prime with underlying rational prime $q$, log cost $c$ and width constant $C>0$. Let $x$ and $y$ be residues modulo $q^m$ and $q^e$, using their least nonnegative representatives. Form
