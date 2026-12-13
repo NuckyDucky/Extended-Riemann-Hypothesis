@@ -46,3 +46,53 @@ $$
 [OrbitGuard.all_matrices](source/OrbitGuard.lean) selects one digit prime for the Galois field. It works for every subfield embedding. The output is the signed determinant inequality [RelativeGrid.ExactCap](source/DeterminantScale.lean), with the same precision for all directions on a scale. [OrbitGuard.cylinder](source/OrbitGuard.lean) combines it with the Super Zeta observation at unit normalization to bound the degree-24 cylinder.
 
 These are separate consequences of the same prime inequality. A proof can use that inequality directly or use the signed observation version. The [exponent guide](Exponents.md) distinguishes the stock and positive scale parameters. The implementation credits the underlying [OpenAI math sources](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1) under the [Apache 2.0 license](UPSTREAM-LICENSE).
+
+## What a standalone correction would have to achieve
+
+[OrbitDeficit.Trial.normalized](source/OrbitDeficit.lean) gives a second way to analyze the block. Write its signal as the sum of a copied vector $y$ and an independent correction $z$. Multiple labels may have the same vector. Only the number of **distinct** output vectors enters the diagonal term
+
+$$
+D=\frac{\log \#\mathrm{range}(y)}{n}
+\left(\mathrm{width}(\mathrm{hull}(A\cup\{v\}))-
+      \mathrm{width}(\mathrm{hull}(A))\right)
+$$
+
+for anchor sites $A$ and final site $v$. Write $B$ for the change of price of the correction after charging its lows, divided by $n$. Write $D_H,D_J$ for the two deficits of the read costs from a common full-alphabet allowance per lane. Here $H,J$ label the two prices. In this paragraph $J$ has no connection to the exponent. Then the gain before the carry is exactly
+
+$$
+G=D+B+D_H-D_J.
+$$
+
+Both evaluations read the same signal at the same sites. This cancels the common baseline. The final copy of $y$ accounts for $D$. In particular $D_H\ge 0$, so [calibrated](source/OrbitDeficit.lean) gives a sufficient target for a new construction. At some fixed $\gamma>0$ and width parameter, produce at every sufficiently large scale a trial satisfying the low, output height, signal width and routing conditions in `Trial.Fits`, with
+
+$$
+D_J-B\le D-\gamma\lfloor\sqrt{\log m}\rfloor.
+$$
+
+This is a conditional replacement criterion. The all-field arguments still use the digit construction. The identity separates the cost that a single correction would have to control from the cost of sending the output.
+
+## The least gain for this test
+
+Use the [positive-scale variant](positive/README.md) for the examples below. The physical base is $b=t^A$ with $A\ge2$ and physical exponent $J\ge0$. The auxiliary exponent $E=A(J+50)-50$ gives the same prime center. For this section, write $R=G-h$ for the gain after the carry. A regular band at the auxiliary scale requires
+
+$$
+0<c<1,\qquad c^2 E<2.
+$$
+
+The [strict band theorem](source/OrbitStrict.lean) makes these conditions necessary at any base at least two and sufficient at all sufficiently large bases. Thus $1/c$ ranges over the open ray above $\max(1,\sqrt{E/2})$. The price $T$ is increasing in $1/c$ on this ray. Eliminating $c$ gives the exact test
+
+$$
+R>2+\left(64\max(1,\sqrt{E/2})+\frac{1}{50}\right)
+        \left(1+d(1+\log 3)\right).
+$$
+
+[OrbitTuned.price_iff](positive/source/OrbitTuned.lean) fixes a single prime $q\ge10^6$ for each Galois field before choosing $A,J,R$. When the inequality holds, it selects a regularity parameter, uses the digit circuit at gain $R$ and gets an inhabited band at every sufficiently late $t=q^n$. All directions share that band. The winning dilation may depend on the direction. Conversely any such band with $T(d,c)<R$ gives the strict inequality above.
+
+For the actual degree-24 field and $A=2$, [OrbitTuned.cylinder](positive/source/OrbitTuned.lean) gives the smallest whole-number targets.
+
+| Physical $J$ | Auxiliary $E$ | Prime center | Least integer $R$ |
+|---|---|---|---|
+| 0 | 50 | $t^{200}$ | 16,441 |
+| 1 | 52 | $t^{204}$ | 16,766 |
+
+At $E=52$, fixing $c=1/8$ gives $26302.77513<T(24,1/8)<26302.77514$ and [a valid gain of 26,303](positive/source/OrbitAt52.lean). Allowing $c$ to vary saves 9,537 units of required gain. These are sharp thresholds for clearing this particular explicit ceiling while retaining a nonempty band. They give no lower bound for what a different comparison could achieve, and they leave the starting base implicit.

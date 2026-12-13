@@ -2,6 +2,8 @@
 
 This checkpoint isolates the remaining arithmetic estimate in the degree-24 cylinder and gives a related criterion for general Galois overfields. The Lean files include every hypothesis. The positive-area upper bound for the nonabelian part remains an input to the field implications in this checkpoint.
 
+A later [all-field comparison](comparison/positive/README.md#three-proofs-of-the-same-statement) proves the supplied ERH statement in a separate positive-scale environment. [GuardedCylinder](comparison/positive/source/GuardedCylinder.lean#L143) uses the twelve-class decoder, the signed determinant and the Super Zeta observations at the degree-24 step. [OrbitResidues](comparison/positive/source/OrbitResidues.lean#L69) uses vanishing residues in every Frobenius direction. The [replay records](comparison/positive/README.md#reproduce-the-checks) cover each argument separately. The conditional results below keep their original hypotheses.
+
 ## What the matrix measures
 
 For an unramified prime, the row is indexed by the residue $1,5,7,11$ modulo 12 and the arithmetic kind identity, swap or turn. The three entries before twisting are total mass, permutation sign and signed Euler trace. In that order the three rows are $(1,1,-2)$, $(1,-1,0)$ and $(1,1,1)$. [CylinderTwelve](source/CylinderTwelve.lean) verifies $M=Q\otimes A$ and

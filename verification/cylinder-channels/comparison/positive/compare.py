@@ -1,9 +1,11 @@
-"""Compare pairs of Lean declaration and module names in three proof traces.
+"""Compare pairs of Lean declaration and module names in Lean proof traces.
 
 Use fresh_closure.ndjson files from the square and positive-scale replays.
 For the original, use the closure-0.ndjson emitted by Trace.lean on the
 pinned upstream Main.lean compiled in its original scale environment as
-StandaloneOriginal. This does not compare types or theorem bodies.
+StandaloneOriginal. Alternatively supply the positive-scale closure followed
+by --uniform with the OrbitResidues closure or --guarded with the
+GuardedCylinder closure to compare all-field arguments in one environment. This does not compare types or theorem bodies.
 """
 import argparse
 from collections import Counter
@@ -45,10 +47,29 @@ def compare(positive, squares, reference):
     return dict(positive=p,squares=s,standalone=o,fromSquares=diff(ss),fromStandalone=diff(os))
 
 
+def compare_variant(positive, other, kind):
+    p,ps = scan(positive,'FieldTarget.PrimePairs.CylinderAny.supplied_erh')
+    targets = {'uniform':'FieldTarget.OrbitResidues.supplied_erh',
+               'guarded':'FieldTarget.PrimePairs.GuardedCylinder.supplied_erh'}
+    u,us = scan(other,targets[kind])
+    change = dict(shared=len(us & ps),dropped=sorted(ps-us),added=sorted(us-ps))
+    return {'positive':p,kind:u,'fromPositive':change}
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    for key in ['positive','squares','reference']:
-        parser.add_argument(key,type=Path)
+    parser.add_argument('positive',type=Path)
+    parser.add_argument('squares',type=Path,nargs='?')
+    parser.add_argument('reference',type=Path,nargs='?')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--uniform',type=Path)
+    group.add_argument('--guarded',type=Path)
     args=parser.parse_args()
-    print(json.dumps(compare(args.positive,args.squares,args.reference),
-                     sort_keys=True,ensure_ascii=False,indent=2))
+    other = args.uniform or args.guarded
+    if other and not (args.squares or args.reference):
+        result = compare_variant(args.positive,other,'uniform' if args.uniform else 'guarded')
+    elif args.squares and args.reference and not other:
+        result = compare(args.positive,args.squares,args.reference)
+    else:
+        parser.error('give either squares and reference or --uniform/--guarded with the second closure')
+    print(json.dumps(result,sort_keys=True,ensure_ascii=False,indent=2))

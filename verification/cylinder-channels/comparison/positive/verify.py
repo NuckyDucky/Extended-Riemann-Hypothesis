@@ -21,7 +21,82 @@ lean_commit = 'eb6cafb7290e8bd5f2937522d8d804f58f02bafc'
 required = ['FieldTarget.'+n for n in [
     'PrimePairs.AnySelector.common_signal','OrbitTogether.synchronized','OrbitFieldPowers.frequent',
     'OrbitGauss.all','OrbitAny.rounded','CylinderComparison.no_excess','OrbitFrob.chebotarev',
-    'OrbitCeiling.prices','OrbitSurplus.one_digit','PrimePairs.CylinderDet.exact_scale_pass']]
+    'OrbitCeiling.prices','OrbitSurplus.one_digit','PrimePairs.CylinderDet.exact_scale_pass',
+    'PrimePairs.SpireReader.matrix_decoded']] + ['CylinderBand.Twelve.row_dot','SuperZeta.Moments.observations_exist']
+field_required = ['FieldTarget.'+n for n in [
+    'OrbitResidues.vanishing','OrbitAllPowers.no_pole','OrbitAllPowers.all_exponents',
+    'OrbitAllPowers.simultaneous','OrbitUniversal.all','OrbitUniversal.excludes',
+    'OrbitJoint.all_labels','OrbitUniformField.joint','OrbitCapacity.packing',
+    'OrbitGuard.raw','OrbitGuard.sufficient','OrbitGuard.crosses',
+    'OrbitContext.Block.realize','OrbitContext.from_circuits','OrbitJob.digit',
+    'OrbitJob.jobs','OrbitJob.geometry','OrbitGrid.optimal',
+    'OrbitOptimal.uniform','OrbitFits.eventually_fits','OrbitPrices.prices',
+    'OrbitPrices.ceiling_eq','OrbitUnitHigh.extend','OrbitReadout.fixed',
+    'OrbitCatalyst.fixed','OrbitResidueBox.count']]
+removed = {
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade.digit',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Upgrade.eventually_size',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.jobThm',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Pitch.exists_geometry',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Clock.Geometry.Frame.exists_grid',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.eventually_fits',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.law',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.exists_box',
+    'FieldTarget.CylinderComparison.no_excess',
+    'FieldTarget.OrbitCeiling.prices',
+    'FieldTarget.OrbitDigit.digit',
+    'FieldTarget.OrbitOptimal.digit',
+    'FieldTarget.OrbitContext.supply',
+    'FieldTarget.CylinderFloor.floor_rate',
+    'FieldTarget.OrbitCap.raw',
+    'FieldTarget.OrbitPositiveCap.exact_range',
+}
+guard_required = field_required[1:] + [
+    'FieldTarget.PrimePairs.GuardedCylinder.matrices',
+    'FieldTarget.PrimePairs.GuardedCylinder.rational',
+    'FieldTarget.PrimePairs.GuardedCylinder.lift_layer',
+    'FieldTarget.PrimePairs.GuardedCylinder.lower',
+    'FieldTarget.PrimePairs.GuardedCylinder.checks',
+    'FieldTarget.PrimePairs.GuardedCylinder.upper',
+    'FieldTarget.PrimePairs.GuardedCylinder.strip',
+    'FieldTarget.PrimePairs.GuardedCylinder.conclusion',
+    'FieldTarget.PrimePairs.CylinderCertified.of_checks',
+    'FieldTarget.PrimePairs.AnySelector.signal_on_powers',
+    'FieldTarget.PrimePairs.AnySelector.forced',
+    'FieldTarget.PrimePairs.AnySelector.lift_of_exact',
+    'FieldTarget.PrimePairs.CylinderERH.reverse',
+    'FieldTarget.PrimePairs.CylinderDet.exact_scale_pass',
+    'FieldTarget.PrimePairs.SpireReader.matrix_decoded',
+    'FieldTarget.OrbitGuard.cylinder',
+    'FieldTarget.OrbitGuard.all_matrices',
+    'FieldTarget.OrbitGuard.matrix',
+    'CylinderBand.Twelve.row_dot',
+    'SuperZeta.Moments.observations_exist',
+    'FieldTarget.PrimePairs.AnySelector.common_signal',
+    'FieldTarget.OrbitTogether.synchronized',
+    'FieldTarget.OrbitFieldPowers.frequent',
+    'FieldTarget.OrbitAny.rounded',
+    'FieldTarget.OrbitGauss.all']
+guard_forbid = {
+    'FieldTarget.OrbitResidues.vanishing',
+    'FieldTarget.OrbitResidues.embedded',
+    'FieldTarget.OrbitResidues.supplied_erh',
+    'FieldTarget.OrbitResidues.right',
+    'FieldTarget.OrbitResidues.strip',
+    'FieldTarget.PrimePairs.AnySelector.rational',
+    'FieldTarget.PrimePairs.AnySelector.lift_layer',
+    'FieldTarget.PrimePairs.AnySelector.lower',
+    'FieldTarget.PrimePairs.AnySelector.checks',
+    'FieldTarget.PrimePairs.AnySelector.upper',
+    'FieldTarget.PrimePairs.AnySelector.strip'}
+# Each key fixes a root, a positive control, a required set and a receipt prefix.
+variants = {
+    'dependencies': ('anyj',root,target,'FieldTarget.OrbitGauss.all',required,''),
+    'field': ('uniformj','OrbitResidues','FieldTarget.OrbitResidues.supplied_erh',
+              'FieldTarget.OrbitJoint.all_labels',field_required,'uniform'),
+    'guarded': ('guardj','GuardedCylinder','FieldTarget.PrimePairs.GuardedCylinder.supplied_erh',
+                'FieldTarget.OrbitGuard.cylinder',guard_required,'guarded'),
+}
 recipe_hash = '2e3cebe4c49b1144c68ff8b2e63c780690ebb875a32a810f6f8820246dff9758'
 valid = re.compile(r'[\w]+(?:\.[\w]+)*')
 digest = re.compile('[a-f0-9]{64}')
@@ -72,6 +147,7 @@ def report(n, source, log):
 
 
 def inputs(manifest, upstream=None, recipe=None):
+    assert manifest['roots'] == [root,'OrbitResidues','GuardedCylinder','OrbitTuned']
     assert manifest['root'] == root and manifest['target'] == target and manifest['scale'] == scale
     assert manifest['upstreamCommit'] == commit and manifest['portRecipe'] == recipe_hash
     assert 'version 4.35.0,' in manifest['version'] and lean_commit in manifest['version']
@@ -124,7 +200,7 @@ def inputs(manifest, upstream=None, recipe=None):
         assert digest.fullmatch(meta['object']) and path.endswith('.lean'),n
         assert not path.startswith('/') and '..' not in path.split('/') and re.fullmatch(r'[\w./-]+',path),n
     seen = set()
-    stack = [root]
+    stack = list(manifest['roots'])
     while stack:
         n = stack.pop()
         if n in seen:
@@ -170,55 +246,93 @@ def check_build(manifest, bodies, affected):
     return objects
 
 def check_trace(manifest, objects):
-    trace = record('dependencies')
+    for key,(_,module,expected,witness,needs,kind) in variants.items():
+        check_root(manifest,objects,key,module,expected,witness,needs,kind)
+    modules = record('modules')
+    assert set(modules) == {'OrbitAt52','OrbitGuard','OrbitResidues','OrbitAllPowers','OrbitPositiveCap',
+                           'AnySelector',root,'GuardedCylinder','OrbitTuned'}
+    for n,r in modules.items():
+        assert r['module'] == n and r['exit'] == 0 and r['object'] == objects[n],n
+        assert digest.fullmatch(r['driver']) and r['output'].strip() == 'KERNEL_REPLAY '+n,n
+
+    values = record('values')
+    assert values['exit']==0 and values['object']==objects['GuardedCylinder']
+    driver=read(base/'ValuePaths.lean')
+    assert sha(driver)==values['driver']
+    paths=[re.findall(r'`([\w.]+)',block) for block in driver.split('  checkPath [')[1:]]
+    assert len(paths)==9 and all(len(p)>1 and p[0]==variants['guarded'][2] for p in paths)
+    assert values['output'].splitlines()==['VALUE_PATH '+' -> '.join(p) for p in paths]
+
+
+def check_root(manifest,objects,key,module,expected,witness,needs,kind):
+    trace = record(key)
     t, = trace['targets']
     assert trace['compiler'] == manifest['version'] and trace['status'] == t['status'] == 'PASS'
-    assert t['target'] == target and t['declarationCount'] == t['dependencyCount']+1 and not t['violations']
+    assert t['target'] == expected and t['declarationCount'] == t['dependencyCount']+1 and not t['violations']
     assert set(t['collectAxioms']) == set(t['tracedAxioms']) == standard
-    assert trace['modules'][root][root+'.olean'] == objects[root]
+    assert trace['modules'][module][module+'.olean'] == objects[module]
     audit = base.parent/'audit'
     driver = read(audit/'Trace.lean')
     assert sha(read(audit/'dependencies.py')) == trace['scriptSha256']
     assert trace['templateSha256'] in {sha(driver),sha(driver.removesuffix('\n')+'\r\n')}
-    assert sha('import '+root+'\n'+driver) == trace['driverSha256']
+    assert sha('import '+module+'\n'+driver) == trace['driverSha256']
     for name,d in t['watched'].items():
         if d['used']:
-            assert d['path'][0] == target and d['path'][-1] == name and len(d['path'])>1
+            assert d['path'][0] == expected and d['path'][-1] == name and len(d['path'])>1
     control = trace['positiveControl']
-    assert control['detected'] and control['extraForbidden'] == 'FieldTarget.OrbitGauss.all'
+    assert control['detected'] and control['extraForbidden'] == witness
     assert control['hits'] and control['hits'][0]['path'] == t['watched'][control['extraForbidden']]['path']
     assert {'sorryAx','Lean.ofReduceBool','Lean.ofReduceNat',
             'OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeTarget',
             'OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.selects',
             'FieldTarget.PrimePairs.CylinderOrbit.supplied_erh'} <= set(trace['denyNames'])
     assert all(not t['watched'][n]['used'] for n in trace['denyNames'])
-    for name in required:
+    for name in needs:
         assert t['watched'][name]['used'],name
-    meta = record('replay')
+    if kind:
+        assert removed | {target,'FieldTarget.PrimePairs.AnySelector.conclusion'} <= set(trace['denyNames'])
+    if kind == 'guarded':
+        assert guard_forbid <= set(trace['denyNames'])
+    stem = kind+'-replay' if kind else 'replay'
+    meta = record(stem)
     assert meta['status'] == 'PASS' and meta['exitCode'] == 0 and meta['version'] == manifest['version']
-    assert (meta['target'],meta['module']) == (target,root) and meta['inputs']['root'] == trace['modules']
+    assert (meta['target'],meta['module']) == (expected,module) and meta['inputs']['root'] == trace['modules']
     assert (meta['closureCount'],meta['moduleCount']) == (t['declarationCount'],t['moduleCount'])
     for key,filename in [('script','fresh_replay.py'),('driver','Fresh.lean'),('helper','dependencies.py')]:
         assert sha(read(audit/filename)) == meta['normalizedInputs'][key]
-    log = read(evidence/'replay.log')
+    log = read(evidence/(stem+'.log'))
     assert matches(log,meta['log']) and sha(log) == meta['normalizedLogSha256']
     assert set(meta['axioms']) == set(re.findall(r'^AXIOM (.*)$',log,re.M)) == standard
     assert log.startswith("CLOSURE "+str(meta['closureCount'])+" ") and " TRUST 0\nREPLAY_DONE\n" in log
     assert meta['rootCheck'] == log.splitlines()[-1] == (
-        f"FINAL {meta['finalCount']} ROOT {target} TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL")
+        f"FINAL {meta['finalCount']} ROOT {expected} TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL")
     assert meta['finalCount'] >= meta['closureCount']
     assert all(digest.fullmatch(meta[k]) for k in ['objectInventorySha256','unabridgedSha256','closureSha256'])
-    counts = record('counts')
-    p = counts['positive']
-    assert (p['sha256'],p['target'],p['rows'],p['modules']) == (
-        meta['closureSha256'],meta['target'],meta['closureCount'],meta['moduleCount'])
-    assert sum(p['namespaces'].values()) == p['external']
-    for old,key in [('squares','fromSquares'),('standalone','fromStandalone')]:
-        delta = counts[key]
-        assert delta['shared']+len(delta['dropped']) == counts[old]['external']
-        assert delta['shared']+len(delta['added']) == p['external']
-        assert not set(map(tuple,delta['added'])) & set(map(tuple,delta['dropped']))
-    print('Verified stored positive-scale trust-zero replay',meta['closureCount'],'declarations,',
+    if kind:
+        counts = record(kind+'-counts')
+        p,u = counts['positive'],counts[kind]
+        assert p == record('counts')['positive']
+        assert (u['sha256'],u['target'],u['rows'],u['modules']) == (
+            meta['closureSha256'],meta['target'],meta['closureCount'],meta['moduleCount'])
+        assert sum(u['namespaces'].values()) == u['external']
+        delta = counts['fromPositive']
+        gone,new = [set(map(tuple,delta[k])) for k in ['dropped','added']]
+        assert delta['shared']+len(gone) == p['external'] and len(gone) == len(delta['dropped'])
+        assert delta['shared']+len(new) == u['external'] and len(new) == len(delta['added'])
+        assert not gone & new
+        assert {n for n,_ in gone} >= {n for n in removed if n.startswith('OAI.')}
+    else:
+        counts = record('counts')
+        p = counts['positive']
+        assert (p['sha256'],p['target'],p['rows'],p['modules']) == (
+            meta['closureSha256'],meta['target'],meta['closureCount'],meta['moduleCount'])
+        assert sum(p['namespaces'].values()) == p['external']
+        for old,key in [('squares','fromSquares'),('standalone','fromStandalone')]:
+            delta = counts[key]
+            assert delta['shared']+len(delta['dropped']) == counts[old]['external']
+            assert delta['shared']+len(delta['added']) == p['external']
+            assert not set(map(tuple,delta['added'])) & set(map(tuple,delta['dropped']))
+    print('Verified stored trust-zero replay',module,meta['closureCount'],'declarations,',
           meta['moduleCount'],'modules, BODY_EQUAL')
 
 
@@ -267,35 +381,42 @@ def rebuild(path, bodies, order, exe, fresh):
         if i%20 == 0 or n == root:
             print(i,len(order),n,flush=True)
     if fresh:
+        values = subprocess.run([exe,'-j1','--tstack=65536','-DwarningAsError=true',
+                                 '-DautoImplicit=false','ValuePaths.lean'],cwd=base,env=env,
+                                check=True,capture_output=True,text=True,encoding='utf8')
+        assert values.stdout.splitlines() == record('values')['output'].splitlines()
         folder = path/'audit'
         folder.mkdir()
         for tool in ['dependencies.py','Trace.lean','Fresh.lean','fresh_replay.py','fresh_modules.py']:
             shutil.copyfile(base.parent/'audit'/tool,folder/tool)
-        args = ['--label','anyj','--lean',exe,'--lean-path',env['LEAN_PATH']]
-        audit_args = [*args,'--module',root,'--target',target]
-        trace = record('dependencies')
-        # A config file avoids the command-line length limit on Windows.
-        cfg = dict(forbid=trace['denyNames'],watch=sorted(trace['targets'][0]['watched']))
-        (folder/'config.json').write_text(json.dumps(cfg),encoding='utf8')
+        # A file avoids the command-line length limit on Windows.
         wrapper = ('import json,sys,dependencies as d\n'
                    'cfg=json.load(open("config.json",encoding="utf8"))\n'
                    'd.FORBIDDEN.update(cfg["forbid"])\n'
                    'd.WATCH.update(cfg["watch"])\n'
                    'sys.exit(d.main())\n')
         (folder/'run_trace.py').write_text(wrapper,encoding='utf8')
-        for job,arguments in [('run_trace.py',[*audit_args,'--positive-control','FieldTarget.OrbitGauss.all']),
-                              ('fresh_replay.py',audit_args),('fresh_modules.py',args)]:
-            subprocess.run([sys.executable,'-B','-X','utf8',job,*arguments],cwd=folder,env=env,check=True)
-        t, = json.loads(read(folder/'anyj.json'))['targets']
-        for n in required:
-            assert t['watched'][n]['used'],n
-        fresh = folder/'fresh_anyj'
-        receipt = json.loads(read(fresh/'fresh_receipt.json'))
-        assert receipt['status'] == 'PASS' and set(receipt['axioms']) == standard
-        assert receipt['rootCheck'] == (f"FINAL {receipt['finalCount']} ROOT {target} "
-                                        "TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL")
-        assert (t['declarationCount'],t['moduleCount']) == (receipt['closureCount'],receipt['moduleCount'])
-        print('Fresh replay saved in',fresh)
+        for key,(label,module,name,control,needs,kind) in variants.items():
+            trace = record(key)
+            cfg = dict(forbid=trace['denyNames'],watch=sorted(trace['targets'][0]['watched']))
+            (folder/'config.json').write_text(json.dumps(cfg),encoding='utf8')
+            args = ['--label',label,'--lean',exe,'--lean-path',env['LEAN_PATH']]
+            audit_args = [*args,'--module',module,'--target',name]
+            for job,opts in [('run_trace.py',[*audit_args,'--positive-control',control]),
+                             ('fresh_replay.py',audit_args),('fresh_modules.py',args)]:
+                subprocess.run([sys.executable,'-B','-X','utf8',job,*opts],cwd=folder,env=env,check=True)
+            result = json.loads(read(folder/(label+'.json')))
+            t, = result['targets']
+            assert result['status'] == 'PASS' and t['target'] == name and result['positiveControl']['detected']
+            for n in needs:
+                assert t['watched'][n]['used'],n
+            fresh = folder/('fresh_'+label)
+            receipt = json.loads(read(fresh/'fresh_receipt.json'))
+            assert receipt['status'] == 'PASS' and set(receipt['axioms']) == standard
+            assert receipt['rootCheck'] == (f"FINAL {receipt['finalCount']} ROOT {name} "
+                                            "TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL")
+            assert (t['declarationCount'],t['moduleCount']) == (receipt['closureCount'],receipt['moduleCount'])
+            print('Fresh replay saved in',fresh)
 
 
 def main():
