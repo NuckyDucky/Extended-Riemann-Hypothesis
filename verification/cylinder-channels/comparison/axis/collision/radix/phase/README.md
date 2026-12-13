@@ -2,6 +2,8 @@
 
 [The generated AxisPhaseERH module](verify_phase.py#L53) proves `FieldTarget.AxisPhase.supplied_erh`. The proof uses the cylinder's signed criterion. Its new calculation selects a single vector of residues using a finite sum of nonnegative weights. It supplies the approximation that enters the four-site argument in the [integer mask proof](../square/README.md).
 
+[From a zero to a contradiction, twice](ARGUMENTS.md) walks through the original comparison and the Super Zeta and prime cylinder route, with the formulas and source links for both.
+
 ## Find one good sample
 
 Take a finite nonempty set of samples $c$ and $N$ real phases $t_i(c)$, read modulo one. Write $e(t)=\exp(2\pi i t)$. Assume
