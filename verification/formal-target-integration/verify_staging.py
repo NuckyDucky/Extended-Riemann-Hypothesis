@@ -106,11 +106,41 @@ def verify_context_activation(current):
     return projection
 
 
+
+# This is the last first-pass activation. All three publications were still
+# byte-identical to main there. Their live versions have since been edited.
+ACTIVATION = "bc42086784075ae3578271d49b893c1dab0d828a"
+PUBLICATIONS = ("README.md", "docs/proofs/cylinder-corner-interactions.md",
+                "docs/proofs/mellin-root-peeling.md")
+
+
+def publication_projection(base, activated, live):
+    """Only the three named articles can use their original staged identities."""
+    projection = dict(live)
+    for path in PUBLICATIONS:
+        original = base.get(path)
+        require(original is not None and original[:2] == ("100644", "blob")
+                and activated.get(path) == original, "Publication origin differs: " + path)
+        require(path in live and live[path][:2] == original[:2],
+                "Missing or replaced publication: " + path)
+        projection[path] = original
+    return projection
+
+
 def main():
     plan = json.loads((HERE/"first-pass-migration.json").read_text())
     base = tree(plan["mainBase"])
-    current = verify_context_activation(tree("HEAD"))
+    require(subprocess.check_output(["git", "-C", str(REPO), "merge-base", ACTIVATION, "HEAD"])
+            .decode().strip() == ACTIVATION, "First-pass activation missing from history")
+    activated = verify_context_activation(tree(ACTIVATION))
+    live = verify_context_activation(tree("HEAD"))
     trees = {pin["commit"]:tree(pin["commit"]) for pin in plan["pins"]}
+    verify_stage(plan, base, activated, trees)
+    verify_stage(plan, base, publication_projection(base, activated, live), trees)
+    print("ACTIVE_PUBLICATIONS_WITH_EXACT_ORIGINS", *PUBLICATIONS)
+
+
+def verify_stage(plan, base, current, trees):
     staged = plan["stage"]
     deferred = plan["secondPass"]
     require(len(staged)==62 and len(deferred)==74,"Initial migration plan coverage changed")
