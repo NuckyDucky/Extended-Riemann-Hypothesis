@@ -15,6 +15,14 @@ This directory records a Lean 4.35 assembly of the project's supplied ERH statem
 
 [TriangularPairs](source/TriangularPairs.lean) and [VaryingSelection](source/VaryingSelection.lean) use positivity after summation over distance cutoffs. [CutoffSchedule](source/CutoffSchedule.lean) ties the changing left endpoint to the integer cutoff. [FarContinuity](source/FarContinuity.lean) and [BaireWidths](source/BaireWidths.lean) state the stability and fixed-width arguments separately. [FarExact](source/FarExact.lean) assembles them. For any $0<\epsilon<1/2$ the good fixed widths are dense in $(0,1)$. For any chosen good width and every start threshold, there is a later $U$ with the signed distant integral strictly below $3e^{\epsilon U}/4$ at separation greater than $\lfloor e^{\epsilon U}\rfloor$. This is a one-sided upper bound on a signed integral.
 
+[FourRoutes](source/FourRoutes.lean) proves the field equivalence with simultaneous score, square-block and distant-pair estimates on the same windows. It recovers the marked prime score for every choice of places in the original cylinder. The [equivalence trace](evidence/equivalence.json) excludes both tensor bounds and the derived assembly from the proof of `rh_iff_together`. The forward direction there takes field RH as a hypothesis. The three unconditional applications in the same file use the field result obtained above.
+
+## The four trace coordinates
+
+For a unit modulo 12 the four real twists satisfy $\chi=2\mathbf 1_{\ker\chi}-1$. [TraceSubfields](source/TraceSubfields.lean) realizes these kernels by subfields. [TraceMarks](source/TraceMarks.lean) represents each twisted signed trace as a difference of two degree-normalized splitting contrasts, with the quaternion axis sign restored. [TraceCut](source/TraceCut.lean) carries the resulting bound to both endpoint conventions.
+
+[TraceGood](source/TraceGood.lean) combines the four estimates with [the earlier eight](../source/EightChannels.lean). For $0<\delta<1/1000$ and $\ell>0$ the integrated four-trace energy at the common optimal offset is at most $e^{\delta T}$ for all sufficiently large $T$. For every $B>0$ the original twelve-label escape condition holds at arbitrarily large $T$. These estimates concern the ordered, centered cylinder. Their scales and quantifiers differ from the signed shell-pair test above.
+
 The reverse implications permit cross-checks. The unconditional applications above share analytic inputs, so counting the implications as independent proofs would overstate the evidence.
 
 ## Evidence and repeatability
