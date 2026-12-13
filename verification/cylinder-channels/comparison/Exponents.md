@@ -51,7 +51,7 @@ The stronger regularity results below concern the exact powers $b=t^A$, with $A\
 | --- | --- |
 | $J\ge3$ | [OrbitThird](source/OrbitThird.lean) uses one $H$, one fundamental band $L$, and the same trimmed core. |
 | $J=2$ | [OrbitTwo](source/OrbitTwo.lean) keeps $H$ and $L$. Both nested cores give the full threshold. The inner core is shorter and has the physical buffer. |
-| $J=1$ | The physical dilation condition still transfers. The general reading theorem only requires auxiliary regularity for $L$ and its core. |
+| $J=1$ | The dilation band transfers. A [finite mixture](source/OrbitOneMixPole.lean) of physical one-interval bands works throughout $H$. |
 | $J=0$ | The auxiliary band is inhabited. The unrecentered physical dilation band is necessarily empty. |
 
 [OrbitTrim](source/OrbitTrim.lean) identifies a constraint on using one trim when the cell count is at least the square of the auxiliary mass. This concerns that choice of mesh and trim.
@@ -61,6 +61,34 @@ The stronger regularity results below concern the exact powers $b=t^A$, with $A\
 The direct [Gaussian argument](source/OrbitGaussUniform.lean) fixes a pole and its direction before choosing $q$. It uses OpenAI's lower contour estimate for the selected direction, and [OrbitGaussRead](source/OrbitGaussRead.lean) retains the explicit error factor $(\log q)K\exp((-1/2+3\delta)T)$. [OrbitGaussCenters.all](source/OrbitGaussCenters.lean) chooses one $A$ for all $J$. For each $J$, one direction and one positive regularity constant then work for every $q>1$. The bands and late-base threshold can depend on $q$.
 
 [OrbitGather](source/OrbitGather.lean) allows the obstruction to choose a member of a fixed finite family of digit bases at each tested physical center. It also gives a single recurring direction on an unbounded subset of any prescribed unbounded set of exponents.
+
+## One reading for several exponents
+
+The center is $X(b,b^J)=b^{2(J+50)}$. Write $E+50=B(J+50)$ and choose $b=t^B$. All labels with the same $E$ give exactly the same center and adjusted margin. The [worked example](source/OrbitExample.lean) starts with the common multiple $66300$ of $50,51,52$.
+
+| Physical $J$ | Physical base $b$ | Shifted product $B(J+50)$ |
+| --- | --- | --- |
+| $0$ | $t^{1326}$ | $1326\cdot50=66300$ |
+| $1$ | $t^{1300}$ | $1300\cdot51=66300$ |
+| $2$ | $t^{1275}$ | $1275\cdot52=66300$ |
+
+Here $E=66250$, $X=t^{132600}$ and $t/t^E=t^{-66249}$ for $t\ge1$. Lean checks that the conjunction of the three adjusted readings with a shared band and core is equivalent to the one auxiliary excess test. These identities hold without a pole assumption. To meet any stricter pole cutoff, multiply the common multiple by a sufficiently large positive integer.
+
+### One direction before the exponents
+
+Under the analytic and sign hypotheses in [OrbitTogether.synchronized](source/OrbitTogether.lean), a pole in the open right half of the critical strip would force one direction $g$ serving unboundedly many prefix lengths $N$. At each such $N$ the same exponent $E$ covers every $0\le J\le N$ and a prescribed $J=\sigma(A)$, where $\sigma$ is an arbitrary function from natural numbers to natural numbers. The direction and the positive regularity constant for that prefix work for all digit bases $q>1$. The cutoffs in $t$ may depend on $q$. The multipliers depend on the labels.
+
+[OrbitMultiples.uniform](source/OrbitMultiples.lean) even chooses $A$ before learning the extra label. [OrbitJoint.all_labels](source/OrbitAllLabels.lean) combines the arithmetic construction with the Gaussian estimate. At fixed $N,E,q$ and sufficiently large $t$, the dilation band $H$, auxiliary core and threshold $\log(q)/d+t/t^E$ are shared. Each physical label with multiplier at least twelve has the same reading of that core. In addition, [OrbitJoint.Response](source/OrbitJointBand.lean) gives physical regularity at the positive labels.
+
+* For $J=1$, the [finite mixture](source/OrbitOneMixPole.lean) is fixed before choosing a shift. Its average beats the threshold at every shift in $H$. For any finite probability distribution on those shifts, one member of that same mixture beats the weighted threshold. The member may depend on the distribution.
+* For $J\ge2$, one physical band and core per label meet the threshold throughout $H$.
+* For $J=0$ the common auxiliary band remains inhabited. Its regularity is assessed at $t,t^E$.
+
+The shared auxiliary core and the physical response have distinct roles. The mixture statement leaves open whether a single physical band works at all shifts for $J=1$.
+
+### Letting the range grow with the base
+
+[OrbitHorizon.shrinking](source/OrbitHorizon.lean) starts from the positive-exponent upper bounds for a fixed family of prime weights. It gives one nondecreasing $R(b)\to\infty$ that works simultaneously for $2\le A\le R(b)$, $0\le J\le R(b)$ and $c\ge1/(R(b)+1)$. One takes finite maxima of the base cutoffs and inverts the sequence. This does not specify a growth rate. The stronger [floors](source/OrbitHorizon.lean) accepts any prescribed positive lower bound depending on $R(b),A,J$.
 
 ## A smaller gain suffices
 
