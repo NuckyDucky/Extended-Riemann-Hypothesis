@@ -225,6 +225,28 @@ I could even **select** a place by changing the order and weights of centered tu
 
 I can select one place over $73$ and one over $89$ at the same depth $r\ge1$ with **two weighted turns**. At $z=3+8j$, the relation $z^2=6z-73$ reduces $((6-z)(8-z))^r$ to $a+bz$ with integer coefficients. Its squared norm is $(a+3b)^2+(8b)^2=(73\cdot89)^r$. Every nonzero integral affine reading vanishing at the selected places modulo $73^r$ and $89^r$ has at least that squared norm. The two turns attain the minimum. [Weights and norm](validation/quaternion-place-paths/QuaternionTurnProduct.lean#L25-L55) · [Selection and sharp lower bound](validation/quaternion-place-paths/QuaternionTurnProduct.lean#L121-L181)
 
+### Reading all twelve positions with the spire
+
+The log modulus of the first phase of my neutral reciprocal pair is $\sin d$, where $d=\cos d$. That gives me one physical step. I use the shuffled, scaled squares of the nonreal roots to [calibrate the frequency](verification/cylinder-channels/comparison/source/SpireCalibration.lean) for a clock with twelve positions. The limiting phase $\rho$ has order twelve.
+
+How do I tell which position I am looking at? For a complex reading $z$ I try each $j$ from $0$ to $11$ and compute
+
+$$
+R_j(z)=\frac{1}{12}\sum_{k=0}^{11}(z\rho^{12-j})^k.
+$$
+
+At $z=\rho^i$ that gives one for $j=i$ and zero elsewhere. The geometric sum is classical. The part I had to connect was the clock from the spire to the twelve painted positions. With a finite prefix I keep a position when $\Re R_j(z)>1/2$. [Lean proves](verification/cylinder-channels/comparison/source/SpireProjection.lean) that for all sufficiently long prefixes this works at every position at once, even with additive errors tending to zero. The point where it starts working can depend on the shuffle and the errors.
+
+For the residue-one turn I can also [take a dot product with the turn row](verification/cylinder-channels/comparison/source/PaintedMatrixTurn.lean) and divide by twelve. The quaternion reading gives the same indicator. To tell which way the turn went I keep both marks bracketing the prime. The [upper triangular matrix product](verification/cylinder-channels/comparison/source/PaintedTurnOrder.lean) then remembers the weighted count of right turns followed by left turns in its top right entry.
+
+### A finite matrix for a whole band of primes
+
+Suppose the rank of a nonsingular square integer matrix drops by $r$ modulo $p$. Then [$p^r$ divides its determinant](verification/cylinder-channels/comparison/source/DeterminantRank.lean). All the primes in my band use **the same matrix**. I can add the costs $r\log p$ and [bound the total by Hadamard's inequality](verification/cylinder-channels/comparison/source/DeterminantHeight.lean). The height here is the sum of the logarithms of the Euclidean row lengths.
+
+Now turn it around. Give $p$ one diagonal slot for every unit of rank loss I want at $p$. Those slots cost exactly $r\log p$ and cause no loss at the other primes. [This attains the least possible height](verification/cylinder-channels/comparison/source/DeterminantCopies.lean). With the [rounded prime weights](verification/cylinder-channels/comparison/source/DeterminantBand.lean) I get an equivalence between a strict bound on a finite band and the existence of an integer precision and a matrix passing the rank and height tests.
+
+In the [degree-24 compositum](verification/cylinder-channels/comparison/source/RelativeUpperEmbedding.lean) both turn directions have the same local weight at every prime. One matrix can therefore serve both on that band. The [passage to Dottie grid records](verification/cylinder-channels/comparison/source/DeterminantLayer.lean) uses the bound at all sufficiently late scales for each choice of scale parameters, the analytic Frobenius input and the result for the field below. [Dependency trace for the grid step](verification/cylinder-channels/comparison/evidence/determinant_layer.json)
+
 ### Which primes survive the inversion
 
 The primes $101$ and $193$ are both $9\bmod23$. Frobenius at $101$ fixes all three roots of $X^3-X-1$. At $193$ it cycles them. I used the derivative labels to build two gcds at the integer cutoff $M$. Dividing out their common factors with $\mathrm{lcm}(1,\ldots,\lfloor M/2\rfloor)^2$ leaves the turn product $H_M$ and the completely split product $I_M$ in the shell. The signed sextic sum is $\log(H_M/I_M^2)$. A further ordered trace tells me which way the turn went. [Exact products and cutoff hypotheses](validation/dottie-score/dedekind-mixed-theta/SexticExactTraceWindow.lean) · [Opposite directions at 47 and 71](validation/dottie-score/dedekind-mixed-theta/SexticOppositeTrace.lean)
