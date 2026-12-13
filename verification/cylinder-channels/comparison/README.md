@@ -6,6 +6,8 @@ For the half-integer examples beginning at the pole, the exact prime product, an
 
 For the all-exponent rounding theorem, the zero case, and the fixed-center pole test, see [Which exponents can we use?](Exponents.md).
 
+The [isolated positive-scale variant](positive/README.md) proves [CylinderAny.supplied_erh](positive/source/CylinderAny.lean#L14) using the physical exponent zero and a positive auxiliary exponent at the same prime center. Of [1,156 source inputs](positive/evidence/sources.json), the change affected 44 upstream and 66 project modules. [The rebuild](positive/evidence/build.json) records 324 project axiom reports. The [trust-zero replay](positive/evidence/replay.log) checked 167,349 reachable declarations across 5,601 modules in an empty kernel environment and confirmed the [type and proof body](positive/evidence/replay.json).
+
 ## From the project to a prime test
 
 * [CommutatorSums](source/CommutatorSums.lean), [CommutatorSelect](source/CommutatorSelect.lean) and [CommutatorField](source/CommutatorField.lean) implement the subgroup test.

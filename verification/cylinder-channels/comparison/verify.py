@@ -266,5 +266,6 @@ if __name__=='__main__':
             parser.error('--save-objects needs --linked or --mathlib')
         if options.save_objects.exists():
             parser.error('--save-objects must name a new directory')
+    subprocess.run([sys.executable,'-B','-X','utf8',str(base/'positive/verify.py')],check=True)
     order,subset=audit()
     if options.mathlib or options.linked:replay(subset if options.mathlib else order,options.save_objects)
