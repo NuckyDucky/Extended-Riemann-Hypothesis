@@ -22,40 +22,35 @@ AXIOM Quot.sound
 FINAL 166475 ROOT FieldTarget.FiniteGrid.supplied_erh TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL
 ```
 
-## Reproducibility
+## Verify the proof offline
 
-Use Git and Python 3.12 to check the saved records and run the two-cubic example. Start in a short path such as `C:\src` on Windows.
-
-```sh
-git clone https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git erh
-cd erh/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid
-python -B -X utf8 verify_grid.py
-python -B -X utf8 estimates/verify_estimates.py
-python -B -X utf8 disk_demo.py
-```
-
-Look for `axisGrid_KERNEL_RECORD_PASS` and `ESTIMATE_RECORDS_PASS`. The demo recovers the cubic coefficients $7$ and $-5$ exactly.
-
-**To rerun Lean from source**, use Lean 4.35.0 with [the compiled project and Mathlib dependencies][inputs] on `LEAN_PATH`. Open a terminal in the original parent directory, alongside `erh`. Use fresh directories for the pinned sources and build.
+The repository includes the **complete Lean proof terms** for the theorem and its dependencies. With [Lean 4.35.0](https://github.com/leanprover/lean4/releases/tag/v4.35.0) and Python 3.10 or later installed, run the following commands. On Windows, use a short checkout path such as `C:\src`.
 
 ```sh
-git clone https://github.com/openai/math.git upstream-math
-git -C upstream-math checkout --detach 0a7d702ba75db81ba09de7600adeefcd637588c1
-python -B -X utf8 erh/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/verify_grid.py --upstream upstream-math/lean --prepare grid-rebuild --build
+git clone --depth 1 https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git erh
+cd erh
+python -I -B standalone/verify.py
 ```
 
-[Full rebuild and replay instructions][rebuild] · [Dependency report][trace] · [Worked examples](docs/proofs/using-the-techniques.md)
+After cloning, verification works offline. It needs no other checkout, Mathlib installation, Lake cache or project `.olean` files. The script checks the export, theorem type and axiom list, then runs Lean's own `leanchecker --from-export` in a fresh directory. Look for both lines.
+
+```text
+Lean default kernel accepts the solution
+STANDALONE_ERH_PASS FieldTarget.FiniteGrid.supplied_erh
+```
+
+[Verification guide](standalone/README.md) · [Readable sources for all 5,491 proof modules](standalone/sources.zip) · [Module index](standalone/modules.tsv) · [Dependency report][trace] · [Worked examples](docs/proofs/using-the-techniques.md)
+
+The guide also covers independent statement comparison and rebuilding the original tactic scripts. That separate build uses a larger development environment.
 
 ## Credits
 
-We use [OpenAI’s interpolation, tensor and analytic results][math] and the [Lean Mathlib library](https://github.com/leanprover-community/mathlib4). The [proof guide][guide] traces the contributions to each step. See the [research notes and earlier credits](docs/RESEARCH.md#read-credits) for the wider project.
+We use [OpenAI’s interpolation, tensor and analytic results][math] and the [Lean Mathlib library](https://github.com/leanprover-community/mathlib4). The [proof guide][guide] traces the contributions to each step. See the [research notes and earlier credits](docs/RESEARCH.md#read-credits) for the wider project. The [source credits](standalone/NOTICE.md) identify the bundled dependencies and adaptations.
 
 [proof]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean
 [criterion]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean
 [guide]: verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md
 [matrix]: verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md
 [log]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/replay.log
-[inputs]: verification/cylinder-channels/comparison/axis/evidence/sources.json
 [math]: https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1
-[rebuild]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md#verification-and-attribution
 [trace]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/report.json

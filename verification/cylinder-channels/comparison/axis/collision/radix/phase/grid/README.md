@@ -155,6 +155,8 @@ These are conservative bounds for the grid inequality alone. At $k=3$ the sample
 
 ## Verification and attribution
 
+For a fresh offline kernel check, run `python -I -B standalone/verify.py` at the repository root. The [verification guide](../../../../../../../../standalone/README.md) covers the complete proof export and the source archive. The historical build below can use the bundled [OpenAI sources](../../../../../../../../vendor/openai-math/lean) as its `--upstream` directory.
+
 [`FieldTarget.FiniteGrid.supplied_erh`](FiniteGridERH.lean) has type `ExtendedRiemannHypothesis.Statement` with no additional theorem hypotheses. [FiniteGridPaths](FiniteGridPaths.lean) checks the underlying all-field formula by definitional equality and tests eight chains of direct theorem-body references. The [build record](evidence/build.json) has four module replays and 23 axiom reports. The [graph report](evidence/report.json) follows 216 named paths and checks 322 exclusions including the previous assembled ERH theorem. The [trust-zero replay](evidence/replay.log) reports `BODY_EQUAL` with 164,731 declarations in 5,491 modules and only `propext`, `Classical.choice` and `Quot.sound`. [Staging](evidence/manifest.json) includes 993 source modules, of which 942 have [objects used by this proof](evidence/replay.json).
 
 The separate [estimates](estimates/checks.json) have four module replays and 21 axiom reports. They cover the fixed-disk inequality, integer examples, compact-set criterion and the strip and rational conclusions. They are outside the closure of the ERH theorem.

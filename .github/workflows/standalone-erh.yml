@@ -1,0 +1,44 @@
+name: Standalone ERH proof
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'standalone/**'
+      - '.github/workflows/standalone-erh.yml'
+      - 'verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/*.lean'
+      - 'verification/formal-target-integration/FormalTargets/ExtendedRiemannHypothesis.lean'
+      - 'vendor/openai-math/**'
+      - 'vendor/grh-compact/**'
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Check the module inventory and reconstruct the grid sources
+        run: python3 -B -X utf8 standalone/sources.py
+      - name: Install stock Lean 4.35.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Replay with only the verifier, proof data and toolchain
+        run: |
+          ulimit -s 65536
+          mkdir "$RUNNER_TEMP/isolated"
+          cp -r standalone/verify.py standalone/proof "$RUNNER_TEMP/isolated/"
+          cd "$RUNNER_TEMP/isolated"
+          unset LEAN_PATH LEAN_SRC_PATH
+          python3 -I -B verify.py
