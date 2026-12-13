@@ -167,6 +167,7 @@ def check_cylinder():
           ns+'CylinderParity.supplied_erh',ns+'RelativeSelector.signal',ns+'RelativeSelector.relative_excess'])
     assert [t['target'] for t in sq['targets']]==[ns+'CylinderSquares.supplied_erh']
     assert sq['positiveControl']['extraForbidden']=='FieldTarget.SquareMesh.no_collision'
+    check_erh_replay('fresh-squares','CylinderSquares',sq)
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
