@@ -6,6 +6,8 @@ Module labels omit `OAI.NumberTheory.`. Links point to OpenAI math at `0a7d702ba
 
 For the complete argument see [From a zero to a contradiction, twice](ARGUMENTS.md). The [joint matrix proof](recovery/README.md) uses the same set of 760 upstream proof modules as the phase proof. These 255 describe the part behind the witness and price comparison in the phase trace. The issue in applying one of these arguments is which conclusion it supplies, under what conditions, and which later calculation spends that conclusion.
 
+One worked transfer is [the inverse grid bound](grid/README.md#what-the-matrix-estimate-buys). In the phase trace the Vandermonde file belongs to the construction. The finite grid proof applies its inverse estimate directly to the reciprocal nodes from Super Zeta. That use lies outside the construction. This is why the 255-file partition here is tied to the phase trace.
+
 * A **view** specifies which labels are available at which sites. A **read** supplies shares with a prescribed sum. Its cost subtracts the baseline for shares summing to zero.
 * A **profile** specifies the requested depth as a function of direction. A **tag** specifies which arithmetic precision must survive in a region.
 * For **low digits**, the question is how much information one more read must reveal even after the earlier signals are known. For **high digits**, one must also propagate precision along a narrow angular window.

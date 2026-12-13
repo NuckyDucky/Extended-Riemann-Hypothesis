@@ -2,6 +2,8 @@
 
 **[From a zero to a contradiction, twice](verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md)** walks through OpenAI’s original comparison and the Super Zeta and prime cylinder route, with formulas and source links for both.
 
+**[Recover two field functions on a common grid](verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md)** uses the same sample positions for every field. On any fixed disk, both reconstruction errors eventually decay geometrically. The proof uses OpenAI’s Vandermonde inverse bound. A separate [compact-set criterion](verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md#a-criterion-stated-entirely-with-the-polynomials) gives an equivalent formulation of ERH using the polynomials.
+
 **[Joint recovery with the twelve-class prime cylinder](verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md)** uses one matrix identity to recover two field readings from a single array and to test equality of two pairs of indices. The guide includes a two-cubic example using exact rational arithmetic.
 
 **[From convergent root samples to every number field](verification/cylinder-channels/comparison/axis/collision/radix/phase/series/README.md)** traces how the convergence theorem for the squared Dottie roots enters the proof alongside arithmetic data from each field.
