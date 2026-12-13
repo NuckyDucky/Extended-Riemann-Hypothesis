@@ -4,6 +4,8 @@ This directory records a Lean 4.35 assembly of the project's supplied ERH statem
 
 For the half-integer examples beginning at the pole, the exact prime product, and the return to L-functions, see [Reading a number from a theorem](Applications.md).
 
+For the all-exponent rounding theorem, the zero case, and the fixed-center pole test, see [Which exponents can we use?](Exponents.md).
+
 ## From the project to a prime test
 
 * [CommutatorSums](source/CommutatorSums.lean), [CommutatorSelect](source/CommutatorSelect.lean) and [CommutatorField](source/CommutatorField.lean) implement the subgroup test.
