@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Four sites, one crossing · ERH Interactive Lab</title>
+  <meta name="description" content="Hide any one site and compare eight even and eight odd words. Edit a four-face counter and test the cylinder's two opposite equalities.">
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="./crossing.css">
+  <script type="module" src="./widget.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#experiment">Skip to experiment</a>
+<div class="shell">
+  <header class="site-header">
+    <a class="brand" href="../../"><span class="brand-symbol">ERH</span><span class="brand-name">PRIME CYLINDER<small>INTERACTIVE LAB / COUNTING</small></span></a>
+    <nav><a href="../../">Home</a><a href="../../lab/">Lab</a><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/main/verification/cylinder-crossing">Lean &amp; guide ↗</a></nav>
+  </header>
+  <main id="experiment">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">A03 / Exact counts · one bit per site</p>
+        <h1>Four sites, <span class="gradient-text">one crossing.</span></h1>
+        <p>Split the sixteen words according to whether they have an even or odd number of ones. Hide any letter and both sides look identical. Reveal all four and ask whether <b>A = C</b> and <b>B = D</b>. Every match lands on the even side.</p>
+      </div>
+      <svg class="cross" viewBox="0 0 190 148" role="img" aria-label="The cylinder matches opposite sites A with C, and B with D">
+        <path d="M36 26 H154 V122 H36 Z" class="edge"/>
+        <path d="M36 26 L154 122" class="ac"/>
+        <path d="M154 26 L36 122" class="gap"/>
+        <path d="M154 26 L36 122" class="bd"/>
+        <g class="ac"><circle cx="36" cy="26" r="19"/><circle cx="154" cy="122" r="19"/></g>
+        <g class="bd"><circle cx="154" cy="26" r="19"/><circle cx="36" cy="122" r="19"/></g>
+        <text x="36" y="26">A</text><text x="154" y="26">B</text>
+        <text x="154" y="122">C</text><text x="36" y="122">D</text>
+      </svg>
+    </div>
+    <noscript>Enable JavaScript to change the masks and count the words.</noscript>
+    <div class="workbench">
+      <section class="box" aria-labelledby="words-title">
+        <h2 id="words-title">01 / Compare the words</h2>
+        <div id="views" class="chips" role="group" aria-label="Visible sites"></div>
+        <div class="rows labels"><b>Even</b><b></b><b>Odd</b></div>
+        <div id="rows"></div>
+        <p id="caption" role="status"></p>
+      </section>
+      <section class="box controls" aria-labelledby="counter-title">
+        <h2 id="counter-title">02 / Build a counter</h2>
+        <div class="selectors">
+          <label>Starting masks
+            <select id="preset">
+              <option value="triple">Ignore D</option><option value="pairs">Match adjacent pairs</option>
+              <option value="point">Select 0000</option><option value="open">Allow everything</option>
+              <option value="custom" disabled>Edited masks</option>
+            </select>
+          </label>
+          <label>Shared edges
+            <select id="direction">
+              <option value="AB">AB and CD</option><option value="BC">BC and DA</option>
+            </select>
+          </label>
+        </div>
+        <p>Each selected edge carries a hidden bit. Toggle each cell between <b>1</b> (allow) and <b>0</b> (reject). Rows give the visible letter. Columns give its hidden bit.</p>
+        <div id="masks"></div>
+        <div class="totals">
+          <h2>03 / Score all four sites</h2>
+          <div class="score"><span></span><b>Even</b><b>Odd</b></div>
+          <div class="score"><span>Cylinder matches</span><strong id="ce"></strong><strong id="co"></strong></div>
+          <div class="score"><span>Counter loops</span><strong id="te"></strong><strong id="to"></strong></div>
+          <p id="outcome" role="status"></p>
+        </div>
+        <p class="micro-note">The scores use complete words. Hiding a site changes only the word display. Each word has four possible settings of the two hidden bits.</p>
+      </section>
+    </div>
+    <section class="notes">
+      <h2>What the proof asks for</h2>
+      <p>Try <strong>Select 0000</strong>. One legal counter now distinguishes these two collections. Try <strong>Match adjacent pairs</strong>. The totals agree with the cylinder, but the rules differ. With edges AB and CD, the word 0011 matches the adjacent pairs and fails both opposite pairs. Agreement on two totals alone cannot establish equality at every input.</p>
+      <p>The <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/tools/test_widgets.mjs">one-bit enumeration</a> checks all 131,072 mask choices including both edge directions. Exactly 64 give the same totals as the cylinder. Zero reproduce all sixteen individual scores.</p>
+      <p>At larger widths we may choose new collections to suit the entire list of counters. The task is to make every counter’s totals agree while keeping the cylinder’s totals different. Lean checks that we can require agreement on every triple as well. The current proof of existence uses the compression argument. This one-bit experiment illustrates the alternating signs.</p>
+      <a class="inline-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-crossing/README.md">See the calculation and replay instructions ↗</a>
+    </section>
+  </main>
+</div>
+</body>
+</html>

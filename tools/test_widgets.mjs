@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { words, match, loops, parity, pairs, presets, totals } from '../site/widgets/cylinder-crossing/model.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
@@ -98,4 +99,51 @@ test('the standalone quaternion page links into the unified 3D reading',()=>{
  const html=readFileSync(new URL('../site/widgets/quaternion-painting/index.html',import.meta.url),'utf8');
  assert.ok(html.includes('content="0; url=../prime-cylinder/"'));
  assert.ok(!html.includes('id="paint-plot"'));
+});
+
+test('opposite matches survive all four hidden-site comparisons', () => {
+  for (let hide = 0; hide < 4; hide++) {
+    const rows = pairs(hide);
+    assert.equal(new Set(rows.map(row => row.left)).size, 8);
+    for (const row of rows) {
+      assert.equal(row.left, row.right);
+      assert.equal(parity(row.even), 0);
+      assert.equal(parity(row.odd), 1);
+    }
+  }
+  assert.deepEqual(words.filter(match), ['0000','0101','1010','1111']);
+  assert.deepEqual(totals(presets.triple, 'AB', loops), [2,2]);
+  assert.deepEqual(totals(presets.point, 'AB', loops), [1,0]);
+  assert.deepEqual(totals(presets.open, 'BC', loops), [32,32]);
+  assert.equal(loops('0011', presets.pairs, 'AB'), 1);
+  assert.equal(loops('0011', presets.pairs, 'BC'), 0);
+});
+
+test('all 131072 oriented one-bit products agree with direct matrix multiplication', () => {
+  // For a fixed pair of letters the number of common hidden bits is
+  // the dot product of two rows. The two disjoint edges then multiply.
+  const tables = Array.from({length:16}, (_,i) => i.toString(2).padStart(4,'0'));
+  for (const direction of ['AB','BC']) {
+    let tie = 0, sameTotals = 0, identical = 0;
+    for (let n=0; n<65536; ++n) {
+      const masks = [0,4,8,12].map(k => tables[(n >> k) & 15]);
+      const score = [0,0];
+      let same = true;
+      for (const word of words) {
+        const dot = (left,right) => {
+          const i = 2*word[left], j = 2*word[right];
+          return masks[left][i]*masks[right][j] + masks[left][i+1]*masks[right][j+1];
+        };
+        const product = direction === 'AB' ? dot(0,1)*dot(2,3) : dot(1,2)*dot(3,0);
+        const count = loops(word, masks, direction);
+        assert.equal(count, product);
+        score[parity(word)] += count;
+        if (count !== match(word)) same = false;
+      }
+      if (score[0] === score[1]) ++tie;
+      if (score[0] === 4 && score[1] === 0) ++sameTotals;
+      if (same) ++identical;
+    }
+    assert.deepEqual([tie, sameTotals, identical], [54720,32,0]);
+  }
 });

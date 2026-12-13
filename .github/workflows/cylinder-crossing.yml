@@ -1,0 +1,45 @@
+name: Cylinder crossing
+
+on:
+  workflow_dispatch:
+    inputs:
+      field:
+        type: boolean
+        description: Also replay the ERH proof and the field links
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'verification/cylinder-crossing/**'
+      - 'standalone/verify.py'
+      - '.github/workflows/cylinder-crossing.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install stock Lean 4.35.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Replay the finite counting and matrix results
+        run: |
+          ulimit -s 65536
+          python3 -I -B verification/cylinder-crossing/check.py
+      - name: Replay the field bridge and comparison
+        if: inputs.field
+        run: |
+          ulimit -s 65536
+          python3 -I -B verification/cylinder-crossing/check.py --field

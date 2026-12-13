@@ -1,0 +1,52 @@
+main{padding:2.2rem 0 4rem}
+.intro{display:grid;grid-template-columns:1fr minmax(145px,19%);align-items:center;gap:2rem;margin-bottom:1.6rem}
+.intro h1{font-size:clamp(2.5rem,5.1vw,5.1rem);max-width:none;line-height:1.03;letter-spacing:-.062em;margin:.5rem 0 1rem}
+.intro p:not(.eyebrow),.notes p{max-width:84ch}
+p{color:var(--muted);margin:.8rem 0 0}
+p b,p strong{color:var(--ink)}
+.cross{width:100%;max-height:158px;fill:#0e1421;stroke-width:2}
+.cross text{font:700 18px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.edge{stroke:var(--edge-hot);stroke-dasharray:4 5;fill:none}
+.ac{stroke:var(--cyan)}
+.bd{stroke:var(--violet)}
+.gap{stroke:#0e1421;stroke-width:10}
+.workbench{display:grid;grid-template-columns:1fr 1.17fr;gap:1.2rem}
+.box{background:linear-gradient(132deg,#131e2f,#0c121f);border:1px solid #334257;clip-path:var(--cut);padding:clamp(1rem,2.1vw,2rem);min-width:0}
+main h2{margin:0 0 1.2rem;color:var(--cyan);font:700 .85rem/1.25 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+button,select{background:#0a111f;border:1px solid #41516a;color:var(--ink);border-radius:6px;min-height:40px;padding:.45rem .7rem;font:600 .85rem var(--type);cursor:pointer}
+button:hover,select:hover{border-color:var(--cyan)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button[aria-pressed=true]{color:#05212b;background:var(--cyan);border-color:var(--cyan)}
+.chips,.selectors{display:flex;gap:.42rem;flex-wrap:wrap}
+.chips button{flex:1 1 auto;white-space:nowrap}
+.selectors label{flex:1;display:grid;gap:.35rem;min-width:156px;color:var(--chrome);font-size:.85rem}
+.rows{display:grid;align-items:center;grid-template-columns:1fr 2rem 1fr;text-align:center;gap:.1rem}
+.labels,.score b{font:700 .78rem var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.labels{padding:1.4rem 0 .55rem}
+.labels b:first-child,.score :nth-child(2){color:var(--cyan)}
+.labels b:last-child,.score :nth-child(3){color:var(--violet)}
+#rows{display:grid;gap:.28rem}
+#rows span{font:650 1.12rem/1.65 var(--mono);padding:.29rem 0 .29rem .25em;letter-spacing:.25em;background:#090f1b;border:1px solid #344155;border-radius:5px;position:relative}
+#rows span.hit{background:#9dff7912;color:var(--lime);border-color:#9dff79a0}
+.hit::after{content:'✓';position:absolute;right:6%;letter-spacing:0}
+#rows i{color:var(--chrome);font:500 1rem var(--mono)}
+#caption,#outcome{color:var(--ink);font-size:.98rem}
+#masks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.mask{display:grid;grid-template-columns:1rem 1fr 1fr;align-items:center;text-align:center;gap:.25rem}
+.mask span{font:550 .75rem var(--mono);color:var(--chrome)}
+.mask b{color:var(--violet);font:700 .95rem var(--mono)}
+.mask button{font:650 1rem var(--mono);min-height:36px;padding:0}
+.totals{border-top:1px solid var(--edge);margin-top:1.5rem;padding-top:1.35rem}
+.totals h2{margin-bottom:.6rem}
+.score{display:grid;grid-template-columns:1fr 16% 16%;align-items:center;line-height:1.45;text-align:center}
+.score span{text-align:left}
+.score strong{font:700 1.6rem/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.micro-note{font-size:.84rem}
+.notes{padding:2.1rem 0 0}
+.notes h2{margin-bottom:.65rem}
+.notes .inline-link{display:inline-block;margin-top:1rem}
+@media(max-width:950px){.workbench{grid-template-columns:1fr}.intro{gap:.8rem}.cross{max-height:118px}.box{padding:1.4rem}}
+@media(max-width:620px){.intro{grid-template-columns:1fr}.cross{display:none}.box{padding:1rem}.chips button{font-size:.78rem;padding:.3rem .5rem}.rows{grid-template-columns:1fr 1.6rem 1fr}#rows span{font-size:1rem}.hit::after{right:3%}#masks{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.6rem}.mask button{min-height:42px}.score{font-size:.88rem}}
+#rows span[data-count]::before{position:absolute;left:6%;top:50%;transform:translateY(-50%);content:attr(data-count);font:600 .78rem var(--mono);letter-spacing:0;color:var(--chrome)}
+@media(max-width:420px){#rows span{font-size:.91rem;letter-spacing:.15em;padding-left:.15em}#rows span[data-count]::before{left:3%;font-size:.7rem}}
+@media(max-width:490px){.chips{display:grid;grid-template-columns:repeat(4,1fr)}.chips button:first-child{grid-column:1/-1}.chips button{padding-inline:.15rem}}

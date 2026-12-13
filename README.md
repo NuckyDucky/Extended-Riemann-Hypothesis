@@ -6,7 +6,7 @@ We prove the **Extended Riemann Hypothesis for Dedekind zeta functions of every 
 
 We also show that [ERH is equivalent to a condition on finite polynomials][criterion] built from these measurements.
 
-[Read the proof][guide] · [See the matrix calculation][matrix] · [Explore the full research notes](docs/RESEARCH.md)
+[Read the proof][guide] · [How the cylinder tests four sites](verification/cylinder-crossing/README.md) · [See the matrix calculation][matrix] · [Explore the full research notes](docs/RESEARCH.md)
 
 ## Final Lean verification
 
