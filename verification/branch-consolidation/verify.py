@@ -17,13 +17,57 @@ def check(condition, message):
     if not condition:
         raise RuntimeError(message)
 
+
+def paths(revision):
+    result = {}
+    for line in git("ls-tree", "-rz", revision).split(b"\0"):
+        if line:
+            entry, path = line.split(b"\t", 1)
+            result[path] = entry.split()[-1]
+    return result
+
+
+def verify_union():
+    record = json.loads(Path(__file__).with_name("december-13.json").read_text(encoding="utf-8"))
+    merge, tips = record["merge"], record["branchTips"]
+    check(len(tips) == 24 and record["schema"] == 1, "Incomplete branch inventory")
+    parents = [tips[record[name]] for name in ("integration", "pilot")]
+    check(git("show", "-s", "--format=%P", merge).decode().split() == parents, "Pilot parents changed")
+    check(git("rev-parse", merge + "^{tree}") == git("rev-parse", parents[0] + "^{tree}"),
+          "Pilot merge must keep the expanded integration tree")
+    check(git("merge-base", merge, "HEAD").decode().strip() == merge, "Missing pilot merge")
+    port = ":verification/public-comparison/port435.json"
+    pilot = json.loads(git("show", parents[1] + port))
+    full = json.loads(git("show", merge + port))
+    check(len(pilot) == 6 and all(full.get(k) == v for k, v in pilot.items()),
+          "Original port entries differ from the integration recipe")
+    current = paths(merge)
+    archived = {oid for path, oid in current.items() if path.startswith((
+        b"verification/formal-target-integration/retired-branch-snapshots/",
+        b"verification/formal-target-integration/revision-snapshots/"))}
+    absent, versions = set(), set()
+    for name, tip in tips.items():
+        check(git("merge-base", tip, merge).decode().strip() == tip, "Missing history for " + name)
+        for path, oid in paths(tip).items():
+            if path in current:
+                continue
+            check(path.startswith(b".github/workflows/") and oid in archived,
+                  "No matching inactive workflow for " + repr(path))
+            absent.add(path)
+            versions.add(oid)
+    check((len(absent), len(versions)) == (13, 15), "Retired workflow counts changed")
+    return {"merge": merge, "branches": len(tips), "retiredWorkflowPaths": len(absent),
+            "archivedWorkflowBlobs": len(versions), "retainedPilotEntries": len(pilot)}
+
 def main():
+    union = verify_union()
     for item in PLAN["branchTips"]:
         check(subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
                              item["commit"], "HEAD"]).returncode == 0,
               "Branch tip is not an ancestor: " + item["branch"])
     # Audit the immutable consolidation snapshot, not later edits to research files.
-    candidates = git("rev-list", "--first-parent", "--merges", "HEAD").decode().splitlines()
+    # A regular merge into main places the integration commits on its second parent.
+    candidates = git("rev-list", "--merges", union["merge"]).decode().splitlines()
     merge = None
     for commit in candidates:
         parents = git("show", "-s", "--format=%P", commit).decode().split()
@@ -64,7 +108,7 @@ def main():
         elif path.endswith(".sh"):
             subprocess.run(["bash", "-n"], input=source, check=True)
             checked["shell"] += 1
-    report = {"merge": merge, "branchTipsPreserved": len(PLAN["branchTips"]),
+    report = {"december13": union, "merge": merge, "branchTipsPreserved": len(PLAN["branchTips"]),
               "exactSourceTrees": len(PLAN["sourceTrees"]), "additions": len(changes),
               "existingFilesModified": 0, "existingFilesDeleted": 0,
               "workflowPreservationChecked": len(PLAN["incomingWorkflows"]),

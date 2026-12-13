@@ -134,8 +134,8 @@ try {
         throw 'The existing Dottie local Lake configuration is missing.'
     }
     # Fetch source only. No Actions artifacts, lake update, cache get, or lake build.
-    & git fetch --no-tags 'https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git' 'research/formal-target-integration-20261207'
-    Check-Exit 'Fetch integration source'
+    & git fetch --no-tags 'https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git' 'HEAD'
+    Check-Exit 'Fetch default branch history'
     & git merge-base --is-ancestor $baseline $PilotCommit
     Check-Exit 'Check pilot descends from exact target baseline'
     $targetNames = @('SzpiroConjecture','SzpiroConjectureSharp','BombieriLangConjecture','BombieriLangHypersurface')
