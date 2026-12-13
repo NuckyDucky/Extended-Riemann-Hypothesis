@@ -16,6 +16,10 @@ Two [further all-field proofs](positive/README.md#four-proofs-of-the-same-statem
 
 The [focused trust-zero replay](positive/evidence/focused-replay.log) checked 167,132 declarations from 5,598 modules. The [trace](positive/evidence/focused.json) found 55 required names and none of the 171 excluded names. [FocusedPaths.lean](positive/FocusedPaths.lean) checks the explicit all-field formula by definitional equality and follows [13 paths in the proof bodies](positive/evidence/focused-values.json). The [comparison](positive/evidence/focused-counts.json) retains 21,049 upstream declaration–module pairs across 914 modules. It drops 190 pairs relative to GuardedCylinder and 230 relative to CylinderAny, with no additions in either comparison.
 
+[AxisCylinder](axis/source/AxisCylinder.lean#L21) proves the same all-field statement with the original scale condition $J ≥ 100000$. Its [mean selector](axis/source/AxisMean.lean#L46) works from a single layer average. The [price proof](axis/source/AxisPriceFinite.lean#L31) supplies the product formula at the chosen embedding. The [source and proof comparison](axis/README.md) distinguishes the 1,009 OpenAI modules imported by the stock build from the 841 reached by its proof. The stock [trust-zero replay](axis/evidence/replay.log) checked 165,163 declarations across 5,525 modules.
+
+With [narrower imports](axis/evidence/sources.json), the [second replay](axis/evidence/selected-replay.log) checked 165,163 declarations across 5,523 modules. The [selected graph](axis/evidence/selected-report.json) imports 874 OpenAI modules and reaches 19,445 declarations in 840 of them. The [path index](axis/atlas.py) gives a witness for each of those 840 modules.
+
 ## From the project to a prime test
 
 * [CommutatorSums](source/CommutatorSums.lean), [CommutatorSelect](source/CommutatorSelect.lean) and [CommutatorField](source/CommutatorField.lean) implement the subgroup test.
