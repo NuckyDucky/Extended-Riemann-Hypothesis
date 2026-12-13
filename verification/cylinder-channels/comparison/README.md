@@ -23,7 +23,17 @@ I use the [spire reading](source/SpireTower.lean#L38) to recover the turn densit
 
 I also [return to the signed prime windows](source/CylinderReturn.lean#L43) using the results for the two fields in the tower. The far integral, the score, the square blocks and eventually the signed radicals all use the same start and width.
 
-The [compiled trace](evidence/spire.json) follows `SpireReader.supplied_erh` through 433,979 declarations in 5,943 modules. It reaches the neutral spire, measured Super Zeta moments, row orthogonality, relative selector and both rebuilt comparison estimates. For `CylinderERH.supplied_erh`, the [module replay and axiom report](evidence/lean-reports.txt#L532) use compiled imports and list only `propext`, `Classical.choice` and `Quot.sound`.
+The [spire trace](evidence/spire.json) follows `SpireReader.supplied_erh` through 433,979 declarations in 5,943 modules. It reaches the neutral spire, measured Super Zeta moments, row orthogonality, relative selector and both rebuilt comparison estimates. The [signed determinant trace](evidence/connected.json) follows `CylinderERH.supplied_erh` through 434,037 declarations in 5,951 modules, including the exact cost. Its [module replay and axiom report](evidence/lean-reports.txt#L532) use compiled imports and list only `propext`, `Classical.choice` and `Quot.sound`. [Review of CylinderERH.supplied_erh](ARGUMENT-REVIEW.md)
+
+Run `python3 -B -X utf8 orientation_example.py` here for a [finite example](orientation_example.py) with prescribed powers and turns. For $9\mid x-y$ and $5\mid x+y$, the pair $(7,-2)$ attains determinant $45$. The pair $(19,1)$ also satisfies both congruences but costs $\log 360$. Only the first passes the strict bound $\log 46$. Neither passes at $\log 45$.
+
+## Frobenius residues at the boundary
+
+In [CylinderDirect](source/CylinderDirect.lean#L116) I keep the same signed estimate at degree 24. Suppose the upper field has a zero with $1/2<\Re s<1$. For $\Re s\le 1/2+16/33$ and $\Im s\ge0$, I use a covering disk on the Dottie mesh. Elsewhere I apply the relative selector at the point itself. [Both cases](source/CylinderDirect.lean#L66) force arbitrarily late scales where every painting fails at every admissible dilation. That contradicts the [common dilation](source/CylinderDirect.lean#L96).
+
+The [other field extensions](source/CylinderDirect.lean#L40) use the exact prime multiplicities and the relative comparison. To finish the [entire-function statement](source/CylinderDirect.lean#L125), I use [Frobenius residues in a normal closure](source/CylinderDirect.lean#L22). They vanish term by term for $\Re s\ge 1$ away from $s=1$. At $1$ the regularized function has a nonzero value. [Module replay and axiom report](evidence/lean-reports.txt#L1553)
+
+The [compiled dependency trace for CylinderDirect.supplied_erh](evidence/direct.json) reaches 166,978 declarations in 5,539 modules. It reaches the Dottie mesh, the painted turn detector, the rank divisibility bound, the exact cost, the signed determinant and the boundary argument. It reports only `propext`, `Classical.choice` and `Quot.sound`. It finds none of the listed earlier final proofs or the $7/8$ and $31/32$ edge results used in the [CylinderERH argument](ARGUMENT-REVIEW.md). The two routes share the signed estimate and substantial imported mathematics.
 
 ## Returning to the cylinder
 

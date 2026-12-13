@@ -46,7 +46,73 @@ def check_fresh(stem, module, target):
     assert all(re.fullmatch('[a-f0-9]{64}',meta[k]) for k in
         ['objectInventorySha256','unabridgedSha256','closureSha256'])
     print('Verified stored trust-zero record',module,meta['closureCount'],'declarations')
+def check_trace(stem, required=(), excluded=()):
+    meta=json.loads(read(base/f'evidence/{stem}.json'))
+    assert meta['compiler']==source['compiler'] and meta['status']=='PASS',stem
+    assert meta['modules'] and meta['targets'],stem
+    for key,filename in [('scriptSha256','dependencies.py'),('templateSha256','Trace.lean')]:
+        data=read(base/'audit'/filename)
+        # Original Trace.lean used CRLF only on its final line.
+        final_crlf=data.removesuffix('\n')+'\r\n'
+        assert meta[key] in {sha(data.encode()),sha(final_crlf.encode())},stem
+    driver=''.join(f'import {m}\n' for m in meta['modules'])+read(base/'audit/Trace.lean')
+    assert sha(driver.encode())==meta['driverSha256'],stem
+    for n,files in meta['modules'].items():
+        assert records[n]['oleanSha256']==files[n+'.olean'],n
+    control=meta['positiveControl']
+    assert control['detected'] and control['hits'],stem
+    targets={t['target']:t for t in meta['targets']}
+    for hit in control['hits']:
+        path=hit['path']
+        assert path[0] in targets and path[-1]==control['extraForbidden']==hit['name'],stem
+        assert len(path)>1 and targets[path[0]]['watched'][path[-1]]['path']==path,stem
+    for name,t in targets.items():
+        assert t['status']=='PASS' and not t['violations'],name
+        assert t['declarationCount']==t['dependencyCount']+1>1 and t['moduleCount']>0,name
+        assert set(t['collectAxioms'])==set(t['tracedAxioms'])<=allow,name
+        assert re.fullmatch('[a-f0-9]{64}',t['closureSha256']),name
+        for k,v in t['watched'].items():
+            if v['used']:
+                assert v['path'][0]==name and v['path'][-1]==k and len(v['path'])>1,(name,k)
+        for k in required:
+            assert t['watched'][k]['used'],(name,k)
+        for k in set(meta['denyNames'])|set(excluded):
+            assert k in meta['denyNames'] and not t['watched'][k]['used'],(name,k)
+    return meta
+
+def check_cylinder():
+    import orientation_example
+    orientation_example.self_test()
+    for stem in ('assembly','derived','equivalence','radical','relative_checks','relative_local',
+                 'two_moments','two_grid','relative_embedding','determinant_layer','spire'):
+        check_trace(stem)
+    ns='FieldTarget.PrimePairs.'
+    oai='OAI.NumberTheory.ExtendedRiemannHypothesis.'
+    keep=['CylinderBand.Twelve.row_dot','PrimeHorn.readStep_on_path',
+          'SuperZeta.Moments.shuffled_limit','FieldTarget.CylinderFloor.floor_rate',
+          'FieldTarget.CylinderCeiling.prices','FieldTarget.MinimalCompositum.upperEmbedding',
+          ns+'RelativeSelector.disk_excess',ns+'TurnReading.exact_cost',
+          ns+'TurnReading.twoTable_iff',ns+'CylinderDet.det_oriented',
+          ns+'SpireReader.matrix_decoded',ns+'CylinderERH.estimate']
+    exclude=[oai+'arithmeticBound',oai+'gainLowerBound',oai+'Primes.primeTarget',
+             'OAI.NumberTheory.ERH.extended_riemann_hypothesis',
+             'Dirichlet435.LFunction_eq_zero_re',ns+'RelativeERH.supplied_erh',
+             ns+'DerivedComparisonERH.supplied_erh',ns+'SpireReader.supplied_erh']
+    c=check_trace('connected',keep,exclude)
+    assert [t['target'] for t in c['targets']]==[ns+'CylinderERH.supplied_erh']
+    d=check_trace('direct',keep+[ns+'CylinderDirect.forced',ns+'CylinderDirect.boundary',
+                  ns+'CylinderDirect.lift_of_exact',ns+'RelativeSelector.relative_excess',
+                  ns+'CylinderERH.reverse','FieldTarget.DeterminantBudget.rank_pow_dvd',
+                  'FieldTarget.FixedDottieMesh.covers','FieldTarget.CylinderComparison.no_excess'],
+                  exclude+[ns+'CylinderERH.supplied_erh',ns+'CylinderERH.upper',
+                           'FieldTarget.mixedThetaContinuation_ne_zero_above_seven_eighths',
+                           'DedekindZetaZeroFree.dedekindZeta_ne_zero',
+                           'FieldTarget.NinthPass.supplied_erh_iff_all_field_rh'])
+    assert [t['target'] for t in d['targets']]==[ns+'CylinderDirect.supplied_erh']
+    print('Verified stored comparison traces and the signed matrix example')
+
 def audit():
+    check_cylinder()
     check_fresh('fresh','DerivedComparisonERH','FieldTarget.PrimePairs.DerivedComparisonERH.supplied_erh')
     check_fresh('fresh-half','OddHoffman','SuperZeta.OddScale.half_spectrum')
     check_fresh('fresh-dottie','OddDottieProduct','SuperZeta.RelativeSeries.dottie_product')
@@ -105,13 +171,20 @@ def replay(order, export=None):
             print('KERNEL_REPLAY',n,flush=True)
         if export is not None:
             import shutil
-            shutil.copytree(tmp,export,dirs_exist_ok=True)
+            shutil.copytree(tmp,export)
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Python assertions must be enabled')
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--mathlib',action='store_true')
     mode.add_argument('--linked',action='store_true')
+    parser.add_argument('--save-objects',type=Path,metavar='DIR',
+                        help='Preserve successful module builds for independent replay in a new directory')
     options=parser.parse_args()
+    if options.save_objects is not None:
+        if not (options.mathlib or options.linked):
+            parser.error('--save-objects needs --linked or --mathlib')
+        if options.save_objects.exists():
+            parser.error('--save-objects must name a new directory')
     order,subset=audit()
-    if options.mathlib or options.linked:replay(subset if options.mathlib else order)
+    if options.mathlib or options.linked:replay(subset if options.mathlib else order,options.save_objects)
