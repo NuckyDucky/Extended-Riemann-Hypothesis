@@ -2,6 +2,8 @@
 
 **[From a zero to a contradiction, twice](verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md)** walks through OpenAI’s original comparison and the Super Zeta and prime cylinder route, with formulas and source links for both.
 
+**[Joint recovery with the twelve-class prime cylinder](verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md)** uses one matrix identity to recover two field readings from a single array and to test equality of two pairs of indices. The guide includes a two-cubic example using exact rational arithmetic.
+
 **[From convergent root samples to every number field](verification/cylinder-channels/comparison/axis/collision/radix/phase/series/README.md)** traces how the convergence theorem for the squared Dottie roots enters the proof alongside arithmetic data from each field.
 
 **[How much of a root sum is enough?](verification/cylinder-channels/comparison/axis/collision/radix/phase/prefix/README.md)** explains why infinitely many finite prefixes of the conjugate root sums and ideal counts suffice when the exact entire correction is supplied at the sampling points.
