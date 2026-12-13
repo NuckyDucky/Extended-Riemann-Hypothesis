@@ -80,6 +80,17 @@ def check_trace(stem, required=(), excluded=()):
             assert k in meta['denyNames'] and not t['watched'][k]['used'],(name,k)
     return meta
 
+def check_erh_replay(stem, module, trace):
+    target='FieldTarget.PrimePairs.'+module+'.supplied_erh'
+    check_fresh(stem, module, target)
+    rec=json.loads(read(base/f'evidence/{stem}.json'))
+    t,=trace['targets']
+    assert t['target']==target and rec['inputs']['root']==trace['modules']
+    assert rec['closureCount']==t['declarationCount'] and rec['moduleCount']==t['moduleCount']
+    assert rec['finalCount']>=rec['closureCount'] and set(rec['axioms'])==set(t['tracedAxioms'])==allow
+    assert rec['rootCheck']==f"FINAL {rec['finalCount']} ROOT {target} TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL"
+    return rec
+
 def check_cylinder():
     import orientation_example
     orientation_example.self_test()
@@ -109,6 +120,25 @@ def check_cylinder():
                            'DedekindZetaZeroFree.dedekindZeta_ne_zero',
                            'FieldTarget.NinthPass.supplied_erh_iff_all_field_rh'])
     assert [t['target'] for t in d['targets']]==[ns+'CylinderDirect.supplied_erh']
+    rec=check_erh_replay('fresh-direct','CylinderDirect',d)
+    diff=json.loads(read(base/'evidence/exclusions.json'))
+    assert diff['traceSha256']==[c['unabridgedSha256'],d['unabridgedSha256']]
+    old,new=c['targets'][0],d['targets'][0]
+    assert diff['closureSha256']==[old['closureSha256'],rec['closureSha256']]
+    counts=diff['counts']
+    assert counts['modules']==[old['moduleCount'],new['moduleCount']]
+    assert counts['declarations']==[old['declarationCount'],new['declarationCount']]
+    delta=diff['differences']
+    assert [delta['common']+delta[k] for k in ('removed','added')]==counts['declarations']
+    assert delta['removed']-delta['added']==counts['netReduction']
+    for module,t in zip(diff['order'],[old,new]):
+        assert diff['source']['roots'][module]['objectSha256']==records[module]['oleanSha256']
+        for path in diff['selectedPaths'][module]:
+            assert t['watched'][path[-1]]['path']==path
+    assert diff['additionalForbiddenNames']==sorted(set(d['denyNames'])-set(c['denyNames']))
+    o=delta['OAI']
+    assert o['removed']==o['added']==0 and o['sameDeclarationPairs'] is True
+    assert o['setSha256'][0]==o['setSha256'][1] and counts['OAI']['sameDeclarationPairs'] is True
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
