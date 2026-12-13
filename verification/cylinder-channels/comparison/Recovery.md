@@ -6,10 +6,10 @@ I started with the fold of two reciprocal exponential maps. Its real parameter $
 
 | Available data | Operation | Output |
 |---|---|---|
-| A band of consecutive nonreal levels | Divide by its actual harmonic weight | A strict lower estimate for $1/\pi$ with an explicit error |
+| Nonreal levels $N+1$ through $2N$ for $N\ge1$ | Divide by its actual harmonic weight | A strict lower estimate for $1/\pi$ with an explicit error |
 | First $N$ nonreal levels and $\pi$ | Multiply a ratio of squared radii | An enclosure of $d$ for $N\ge4$ |
 | First $2N$ levels in one unknown real unit | Use the second block to calibrate the first | A scale-invariant estimate and a finite enclosure |
-| An exact moment and the first $N$ pairs | Subtract their signed contribution | A smaller enclosure with a power tail |
+| An exact moment and the first $N$ pairs | Subtract their signed contribution | An enclosure with a power tail |
 | Only the determinant coefficients | Run the integer recurrence | A certified decimal interval without a root table |
 | All individual nonreal squares, shuffled and scaled by one unknown complex number | Take two reciprocal sums | The missing $d$ and the multiplier, with convergence in every complete enumeration |
 
@@ -104,7 +104,7 @@ $$
 
 The important step is [identifying the coefficients with the actual roots](source/OddNewtonConvolution.lean). The [resolvent](source/OddResolvent.lean) and [Taylor expansion](source/OddTaylorTrace.lean) evaluate the [logarithmic derivative](source/OddLogDerivative.lean) near zero. Comparing coefficients in $-vD'=D\sum_{m\ge1}p_mv^m$ gives the recurrence. The first four moments are $2,10/3,92/15,3538/315$. Substitution of the product for $d$ gives an [identity between the two calculations](source/OddClosure.lean) at every positive integer.
 
-If I have $N$ pairs, subtract their contribution from $p_m$. The error in the resulting estimate of $d^{-2m}$ is [at most](source/OddMomentTail.lean) $2/((2m-1)N^{2m-1})$. Invert the two positive endpoints in reverse order and take the $2m$-th roots.
+If I have $N$ pairs, subtract their contribution from $p_m$. The error in the resulting estimate of $d^{-2m}$ is [at most](source/OddMomentTail.lean) $2/((2m-1)N^{2m-1})$. If the lower endpoint is strictly positive, invert the endpoints in reverse order and take the $2m$-th roots. If it is zero or negative, increase $N$ until the lower bound is positive.
 
 ~~~sh
 python3 -B moment_example.py 12 32
