@@ -18,7 +18,7 @@ For $J=0$, $m=1$. The [zero-exponent proof](source/OrbitZero.lean) bounds the sm
 
 ## From a pole to the prescribed center
 
-The Gaussian formula is an input. [OrbitLeader](source/OrbitLeader.lean) resolves a tied maximum by choosing the smallest real part. [OrbitPhase](source/OrbitPhase.lean), [OrbitSignal](source/OrbitSignal.lean) and [OrbitPacking](source/OrbitPacking.lean) give positive intervals and control their count. [OrbitSpread.geometric](source/OrbitSpread.lean) needs only
+The first version takes the Gaussian formula as an input. [OrbitLeader](source/OrbitLeader.lean) resolves a tied maximum by choosing the smallest real part. [OrbitPhase](source/OrbitPhase.lean), [OrbitSignal](source/OrbitSignal.lean) and [OrbitPacking](source/OrbitPacking.lean) give positive intervals and control their count. [OrbitSpread.geometric](source/OrbitSpread.lean) needs only
 
 $$
   0<J,\qquad \frac12+\frac{51}{2J+100}<\Re\rho<1
@@ -34,6 +34,37 @@ $$
 $$
 
 For any proposed pole with real part above $1/2$, a single $A$ suffices for every $J\ge0$. [OrbitCenters.all](source/OrbitCenters.lean) produces a nonempty band and a reading at that exact center with the refined threshold. [OrbitCenters.no_pole](source/OrbitCenters.lean) shows it suffices to obstruct one choice of $J$ and $q$ per $A$. Both regularity conditions here are at $(t,t^{J'})$. Both bands lie in $[1/b,b]$, and for $J>0$ the dilation band also has physical regularity with constant $c/J'$. The threshold changes with resolution. The formula does not give the unmodified $b/m$ excess for every pole at every fixed $J$.
+
+## When the base is between powers
+
+[OrbitRecenter](source/OrbitRecenter.lean) takes $t=q^n$ with $t^A\le b<(qt)^A$. Write $\lambda=X(b,b^J)/X(t,t^{J'})$. The image of the dilation band under $s\mapsto\lambda s$ lies inside $[1/b,b]$ for every sufficiently large $b$. Each normalized argument satisfies
+
+$$
+ \frac{\lambda s}{X(b,b^J)}=\frac{s}{X(t,t^{J'})}.
+$$
+
+The positive reading and the upper bound can choose the digit interval separately. [OrbitRecenterUnique](source/OrbitRecenterUnique.lean) forces the two choices of $n$ to agree. [OrbitObstruction](source/OrbitObstruction.lean) then needs an upper obstruction at only an unbounded set of physical centers.
+
+The stronger regularity results below concern the exact powers $b=t^A$, with $A\ge12$ chosen to meet the pole condition. Each uses the transported threshold $t/t^{J'}$.
+
+| Prescribed exponent | What agrees at both resolutions |
+| --- | --- |
+| $J\ge3$ | [OrbitThird](source/OrbitThird.lean) uses one $H$, one fundamental band $L$, and the same trimmed core. |
+| $J=2$ | [OrbitTwo](source/OrbitTwo.lean) keeps $H$ and $L$. Both nested cores give the full threshold. The inner core is shorter and has the physical buffer. |
+| $J=1$ | The physical dilation condition still transfers. The general reading theorem only requires auxiliary regularity for $L$ and its core. |
+| $J=0$ | The auxiliary band is inhabited. The unrecentered physical dilation band is necessarily empty. |
+
+[OrbitTrim](source/OrbitTrim.lean) identifies a constraint on using one trim when the cell count is at least the square of the auxiliary mass. This concerns that choice of mesh and trim.
+
+## Choosing the direction before the digit base
+
+The direct [Gaussian argument](source/OrbitGaussUniform.lean) fixes a pole and its direction before choosing $q$. It uses OpenAI's lower contour estimate for the selected direction, and [OrbitGaussRead](source/OrbitGaussRead.lean) retains the explicit error factor $(\log q)K\exp((-1/2+3\delta)T)$. [OrbitGaussCenters.all](source/OrbitGaussCenters.lean) chooses one $A$ for all $J$. For each $J$, one direction and one positive regularity constant then work for every $q>1$. The bands and late-base threshold can depend on $q$.
+
+[OrbitGather](source/OrbitGather.lean) allows the obstruction to choose a member of a fixed finite family of digit bases at each tested physical center. It also gives a single recurring direction on an unbounded subset of any prescribed unbounded set of exponents.
+
+## A smaller gain suffices
+
+Given the excess assumption, [OrbitCeiling.prices](source/OrbitCeiling.lean) bounds the gain by any fixed $\varepsilon>0$ at every sufficiently late scale. The earlier bound was $4+\varepsilon$. [OrbitLow](source/OrbitLow.lean) separates the number of signals from the resolution charged for each one. [OrbitHigh](source/OrbitHigh.lean) extends the sensor family with arbitrarily small extra cost per lane. Both steps use upstream arithmetic and tensor results. [OrbitSurplus](source/OrbitSurplus.lean) gives explicit sufficient thresholds for paying the carry from the extra digits.
 
 ## Dependencies and checks
 
