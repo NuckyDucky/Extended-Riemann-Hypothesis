@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Extended Riemann Hypothesis: interactive prime cylinders, exact Stirling correction, quaternion painting, Lean proof sources and verification records.">
-<title>ERH Research — Interactive Proof Lab</title>
+<meta name="description" content="Nick Scott’s prime cylinder proof of ERH for every number field. Explore the Dottie spire, Super Zeta, the Lean theorem and its kernel replay.">
+<title>ERH is complete · Prime Cylinder Proof | Nick Scott</title>
 <link rel="canonical" href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./home.mjs"></script>
@@ -16,20 +16,20 @@
 <header class="site-header">
   <a class="brand" href="./" aria-label="ERH Research, home"><span class="brand-symbol" aria-hidden="true">ERH</span><span class="brand-name">EXTENDED RIEMANN<small>RESEARCH / INTERACTIVE PROOF LAB</small></span></a>
   <nav aria-label="Site navigation">
-    <a href="#discoveries">Discoveries</a><a href="./lab/">Interactive lab</a><a href="#routes">Proof routes</a>
+    <a href="#discoveries">Discoveries</a><a href="./lab/">Interactive lab</a><a href="#routes">The proof</a>
     <a href="#verification">Verification</a><a class="nav-cta" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a>
   </nav>
 </header>
 <main id="main">
   <section class="hero" aria-labelledby="title">
     <div>
-      <p class="eyebrow">An Evaluation Using Novel Techniques</p>
+      <p class="eyebrow">Nick Scott &nbsp; / &nbsp; ERH is complete</p>
       <h1 id="title">Extended Riemann <span class="gradient-text">Hypothesis.</span></h1>
-      <p class="hero-description">“I propose analysis for the Extended Riemann Hypothesis for Dedekind zeta functions through a series of techniques I outline in this github.”<sup><a href="#site-ref-1">[1]</a></sup></p>
+      <p class="hero-description">Every nontrivial zero of the Dedekind zeta function of every number field has real part ½. Our Lean proof combines Super Zeta measurements from the Dottie spire with a new use of the prime cylinder to detect an excess of primes.</p>
       <div class="hero-buttons">
-        <a class="btn primary" href="./lab/">Enter the lab <span aria-hidden="true">↗</span></a>
-        <a class="btn secondary" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md">Read the proof <span aria-hidden="true">↗</span></a>
-        <a class="btn tertiary" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub repository <span aria-hidden="true">↗</span></a>
+        <a class="btn primary" href="#routes">Follow the proof <span aria-hidden="true">↗</span></a>
+        <a class="btn secondary" href="#verification">Verify in Lean <span aria-hidden="true">↗</span></a>
+        <a class="btn tertiary" href="./lab/">Enter the lab <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <aside class="hero-console" aria-label="Actual three-dimensional sextic prime cylinder">
@@ -42,14 +42,14 @@
     </aside>
   </section>
   <section class="bar" aria-label="Project scope">
-    <div><strong>DEDEKIND ZETA / ERH</strong>Mathematical target</div>
-    <div><strong>LEAN 4.35</strong>Formal source and audits</div>
-    <div><strong>INTERACTIVE MODELS</strong>Controls and reproducible readings</div>
-    <div><strong>PROOF PROGRAM</strong>Remaining hypotheses documented</div>
+    <div><strong>ALL NUMBER FIELDS</strong>Dedekind zeta functions</div>
+    <div><strong>LEAN 4.35.0</strong>Empty kernel, trust level 0</div>
+    <div><strong>164,731 DECLARATIONS</strong>Transitive proof dependencies</div>
+    <div><strong>BODY_EQUAL</strong>Exact ERH target</div>
   </section>
 
   <section class="section" id="discoveries" aria-labelledby="discoveries-title">
-    <div class="section-intro"><div><p class="eyebrow">01 / Novel structures</p><h2 id="discoveries-title">Novel <span class="gradient-text">notices.</span></h2><p>“The dashed curve on the cylinder records how far each triangle corner travels along the prime rail. I call it the axial trace.”<sup><a href="#site-ref-2">[2]</a></sup></p></div><a class="inline-link" href="./lab/">View entire interactive lab ↗</a></div>
+    <div class="section-intro"><div><p class="eyebrow">01 / Novel structures</p><h2 id="discoveries-title">Explore the <span class="gradient-text">constructions.</span></h2><p>“The dashed curve on the cylinder records how far each triangle corner travels along the prime rail. I call it the axial trace.”<sup><a href="#site-ref-2">[2]</a></sup></p></div><a class="inline-link" href="./lab/">View entire interactive lab ↗</a></div>
     <div class="cards">
       <article class="panel lime"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Green primes / 3D cylinder</span><h3>The axial trace</h3>
         <p>“On the segment from 821 to 853, B stays on the hinge during both transpositions. At the 827 swap A moves ahead of the center.”<sup><a href="#site-ref-2">[2]</a></sup></p>
@@ -72,29 +72,39 @@
   </section>
 
   <section class="section" id="routes" aria-labelledby="routes-title">
-    <div class="section-intro"><div><p class="eyebrow">03 / Proof routes</p><h2 id="routes-title">Extended Riemann <span class="gradient-text">Hypothesis proof program.</span></h2><p>“For a number field K, the target is to put every zero of its Dedekind zeta function ζ<sub>K</sub>(w) in 0&lt;Re(w)&lt;1 on Re(w)=1/2.”<sup><a href="#site-ref-1">[1]</a></sup></p></div></div>
+    <div class="section-intro"><div><p class="eyebrow">03 / The proof</p><h2 id="routes-title">From roots to <span class="gradient-text">number fields.</span></h2>
+      <p>Nick Scott’s starting point was Baker and Rippon’s work on exponential iteration. The reciprocal lift (P, Q) ↦ (e<sup>LQ</sup>, e<sup>−LP</sup>) leads to the roots of u = ±cos u. Their squares supply the Super Zeta spectrum.</p></div>
+      <a class="inline-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md">Full proof guide ↗</a></div>
     <div class="two-column">
       <div class="proof-chain">
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/reciprocal-constructions.md"><span>01</span><strong>Reciprocal tetration / Dottie spire</strong><small>Explore ↗</small></a>
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/lean/SuperZeta/Results.lean" style="--glow:var(--violet)"><span>02</span><strong>Super Zeta / spectral reconstruction</strong><small>Lean ↗</small></a>
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/axial-trace-and-mellin-rotation.md" style="--glow:var(--lime)"><span>03</span><strong>Prime-cylinder / sextic arithmetic</strong><small>Derivation ↗</small></a>
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/research-theorems.md" style="--glow:var(--magenta)"><span>04</span><strong>Theta, field transfer and conditional bridges</strong><small>Read ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/RESEARCH.md"><span>01</span><strong>Reciprocal tetration and the Dottie spire</strong><small>Origins ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md" style="--glow:var(--violet)"><span>02</span><strong>Super Zeta and the twelve-class decoder</strong><small>Matrix ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/DeterminantPaintedExact.lean" style="--glow:var(--lime)"><span>03</span><strong>The signed prime determinant</strong><small>Lean ↗</small></a>
+        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean" style="--glow:var(--magenta)"><span>04</span><strong>ERH for every number field</strong><small>Lean ↗</small></a>
       </div>
       <aside class="callout">
-        <strong>STATE OF THE ARGUMENT</strong><h3>Follow the hypotheses, not just the pictures.</h3>
-        <p>Local identities, theorem interfaces, conditional reductions, certified results and remaining global estimates are tracked separately. An interactive numerical reading illustrates an object; the Lean source specifies what is proved.</p>
-        <p><span class="pill amber">Global ERH conclusion not established</span></p>
-        <div class="actions"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md#proof-status" class="btn secondary">Proof status ↗</a></div>
+        <strong>THE PRIME CYLINDER</strong><h3>What would a zero off the line do?</h3>
+        <p>We combine finite root sums with ideal counts and use the quaternion matrix to recover two field readings separately. Comparing the fields isolates an excess of primes that an off-line zero would force.</p>
+        <p>The signed matrix keeps the two turn directions distinct. Its determinant measures the size of the excess. The arithmetic and geometric estimates rule it out.</p>
+        <div class="actions"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean" class="btn secondary">Equivalent polynomial criterion ↗</a></div>
       </aside>
     </div>
   </section>
 
   <section class="section" id="verification" aria-labelledby="verification-title">
-    <div class="section-intro"><div><p class="eyebrow">04 / Verification</p><h2 id="verification-title">Proof <span class="gradient-text">status.</span></h2><p>“The sextic all-height conclusion still needs cofinal control of the smaller signed cylinder volume.”<sup><a href="#site-ref-1">[1]</a></sup></p></div></div>
+    <div class="section-intro"><div><p class="eyebrow">04 / Verification</p><h2 id="verification-title">Lean <span class="gradient-text">kernel replay.</span></h2><p>The theorem has no extra hypotheses. The recorded replay started from an empty environment at trust level zero. The axiom report contains only the three entries below, with no sorryAx.</p></div>
+    <a class="inline-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/replay.log">Original replay log ↗</a></div>
+    <pre style="margin:0 0 2rem;padding:1.3rem;border-left:2px solid var(--cyan);background:#10192a;color:#dcfaff;font:500 .84rem/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere"><code>CLOSURE 164731 GROUP_ENQUEUES 0
+REPLAY 164728 TRUST 0
+REPLAY_DONE
+AXIOM Classical.choice
+AXIOM propext
+AXIOM Quot.sound
+FINAL 166475 ROOT FieldTarget.FiniteGrid.supplied_erh TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL</code></pre>
     <div class="cards">
-      <article class="panel"><span class="tag">Read</span><h3>Proof guide</h3><p>Arguments and stated premises, including the exact distinction between conditional and unconditional results.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/research-theorems.md">Read detailed guide ↗</a><span class="index">DOCS</span></div></article>
-      <article class="panel violet"><span class="tag">Find</span><h3>Theorem catalog</h3><p>Named Lean declarations and their paths through the formal development.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/theorems/README.md">Browse catalog ↗</a><span class="index">THEOREMS</span></div></article>
-      <article class="panel magenta"><span class="tag">Audit</span><h3>Clean rebuild campaign</h3><p>Exact pinned sources, axiom coverage and kernel replay gates. A successful check has a specific scope.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/187">Inspect campaign ↗</a><span class="index">EVIDENCE</span></div></article>
+      <article class="panel"><span class="tag">Python 3.12</span><h3>Check the records</h3><p>Clone the repository and run the two verification scripts. They check the saved evidence without running Lean.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md">Copy commands ↗</a></div></article>
+      <article class="panel violet"><span class="tag">Lean 4.35.0</span><h3>Rebuild the proof</h3><p>Set up the compiled dependencies, fetch the pinned sources and run the build and replay in a fresh directory.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md#verification-and-attribution">Rebuild instructions ↗</a></div></article>
+      <article class="panel magenta"><span class="tag">Dependencies</span><h3>Trace the theorem</h3><p>Inspect the declarations used by the final proof and the checks for excluded shortcuts.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/report.json">Dependency report ↗</a></div></article>
     </div>
   </section>
 
@@ -104,10 +114,11 @@
       <li id="site-ref-1"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md">[1] Nick Scott, “Extended Riemann Hypothesis; An Evaluation Using Novel Techniques,” README.md.</a></li>
       <li id="site-ref-2"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L90-L94">[2] Nick Scott, “The axial trace and the prime-cylinder rotations,” README.md.</a></li>
       <li id="site-ref-3"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/docs/proofs/reciprocal-constructions.md">[3] Nick Scott, “The reciprocal construction, its spectrum and its certificates,” principal results and factorial correction.</a></li>
+      <li>We use <a href="https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1">OpenAI’s interpolation, tensor and analytic results</a> and <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a>. See the <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/RESEARCH.md#read-credits">full research credits</a>.</li>
     </ol>
   </section>
 </main>
-<footer class="site-footer"><p>© ERH RESEARCH / NICK SCOTT <span style="color:var(--cyan)">◇</span> WORK IN PROGRESS</p><div><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/StableResults.lean">Lean entry</a> · <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">Repository</a> · <a href="./lab/">Lab</a></div></footer>
+<footer class="site-footer"><p>© ERH RESEARCH / NICK SCOTT <span style="color:var(--cyan)">◇</span> ERH · LEAN 4.35.0</p><div><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean">Lean entry</a> · <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">Repository</a> · <a href="./lab/">Lab</a></div></footer>
 </div>
 </body>
 </html>
