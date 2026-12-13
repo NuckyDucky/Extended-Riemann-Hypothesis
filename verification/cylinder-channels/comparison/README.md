@@ -20,6 +20,8 @@ The [focused trust-zero replay](positive/evidence/focused-replay.log) checked 16
 
 With [narrower imports](axis/evidence/sources.json), the [second replay](axis/evidence/selected-replay.log) checked 165,163 declarations across 5,523 modules. The [selected graph](axis/evidence/selected-report.json) imports 874 OpenAI modules and reaches 19,445 declarations in 840 of them. The [path index](axis/atlas.py) gives a witness for each of those 840 modules.
 
+[AxisSigned](axis/collision/README.md) replaces three binary fan modules and the original pulse module. The [source graph](axis/collision/evidence/manifest.json) imports 870 OpenAI modules, and the [proof](axis/collision/evidence/report.json) reaches 836 of them. Within the full proof, the implication uses 341 of those modules and the construction adds 495 more. The [separate conditional build](axis/collision/evidence/receiver.json) assumes the criterion and reaches 340 OpenAI modules from 355 imports. The [replay](axis/collision/evidence/replay.log) checked 165,134 declarations.
+
 ## From the project to a prime test
 
 * [CommutatorSums](source/CommutatorSums.lean), [CommutatorSelect](source/CommutatorSelect.lean) and [CommutatorField](source/CommutatorField.lean) implement the subgroup test.

@@ -8,6 +8,8 @@ A later [all-field comparison](comparison/positive/README.md#four-proofs-of-the-
 
 [AxisCylinder](comparison/axis/source/AxisCylinder.lean#L21) uses the [mean over a relative layer](comparison/axis/source/AxisLayer.lean#L92) for the general lift. A [family of polynomials](comparison/axis/source/AxisGaussianPass.lean#L79) transfers a positive mean to a single direction on a regular band. See [the proof and dependency audit](comparison/axis/README.md), the stock [trust-zero replay](comparison/axis/evidence/replay.log) and the [replay with narrower imports](comparison/axis/evidence/selected-replay.log).
 
+[AxisSigned](comparison/axis/collision/README.md) uses a signed binary construction and a sparse price test. Its [replay](comparison/axis/collision/evidence/replay.log) checked 165,134 declarations across 5,520 modules.
+
 ## What the matrix measures
 
 For an unramified prime, the row is indexed by the residue $1,5,7,11$ modulo 12 and the arithmetic kind identity, swap or turn. The three entries before twisting are total mass, permutation sign and signed Euler trace. In that order the three rows are $(1,1,-2)$, $(1,-1,0)$ and $(1,1,1)$. [CylinderTwelve](source/CylinderTwelve.lean) verifies $M=Q\otimes A$ and

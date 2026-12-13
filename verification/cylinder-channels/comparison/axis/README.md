@@ -66,6 +66,8 @@ The [theorem paths](evidence/selected-values.json) show the twelve-class row ide
 
 ## What Lean used
 
+The later [AxisSigned](collision/README.md) proof uses the selected sources below as its starting point. It retains [OpenAI math](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1) for substantial parts of the argument and gives an exact [failure criterion](collision/source/AxisSigned.lean#L41) for the sparse tests and checks the resulting all-field theorem in a [separate replay](collision/evidence/replay.log).
+
 | Build | OAI modules imported | OAI modules in proof | OAI names in proof | All modules in proof | All declarations in proof |
 |---|---:|---:|---:|---:|---:|
 | [FocusedCylinder](../positive/README.md) | 1,003 | 914 | 21,049 | 5,598 | 167,132 |
