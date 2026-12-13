@@ -1,0 +1,47 @@
+name: Cylinder channels and one-sided prime windows
+on:
+  push:
+    branches: [research/erh-cylinder-channels-20261212]
+    paths:
+      - '.github/workflows/cylinder-channels.yml'
+      - 'verification/cylinder-channels/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '2'
+  PYTHONDONTWRITEBYTECODE: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+jobs:
+  windows:
+    name: Six enclosures and two independent integrations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/cylinder-channels
+      - run: python3 -B -X utf8 verification/cylinder-channels/verify.py --windows
+  mathlib:
+    name: Mathlib-only proofs with kernel replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/cylinder-channels
+            verification/full-rebuild
+            verification/stable-prime-horn-all-ranks
+      - uses: ./verification/full-rebuild
+      - name: Verify pinned Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Strict Lean build plus independent kernel replay
+        run: lake env python3 -B -X utf8 verification/cylinder-channels/verify.py --mathlib
