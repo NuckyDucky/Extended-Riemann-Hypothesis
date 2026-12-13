@@ -139,6 +139,13 @@ def check_cylinder():
     o=delta['OAI']
     assert o['removed']==o['added']==0 and o['sameDeclarationPairs'] is True
     assert o['setSha256'][0]==o['setSha256'][1] and counts['OAI']['sameDeclarationPairs'] is True
+    cert=check_trace('certified',keep+[ns+'CylinderDirect.boundary',ns+'CylinderDirect.lift_of_exact',
+                   ns+'RelativeGrid.records',ns+'CylinderCertified.checks_of_one',
+                   ns+'CylinderCertified.of_checks','FieldTarget.FixedDottieMesh.checked_grid_sound',
+                   'FieldTarget.FixedDottieMesh.zero_free_rectangle',ns+'RelativeSelector.relative_excess'],
+                   list(d['denyNames'])+[ns+'CylinderDirect.supplied_erh',ns+'CylinderDirect.upper',
+                   ns+'CylinderDirect.strip',ns+'CylinderDirect.upper_of_bound'])
+    assert [t['target'] for t in cert['targets']]==[ns+'CylinderCertified.supplied_erh']
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
