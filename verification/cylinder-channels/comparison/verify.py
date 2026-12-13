@@ -146,6 +146,16 @@ def check_cylinder():
                    list(d['denyNames'])+[ns+'CylinderDirect.supplied_erh',ns+'CylinderDirect.upper',
                    ns+'CylinderDirect.strip',ns+'CylinderDirect.upper_of_bound'])
     assert [t['target'] for t in cert['targets']]==[ns+'CylinderCertified.supplied_erh']
+    par=check_trace('parity',keep+['FieldTarget.CylinderDyadic.'+k for k in
+          ('imbalance','dyadic_identity','sensor_pos','real_nonzero')]+[
+          ns+'CylinderParity.rational',ns+'CylinderParity.upper',ns+'RelativeSelector.signal',
+          ns+'CylinderDirect.boundary',ns+'CylinderDirect.lift_of_exact',ns+'RelativeGrid.records',
+          ns+'CylinderCertified.checks_of_one',ns+'CylinderCertified.of_checks',
+          'FieldTarget.FixedDottieMesh.checked_grid_sound','FieldTarget.FixedDottieMesh.zero_free_rectangle'],
+          list(cert['denyNames'])+[oai+'riemannZeta_real_ne_zero',ns+'RelativeERH.rational',
+          ns+'RelativeSelector.rational_excess',ns+'CylinderDirect.lower',ns+'CylinderCertified.upper',
+          ns+'CylinderCertified.supplied_erh','FieldTarget.CylinderComparison.all_late'])
+    assert [t['target'] for t in par['targets']]==[ns+'CylinderParity.supplied_erh']
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
