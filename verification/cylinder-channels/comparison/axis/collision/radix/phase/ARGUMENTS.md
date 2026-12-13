@@ -2,7 +2,7 @@
 
 A zero can be detected by counting primes. The hard part is that a nonreal zero can give a tiny oscillation whose sign changes. A real leading term needs a separate sign argument. The proof has to find a whole family of places where the oscillation has the right sign, then show that **this same family** would let us do something impossible with finite data.
 
-This guide follows two arguments in order. The [matrix and relative-quotient implementation](rooted/README.md) gives the complete Lean proof in the Super Zeta coordinate. [Part I](#part-i-the-original-comparison) explains [OpenAI's proof][main]. [Part II](#part-ii-the-super-zeta-and-prime-cylinder-route) follows the Super Zeta observations, the arithmetic cylinder and the field tower in this repository. [The correspondence](#what-has-to-match) explains which arguments can be used directly and where the hypotheses change. The [255-file source index](roles.md) opens the supporting code for the construction of the example. It covers one branch of the proof.
+This guide follows two arguments in order. The [matrix and relative-quotient implementation](rooted/README.md) gives the Lean proof in the Super Zeta coordinate. The [convergent series proof](series/README.md) starts one step earlier, with sums over the actual squared roots and ideal norms. [Part I](#part-i-the-original-comparison) explains [OpenAI's proof][main]. [Part II](#part-ii-the-super-zeta-and-prime-cylinder-route) follows the Super Zeta observations, the arithmetic cylinder and the field tower in this repository. [The correspondence](#what-has-to-match) explains which arguments can be used directly and where the hypotheses change. The [255-file source index](roles.md) opens the supporting code for the construction of the example. It covers one branch of the proof.
 
 ## The comparison on one page
 
@@ -164,6 +164,14 @@ $$
 
 We use continuation when $0<\Re s<1/2$. The factor $A(s)$ is nonzero there. The [multiplicity calculation][multiplicity] uses the nonzero derivative of $s\mapsto2s$ to preserve the order. Thus a contact $S(s)=E(s)$ of order $h$ corresponds to a zero of exactly that order at $z=2s$. The critical line becomes $\Re s=1/4$. The pole lies at $s=1/2$.
 
+How much of that function must we know? [SeriesData](series/SeriesData.lean) starts with convergent sums. In the same strip, count integral ideals by norm, $I_K(s)=\sum_{m\ge1}a_K(m)m^{-2s}$. With $n_K=[K:\mathbb Q]$, form
+
+$$
+V_K(s)=\left(\frac{S(s)-E(s)}{I_{\mathbb Q}(s)}\right)^{n_K}(2s-1)I_K(s).
+$$
+
+For the rationals this is $(2s-1)(S(s)-E(s))$. The root sum theorem gives the ratio $A(s)$ because $I_{\mathbb Q}(s)=\zeta(2s)\ne0$ in this strip. The continuation of $(z-1)\zeta_K(z)$ at $z=2s$, multiplied by $A(s)^{n_K}$, therefore furnishes an entire function with these values. Even agreement at points accumulating at $1/2$ from the right determines it uniquely. The identity theorem applies to the entire difference after the pole has been removed. [The sample theorem](series/SeriesTower.lean) allows any finite accumulation point, and each candidate can have its own set of samples.
+
 The roots also provide a clock. The [neutral return](../../../../source/SpireCalibration.lean) has multiplier one and log pitch $\sin d$. Reconstruct $d$ in the limit from two sums of arbitrarily ordered, commonly scaled nonreal observations. Use that estimate to set a frequency for twelve slots. At the ideal phase the discrete Fourier response of a slot is one there and zero elsewhere. Threshold its real part at $1/2$. With finitely many tests, continuity gives [one sufficiently late observation count](../../../../source/SpireProjection.lean) that decodes every slot, even with errors tending to zero.
 
 ### 2. Identify the field reading that has the required residue
@@ -174,7 +182,7 @@ $$
 D_K(s)=A(s)^{n_K}\zeta_K(2s).
 $$
 
-This normalization extends the corrected rational reading. It uses the Dedekind continuation as field input. The rational root list alone has not supplied the splitting of primes in every field.
+In the series proof this is the [unique function selected by the data](series/SeriesData.lean) divided by $2s-1$, with the [relative order](series/SeriesChannel.lean) taken on a punctured neighborhood. This normalization extends the corrected rational reading. It uses the Dedekind continuation as field input. The rational root list alone has not supplied the splitting of primes in every field.
 
 For an embedding $k\hookrightarrow K$ with $K$ Galois over the rationals, let $t=[K:k]$ and $L$ be the nonidentity automorphisms fixing $k$. For $t>1$ there are $t-1$ of them. Form the **relative reading**
 
@@ -289,6 +297,8 @@ The crossing and mirror also have their own inputs outside these 255. For exampl
 The [empty-environment replay](evidence/replay.log) reports `BODY_EQUAL` for `ExtendedRiemannHypothesis.Statement`, a closure of 163,444 declarations and only `propext`, `Classical.choice` and `Quot.sound`. The phase build imports 798 upstream modules, with 760 contributing reachable declarations. The proof uses the Super Zeta observations for calibration and the normalized order difference for the analytic step. The relative quotient above explains that difference in the doubled coordinate. The phase trace itself does not certify a new field root spectrum or an independent proof of the compression theorem.
 
 The [quotient build](rooted/verify_rooted.py) first forms the cylinder matrix obstruction directly from the patch, two cuts and host. It then proves the all-field quarter-line statement and returns to the standard variable. Its [trace](rooted/evidence/report.json) reaches 163,545 declarations in 5,447 modules, including the relative-order calculation, the cylinder matrix product and the same 760 OpenAI modules. Its [separate empty-environment replay](rooted/evidence/replay.log) passes at trust zero with the same three axioms. The proof uses the continued root function. The original convergent-series formula is proved separately in [RootedOrders](rooted/RootedOrders.lean).
+
+The [series proof](series/README.md) puts the convergence argument inside the all-field proof. Its [trace](series/evidence/report.json) follows the proof from `Series.supplied_erh` to `SuperZeta.UnitSpectrum.root_hasSum` through uniqueness and calibration. It also follows the matrix product to the twelve-class row identity. The [replay](series/evidence/replay.log) checks a closure of 164,516 declarations across 5,477 modules with the same three axioms and returns `BODY_EQUAL`. The 760 contributing OpenAI modules are unchanged. This version changes how we obtain and use the field function.
 
 For reproduction see [the phase commands](README.md#what-the-proof-uses) and [the quotient commands](rooted/README.md#evidence). The saved-report check, a build from source and replaying the proof terms are separate operations.
 
