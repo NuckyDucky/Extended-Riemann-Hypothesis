@@ -4,6 +4,8 @@
 
 **[From convergent root samples to every number field](verification/cylinder-channels/comparison/axis/collision/radix/phase/series/README.md)** traces how the convergence theorem for the squared Dottie roots enters the proof alongside arithmetic data from each field.
 
+**[How much of a root sum is enough?](verification/cylinder-channels/comparison/axis/collision/radix/phase/prefix/README.md)** explains why infinitely many finite prefixes of the conjugate root sums and ideal counts suffice when the exact entire correction is supplied at the sampling points.
+
 <a name="abstract"></a><a name="introduction"></a>
 
 I propose analysis for the **Extended Riemann Hypothesis for Dedekind zeta functions** through a series of techniques I outline in this GitHub. The technique I refer to is 'tetrational lift', and I will also use a mathematical object called the Dottie spire (a tower that arises from this technique), and the Super Zeta spectrum, the formalization of extending our 'tetrational lift' technique to the complex plane with the ordered pairing $`(P,Q)\mapsto(e^{LQ},e^{-LP})`$. This gives the two phases and the Dottie spire directly.
