@@ -53,7 +53,7 @@ Write \(V=i+j-k\), so \(V^2=-3\). The integer corner calculation gives \(3+3V\) 
 \]
 Each parenthesis denotes one cycle in the displayed order. The earlier class normalization by \(-6\) gives the two cube-root marks \(-h_+=h^4\) and \(-h_-=h^2\). On the six labels the permutation has Euler denominator \((1-z^3)^2\). Here \(z=p^{-w}\) carries the spectral input. Substituting the rotor itself into that polynomial gives \(4\). [Recorded integral marks](../../verification/cylinder-painting-research/CylinderCornerInteraction.lean#L25) · [Exact axis cycles and weighted determinant](../../verification/cylinder-painting-research/CylinderTripletFrames.lean)
 
-For a cycle \(A\mapsto aB,\ B\mapsto bC,\ C\mapsto cA\) with commuting gains, the denominator is \(1-abc\,z^3\). The arithmetic denominator survives on each triplet with \(abc=1\). For nonzero quaternion frames \(q,r,s\), express the same turn \(h\) in each successive frame. Composing in travel order gives \((qhs^{-1})(shr^{-1})(rhq^{-1})=qh^3q^{-1}=-1\), whose conjugation fixes every vector. For independent quaternion gains, the norm records the product of the magnitudes and the ordered product retains the rotation. In particular, \(\log\lVert qr^2s^{-1}\rVert=\log\lVert q\rVert+2\log\lVert r\rVert-\log\lVert s\rVert\). The arithmetic window paint \(S+D V\) has magnitude \(\sqrt{S^2+3D^2}\) and, when nonzero, angle \(\operatorname{atan2}(\sqrt{3}D,S)\) in the plane spanned by \(1,V\). [Window paint and magnitude](cylinder-corner-interactions.md#what-survives-on-the-late-windows)
+For a cycle \(A\mapsto aB,\ B\mapsto bC,\ C\mapsto cA\) with commuting gains, the denominator is \(1-abc\,z^3\). The arithmetic denominator survives on each triplet with \(abc=1\). For nonzero quaternion frames \(q,r,s\), express the same turn \(h\) in each successive frame. Composing in travel order gives \((qhs^{-1})(shr^{-1})(rhq^{-1})=qh^3q^{-1}=-1\), whose conjugation fixes every vector. For independent quaternion gains, the norm records the product of the magnitudes and the ordered product retains the rotation. In particular, \(\log\lVert qr^2s^{-1}\rVert=\log\lVert q\rVert+2\log\lVert r\rVert-\log\lVert s\rVert\). The arithmetic window paint \(S+D V\) has magnitude \(\sqrt{S^2+3D^2}\) and, when nonzero, angle \(\mathrm{atan2}(\sqrt{3}D,S)\) in the plane spanned by \(1,V\). [Window paint and magnitude](cylinder-corner-interactions.md#what-survives-on-the-late-windows)
 
 ## What returns on the two triplets
 
@@ -90,12 +90,12 @@ The bounds assume the actual primes and class labels inside each tested shell. S
 
 ### Repairing the product with a dual coefficient
 
-Let \(u_p=h,h^{-1},-1\) for a positive turn, negative turn, or fixed prime. Then \(16\operatorname{Re}u_p=8,8,-16\), respectively. For each eligible prime set \(a=\lfloor\sqrt p\rfloor^2\) and \(T(p)=\log a+(p-a)/a\). Give the prime the dual quaternion \(u_p(1+\varepsilon\,16T(p)u_p)\), with central \(\varepsilon^2=0\). Write the shell product as \(U+\varepsilon B\). All the marks belong to the plane spanned by \(1,V\) with \(V^2=-3\), so
+Let \(u_p=h,h^{-1},-1\) for a positive turn, negative turn, or fixed prime. Then \(16\Re u_p=8,8,-16\), respectively. For each eligible prime set \(a=\lfloor\sqrt p\rfloor^2\) and \(T(p)=\log a+(p-a)/a\). Give the prime the dual quaternion \(u_p(1+\varepsilon\,16T(p)u_p)\), with central \(\varepsilon^2=0\). Write the shell product as \(U+\varepsilon B\). All the marks belong to the plane spanned by \(1,V\) with \(V^2=-3\), so
 \[
  U^{-1}B=16\sum_{x/2<p\le x}T(p)u_p,\qquad
- \widehat S(x)=\operatorname{Re}(U^{-1}B).
+ \widehat S(x)=\Re (U^{-1}B).
 \]
-Multiplying the dual factors in either order gives the same two components. To form the real estimate, a bin with center \(a\) needs only \(\sum c_p\) and \(\sum c_p(p-a)\), where \(c_p=16\operatorname{Re}u_p\). One logarithm per occupied square bin suffices. [Dual product implementation and arithmetic checks](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_dual_triplet_gains.py)
+Multiplying the dual factors in either order gives the same two components. To form the real estimate, a bin with center \(a\) needs only \(\sum c_p\) and \(\sum c_p(p-a)\), where \(c_p=16\Re u_p\). One logarithm per occupied square bin suffices. [Dual product implementation and arithmetic checks](../../verification/formal-target-integration/evidence/liu-step5-20261210/check_dual_triplet_gains.py)
 
 For an integer \(p\ge1\), \(p-a\le2\sqrt a\). The rational logarithm enclosure gives \(0\le T(p)-\log p\le(p-a)^2/(pa)\le4/p\). The reciprocal sum of **all** integers in \((x/2,x]\) is at most one. Thus at **every cutoff**, with any permitted assignment of the prime labels,
 \[

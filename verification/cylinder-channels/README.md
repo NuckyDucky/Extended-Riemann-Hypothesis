@@ -7,7 +7,7 @@ This checkpoint isolates the remaining arithmetic estimate in the degree-24 cyli
 For an unramified prime, the row is indexed by the residue $1,5,7,11$ modulo 12 and the arithmetic kind identity, swap or turn. The three entries before twisting are total mass, permutation sign and signed Euler trace. In that order the three rows are $(1,1,-2)$, $(1,-1,0)$ and $(1,1,1)$. [CylinderTwelve](source/CylinderTwelve.lean) verifies $M=Q\otimes A$ and
 
 $$
-\frac{M M^\mathsf{T}}{24}=\operatorname{diag}(1/n_i),
+\frac{M M^\mathsf{T}}{24}=\mathrm{diag}(1/n_i),
 \qquad (n_{\rm id},n_{\rm swap},n_{\rm turn})=(1,3,2).
 $$
 
