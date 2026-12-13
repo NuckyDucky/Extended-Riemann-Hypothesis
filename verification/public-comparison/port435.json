@@ -92,6 +92,17 @@
    ]
   ]
  },
+ "OAI.NumberTheory.Transcendence.Arith.Local.StdEmb": {
+  "before": "d591b3268436c6f83e748f76ba2ca529fada7e9f29722c314c9a833cb680f2e3",
+  "after": "fcc4a4a1bbbb2e779538e53ff59ab83ea0621873a582886ad4fbf8eede032008",
+  "edits": [
+   [
+    7,
+    7,
+    "\nimport Mathlib.Algebra.MvPolynomial.Cardinal\nimport Mathlib.RingTheory.Algebraic.Cardinality\n"
+   ]
+  ]
+ },
  "OAI.NumberTheory.Transcendence.Arith.Place.Defs": {
   "before": "b65ad7b0d0d2e70a3ca3b509b42be906c24a6bdd585edf8fa6ae6543a3d88466",
   "after": "51601e1f5573459a16319aeaa4ae7d4df296c89124675483182df5717cedfad7",
@@ -130,6 +141,87 @@
    ]
   ]
  },
+ "OAI.NumberTheory.Transcendence.Curves.Cover.Descent": {
+  "before": "a8291918870533639f6146c6e59f0fd9fa232a25cf1f5cf69975bfd57cfc397e",
+  "after": "86d434b2153b6565c78adfbd57c7289aeea3ceae2d7e34d822005f74e1b1bd91",
+  "edits": [
+   [
+    8991,
+    9058,
+    "  refine ⟨_, ?_, fun i => (fun s => ρ i (FundamentalGroup.fromPath (b.gen x s)), label i), ?_⟩\n"
+   ],
+   [
+    9259,
+    9326,
+    "    have h := DFunLike.congr_fun (DFunLike.congr_fun he (FundamentalGroup.fromPath γ)) (e i z)\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Curves.Localization.CarrierSpec": {
+  "before": "6c1b084b26ca016eea9b8feef53b2d24f4d67003973705b86fc4a95914744407",
+  "after": "92e0ece654b82c358502de60b2b4d09c8ec71a71476a739d611dbd496877cc2d",
+  "edits": [
+   [
+    7,
+    7,
+    "\nimport Batteries.Data.Fin.Fold\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Curves.Localization.Packet": {
+  "before": "db9eb46a48c91252e1a62aea6910841894bd3cace0aae4d834388d2dbf7d8599",
+  "after": "197d068e1515d3e97da63fb1d9c8771983f2a909ae666d6b7e757aef4485400c",
+  "edits": [
+   [
+    8949,
+    8949,
+    "  haveI := FiniteDimensional.complete ℂ E\n"
+   ],
+   [
+    9427,
+    9427,
+    "  haveI := FiniteDimensional.complete ℂ E\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Curves.Localization.Trace": {
+  "before": "e50f3dbb2d4d0496eca7ed452cc48ca94f3cf2a428a92c5fff4e9c6beece33c5",
+  "after": "48aa2563d73cc77f54c913729645e90f5afeedc709d32406baef39fc92aa884c",
+  "edits": [
+   [
+    12070,
+    12070,
+    "  haveI := FiniteDimensional.complete ℂ M\n"
+   ],
+   [
+    13496,
+    13496,
+    "  haveI := FiniteDimensional.complete ℂ M\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Curves.Localization.Uniformization": {
+  "before": "2393169a1192871a45262933c1225619c4f120c089e625dc0f73d78bd0473d88",
+  "after": "96e8f1103b9eb1934123911a7d85838cde03b728d92db24fdad18ce7727275f2",
+  "edits": [
+   [
+    7,
+    7,
+    "\nimport Mathlib.LinearAlgebra.Complex.FiniteDimensional\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Curves.Localization.Weight": {
+  "before": "08cdf493b216918cec2b1dd03dcea5dfe6dbaa99c4ca31df8ed94a1b29be8805",
+  "after": "d006d0d4fcdfe5a0ad0091a7f884e415d0fc32e0ed10abcc56dce5bfff51d0a0",
+  "edits": [
+   [
+    7,
+    7,
+    "\nimport Mathlib.Analysis.Complex.RemovableSingularity\n"
+   ]
+  ]
+ },
  "OAI.NumberTheory.Transcendence.Curves.Paths.BasisSpec": {
   "before": "4341cbf1081f0978052d99a0c4af8845bba9f1e60be75e4b822b3859815b8ece",
   "after": "8fe7671ff2af210a83df30d2340b4da4edc71bf5e5f67394898e80d10e89d8dc",
@@ -148,6 +240,27 @@
     1413,
     1499,
     "  exact LoopChar.ext fun p => congrArg Multiplicative.toAdd (DFunLike.congr_fun he (FundamentalGroup.fromPath p))\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Curves.Paths.Graph": {
+  "before": "db6a73f17d15fb204164a0f8651ab7c8e87515cb32a248af1cf35d2c046ab5fb",
+  "after": "2590e8aa6e85730dc2669a24641547296e8977297c3eda8c69e94a7aac9fe737",
+  "edits": [
+   [
+    7335,
+    7404,
+    "  refine ⟨⟨fun {x y} q => FundamentalGroup.fromPath (((p x).trans q).trans (p y).symm), ?_⟩, ?_⟩\n"
+   ],
+   [
+    7424,
+    7473,
+    "    apply (CategoryTheory.End.homEquiv (X:=FundamentalGroupoid.mk o)).injective\n    change Path.Homotopic.Quotient.trans ((p x).trans (a.trans b)) (p z).symm =\n      Path.Homotopic.Quotient.trans (((p x).trans a).trans (p y).symm) (((p y).trans b).trans (p z).symm)\n"
+   ],
+   [
+    7540,
+    7666,
+    "    have := congrArg (fun g => ((p x).symm.trans (FundamentalGroup.toPath g)).trans (p y)) h\n    simpa [Path.Homotopic.Quotient.trans_assoc, FundamentalGroup.toPath, FundamentalGroup.toArrow,\n      FundamentalGroup.fromPath, FundamentalGroup.fromArrow] using this\n"
    ]
   ]
  },
@@ -253,6 +366,60 @@
    ]
   ]
  },
+ "OAI.NumberTheory.Transcendence.Curves.RCost.Height": {
+  "before": "ebdc28170f4bd3b6c22b2872e19e9bf99a2c339fc9c8d04ebaecf689a76c419f",
+  "after": "e204c8045f40e7fe11f343187f25de48c875d125113c97ea7204bedd57211e38",
+  "edits": [
+   [
+    20426,
+    20426,
+    "set_option synthInstance.maxHeartbeats 200000\n\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Deep.Et.EtO": {
+  "before": "1f09d55a0ad1e9f07c3ba493c9dcde38de4c72636b61294f942c5518f9e8faa6",
+  "after": "22bb343cf89f8e5d8bc8257c72b614a155c3917d0518d0677bf8c2ef42657df4",
+  "edits": [
+   [
+    293,
+    293,
+    "import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Geo.Betti.Path": {
+  "before": "da8cbe757ad3a03a502c271a19979a2945cfb7f053b7b38bf8743a3bcc3f5990",
+  "after": "0deff8a3217b9164f191bb9014fae001ae9a734341dc9a1e17b751cc6ad8c90e",
+  "edits": [
+   [
+    10978,
+    11116,
+    "lemma loopClass_surjective : Function.Surjective (loopClass (x := x)) := fun q => by\n  obtain ⟨p,hp⟩ := Quotient.exists_rep (FundamentalGroup.toPath q.toMul)\n  exact ⟨p, congrArg (fun a => Additive.ofMul (FundamentalGroup.fromPath a)) hp⟩\n"
+   ],
+   [
+    13581,
+    13581,
+    "  apply (show Function.Injective (fun q : Additive (FundamentalGroup X o) => q.toMul.toPath) from\n    fun _ _ h => congrArg (fun c => Additive.ofMul (FundamentalGroup.fromPath c)) h)\n"
+   ],
+   [
+    14017,
+    14017,
+    "  apply (show Function.Injective (fun q : Additive (FundamentalGroup X o) => q.toMul.toPath) from\n    fun _ _ h => congrArg (fun c => Additive.ofMul (FundamentalGroup.fromPath c)) h)\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Geo.Betti.Turn": {
+  "before": "5fce133a3308c74f96ad610428bb8ae57552f975d76bdeac0130b75eaa417081",
+  "after": "3a34868efc3ef369869bd8befcea7571a7ac9ff91531441a9f65653a6884a54e",
+  "edits": [
+   [
+    8319,
+    8373,
+    "      exact congrArg (fun a => Additive.ofMul (FundamentalGroup.fromPath a))\n        (Quotient.sound (homotopic_iff_wind.mpr h) : Path.Homotopic.Quotient.mk p = .mk q)\n"
+   ]
+  ]
+ },
  "OAI.NumberTheory.Transcendence.Geo.Cx.Actions": {
   "before": "3437b7a1d82ac366bf628c480b9edbe0f98b0236bb281f1b9e8a389d75a053a7",
   "after": "e9e9eb4e427d9730ec8cb4a4df972ae511000a37f3b2fd98bf376d6fec82a692",
@@ -276,6 +443,44 @@
     5052,
     5102,
     "    (X.smulEnd R r).asHom = X.smulMap r := rfl\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.Geo.Point.Aff": {
+  "before": "e1b157e85927a064940bea424c9715b1f92eb690262e845bb47fd26d98b4fc59",
+  "after": "746b6273552097673b3316e26d03cf9304edbbe1f1d24dbbcb3b07663164454d",
+  "edits": [
+   [
+    7,
+    7,
+    "\npublic import Mathlib.RingTheory.FiniteStability\n"
+   ],
+   [
+    1870,
+    1916,
+    "  AlgHom.toRingHom_injective (Sp.pre_map _)\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.MixedTate.Actor.Proof": {
+  "before": "e71f8d8fc741f58051d797228b7949e072e3cee3c23a83028d3b67414213c258",
+  "after": "a152647013202223b7ac145ac890bda0c23ca5efb6a329d96b845748ac71c2cc",
+  "edits": [
+   [
+    2788,
+    2822,
+    "      from DFunLike.congr_fun e (FundamentalGroup.fromPath p)\n"
+   ]
+  ]
+ },
+ "OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogDeriv": {
+  "before": "0c0fb76065b2909ac94b47c8254152029ba83b410e809d281872fdd7593222e9",
+  "after": "32a90e8f0e1a0afc788fcf0f226f2bf3f5410b5fa0f5cecbaaceac2494875659",
+  "edits": [
+   [
+    7,
+    7,
+    "\nimport Mathlib.Analysis.Calculus.UniformLimitsDeriv\n"
    ]
   ]
  },

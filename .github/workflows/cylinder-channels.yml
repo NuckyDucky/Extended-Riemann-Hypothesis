@@ -24,6 +24,8 @@ jobs:
           sparse-checkout: |
             verification/cylinder-channels
       - run: python3 -B -X utf8 verification/cylinder-channels/verify.py --windows
+      - name: Check the paired root interval at one half
+        run: python3 -B -X utf8 verification/cylinder-channels/comparison/half_example.py 4096
       - name: Check linked proof records and hashes
         run: python3 -B -X utf8 verification/cylinder-channels/comparison/verify.py
   mathlib:
@@ -49,3 +51,28 @@ jobs:
         run: |
           lake env python3 -B -X utf8 verification/cylinder-channels/verify.py --mathlib
           lake env python3 -B -X utf8 verification/cylinder-channels/comparison/verify.py --mathlib
+
+  spectrum:
+    name: Paired Super Zeta series on Re s greater than zero
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lean-ideal73/SuperZeta
+            stable-ports/lean-ideal73/SuperZeta
+            stable-ports/lean/SuperZeta
+            verification/cylinder-channels
+            verification/full-rebuild
+            verification/stable-prime-horn-all-ranks
+      - uses: ./verification/full-rebuild
+      - name: Verify pinned Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Build original spectrum and replay the half-pole proofs
+        run: lake env python3 -B -X utf8 verification/cylinder-channels/comparison/replay_spectrum.py

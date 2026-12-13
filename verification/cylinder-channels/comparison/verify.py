@@ -26,7 +26,29 @@ def assertions(n,log):
     for (name,axioms),q in zip(rows,names,strict=True):
         assert name==q or name.endswith('.'+q),(name,q)
         assert {x.strip() for x in axioms.split(',') if x.strip()}<=allow,(name,axioms)
+def check_fresh(stem, module, target):
+    meta=json.loads(read(base/f'evidence/{stem}.json'))
+    log=read(base/f'evidence/{stem}.log')
+    assert meta['status']=='PASS' and meta['exitCode']==0
+    assert meta['version']==source['compiler']
+    assert meta['target']==target and meta['module']==module
+    assert meta['inputs']['root'][module][module+'.olean']==records[module]['oleanSha256']
+    for key,filename in [('script','fresh_replay.py'),('driver','Fresh.lean'),('helper','dependencies.py')]:
+        data=read(base/'audit'/filename)
+        assert meta['normalizedInputs'][key]==sha(data.encode())
+    assert sha(log.encode())==meta['normalizedLogSha256']
+    assert meta['log'] in {sha(log.encode()),sha(log.replace('\n','\r\n').encode())}
+    assert set(meta['axioms'])==set(re.findall(r'^AXIOM (.*)$', log, re.M))<=allow
+    assert log.startswith(f"CLOSURE {meta['closureCount']} ")
+    assert " TRUST 0\nREPLAY_DONE\n" in log and meta['rootCheck']==log.splitlines()[-1]
+    assert meta['rootCheck'].startswith(f"FINAL {meta['finalCount']} ROOT {target} TYPE ")
+    assert meta['rootCheck'].endswith(' BODY_EQUAL')
+    assert all(re.fullmatch('[a-f0-9]{64}',meta[k]) for k in
+        ['objectInventorySha256','unabridgedSha256','closureSha256'])
+    print('Verified stored trust-zero record',module,meta['closureCount'],'declarations')
 def audit():
+    check_fresh('fresh','DerivedComparisonERH','FieldTarget.PrimePairs.DerivedComparisonERH.supplied_erh')
+    check_fresh('fresh-half','OddHoffman','SuperZeta.OddScale.half_spectrum')
     report=read(base/'evidence/lean-reports.txt')
     assert report.splitlines()[0]==source['compiler']
     found={p.stem for d in ('source',) for p in (base/d).glob('*.lean')}
@@ -50,7 +72,7 @@ def audit():
     print('Local record and normalized source check passed',len(order),'modules',source['checks'],'reports')
     print('Mathlib-only subset',len(subset),'modules')
     return order,subset
-def replay(order):
+def replay(order, export=None):
     exe=Path(subprocess.check_output(['lean','--print-prefix']).decode().strip())/'bin'/('lean.exe' if os.name=='nt' else 'lean')
     version=subprocess.check_output([exe,'--version']).decode().strip()
     assert '4.35.0' in version and 'eb6cafb7290e8bd5f2937522d8d804f58f02bafc' in version,version
@@ -75,6 +97,9 @@ def replay(order):
                                 check=True,stdout=subprocess.PIPE)
             assert run.stdout.decode().strip()=='KERNEL_REPLAY '+n,n
             print('KERNEL_REPLAY',n,flush=True)
+        if export is not None:
+            import shutil
+            shutil.copytree(tmp,export,dirs_exist_ok=True)
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Python assertions must be enabled')
     parser=argparse.ArgumentParser(description=__doc__)

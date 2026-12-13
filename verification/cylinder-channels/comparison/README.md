@@ -33,6 +33,31 @@ Run `python3 -B -X utf8 verify.py` here to check the source hashes, declaration 
 
 The trace can be regenerated from those compiled roots with `python3 audit/dependencies.py --lean-path "$LEAN_PATH" --module DerivedComparisonERH --target FieldTarget.PrimePairs.DerivedComparisonERH.supplied_erh --positive-control FieldTarget.PrimePairs.PositiveSelection.selects --label local`. Its search follows declaration dependencies, including proofs. The stored excerpts omit the long per-module counts.
 
+### Independent replay from an empty environment
+
+I checked the [assembled field theorem](evidence/fresh.json) from an empty Lean kernel environment with trust level zero. The [log](evidence/fresh.log) records 371,338 reachable declarations and 374,365 final declarations including generated constants. The root's type and proof body agree with the input. The [driver](audit/Fresh.lean) checks all resulting axioms. I include hashes for the long closure and module inventory. The ordinary verification command validates the stored report against the recorded object hash.
+
+To repeat the kernel check, use the actual Lean binary and compiled import roots. For the field theorem run the following commands from here.
+
+```sh
+python3 -B audit/fresh_replay.py --lean "$(lean --print-prefix)/bin/lean" --lean-path "$LEAN_PATH"
+python3 -B audit/fresh_modules.py --lean "$(lean --print-prefix)/bin/lean" --lean-path "$LEAN_PATH"
+```
+
+### Half-integer experiment
+
+The [half-spectrum replay](evidence/fresh-half.json) began with an empty kernel at trust level zero. The [log](evidence/fresh-half.log) shows the same proof body after replaying the 135,865 declarations in its closure. The [precise statement](source/OddHoffman.lean) includes both residues, the band limit, joint independence of the corrected family and simultaneous selection. The proof uses the pinned joint Hoffman theorem. The pole calculation itself is in [OddHalf](source/OddHalf.lean) and [OddCutoff](source/OddCutoff.lean).
+
+Run `python3 -B half_example.py 4096` for the [worked example](Applications.md). From the repository root use `lake env python3 -B verification/cylinder-channels/comparison/replay_spectrum.py` for the original spectral sources and the analytic proofs. Their [input manifest](evidence/spectrum.json) identifies each version. For the algebraic independence result first build the [Hoffman comparison group](../../public-comparison/) as in the public comparison workflow. In a Lake environment with that group's object directory on `LEAN_PATH`, run the following from this directory. Choose an unused output directory.
+
+```sh
+python3 -B replay_spectrum.py --hoffman --save-objects "$PWD/half-objects"
+python3 -B audit/fresh_replay.py --lean "$(lean --print-prefix)/bin/lean" --lean-path "$PWD/half-objects:$LEAN_PATH" --module OddHoffman --target SuperZeta.OddScale.half_spectrum --label half
+python3 -B audit/fresh_modules.py --lean "$(lean --print-prefix)/bin/lean" --lean-path "$PWD/half-objects:$LEAN_PATH" --label half
+```
+
+These examples use absolute object paths and the POSIX path separator. Include the toolchain's `lib/lean` directory for the module inventory. The ordinary spectrum workflow and the public comparison workflow use module replay.
+
 ## Attribution
 
 The upstream source is [OpenAI math at 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis). The public [port recipe](../../public-comparison/) pins the upstream build. The modified selection arguments identify their source files in their headers. Those headers retain the original build directory reference. The distributed copy of the upstream license is [UPSTREAM-LICENSE](UPSTREAM-LICENSE).
