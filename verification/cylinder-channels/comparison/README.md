@@ -2,6 +2,8 @@
 
 This directory records a Lean 4.35 assembly of the project's supplied ERH statement and its consequences for the cylinder. The proof uses substantial external results. The scope of each input matters when comparing approaches.
 
+For the half-integer examples beginning at the pole, the exact prime product, and the return to L-functions, see [Reading a number from a theorem](Applications.md).
+
 ## From the project to a prime test
 
 * [CommutatorSums](source/CommutatorSums.lean), [CommutatorSelect](source/CommutatorSelect.lean) and [CommutatorField](source/CommutatorField.lean) implement the subgroup test.
