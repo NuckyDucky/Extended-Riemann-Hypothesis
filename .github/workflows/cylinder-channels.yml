@@ -24,6 +24,8 @@ jobs:
           sparse-checkout: |
             verification/cylinder-channels
       - run: python3 -B -X utf8 verification/cylinder-channels/verify.py --windows
+      - name: Check linked proof records and hashes
+        run: python3 -B -X utf8 verification/cylinder-channels/comparison/verify.py
   mathlib:
     name: Mathlib-only proofs with kernel replay
     runs-on: ubuntu-24.04
@@ -44,4 +46,6 @@ jobs:
           lake exe cache get Mathlib
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
       - name: Strict Lean build plus independent kernel replay
-        run: lake env python3 -B -X utf8 verification/cylinder-channels/verify.py --mathlib
+        run: |
+          lake env python3 -B -X utf8 verification/cylinder-channels/verify.py --mathlib
+          lake env python3 -B -X utf8 verification/cylinder-channels/comparison/verify.py --mathlib
