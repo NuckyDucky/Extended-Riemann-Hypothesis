@@ -43,7 +43,7 @@ At $m=853$ the ratio is $126259078261/500042736769$. The counts balance after we
 [PowerCylinder](source/PowerCylinder.lean) proves the ratio identity for every shell. For $\varepsilon>0$, [PowerRadical](source/PowerRadical.lean) takes the rational abc bound as input. It gives a constant $K>0$ uniform in $m$ and $k$. For $k\ge1$ and $A\ne B^2$,
 
 $$
-\operatorname{rad}(|A^k-B^{2k}|)\ \ge\
+\mathrm{rad}(|A^k-B^{2k}|)\ \ge\
 \frac{(\max(A,B^2)^k/K)^{1/(1+\varepsilon)}}{AB}.
 $$
 
@@ -56,7 +56,7 @@ Here the radical counts each distinct prime factor once. Taking powers leaves th
 In the ordered test, the four mass, four parity and four trace coordinates share one offset from the closed right cut. [TraceEvery](source/TraceEvery.lean) gives the following order of choices. Fix $0<\delta<1/1000$, $B>0$ and $\ell>0$. Beyond one time threshold, every time $T$, every choice of places $P$ and every natural separation $H$ satisfy
 
 $$
-B\cdot\operatorname{test}(P,\operatorname{cutoff}(T),H,T,\operatorname{radius}(T,\delta),\ell)
+B\cdot\mathrm{test}(P,\mathrm{cutoff}(T),H,T,\mathrm{radius}(T,\delta),\ell)
 \le \frac{\ell^2}{2}e^{2\delta T}.
 $$
 
