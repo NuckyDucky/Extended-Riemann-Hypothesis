@@ -34,6 +34,8 @@ The [local Lean 4.35 reports](verification/cylinder-channels/comparison/evidence
 
 I can also start at $\mathbb Q$ and move up one field at a time. Once I know the result for the field below, I only have to [test nonidentity automorphisms fixing that field](verification/cylinder-channels/comparison/source/RelativeSelect.lean) in the next Galois field. The same [prime comparison](verification/cylinder-channels/comparison/source/CylinderComparison.lean) rules out the excess. [RelativeERH.supplied_erh](verification/cylinder-channels/comparison/source/RelativeERH.lean) carries that argument through the descent. Its [282,032-declaration trace](verification/cylinder-channels/comparison/evidence/relative_checks.json) and module replay use compiled imports. The empty-environment replay linked above covers the first proof.
 
+I can now put [one signed two-by-two matrix](#one-signed-matrix-at-an-exact-precision) at the degree-24 step. [CylinderERH.supplied_erh](verification/cylinder-channels/comparison/source/CylinderERH.lean#L79) proves the same supplied statement for every number field. The [tower argument](verification/cylinder-channels/comparison/source/PaintedTower.lean#L44) uses the relative prime comparison below the cylinder and again in larger Galois fields before descent. [The proof and its checks](verification/cylinder-channels/comparison/README.md#the-signed-determinant-at-degree-24)
+
 I can check a disk by [testing a triangular matrix](verification/cylinder-channels/comparison/source/DiskMatrixComplete.lean). The inner disk has to be clear. Zeros may still lie between it and the outer measuring circle. For a [finite Dottie grid](verification/cylinder-channels/comparison/source/FixedDottieTwoGrid.lean) I can use one row count $m$ and one cutoff $2^m$ for every address, with a separate rational inverse at each address. [How a relative prime bound supplies the grid records](verification/cylinder-channels/comparison/source/RelativeGrid.lean)
 
 For the abelian step, the linked rational Dirichlet theorem and the checked cyclotomic transfer prove Dedekind RH for every abelian Galois extension of $\mathbb Q$, including the sextic's quadratic base $\mathbb Q(\sqrt{-23})$. The linked field proofs and the 1,027-declaration cylinder audit report only `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorryAx` or project-declared axioms in the checked dependencies. [Abelian results](stable-ports/validation/prime-cylinder/DirectAbelianScope.lean#L8) · [Abelian proof audit](verification/stable-discriminant23/named-proofs.log) · [Cylinder proof audit](validation/prime-cylinder/cylinder-audit-replay.txt)
@@ -246,6 +248,21 @@ Suppose the rank of a nonsingular square integer matrix drops by $r$ modulo $p$.
 Now turn it around. Give $p$ one diagonal slot for every unit of rank loss I want at $p$. Those slots cost exactly $r\log p$ and cause no loss at the other primes. [This attains the least possible height](verification/cylinder-channels/comparison/source/DeterminantCopies.lean). With the [rounded prime weights](verification/cylinder-channels/comparison/source/DeterminantBand.lean) I get an equivalence between a strict bound on a finite band and the existence of an integer precision and a matrix passing the rank and height tests.
 
 In the [degree-24 compositum](verification/cylinder-channels/comparison/source/RelativeUpperEmbedding.lean) both turn directions have the same local weight at every prime. One matrix can therefore serve both on that band. The [passage to Dottie grid records](verification/cylinder-channels/comparison/source/DeterminantLayer.lean) uses the bound at all sufficiently late scales for each choice of scale parameters, the analytic Frobenius input and the result for the field below. [Dependency trace for the grid step](verification/cylinder-channels/comparison/evidence/determinant_layer.json)
+
+### One signed matrix at an exact precision
+
+Can I choose the precision **before** I know which part of the band I’m going to use? Every prime visible at any allowed dilation satisfies $p\le B=m^2b^{102}$. I take $N=24(B!)^2$. Then $p^2$ divides $(B!)^2$, so [rounding up and rounding down give the same exponent](verification/cylinder-channels/comparison/source/DeterminantPaintedExact.lean#L32). This is a large but [explicit choice for the whole scale](verification/cylinder-channels/comparison/source/DeterminantScale.lean#L20).
+
+For each retained prime I put $p^{N(p-1)/(2p^2)}$ in the right or left product, $R$ or $L$, according to its turn. Both products are odd. That gives me the [integer matrix](verification/cylinder-channels/comparison/source/OrientedPrimeTable.lean#L20)
+
+$$
+M=\frac12\begin{pmatrix}R+L&L-R\\ L-R&R+L\end{pmatrix},
+\qquad \det M=RL.
+$$
+
+The determinant tells me how much I spent. The matrix still tells me which way the prime turned. Modulo $p$ it kills $(1,-1)$ for a right turn and $(1,1)$ for a left turn. [Reading the two adjacent marks](verification/cylinder-channels/comparison/source/PaintedOrientedCap.lean#L45)
+
+[My estimate](verification/cylinder-channels/comparison/source/CylinderERH.lean#L42) gives one auxiliary prime $q$. For every choice of scale parameters, at every sufficiently late scale I can choose **one dilation for every painting** so that $\log\det M<N((\log q)/24+b/m)$. Equality fails the test. A [missed disk upstairs](verification/cylinder-channels/comparison/source/PaintedTower.lean#L33), with the field below already checked, would force failure at every dilation on arbitrarily late scales. That is where the matrix enters the field proof.
 
 ### Which primes survive the inversion
 
