@@ -269,5 +269,6 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','-X','utf8',str(base/'positive/verify.py')],check=True)
     subprocess.run([sys.executable,'-B','-X','utf8',str(base/'axis/verify.py')],check=True)
     subprocess.run([sys.executable,'-B','-X','utf8',str(base/'axis/collision/check.py')],check=True)
+    subprocess.run([sys.executable,'-B','-X','utf8',str(base/'axis/collision/radix/verify_radix.py')],check=True)
     order,subset=audit()
     if options.mathlib or options.linked:replay(subset if options.mathlib else order,options.save_objects)

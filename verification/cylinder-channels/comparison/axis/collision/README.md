@@ -4,6 +4,8 @@
 
 The proof separates two jobs. **A zero forces a failing test. A signed digit construction supplies a successful test under the same conditions.** The two sides meet in [AxisBudget.Tests](source/AxisBudget.lean). The [kernel replay](evidence/replay.log) checks the assembled theorem.
 
+A [second version](radix/README.md) packs both coordinates into a single residue and reduces the log-width allowance for the carry. It reaches 834 OpenAI modules in its proof and imports 868. Its sources, trace and replay are separate from the original signed build below.
+
 ## The exact test
 
 Fix a Galois number field $K$ and a digit prime $Q$ with underlying prime $q$. Read the quantifiers in order.

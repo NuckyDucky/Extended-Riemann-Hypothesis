@@ -109,7 +109,8 @@ def check_build(rows, files, changed=CHECK):
         total += count
         assert count > 0 and data['axiomAudit'] == f'AXIOM_ALLOWLIST_PASS {count}'
         assert data['replay'] == 'KERNEL_REPLAY ' + n
-    print('SIGNED_BUILD_PASS' if changed == CHECK else 'RECEIVER_BUILD_PASS', len(rows), 'module replays,', total, 'axiom reports')
+    label = 'SIGNED' if changed == CHECK else ('RECEIVER' if changed == RECEIVER else 'RADIX')
+    print(label + '_BUILD_PASS', len(rows), 'module replays,', total, 'axiom reports')
 
 
 def driver():
@@ -251,7 +252,7 @@ def show(r, label):
             print(kind, x, '[' + m + ']')
 
 
-def trace(path, modules):
+def trace(path, modules, extra_paths=()):
     names, owners, edges, body, kinds = [], [], [], [], []
     with path.open(encoding='utf8') as f:
         assert sorted(json.loads(next(f))) == common.ALLOWED
@@ -305,7 +306,7 @@ def trace(path, modules):
             if j not in parent:
                 queue.append(j)
                 parent[j] = i
-    for n in wanted():
+    for n in [*wanted(), *extra_paths]:
         i = index[n]
         assert i in parent and kinds[i] == 'theorem', n
         chain = []
@@ -325,7 +326,7 @@ def trace(path, modules):
                 comparison=common.comparison(common.upstream(loaded), a | b))
 
 
-def check_report(r, names):
+def check_report(r, names, extra_paths=()):
     assert r['target'] == TARGET and r['traceSha256'] == inputs.sha(driver())
     assert r['axioms'] == common.ALLOWED and r['excluded'] == exclude()
     sections = [set(x) for x in r['split'].values()]
@@ -346,12 +347,12 @@ def check_report(r, names):
         steps = lookup(r, m)
         assert steps[0] == [-1, 'root', TARGET, ROOT] and steps[-1][-1] == m
         assert all(n[1] in ('value','kernel') for n in steps[1:])
-    assert set(r['paths']) == set(wanted())
+    assert set(r['paths']) == set(wanted()).union(extra_paths)
     for n, steps in r['paths'].items():
         assert steps[0] == [TARGET, ROOT] and steps[-1][0] == n
         assert not {k for k, _ in steps}.intersection(exclude())
         assert all(m in names or m == 'CylinderTwelve' for _, m in steps), n
-    print('SIGNED_TRACE_PASS', r['parts']['supplied_erh'], len(wanted()), 'paths,',
+    print('SIGNED_TRACE_PASS', r['parts']['supplied_erh'], len(r['paths']), 'paths,',
           len(exclude()), 'named exclusions,', len(r['split']['providedOnly']), 'construction only')
 
 
@@ -404,7 +405,7 @@ def receipt(folder, r, rows, order, recorded):
     return info, log
 
 
-def rebuild(work, order, files, lean):
+def rebuild(work, order, files, lean, evidence=E, extra_paths=()):
     inputs.materialize(work, order, files, lean, True, False, True)
     prefix = Path(subprocess.check_output([lean, '--print-prefix'], text=True).strip()).resolve()
     exe = prefix / 'bin' / ('lean.exe' if os.name == 'nt' else 'lean')
@@ -418,9 +419,9 @@ def rebuild(work, order, files, lean):
     (audit / 'SignedPaths.lean').write_text(driver(), encoding='utf8')
     subprocess.run([exe, '-j1', '--tstack=65536', '-DwarningAsError=true', '-DautoImplicit=false',
                     'SignedPaths.lean'], cwd=audit, env=env, check=True)
-    r = trace(audit / 'signed-graph.ndjson', order)
-    check_report(r, order)
-    expected = common.read(E / 'report.json')
+    r = trace(audit / 'signed-graph.ndjson', order, extra_paths)
+    check_report(r, order, extra_paths)
+    expected = common.read(evidence / 'report.json')
     for key in ['closureDigest', 'parts', 'split', 'target', 'axioms', 'excluded', 'comparison', 'constructionEntries', 'sufficientNames', 'sufficientDigest']:
         assert r[key] == expected[key], key
     args = ['--label', 'signed', '--lean', str(exe), '--lean-path', env['LEAN_PATH']]
