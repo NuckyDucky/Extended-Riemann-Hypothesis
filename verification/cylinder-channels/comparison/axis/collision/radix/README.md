@@ -4,6 +4,8 @@ This version keeps the [signed proof](../README.md) and changes the two ends of 
 
 The [two-input proof](interfaces/README.md) isolates the mirror and crossing estimates. The [vertical transport proof](strip/README.md) supplies both and removes the general flat-width construction from the closed theorem. Its [kernel replay](strip/evidence/replay.log) checks the same field statement.
 
+The [integer mask proof](square/README.md) keeps the binary tables and reduces one coefficient per column. Its [kernel replay](square/evidence/replay.log) checks the closed field theorem after removing the intermediate complex approximation and table conversion.
+
 ## Encode first, lift once
 
 Fix a digit prime with underlying rational prime $q$, log cost $c$ and width constant $C>0$. Let $x$ and $y$ be residues modulo $q^m$ and $q^e$, using their least nonnegative representatives. Form
