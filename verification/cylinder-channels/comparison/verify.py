@@ -156,6 +156,7 @@ def check_cylinder():
           ns+'RelativeSelector.rational_excess',ns+'CylinderDirect.lower',ns+'CylinderCertified.upper',
           ns+'CylinderCertified.supplied_erh','FieldTarget.CylinderComparison.all_late'])
     assert [t['target'] for t in par['targets']]==[ns+'CylinderParity.supplied_erh']
+    check_erh_replay('fresh-parity','CylinderParity',par)
     print('Verified stored comparison traces and the signed matrix example')
 
 def audit():
