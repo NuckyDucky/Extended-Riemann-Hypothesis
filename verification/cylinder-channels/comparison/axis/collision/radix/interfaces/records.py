@@ -81,9 +81,14 @@ def check_trace(v, r, order):
         assert steps[0] == [-1, 'root', v.TARGET, v.ROOT] and steps[-1][-1] == m
         assert all(k in ('kernel', 'value') and n not in v.EXCLUDE for _, k, n, _ in steps[1:])
     assert set(r['paths']) == set(v.WATCH)
+    external = getattr(v, 'EXTERNAL_PATHS', {})
+    assert external.keys() <= set(v.WATCH)
     for n, steps in r['paths'].items():
         assert steps[0] == [v.TARGET, v.ROOT] and steps[-1][0] == n
-        assert all(x not in v.EXCLUDE and (m in objects or m == 'CylinderTwelve') for x, m in steps)
+        assert all(x not in v.EXCLUDE and (m in objects or m == 'CylinderTwelve'
+                   or external.get(x) == m) for x, m in steps)
+        if n in external:
+            assert steps[-1][1] == external[n]
     print(v.LABEL + '_TRACE_PASS', len(r['paths']), 'theorem paths,', v.DECLS, 'declarations,',
           len(common.upstream(order)), 'OpenAI imports,', v.PROOF, 'OpenAI proof modules')
 

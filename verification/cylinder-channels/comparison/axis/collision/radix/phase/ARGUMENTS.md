@@ -1,8 +1,8 @@
 # From a zero to a contradiction, twice
 
-A zero can be detected by counting primes. The hard part is that a zero far up the critical strip gives a tiny oscillation. Its sign changes. The proof has to find a whole family of places where the oscillation has the right sign, then show that **this same family** would let us do something impossible with finite data.
+A zero can be detected by counting primes. The hard part is that a nonreal zero can give a tiny oscillation whose sign changes. A real leading term needs a separate sign argument. The proof has to find a whole family of places where the oscillation has the right sign, then show that **this same family** would let us do something impossible with finite data.
 
-This guide follows two arguments in order. [Part I](#part-i-the-original-comparison) explains [OpenAI's proof][main]. [Part II](#part-ii-the-super-zeta-and-prime-cylinder-route) follows the Super Zeta observations, the arithmetic cylinder and the field tower in this repository. [The correspondence](#what-has-to-match) explains which arguments can be used directly and where the hypotheses change. The [255-file source index](roles.md) opens the supporting code for the construction of the example. It covers one branch of the proof.
+This guide follows two arguments in order. The [matrix and relative-quotient implementation](rooted/README.md) gives the complete Lean proof in the Super Zeta coordinate. [Part I](#part-i-the-original-comparison) explains [OpenAI's proof][main]. [Part II](#part-ii-the-super-zeta-and-prime-cylinder-route) follows the Super Zeta observations, the arithmetic cylinder and the field tower in this repository. [The correspondence](#what-has-to-match) explains which arguments can be used directly and where the hypotheses change. The [255-file source index](roles.md) opens the supporting code for the construction of the example. It covers one branch of the proof.
 
 ## The comparison on one page
 
@@ -55,7 +55,7 @@ The smooth excess has room for $2b/m$. A mesh on the logarithmic circle and simu
 
 A label $e$ in a finite set $E$ chooses a state. A view $V$ says which states a site in the plane can distinguish. A shared label tensor enforces agreement of the local copies. Products combine independent labels. A local restriction permits a change of coordinates using only what is available at the site. A price assigns an additive logarithmic cost to products and is monotone under these operations. The plane here describes where information is held. It is separate from the complex plane of zeta zeros.
 
-Choose a large principal degree-one digit prime, with residue field $\mathbb F_q$, a balanced generator and reductions at successive powers. Write $P_0$ for the characteristic-zero price, $P_q$ for its compatible reduction, $L$ for the lower-cost signals and $y$ for $n>0$ outputs. The final view $V^+$ adds the low residues and the output vector at $(1/100,0)$. The [quantity being compared][gain] is
+Choose a large principal degree-one digit prime, with residue field $\mathbb F_q$, a balanced generator and reductions at successive powers. Write $P_0$ for the characteristic-zero price, $P_q$ for its compatible reduction, $L$ for the lower-cost signals and $y$ for $n>0$ outputs. The final view $V^+$ adds each low residue at its assigned site and the output vector at $(1/100,0)$. The [quantity being compared][gain] is
 
 $$
 G=\frac{P_q(V^+)-P_0(V)-\mathrm{charge}(L)}{n}.
@@ -63,7 +63,7 @@ $$
 
 The subtraction matters. For instance a copied label supplied at the start belongs in the initial price. The low signals carry their own charge. Gain measures what survives **after** both deductions and division by the number of lanes.
 
-An admissible example has a low-signal budget of $m^2b^{50}$ per lane with polynomial size bounds. The output width is at most $m c_Q+C\sqrt{\log m}$, where $c_Q$ comes from the generator. It must pass a universal [spectral test][tag] of depth $m$ at horizontal coordinate one. This test is a rule for propagating information about sums and products. The arithmetic argument later realizes it at finite places.
+An admissible example has a low-signal budget of $m^2b^{50}$ per lane with polynomial size bounds. The output width is at most $m c_Q+C\sqrt{\log m}$, where $c_Q=\log q/n_K$. A width bound $h$ means that the absolute value at every complex embedding is at most $e^h$. Balancing a generator has a separate additive width allowance. It must pass a universal [spectral test][tag] of depth $m$ at horizontal coordinate one. This test is a rule for propagating information about sums and products. The arithmetic argument later realizes it at finite places.
 
 ### 4. Why the price can see arithmetic
 
@@ -107,7 +107,7 @@ Here $P_0,P_1$ inside the integral denote coordinates, and $\omega$ is the angul
 
 **Splitting.** New labels used to split a signal may leak information. For this reason the comparison for an extension must remain valid in every later context. Glue two extensions over their common old label using all compatible pairs. Costs then telescope up to the sum of the two errors. A binary split puts two summands on opposite sides of a wall. Iterating splits across a fan keeps the pieces local while charging for the extension. Read [the fan construction][fan] alongside [the project split](../../source/AxisReflection.lean).
 
-**Mirror.** Take a vector over $\mathbb F_q$ known at one set of sites, and a permutation known at a second set. Reveal the permuted vector at $(-1,1)$. Unfold the plane into two pages glued at the controls. In tensor powers, shuffle the lanes and group words of the same type. Matching the words through the permutation gives a wire comparison. After subtracting the permutation's own cost, the normalized prices have a limit. Fitting the two pages and comparing widths bounds the increment from below. For sufficiently many lanes the [mirror estimate][mirror] is at least
+**Mirror.** Take a vector over $\mathbb F_q$ known at one set of sites, and a permutation known at a second set. Reveal the permuted vector at $(-1,1)$. Unfold the plane into two pages glued at the controls. In tensor powers, shuffle the lanes and group words of the same type. Matching the words through the permutation gives a wire comparison. First subtract the permutation's cost to form the twist limit. For the mirror increment subtract the entire base view, including the unpermuted vector. The limit is taken for $(P_q(\mathrm{after})-P_q(\mathrm{base}))/(n\log q)$. Fitting the two pages and comparing widths bounds the increment from below. For sufficiently many lanes the [mirror estimate][mirror] is at least
 
 $$
 n\log q\left(\int_{0<P_0<P_1}(P_1-P_0)\,d\omega-\frac5T\right).
@@ -115,11 +115,11 @@ $$
 
 Truncating at $P_1=TP_0$ costs at most $4/T$. Passing to large finite lane counts uses the remaining $1/T$. The proof requires $T$ and the holding sets to satisfy the mirror geometry conditions.
 
-**Low digits.** The [digit contract][digit] keeps an observable $o$ and a tagged output $z$ separate. The first needs an expensive residue read. The second must pass the spectral test. Their discrepancy $z-\beta_j o$ modulo $q^N$ must be freely readable on $F$, where $\beta_j$ is the generator at depth $j$. Confusing a tag with ordinary divisibility would skip this condition.
+**Low digits.** The [digit contract][digit] keeps an observable $o$ and a tagged output $z$ separate. The first needs an expensive residue read. The second must pass at depth $m$ on $P_0=1$ with $1.9\le P_1\le3.1$. Their discrepancy $z-\beta_j o$ modulo $q^N$ must be freely readable on $F$, where $\beta_j$ is the generator at depth $j$. Confusing a tag with ordinary divisibility would skip this condition.
 
 One [implementation][foundation] carries a leading representative $a$ together with $b+\alpha a$. Subtracting $\alpha$ times the leading part recovers $b$. Multiplication runs in both coordinates. A slope constraint selects the part of the product needed at the next degree. In the [two branches][fork] the terms $bv$ and $av$ leave $(b-a)v$ up to error already deep enough in the filtration. Iteration raises the desired signal to a power of $q$, which fixes its residue in $\mathbb F_q$. Supporting lines to a convex profile locate where the discarded parts are deep enough. This is a local statement on the allowed sector.
 
-The probe calculation prices the surviving part. Condition on the input, vary the output profile by a scalar and call the cost $E(t)$. Before a threshold the conditioning pays for the read. Just past it, completing the permuted vector would incur the mirror cost. The difference of the two bounds is a lower bound on a secant slope. Convexity carries that bound to the required depth $\tau$. After subtracting the conditioning cost, [saturation][saturation] requires
+The probe calculation prices the surviving part. Condition on the input, vary the output profile by a scalar and call the cost $E(t)$. Before a threshold the conditioning pays for the read. Just past it, the read plus the price of completing the permuted vector must pay the mirror cost. The difference of the two bounds is a lower bound on a secant slope. Convexity carries that bound to the required depth $\tau$. After subtracting the conditioning cost, [saturation][saturation] requires
 
 $$
 \mathrm{readCost}_q(o\bmod q,\tau F)
@@ -141,7 +141,7 @@ $$
 -\frac{2(2D+\log q)}{N-j+1}.
 $$
 
-On adding one digit, the short exact sequence from residues modulo $q^{j+1}$ to residues modulo $q^j$ isolates the new layer. Conditional on the old residue, the carry can translate the new layer. The triangular estimate bounds how much that translation can hide. The known discrepancy permits replacement of $\beta_j o$ by $z$. Extend the old and new contexts independently and update $w$ to $w+z$. This is [the successor proof][step].
+On adding one digit, the short exact sequence from residues modulo $q^{j+1}$ to residues modulo $q^j$ isolates the new layer. Conditional on the old residue, the carry can translate the new layer. The triangular estimate bounds how much that translation can hide. The known discrepancy permits replacement of $\beta_j o$ by $z$. Extend the old and new contexts independently and update $w$ to $w+z$. The tag propagates on $w-y$ over this widened sector. The final sharing and carry argument supplies the tag on $y$ at every momentum with horizontal coordinate one. This is [the successor proof][step].
 
 At $N$, the large term of order $N$ pays for reading and sharing the accumulator. The read profile can be chosen with sufficiently small mass outside the desired sector. What makes the gain grow is the reserve of order $\sqrt{\log m}$ after this cancellation. There is room to pay for the final carry, whose log-width allowance grows like $(\log m)^{1/4}$, and any fixed requested gain. [The construction][lower] chooses a size constant $C$ first, then works for every requested gain at sufficiently late scales.
 
@@ -151,7 +151,7 @@ Choose the field furnished by the zero, then a digit prime with $q>10^6$. Choose
 
 ## Part II. The Super Zeta and prime cylinder route
 
-The published [phase proof](README.md) uses the root observations for the reader and the field zetas for orders. The formulas below put them in common coordinates. The section on verification distinguishes those formulas from the dependencies of this particular compiled proof.
+The [phase proof](README.md) uses the root observations for the reader and the field zetas for orders. [RootedERH](rooted/RootedERH.lean) takes the next step. It uses the corrected root function, a relative quotient and the product of cylinder matrices inside the proof. Follow the same variable through the six steps below.
 
 ### 1. Begin with roots, and keep the correction
 
@@ -212,7 +212,7 @@ $$
 
 For a turn the squared row length is $12$. Multiplying its reading by $2/24$ returns exactly one on the selected turn class. For one specified Frobenius direction, divide the class indicator by two. This gives the correct weight for that direction, and avoids charging both turns to one place. The [spire decoder](../../../../source/SpireTower.lean) restores the original density for every allowed choice of places. The encoder receives the arithmetic label as input.
 
-The [prime-power sieve](../../../../../source/CylinderPrimePowerInversion.lean) answers a separate bookkeeping question. Subtract the even and triple contributions, add back their sixth-power overlap and keep exponents coprime to six. Möbius inversion over the remaining divisors isolates exponent one. This is useful when starting from Euler coefficients. The phase proof starts the analytic comparison with the degree-one prime series already supplied by the zeta lemmas.
+The [prime-power sieve](../../../../../source/CylinderPrimePowerInversion.lean) answers a separate bookkeeping question. Subtract the even and triple contributions, add back their sixth-power overlap and keep exponents coprime to six. Möbius inversion over the remaining divisors isolates exponent one. This is useful when starting from Euler coefficients. The phase and quotient proofs start the analytic comparison with the degree-one prime series already supplied by the zeta lemmas.
 
 ### 4. Convert a surviving zero into a matrix failure
 
@@ -230,7 +230,13 @@ For either turn, excess is equivalent to **failure of this strict inequality for
 
 ### 5. Supply the opposite inequality
 
-The arithmetic labels determine the quantity that must be controlled. To bound it we reuse the information comparison of Part I. Here are the changes that matter in the phase proof.
+The arithmetic labels determine the quantity that must be controlled. To bound it we reuse the information comparison of Part I. The [matrix calculation](rooted/CylinderWire.lean) also supplies the target of the crossing argument. For one class let $v_i=M_i$ and $u_i=m_i M_i/24$, viewed as columns. For words take the products over their letters. The equality $u_x^T v_y=\mathbf 1_{x=y}$ gives matrix units $E_{ab}=v_a u_b^T$. In the cyclic input order $a,b,c,d$,
+
+$$
+\mathrm{tr}(E_{ab}E_{dc})=\mathbf1_{a=c}\mathbf1_{b=d}.
+$$
+
+The [competitors](rooted/CylinderShop.lean) have the form $\mathrm{tr}((T_2^T T_1)(T_4^T T_3))$, with total internal bit width at most $w$. If an injective coding allowed a uniformly accurate list of these products within the [specified budget](rooted/RootedPrice.lean) at all late widths for every accuracy and rate, each list would give the local rule of Part I. Applying both compression phases to the same host gives the odd-integer contradiction. In the reverse direction, two different residue slots of a turn already encode the two values of a bit. See the [full two-way calculation](rooted/README.md#what-cannot-be-bought).
 
 * **From equality to price.** Keep the [integer mask tables](../square/AxisTables.lean). An integer test annihilating every column must annihilate the crossing target. The finite [phase sum](AxisFejer.lean) gives one residue vector for *all* entries at once. [AxisResidue](AxisResidue.lean) converts it to precision $2^{-Aw}$ modulo $2^{Aw}$. This would give the forbidden crossing rule under the tree assumption. The [price construction](../../../source/AxisPricePair.lean) uses tagged pairs to reach the [fixed-radius estimate](../../../source/AxisPriceRadius.lean) and then the [height inequality](../../../source/AxisPricePatch.lean). The cube, diagonal and local-to-global arguments from Part I remain inputs.
 * **From mirror to digit.** For a finite family of sites moving along complete lines at bounded distance from a common moving center, the price $W(t)$ is uniformly bounded above by a sum of radii. Convexity gives $W(v)\le(1-\lambda)W(u)+\lambda W(u+(v-u)/\lambda)$. Let $\lambda$ tend to zero and reverse $u,v$. The [exact transport](../strip/AxisTranslation.lean) places a mixed configuration on the measured page. [The mirror proof](../strip/AxisMirror.lean) combines this with fitting and the twist limit. For the split, one bit $x$ and a fresh $g$ give $t=g+1-x$ and $g+(1-t)=x$. The [cost estimate](../../source/AxisReflectionScalar.lean) is needed as well as the identity. The fan, local pulse and high-digit window then implement the requirements of step 6.
@@ -245,7 +251,7 @@ Second, use that baseline for the much smaller moving surplus $b/m$. Seed an ini
 
 [AxisSparse](../../source/AxisSparse.lean) makes the quantifiers visible. A zero would produce some failing scale for every $k\ge k_0$. Control supplies arbitrarily large $k$ for which all scales pass. Choose such a $k\ge k_0$ and use the very scale selected by the zero. Two unrelated infinite subsequences would not justify this step.
 
-Apply this first over $\mathbb Q$, then over the degree-eight field, then to a fixed turn in the degree-24 field. The resulting order statement supplies the finite [two-moment grid and its exterior condition](../../../../source/CylinderCertified.lean). For an arbitrary number field, pass to a Galois overfield containing the distinguished cylinder field, use the relative mean there and apply the field descent. Reflection handles the left half of the strip. Nonvanishing at and to the right of one is checked separately for the entire pole-removed continuation. This gives the repository's all-field statement.
+Apply this first over $\mathbb Q$, then over the degree-eight field, then to a fixed turn in the degree-24 field. The resulting order statement supplies the finite [two-moment grid and its exterior condition](../../../../source/CylinderCertified.lean). For an arbitrary number field, pass to a Galois overfield containing the distinguished cylinder field, use the relative mean there and apply the field descent. Reflection handles the left half of the strip. Nonvanishing at and to the right of one is checked separately for the entire pole-removed continuation. [RootedTower](rooted/RootedTower.lean) proves both directions between the quarter-line property in the half-strip and the repository's all-field statement.
 
 ## What has to match
 
@@ -263,7 +269,7 @@ Apply this first over $\mathbb Q$, then over the degree-eight field, then to a f
 
 ### What the 255 modules contribute
 
-The six rows partition the [indexed files](roles.md) on the construction side of this particular trace. Shared files are counted once.
+The six rows partition the [indexed files](roles.md) on the construction side of the phase trace. Shared files are counted once.
 
 | Files | Job | What would be missing if omitted |
 |---:|---|---|
@@ -282,7 +288,9 @@ The crossing and mirror also have their own inputs outside these 255. For exampl
 
 The [empty-environment replay](evidence/replay.log) reports `BODY_EQUAL` for `ExtendedRiemannHypothesis.Statement`, a closure of 163,444 declarations and only `propext`, `Classical.choice` and `Quot.sound`. The phase build imports 798 upstream modules, with 760 contributing reachable declarations. The proof uses the Super Zeta observations for calibration and the normalized order difference for the analytic step. The relative quotient above explains that difference in the doubled coordinate. The phase trace itself does not certify a new field root spectrum or an independent proof of the compression theorem.
 
-For reproduction see [the commands and input versions](README.md#what-the-proof-uses). The saved-report check, a build from source and replaying the proof terms are separate operations.
+The [quotient build](rooted/verify_rooted.py) first forms the cylinder matrix obstruction directly from the patch, two cuts and host. It then proves the all-field quarter-line statement and returns to the standard variable. Its [trace](rooted/evidence/report.json) reaches 163,545 declarations in 5,447 modules, including the relative-order calculation, the cylinder matrix product and the same 760 OpenAI modules. Its [separate empty-environment replay](rooted/evidence/replay.log) passes at trust zero with the same three axioms. The proof uses the continued root function. The original convergent-series formula is proved separately in [RootedOrders](rooted/RootedOrders.lean).
+
+For reproduction see [the phase commands](README.md#what-the-proof-uses) and [the quotient commands](rooted/README.md#evidence). The saved-report check, a build from source and replaying the proof terms are separate operations.
 
 [main]: https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Main.lean
 [primes]: https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Theorem.lean
