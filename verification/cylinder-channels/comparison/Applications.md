@@ -31,6 +31,10 @@ The [level geometry](source/OddLevels.lean) gives a [summable difference](source
 
 Run `python3 -B half_example.py 4096` in this directory. I get $0.289888984642\le J(1/2)\le0.290065643518$. With 65,536 levels the interval tightens to $[0.289981554710,0.289992595931]$. In the 4,096-level run, the last 2,048 pairs give a band reading of about $0.31825348$ against $R\approx0.31830989$. The [Python calculation](half_example.py) encloses the finite terms with outward rounding. It also checks the interval against separate numerical quadrature of the Mellin integral. Lean proves the tail inequality and the limits. The numerical calculations run separately.
 
+### What changes when I use the integer grid?
+
+The next [calculation with the same roots](Recovery.md) uses $2(H_{2N}-H_N)$ as the band weight. At $N=32768$ the error in the residue drops by a factor of about 1,500. I derive a product for $d$ from this grid, use the next block to recover the unit of measurement and recover $d$ again from integer moments. The last example removes the real squared root, scrambles the individual nonreal squares and recovers both $d$ and their common complex multiplier.
+
 ### The constant term recovers Euler's constant
 
 With $P_N=d^{-1}+\sum_{n<N}p_n$, the same [cutoff proof](source/OddCutoff.lean) gives

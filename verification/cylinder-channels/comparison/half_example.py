@@ -67,7 +67,7 @@ def exp_point(t):
 
 
 def asin_positive(lo, hi):
-    """Enclose Q*asin(x) for Q*x in [lo, hi] and x² <= 1/2."""
+    """Enclose Q*asin(x) for Q*x in [lo, hi] and x^2 <= 1/2."""
     require(0 < lo <= hi and 2*hi*hi <= Q*Q, "arcsine range")
     a, b = lo, hi
     l, h = lo, hi
@@ -96,7 +96,8 @@ def coordinates(tl, th):
     return cl*rl//Q, up(ch*rh, Q), *asin_positive(al, ah)
 
 
-def level(k):
+def root_box(k):
+    """Enclose x and t of positive level k as (xl, xh, tl, th) in units of 1/Q."""
     # Solve x(t)+asin(t/sinh(t)) = k*pi, k starts at one.
     a, b = 1., log(8*k)+1
     for _ in range(54):
@@ -115,10 +116,15 @@ def level(k):
             # Continuity and the uniqueness theorem pin down the actual level.
             x, y, _, _ = coordinates(tl, th)
             require(0 < x <= y and 0 < tl < th, "positive level")
-            low = 2*x*Q*Q//(y*y+th*th)
-            high = up(2*y*Q*Q, x*x+tl*tl)
-            return low, high
+            return x, y, tl, th
     raise ArithmeticError(f"level {k} sign check failed")
+
+
+def level(k):
+    x, y, tl, th = root_box(k)
+    low = 2*x*Q*Q//(y*y+th*th)
+    high = up(2*y*Q*Q, x*x+tl*tl)
+    return low, high
 
 
 def integral_check(steps=32768):

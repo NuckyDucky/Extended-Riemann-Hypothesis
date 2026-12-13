@@ -32,7 +32,9 @@ def check(hoffman, export=None):
             modules.append(n)
         elif hoffman or n != "OddHoffman":
             raise ValueError(f"unexpected dependency in {n}")
-    assert {"OddCutoff", "OddHalfBracket", "OddRelative", "OddBoundary"} <= set(modules)
+    expected = {"OddCutoff", "OddHalfBracket", "OddRelative", "OddBoundary",
+                "OddTwoGrids", "OddScaleFree", "OddClosure", "OddFirstDigits", "OddShuffledLimit"}
+    assert expected <= set(modules), expected - set(modules)
     if hoffman:
         assert "OddHoffman" in modules
     lean = Path(subprocess.check_output(["lean","--print-prefix"]).decode().strip())/"bin"/(

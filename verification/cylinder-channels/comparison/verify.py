@@ -49,6 +49,12 @@ def check_fresh(stem, module, target):
 def audit():
     check_fresh('fresh','DerivedComparisonERH','FieldTarget.PrimePairs.DerivedComparisonERH.supplied_erh')
     check_fresh('fresh-half','OddHoffman','SuperZeta.OddScale.half_spectrum')
+    check_fresh('fresh-dottie','OddDottieProduct','SuperZeta.RelativeSeries.dottie_product')
+    check_fresh('fresh-roots','OddRootRecovery','SuperZeta.RelativeSeries.root_recovery')
+    check_fresh('fresh-scale','OddScaleFree','SuperZeta.RelativeSeries.scale_free_recovery')
+    check_fresh('fresh-trace','OddTraceExact','SuperZeta.Moments.trace_interval_120')
+    check_fresh('fresh-cosine','OddDottieCheck','SuperZeta.UnitSpectrum.dottie_interval_120')
+    check_fresh('fresh-shuffle','OddShuffledLimit','SuperZeta.Moments.shuffled_limit')
     report=read(base/'evidence/lean-reports.txt')
     assert report.splitlines()[0]==source['compiler']
     found={p.stem for d in ('source',) for p in (base/d).glob('*.lean')}

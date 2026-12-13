@@ -58,6 +58,29 @@ python3 -B audit/fresh_modules.py --lean "$(lean --print-prefix)/bin/lean" --lea
 
 These examples use absolute object paths and the POSIX path separator. Include the toolchain's `lib/lean` directory for the module inventory. The ordinary spectrum workflow and the public comparison workflow use module replay.
 
+### Recovering the real root
+
+[Recovering the real root from the rest of the spectrum](Recovery.md) gives the formulas, commands and finite error bounds. The Dottie reconstructions use the project's spectral results and Mathlib. They do not need the Hoffman, abc or ERH inputs.
+
+| Result | Root declaration | Empty-environment replay |
+|---|---|---|
+| Infinite product over the nonreal pairs | [`dottie_product`](source/OddDottieProduct.lean) | [58,357 declarations](evidence/fresh-dottie.json) |
+| Two consecutive blocks determine the root | [`root_recovery`](source/OddRootRecovery.lean) | [58,532 declarations](evidence/fresh-roots.json) |
+| Unknown real unit of measurement | [`scale_free_recovery`](source/OddScaleFree.lean) | [58,540 declarations](evidence/fresh-scale.json) |
+| Bracket from the 180th inverse moment | [`trace_interval_120`](source/OddTraceExact.lean) | [51,606 declarations](evidence/fresh-trace.json) |
+| Same bracket from the cosine series | [`dottie_interval_120`](source/OddDottieCheck.lean) | [19,794 declarations](evidence/fresh-cosine.json) |
+| Shuffled individual squares and a common complex multiplier | [`shuffled_limit`](source/OddShuffledLimit.lean) | [51,514 declarations](evidence/fresh-shuffle.json) |
+
+Each row gives the size of its own dependency closure. The closures overlap. The [two exact 110-place floor statements](source/OddFirstDigits.lean), the [two-grid equality test](source/OddTwoGrids.lean) and the [moment identities](source/OddClosure.lean) are also in the module replay. The two interval proofs are the roots of the separate decimal replays.
+
+Run `python3 -B test_recovery.py` here for the example tests. For a fresh check of the last row using the pinned Lake environment with Mathlib, run the following commands here. Replace the module and target with the corresponding pair in the table to replay a different result. Use a new label for each report.
+
+~~~sh
+python3 -B replay_spectrum.py --save-objects "$PWD/spectrum-objects"
+python3 -B audit/fresh_replay.py --lean "$(lean --print-prefix)/bin/lean" --lean-path "$PWD/spectrum-objects:$LEAN_PATH" --module OddShuffledLimit --target SuperZeta.Moments.shuffled_limit --label shuffle
+python3 -B audit/fresh_modules.py --lean "$(lean --print-prefix)/bin/lean" --lean-path "$PWD/spectrum-objects:$LEAN_PATH" --label shuffle
+~~~
+
 ## Attribution
 
 The upstream source is [OpenAI math at 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis). The public [port recipe](../../public-comparison/) pins the upstream build. The modified selection arguments identify their source files in their headers. Those headers retain the original build directory reference. The distributed copy of the upstream license is [UPSTREAM-LICENSE](UPSTREAM-LICENSE).

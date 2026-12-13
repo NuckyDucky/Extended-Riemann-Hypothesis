@@ -1,4 +1,4 @@
-# Extended Riemann Hypothesis; An Evaluation Using Novel Techniques
+# Extended Riemann Hypothesis — An Evaluation Using Novel Techniques
 
 <a name="abstract"></a><a name="introduction"></a>
 
@@ -6,7 +6,7 @@ I propose analysis for the **Extended Riemann Hypothesis for Dedekind zeta funct
 
 The Dottie spire is the stack of return-period bands near the fold where the two-step multiplier is one. Super Zeta sums inverse powers of the squared roots of $u=\pm\cos u$ from that condition. Its spectrum has two exact contributions. The half-integer zeros of cosine give ordinary zeta at $w=2s$. The change from the cosine determinant to the determinant of the Dottie roots gives a second function, $J(s;1)$. [Dottie fold](#the-reciprocal-lift-and-dottie-spire) · [Where the two terms come from](#ordinary-zeta-and-the-super-zeta-spectrum)
 
-[**Try the calculation at 853**](#try-the-calculation-at-853) · [Worked examples](docs/proofs/using-the-techniques.md) · [All-field result and dependencies](#proof-status) · [Reproduction](#reproducibility)
+[**Notable novel discoveries**](#notable-novel-discoveries) · [**Recover the Dottie number**](#the-dottie-number-from-the-nonreal-pairs) · [Root recovery recipes](verification/cylinder-channels/comparison/Recovery.md) · [**Try the calculation at 853**](#try-the-calculation-at-853) · [Worked examples](docs/proofs/using-the-techniques.md) · [All-field result and dependencies](#proof-status) · [Reproduction](#reproducibility)
 
 The spire supplies my height-selection rule. I can place the measuring circles at any reference height $T\ge203$. For the archived tests I choose a marked Dottie orbit and ask when its Mellin phase first makes one full turn. That gives me a height. I can rinse and repeat the test at other heights. For each exclusion I need the region to cover the proposed zero and the signed estimates to hold there. [Marked orbit and height](#measuring-circles-and-the-super-zeta-address) · [What excludes a zero](#signed-bounds-on-a-disk)
 
@@ -30,7 +30,7 @@ My all-field Lean result on this branch is [`DerivedComparisonERH.supplied_erh`]
 
 I start with a proposed off-line zero and use the maximal abelian subfield to remove the identity from a sum over the commutator subgroup. What survives is the zero’s multiplicity divided by the field degree. The [selection argument](verification/cylinder-channels/comparison/source/NonidentitySelect.lean) forces excess in the prime reading of a nonidentity element on arbitrarily late scales. The [comparison](verification/cylinder-channels/comparison/source/CommutatorComparison.lean) rules that out. It uses major results from [OpenAI’s ERH library](verification/public-comparison/README.md), in particular `arithmeticBound` and `gainLowerBound`, together with the linked rational Dirichlet theorem and the project’s [Galois descent](verification/cylinder-channels/comparison/source/DerivedReceiver.lean). [How the selection works](docs/proofs/using-the-techniques.md#the-nonidentity-commutator-test)
 
-The [local Lean 4.35 reports](verification/cylinder-channels/comparison/evidence/lean-reports.txt) and [compiled dependency trace](verification/cylinder-channels/comparison/evidence/assembly.json) record the assembly with only `propext`, `Classical.choice` and `Quot.sound`. The trace reaches the selector and excludes the named upstream final ERH declarations it tests. The local replays use compiled imports. [What to rebuild and what the checks cover](verification/cylinder-channels/comparison/README.md#evidence-and-repeatability)
+The [local Lean 4.35 reports](verification/cylinder-channels/comparison/evidence/lean-reports.txt) and [compiled dependency trace](verification/cylinder-channels/comparison/evidence/assembly.json) record the assembly with only `propext`, `Classical.choice` and `Quot.sound`. The trace reaches the selector and excludes the named upstream final ERH declarations it tests. The module replays use compiled imports. The [separate kernel replay of the assembled field theorem](verification/cylinder-channels/comparison/evidence/fresh.log) starts from an empty environment and checks the type and proof body after replaying the dependencies. [What to rebuild and what the checks cover](verification/cylinder-channels/comparison/README.md#evidence-and-repeatability)
 
 For the abelian step, the linked rational Dirichlet theorem and the checked cyclotomic transfer prove Dedekind RH for every abelian Galois extension of $\mathbb Q$, including the sextic's quadratic base $\mathbb Q(\sqrt{-23})$. The linked field proofs and the 1,027-declaration cylinder audit report only `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorryAx` or project-declared axioms in the checked dependencies. [Abelian results](stable-ports/validation/prime-cylinder/DirectAbelianScope.lean#L8) · [Abelian proof audit](verification/stable-discriminant23/named-proofs.log) · [Cylinder proof audit](validation/prime-cylinder/cylinder-audit-replay.txt)
 
@@ -57,6 +57,202 @@ Run this from the repository root with Python 3.11 or later. The example counts 
 ~~~sh
 python -B tools/erh_examples.py
 ~~~
+
+<a name="novel-notices"></a>
+
+## Notable novel discoveries
+
+I started with a quadratic that gave me an unusually good approximation to $\pi$. One question kept coming up as I worked backwards through the construction. Take the only real squared root out of Super Zeta. Multiply every remaining entry by the same nonzero complex number and shuffle the lot. **Can I tell you what you took out?** With two sums I can tell you that *and* the number you multiplied by.
+
+By *novel* I mean the constructions, identities and proof steps we worked out here. The links show what each step builds on and which parts I checked numerically. I’m leaving the question of historical priority open.
+
+[The reciprocal lift](#from-my-quadratic-to-the-dottie-fold) · [Two grids](#two-reference-grids-for-the-same-roots) · [The product](#the-dottie-number-from-the-nonreal-pairs) · [110 decimal places](#the-dottie-number-from-integer-arithmetic) · [The shuffle](#what-survives-a-shuffle-and-a-complex-multiplier) · [Quaternion paint](#what-the-quaternion-paint-preserves) · [Prime inversion](#which-primes-survive-the-inversion) · [The field argument](#what-remains-after-i-remove-the-identity)
+
+### From my quadratic to the Dottie fold
+
+I shifted the ordinate of my quadratic by putting $p=2y+3$. The two solutions then exchange under $p\mapsto-1/p$. At $x=e$ the upper solution misses $\pi$ by about $8.6820\times10^{-20}$ on the low side. Completing the square gives $Y^2=(N-D)^2+4N^2$. The two factors $N-D\pm2iN$ explain how a question about an approximation to $\pi$ gave me the [Gaussian quartic](#gaussian-quartic-and-dedekind-zeta) I use for the field tests. [My two quadratics and the change of coordinates](docs/proofs/reciprocal-constructions.md#L31-L86) · [Precision proof](lean/SuperZeta/MemePrecision.lean)
+
+For the reciprocal tower I kept **both** bases $e^L,e^{-L}$ and the order of their updates. On the imaginary axis I get Baker and Rippon’s half-step. Off the axis the two coordinates can have different periods. In the [mixed-period interval calculation](archive/2026-11-18-dottie-mixed-cap-period-v001/README.md), the cap $(1,1)$ approaches a cycle with scalar periods $321$ and $320$. The first joint return under the two-step map takes $102{,}720$ iterations. The original paired period is **205,440**. [Ordered returns and earlier work](#the-reciprocal-lift-and-dottie-spire)
+
+At multiplier one I can reverse the whole construction. Give me a root $u=\sigma\cos u$ with $\sigma=\pm1$. I recover the two exponents and the logarithm of the base.
+
+~~~math
+U=\sigma\sin u+iu,\qquad V=\sigma\sin u-iu,\qquad L=\sigma i e^{-\sigma\sin u}.
+~~~
+
+Now $UV=1$ and the ordered fixed pair is $(e^U,e^V)$. The positive real root $d=\cos d$ gives the fold $L_*=i e^{-\sin d}$, with negative curvature in the height function. The same inverse works at every nonreal level. The characteristic equation occurs in Hupkes’s work on mixed-type equations. My midpoint boundary operator has a Hilbert–Schmidt inverse. Taking the Fredholm determinant for the square of that inverse gives $\cos^2\sqrt v-v$ at unit coupling. [Inverse in Lean](lean/SuperZeta/Quartet.lean) · [Fold](lean-ideal73/SuperZeta/Dottie.lean#L155) · [Boundary operator, determinant and relation to Stoutemyer’s cosine inversion](docs/proofs/quartet-spectrum.md)
+
+### The signs and the angle of a return
+
+At $L=\log 2$ the words $(-,+)$ and $(+,-)$ take $1$ to $\sqrt2$ and $1/4$. For **any** real $L>0$ I can recover every sign from the final value. Its position above or below $1$ tells me the last sign. Taking its logarithm and dividing by that signed $L$ undoes one stage. At fixed complex $L\ne0$ the entire composed map determines the word. At fixed $L=m\pi i$ with nonzero integer $m$, just the first two derivatives at $1$ suffice. [Map and endpoint](stable-ports/lean/SuperZeta/SignWords.lean#L167) · [Two derivatives](stable-ports/lean/SuperZeta/CapRecovery/HiddenLift.lean#L183)
+
+I ran into another ambiguity with the period-640 orbit. Reflecting the angle across $-\pi/2$ can leave the squared determinant unchanged. I measured the reciprocal-root sums $M_\pm$ at two labeled offsets $\theta\pm\pi/6$. For regular probes put $S_\pm=1-2/M_\pm$. Then $S_+-S_-=\cos\theta$ and $(S_++S_-)/\sqrt3=\sin\theta$. I get the **direction** back. [Two-trace inverse](lean/SuperZeta/Oriented/SpectralInverse.lean) · [The measured lap and the convention for positive angles](docs/proofs/reciprocal-constructions.md#L328-L360)
+
+On the sixth Hurwitz path I found a different ambiguity. The path crosses height $37.25$ three times, and near $-0.14560046+37.21759523i$ it visits the **same point** twice. I hid the position, the angle and both traces. In the interval experiment, the first Hurwitz summand alone distinguished the two visits. The outgoing directions were about $2.482077$ and $0.054293$ radians counterclockwise from the positive real axis. [Three crossings](archive/2026-11-19-sixth-passes-v001/README.md) · [The two hidden visits and the limits of this inverse](archive/2026-11-19-single-term-inverse-v001/README.md)
+
+### The limiting displacement of one quarter
+
+I weighted the radius $R_n$ of each quartet of logarithmic parameters by the probability that two independent sign words of length $2n$ both balance. Put $B_n=4^{-n}\binom{2n}{n}$, $C_n=R_nB_n^2/2$ and $D_n=\pi nB_n^2$. The leading terms cancel. What survives in $n-nC_n$ tends to **one quarter**. The zeta function of the displaced levels $nC_n$ continues to the value $-1/4$ at zero. [Choice of weights and displacement](docs/proofs/reciprocal-constructions.md#L699-L726) · [Level zeta](lean/SuperZeta/DeformedZeta.lean)
+
+There was a bonus in the factorial part. If $\rho_n$ is the logarithmic error in Stirling’s leading approximation to $n!$, then $\log D_n=2\rho_{2n}-4\rho_n$. Iterating gives me the error on **one** factorial.
+
+~~~math
+\rho_n=-\frac14\sum_{j\ge0}2^{-j}\log D_{2^jn},\qquad
+0\le\log D_n+\frac1{4n}\le\frac1{96n^3}\quad(n\ge1).
+~~~
+
+The full normalized product $N^{1/4}\prod_{n=1}^N C_n$ tends to $e^{\sin(d)/2}/G(3/2)^2$ with Barnes’s $G$ function. This product uses the **parameter radii**. The product for $d$ below uses the **cosine roots**. [Telescoping proof](stable-ports/lean/SuperZeta/StirlingCorrection.lean#L325) · [Signed remainder](stable-ports/lean/SuperZeta/StirlingExpansion.lean#L289) · [Barnes–Dottie derivation](docs/proofs/reciprocal-constructions.md#L793-L813)
+
+### Two reference grids for the same roots
+
+Write $u_k=x_k+it_k$ for the first-quadrant root at level $k\ge1$. In each sum I include $d^{-2s}$ once. At level $k$ I take the principal powers $(u_k^2)^{-s}$ and $(\overline{u_k}^2)^{-s}$. For a reference position $a_k$ I subtract $2(a_k^2)^{-s}$ at that level. Here is what changing that reference does.
+
+| Reference before squaring | What I can sum directly | What I get at $s=1/2$ |
+| --- | --- | --- |
+| None | [The raw spectrum exactly for $\Re s>1/2$](verification/cylinder-channels/comparison/source/OddBoundary.lean#L52) | A divergent sum. The continuation has residue $1/\pi$. |
+| $\pi(k-1/2)$ | [The correction $J(s;1)$ for $\Re s>0$](verification/cylinder-channels/comparison/source/OddRelative.lean#L83) | $J(1/2;1)$ |
+| $\pi k$ | [The integer-grid series $I(s)$ for $\Re s>-1/2$](verification/cylinder-channels/comparison/source/OddGridEquality.lean#L35) | $J(1/2;1)+4\log(2)/\pi$ |
+
+On the integer grid I add the powers of the two conjugate squares before estimating the error. At $s=-1/2$ the residual is exactly $-2(\pi k-x_k)$, and the real partial sums go to $-\infty$. [Pair estimate](verification/cylinder-channels/comparison/source/OddPairEstimate.lean#L57) · [Summation and differentiation](verification/cylinder-channels/comparison/source/OddIntegerSeries.lean#L81) · [Boundary proof](verification/cylinder-channels/comparison/source/OddGridBoundary.lean#L36)
+
+Subtract the two corrected sums at the same cutoff. Every Dottie term cancels, right down to the real one. For $\Re s>0$, $2s\ne1$, I get
+
+~~~math
+I(s)-J(s;1)=2\pi^{-2s}(2^{2s}-2)\zeta(2s).
+~~~
+
+In $0<\Re s<1/2$ the factor multiplying zeta never vanishes. **Two convergent series agree exactly at the ordinary zeros pulled back by $w=2s$, with the same order of contact.** The remaining grid sum is the classical alternating zeta calculation. The point here is how far each of my two root sums converges on its own. [Finite cancellation, equality and multiplicity](verification/cylinder-channels/comparison/source/OddTwoGrids.lean#L17) · [Separate cofinal count input for the ordinary RH route](verification/quartic-kernel/source/QuarticHeightAssembly.lean#L53)
+
+### The Dottie number from the nonreal pairs
+
+Why did I want to get past zero? I can now differentiate $I$ there. I get $I(0)=1$ and $I'(0)=0$. The real term contributes $-2\log d$ to that derivative. Each nonreal pair with its subtraction contributes $2\log((\pi k)^2/(x_k^2+t_k^2))$. So the nonreal part has to put back exactly what the real part took out.
+
+~~~math
+\boxed{\displaystyle d=\prod_{k=1}^{\infty}\frac{(\pi k)^2}{x_k^2+t_k^2}}
+~~~
+
+One factor per pair is enough. I can generate those levels without solving for $d$. For the first $N\ge4$ factors let the product be $P_N$ and write $L_N=\log(21N)$. Then $0\le\log(P_N/d)\le(L_N^2+2L_N+2)/(\pi^2 N)$. [Derivative at zero](verification/cylinder-channels/comparison/source/OddGridEquality.lean#L63) · [Convergence and product](verification/cylinder-channels/comparison/source/OddDottieProduct.lean#L56) · [Finite bound](verification/cylinder-channels/comparison/source/OddDottieTail.lean#L66) · [Kernel replay](verification/cylinder-channels/comparison/evidence/fresh-dottie.log)
+
+### Letting the second half of the roots calibrate the first
+
+Can I take $\pi$ out of the calculation too? Set $r_k^2=x_k^2+t_k^2$. I use levels $N+1$ through $2N$ to measure a scale, then use levels $1$ through $N$ for the product.
+
+~~~math
+q_N=\frac{\sum_{k=N+1}^{2N}2x_k/r_k^2}{\sum_{k=N+1}^{2N}2/k},
+\qquad S_N=\prod_{k=1}^N\frac{k^2}{q_N^2r_k^2}.
+~~~
+
+For the original levels, $q_N$ approaches $1/\pi$ from below with an explicit bound for every $N\ge1$. At $N=2048$ the error using $2\log2$ in the denominator is about **159.56 times** the error using the finite harmonic weight above. The integer grid also puts $J(1/2;1)$ between $0.289987437748$ and $0.289988425861$ in that run. [Band inequality](verification/cylinder-channels/comparison/source/OddIntegerBand.lean) · [Correction bound](verification/cylinder-channels/comparison/source/OddIntegerTail.lean) · [Exact inputs and rounding](verification/cylinder-channels/comparison/integer_example.py)
+
+Now multiply every $x_k,t_k$ by the same nonzero real $c$. Then $q_N$ becomes $q_N/c$ and **every factor** in $S_N$ stays put. For $N\ge4$ I get $S_N e^{-E_N}\le d\le S_N$ with
+
+~~~math
+E_N=\frac{L_N^2+2L_N+2+4\log^2(42N)}{9N}\longrightarrow0.
+~~~
+
+The estimator needs the correct levels in order. The example uses $\pi$ to *generate* the root boxes. The calculation receiving the boxes uses the coordinates and the integer indices. [Original scale](verification/cylinder-channels/comparison/source/OddRootRecovery.lean#L54) · [Unknown real scale](verification/cylinder-channels/comparison/source/OddScaleFree.lean#L89) · [Kernel replay](verification/cylinder-channels/comparison/evidence/fresh-scale.log)
+
+### The Dottie number from integer arithmetic
+
+This time I take away **all** the root coordinates. For $D(v)=\cos^2\sqrt v-v$ let $p_m$ be the coefficient of $v^{m-1}$ in $-D'(v)/D(v)$ for $m\ge1$. By the logarithmic derivative it is the sum of inverse $m$th powers of the squared roots, including $d^2$. I turned Newton’s recurrence for this determinant into an integer table with entries $(2m)!\,p_m$. The first two moments are $2$ and $10/3$. [Moment identity](verification/cylinder-channels/comparison/source/OddNewtonConvolution.lean) · [Integer algorithm](verification/cylinder-channels/comparison/source/OddIntegerAlgorithm.lean)
+
+~~~math
+\left|p_m-d^{-2m}\right|\le4(4/9)^m,\qquad
+\sqrt{\frac{p_m}{p_{m+1}}}\longrightarrow d.
+~~~
+
+So I can use a single moment to enclose $d$, or take successive ratios to recover the value of the infinite product. If I have a few nonreal levels handy, subtracting the first $N$ pairs improves the error bound to $2/((2m-1)N^{2m-1})$ whenever that is smaller. For example, $p_8=80548636834/638512875$ and $64$ pairs give me $0.739085133215160641655312087673\ldots$ already. [Error and ratio](verification/cylinder-channels/comparison/source/OddTraceRatio.lean#L48) · [Agreement with the product at every moment](verification/cylinder-channels/comparison/source/OddClosure.lean#L37) · [Finite pair subtraction](verification/cylinder-channels/comparison/source/OddMomentRecovery.lean) · [Tail](verification/cylinder-channels/comparison/source/OddMomentTail.lean)
+
+At $m=180$ the integer test with the error bound above gives the first **110 decimal places**. Here is the truncation.
+
+~~~text
+0.73908513321516064165531208767387340401341175890075746496568063577328465488354759459937610693176653184980124664
+~~~
+
+I checked the same two rational endpoints a second way using alternating cosine bounds. Both proofs use the same last step to calculate $\lfloor10^{110}d\rfloor$. [Trace proof](verification/cylinder-channels/comparison/source/OddTraceExact.lean#L29) · [Cosine proof](verification/cylinder-channels/comparison/source/OddDottieCheck.lean#L102) · [Exact digits](verification/cylinder-channels/comparison/source/OddFirstDigits.lean#L26) · [Trace replay](verification/cylinder-channels/comparison/evidence/fresh-trace.log) · [Cosine replay](verification/cylinder-channels/comparison/evidence/fresh-cosine.log)
+
+### What survives a shuffle and a complex multiplier
+
+Remove $d^2$. Take **both** squared roots at every nonreal level, multiply each square by the same unknown $c\in\mathbb C\setminus\{0\}$ and give them to me in any order as $w_j$. I get to keep only two running sums. In the limit they give
+
+~~~math
+a=\sum_j\frac1{w_j}=\frac{2-d^{-2}}c,\qquad
+b=\sum_j\frac1{w_j^2}=\frac{10/3-d^{-4}}{c^2}.
+~~~
+
+Dividing $b$ by $a^2$ cancels the entire complex multiplier. Put $r=\Re(b/a^2)$ and $A=2-d^{-2}$. The two moment equations give $(1/A-3)^2=\tfrac32(5-r)$. Since $0<A<1/3$ I know which square root to take.
+
+~~~math
+A=\frac1{3+\sqrt{\tfrac32(5-r)}},\qquad
+\boxed{d=\frac1{\sqrt{2-A}},\qquad c=\frac A a}.
+~~~
+
+Here $c$ acts on the squares. A prefix can stop halfway through a pair. As long as every entry occurs exactly once, both answers converge and the multiplier is unique. The theorem gives no uniform finite error bound over all shuffles. With $2{,}048$ complete levels and $c=2+3i$ the floating-point example gives $d\approx0.7390840344$ and $c\approx2.00110+3.00166i$. Drop level one and I get $3.34749+5.02123i$ for the scale. That last experiment shows why I specified *every* level. [Choice of sign](verification/cylinder-channels/comparison/source/OddShape.lean#L35) · [Exact recovery](verification/cylinder-channels/comparison/source/OddUnordered.lean#L78) · [Prefixes and uniqueness](verification/cylinder-channels/comparison/source/OddShuffledLimit.lean#L27) · [Kernel replay](verification/cylinder-channels/comparison/evidence/fresh-shuffle.log) · [Run the examples](#reproducibility)
+
+### Getting the roots back from Super Zeta
+
+I also worked in the opposite direction. Start with the correction $J(1/4+iT;1)$ and raise $T$. The first upper root dominates. Once I recover and subtract its power, the second root dominates the remainder. Comparing the remainder at two nearby heights gives me the angle and modulus of the next root in the limit. I can repeat this at **every finite rank**. [Recursive inverse in Lean](stable-ports/lean/SuperZeta/MellinRootPeeling.lean#L443) · [Real root from the positive axis](stable-ports/lean/SuperZeta/MellinDottieRecovery.lean#L294)
+
+For my two-input sum take $x=r+ih$, $y=r+ik$, $r>1/4$. A pair of squared roots $R e^{\pm i\psi}$ contributes $2R^{-2r}e^{-i(h-k)\log R}\cosh((h+k)\psi)$. Hold $h+k=0$ to read the radii. Vary $h+k$ at fixed $h-k$ to see the angles. In the [five-reading interval experiment](docs/proofs/reciprocal-constructions.md#L566-L596) I isolated the first pair by subtracting two totals near $8.49\times10^8$ that differed by only about $1.20\times10^{-33}$.
+
+The same roots let me read the residue and finite part at $1/2$. After subtracting $J$ those two coefficients give Euler’s constant. At $3/2,5/2,\ldots$ the corrected values give the odd zeta values with explicit scale factors. **OpenAI’s theorem** supplies joint algebraic independence of $\pi,\zeta(3),\zeta(5),\ldots$. I used it to prove that I can choose one sum, full or correction, at each of these half-integers so that the entire chosen family and $1/\pi$ are algebraically independent over the algebraic numbers. The side can vary with the sample. [Finite part](verification/cylinder-channels/comparison/source/OddFinitePart.lean#L79) · [Selection from differences](verification/cylinder-channels/comparison/source/OddChoices.lean#L36) · [Transfer and source](verification/cylinder-channels/comparison/source/OddHoffman.lean)
+
+### A height from a marked lap
+
+At my marked flanks both scalar periods are $320$. The ordered orbit first returns after $640$ updates. For the derivative scale I count the $320$ appearances of one stage. Taking the logarithm of the ratio $\sqrt{x^2+y^2}/y$ gives the factor $160$ in $T_D=2\pi/(160\log(1+(x/y)^2))$. I can also invert that rule to find the flank for a nearby height. [Interval replay of the orbit and winding](verification/dottie-height/README.md) · [Inverse in Lean](lean-ideal73/DottieHeightTransport.lean#L15)
+
+At the first three multiples of $T_D$ the interval counts in my three short windows were **2, 5 and 4** simple ordinary zeros on the line. My height rule selects where to look. A disk exclusion needs coverage of the proposed point and bounds on the whole circumference. For general fields I used the mixed theta continuation from AxiomMath and showed how to pay for the gaps between samples and the omitted integral separately. For each number field the [completed weighted sample condition through $7/8$](validation/dottie-score/dedekind-mixed-theta/DedekindWeightedDottieCompleteness.lean#L147) is equivalent to Dedekind RH. [What the cover requires](#what-the-all-field-reduction-needs) · [Window evidence](docs/proofs/reciprocal-constructions.md#eleven-simple-critical-line-zeros-in-the-three-height-windows) · [Sample bound](verification/stable-weighted-dottie-scope/source/DedekindWeightedDottieSamples.lean#L90)
+
+### What the quaternion paint preserves
+
+I wanted to mark a point and still be able to check the Gaussian factor there. My chart recovers the original $w$ in its high band. With $Q=a+(b+\eta)j$ and $D(Q)=jQk-kQj$, changing the ink $\eta$ leaves $D(Q)=2i\overline a$ fixed. Read $D(jQ)$ and I get $-2i(b+\eta)$ as well. At the same $w$ I can now test each factor of my quartic zeta separately. [Chart and two ordered readings](lean-ideal73/SuperZeta/QuarterLine/QuarticTurn.lean#L63) · [The three zero tests](lean-ideal73/ArchivedQuarticSpectralAddress.lean#L55)
+
+In the [low rectangle](verification/quartic-kernel/source/QuarticVerifiedKernel.lean#L18) I proved $\Im a(1/2+x+it)=xtS(x,t)$ with $S>400{,}000$ and excluded off-line Gaussian zeros there. For my [reflected rings](lean-ideal73/ArchivedQuarticSpectralAddress.lean#L80), the signed bounds $-190x_wS_0$ and $+189x_wS_0$ leave a whole unit of margin. Murphy’s Gauss-sum result enters the reflection. The [marked field test](validation/dottie-score/DottieProductionField.lean#L13) takes the moment enclosures, joint omitted-sum bound and nonvanishing of the ordinary and beta factors at the trial point.
+
+At $73$ the ordered Hecke coefficients at odd powers are $(-1,1)$. Add them and both places disappear from the coefficient. I kept the places separate. Conjugation by $i+k$ or $i+2k$ swaps $(3+8j)^m$ and $(3-8j)^m$ for **every** $m\ge1$. On the imaginary lift it exchanges the Dottie stage orders too. The case $m=1$ illustrates classical metacommutation. [Place matrices and lifts](#quaternion-place-swaps-at-73) · [Which ideals have norm 73](docs/proofs/gaussian-ideals-and-super-zeta.md)
+
+Here is why keeping the places matters. The signed Gaussian coefficient at $73$ is zero, yet there are **two** ideals of norm $73$ in my quartic. Both are above $(3-8i)$. Above $(3+8i)$ there is one prime of norm $73^2$. At norm $73^n$ I count the solutions of $a+b+2c=n$ in nonnegative integers. For $n=2r$ there are $(r+1)^2$, and for $n=2r+1$ there are $(r+1)(r+2)$. [All three prime ideals](lean-ideal73/PrimeDecomposition73.lean) · [Bijection at every exponent](lean-ideal73/PrimePowerIdealCount.lean)
+
+I could even **select** a place by changing the order and weights of centered turns. With common multiplier $z$, my normalized second-derivative difference has factor $(1-z^{36})^r$ in $36r+1$ turns. Evaluated on the labeled diagonal entries with initial difference one, it reads $0\bmod73^r$ at one place and $1\bmod73$ at the other. A second construction uses two weighted turns to select places over both $73$ and $89$ to prescribed depths. [Construction and proofs](validation/quaternion-place-paths/ordered-turn-words.md)
+
+### Which primes survive the inversion
+
+The primes $101$ and $193$ are both $9\bmod23$. Frobenius at $101$ fixes all three roots of $X^3-X-1$. At $193$ it cycles them. I used the derivative labels to build two gcds at the integer cutoff $M$. Dividing out their common factors with $\mathrm{lcm}(1,\ldots,\lfloor M/2\rfloor)^2$ leaves the turn product $H_M$ and the completely split product $I_M$ in the shell. The signed sextic sum is $\log(H_M/I_M^2)$. A further ordered trace tells me which way the turn went. [Exact products and cutoff hypotheses](validation/dottie-score/dedekind-mixed-theta/SexticExactTraceWindow.lean) · [Opposite directions at 47 and 71](validation/dottie-score/dedekind-mixed-theta/SexticOppositeTrace.lean)
+
+Adjoin a primitive twelfth root of unity and watch what happens to $59$. It splits completely in the sextic, then drops out of the split count because $12$ does not divide $58$. At $829$ I still count the prime because it splits in the sextic and $828=12\cdot69$. I packed the four residue classes and three permutation types into three quaternion sums. The rows of the resulting matrix are orthogonal. I can undo the sums and recover even the swaps whose signed weight was zero. [59 in Lean](verification/stable-split-at-59/source/SplitAt59.lean) · [Matrix proof](verification/cylinder-channels/source/CylinderTwelve.lean) · [All 65 primes at cutoff 853](#twelve-classes-from-three-quaternion-sums)
+
+What if I give you the logarithmic derivative, powers and all? A prime that dropped out can reappear at its square. For example $101^2$ contributes $-16\log101$. I raised the residue and the permutation together, removed the doubles and triples, and restored their overlap at six. On the surviving exponents coprime to six, the mark equals the first mark. Classical Möbius inversion now kills every exponent above one. [Prime-square calculation](docs/proofs/weil-wheel-and-prime-squares.md) · [Exact coefficient inversion](verification/cylinder-channels/source/CylinderPrimePowerInversion.lean)
+
+### Why the two cylinder volumes have to be joined
+
+I made the cross-sectional areas of my two disk stacks equal to $\max(\pm S(x)/\sqrt{x},0)$ at $\log x$. That makes their smaller volume exactly the quantity in the sextic area criterion. Between the split primes $821$ and $829$ the smaller volume is zero. Between $829$ and $853$ it is zero again. Join the blocks and the smaller volume is **positive**. The surviving side changed at the join. For signed block differences $D_j$ the missing term is
+
+~~~math
+\frac12\left(\sum_j |D_j|-\left|\sum_j D_j\right|\right).
+~~~
+
+I can bound the joined volume by keeping the order of the primes. With steps $+1,0,-2$ for turns, swaps and identities, the smaller of the largest rise and largest fall bounds the joined volume after multiplication by $4(\log X+2)/\sqrt X$ on $[X,Y]$, $1<X\le Y$. I can also replace the prime phases by projections of recovered spire roots with an error independent of the far endpoint. [Join at 829](validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean#L127) · [Join formula](validation/dottie-score/dedekind-mixed-theta/PrimeHornOutsideIn.lean#L25) · [Ordered bound](validation/prime-cylinder/SexticCountExcursions.lean#L120) · [Mellin rotation and its error](#the-axial-trace-and-the-prime-cylinder-rotations)
+
+For the class factor over $\mathbb Q(\sqrt{-23})$ I also used reflection to save work in finite counts. Once I have $L$ line zeros with multiplicity, a total below $L+2$ rules out an off-line pair. The [Lean count through absolute height 33](verification/height33-class-count/DedekindDiscriminant23ThirtyThreeCount.lean) gives $46$. The [separate interval count through 37](verification/sextic-reflected-count/README.md) gives $56$. The factor is squared in the sextic, so its contribution to the sextic count is doubled.
+
+### What remains after I remove the identity
+
+For a Galois number field $K/\mathbb Q$ write $G$ for its Galois group and $G'$ for the commutator subgroup. At a proposed zero $\rho$ with $1/2<\Re\rho<1$, sum the Frobenius residues $r_g(\rho)$ over $G'$. Its fixed field is the maximal abelian subfield. The abelian result supplied through Alpöge’s rational Dirichlet theorem makes this sum zero. Here’s the useful part. **Take the identity out** and I can read the multiplicity of the proposed zero.
+
+~~~math
+\sum_{g\in G',\ g\ne1} r_g(\rho)
+=\frac{\mathrm{ord}_\rho\zeta_K}{[K:\mathbb Q]}.
+~~~
+
+The same expression has nonnegative real part on the real interval $(1/2,1)$. That lets me adapt OpenAI’s selection argument to just the nonidentity elements of $G'$. For each auxiliary prime the proposed zero forces a fixed surviving element and fixed parameters with excess on arbitrarily late scales. To contradict it I need **one** auxiliary prime for that field for which every such choice eventually has no excess. The threshold can depend on the element and parameters. [Residue identity](verification/cylinder-channels/comparison/source/NonidentityResidues.lean) · [Positive selection](verification/cylinder-channels/comparison/source/PositiveSelection.lean) · [Surviving element](verification/cylinder-channels/comparison/source/NonidentitySelect.lean)
+
+The arithmetic upper bound and geometric gain theorem come from [OpenAI’s comparison library](verification/public-comparison/README.md). I use them in the [restricted comparison](verification/cylinder-channels/comparison/source/CommutatorComparison.lean), then [descend from Galois fields containing the sextic and a primitive twelfth root](verification/cylinder-channels/comparison/source/DerivedReceiver.lean). This gives the [supplied ERH statement](verification/cylinder-channels/comparison/source/DerivedComparisonERH.lean). The restriction to the nonidentity elements, the multiplicity calculation and the adapted selector are how I connect those imported bounds to our field reduction. [Dependency trace](verification/cylinder-channels/comparison/evidence/assembly.json) · [Empty-environment replay](verification/cylinder-channels/comparison/evidence/fresh.log)
+
+### Getting the prime estimates back on one window
+
+I had three separate ways of asking the prime question. Could I choose the width once and use the **same starts** for the positive score area, the area from twice-square block means and the signed distant-pair integral? I averaged the distance cutoffs with triangular weights, tied the cutoff to the start, and used continuity and the Baire category theorem to keep one width on arbitrarily late windows. For rational Galois fields the simultaneous statement is equivalent to Dedekind RH. The width can be chosen in any prescribed open subinterval of $(0,1)$. [Cutoff selection](verification/cylinder-channels/comparison/source/VaryingSelection.lean) · [Fixed widths](verification/cylinder-channels/comparison/source/BaireWidths.lean) · [Both implications](verification/cylinder-channels/comparison/source/FourRoutes.lean)
+
+For the degree-24 field I added a fourth test using radicals of two powered differences. OpenAI’s abc result supplies the arithmetic input. I choose the window first, then take the power sufficiently large for that window. For the ordered cylinder I recovered the remaining four trace coordinates from subfield splitting contrasts. Alongside the eight Dirichlet coordinates this gives one sufficiently late threshold for all choices of places and all nonnegative integer separations at fixed admissible test parameters. These applications share the field result above. [Four tests and exact bounds](#one-window-for-three-prime-tests) · [Radical equivalence](verification/cylinder-channels/comparison/source/PowerTogether.lean) · [Trace contrasts](verification/cylinder-channels/comparison/source/TraceMarks.lean) · [All separations](verification/cylinder-channels/comparison/source/TraceEvery.lean)
 
 ## Super Zeta
 
@@ -88,7 +284,7 @@ For real $L>0$, the endpoint reached from $1$ determines the sign word. At $L=m\
 
 ### Ordinary zeta and the Super Zeta spectrum
 
-Imposing $UV=1$ on a complex fixed pair gives $u=\pm\cos u$ for $u=(U-V)/(2i)$. I define $\mathcal Z(s;1)$ from the inverse powers $(u^2)^{-s}$ of the classified squared roots. The series agrees with its continuation on $1/2<\Re s<1$. [Multiplier-one equations](lean-ideal73/SuperZeta/Quartet.lean#L60) · [Determinant and root sum](lean-ideal73/SuperZeta/UnitSpectrum.lean#L26)
+Imposing $UV=1$ on a complex fixed pair gives $u=\pm\cos u$ for $u=(U-V)/(2i)$. I define $\mathcal Z(s;1)$ from the inverse powers $(u^2)^{-s}$ of the classified squared roots. The original Mellin argument identifies the sum on $1/2<\Re s<1$. I can now [sum the inverse powers on the whole half-plane](verification/cylinder-channels/comparison/source/OddConvergence.lean#L83) $\Re s>1/2$, and [that is the exact range of summability](verification/cylinder-channels/comparison/source/OddBoundary.lean#L52). [Multiplier-one equations](lean-ideal73/SuperZeta/Quartet.lean#L60) · [Determinant and root sum](lean-ideal73/SuperZeta/UnitSpectrum.lean#L26)
 
 ~~~math
 \mathcal Z(s;1) = 2\pi^{-2s}(2^{2s}-1)\zeta(2s)+J(s;1).
@@ -103,11 +299,19 @@ t^{-s-1}\log\!\left(1+\frac{t}{\cosh^2\sqrt t}\right)\,dt .
 
 What happens at the first positive half-integer? At $s=1/2$, the ordinary zeta input is $2s=1$. The pole of $\zeta(2s)$ contributes $1/(2(s-1/2))$ and its prefactor there is $2/\pi$. The residue is $1/\pi$ for both $\mathcal Z(s;1)$ and $\mathcal Z(s;1)-J(s;1)$ because $J$ is entire. [Residue at one half](lean/SuperZeta/Reference.lean#L209) · [Full and corrected readings](verification/cylinder-channels/comparison/source/OddHalf.lean)
 
+Can I get $1/\pi$ just by adding up reciprocals of roots? At $1/2$ the full sum diverges. I add the reciprocals of the first-quadrant roots and their conjugates at levels $N+1$ through $2N$ and divide by $2\log 2$. That tends to $1/\pi$. If I keep the whole prefix through level $N$, including the reciprocal of the real root, and subtract $(2/\pi)\log(\pi N)$, I get the constant term of the full Laurent expansion in the limit. Subtracting $J(1/2;1)$ gives me the corrected constant term. That term and the residue together recover Euler’s constant $\gamma$. [Band and prefix](verification/cylinder-channels/comparison/source/OddCutoff.lean#L68) · [Recovering Euler’s constant](verification/cylinder-channels/comparison/source/OddFinitePart.lean) · [Try 4,096 levels](docs/proofs/using-the-techniques.md#reading-the-pole-from-the-roots)
+
 Both terms follow from the same determinant. The integral continues to an entire function. For example, $J(1;1)=1$, and at $s=2$ the full spectrum is $10/3$, of which $J(2;1)=3$ and the reference contributes $1/3$. [Determinant identity](lean-ideal73/SuperZeta/Reference.lean#L109-L122) · [Mellin integral](lean-ideal73/SuperZeta/Reference.lean#L174-L187) · [Entire continuation and integer values](lean-ideal73/SuperZeta/MellinContinuation.lean#L213-L235) · [Calculation at two](docs/proofs/gaussian-ideals-and-super-zeta.md#L44)
+
+I can also get $J$ from the roots on the quarter line. At each level I subtract the two cosine reference terms from the conjugate pair **before** summing. With the real Dottie term included once, this [series for the correction](verification/cylinder-channels/comparison/source/OddRelative.lean#L83) converges to $J(s;1)$ for every $\Re s>0$, including $s=1/4+it$. [The pairing formula](docs/proofs/using-the-techniques.md#reading-the-pole-from-the-roots)
+
+Using the integer endpoint of each level gives me a [second series that converges past zero](#two-reference-grids-for-the-same-roots). Its derivative there yields [a product for the missing real root](#the-dottie-number-from-the-nonreal-pairs). Once I have the first two integer moments, I can [recover that root and the scale of a shuffled spectrum](#what-survives-a-shuffle-and-a-complex-multiplier).
 
 In $0<\Re s<1/2$, ordinary zeta vanishes at $2s$ precisely when the full spectrum equals $J(s;1)$. The order to which the two functions agree is the multiplicity of that zero. The root-sum proof starts with the classified Dottie roots. [Root-sum reconstruction](lean-ideal73/SuperZeta/DeterminantProduct.lean#L94-L103) · [Equality and order of contact](lean-ideal73/SuperZeta/UnitSpectrum.lean#L56-L74)
 
-The finite samples at odd half-integers start at $3/2$. Write the difference as $C(s)=\mathcal Z(s;1)-J(s;1)$. At $3/2,5/2,7/2$ I get $14\zeta(3)/\pi^3$, $62\zeta(5)/\pi^5$ and $254\zeta(7)/\pi^7$. With $r=1/\pi$ from the pole I can recover $\zeta(3)=C(3/2)/(14r^3)\simeq1.2020569032$. [Try the odd sum](docs/proofs/using-the-techniques.md#what-to-subtract-from-super-zeta). The [sample identities](verification/cylinder-channels/comparison/source/OddCorrected.lean) give the exact normalizations. The [simultaneous selection](verification/cylinder-channels/comparison/source/OddSelection.lean) uses the joint independence input described in [applications of the comparison work](verification/cylinder-channels/comparison/Applications.md).
+The finite samples at odd half-integers start at $3/2$. Write the difference as $C(s)=\mathcal Z(s;1)-J(s;1)$. At $3/2,5/2,7/2$ I get $14\zeta(3)/\pi^3$, $62\zeta(5)/\pi^5$ and $254\zeta(7)/\pi^7$. With $r=1/\pi$ from the pole I can recover $\zeta(3)=C(3/2)/(14r^3)\simeq1.2020569032$. [Try the odd sum](docs/proofs/using-the-techniques.md#what-to-subtract-from-super-zeta). The [sample identities](verification/cylinder-channels/comparison/source/OddCorrected.lean) give the exact normalizations.
+
+I use [OpenAI’s joint theorem for $\pi$ and the odd zeta values](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MixedTate/HoffmanBasis.lean#L13-L17) in [`half_spectrum`](verification/cylinder-channels/comparison/source/OddHoffman.lean#L65). The residue and **all** these differences are algebraically independent over the algebraic numbers. I can also keep the residue and choose either $\mathcal Z(s;1)$ or $J(s;1)$ at each $s=3/2,5/2,\ldots$ so that the entire chosen family stays algebraically independent. The side can vary. [How the choices fit together](docs/proofs/using-the-techniques.md#choosing-one-sum-at-each-half-integer) · [Lean replay of the theorem and its dependencies](verification/cylinder-channels/comparison/evidence/fresh-half.json)
 
 Lean checks $J(\sigma;1)>0$ for real $0<\sigma<1$. In the band $7/32\le\Re s\le9/32$, $\Im s\ge100$, let $u_1$ be the first upper quartet root. The bound $|J(s;1)/u_1^{-2s}-1|<1/64$ proves that $J$ is nonzero there. In this band the ordinary zero test is equivalently $\mathcal Z(s;1)/J(s;1)=1$. [Real positivity](lean/SuperZeta/CorrectionKernel.lean#L42) · [High-band estimate and quotient](lean/SuperZeta/CorrectionHighBand.lean#L54) · [Interaction term, Lean audit, and numerical enclosures](docs/proofs/mellin-interaction.md)
 
@@ -288,15 +492,6 @@ The prime-area route uses rational Galois overfields containing both the sextic 
 
 AxiomMath gives nonvanishing for the pole-removed zeta of every CM field, a totally imaginary quadratic extension of a totally real field. Its Lean theorem uses the averaged Colmez theorem of Yuan and Zhang and the Brumer–Stark theorems of Dasgupta–Kakde and Dasgupta–Kakde–Silliman–Wang as external declarations. The pole-removed reading agrees with $(w-1)\zeta_K(w)$ off $w=1$. In our Lean reduction this all-CM result is the input $h_{\rm CM}$. With it supplied, the same weighted cover suffices for the **non-CM Galois fields containing a primitive twelfth root of unity**. [AxiomMath, Theorem 1.4](https://hexagonmath.org/pdf/2611.01389v1#page=3) · [Lean CM theorem](https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/main.lean#L70) · [External declarations](https://github.com/AxiomMath/erh-totally-real/blob/c578e9b1b80b7d649bde82eb8f0ff02d176ae301/external.lean#L23-L88) · [Yuan–Zhang, Theorem 1.1](https://annals.math.princeton.edu/2018/187-2/p04) · [Dasgupta–Kakde, Theorem 1.3](https://annals.math.princeton.edu/2023/197-1/p05) · [Dasgupta–Kakde–Silliman–Wang, Theorem 1.1](https://arxiv.org/abs/2310.16399v1) · [Normalization](validation/dottie-score/dedekind-mixed-theta/DedekindPoleRemovedDottie.lean#L22-L46) · [Our conditional reduction](validation/dottie-score/dedekind-mixed-theta/DedekindPoleRemovedDottie.lean#L93) · [Local theorem and axiom output](validation/dottie-score/dedekind-mixed-theta/axiom-dottie-transfer-audit.txt#L40-L65)
 
-## Novel notices
-
-- **Telescoping Stirling correction.** With $D_n=\pi n\bigl(4^{-n}\binom{2n}{n}\bigr)^2$, the logarithmic error $\rho_n$ in Stirling's formula is $-\tfrac14\sum_{j\ge0}2^{-j}\log D_{2^j n}$. The factorial weight also satisfies $0\le\log D_n+1/(4n)\le1/(96n^3)$ for $n\ge1$. [Telescoping identity](stable-ports/lean/SuperZeta/StirlingCorrection.lean#L325) · [Signed bound](stable-ports/lean/SuperZeta/StirlingExpansion.lean#L289)
-- **Dottie spire.** Two updates of the ordered pair give the scalar returns $g_L$ and $g_{-L}$, where $g_L(z)=\exp(L\exp(-Lz))$. At the centerline fold $d=\cos d$ in $(0,\pi/2)$, the fixed pair has return multiplier $1$. The lift height there is $e^{-\sin d}$ and its second derivative is negative. [Ordered returns](lean/SuperZeta/Reciprocal.lean#L24) · [Fold and curvature](lean-ideal73/SuperZeta/Dottie.lean#L155)
-- **Quaternion primes.** The two places above $73$ stay distinct through every prime-power layer. The quaternions $i+k$ and $i+2k$ swap them and exchange the ordered Dottie returns on the imaginary parameter axis. [Quaternion primes and place swaps](#quaternion-primes)
-- **Gaussian zeros for the quartic.** For $w=\tfrac12+x+it$ with $|x|\le1/20$ and $|t|\le27/100$, a zero of the completed Gaussian factor implies $x=0$. At the Dottie height, if the reference scale is positive and the signed boundary bounds hold, then $jQ_{\rm H}k\ne kQ_{\rm H}j$ at the recovered inputs on both reflected rings. [Low-height certificate](verification/quartic-kernel/README.md) · [Reflected-ring theorem and hypotheses](lean-ideal73/ArchivedQuarticSpectralAddress.lean#L80)
-- **Super Zeta.** The unit-coupling spectrum sums inverse powers of the squared roots of $u=\pm\cos u$. In $0<\Re s<1/2$ its intersections with the entire relative Mellin term $J(s;1)$ identify the zeros of ordinary zeta at $2s$, including their multiplicities. [Root sum](lean-ideal73/SuperZeta/UnitSpectrum.lean#L40) · [Zero and multiplicity transfer](lean-ideal73/SuperZeta/UnitSpectrum.lean#L56)
-- **Recovery and use of ordered sign words.** I write the exponential stages in the order they act. The two scalar returns of the reciprocal lift use $(-,+)$ and $(+,-)$. For fixed nonzero $L$, Lean proves that the composed map determines the word. For real $L>0$, the endpoint from $1$ suffices. At fixed $L=m\pi i$ with $m$ a nonzero integer, the first two derivatives at $1$ suffice. I also use the order to control the difference of two normalized second derivatives. Weighted words force a factor $(1-d^{36})^r$ in $36r+1$ turns, where $d$ is the common multiplier of the centered turns. Evaluating the polynomial at the two labeled places above $73$ gives $0$ modulo $73^r$ at one place and $1$ modulo $73$ at the other. Two weighted turns also select a place above each of $73$ and $89$ at every depth. [Opposite returns](stable-ports/lean/SuperZeta/SignWords.lean#L34) · [Entire-map recovery](stable-ports/lean/SuperZeta/SignWords.lean#L167) · [Real endpoint recovery](stable-ports/lean/SuperZeta/SignWords.lean#L304) · [Integral-lift derivatives](stable-ports/lean/SuperZeta/CapRecovery/HiddenLift.lean#L227) · [Weighted words and the prime-place proof](validation/quaternion-place-paths/ordered-turn-words.md) · [Two turns at 73 and 89](validation/quaternion-place-paths/ordered-turn-words.md#one-word-at-73-and-89)
-
 <a name="preprints-and-reproduction"></a><a name="read-preprints"></a><a name="proofs-figures-and-open-questions"></a><a name="read-credits"></a>
 
 ## Proofs and preprints
@@ -322,6 +517,12 @@ I can now measure the positive score area, the positive area of the preceding tw
 The [field equivalence](verification/cylinder-channels/comparison/source/FourRoutes.lean) is stronger than this finite check. For each $0<\varepsilon<1/2$ and every open interval $(l,r)$ with $0<l<r<1$, I can choose one $\delta\in(l,r)$ and find arbitrarily late starts $U$ with both positive areas at most $e^{\varepsilon U}$ and the signed integral below $3e^{\varepsilon U}/4$ for $|p-q|>\lfloor e^{\varepsilon U}\rfloor$. All three use $[U,(1+\delta)U]$. For a rational Galois field the comparison uses its maximal abelian subfield. [How the width stays fixed](docs/proofs/using-the-techniques.md#why-the-three-estimates-can-use-one-window) · [Equivalence trace](verification/cylinder-channels/comparison/evidence/equivalence.json)
 
 The three applications through pairs, blocks and one-sided areas share the field theorem above. The [separate return to ordinary RH and the Hecke and Artin strip results](verification/cylinder-channels/comparison/source/HeckeArtinReturn.lean) uses the comparison library’s implications from that same field conclusion.
+
+### A fourth test for the degree-24 field
+
+At $853$ I can read the same sign from radicals by taking a limit. Let $A$ be the product of the turn primes and $B$ the product of the completely split primes in the residue-one class. The [pinned abc result from OpenAI](verification/cylinder-channels/comparison/source/PowerInput.lean) lets me recover the score $8\log(A/B^2)$ from the radicals of $A^k-1$ and $B^{2k}-1$. A radical multiplies the distinct prime factors once each. At $k=1$ I even get the opposite sign. [Work it out at 853](docs/proofs/using-the-techniques.md#why-i-use-two-radicals-at-853)
+
+For the degree-24 field, Dedekind RH is [equivalent to a positive-area bound for this radical score](verification/cylinder-channels/comparison/source/PowerTogether.lean#L15) on arbitrarily late windows. Applying the field result, I can use the same width and starts as the three tests above. The fourth area is strictly below $e^{\varepsilon U}$ for every sufficiently large $k$ on each chosen window. The threshold for $k$ can depend on the window. [Order of choices and proof](docs/proofs/using-the-techniques.md#when-the-fourth-area-fits-the-same-window)
 
 ## Lean proof update for the sextic prime window
 
@@ -388,10 +589,28 @@ Lean also checks a limit of this construction. At $m=31$, five three-cycles have
 
 ## Reproducibility
 
-For the finite examples and evidence checks, start in the root of this research checkout with Python 3.12. The first command runs the worked example. The next two check source and evidence records, including the finite windows, without invoking Lean.
+From the root of this checkout, run these examples with Python 3.12. The first two calculate the prime sums and the half-integer correction. The next three use the same 4,096 nonreal levels to compare the reference grids, form the product and estimate $d$ with a hidden real scale.
 
 ~~~sh
 python -B tools/erh_examples.py
+python -B verification/cylinder-channels/comparison/half_example.py 4096
+python -B verification/cylinder-channels/comparison/integer_example.py 2048
+python -B verification/cylinder-channels/comparison/dottie_product.py 4096
+python -B verification/cylinder-channels/comparison/root_only.py 2048 --scale 7
+~~~
+
+Try a moment with $64$ pairs, then the $180$th moment with no root data. The last two commands run the floating-point shuffle with the same multiplier, first keeping all the levels and then deliberately dropping the first pair.
+
+~~~sh
+python -B verification/cylinder-channels/comparison/moment_example.py 8 64
+python -B verification/cylinder-channels/comparison/trace_example.py 180 --places 120
+python -B verification/cylinder-channels/comparison/shuffled_example.py 2048 --scale 2+3j
+python -B verification/cylinder-channels/comparison/shuffled_example.py 2048 --scale 2+3j --omit 1
+~~~
+
+The [trace calculation](verification/cylinder-channels/comparison/trace_example.py) derives both rational endpoints using integer and rational arithmetic. The [shuffle](verification/cylinder-channels/comparison/shuffled_example.py) illustrates convergence. The following commands check the source and evidence records, including the finite windows, without invoking Lean.
+
+~~~sh
 python -B -X utf8 verification/cylinder-channels/verify.py --windows
 python -B -X utf8 verification/cylinder-channels/comparison/verify.py
 ~~~
@@ -401,7 +620,7 @@ The [cylinder](verification/cylinder-channels/README.md#verification-and-reprodu
 Install Git, Python 3.11 or later, and Lean through elan. Open a new terminal after installing elan. The original Super Zeta package under `lean/` uses the Lean 4.19.0 toolchain and Mathlib revision recorded in the repository. [Install Git](https://git-scm.com/downloads) · [Install Python](https://www.python.org/downloads/) · [Install elan](https://lean-lang.org/install/)
 
 ~~~sh
-git clone --branch research/formal-target-integration-20261207 -c core.autocrlf=false -c core.longpaths=true https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git
+git clone -c core.autocrlf=false -c core.longpaths=true https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git
 cd Extended-Riemann-Hypothesis
 python tools/check_lean.py --fetch-cache
 ~~~
