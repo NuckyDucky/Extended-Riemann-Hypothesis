@@ -180,7 +180,7 @@ theorem cover_count (n r cap : Nat) (S : Nat → Nat → Prop) (code : Nat → N
   classical
   let chosen (p : Nat) := if hp : p < n then Classical.choose (cover p hp) else 0
   have picked (p : Nat) (hp : p < n) : chosen p < r ∧ S (chosen p) p := by
-    simpa only [chosen,dif_pos hp] using Classical.choose_spec (cover p hp)
+    simpa only [chosen,dite_eq_left hp] using Classical.choose_spec (cover p hp)
   let f (p : Nat) := chosen p*cap + code (chosen p) p
   apply count_injection (r*cap) n f
   · intro p hp
