@@ -29,7 +29,7 @@ theorem shadow_total {w : ℂ} (hw : 1 < w.re) :
       rw [missing_mode hw]
       unfold shadowZeta shadowBeta
       ring
-    _ = _ := by rw [normalized_total hw]; field_simp [hn] <;> ring
+    _ = _ := by rw [normalized_total hw]; field_simp [hn]
 
 theorem shadow_difference {w : ℂ} (hw : 1 < w.re) :
     shadowZeta w - shadowBeta w + (2:ℂ)^w = (2:ℂ)^w * beta w := by
