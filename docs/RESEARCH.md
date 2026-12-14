@@ -4,6 +4,8 @@
 
 These research notes preserve the development of the proof, including earlier conditional results and separate experiments.
 
+**[Liu’s alternative ERH argument, section by section](proofs/liu-alternative-erh.md)** covers all 21 sections and 81 subsections of the new paper, with formulas and links to the current field proof, the cylinder comparison and the earlier analytic routes. The accompanying [Lean multiplier package](../verification/liu-direct-comparison/README.md) verifies the local analytic connection in §21.5.
+
 **[From a zero to a contradiction, twice](../verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md)** walks through OpenAI’s original comparison and the Super Zeta and prime cylinder route, with formulas and source links for both.
 
 **[Recover two field functions on a common grid](../verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md)** uses the same sample positions for every field. On any fixed disk, both reconstruction errors eventually decay geometrically. The proof uses OpenAI’s Vandermonde inverse bound. A separate [compact-set criterion](../verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md#a-criterion-stated-entirely-with-the-polynomials) gives an equivalent formulation of ERH using the polynomials.

@@ -8,6 +8,10 @@
 
 The mathematical source revision used by the paper is [`346c1f3fe0caaf773dfe3cdd23cf9c622580cb53`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/346c1f3fe0caaf773dfe3cdd23cf9c622580cb53). The published manuscript, source and audit were added at [`37bcd54b05291b68e07879d00e7c21b52974f798`](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/commit/37bcd54b05291b68e07879d00e7c21b52974f798). This index preserves the connection between the author's original manuscripts, subsequent research notes and the formal proofs without replacing or renaming historical sources.
 
+## Subsequent research comparisons
+
+The [Liu alternative-ERH comparison](../../proofs/liu-alternative-erh.md) and its [Lean Mellin multiplier package](../../../verification/liu-direct-comparison/README.md) were added after this manuscript's source revision. The comparison covers the complete external paper and records its pinned author source. These additions are separate from the manuscript and the 107-file source inventory below.
+
 ## Original preprints by Nick Scott
 
 The [18 November foundations archive](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/346c1f3fe0caaf773dfe3cdd23cf9c622580cb53/archive/2026-11-18-lean-foundations-v001/README.md) identifies the original two papers, their working-source provenance and supporting calculations. Both manuscripts identify themselves as research preprint v1.0, dated August 12, 2026, in their LaTeX title matter; the archive deposit is dated November 18, 2026. The dates refer to different records.

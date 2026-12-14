@@ -47,6 +47,8 @@ The guide also covers independent statement comparison and rebuilding the origin
 
 We use [OpenAI’s interpolation, tensor and analytic results][math] and the [Lean Mathlib library](https://github.com/leanprover-community/mathlib4). The [proof guide][guide] traces the contributions to each step. See the [research notes and earlier credits](docs/RESEARCH.md#read-credits) for the wider project. The [source credits](standalone/NOTICE.md) identify the bundled dependencies and adaptations.
 
+The [comparison with Baiying Liu’s alternative ERH argument](docs/proofs/liu-alternative-erh.md) covers the full paper and links a separately verified analytic multiplier to the existing Gaussian route.
+
 [proof]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean
 [criterion]: verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean
 [guide]: verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md
