@@ -1,0 +1,1689 @@
+\documentclass[11pt,oneside,openany]{report}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.05in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,mathrsfs}
+\usepackage{microtype,booktabs,longtable,array,enumitem,graphicx,xcolor}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[pdfusetitle,hidelinks,bookmarksnumbered=true]{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.18em}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\allowdisplaybreaks[2]
+\setlist[itemize]{leftmargin=1.5em,itemsep=1pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=1pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}\newcommand{\F}{\mathbb F}
+\newcommand{\ii}{\mathrm i}\newcommand{\jj}{\mathrm j}\newcommand{\kk}{\mathrm k}
+\newcommand{\Rea}{\operatorname{Re}}\newcommand{\Ima}{\operatorname{Im}}\newcommand{\ord}{\operatorname{ord}}\newcommand{\Gal}{\operatorname{Gal}}\newcommand{\Tr}{\operatorname{tr}}\newcommand{\rad}{\operatorname{rad}}\newcommand{\rank}{\operatorname{rank}}\newcommand{\Norm}{\operatorname{N}}\newcommand{\sech}{\operatorname{sech}}\newcommand{\one}{\mathbf 1}\newcommand{\SZ}{\mathcal Z}\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\commit}{346c1f3fe0caaf773dfe3cdd23cf9c622580cb53}
+\newcommand{\repobase}{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/346c1f3fe0caaf773dfe3cdd23cf9c622580cb53/}
+\newcommand{\src}[2]{\href{\repobase#1}{#2}}
+\newcommand{\code}[1]{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}
+\urlstyle{tt}\setlength{\emergencystretch}{2em}
+\newcommand{\upbase}{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1}
+\definecolor{ink}{HTML}{222222}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,breaklines=true,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{black!25},xleftmargin=0.4em,xrightmargin=0.4em,aboveskip=0.7em,belowskip=0.7em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Super Zeta and ERH}
+\fancyhead[R]{\small\ifnum\value{chapter}>0 \chaptername\ \thechapter\fi}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\title{Super Zeta, Prime-Cylinder Comparison, and the Extended Riemann Hypothesis}
+\author{Nick Scott}
+\date{13 December 2026}
+\hypersetup{pdftitle={Super Zeta, Prime-Cylinder Comparison, and the Extended Riemann Hypothesis},pdfauthor={Nick Scott},pdfsubject={Repository preprint: reciprocal exponential spectra, arithmetic comparison, and Lean formalization}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.55in}
+{\small\scshape Mathematical research preprint\par}
+\vspace{0.45in}
+{\LARGE\bfseries Super Zeta, Prime-Cylinder Comparison,\\[0.16em] and the Extended Riemann Hypothesis\par}
+\vspace{0.30in}
+{\large Reciprocal exponential dynamics, spectral reconstruction,\\ quaternion arithmetic, and formal verification\par}
+\vspace{0.45in}
+{\Large Nick Scott\par}
+\vspace{0.15in}
+{13 December 2026\par}
+\vspace{0.35in}
+\begin{minipage}{0.94\textwidth}
+\small
+\begin{center}\textbf{Abstract}\end{center}
+The reciprocal exponential map gives a neutral fixed-pair equation whose spectral parameters satisfy $u=\pm\cos u$. The squared roots determine the Super Zeta spectrum. Subtraction of a relative Mellin term identifies the doubled Riemann zeta coordinate; a second reference grid yields an integer-grid expansion, a convergent product for the real Dottie root, and quantitative root recovery from spectral moments. For a number field, convergent ideal counts and these spectral samples determine an entire pole-removed field reading. A field-independent reciprocal grid of finite polynomials reconstructs that reading locally uniformly. Quaternion painting encodes Frobenius data, and the twelve-class cylinder matrix combines residue classes with permutation types to recover signed arithmetic counts and opposite-site equality tests. Relative meromorphic orders, an analytic prime-excess selector, a signed determinant, and the arithmetic and geometric price comparison from the pinned OpenAI mathematical library supply the field argument. The repository's final theorem, \texttt{FieldTarget.FiniteGrid.supplied\_erh}, has type \texttt{ExtendedRiemannHypothesis.Statement}; it asserts the critical line for every zero with positive real part of the entire pole-removed Dedekind zeta function of every number field. The repository records empty-environment Lean 4.35.0 replay with the three foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. This manuscript presents the theorem, its constituent constructions, earlier Gaussian and prime-area receivers, auxiliary consequences, and the source and verification records.
+\end{minipage}
+\vfill
+{\small\textbf{Source revision}\par\vspace{0.12in}\texttt{\commit}\par
+\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis}{Extended-Riemann-Hypothesis repository}\par\vspace{0.2in}
+\textit{Research manuscript prepared from the pinned source and its recorded evidence.}\par}
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Reading and verification conventions}
+\addcontentsline{toc}{chapter}{Reading and verification conventions}
+This preprint follows the repository's mathematical statements at the revision on the title page. The primary source is the current \texttt{main} branch of \texttt{NuckyDucky/Extended-Riemann-Hypothesis}; the final theorem is the one distributed with its standalone proof export. The older research notes describe their own source snapshots and the hypotheses of their own declarations. They are retained here as mathematical results and not substituted for the final theorem. The December 13 integration merge (pull request \#204) preserved the earlier research history. The earlier local Windows compilation and replay records consulted for this manuscript are identified in Appendix~\ref{app:local}. \cite{repo,merge,standalone,localrecords}
+
+The theorem statements in the paper are mathematical renderings of the corresponding source declarations or of the formulas in the repository's research guides. Proofs of short identities are expanded; the large imported analytic, tensor, interpolation and digit constructions are cited at the point at which they enter the argument. Their complete proof terms are included in the standalone export. The source-path register in Appendix~\ref{app:sources} directs the reader to the machine-readable declarations. This document is not a new Lean execution. In the adversarial review, the actual successful standalone CI job log was retrieved, and the proof data, verifier and statement source were checked for unchanged Git blob identities between the run revision and this pinned revision. See Chapter~\ref{ch:verification}. The 5,491-module index and the complete export, rather than the abbreviated proofs in this manuscript, are the complete machine-readable dependency certificate.
+
+We use $w$ or $z$ for the ordinary zeta variable, $s$ for the spectral variable ($w=2s$), $L$ for the logarithm of the reciprocal exponential parameter, and $u$ for either a characteristic cosine root or a real logarithmic prime cutoff, as indicated by context. The positive Dottie root is denoted $d$; field degrees are $d_K=[K:\Q]$. Principal complex powers are taken \emph{after} squaring the cosine roots. The source's historical strict shell is $x/2\le p<x$; the integer cell convention $m/2<p\le m$ corresponds to $m=\lceil x\rceil-1$. All logarithms of positive quantities are natural logarithms.
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\chapter{Introduction and statement of the theorem}\label{ch:intro}
+\section{The field target}
+Let $K/\Q$ be a number field and $\mathcal O_K$ its ring of integers. For $\Rea w>1$ the Dedekind zeta function is represented by
+\begin{equation}\label{eq:dedekind}
+ \zeta_K(w)=\sum_{0\ne\mathfrak a\subseteq\mathcal O_K}(\Norm\mathfrak a)^{-w}
+ =\prod_{\mathfrak p}(1-(\Norm\mathfrak p)^{-w})^{-1}.
+\end{equation}
+Let $f_K$ be its entire pole-removed continuation, equal to $(w-1)\zeta_K(w)$ on $\Rea w>1$. The formal target fixes the analytic continuation as part of its statement rather than quantifying over an arbitrary choice of continuation.
+
+\begin{theorem}[All-field extended Riemann hypothesis; final repository theorem]\label{thm:main}
+For every number field $K$ there is an entire function $f_K:\C\to\C$ such that
+\begin{align}
+ f_K(w)&=(w-1)\zeta_K(w) &&(\Rea w>1),\label{eq:agree}\\
+ f_K(w)=0,\quad \Rea w>0&\quad\Longrightarrow\quad \Rea w=\tfrac12.\label{eq:line}
+\end{align}
+\end{theorem}
+The exact type of the final declaration is \code{ExtendedRiemannHypothesis.Statement}. Its source, \code{FiniteGridERH.lean}, concludes by applying \code{conclusion supplied_line} to obtain \code{supplied_erh}. The target is reproduced in Appendix~\ref{app:lean}; the mathematical proof is given in Chapter~\ref{ch:proof}. The root theorem has no additional mathematical arguments beyond the target's number-field quantifier. The separate \code{FieldTargetCheck.lean} supplies the open-strip version with $f_K(1)\ne0$ and specializes to Mathlib's ordinary Riemann hypothesis. \cite{grid,gridlean,target,strip,standalone}
+
+\section{The spectral coordinate and the arithmetic comparison}
+The starting point is the map
+\[
+ (P,Q)\longmapsto (e^{LQ},e^{-LP}).
+\]
+The multiplier-one locus yields the signed cosine equation. Its squared roots produce the entire determinant $D(v)=\cos^2\sqrt v-v$ and an associated spectral sum. The reference spectrum is the double cosine grid. The difference between the two spectral determinants gives an entire correction $J(s;1)$, with the exact zeta identity
+\begin{equation}\label{eq:introid}
+ \SZ(s;1)-J(s;1)=A(s)\zeta(2s),\qquad A(s)=2\pi^{-2s}(2^{2s}-1).
+\end{equation}
+The spectral critical line is therefore $\Rea s=1/4$. The two reference grids and the finite reconstruction of the roots are developed in Chapters~\ref{ch:recip} and~\ref{ch:spectral}.
+
+For a field $K$, the entire model is
+\begin{equation}\label{eq:modelintro}
+ H_K(s)=A(s)^{d_K} f_K(2s).
+\end{equation}
+It is the function selected by the root-and-ideal data in Chapter~\ref{ch:grid}. A relative quotient for $k\hookrightarrow K$ cancels the factor $A$, so that its meromorphic order measures the difference of normalized field orders. Arithmetic Frobenius supplies the corresponding prime series. The arithmetic cylinder encodes these readings using quaternion and matrix identities. The analytic selector produces a prime excess from a surviving zero, and the comparison theorem excludes that excess at a common scale.
+
+\section{Constituent results and their dependencies}
+The repository provides the following groups of constructions and results, with distinct hypotheses and proof sources. The organization of the manuscript follows these groups.
+\begin{center}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.58\textwidth}@{}}
+\toprule
+Construction & Mathematical output \\
+\midrule
+Reciprocal exponential lift & Ordered return maps, Dottie fold, cosine-root spectrum, marked orbit height.\\
+Super Zeta and its two references & Exact zeta factor, convergence domains, product, moments, inverse spectral recovery.\\
+Gaussian and theta arithmetic & Quartic factorization, same-input quaternion readout, finite certificates, discriminant-$23$ class character.\\
+Prime cylinder & Frobenius weights, power inversion, twelve-class Gram matrix, signed area, overlaps and determinant.\\
+Field functions & Root and ideal sample precision, inverse Vandermonde reconstruction, one field-independent sequence of finite polynomials.\\
+Arithmetic and geometric comparison & Relative order, prime-excess selector, matrix obstruction, price and digit construction, same-power contradiction and descent.\\
+Consequences & Compact polynomial criterion, simultaneous window estimates, radical criterion and $L$-function strip results.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The core source accounts for external mathematical contributions explicitly. In particular, the geometric price comparison, interpolation estimates, analytic continuation, compression and digit constructions depend on the pinned OpenAI library; the compact rational Dirichlet and class-field results, Murphy's Gauss-sum theorem and the finite Hu/Liu-related suppliers are credited where used. See the source credits and historical research register. \cite{guide,research,notice,theta}
+
+\chapter{Reciprocal exponential dynamics and the Dottie spectrum}\label{ch:recip}
+\section{An algebraic starting point}
+The original reciprocal construction begins with the integer quadratics
+\begin{align*}
+ N(x)&=465x^2-183x-659, & D_0(x)&=155x^2+396x-936
+\end{align*}
+and the rational function $T(y)=(1+y)(2+y)/(y^2+y-1)$. Setting $T(y)=N(x)/D_0(x)$ gives
+\[
+ (N-D_0)y^2+(N-3D_0)y-N-2D_0=0.
+\]
+The change of ordinate $Y=2(N-D_0)y+N-3D_0$ yields
+\begin{align}
+ Y^2&=(N-D_0)^2+4N^2\notag\\
+ &=961000x^4-1039740x^3-1810543x^2+644010x+1813853.\label{eq:quartic}
+\end{align}
+Its two real branches give the original quartic ovals. At $x=e$ the upper solution gives the recorded approximation to $\pi$, with a negative error of approximately $8.6820\times10^{-20}$. Under the shifted coordinate $p=2y+3$, the two solutions are related by the reciprocal involution $p\mapsto-1/p$. The Gaussian factorization of the expression on the right of \eqref{eq:quartic} motivates the quartic number-field model in Chapter~\ref{ch:fields}. The precise polynomial identities and the approximation certificate are recorded in \code{Meme.lean} and \code{MemePrecision.lean}. \cite{reciprocal,research}
+
+\section{Paired stages and primitive periods}
+\begin{definition}[Reciprocal lift]
+Fix $L\in\C$. Put $E_+(z)=\exp(Lz)$ and $E_-(z)=\exp(-Lz)$. Define
+\[
+ F_L(P,Q)=(E_+(Q),E_-(P)),\qquad R_+=E_+\circ E_-,\quad R_-=E_-\circ E_+.
+\]
+\end{definition}
+The two-step map $F_L^2$ acts by $R_+$ and $R_-$ on its respective coordinates. Its two scalar orders can have different primitive periods.
+\begin{lemma}[Transfer of ordered returns]\label{lem:return}
+$E_+\circ R_-=R_+\circ E_+$, and $E_-$ gives the reverse transfer with one cyclic shift. On a primitive periodic orbit this preserves its primitive period.
+\end{lemma}
+\begin{proof}
+The equality is associativity of composition. If $x$ lies on a primitive $R_-$ cycle, then applying $E_-$ to $E_+(x)$ returns $R_-(x)$. The latter is bijective on the finite cycle; thus $E_+$ is injective there. The intertwining identity makes the image a cycle of the same length.
+\end{proof}
+For $L=\log 2$, the first paired step from $(1,1)$ is $(2,1/2)$ and the second is $(\sqrt 2,1/4)$. For $L=\ii y$ the locus $Q=\overline P$ is invariant and one obtains the antiholomorphic half-step $P\mapsto \exp(\ii y\overline P)$. The project credits the cyclic exponential work of Baker and Rippon for this earlier setting. \cite{baker1,baker2,reciprocal}
+
+\begin{proposition}[Ordered sign recovery]
+The source's finite sign-word results distinguish the composed exponential maps for every fixed nonzero complex $L$. For real $L>0$, the value at the cap $1$ recovers the sign word by successive logarithms. At $L=m\pi\ii$, $m\in\Z\setminus\{0\}$, the first two derivatives at $1$ suffice. If the integer lift is hidden as well, the ratio of second to first derivative identifies it and a nonempty word up to simultaneous reversal of the sign of $m$ and every stage sign.
+\end{proposition}
+\begin{proof}[Source proof]
+For a positive real lift, a positive input sent through $E_+$ is greater than one, and one sent through $E_-$ is less than one. Reading the last stage and dividing the logarithm by its signed $L$ recovers the preceding input. The complex-map and resonant-derivative assertions are the sign-word and hidden-lift theorems in \code{SignWords.lean} and \code{CapRecovery/HiddenLift.lean}. The simultaneous sign change leaves every exponent unchanged. \cite{reciprocal,theoremindex}
+\end{proof}
+
+\section{The neutral fixed pair}
+At a fixed pair put $U=LQ$, $V=-LP$. Then $P=e^U$, $Q=e^V$, and the chain rule gives $UV$ as the derivative of either scalar two-step return at its fixed coordinate. Neutrality means $UV=1$. It follows that $U=\alpha$, $V=\alpha^{-1}$ and
+\begin{equation}\label{eq:neutral}
+ \alpha^2 e^{\alpha-\alpha^{-1}}=-1,\qquad L=-\alpha^{-1}e^{-\alpha}.
+\end{equation}
+\begin{theorem}[Signed cosine correspondence]\label{thm:cos}
+The multiplier-one fixed pairs are recovered from the roots of
+\[
+ \cos^2 u-u^2=0.
+\]
+Writing $u=(\alpha-\alpha^{-1})/(2\ii)$, there is a unique sign $\sigma\in\{-1,1\}$ with $u=\sigma\cos u$. Conversely, for each such root,
+\begin{equation}\label{eq:cosinverse}
+ U=\sigma\sin u+\ii u,\quad V=\sigma\sin u-\ii u,\quad L=\sigma\ii e^{-\sigma\sin u}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Equation \eqref{eq:neutral} gives $(\alpha e^{\ii u})^2=-1$. Thus $\alpha=\sigma\ii e^{-\ii u}$, and substitution into $2\ii u=\alpha-\alpha^{-1}$ gives $u=\sigma\cos u$. Conversely $u^2=\cos^2u$ implies $UV=\sin^2u+u^2=1$ for the expressions in \eqref{eq:cosinverse}. Substituting these expressions verifies \eqref{eq:neutral} and the fixed-pair equations. The root is nonzero, so the sign is unique. The formal inverse and determinant-root correspondence are in \code{SuperZeta/Quartet.lean}. \cite{quartets}
+\end{proof}
+Exchanging $U,V$ sends $u$ to $-u$; conjugating the ordered exponents sends $u$ to $-\overline u$. The resulting actions yield the nonreal quartets. The upper representative $u_n=x_n+\ii t_n$ at level $n\ge1$ satisfies
+\begin{equation}\label{eq:rootloc}
+ (n-\tfrac12)\pi<x_n<n\pi,\quad t_n>0,\quad
+ u_n=\pi n+\ii\log(2\pi n)+O(\log n/n).
+\end{equation}
+The complete zero set of the characteristic equation consists of $\pm d$ and $\pm u_n,\pm\overline{u_n}$. Multiple roots are excluded by the signed equation and its derivative: a multiple root would give $\sigma\sin u=-1$ and hence $u^2=0$, incompatible with the equation. Squaring identifies the opposite sign pairs, yielding the real square and one conjugate pair at every nonreal level. \cite{quartets,unit}
+
+\section{Dottie fold and marked return}
+\begin{theorem}[Fold]\label{thm:fold}
+There is a unique $d\in(0,\pi/2)$ with $d=\cos d$. The positive centerline fixed branch has height
+\[
+ h(v)=\frac{v}{\cos v}\exp\!\left(-\frac{v\sin v}{\cos v}\right),\quad 0<v<\pi/2.
+\]
+At $v=d$ it has the nondegenerate maximum
+\[
+ h(d)=e^{-\sin d},\qquad h''(d)=-\frac{2e^{-\sin d}(1+\sin d)}{d^2}<0.
+\]
+Its logarithmic parameter is $L_*=\ii e^{-\sin d}$, and the two-step multiplier is one.
+\end{theorem}
+\begin{proof}
+The function $v-\cos v$ increases strictly and changes sign on the given interval. Differentiation of $h$ gives the sign of $\cos^2v-v^2$, changing at precisely $d$. Evaluating at $d$ and differentiating again gives the stated curvature. Formula \eqref{eq:cosinverse} gives the ordered exponents, whose product is one. The source is \code{SuperZeta/Dottie.lean}. \cite{reciprocal,theoremindex}
+\end{proof}
+The Dottie spire is the repository's stack of return-period bands about this fold. The fixed-pair theorem identifies its neutral center. Separate interval calculations verify marked cycles: one mixed-period example has primitive scalar periods $321$ and $320$, joint two-step period $102{,}720$, and paired period $205{,}440$. The marked equal-period example has scalar primitive periods $320$, paired period $640$, and opposite flank tangent windings. The latter uses
+\begin{equation}\label{eq:heightvals}
+ y=0.509892982511772,\qquad x=4.749479070945369\cdot10^{-8}.
+\end{equation}
+\begin{proposition}[Marked height and inverse flank]
+For the marked equal-period lap the accumulated logarithmic change from $\ii y$ to $\pm x+\ii y$ in one selected stage order is
+\[
+ \Delta=320\log\frac{|x+\ii y|}{y}=160\log(1+(x/y)^2).
+\]
+The first positive phase turn has height $T_D=2\pi/\Delta$, recorded as approximately
+\[4{,}526{,}119{,}322{,}477.945393.\]
+The positive inverse is
+\[
+ x(T)=y\sqrt{\exp(2\pi/(160T))-1}.
+\]
+\end{proposition}
+\begin{proof}
+A lap contains 320 occurrences of the chosen stage. The logarithm of the norm ratio is half of $\log(1+(x/y)^2)$. The winding equation $T\Delta=2\pi$ gives the displayed height, and direct inversion gives $x(T)$. The primitive-period and winding premises are the marked orbit interval certificates; the exact height and transport declarations are \code{DottieMarkedHeight.lean} and \code{DottieHeightTransport.lean}. \cite{height,worked}
+\end{proof}
+The archived three short ordinary-zeta intervals at the first three multiples of $T_D$ have recorded counts $2,5,4$, each zero simple and on the line. The orbit certificate, height relation, interval zero counts and disk nonvanishing tests have separate evidence. The exact exclusions use full boundary bounds and the corresponding coverage. \cite{reciprocal,research}
+
+\section{Boundary operator and Fredholm determinant}
+The characteristic equation is realized on $\mathcal H=L^2(-1,1)\oplus\C$ by the boundary operator
+\begin{equation}\label{eq:operator}
+ \mathcal A_\varepsilon(f,c)=\left(-\ii f',\frac{\varepsilon}{2}(f(1)+f(-1))\right),\quad
+ \mathcal D(\mathcal A_\varepsilon)=\{(f,c):f\in H^1(-1,1),\ c=f(0)\},
+\end{equation}
+where $\varepsilon\ne0$. The eigenvalue equation in the first coordinate gives $f(x)=c e^{\ii ux}$; the endpoint average gives $u=\varepsilon\cos u$. Its inverse is
+\begin{align*}
+ \mathcal B_\varepsilon(g,k)=\bigg(&\frac{\ii}{2}\int_{-1}^1\operatorname{sgn}(x-t)g(t)\,dt+\frac{k}{\varepsilon},\\
+ &\frac{k}{\varepsilon}-\frac{\ii}{2}\int_{-1}^1\operatorname{sgn}(t)g(t)\,dt\bigg).
+\end{align*}
+Direct differentiation and evaluation at the midpoint and endpoints give the two inverse identities. The integral kernel is square-integrable and the remaining blocks have finite rank, so the inverse is Hilbert--Schmidt and its square is trace class. The source's Fredholm calculation at unit coupling gives the normalized determinant in the squared variable $v$:
+\begin{equation}\label{eq:fredholm}
+ D(v)=\cos^2\sqrt v-v
+ =\left(1-\frac{v}{d^2}\right)\prod_{n\ge1}\left(1-\frac v{u_n^2}\right)\left(1-\frac v{\overline{u_n}^2}\right).
+\end{equation}
+The apparent square root in $D$ is removed by its even power series. The infinite product uses all classified squared roots and the normalization at the origin; the source's formal product theorem is \code{UnitSpectrum.determinant_product}. The operator description and its finite-matrix controls are given in the quartet-spectrum derivation. The characteristic-equation precedent in mixed-type functional differential equations is credited to Hupkes. \cite{quartets,unit,hupkes}
+
+\chapter{Super Zeta, two reference grids, and inverse spectral recovery}\label{ch:spectral}
+\section{Spectral sum and the relative Mellin term}
+\begin{definition}[Unit spectrum]\label{def:sz}
+With the root list of Chapter~\ref{ch:recip}, set
+\begin{equation}\label{eq:S}
+ S(s)=\SZ(s;1)=d^{-2s}+\sum_{n\ge1}\big((u_n^2)^{-s}+(\overline{u_n}^2)^{-s}\big)
+\end{equation}
+in the domain of absolute convergence $\Rea s>1/2$. All powers of nonreal squares use the principal logarithm.
+\end{definition}
+For the reference determinant $\cos^2\sqrt v$, the squared eigenvalues $\pi^2(n+1/2)^2$ have multiplicity two. Its sum for $\Rea s>1/2$ is
+\begin{align}
+ 2\sum_{n\ge0}[\pi(n+1/2)]^{-2s}
+ &=2(2/\pi)^{2s}\sum_{n\ge0}(2n+1)^{-2s}\notag\\
+ &=2\pi^{-2s}(2^{2s}-1)\zeta(2s)=A(s)\zeta(2s).\label{eq:refsum}
+\end{align}
+On the negative real ray the determinant ratio is
+\[
+ D(-t)=\cosh^2\sqrt t+t=\cosh^2\sqrt t(1+h(t)),\qquad h(t)=t\sech^2\sqrt t.
+\]
+\begin{definition}[Relative Mellin correction]
+For $\Rea s<1$, define
+\begin{equation}\label{eq:mellin}
+ J(s;1)=\frac{s\sin(\pi s)}{\pi}\int_0^\infty t^{-s-1}\log(1+h(t))\,dt.
+\end{equation}
+The entire continuation is obtained by Taylor subtraction at zero with the cancellation provided by $\sin(\pi s)$; denote it by $E(s)$ when used as input to field samples.
+\end{definition}
+\begin{theorem}[Super Zeta reconstruction and orders]\label{thm:spec}
+The meromorphic continuation of $S$ satisfies
+\begin{equation}\label{eq:specbridge}
+ S(s)=E(s)+A(s)\zeta(2s).
+\end{equation}
+In $0<\Rea s<1/2$, equality $S(s)=E(s)$ is equivalent to $\zeta(2s)=0$, and the orders of the difference and the doubled zeta zero coincide.
+\end{theorem}
+\begin{proof}
+The product \eqref{eq:fredholm} and the reference determinant give the relative logarithmic derivative. The source's Stieltjes transform and integration by parts produce \eqref{eq:mellin} in the common Mellin strip $1/2<\Rea s<1$. Equation \eqref{eq:refsum} evaluates the reference sum there. Taylor subtraction extends $E$ to an entire function, giving the continuation identity. For $\Rea s>0$, $|2^{2s}|>1$, so $A(s)\ne0$. The derivative of $s\mapsto2s$ is nonzero, which preserves the local order. These are \code{UnitSpectrum.root_hasSum}, \code{equality_iff_riemann_zero}, and \code{difference_order}. The later \code{OddConvergence.lean} extends the original root-sum identity throughout $\Rea s>1/2$. \cite{unit,reference,mellin,recovery}
+\end{proof}
+In particular the pole of $S$ at $s=1/2$ has residue $1/\pi$, since the ordinary zeta pole has residue one and $A(1/2)=2/\pi$. The regularized difference has finite part
+\[
+ \operatorname{FP}_{s=1/2}(S(s)-E(s))=\frac{2\gamma+4\log2-2\log\pi}{\pi}.
+\]
+This follows by differentiating $A$ and expanding $\zeta(2s)$ about $2s=1$. It is the finite-part recovery in \code{OddFinitePart.lean}. At $s=3/2,5/2,\ldots$ the same identity reads the odd zeta values with the explicit factor $A(s)$. \cite{worked,recovery}
+
+\section{Kernel estimates and high-band division}
+For $0<s<1$ real, $J(s;1)>0$ by positivity of the Mellin weight and the logarithmic kernel. The source also gives $J(1;1)=1$ and $J(2;1)=3$ by the continued evaluation. With $r=h/(h+2)$ one has $0\le r\le1/5$, and
+\begin{equation}\label{eq:kernel}
+ \log(1+h)=2\sum_{k\ge0}\frac{r^{2k+1}}{2k+1}.
+\end{equation}
+If $F_N$ retains the first $N$ terms and $F=\log(1+h)$, then $0\le F-F_N\le25^{-N}F$ pointwise. The positive-series theorem gives the corresponding relative integral error for real inputs and the absolute error majorant for complex inputs. \cite{mellin}
+
+\begin{proposition}[High-band estimates]
+For $7/32\le\Rea s\le9/32$ and $T=\Ima s\ge100$, the source bounds
+\[
+ |S(s)-E(s)|\le36T+48,\qquad \left|\frac{E(s)}{u_1^{-2s}}-1\right|<\frac1{64}.
+\]
+Consequently $E(s)\ne0$ on this band, and the exact equality $S(s)/E(s)=1$ is equivalent to $\zeta(2s)=0$.
+\end{proposition}
+\begin{proof}[Source proof]
+The ordinary factor is bounded by the floor-integral representation of zeta; the first quartet is estimated separately. The bounds used in \code{CorrectionHighBand.lean} are $70(T+2)e^{11T/10}$ for the spectral error and $e^{5T/4}/3$ as a lower bound on the first mode. The resulting relative errors give the displayed estimate and hence the quotient is well defined. The zero equivalence follows from Theorem~\ref{thm:spec}. \cite{mellin}
+\end{proof}
+An exact quotient contact is distinct from a small numerical gap. The same-input thermometer of Chapter~\ref{ch:fields} gives the precise error comparison for numerical exclusion.
+
+\section{The integer reference grid}
+\begin{definition}[Integer-grid correction]
+Let
+\begin{equation}\label{eq:I}
+ I(s)=d^{-2s}+\sum_{n\ge1}\left[(u_n^2)^{-s}+(\overline{u_n}^2)^{-s}-2(\pi n)^{-2s}\right].
+\end{equation}
+\end{definition}
+\begin{theorem}[Two reference grids]\label{thm:twogrid}
+The paired integer-grid series is absolutely and locally uniformly convergent for $\Rea s>-1/2$. At the real endpoint $s=-1/2$ its partial sums diverge to $-\infty$. The half-integer reference yields $J(s;1)$ by its paired series on $\Rea s>0$. Their entire continuations obey
+\begin{align}
+ I(s)-E(s)&=2\pi^{-2s}(2^{2s}-2)\zeta(2s)\quad(2s\ne1),\label{eq:twogrid}\\
+ I(1/2)-E(1/2)&=4\log2/\pi.\label{eq:half}
+\end{align}
+In the pulled-back open critical strip the two corrected sums agree exactly at doubled ordinary-zeta zeros, with their orders of contact preserved.
+\end{theorem}
+\begin{proof}
+The source estimates each conjugate pair together with its integer reference term, giving the improved summability and local uniform convergence. At $s=-1/2$ each residual is $-2(\pi n-x_n)$; the boundary theorem gives divergence. In the region of common convergence subtract the two finite corrected sums at identical cutoff. Every root term cancels, leaving the difference of the two reference Dirichlet series, which evaluates to \eqref{eq:twogrid}. Its apparent pole at $s=1/2$ is removable, and the derivative of $2^{2s}-2$ gives \eqref{eq:half}. If $0<\Rea s<1/2$, then $|2^{2s}|<2$, so the multiplier in \eqref{eq:twogrid} does not vanish. The formal statements are in \code{OddIntegerSeries}, \code{OddGridBoundary}, \code{OddGridEquality}, and \code{OddTwoGrids}. \cite{recovery,research}
+\end{proof}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Reference roots & Direct series domain & At $s=1/2$\\
+\midrule
+None & $\Rea s>1/2$ & pole, residue $1/\pi$\\
+$\pi(n-1/2)$ & $\Rea s>0$ & $E(1/2)$\\
+$\pi n$ & $\Rea s>-1/2$ & $E(1/2)+4\log2/\pi$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Recovering the missing real root}\label{sec:recover}
+\begin{theorem}[Product from nonreal pairs]\label{thm:dprod}
+Write $u_n=x_n+\ii t_n$, $r_n^2=x_n^2+t_n^2$. Then
+\begin{equation}\label{eq:dprod}
+ d=\prod_{n=1}^{\infty}\frac{(\pi n)^2}{r_n^2}.
+\end{equation}
+For $N\ge4$, with $P_N$ the product through $N$ and $L_N=\log(21N)$,
+\begin{equation}\label{eq:dtail}
+ 0\le\log(P_N/d)\le\frac{L_N^2+2L_N+2}{\pi^2N}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The source's continuation at zero gives $I(0)=1$ and $I'(0)=0$. Differentiation of \eqref{eq:I}, justified by local uniform convergence of the paired series, yields
+\[
+ 0=-2\log d+2\sum_{n\ge1}\log\frac{(\pi n)^2}{r_n^2}.
+\]
+Exponentiating gives \eqref{eq:dprod}. The explicit log-tail inequality is the theorem in \code{OddDottieTail.lean}; it bounds the remaining convergent log series with the root-location estimates. \cite{recovery}
+\end{proof}
+\begin{theorem}[Two-block recovery under unknown real scale]\label{thm:twoblock}
+Set $w_N=2\sum_{k=N+1}^{2N}1/k$ and
+\[
+ q_N=\frac{\sum_{k=N+1}^{2N}2x_k/r_k^2}{w_N},\qquad
+ S_N=\prod_{k=1}^N\frac{k^2}{q_N^2r_k^2}.
+\]
+On the canonical root coordinates,
+\[
+ 0<\frac1\pi-q_N\le \frac{3\log^2(42N)}{4\pi^3N^2 w_N}.
+\]
+For $N\ge4$ the scale-free error bound is
+\[
+ S_Ne^{-E_N}\le d\le S_N,\qquad
+ E_N=\frac{L_N^2+2L_N+2+4\log^2(42N)}{9N}\longrightarrow0.
+\]
+Replacing every coordinate $x_k,t_k$ by $cx_k,ct_k$ for any nonzero real $c$ leaves every factor of $S_N$ unchanged.
+\end{theorem}
+\begin{proof}
+The harmonic denominator is the exact mass of the reference band. The source's band and product estimates give the two displayed inequalities (using the canonical lower bound on the band sum for the scale-free version). Under scaling $q_N$ becomes $q_N/c$ and $r_k^2$ becomes $c^2r_k^2$; the factors cancel. The product uses the first block and calibrates it from the second, with the levels in their correct order. \cite{recovery}
+\end{proof}
+The finite correction at $s=1/2$ can be read with the same band. Put $H_N=\sum_{k=1}^N1/k$, $b_k=2x_k/r_k^2$, and
+\[
+ A_N=d^{-1}+\sum_{k=1}^N b_k-2H_N/\pi-4\log2/\pi.
+\]
+The bound recorded in \code{OddIntegerTail.lean} is
+\[
+ 0<A_N-E(1/2)\le (L_N^2+L_N+4)/(\pi^3N^2).
+\]
+The finite harmonic weight rather than $2\log2$ gives the documented band-estimate improvements. \cite{recovery}
+
+\section{Newton moments and exact digits}
+Write $D(v)=\sum_{j\ge0}a_j v^j$, where
+\[
+ a_0=1,\qquad a_j=\frac{(-4)^j}{2(2j)!}-\one_{j=1}\quad(j\ge1).
+\]
+\begin{theorem}[Inverse moments]\label{thm:newton}
+For $m\ge1$ the coefficient $p_m$ of $v^{m-1}$ in $-D'(v)/D(v)$ is
+\begin{align}
+ p_m&=d^{-2m}+2\sum_{k\ge1}\Rea(u_k^{-2m}),\label{eq:moment}\\
+ p_m&=-m a_m-\sum_{i=1}^{m-1}a_i p_{m-i}.\label{eq:newton}
+\end{align}
+The table $(2m)!p_m$ has integer entries. In particular $p_1=2$, $p_2=10/3$, and
+\begin{equation}\label{eq:momtail}
+ |p_m-d^{-2m}|\le 4(4/9)^m,\qquad \sqrt{p_m/p_{m+1}}\longrightarrow d.
+\end{equation}
+Subtracting the first $N$ nonreal pairs admits the additional tail bound $2/((2m-1)N^{2m-1})$.
+\end{theorem}
+\begin{proof}
+The logarithmic derivative of \eqref{eq:fredholm} gives \eqref{eq:moment}; multiplication of its formal power series by $D$ yields \eqref{eq:newton}. Scaling by $(2m)!$ gives the integer recurrence in \code{OddIntegerAlgorithm}. The location bounds on the nonreal roots give \eqref{eq:momtail} and the finite-pair tail. Taking successive ratios isolates the real mode. The exact moment, tail and ratio theorems are in \code{OddNewtonConvolution}, \code{OddTraceRatio}, and \code{OddMomentTail}. \cite{recovery,research}
+\end{proof}
+The two exact rational interval calculations, one using $m=180$ and \eqref{eq:momtail}, the other using alternating cosine bounds, certify the same first 110 decimal places of $d$. The recorded truncation is
+\begin{center}
+\small\ttfamily
+0.7390851332151606416553120876738734040134117589007574649\par
+\hspace{1.2em}6568063577328465488354759459937610693176653184980124664
+\end{center}
+The source gives \code{OddTraceExact}, \code{OddDottieCheck}, and \code{OddFirstDigits}, with separate replays. The two calculations enclose the same rational endpoints before taking $\lfloor 10^{110}d\rfloor$. \cite{recovery}
+
+\section{Shuffled observations and complex multiplier}\label{sec:shuffle}
+\begin{theorem}[Two-moment shuffle decoder]\label{thm:shuffle}
+Remove $d^2$ from the spectrum. Let $(w_j)$ be any complete enumeration of the two nonreal squares at every level, each included once and multiplied by the same $c\in\C\setminus\{0\}$. Define
+\[
+ a=\sum_j\frac1{w_j},\qquad b=\sum_j\frac1{w_j^2},\qquad r=\Rea(b/a^2).
+\]
+Then the two sums converge absolutely and recover $d$ and $c$ through
+\begin{equation}\label{eq:shuffle}
+ B=\frac1{3+\sqrt{\tfrac32(5-r)}},\qquad d=\frac1{\sqrt{2-B}},\qquad c=B/a.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:newton},
+\[
+ a=\frac{2-d^{-2}}c,\qquad b=\frac{10/3-d^{-4}}{c^2}.
+\]
+Put $B=2-d^{-2}$; the source's real-root bounds give $0<B<1/3$. Eliminate $c$ to obtain
+\[
+ r=\frac{10/3-(2-B)^2}{B^2},\qquad (1/B-3)^2=\tfrac32(5-r).
+\]
+The positive branch gives \eqref{eq:shuffle}. Absolute convergence justifies every complete permutation and arbitrary finite prefixes tending through that enumeration. The full list and common nonzero multiplier are part of the hypothesis. \cite{recovery,research}
+\end{proof}
+
+\section{Mellin root peeling and oriented recovery}
+The inverse procedure begins with the exact entire function $E$ rather than supplied root coordinates. For $s_T=1/4+\ii T$ put $L_j(T)=u_j^{-2s_T}$, $R_0(T)=E(s_T)$ and $R_j=R_{j-1}-L_j$.
+\begin{theorem}[All-rank root peeling]\label{thm:peel}
+Let $\theta_j=\arg u_j$. The strict inequalities $\theta_j>\theta_{j+1}>0$ hold. For every fixed $j\ge1$ and $T\ge100$,
+\begin{equation}\label{eq:peelerror}
+ \left|\frac{R_{j-1}(T)}{L_j(T)}-1\right|\le(100+3j)\sqrt{|u_j|}\,(T+2)e^{-2(\theta_j-\theta_{j+1})T}.
+\end{equation}
+For every real $h$, the height-shift ratio tends to $e^{-2\ii h\log u_j}$. Differentiating this limiting function at zero determines $u_j$, and repeating after subtraction recovers every finite rank.
+\end{theorem}
+\begin{proof}
+The quartet equations give the decreasing angle sequence. Since $|L_j(T)|=|u_j|^{-1/2}e^{2\theta_j T}$, the tail is controlled by the next angle; the paired reference terms are retained in the convergent decomposition. The explicit all-rank estimate is \code{MellinRootPeeling.lean}. It implies $R_{j-1}(T)/L_j(T)\to1$ and the ratio of shifted remainders has limit
+\[
+ G_j(h)=e^{-2\ii h\log u_j},\quad u_j=\exp\big(G_j'(0)/(-2\ii)\big).
+\]
+The recursion subtracts the recovered root's contribution before applying the same theorem at the next rank. \cite{peeling}
+\end{proof}
+Two labeled offset probes in the oriented-return calculation also recover a phase angle: for $S_\pm=1-2/M_\pm$ at offsets $\theta\pm\pi/6$, the source gives $\cos\theta=S_+-S_-$ and $\sin\theta=(S_++S_-)/\sqrt3$. The two-input spectral sum with $x=r+\ii h$, $y=r+\ii k$, $r>1/4$, separates radii and angles by the paired contribution
+\[
+ 2R^{-2r}e^{-\ii(h-k)\log R}\cosh((h+k)\psi),
+\]
+where the squared pair is $Re^{\pm\ii\psi}$. Setting $h+k=0$ and varying the other combination isolates the radial reading; varying $h+k$ gives the angular reading. The five-reading and single-term Hurwitz path calculations are archived finite experiments with the separate bounds recorded in the reciprocal constructions. \cite{reciprocal,research}
+
+\section{Displaced levels and factorial correction}
+For the parameter radius $R_n$ of the $n$th quartet the repository sets
+\[
+ B_n=4^{-n}\binom{2n}{n},\quad C_n=R_n B_n^2/2,\quad D_n=\pi n B_n^2.
+\]
+The factorial weighting comes from two balanced sign words. The limiting displacement is $n-nC_n\to1/4$; the zeta function of the displaced levels has continued value $-1/4$ at zero. If $\rho_n$ is the logarithmic remainder in Stirling's leading approximation to $n!$, then
+\begin{equation}\label{eq:stirling}
+ \log D_n=2\rho_{2n}-4\rho_n,\quad
+ \rho_n=-\frac14\sum_{j\ge0}2^{-j}\log D_{2^j n},\quad
+ 0\le\log D_n+\frac1{4n}\le\frac1{96n^3}.
+\end{equation}
+The middle formula follows by iteration and vanishing of the scaled terminal remainder. The normalized parameter-radius product $N^{1/4}\prod_{n=1}^N C_n$ has limit $e^{\sin(d)/2}/G(3/2)^2$, with Barnes's $G$ function. This is the parameter-radius product, as opposed to the cosine-root product \eqref{eq:dprod}. The actual displaced Hurwitz value $\zeta(-1,1-(n-nC_n))$ changes sign between levels 28 and 29; the comparison radius $2\pi n$ does not exhibit that crossing. The project records directed arithmetic through level 127, an analytic bound from 128, and the corresponding Lean comparison theorem. \cite{reciprocal,theoremindex,research}
+\chapter{Gaussian fields, quaternion painting, and class characters}\label{ch:fields}
+\section{The quartic arising from the Gaussian factors}
+The number field used in the original Gaussian certificate is
+\begin{equation}\label{eq:quarticfield}
+ E_4=\Q\bigl(\ii,\sqrt{-5045155+1027708\ii}\bigr).
+\end{equation}
+It has degree four over $\Q$ and degree two over $\Q(\ii)$. The quadratic splitting character over $\Q(\ii)$ determines the Hecke factor $L_G$. Let $\beta(w)$ be the Dirichlet beta function. The field model, its Euler coefficients and the completed continuation are recorded in \code{RelativeQuartic.lean}, \code{QuarticArchivedEuler.lean} and \code{QuarticConductorSign.lean}.
+\begin{proposition}[Quartic zeta factorization]\label{prop:quartic}
+Away from the pole the source gives
+\[
+ \zeta_{E_4}(w)=\zeta(w)\beta(w)L_G(w).
+\]
+For $\Rea w>0$ the completed Gaussian reading $a(w)$ has the same zeros as $L_G(w)$. The reflection of the completed reading uses the sign $+1$ of the relevant primitive Gauss sum.
+\end{proposition}
+\begin{proof}[Source proof]
+The field extension and ideal prime decomposition give the Euler factors in absolute convergence. The continuation identity transports this factorization away from the pole. The gamma normalization and the real primitive character Gauss-sign input give the stated zero equivalence and reflection. The Gauss-sign theorem is credited to Peter W. Murphy. \cite{research,gaussian,murphy}
+\end{proof}
+
+\section{Quaternion paint and same-input inversion}
+Use Hamilton's algebra $\mathbb H$, with $\ii^2=\jj^2=\kk^2=\ii\jj\kk=-1$, and the embedded complex plane $\C=\operatorname{span}_{\R}(1,\ii)$. A quaternion is written as $a+b\jj$ with $a,b\in\C$. Let $a(w)$ be the Gaussian reading, $b(w)$ the other complex slot and $\eta(w)$ a complex mark.
+\begin{definition}[Painted reading]
+\[
+ Q_\eta(w)=a(w)+(b(w)+\eta(w))\jj,\qquad D(Q)=\jj Q\kk-\kk Q\jj.
+\]
+\end{definition}
+\begin{lemma}[Ordered readout]\label{lem:paint}
+The two ordered comparisons preserve and recover both slots:
+\begin{equation}\label{eq:paint}
+ D(Q_\eta)=2\ii\overline a,\qquad D(\jj Q_\eta)=-2\ii(b+\eta).
+\end{equation}
+In particular, $D(Q_\eta)$ is independent of $\eta$, and
+\[
+ a=\frac{\ii}{2}\overline{D(Q_\eta)},\qquad \eta=\frac{\ii}{2}D(\jj Q_\eta)-b.
+\]
+The comparison $\ii Q_\eta\jj-\jj Q_\eta\ii$ equals $2\Ima(b+\eta)+2\Rea(a)\kk$.
+\end{lemma}
+\begin{proof}
+Write $Q=q_0+q_1\ii+q_2\jj+q_3\kk$. Direct multiplication gives $\jj Q\kk-\kk Q\jj=2q_1+2q_0\ii=2\ii\overline a$. Left multiplication by $\jj$ sends $a+b\jj$ to $-\bar b+\bar a\jj$, giving the second comparison. Expanding the $\ii,\jj$ comparison gives the remaining expression. These are the ordered-turn and painted-reading identities in \code{ArchivedQuarticOrders.lean} and \code{SuperZeta/QuarterLine/QuarticTurn.lean}. \cite{research,gaussian}
+\end{proof}
+The high-band chart in \code{ArchivedQuarticSpectralAddress.lean} recovers the original $w$ from its spectral address. The factorization in Proposition~\ref{prop:quartic}, together with Theorem~\ref{thm:spec} and Lemma~\ref{lem:paint}, therefore identifies the three zero tests at the same $w$ in the open strip:
+\[
+ \zeta_{E_4}(w)=0\quad\Longleftrightarrow\quad
+ S(w/2)=E(w/2)\ \text{or}\ \beta(w)=0\ \text{or}\ D(Q_\eta(w))=0.
+\]
+The comparison involving $D(Q_\eta)$ does not depend on the choice of ink. The comparison involving the spectral gap tests the ordinary factor. \cite{research,gaussian}
+
+\section{The spectral thermometer}
+The source \code{SpectralThermometer.lean} defines, for a weight type $W$, an address $\alpha:\C\to\C$, two functions $S_a,E_a$ for each $a\in W$, a quaternion-valued reading and a list of ordered comparison maps. Its complex gap is
+\[
+ \mathcal G_a(w)=S_a(\alpha(w))-E_a(\alpha(w)).
+\]
+The routine \code{atHeight} evaluates the gap and every quaternion comparison at the same $w=\sigma+\ii T$.
+\begin{lemma}[Same-input zero transfer and finite gap test]\label{lem:thermo}
+If $\mathcal G_a(w)=cF(w)$ with $c\ne0$, then $\mathcal G_a(w)=0$ if and only if $F(w)=0$. If a second setting has gap $dF(w)$ with $d\ne0$, the two settings report the same zero event. If $M$ is a measured gap with
+\[
+ |\mathcal G_a(w)-M|\le e<|M|,
+\]
+then $F(w)\ne0$.
+\end{lemma}
+\begin{proof}
+The first statement is cancellation of a nonzero factor, and the second composes two such equivalences. If $F(w)=0$, then $|M|\le e$, contrary to the strict gap. The archived thermometer uses $\alpha(w)=w/2$, $S=\code{UnitSpectrum.continuation}$, $E=\code{Reference.entireCorrection}$ and the first comparison $D(Q_\eta)$. The five reported public theorem audits use only the foundational axioms. \cite{thermometer}
+\end{proof}
+
+\section{Quartic disk certificates and Hermite windows}
+The low-height certificate concerns $w=1/2+x+\ii t$ with $|x|\le1/20$ and $|t|\le27/100$. The source identifies $\Ima a(w)=xt\,S_0(x,t)$ with $S_0(x,t)>400{,}000$, and proves that all zeros of this completed Gaussian reading in the rectangle lie on $\Rea w=1/2$. This is the independent finite kernel theorem in \code{QuarticVerifiedKernel.lean}. \cite{quarticcert}
+
+At the marked height $T_D$, the norm decomposition writes the completed reading as a retained sum $P$ and remainder $R$. Its signed contour theorem uses a positive reference magnitude $S_*$ at the center $T_D-1/512$. On the specified right circumference of radius $31/2048$, the required inequalities are
+\begin{equation}\label{eq:quarticcontour}
+ \Ima P\le -190x_w S_*,\qquad \Ima R\le189x_w S_*,
+\end{equation}
+where $x_w$ is the positive real displacement on the measured right contour. The retained norm ranges, Taylor enclosures, smoothing correction and omitted norms are separate parts of the certificate. The resulting strict margin is $x_wS_*$. The signed nonvanishing and reflection are formal theorems with these hypotheses; the quartic field exclusion at a trial $w$ also uses nonvanishing of the other two factors in Proposition~\ref{prop:quartic}. The source's exact enclosure requirements are retained in \code{DottieProductionField.lean} and \code{DottieProductionReferenceTight.lean}. \cite{quarticcert,research}
+
+A further Gaussian route counts the central Frobenius labels in the splitting field. In the historical dyadic shell the nonidentity central label has weight $+2\log p$, the identity $-2\log p$, and the other labels zero (after the conductor cutoff). The square of this reading is expanded into diagonal terms and ordered prime pairs. For a prime pair $p<q$, both are active exactly when their boxes overlap. The diagonal and near-edge pairs $2p-\lfloor\sqrt p\rfloor\le q<2p$ admit explicit bounds for $\theta>1/2$. The remaining signed integral $I_\theta(U,V)$ contains $p<q<2p-\lfloor\sqrt p\rfloor$, weighted in log cutoff by $e^{-2\theta u}$. The formal quartic receiver states that, with the rational Dirichlet result and fixed $\delta>0$, if for every $\eta>0$ the bound $I_\theta(U,(1+\delta)U)\le e^{\eta U}$ holds for arbitrarily large $U$, then the quartic zeros satisfy
+\[
+ 1-\theta\le\Rea w\le\theta,\qquad 1/2<\theta<1.
+\]
+Its Hermite norm and value variants express the same finite prime comparison with polynomial norm witnesses and use the integrated positive-area estimate. These results are in the Gaussian prime-window archive and retain their specific window hypotheses. \cite{gaussian,hermite}
+
+\section{Prime powers, ordered places, and local weights}
+At norm 73, the Gaussian integers $3+8\ii$ and $3-8\ii$ distinguish the two places above the rational prime. In the quadratic extension of $\Q(\ii)$ the place over $3-8\ii$ splits, whereas the place over $3+8\ii$ has the prime of norm $73^2$. Consequently the count of ideals of norm $73^n$ is the number of nonnegative solutions of $a+b+2c=n$.
+\begin{lemma}[Local count at 73]
+For $n=2r$ and $n=2r+1$ respectively, the counts are $(r+1)^2$ and $(r+1)(r+2)$.
+\end{lemma}
+\begin{proof}
+For each $c$ there are $n-2c+1$ possibilities for $a,b$. Summing from $c=0$ to $\lfloor n/2\rfloor$ gives the formulas. The underlying prime decomposition and all-exponent bijection are the subject of \code{PrimeDecomposition73.lean} and \code{PrimePowerIdealCount.lean}. \cite{research,gaussian}
+\end{proof}
+At odd powers the ordered Hecke coefficients at the two places are $(-1,1)$, so the signed combined coefficient is zero. The local ideal counts retain their distinction. Conjugation by $\ii+\kk$ or $\ii+2\kk$ exchanges $(3+8\jj)^m$ and $(3-8\jj)^m$ for every $m\ge1$. The ordered turn-word construction also realizes a factor $(1-z^{36})^r$ in $36r+1$ normalized turns; on the specified local diagonal readings it is zero modulo $73^r$ at one place and one modulo 73 at the other. The source's two-prime construction reduces $((6-z)(8-z))^r$ using $z^2=6z-73$ to $a+bz$, with squared norm $(a+3b)^2+(8b)^2=(73\cdot89)^r$. Its selected vanishing conditions modulo $73^r$ and $89^r$ give the corresponding sharp lower bound among nonzero integral affine readings. \cite{placewords,research}
+
+\section{The discriminant-23 sextic and theta character}\label{sec:sextic}
+Let $W$ be the splitting field of $F(X)=X^3-X-1$ and $F_{23}=\Q(\sqrt{-23})$. The discriminant is $-23$; the Galois group is $S_3$, and $W$ is the Hilbert class field of $F_{23}$. The order-three class character $\chi$ yields the factorization
+\begin{equation}\label{eq:sexticzeta}
+ \zeta_W(w)=\zeta_{F_{23}}(w)L_\chi(w)^2.
+\end{equation}
+The mixed-theta continuation, ideal-norm correspondence, Euler coefficient match and finite-height exclusion give the precise class-factor comparison. The two ideals of norm two in $F_{23}$ have different class-character values; the rational quadratic character alone does not determine these weights. The linked modulus-23 Dirichlet result supplies the quadratic reference. The compact rational Dirichlet theorem used by the early field assemblies is credited to Levent Alp\"oge, with the Claude proof and Sernau compact Lean edition. \cite{theoremindex,theta,notice}
+
+The finite class-factor certificate records 42 zeros with multiplicity in the open strip $0<\Rea w<1$ through $|\Ima w|\le31$, all on $\Rea w=1/2$. The factor square in \eqref{eq:sexticzeta} adds 84 to the field counts over the quadratic base. The recorded nonvanishing above the $7/8$ boundary and the reflection leave the right-hand class-factor band $1/2<\Rea w\le7/8$, $\Ima w>31$ for the earlier split-band receivers. The height-count and Hu supplier applications are individually identified in \code{DedekindDiscriminant23ThirtyOneCount.lean} and the Dottie reinforcement modules. The subsequent all-field theorem of Chapter~\ref{ch:proof} uses the relative selection and comparison route. \cite{theoremindex,localrecords,merge}
+
+\section{Theta lifts and class-field transfers}
+The reinforcement map connects the faithful cubic character on $F_{23}$ to the circle-valued character and finite-id\`ele readings while preserving the ideal Euler weights. The earlier compact rational proof uses the seesaw identity, short almost-spanning form families and fitting twists. The estimates compare the upper and lower volume bounds with the same admissible data and yield the recorded star inequality $m\cdot\mathrm{remainder}\le(\log B)^2\mathrm{budget}$, with the source's $\mathrm{budget}=fa\log^3 b$. Its subsequent rational one-sided bound has exponent $8\varepsilon-1/2$ for $0<\varepsilon<1/100$. The repository applies the rational result to abelian Galois fields through cyclotomic factorization and descent. \cite{theta,notice}
+
+The December 6 replay (run 47645204731) accepts the cubic adapter (12 targets), discriminant-23 circle character (9), and finite-id\`ele character (13). Expanded CM/Hecke and anticyclotomic results have separate records. The earlier weighted-Dottie completeness theorem equates the field critical-line property with rational-polynomial-weighted disk coverage through $7/8$, accounting for Mellin truncation and between-sample variation. \cite{theta,theoremindex,notice}
+
+\chapter{The prime cylinder: exact geometry and arithmetic}\label{ch:cylinder}
+\section{Frobenius marks and arithmetic boxes}
+For a rational prime $p\ne23$, the factorization of $F(X)=X^3-X-1$ modulo $p$ determines the conjugacy class of Frobenius in $S_3$. In the historical sextic cylinder set
+\begin{equation}\label{eq:weight}
+ a_p=1-\#\{r\in\F_p:F(r)=0\},\qquad b_p=a_p\log p,
+\end{equation}
+and omit $p=23$. Equivalently $a_p$ is the negative standard two-dimensional character trace. The types are
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Class & Size & Order & Trace & $a_p$\\
+\midrule
+Identity (green) & 1 & 1 & 2 & $-2$\\
+Transposition & 3 & 2 & 0 & $0$\\
+Three-cycle (turn) & 2 & 3 & $-1$ & $+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $C_{F_{23}}$ be the log weight of primes split in the quadratic base on a finite shell, and $T_j$ the part of that weight for which a specified corner changes slots. For an even permutation, the corner changes precisely on the two three-cycles; the identity fixes all corners. Therefore
+\begin{equation}\label{eq:corner}
+ \sum_{p\ \mathrm{in\ shell}} a_p\log p=3T_j-2C_{F_{23}}.
+\end{equation}
+This is the source's one-corner reading. The three quaternion corners are $\ii-\jj$, $\jj+\kk$, $-\kk-\ii$, with common normal $\ii+\jj-\kk$. A turn preserves the normal orientation and a swap reverses it. The bit from the normal and the image of one named corner together recover the full permutation. Thus the zero scalar mark on swaps does not erase their geometric label. \cite{theoremindex,cylinder}
+
+\begin{definition}[Sextic box and volumes]\label{def:box}
+\[
+ S_W(x)=\sum_{x/2\le p<x,\ p\ne23} b_p,\qquad g(u)=e^{-u/2}S_W(e^u).
+\]
+For $U\le V$ let $P(U,V)=\int_U^V\pos{g(u)}\,du$ and $N(U,V)=\int_U^V\pos{-g(u)}\,du$. The smaller cylinder volume is $\mathcal A(U,V)=\min(P(U,V),N(U,V))$.
+\end{definition}
+These definitions set the cross-sectional areas of the two arithmetic disk stacks, while the radius of a displayed moving corner may be chosen separately. The phase $C+\ii(A-B)/\sqrt3$ recovers three centered real coordinates $A+B+C=0$; the corresponding complex-transverse version uses two complex slots of a quaternion. \cite{theoremindex,cylinder}
+
+\section{Cells, Mellin transforms and signed integration}
+Prime $p$ contributes on $p<x\le2p$. In the logarithmic coordinate, the score is constant between adjacent prime entry or exit events. If a cell has score $b$ and endpoints $\ell,r$ in log cutoff, its complex Mellin contribution is
+\begin{equation}\label{eq:cellmellin}
+ \int_\ell^r b e^{-wu}\,du=\frac b w(e^{-w\ell}-e^{-wr}),\qquad w\ne0.
+\end{equation}
+\begin{lemma}[Complete finite boxes]\label{lem:boxmellin}
+For a finite prime set $\mathcal P$, integrating every full box gives the Dirichlet polynomial
+\begin{equation}\label{eq:boxmellin}
+ \frac{1-2^{-w}}w\sum_{p\in\mathcal P} b_p p^{-w}.
+\end{equation}
+At $w=1/2$ it is the signed volume $P-N$ on the corresponding full-box integral.
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:cellmellin} to the interval $[\log p,\log(2p)]$ for each prime and interchange the finite sum and integral. For $w=1/2$, the positive and negative portions of the real integrand differ by $g$. For clipped boxes the integration uses their actual overlap with the chosen interval. \cite{peeling,theoremindex}
+\end{proof}
+At $w=1/2+2\ii T$ the integrand includes $e^{-2\ii Tu}$, with the same ordinary-zeta input as the spectral variable $s_T=1/4+\ii T$. The source's Mellin root-peeling and cylinder display use these exact separate functions.
+
+\section{Green ranks, joins and overlap allocations}
+\begin{lemma}[Joined area identity]\label{lem:join}
+For a partition of $[U,V]$ into finitely many cells or blocks (including partial first and last blocks), write their positive and negative integrals as $P_j,N_j$ and $D_j=P_j-N_j$. Then
+\begin{equation}\label{eq:join}
+ \mathcal A(U,V)=\sum_j\min(P_j,N_j)+\frac{\sum_j|D_j|-|\sum_jD_j|}{2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use $\min(a,b)=(a+b-|a-b|)/2$ on the total positive and negative integrals and on each block. Subtraction yields \eqref{eq:join}. The triangle inequality makes the join correction nonnegative. This is the all-rank identity and the ordered partition theorem. \cite{cylinder,theoremindex}
+\end{proof}
+The checked green markers $821,829,853$ furnish an example: the scalar score switches sign just after 829. The two exhibited adjacent green blocks have zero local minima, whereas their joined smaller volume is strictly positive. The join term retains this change of sign. The source's raw-cutoff bound is
+\begin{equation}\label{eq:gap}
+ \mathcal A(\log P,\log Q)\le\frac{2\log Q}{P^{3/2}}(Q-P)^2\quad(0<P\le Q,\ P,Q\in\N).
+\end{equation}
+It follows by bounding the rise of the initially nonpositive signed reading: each entry or exit changes the score by at most $2\log Q$, and the integration of the resulting linear event bound gives the squared gap. This bound is valid for every pair of positive integer cutoffs, independent of how many green ranks are present. \cite{research,theoremindex}
+
+\begin{proposition}[Ordered excursions]
+Let $1<X\le Y$. Read the primes in $[X/2,Y)$ in increasing order with the integer marks $a_p$. Let $D_{\rm rise}$ and $D_{\rm fall}$ be the largest increase and decrease of the cumulative count between ordered positions, with zero-length intervals allowed. The source gives
+\begin{equation}\label{eq:excursions}
+ \mathcal A(\log X,\log Y)\le\frac{4(\log X+2)}{\sqrt X}\min(D_{\rm rise},D_{\rm fall}).
+\end{equation}
+\end{proposition}
+\begin{proof}[Source proof]
+The ordered unweighted excursions control the weighted box via partial summation. The log-cutoff normalization and integration supply the displayed constant. The bound and its zero-forcing consequence are the theorems in \code{SexticCountExcursions.lean}. \cite{research,cylinder}
+\end{proof}
+A second exact decomposition allocates positive log weight of three-cycle primes against negative log weight of split primes, with capacity no greater than each prime's available log weight. For an allocation $\alpha_{pq}\ge0$ between positive and negative boxes, a matched amount is subtracted from the gross positive and negative masses only on the common active interval. The integrated saving is
+\[
+ \sum_{p,q}\alpha_{pq}\int_{[\log p,\log(2p)]\cap[\log q,\log(2q)]\cap[U,V]}e^{-u/2}\,du.
+\]
+The capacities ensure that this saving can be subtracted from both gross sides. Pointwise subtraction and integration give the bound on the smaller residual volume (\code{CylinderPrimePairOverlap.area_add_overlap_le}). The pair $47,59$ gives a strict saving on $59\le x\le94$. The cofinal pair-budget theorem takes a finite allocation at each chosen window with the prescribed residual budget and transports it to the sextic area criterion. \cite{theoremindex,cylinder}
+
+\section{Polygon planimeter and order of turns}\label{sec:planimeter}
+For $p,q\in\R^2$ define the edge reading $e(p,q)=\det(p,q)/2$. For $z_0,\ldots,z_n$ the closed planimeter reading is
+\[
+ G(z)=\sum_{i=0}^{n-1}e(z_i,z_{i+1})+e(z_n,z_0).
+\]
+The closing chord is included even when the initial and final points differ. Let $M(A,B)$ sum the mixed terms $e(A_i,B_{i+1})+e(B_i,A_{i+1})$ on the edges and closing chord.
+\begin{lemma}[Superposition and linear maps]\label{lem:planim}
+For all $t\in\R$ and any linear map $T:\R^2\to\R^2$,
+\begin{equation}\label{eq:planim}
+ G(A+tB)=G(A)+tM(A,B)+t^2G(B),\qquad G(Tz)=\det(T)G(z).
+\end{equation}
+If $C=-A-B$, then $G(C)=G(A)+G(B)+M(A,B)$.
+\end{lemma}
+\begin{proof}
+Expand the determinant on each edge using bilinearity, including the closing edge. For the second equation use multiplicativity of determinants. Simultaneous negation of both coordinates has determinant one. The exact source is \code{PrimeHorn.Planimeter.superposed_closed_area} and \code{closedArea_linear}. \cite{planimeter}
+\end{proof}
+A radial edge gives zero determinant. At a normalized jump $t(x,y)\mapsto t(x+a,y+b)$, the edge is $t^2(xb-ya)/2$. A completely split entry has increment $(-2w,0)$ and gives $t^2yw$; its exit gives the opposite increment evaluated at the then-current transverse coordinate. For the three phase projections $AB,BC,CA$, the determinant is $\sqrt3/2$. The complementary cube-root commutator probe has transverse map $(y,z)\mapsto(z,-y)$; the square-root probe is $\sqrt2(z,-y)$. Their closed-area factors are respectively one and two. Reflection reverses the signed area. The 13 named planimeter reports include the signed rail-cell integral
+\[
+ \int_\ell^r c e^{-u/2}\,du=2c(e^{-\ell/2}-e^{-r/2}).
+\]
+These are oriented polygon identities; the positive arithmetic rail area in Definition~\ref{def:box} has its own integral. The painted-prime-line control notes give the mixed-wheel arc and chord calculation with both orientations. \cite{planimeter}
+
+\section{Arithmetic prime powers and exact products}\label{sec:power}
+The local exponent $m$ at an unramified prime is determined by the permutation power and the corresponding cyclotomic residue power. In the sextic, $S_3$ elements have orders one, two, three, so the exponent-one mark is recovered whenever the exponent is coprime to six. The source's prime-power extraction subtracts even and triple contributions, adds back the sixth-power overlap and then applies M\"obius inversion on the remaining divisors. The complete Euler coefficients and the finite first-prime boxes therefore have an exact transport with separately retained ramified terms. \cite{research,worked,cylinder}
+
+The level-23 weight-one form $\eta(z)\eta(23z)$ gives the same class-factor trace through its logarithmic derivative (prime powers included). The source's divisor-sum inversion and exact product computation use the turn-prime product $H_m$ and completely split product $I_m$ in the integer shell, obtaining the signed log score $\log(H_m/I_m^2)$. The factorial and gcd masks divide out factors from the preceding half-cell. At 829 and 830 in the historical convention the ratio of exponentiated scores is $829^{-2}$. The primes 101 and 193 illustrate the distinction: both are $9\bmod23$; the first is completely split and the second a three-cycle. The scalar readings are $-2\log101$ and $+\log193$ respectively. Their quadratic residue labels alone cannot distinguish these two weights. \cite{research,theoremindex}
+
+Adjoining a primitive twelfth root of unity to $W$ gives the degree-24 field $K_*=W\Q(\zeta_{12})$. Its distinguished degree-eight base $B_*$ is the commutator fixed field. Prime 59 splits completely in $W$ but does not in $K_*$ since $59\not\equiv1\pmod{12}$. Prime 829 splits in the sextic and belongs to residue class one modulo 12, and is retained in the degree-24 split count. The example at integer cutoff 853 has four turn primes $541,577,601,673$ and two retained split primes $829,853$. The count $4-2\cdot2=0$ does not make the logarithmic reading vanish:
+\begin{align*}
+ 541\cdot577\cdot601\cdot673&=126259078261,\\
+ (829\cdot853)^2&=500042736769,\\
+ 8\log(126259078261/500042736769)&\simeq -11.010860766.
+\end{align*}
+This is the exact sign comparison of the repository's worked example. The distinct sextic and degree-24 weights are plotted and calculated by \code{tools/erh_examples.py}. \cite{worked,research}
+
+\section{The twelve-class matrix}\label{sec:matrix}
+For a residue class in the four-element unit group modulo 12 and a permutation type (identity, swap, turn), use the residue-major index set $\mathcal I=\{1,2,3,4\}\times\{1,2,3\}$. Define
+\begin{equation}\label{eq:twelve}
+ Q=\begin{pmatrix}1&1&1&-1\\1&-1&1&1\\1&1&-1&1\\1&-1&-1&-1\end{pmatrix},\quad
+ C_3=\begin{pmatrix}1&1&-2\\1&-1&0\\1&1&1\end{pmatrix},\quad M=Q\otimes C_3.
+\end{equation}
+The three columns of $C_3$ measure mass, parity and signed standard trace. Write $m_a$ for the class multiplicity $1,3,2$ according to the second component of $a$.
+\begin{theorem}[Gram identity and dual rows]\label{thm:gram}
+\begin{equation}\label{eq:gram}
+ QQ^T=4I_4,\quad C_3C_3^T=\operatorname{diag}(6,2,3),\quad
+ \frac1{24}MM^T=\operatorname{diag}_{a\in\mathcal I}(m_a^{-1}).
+\end{equation}
+If $v_a$ is row $a$ of $M$ viewed as a column and $d_a=m_av_a/24$, then $d_a^T v_b=\one_{a=b}$. In particular $M$ is invertible and all twelve class readings can be recovered.
+\end{theorem}
+\begin{proof}
+The rows of $Q$ have pairwise zero inner product and squared norm four. The three rows of $C_3$ have pairwise zero inner product and squared norms $6,2,3$. Multiplicativity of Kronecker products gives $MM^T=(QQ^T)\otimes(C_3C_3^T)$. Its diagonal entries are $24,8,12$, which equal $24/m_a$. Normalization gives the dual row identity. All four statements are proved in \code{CylinderBand.Twelve} in \code{CylinderTwelve.lean}. \cite{matrix}
+\end{proof}
+The turn row has squared length 12, so the class indicator is its dot product divided by 12. For the density of a specified one of the two inverse turns the class reading is divided by two. The source's arithmetic density theorem recovers the normalized local weight for each permitted choice of places. The ordered painted-turn construction distinguishes the two directions using both marks bracketing the prime, rather than assigning the full two-element class to one direction. \cite{comparison,guide}
+
+\section{Spectral calibration of twelve addresses}
+The first phase of the neutral reciprocal pair has log modulus $\sin d$. The shuffled-square estimate from Theorem~\ref{thm:shuffle} supplies the calibration of this pitch. The source sets the limiting clock phase $\rho$ to have order twelve. At address $z$ use the projection
+\[
+ \mathcal R_j(z)=\frac1{12}\sum_{k=0}^{11}(z\rho^{12-j})^k,\qquad 0\le j\le11.
+\]
+At $z=\rho^a$ its value is $\one_{a=j}$ by the finite geometric sum. The finite-prefix statement decodes $a=j$ by the test $\Rea \mathcal R_j(z)>1/2$ for all sufficiently late observations, also when additive errors tend to zero. The proof uses continuity and the finite number of addresses to take a single observation threshold. The arithmetic label is supplied to the encoder; the spire calibration recovers that label. The relevant modules are \code{SpireCalibration.lean}, \code{SpireProjection.lean}, \code{SpireTower.lean}, and \code{PaintedMatrixTurn.lean}. \cite{comparison,guide}
+
+\section{Rank loss and the signed determinant}\label{sec:determinant}
+\begin{lemma}[Rank loss gives a divisibility cost]\label{lem:rankloss}
+If $T$ is a nonsingular integral $n\times n$ matrix, $r_p$ is a nonnegative integer, and its rank modulo $p$ is at most $n-r_p$, then $p^{r_p}\mid\det T$. For a finite set of distinct primes the sum of rank losses weighted by $\log p$ is at most the logarithm of the absolute determinant, and hence at most the sum of logarithms of the Euclidean row norms.
+\end{lemma}
+\begin{proof}
+The source's rank theorem gives the divisibility (equivalently, diagonalizing the integral matrix into elementary divisor factors gives at least $r_p$ factors divisible by $p$). Coprimality combines the divisibilities. Taking logarithms and applying Hadamard's inequality gives the bound. Conversely the diagonal copy construction, using one diagonal slot equal to $p$ for each unit of required rank loss, attains that log-height cost exactly, allowing the matrix dimension to vary with the prescribed rank losses. The formal sources are \code{DeterminantRank}, \code{DeterminantHeight}, \code{DeterminantCopies}. \cite{comparison,research}
+\end{proof}
+For the degree-24 model the allowed dilation at a scale has visible primes bounded by $B=m^2 b^{102}$. The common precision $N_s=24(B!)^2$ makes every required local exponent integral, so rounding up and down coincide. The source \code{DeterminantPaintedExact.lean} proves that this exact common precision works for the whole scale. If the prime turns are allocated to oriented products $R,L$, put $p^{N_s(p-1)/(2p^2)}$ in its assigned product (with the local eligible prime convention). Both products are odd. The signed integral table is
+\begin{equation}\label{eq:signedmatrix}
+ T=\frac12\begin{pmatrix}R+L&L-R\\L-R&R+L\end{pmatrix},\qquad\det T=RL.
+\end{equation}
+The eigenvectors $(1,-1)$ and $(1,1)$ have eigenvalues $R$ and $L$ respectively, so a prime factor in one product kills the corresponding direction modulo $p$. The determinant preserves the total log weight and the sign of the off-diagonal reading distinguishes the direction. For $R=9,L=5$, the first row is $(7,-2)$, and after reversing the turns it is $(7,2)$; both determinants are 45. The oriented congruences are $9\mid x-y$ and $5\mid x+y$ in the first case. \cite{comparison,research}
+
+The strict band test at degree 24 is
+\begin{equation}\label{eq:detpass}
+ \log\det T<N_s\left(\frac{\log q}{24}+\frac bm\right),
+\end{equation}
+with the scale parameters and normalized Frobenius weights of Chapter~\ref{ch:proof}. The equal sign does not pass. A specified turn excess is the failure of the strict inequality at every permitted dilation of that band. For general layers the corresponding copy-height test uses $d_K$ in place of 24. This converts the arithmetic comparison into the determinant inequality without changing its scale, prime center or core. \cite{guide,comparison,sparse}
+
+\chapter{Entire field readings and finite polynomial reconstruction}\label{ch:grid}
+\section{The convergent field model}\label{sec:model}
+For a number field $K$, let $a_K(m)$ be the count of its nonzero integral ideals of norm $m$, and let
+\[
+ I_K(s)=\sum_{m\ge1}a_K(m)m^{-2s}=\zeta_K(2s),\qquad \Rea s>1/2.
+\]
+The rational reading is $I_\Q(s)=\zeta(2s)$. In $1/2<\Rea s<1$, the convergent spectral and ideal data give
+\begin{equation}\label{eq:seriesdata}
+ V_K(s)=\left(\frac{S(s)-E(s)}{I_\Q(s)}\right)^{d_K}(2s-1)I_K(s).
+\end{equation}
+\begin{lemma}[Entire field model and its zeros]\label{lem:model}
+Let $f_K$ be the entire pole-removed field continuation from \code{existsContinuation K}. The unique entire extension of \eqref{eq:seriesdata} is
+\begin{equation}\label{eq:H}
+ H_K(s)=A(s)^{d_K}f_K(2s).
+\end{equation}
+For $\Rea s>0$, $H_K(s)=0$ if and only if $f_K(2s)=0$.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:spec} and the Euler product for $\zeta(2s)$ in the convergence region, the ratio in \eqref{eq:seriesdata} is $A(s)$. Substitution gives \eqref{eq:H}, which is entire. The identity theorem gives uniqueness, also for agreement along any set accumulating at a finite point in the domain of the entire model as in the source's series theorem. On $\Rea s>0$ the factor $A(s)$ has no zeros. \cite{series,prefix,grid}
+\end{proof}
+The root data and the correction are common to every field; the ideal counts $a_K(m)$ supply the field-dependent input. The entire model is obtained by the pole-removed field continuation, whose values and derivatives do not enter the finite sample formula below.
+
+\section{Finite prefixes and exponential accuracy}\label{sec:prefix}
+Let $x_n=1-1/n$ for $n\ge8$ and $N_n=4^n$. To avoid confusion with the earlier root coordinate $x_j$, $x_n$ throughout this chapter denotes the sampling location. Form
+\begin{align}
+ R_n&=d^{-2x_n}+\sum_{j=1}^{N_n}\left[(u_j^2)^{-x_n}+(\overline{u_j}^2)^{-x_n}\right]-E(x_n),\label{eq:Rn}\\
+ I_{K,n}&=\sum_{1\le m<N_n}a_K(m)m^{-2x_n},\label{eq:In}\\
+ v_K(n)&=\left(\frac{R_n}{I_{\Q,n}}\right)^{d_K}(2x_n-1)I_{K,n}.\label{eq:sample}
+\end{align}
+The real root, both conjugate branches, exact entire correction at the node and the norm counts are part of the sample data. For example $n=8$ uses $x_n=7/8$, $65{,}536$ pairs plus the real square, and norms through $65{,}535$; the rational sample reduces to $3R_8/4$.
+\begin{theorem}[Prefix precision]\label{thm:precision}
+For each $K$ there is $C_K\ge0$ such that for all sufficiently large $n$,
+\begin{equation}\label{eq:precision}
+ |v_K(n)-H_K(x_n)|\le C_K 2^{-n}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+On the sample nodes $2x_n\ge7/4$. For an omitted root level, the root lower bound and the half-power difference give
+\[
+ \big|(u_j^2)^{-x_n}\big|\le N_n^{-1/2}|u_j^2|^{-5/8}.
+\]
+The conjugate branch obeys the same bound. For $m\ge N_n$,
+\[
+ a_K(m)m^{-2x_n}\le N_n^{-1/2}a_K(m)m^{-5/4}.
+\]
+Both fixed majorant series are summable by the root bound and absolute convergence of the ideal series. Since $N_n^{-1/2}=2^{-n}$, the two omitted tails are bounded by constants times $2^{-n}$. Products and fixed powers preserve this rate along convergent sequences; division by the rational sample is permitted eventually since its limit is $\zeta(2)\ne0$. Combining these estimates with Lemma~\ref{lem:model} yields \eqref{eq:precision}. This is the source's \code{Prefix.precision} obtained through \code{PrefixCut}, \code{PrefixRate} and \code{PrefixLimit}. \cite{prefix}
+\end{proof}
+\begin{theorem}[Sparse entire rigidity]\label{thm:rigidity}
+If an entire $H$ satisfies $|H(x_n)-v_K(n)|\le C2^{-n}$ for one fixed $C\ge0$ along unboundedly many $n$, then $H=H_K$.
+\end{theorem}
+\begin{proof}
+Suppose the entire difference $H-H_K$ is not identically zero. At one it has some finite order $j\ge0$, so locally $H(s)-H_K(s)=(s-1)^j g(s)$ for analytic $g$ with $g(1)\ne0$. Along the good indices past the threshold in Theorem~\ref{thm:precision}, continuity gives
+\[
+ 0<\tfrac12|g(1)|\le |g(x_n)|\le(C+C_K)n^j2^{-n}\longrightarrow0.
+\]
+This is impossible. The identity theorem yields global equality. Each candidate entire function may use its own subsequence, as in the formal rigidity theorem. \cite{prefix}
+\end{proof}
+
+\section{Recovery by inverse Vandermonde rows}\label{sec:vander}
+For any entire function $H$, write $a_j=H^{(j)}(1)/j!$ and $M_H=\sum_{j\ge0}|a_j|<\infty$. For a fixed coefficient index $j$, put $m=j+1$ and let
+\begin{equation}\label{eq:V}
+ V^{(j)}_{ir}=(-1/i)^r\qquad(1\le i\le m,\ 0\le r\le j).
+\end{equation}
+The nodes $-1/i$ are distinct. For sample list $u:\N\to\C$, define
+\begin{equation}\label{eq:coeff}
+ B_{j,n}(u)=n^j\sum_{i=1}^m (V^{(j)})^{-1}_{ji}u(in).
+\end{equation}
+For a polynomial of degree at most $j$ the inverse row annihilates lower powers of $s-1$ and returns its leading coefficient exactly. This follows from $x_{in}-1=-1/(in)$ and the defining matrix identity. The earlier reconstruction theorem takes the limit of \eqref{eq:coeff} as $n\to\infty$ for each fixed order, then sums the recovered Taylor series. \cite{joint,grid}
+
+\begin{lemma}[Controlled inverse row]\label{lem:inverse}
+The row sum of absolute values of $(V^{(j)})^{-1}$ is at most
+\[
+ B_j=m^{4m+1}e^m,\qquad m=j+1.
+\]
+If $|u(n)-H(x_n)|\le C2^{-n}$ eventually, then for $n$ past the precision threshold,
+\begin{equation}\label{eq:coefferror}
+ |B_{j,n}(u)-a_j|\le (C+M_H)B_j(n^j2^{-n}+n^{-1}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For distinct $a,b\in\{1,\ldots,m\}$ the node separation is $|a-b|/(ab)\ge m^{-2}$ and the nodes have norm at most one. Apply the pinned upstream inverse Vandermonde entry estimate with height $h=\log(m^2)$: each entry has norm at most $\exp(m(2h+1))$. Multiplying by the row length $m$ gives $B_j$. The Taylor tail at $x_{in}$ is at most $M_H n^{-(j+1)}$, so multiplying by $n^j$ leaves $M_H/n$. The sample error contributes at most $Cn^j2^{-n}$ per entry. Apply the row norm bound to the combined difference. These are the \code{FiniteGridBound} and \code{FiniteGridError} lemmas, using the upstream Vandermonde interpolation identities and norm estimate. \cite{grid,upstream}
+\end{proof}
+
+\section{One sequence of finite polynomials for all fields}\label{sec:single}
+\begin{definition}[Universal sampling schedule]
+For each degree $k\in\N$, choose the least integer $n_k\ge k+8$ satisfying
+\begin{equation}\label{eq:schedule}
+ \sum_{j=0}^k B_j k^j(n_k^j2^{-n_k}+n_k^{-1})<2^{-k}.
+\end{equation}
+For any sequence $u$, define
+\begin{equation}\label{eq:Pk}
+ P_k(u;s)=\sum_{j=0}^k B_{j,n_k}(u)(s-1)^j.
+\end{equation}
+\end{definition}
+The sum in \eqref{eq:schedule} tends to zero for fixed $k$ as $n_k$ increases; hence the least integer exists. The entire list $n_k,2n_k,\ldots,(k+1)n_k$ is chosen before $K$ is specified. The coefficient of order $j$ uses its own inverse row and the first $j+1$ entries of this list.
+\begin{theorem}[Finite-grid convergence]\label{thm:grid}
+If $H$ is entire and $u(n)$ approximates $H(x_n)$ with eventual error $C2^{-n}$, then for all sufficiently large $k$,
+\begin{equation}\label{eq:growingdisk}
+ \sup_{|s-1|\le k}\left|P_k(u;s)-\sum_{j=0}^k a_j(s-1)^j\right|\le(C+M_H)2^{-k}.
+\end{equation}
+The sequence $P_k(u;s)$ converges pointwise on $\C$ and locally uniformly to $H(s)$. For $u=v_K$, its limit is exactly $H_K$.
+\end{theorem}
+\begin{proof}
+Since $n_k\ge k+8$, for all sufficiently late $k$ every sampled index lies past the accuracy threshold. Multiply \eqref{eq:coefferror} by $|s-1|^j\le k^j$, sum over $0\le j\le k$ and apply \eqref{eq:schedule}. The Taylor polynomial tends to $H$ at every point. For a fixed disk $|s-1|\le R$, $M_H(R)=\sum_j|a_j|(2R)^j$ is finite, and the Taylor tail is at most $2^{-k}M_H(R)$. This proves the local uniform bound as well. Apply Theorem~\ref{thm:precision} to the field sequence. The source's \code{FiniteGridLimit.disk}, \code{convergence}, \code{limit_eq}, and \code{PacketDisk.uniform} formalize these estimates; \code{FiniteGridERH.field_eq} identifies the limit with the field model. \cite{grid,gridlean}
+\end{proof}
+
+\section{Two readings in one finite array}\label{sec:packet}
+The matrix in Theorem~\ref{thm:gram} supplies dual rows for distinguishing two slot addresses $p\ne q$. At stage $k$, given two sample sequences $u,v$, form the $12(k+1)$-entry array
+\begin{equation}\label{eq:array}
+ Y_{ic}=u(in_k)v_p(c)+v(in_k)v_q(c),\quad 1\le i\le k+1,\quad c\in\mathcal I.
+\end{equation}
+Multiplication by $d_p$ and $d_q$ recovers the two separate samples because $d_a^Tv_b=\one_{a=b}$. Applying \eqref{eq:coeff} to the projected values recovers the two degree-$k$ polynomials exactly. No other sample positions are used.
+\begin{corollary}[Fixed-disk packet bound]\label{cor:packet}
+For any two number fields $K,F$ and any $R\ge0$ there exists $L\ge0$ such that, eventually in $k$,
+\begin{equation}\label{eq:packeterror}
+ \sup_{|s-1|\le R}\big(|P_k(v_K;s)-H_K(s)|+|P_k(v_F;s)-H_F(s)|\big)\le L2^{-k}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+The finite projections give the two polynomials with no mixing. Apply the growing-disk estimate and the fixed-disk Taylor-tail estimate of Theorem~\ref{thm:grid} separately, then add their constants. The source gives this as \code{PacketDisk.fields}. The schedule is independent of the fields, whereas $L$ and the threshold may depend on the two fields and $R$. \cite{grid}
+\end{proof}
+The proof of the field theorem uses the equality of this limit with the separately reconstructed Taylor series; division near a zero is handled by meromorphic orders, not by a finite quotient error estimate. At degree three the repository's exact fraction example decodes two cubic leading coefficients $7,-5$ from one $4\times12$ array, with combined coefficient error less than $4.6\times10^{-14}$ on the unit disk; the other ten slots decode to zero. \cite{grid,joint}
+
+\section{An integer sufficient schedule}
+The real inequality in \eqref{eq:schedule} has a separate sufficient integer certificate. Set
+\[
+ U_k=\sum_{j=0}^k3^{j+1}(j+1)^{4(j+1)+1}k^j.
+\]
+Take $n=2^\ell$ satisfying $n\ge k+8$, $n\ge\ell(k+1)$, and $n>2^{k+1}U_k$. The second condition implies $n^{j+1}\le2^n$ for $j\le k$, and hence $n^j2^{-n}\le1/n$. Since $e<3$, the sum in \eqref{eq:schedule} is at most $2U_k/n<2^{-k}$. The following sufficient exponents are the nine exact integer certificates in \code{estimates/Dyadic.lean}:
+\begin{center}
+\begin{tabular}{c|rrrrrrrrr}
+$k$&0&1&2&3&4&5&6&7&8\\\hline
+$\ell$&3&15&31&50&70&92&116&140&165
+\end{tabular}
+\end{center}
+The certificate bounds the sampling schedule, including its interpolation error amplification. The number of root and ideal terms needed by \eqref{eq:sample} at the last index is determined separately by $4^{(k+1)n}$. The source's polynomial example evaluates the cubics directly. \cite{grid}
+\chapter{Proof of the all-field extended Riemann hypothesis}\label{ch:proof}
+This chapter follows the final dependency chain in \code{FiniteGridERH.lean}, \code{RecoveryERH.lean}, \code{RecoveryTower.lean}, and \code{AxisSparse.lean}. The analytic selection, arithmetic price construction and tensor obstruction use the corresponding theorems of the pinned OpenAI library, including the host and compression argument. They are given as cited mathematical ingredients with their operative conclusions, followed by the explicit assembly. The final assembly calls the matrix obstruction, its control theorem and the relative tower result. The recorded dependency trace checks named exclusions, including the earlier assembled ERH declaration, and the required paths through the construction. These exclusions do not remove the cited imported mathematical ingredients. \cite{grid,guide,upstream,recoverylean,tower,sparse}
+
+\section{Continuation, residues and Frobenius directions}\label{sec:residue}
+Let $K/\Q$ be Galois and $d_K=[K:\Q]$. Write $G=\Gal(K/\Q)$. For an unramified rational prime, the source's normalized place mass $\mu_g(p)$ sums the place weights for which Frobenius is $g\in G$. The prime weight and Dirichlet reading, in the source convention, are
+\begin{equation}\label{eq:primeweight}
+ w_g(p)=\mu_g(p)\frac{p-1}{p^2}\log p,\qquad
+ \mathcal P_g(z)=\sum_p w_g(p)p^{1-z}.
+\end{equation}
+The initial series is on $\Rea z>1$. The interface \code{HasResidues} gives a continuation with at most simple poles on $\Rea z>1/2$ and assigns residue zero at regular points. The stronger interface \code{PrimeAnalytic} also records nonnegative prime weights bounded by $(\log p)/p$, and the boundary residue $1/d_K$ at one and zero elsewhere on $\Rea z=1$. The final relative route does not assume this interface for each individual direction. For an embedded subfield $k\hookrightarrow K$, let $G_k$ be the subgroup fixing $k$ pointwise. For a family $S\subseteq G$, denote the sum of its prime series in absolute convergence by $\mathcal P_S=\sum_{g\in S}\mathcal P_g$. Where the sum has a continuation of the prescribed kind, write $r_S(z)$ for its residue. The theorem \code{OrbitAnalyticTurn.fixed} proves the residue formula for the fixed-subfield sum directly, without assuming individual-direction continuations:
+\begin{equation}\label{eq:residuesum}
+ r_{G_k}(z)=-\frac{\ord_z\zeta_k}{d_k},\qquad r_{\{1\}}(z)=-\frac{\ord_z\zeta_K}{d_K}.
+\end{equation}
+Here meromorphic order is positive at a zero, negative at a pole, and zero at a regular nonzero value. The proof uses \code{eventually_sum_ones} to identify the fixed-subgroup coefficients with the degree-one prime reading of $k$, divided by its degree, outside a finite exceptional set. The zeta residue theorem and cofinite coefficient congruence give the continuation. The identity direction is the case $k=K$; \code{OrbitAnalyticTurn.identity} supplies its full \code{PrimeAnalytic} interface. These are statements about the continued sum and the identity direction. The sources are upstream \code{Primes/FrobZeta}, \code{Primes/Zeta}, and the project modules \code{OrbitAnalyticTurn}, \code{AxisLayer}. \cite{guide,upstream,tower,relativeanalytic}
+
+The order information of the lower field is thus retained in the upstairs prime readings. A zero of $\zeta_k$ does not have to be assumed to be a zero of $\zeta_K$ in order to write the subgroup relation.
+
+\section{The relative reading in the Super Zeta coordinate}\label{sec:relative}
+Restore the pole in the entire model of Lemma~\ref{lem:model} by setting
+\[
+ D_K(s)=H_K(s)/(2s-1)=A(s)^{d_K}\zeta_K(2s)
+\]
+meromorphically in $\Rea s>0$. For an embedding $k\hookrightarrow K$ put $t=[K:k]$ and suppose $t>1$. The nonidentity layer is $\mathcal L=G_k\setminus\{1\}$; its cardinality is $t-1$.
+\begin{lemma}[Relative quotient and mean residue]\label{lem:relative}
+For
+\begin{equation}\label{eq:relative}
+ U_{K/k}(s)=\frac{D_K(s)}{D_k(s)^t}
+\end{equation}
+the factor $A$ cancels identically, and
+\begin{equation}\label{eq:relord}
+ \frac{\ord_s U_{K/k}}{d_K(t-1)}=\frac1{t-1}\left(\frac{\ord_{2s}\zeta_K}{d_K}-\frac{\ord_{2s}\zeta_k}{d_k}\right).
+\end{equation}
+On the right half-strip this is the mean residue of the nonidentity directions, evaluated at $z=2s$.
+\end{lemma}
+\begin{proof}
+Degree multiplicativity $d_K=td_k$ cancels the common power of $A$. Orders are additive in products and subtract in quotients, even when numerator and denominator vanish at the same point. The linear map $s\mapsto2s$ preserves order. Divide by $d_K(t-1)$ to obtain \eqref{eq:relord}. On the prime side \code{OrbitAnalyticTurn.layer} subtracts the identity series from the fixed-subgroup series, giving a continuation of the nonidentity sum with residue $r_{G_k}-r_{\{1\}}$. The theorem \code{AxisLayer.analytic} divides by the nonzero cardinality $t-1$ and supplies \code{PrimeAnalytic} for the mean weight, including its boundary normalization. This gives the same expression without a hypothesis of individual meromorphic continuation. A continued prime series pulled back to $s$ is multiplied by two, so that residues are unchanged by the linear substitution. The source's quotient and mean-order theorems occur in \code{RecoveryChannel}, \code{OrbitAnalyticTurn}, and \code{AxisLayer}. \cite{guide,tower,relativeanalytic}
+\end{proof}
+At $s=1/2$ the pole order of each $D_K$ is $-1$. Thus the quotient has order $t-1$, giving mean residue $1/d_K$. In the distinguished extension $K_*/B_*$ of degree three, the denominator in \eqref{eq:relord} is $24(3-1)=48$; a zero of multiplicity $h$ upstairs over a nonzero base gives $h/48$. At the pole the residue is $2/48=1/24$. Both nonidentity directions of this layer have equal prime weights by the local turn calculation. The theorem \code{OrbitAnalyticTurn.turn} therefore supplies \code{PrimeAnalytic} for either turn individually, with half the relative-sum residue. Either can be fixed before choosing the prospective zero or scale. \cite{comparison,guide,tower,relativeanalytic}
+
+\section{Analytic selection: from a zero to an excess}\label{sec:signal}
+We record the scale and quantifiers of the analytic selector. Let $q>1$ be the prime center (the signal statement permits an integer $q>1$), let $b=q^h$, $m=b^J$, and $X=m^2b^{100}$, with the source's admissible parameter package $P$ controlling $J$ and band regularity. A scale $\mathfrak s$ includes a fundamental log band, trimmed core $U$, and a nonempty set $H$ of permitted dilations. The core loses at most $m^{-3}$ in logarithmic length from $\log q$. For a direction $g$, the arithmetic inequality called excess is, with the source's inverse convention,
+\begin{equation}\label{eq:excess}
+ \mathfrak s.\mathrm{Excess}(g^{-1})\quad\Longleftrightarrow\quad
+ \forall a\in H,\quad\sum_{p:\ ap/X\in U} w_g(p)\ge\frac{\log q}{d_K}+\frac bm.
+\end{equation}
+All the scale requirements and the exact convention for the carrier of $H$ are those of \code{ScaleParams} and \code{Scale}. The threshold includes equality. \cite{guide,sparse,upstream}
+
+\begin{definition}[Density at powers and cofinal control]\label{def:dense}
+For a property $P_0(\mathfrak s)$ of admissible scales at fixed parameters, write
+\begin{align*}
+ \mathrm{DenseAt}(q,P,P_0)&:\quad\exists h_0\ \forall h\ge h_0\ \exists\mathfrak s:
+ \ b(\mathfrak s)=q^h\ \land\ P_0(\mathfrak s),\\
+ \mathrm{Along}(q,P,P_0)&:\quad\forall h_0\ \exists h\ge h_0\ \forall\mathfrak s:\quad
+ b(\mathfrak s)=q^h\Rightarrow P_0(\mathfrak s).
+\end{align*}
+These are the eventual and frequent predicates in \code{AxisSparse.DenseAt} and \code{AxisSparse.Along}.
+\end{definition}
+\begin{lemma}[Analytic signal]\label{lem:signal}
+Suppose $G_0$ is a nonempty finite family of directions of $K$ and the mean of their weights has a \code{PrimeAnalytic} continuation with residue reading $r(z)$. Assume $\Rea r(x)\ge0$ for real $1/2<x<1$. If $1/2<\Rea z<1$ and $r(z)\ne0$, then there is an admissible parameter package $P$ such that for every $q>1$,
+\begin{equation}\label{eq:densesignal}
+ \mathrm{DenseAt}\big(q,P,\mathfrak s\mapsto\exists g\in G_0,\ \mathfrak s.\mathrm{Excess}(g^{-1})\big).
+\end{equation}
+\end{lemma}
+\begin{proof}[Source proof: \code{AxisSparse.signal}]
+The proof uses a bounded contour shift for the smoothed prime series. Mellin inversion begins in absolute convergence; shifting across a bounded rectangle gives the main pole, a finite set of residues and controlled boundary errors. The parameters can be chosen with $J\ge100000$ and
+\[
+ \frac12+\frac{51}{2J+100}<\Rea z.
+\]
+The analytic selector \code{AxisMean.select} chooses a leading rate separated from the other exponents on an interval. Pairing nonreal conjugate contributions gives oscillatory cosines, whose favorable intervals have bounded gaps. In the real leading case the nonnegative real-residue hypothesis supplies the sign. Polynomial approximations of the readings, the finite family of directions and the interval selection retain one favorable direction throughout a sufficient family of intervals at a given scale. The analytic excess has a margin allowing the rounded core test. The band rounding \code{OrbitAny.rounded} preserves enough of that margin to obtain \eqref{eq:excess}. The formal \code{simultaneous} theorem selects parameters before $q$ and passes to the powers $q^h$, proving the eventual statement \eqref{eq:densesignal}. The inverse of the selected direction is part of the definition and is preserved by the proof. See the detailed analytic inputs and their transport in the argument guide. \cite{sparse,guide,upstream}
+\end{proof}
+The sign condition for the rational field is supplied by real nonvanishing on $(1/2,1)$. For a nonidentity relative layer above an already cleared base, Lemma~\ref{lem:relative} gives a nonnegative real residue on that interval, since the lower order is zero and the upper order is nonnegative. A surviving right-half-strip zero yields a nonzero mean residue. These are the two cases used in the source's tower.
+
+\section{Four-site equality and the joint matrix obstruction}\label{sec:obstruction}
+The cylinder rows and their duals make the matrix units
+\[
+ E_{ab}=v_a d_b^T.
+\]
+For words, tensor the vector and covector factors at each letter. The pairing is the equality indicator for words. For the joint label consisting of a coefficient index and a word, tensor this pairing with a column of $V^{(j)}$ and the corresponding inverse row. The resulting dual vectors again pair to one exactly when both parts of the label match.
+\begin{lemma}[Crossed equality test]\label{lem:wire}
+For labels $a,b,c,d$ in either the cylinder-word or joint-index encoding,
+\begin{equation}\label{eq:cross}
+ Y(a,b,c,d)=\Tr(E_{ab}E_{dc})=\one_{a=c}\one_{b=d}.
+\end{equation}
+An injective encoding of a $2^w$-element alphabet into the joint labels gives this same test on the alphabet.
+\end{lemma}
+\begin{proof}
+Since $d_b^Tv_d=\one_{b=d}$, the product equals $\one_{b=d}v_a d_c^T$. Its trace equals $\one_{b=d}d_c^Tv_a$. Injectivity identifies equality of encoded labels with equality of their originals. The tensor product with the coefficient index uses the same argument and the inverse Vandermonde pairing. \cite{matrix,joint,price}
+\end{proof}
+The possible competing contractions have adjacent communication only. For the four faces $A_a,B_b,C_c,D_d$ at a split $u+v\le w$ they are
+\begin{equation}\label{eq:competitor}
+ T(a,b,c,d)=\sum_{i,k,x,y}A_a(i,y)B_b(i,x)C_c(k,x)D_d(k,y)
+ =\Tr\big((B_b^TA_a)(D_d^TC_c)\big),
+\end{equation}
+where $i,k$ range over $2^u$ states and $x,y$ over $2^v$ states. In the binary case the four faces have zero-one entries. The particular word code used in the reverse reduction splits the $w$ bits into $\lfloor w/2\rfloor$ coefficient-index bits and the remaining word bits. The source proves that every injective joint code gives the same approximation target as the original word code.
+
+\begin{definition}[Fit and obstruction]\label{def:fit}
+For $A,D,w\in\N$ with $D>0$ write $\mathrm{Fit}(A,D,w)$ for the following property: there is an injective joint code for the alphabet, and a list of $r\le2^{\lfloor w/D\rfloor}$ binary competing products $T_j$ with integer coefficients $c_j$ satisfying $|c_j|\le2^{(2A+9)w}$, such that for every input $z=(a,b,c,d)$ there exists $n_z\in\Z$ with
+\begin{equation}\label{eq:fit}
+ \left|Y(z)-2^{-(A+9)w}\sum_{j=1}^r c_j T_j(z)-2^{Aw}n_z\right|\le2^{-Aw}.
+\end{equation}
+The obstruction $\mathscr O$ is
+\begin{equation}\label{eq:obstruction}
+ \exists A,D\in\N,\ D>0:\qquad\forall w_0\ \exists w\ge w_0,\quad\neg\mathrm{Fit}(A,D,w).
+\end{equation}
+\end{definition}
+This is the exact exponent, height and quantifier convention of \code{RecoveryPrice.Fit} and \code{Obstruction}. The code, competitors and coefficients may depend on the width. The inputwise correction $n_z$ is an integer, but the approximation bound must work simultaneously for every input. \cite{price}
+
+\begin{theorem}[Joint matrix obstruction]\label{thm:obstruction}
+The obstruction $\mathscr O$ of \eqref{eq:obstruction} holds.
+\end{theorem}
+\begin{proof}[Source proof: \code{Recovery.matrix_obstruction}]
+Assume the negation. For every $A,D$ with $D>0$, fits then exist at all sufficiently large widths. The transfer \code{RecoveryPrice.forget} removes the joint encoding using Lemma~\ref{lem:wire}; \code{RootedPrice.local_rule} converts the fit into the local crossing rule of the upstream tensor argument with the specified modular accuracy and coefficient bound.
+
+The following steps are the imported patch, separation and host theorems as applied in the final proof term. The crossing-to-patch assembly straightens crossing wires of a polygon with controlled precision. The panel certificates, open lifts, sparse-genus and separator constructions permit this replacement in larger networks. \code{PatchImpliesCompression.assemblyStep} supplies the resulting compression rule. \code{CompressionImpliesPhaseA.assemblyStep} and \code{Recut.assemblyStep} give two consecutive compressions with respective thresholds $a,b$. The first replaces a fast calculation by a small local description, the second encodes its executions into a smaller description. Their discrepancy allowances are at most $1/4$ each modulo even integers.
+
+Choose a single scale larger than $\max(a,b)$ by \code{Scale.exists_large}. The host theorem \code{Host.assemblyStep} gives the function $F$, its fast calculation and a switch property that, for each eligible small final description $B$, produces an input $x$ with $F(x)=1+B(x)$. Apply the first cut to this same $F$ at this scale, then apply the second cut to the first output. The final $B$ satisfies both size and running-time requirements of the switch property. The two approximation inequalities combine at the input selected by the host into
+\[
+ |F(x)-B(x)-2n|\le\tfrac12\qquad(n\in\Z).
+\]
+Substituting $F(x)-B(x)=1$ gives $|1-2n|\le1/2$, impossible for an integer $n$. In the Lean source the final lines compose the two approximation certificates, apply \code{diag} to the switch equality and close the numerical contradiction. This proves \eqref{eq:obstruction}. The host, both compression phases and the patch/separator results are imported from the upstream \code{Tensor/Diagonal} modules at the recorded revision. \cite{recoverylean,guide,upstream}
+\end{proof}
+
+\section{From the tensor price to arithmetic control}\label{sec:control}
+The next supplier is the geometric and arithmetic comparison. We give the actual dependency structure used to turn Theorem~\ref{thm:obstruction} into the control predicate; the detailed price and digit construction is contained in the imported source and the project comparison modules.
+
+\subsection{Price of a read}
+A view $V$ records which labels each site can distinguish. A shared tensor enforces equality of local copies of a label; products combine independent labels. A compatible price is additive in these products and monotone under permitted local restrictions. Let $P_0$ denote the characteristic-zero price and $P_q$ its compatible reduction at a principal degree-one digit prime $q$. Let $L$ be the low-cost signals and $V^+$ the view obtained by adding those signals at their assigned sites and the output vector at the final site. For $n>0$ lanes the gain is
+\begin{equation}\label{eq:gain}
+ \mathcal G=\frac{P_q(V^+)-P_0(V)-\mathrm{charge}(L)}n.
+\end{equation}
+The subtraction of the initial view and the charges is part of the source's gain definition. The width bound of a signal is a simultaneous logarithmic height bound at the complex embeddings; the construction also has a low-signal budget and the universal spectral tag test. In the upstream comparison the low-signal budget is $m^2b^{50}$ per lane, and the output width is at most $m(\log q/d_K)+C\sqrt{\log m}$. The tag test is a condition on propagation of sums and products of available readings at the specified momenta. \cite{guide,upstream}
+
+The non-tree price is supplied by the crossed equality obstruction. If every price allowed the crossing at no greater cost than the uncrossed pairings, asymptotic comparison would produce the forbidden family of local approximants. Tensor powers amplify a fixed price discount, while grouping repeated words controls the number of descriptions. The price comparison and height theorem transfer a gain estimate to finite places. In its height form, for a nonzero integral tensor $T$ and compatible finite-place approximants to $T^{\otimes n}$ cheaper by $n\eta$ with error at most $e^{na_v}$ at common arbitrarily large powers, the source gives
+\begin{equation}\label{eq:heightprice}
+ 0\le\mathrm{arch}(T)+\sum_v\mathrm{weight}(v)a_v.
+\end{equation}
+This is the product-formula estimate used by the price construction. The upstream cube, height and local-to-global theorems and the project tagged-pair, finite-phase and residue arguments supply compatible prices. The finite phase sum constructs one simultaneous residue vector for the input table; it does not choose unrelated corrections for its entries. \cite{guide,upstream}
+
+\subsection{The arithmetic upper comparison}
+The arithmetic part installs tests on a logarithmic net for the low signals. At a prime place with Frobenius $g$, reduction of $g(x)$ equals the $p$th power of the reduction of $x$. This converts the rescaled tag condition into the finite-place divisibility test. The universal tag hypothesis supplies the requisite finite tests by the limiting spectral algebra transfer. The stronger tag of depth $m$ is placed on the core, and the identity boost tag of depth one on a disjoint band. The weighted place sum is $m$ times the core weight plus the boost term. An excess $b/m$ therefore supplies $b$ units before the subsequent charges are paid.
+
+Interpolation removes the unknown common offset in the characteristic-zero decoder. At a split auxiliary prime the output vector is read after reduction. The propagation, rounding and extraction steps bound the gain from above for a witness satisfying the excess condition. In the original upstream comparison the bound is $\mathcal G\le5$. The project supplies its fixed-ceiling and signed variants via the price and scheduling modules. The detailed digit-transfer and arithmetic-bound theorems used here are identified in the source guide. \cite{guide,comparison,upstream}
+
+\subsection{The expensive example, mirror and digits}
+The lower construction produces an admissible example with the same price and tag definitions. It works with a direction profile $F$ supported in a widened sector and equal to the first coordinate on the sector
+\[
+ \mathcal S=\{P:0<P_0,\ 2P_0\le P_1\le3P_0\},\qquad
+ M_{\mathcal S}=\int_{\mathcal S} P_0\,d\omega>0.
+\]
+Here $P_0,P_1$ are coordinates of a direction, distinct from the price symbols in \eqref{eq:gain}; $\omega$ is the angular measure of the source. The read-cost theorem compares shared-label representations of the same profile. Marginal reads subtract the cost of the original view. The Witt interpolation supplier constructs a single kernel for the family of linear forms; it shares the exact evaluation identity with the inverse Vandermonde calculation of Chapter~\ref{ch:grid}.
+
+The mirror compares the cost of revealing a permuted vector at a new site when the vector and its permutation are initially held at different sites. After the initial view has been subtracted and lanes are taken sufficiently large, the lower estimate in the source is
+\[
+ n\log q\left(\int_{0<P_0<P_1}(P_1-P_0)\,d\omega-\frac5T\right)
+\]
+under the specified mirror geometry with truncation parameter $T$. The split extension glues compatible pairs over the common old label. Its costs telescope and remain valid in subsequent contexts, which permits the fan of local splittings. The project uses \code{AxisMirror.mirror} and the exact transport along lines in \code{AxisTranslation}.
+
+For a low digit the observable $o$ and tagged output $z$ must have the correct discrepancy $z-\beta_j o$ modulo $q^N$ freely readable on the profile. The secant lower-bound argument uses the cost of completing the permuted vector. It supplies, in the notation of the source,
+\[
+ \mathrm{readCost}_q(o\bmod q,\tau F)\ge n(\tau M_{\mathcal S}\log q-C/R).
+\]
+The high digits use the two-window matrix exponential corrections, the idempotent bit matrix, and the Pascal recurrence $f(i+1,j)=f(i,j+1)+f(i,j)$. The forced fresh pads give the free correction; the surviving bit is recovered with the stated integer coefficients. The source's merge lemma verifies height, tag and freely readable discrepancy separately.
+
+At depth $N=mb^2$, the construction accumulates all digits in a common context. Put $e=\lfloor\sqrt{\log m}\rfloor$. At depth $j$ the invariant keeps the actual gain together with the hypothetical read cost of the accumulator, with required amount per lane
+\[
+ (j+e/100)M_{\mathcal S}\log q-\frac{2(2D+\log q)}{N-j+1}.
+\]
+The short exact sequence between successive residue powers separates the new digit from the old residue. The carry may translate the new layer, so the triangular estimate retains its cost. At the final depth the read profile pays for the accumulator, leaving a reserve of order $\sqrt{\log m}$ against the lower-order carry allowance and a fixed requested gain. This produces the winning witness at all sufficiently late powers of the chosen prime. The source's construction fixes the size constant before selecting the late scales. \cite{guide,upstream}
+
+\subsection{Recurring bands and the moving surplus}
+The source's signed-axis comparison uses a sparse set of successful powers. First the geometric price and digit construction give a winning admissible witness at the prescribed late scales. A sensor schedule covering its required period with total extra cost at most one would contradict the strict gain ceiling by recovering the outputs through reduction and decoding.
+
+The recurring-surplus argument first excludes any fixed positive surplus: the two sets of windows can be covered with total extra cost at most $18/m$, with the terminal net of $m^3$ positions contributing at most $9/m$. Thickening and restoring the core yield the upper baseline for each direction at late powers, and the total mass supplies the complementary lower baseline. With those baselines the smaller moving surplus $b/m$ seeds a group of windows, enlarges it and covers the remaining period. The seed, middle and tail charges then total at most one at sufficiently large scales. This is the opposite of the strict cost requirement of the winning witness. The project sources \code{AxisRecurring}, \code{AxisInterior}, \code{AxisControl}, and \code{AxisCofinal} yield control at every scale for an unbounded set of powers. \cite{guide,sparse}
+
+\begin{theorem}[Control from the matrix obstruction]\label{thm:control}
+For every rational Galois number field $K$, there exists a prime $q$ such that for every admissible parameter package $P$,
+\begin{equation}\label{eq:control}
+ \mathrm{Along}\big(q,P,\mathfrak s\mapsto\forall g\in\Gal(K/\Q),\ \neg\mathfrak s.\mathrm{Excess}(g)\big).
+\end{equation}
+\end{theorem}
+\begin{proof}[Source proof: \code{Recovery.control_of_matrix}]
+By Theorem~\ref{thm:obstruction}, \code{RecoveryPrice.transfer} gives the word obstruction for the price construction. Apply \code{AxisCollision.wins} to this obstruction and \code{AxisMirror.mirror}, with the fixed field $K$. It returns the digit-prime data $Q$ and winning witnesses; for each parameter package their size constant and eventual property are supplied by \code{wins}. The theorem \code{AxisCofinal.fibres} transports the eventual witnesses to frequent powers of the prime $Q.q$; \code{AxisCofinal.control} is precisely the schedule comparison described above. It returns \code{AxisSparse.Control}, which unfolds to \eqref{eq:control}. Thus the prime is fixed for the field before the scale parameters are quantified, and for each such parameter package the successful powers are cofinal. \cite{recoverylean,sparse,guide}
+\end{proof}
+The grid theorem uses the same joint equality identity on its coefficient-index and cylinder-word factors; it invokes this assembled control theorem with the proved matrix obstruction, rather than an imported terminal ERH assertion.
+
+\section{Same-power contradiction and field descent}\label{sec:descent}
+\begin{lemma}[Intersection of eventual and frequent scales]\label{lem:meet}
+If $\mathrm{DenseAt}(q,P,P_0)$ and $\mathrm{Along}(q,P,P_1)$ hold, there exists an admissible scale satisfying $P_0$ and $P_1$ together.
+\end{lemma}
+\begin{proof}
+Choose a successful power for $P_1$ at least as large as the threshold for $P_0$. Density gives a scale at this power satisfying $P_0$; the universal assertion at that power gives $P_1$ on this very scale. The Lean lemma \code{AxisSparse.meet} is the filter form of this argument. \cite{sparse}
+\end{proof}
+\begin{proposition}[Rational start]\label{prop:rational}
+The rational field has Dedekind RH under the control of Theorem~\ref{thm:control}.
+\end{proposition}
+\begin{proof}
+For the rational identity direction the residue is $-\ord_z\zeta$. On the real interval $1/2<x<1$ it is zero, by rational real nonvanishing (\code{CylinderDyadic.real_nonzero}). If a zero existed with $1/2<\Rea z<1$, its nonzero order would give a nonzero residue. Apply Lemma~\ref{lem:signal} to the one direction. At the prime selected by Theorem~\ref{thm:control}, density asserts an excess at some scale of every sufficiently late power, whereas control excludes all excesses at all scales for unboundedly many powers. Lemma~\ref{lem:meet} contradicts the simultaneous excess and its negation. Reflection gives the left half of the strip. This is \code{Recovery.root_clear} and \code{Recovery.rational}. \cite{tower}
+\end{proof}
+\begin{proposition}[Relative layer lift]\label{prop:lift}
+Let $k\hookrightarrow K$ with $K/\Q$ Galois, and assume Dedekind RH for $k$. Under the control of Theorem~\ref{thm:control}, Dedekind RH holds for $K$.
+\end{proposition}
+\begin{proof}
+Suppose there is an upper zero at $z$ with $1/2<\Rea z<1$. The base order is zero there. The upper normalized order is nonzero, so the relative order difference is nonzero; the source's \code{AxisLayer.nonempty} gives a nonempty nonidentity layer. For a real $x$ in the right half-strip the mean residue is nonnegative by Lemma~\ref{lem:relative}, since the lower order vanishes and the upper order is nonnegative. Apply Lemma~\ref{lem:signal}. The exact scale transport \code{AxisSparse.matrices} converts control into the strict copy-height test at a permitted dilation for every nonidentity direction on each controlled scale. At a common power and scale obtained from Lemma~\ref{lem:meet}, the selected direction's excess gives the reverse weak inequality at \emph{every} permitted dilation by \eqref{eq:excess}. The controlled dilation passes strictly. The source's \code{CylinderDet.exact_scale_pass} identifies the two tests at the same prime set and precision, a contradiction. Reflection again gives the whole strip. The proof is \code{Recovery.lift_of_exact} followed by \code{Recovery.lift_layer}. \cite{tower,sparse}
+\end{proof}
+\begin{proposition}[Distinguished tower and all-field strip]\label{prop:tower}
+Dedekind RH holds for the degree-eight base $B_*$, the degree-24 field $K_*$, every rational Galois overfield containing $K_*$, and every number field.
+\end{proposition}
+\begin{proof}
+The lower tower step uses Proposition~\ref{prop:lift} above the cleared rational field (\code{Recovery.lower}). In the extension $K_*/B_*$ the two inverse turns have identical weights and either direction is fixed at the start. The relative residue formula gives $h/48$ at a surviving upper zero. The strict determinant test \eqref{eq:detpass}, in the painted cylinder convention, is contradicted by the selected turn's excess at the same power. The source's \code{Recovery.checks} produces both the two-moment disk records and the exterior condition of \code{CylinderCertified}; \code{Recovery.upper} applies the checked-grid theorem to obtain Dedekind RH for $K_*$. For an arbitrary rational Galois overfield containing the distinguished field, Proposition~\ref{prop:lift} applies to the embedding of $K_*$, with the cleared lower result. Finally the source's theorem \code{allRH_of_twelfth_root_sextic_overfield_RH} descends from the prescribed Galois overfields to every number field. This is precisely the application in \code{Recovery.strip}. \cite{tower,guide}
+\end{proof}
+
+\section{Completion in the positive half-plane and final grid theorem}\label{sec:final}
+The open-strip assertion and the all-positive-half-plane statement are connected by the pole-removed entire continuation. The source's \code{AxisLayer.right} gives nonvanishing for the continuation on $\Rea z\ge1$, including its nonzero value at the removed pole. Thus the right-side boundary is covered in addition to the open strip.
+
+\begin{theorem}[Quarter-line property of the finite-grid limit]\label{thm:quarter}
+For every number field $K$, define $\mathcal H_K(s)=\lim_{k\to\infty}P_k(v_K;s)$. If $\Rea s>0$ and $\mathcal H_K(s)=0$, then $\Rea s=1/4$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:grid} gives $\mathcal H_K=H_K$. The source's \code{FiniteGridERH.two_limits} identifies this function with the reconstructed Taylor series \code{Recovery.reading K}, since both equal the same entire model. Lemma~\ref{lem:model} gives $f_K(2s)=0$. If $0<\Rea(2s)<1$, apply Proposition~\ref{prop:tower}, using the reflection already included there. The case $\Rea(2s)\ge1$ is excluded by \code{AxisLayer.right}. Hence $\Rea(2s)=1/2$, which gives the quarter-line assertion. The source proves this as \code{FiniteGrid.supplied_line}, using \code{Recovery.control_of_matrix Recovery.matrix_obstruction}, then the equality of the two limits and \code{Recovery.spec}. \cite{gridlean,tower,recoverylean}
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $K$ and choose the entire continuation $f_K$ by \code{existsContinuation K}. It satisfies \eqref{eq:agree}. If $f_K(z)=0$ and $\Rea z>0$, set $s=z/2$. Lemma~\ref{lem:model} and Theorem~\ref{thm:grid} give $\mathcal H_K(s)=0$; Theorem~\ref{thm:quarter} gives $\Rea(z/2)=1/4$, hence $\Rea z=1/2$. These witnesses and the implication constitute the supplied target. The final Lean theorem is \code{FieldTarget.FiniteGrid.supplied_erh}, obtained as \code{conclusion supplied_line}. The converse \code{equivalence} transports the field theorem back to the quarter-line statement, with uniqueness of the entire continuation. \cite{gridlean,target}
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm and 7mm, box/.style={draw,rounded corners=1pt,align=center,font=\small,inner sep=5pt,minimum height=10mm}, arrow/.style={-{Latex[length=2mm]},semithick}]
+\node[box,text width=0.36\linewidth] (s) {Root sums and ideal counts\\\(v_K(n)\), \(E(x_n)\)};
+\node[box,text width=0.36\linewidth,right=of s] (m) {Cylinder dual rows and\\joint crossing equality};
+\node[box,text width=0.36\linewidth,below=of s] (g) {Finite-grid reconstruction\\\(\mathcal H_K=H_K\)};
+\node[box,text width=0.36\linewidth,below=of m] (o) {Matrix obstruction\\and price control};
+\node[box,text width=0.36\linewidth,below=of g] (r) {Relative order and\\analytic excess selector};
+\node[box,text width=0.36\linewidth,below=of o] (a) {Cofinal passing powers\\strict determinant};
+\node[box,text width=0.75\linewidth,below=10mm of r.south east,anchor=north] (t) {Same-power contradiction; rational start, tower, descent\\\(\Rea s=1/4\) for positive-half-plane zeros};
+\node[box,text width=0.75\linewidth,below=of t] (f) {\(w=2s\): \code{FiniteGrid.supplied_erh}};
+\draw[arrow](s)--(g); \draw[arrow](m)--(o); \draw[arrow](g)--(r); \draw[arrow](o)--(a); \draw[arrow](r.south)--(r.south|-t.north); \draw[arrow](a.south)--(a.south|-t.north); \draw[arrow](t)--(f);
+\end{tikzpicture}
+\caption{The two inputs assembled in the final field proof. The spectral reconstruction identifies the entire functions and orders; the obstruction and comparison supply the control of their Frobenius readings. The arrows follow the proof in \code{FiniteGridERH}, \code{RecoveryERH} and \code{RecoveryTower}.}
+\label{fig:proof}
+\end{figure}
+
+\chapter{Equivalent criteria and returned arithmetic results}\label{ch:consequences}
+\section{A criterion stated only in terms of the finite polynomials}
+\begin{theorem}[Compact separation]\label{thm:separation}
+For a fixed number field $K$ and a nonempty compact set $S_0\subset\C$,
+\begin{align}
+ &\big(\forall s\in S_0,\ \mathcal H_K(s)\ne0\big)\notag\\
+ &\quad\Longleftrightarrow\quad\exists\delta>0,\ \exists k_0,\ \forall k\ge k_0,\ \forall s\in S_0,\quad |P_k(v_K;s)|\ge\delta.\label{eq:sep}
+\end{align}
+Consequently the assertion on the right of \eqref{eq:sep} for all $K$ and all nonempty compact $S_0\subset\{s:\Rea s>0,\ \Rea s\ne1/4\}$ is equivalent to the supplied all-field ERH statement.
+\end{theorem}
+\begin{proof}
+If $\mathcal H_K$ has no zero on $S_0$, continuity and compactness give a positive minimum $m$ of its modulus. Enclose $S_0$ in a disk centered at one and use Theorem~\ref{thm:grid} to bound the uniform approximation error by $m/2$ eventually. Then $\delta=m/2$ works for all points and all later $k$. Conversely pass to the limit at each point using Theorem~\ref{thm:grid}. A nonzero lower bound on the approximations gives the same lower bound on the limit. For the equivalence with ERH, apply the assertion to a singleton for one direction, and Theorem~\ref{thm:quarter} and its converse for the other. The formal results are \code{GridSeparation.stable_iff}, \code{separated_iff_line}, and \code{separated_iff_erh}. The source also proves \code{separated} from the final quarter-line theorem. \cite{separation,grid}
+\end{proof}
+This criterion has an eventual uniform margin for a specified compact set. Its constant and threshold are allowed to depend on $K$ and the compact set. The statement uses no claim about the zeros of an individual finite polynomial.
+
+\section{The common-window theorem}
+The source's comparison returns to three earlier prime estimators through the field result. For a rational Galois field $L$ and its maximal abelian subfield $B$, write $a=\mathrm{weight}(B,L)$ and $b=\mathrm{blockScore}(B,L)$ in the source notation. With $\mathrm{dm}_K(p)=d_K$ if $p$ splits completely in $K$ and zero otherwise, the source weight is $a(p)=(\mathrm{dm}_B(p)-\mathrm{dm}_L(p))\log p$. Denote by $\mathscr F_a(U,V;M)$ the signed distant-pair integral \code{farIntegral} with cutoff $M$ (strictly more than $M$), and by $\mathscr P_a(U,V)$ and $\mathscr P_b(U,V)$ the source's positive log-cell areas at exponent $1/2$. With $\mathcal S_m=\{p\text{ prime}:m/2<p\le m\}$ and $\mathcal C_m=[\log m,\log(m+1)]\cap[U,V]$, the distance sum has the explicit form
+\[
+ \mathscr F_a(U,V;M)=\sum_m\left(\int_{\mathcal C_m}e^{-u}\,du\right)\sum_{p\in\mathcal S_m}\sum_{\substack{q\in\mathcal S_m\\|p-q|>M}} a(p)a(q).
+\]
+The positive cell areas integrate the respective positive normalized scores. For the block score, $m\ge8$ uses $k=\lfloor\sqrt{m/2}\rfloor$, $A_k=2(k-1)^2$ and $B_k=2k^2$. Writing $S_a(n)=\sum_{p\in\mathcal S_n}a(p)$, the preceding block's signed mean is
+\[
+ b(m)=\frac{\sum_{n=A_k}^{B_k-1} S_a(n)/(n(n+1))}{1/A_k-1/B_k}.
+\]
+The weights are those of the reciprocal-cutoff mean, not uniform weights; earlier cells retain $S_a(m)$. \cite{paircells} The exact row-count bound in \code{SignedPrimePairDistance.band_abs} is
+\[
+ \left|\left(\sum_{p\in\mathcal S_m}a(p)\right)^2-\sum_{p,q\in\mathcal S_m,\ |p-q|>M}a(p)a(q)\right|\le(2M+1)\sum_{p\in\mathcal S_m}a(p)^2.
+\]
+It follows from $2|a(p)a(q)|\le a(p)^2+a(q)^2$ and at most $2M+1$ nearby integers in any row. \cite{fourroutes,worked}
+\begin{theorem}[Simultaneous prime, block and distant-pair estimates]\label{thm:together}
+For every $0<\varepsilon<1/2$ and $0<l<r<1$, there is $\delta\in(l,r)$ such that for every real $t$ there exists $U\ge t$, $U>0$, with $V=(1+\delta)U$ and
+\begin{align}
+ \mathscr F_a(U,V;\lfloor e^{\varepsilon U}\rfloor)&<\tfrac34 e^{\varepsilon U},\label{eq:far}\\
+ \mathscr P_a(U,V)&\le e^{\varepsilon U},\label{eq:apos}\\
+ \mathscr P_b(U,V)&\le e^{\varepsilon U}.\label{eq:bpos}
+\end{align}
+For such a Galois field, Dedekind RH is equivalent both to the source's distant-pair budget and to this simultaneous statement.
+\end{theorem}
+\begin{proof}[Source proof: \code{FourRoutes}]
+The equivalence \code{SharpAssembly.rh_iff_sharp} turns Dedekind RH into the sharp-score estimate. Its \code{far_dense} chooses the width in $(l,r)$ and gives arbitrarily late starts for the distant-pair bound. Its \code{same_width} supplies both positive areas at all sufficiently late starts for that same width range. Choosing the distant-pair start beyond the common threshold proves \code{together_of_sharp}. The converse extracts the distant-pair budget (\code{Together.far}) and invokes the original pair receiver. The all-field comparison supplies the sharp-score assertion for each overfield, giving \code{FourRoutes.together} with the displayed quantifiers. The exact restricted-mark identities transport the conclusion to any allowed painted choice in the degree-24 cylinder beyond the stated cutoff. \cite{fourroutes}
+\end{proof}
+The repository's finite example at $U=\log829$, $V=\log877$ and $\varepsilon=\log24/U$ has the positive score area $0.095434794$, positive preceding twice-square-block mean area $0.572759909$, and signed distant-pair reading $-2.593420614$. These use the same window and the strict pair cutoff 24. The values are recorded in the worked example, which can be reproduced from the integer root counts and cell integrals. \cite{worked,research}
+
+\section{Radicals on the same windows}
+For the restricted degree-24 prime products, write $A_m$ for the turn-prime product and $B_m$ for the completely split residue-one prime product. The exact score is $8\log(A_m/B_m^2)$. The radical construction uses the rational abc result of the pinned OpenAI library to recover this score from the normalized logarithms of the radicals of $A_m^k-1$ and $B_m^{2k}-1$ as $k$ grows. Here $\rad(n)$ is the product of distinct prime factors of the relevant positive integer; the source supplies the conventions for zero and degenerate products. For nondegenerate products the signed reading is
+\[
+ R_k(m)=\frac8k\log\frac{\rad(A_m^k-1)}{\rad(B_m^{2k}-1)},\qquad R_k(m)\longrightarrow8\log(A_m/B_m^2).
+\]
+The complete source definition uses \code{radical (difference ...)} to include degenerate cells. The cofinal radical-area predicate quantifies over $0<\kappa<1/2$, then chooses $\delta>0$, and requires arbitrarily late nonnegative $U$ with the strict positive-area bound $e^{\kappa U}$ eventually in $k$. The input is \code{PowerInput.lean}. The sign at the first exponent alone may differ from the limiting sign, as the worked example at 853 shows. \cite{worked,radical,upstream}
+
+\begin{theorem}[Radical criterion and fourth simultaneous estimate]\label{thm:radical}
+Dedekind RH for $K_*$ is equivalent to \code{CofinalRadicalArea}, the source's cofinal positive-area budget for the signed radical score. In the degree-24 cylinder, the width $\delta$ can be chosen as in Theorem~\ref{thm:together}, with all three bounds and a fourth bound holding at a common cofinal family of starts: for every $t$ there exists $U\ge t$, $U>0$, at which the positive area of \code{signedRadical k} is strictly less than $e^{\varepsilon U}$ for every sufficiently large integer $k$ (threshold allowed to depend on $U$).
+\end{theorem}
+\begin{proof}[Source proof]
+The exact radical limit and the restricted area congruence give \code{cofinal_area_iff_radical}. The forward direction uses the sharp-score area consequence of field RH, and the reverse uses the original restricted-area receiver, giving \code{PowerTogether.upper_iff_radical}. For the simultaneous statement use the width and starts of Theorem~\ref{thm:together}. The sharp-score estimate at exponent $\varepsilon/2$ gives strict slack below $e^{\varepsilon U}$ on these sufficiently late windows. The signed-area convergence of the radical sequence then gives the strict bound eventually for each window. The source's \code{cylinder_together} retains the original distant-pair threshold at $\varepsilon$, and uses $\varepsilon/2$ only to obtain that margin. \cite{radical,fourroutes}
+\end{proof}
+The three returned prime estimators and the radical criterion are applications of the closed field theorem through their individual receivers. Their source dependency relation to that theorem is recorded in \code{FourRoutes.lean} and \code{PowerTogether.lean}.
+
+\section{Ordinary, Hecke and Artin critical-strip results}
+The source's \code{HeckeArtinReturn.project_iff_line} proves the equivalence between the supplied entire regularized target and the upstream \code{CriticalLine} statement, with regularity and nonvanishing on the boundary accounted for. Its theorem \code{of_project} states the product of propositions
+\[
+ \texttt{RiemannHypothesis}\ \wedge\ \texttt{HeckeCriticalStrip}\ \wedge\ \texttt{ArtinCriticalStrip}.
+\]
+It follows by the conditional rational, Hecke and Artin strip implications from the upstream comparison library. The corresponding closed declarations \code{ordinary}, \code{hecke}, and \code{artin} apply the project's first all-field comparison theorem. These statements are the exact critical-strip predicates of the source; they are not a change of the separate Artin holomorphy target in the formal-target registry. \cite{hecke,upstream}
+
+\section{Odd spectral values and algebraic independence}
+At the half-integers $s=3/2,5/2,\ldots$, Theorem~\ref{thm:spec} expresses the differences $S(s)-E(s)$ as the explicit nonzero multiples $A(s)\zeta(2s)$. The project applies the pinned joint Hoffman theorem of OpenAI for $\pi,\zeta(3),\zeta(5),\ldots$ and a separate algebraic selection lemma.
+\begin{lemma}[Selection from differences]\label{lem:selection}
+Over a base field, suppose $z$ and the countable family $u_n-v_n$ are jointly algebraically independent. There is a family choosing one of $u_n,v_n$ at every $n$ which, together with $z$, remains algebraically independent.
+\end{lemma}
+\begin{proof}
+Process the pairs in increasing order while retaining the unprocessed differences. At each step the current difference is transcendental over the field generated by every other entry. At least one endpoint is transcendental over that field: if both were algebraic, their difference would be algebraic. Replace the difference with that endpoint. Every finite subfamily of the eventual choices occurs unchanged at a finite stage, so all finite subfamilies remain independent. The source gives the countable selection proof in \code{OddChoices.choose_from_differences}. \cite{choices}
+\end{proof}
+Applying the input theorem and the explicit scaling to the spectral differences gives the project's half-integer consequence: one can choose either the full or corrected reading at each positive odd-zeta half-integer, so that all chosen values and $1/\pi$ are jointly algebraically independent over the algebraic numbers. The side can vary with the index. The dependency on the joint Hoffman result is explicit in \code{OddHoffman.lean}. \cite{research,worked,choices,upstream}
+
+\chapter{Historical Gaussian and prime-area receivers}\label{ch:earlier}
+The repository retains the original area criteria, arithmetic cutoff identities, and analytic continuation arguments in addition to the final matrix-comparison theorem. This chapter records those results in the form of their own hypotheses and conclusions. The December 9--10 backward ledger identifies the Gaussian receiver as its anchor, with the subsequent source-bound transports. \cite{backward,gaussianreceiver}
+
+\section{The sextic area criterion and Dottie coverage}
+\begin{theorem}[Sextic cofinal area receiver]\label{thm:sexticarea}
+For the sextic cylinder of Definition~\ref{def:box}, assume the linked modulus-23 Dirichlet result. If
+\begin{equation}\label{eq:cofinalarea}
+ \forall\kappa\in(0,1/2)\ \exists\delta>0\ \forall U_0\in\R\ \exists U\ge\max(0,U_0):\quad
+ \mathcal A(U,(1+\delta)U)\le e^{\kappa U},
+\end{equation}
+then Dedekind RH holds for $W$.
+\end{theorem}
+\begin{proof}[Source proof]
+A class-factor zero with real part $\beta>1/2+\kappa$ forces both signed prime areas above $e^{\kappa U}$ for all sufficiently late windows of each fixed positive relative log width. The analytic zero-forcing theorem is \code{discriminant23_offline_zero_forces_both_prime_areas}. Fix $\kappa$ below the displacement of a proposed right-half-strip zero, choose the width in \eqref{eq:cofinalarea}, and then take a cofinal start past the forcing threshold. The two bounds contradict one another. The class product \eqref{eq:sexticzeta} and reflection give the sextic result. The source's green-rank identity and the exact dyadic-window equivalence transport this same area hypothesis. \cite{theoremindex,cylinder}
+\end{proof}
+The split-band version fixes $0<\kappa\le3/8$ and uses \eqref{eq:cofinalarea} at that exponent to exclude the part to the right of $1/2+\kappa$. The boundary line itself and the region $1/2<\Rea w\le1/2+\kappa$ above height 31 are handled by the Dottie disk certificate covering each proposed point, with its signed full-boundary estimate. The finite height-31 result and the $7/8$ edge supply the remaining exclusions. The deeper-disk theorem at each fixed height follows from isolated zeros of the completed class-factor square; uniform coverage is the separate all-heights, all-levels condition in \code{PrimeHornDottieDepth.lean}. The relation to counts includes the source's \code{SexticCountsFromZeroFree} hypothesis. \cite{theoremindex}
+
+The excursions estimate \eqref{eq:excursions} gives a sufficient condition for \eqref{eq:cofinalarea}: the original cofinal rank-window theorem uses bounds on at least one signed chronological swing at the selected windows. The square-root spacing version requires, for one sign throughout a window, that every cutoff have a preceding opposite-sign or zero cutoff within the prescribed square-root integer distance. It yields the bound $2\delta(1+\delta)U^2$ on the smaller area. The overlap allocation, green-prime deadlines and factorial-gcd versions likewise state their own sufficient hypotheses. The auxiliary identities retain the actual arithmetic weights and cutoffs. \cite{research,cylinder}
+
+\section{Centered cells for general Galois fields}
+For a rational Galois field $L$ and integer $m\ge2|\operatorname{disc}(L)|$ define the completely split log mass
+\[
+ C_L(m)=\sum_{m/2<p\le m,\ p\text{ splits completely in }L}\log p.
+\]
+The historical centered cell is
+\begin{equation}\label{eq:cellfield}
+ c_L(m)=m-\lfloor m/2\rfloor-d_L C_L(m).
+\end{equation}
+The degree-one residue mass equals $d_L$ at completely split unramified primes and zero at the other unramified primes of a rational Galois field. The discriminant cutoff removes the exceptional ramified primes from the shell. For arbitrary fields the cell is defined with the full degree-one residue multiplicity at each prime. The green ranks and clipped cells are then those of the actual field. Their positive area is obtained by integrating the positive centered cell reading against the log-cutoff normalizing factor.
+
+The historical all-field green-rank receiver uses a cofinal positive-area estimate in all finite rational Galois fields containing $W$ and a primitive twelfth root of unity. It transfers the resulting line theorem to arbitrary fields by Galois overfield descent. The older normalized relative cutoff, Riesz and factorial-gcd identities in the same source ledger retain each exceptional initial cell and the integer baseline. \cite{theoremindex,backward}
+
+\section{All-field Gaussian pole receiver}\label{sec:gaussianarea}
+Write $\Lambda_K(n)$ for the number-field von Mangoldt coefficients in $-\zeta_K'/\zeta_K$. The source uses
+\[
+ |\Lambda_K(n)|\le d_K\Lambda(n)
+\]
+and the higher-prime-power correction to separate the degree-one prime coefficients. At $n>0$, the centered Gaussian coefficient is the constant integer baseline one minus the degree-one prime weight (at $n=1$ the prime weight is zero), with the coefficient at zero defined to be zero. Denote the source function by $b_K(n)=\code{allFieldGaussianCoeff K n}$. Its coefficient bound and summability at 2 appear in \code{GaussianAllFieldDegree} and \code{GaussianAllFieldGrowth}. The higher-power remainder is analytic on $\Rea z>1/2$.
+
+The explicit positive-integer coefficient is $b_K(n)=1$ at nonprimes and $b_K(p)=1-\mathrm{residueDegreeMass}(K,p,1)\log p$ at primes, and $|b_K(n)|\le(d_K+1)n$. For the raw Gaussian sum $G_b^{\rm raw}(t)$ of \code{ERH.ExternalResearch.rawGaussian}, the log-normalized reading is
+\[
+ G_K(u)=e^{-u/2}\Rea G^{\rm raw}_{b_K}(e^{-u}).
+\]
+The raw series is $\sum_{n\ge1}b_K(n)\,\mathrm{gaussianMonomial}_0(ne^{-u})$ at $t=e^{-u}$, in the source's Gaussian monomial convention. This is the exact source normalization in \code{GaussianCutoff.logGaussian}. In the half-plane $\Rea z>2$ the theorem \code{ERH.ExternalResearch.rawGaussian_mellin}, with the stated coefficient majorant, gives the Mellin transform $\Gamma_{\R}(z)\sum_{n\ge1}b_K(n)n^{-z}/2$ (using the source's completed real gamma factor). The corresponding interval functional is
+\[
+ \mathcal G_K(a,b)=\int_{[a,b]}\pos{G_K(u)}\,du.
+\]
+For $U$ and relative width $\delta$ the source's \code{windowPositiveArea} at exponential weight parameter zero is $\mathcal G_K(U,(1+\delta)U)$.
+\begin{definition}[All-field Gaussian area budget]\label{def:gbudget}
+\begin{equation}\label{eq:garea}
+ \mathscr B(K):\quad\forall\kappa\in(0,1/2)\ \exists\delta>0\ \forall U_0\in\R\ \exists U\ge U_0:\quad\mathcal G_K(U,(1+\delta)U)\le e^{\kappa U}.
+\end{equation}
+This is \code{AllFieldGaussianAreaBudget K}.
+\end{definition}
+\begin{theorem}[Gaussian receiver]\label{thm:greceiver}
+For every field $K$, $\mathscr B(K)$ implies the pole-regularized critical-line statement for $K$. In particular $(\forall K,\ \mathscr B(K))$ implies \code{ExtendedRiemannHypothesis.Statement}.
+\end{theorem}
+\begin{proof}[Source proof: \code{GaussianAllFieldReceiver.lean}]
+Choose the Dedekind continuation $Z$ with reflection, the entire regularization $R(w)=(w-1)Z(w)$ for $w\ne1$, and the entire rational pole subtraction $A_0(w)=\zeta(w)-(w-1)^{-1}$ for $w\ne1$. To avoid conflict with the spectral factor $A$, write $A_0$ for this rational correction. The coefficient identity in \code{allFieldGaussian_hasSum}, valid in $\Rea z>1$, is the Dirichlet series equality
+\begin{equation}\label{eq:gdirichlet}
+ \sum_{n\ge1} b_K(n)n^{-z}=\frac{R'(z)}{R(z)}+A_0(z)+C_K^{\rm pp}(z),
+\end{equation}
+where $C_K^{\rm pp}$ is the source's prime-power correction. The latter two functions are analytic in the open right half-strip. The Gaussian transform supplies pole data for the shifted zero set of $R$ in $z=w-1/2$. This is \code{allFieldGaussian_poleData}; the nonzero value of $R(2)$ supplies its nontriviality requirement.
+
+Suppose $R(w)=0$ and $\Rea w>1/2$. Set $\kappa=\min(1/4,(\Rea w-1/2)/2)$. Then $0<\kappa<1/2$ and $\Rea(w-1/2)>\kappa$. Choose the fixed $\delta$ and cofinal windows of \eqref{eq:garea}. The Gaussian Landau window theorem applied to the pole data forces $\Rea(w-1/2)\le\kappa$, a contradiction. The source gives this as \code{allFieldGaussian_nonzero_right}. For a zero with $0<\Rea w<1/2$, reflection transports it to $1-\overline w$ in the excluded half-plane. Thus the regularized function has only line zeros in the positive half-plane. Apply this argument to each field, yielding \code{supplied_erh_of_all_field_gaussian_areas}. \cite{gaussianreceiver}
+\end{proof}
+The Gaussian dyadic-growth theorem uses the signed prefix $S_K(n)=\mathrm{signedPrefix}(b_K,n)$. Its premise is
+\[
+ \forall\varepsilon\in(0,1/2)\ \exists C\ge0\ \forall n\in\N:\quad S_K(n)-S_K(\lfloor n/2\rfloor)\le C n^{1/2+\varepsilon}.
+\]
+This is \code{SquareRootDyadicUpper (allFieldGaussianCoeff K)}. The theorem transports it to $\mathscr B(K)$, with summability and the coefficient majorant supplied by the field library. It produces the all-field implication \code{supplied_erh_of_all_field_dyadic_growth}. Monotonicity of the integral in its interval gives the exact equivalence between $\mathscr B(K)$ and the historical \code{DyadicBudget (gaussianIntervalArea K)}. The integer grid width is selected before the cofinal grid indices. These are \code{GaussianAllFieldGrowth.lean} and \code{GaussianDyadicArea.lean}. \cite{backward,gaussianreceiver}
+
+\section{Historical arithmetic bridges and their recorded checks}
+The backward ledger authenticates the suppliers used to transport centered arithmetic to the Gaussian anchor. Its early steps are recorded with source-bound replay results as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.45\textwidth}p{0.18\textwidth}@{}}
+\toprule
+Module & Statement group & Recorded run\\
+\midrule
+\code{GaussianHistoricalCells}& Exact historical cell, residue-product, and Galois split-cell identities; two conditional receivers & 48479314157\\
+\code{GaussianFactorialCells}& Integer-centered log-factorial representation; lower-product/upper-cell inequality and exceptional cells & 48486945706\\
+\code{GaussianQuotientCells}& Squarefree cutoff quotient index and centered logarithmic identity, divisor lower bound & 48494957825\\
+\code{GaussianRelativeCutoffCells}& Reciprocal adjacent-cutoff potential, dyadic difference, higher-power and rounding error transport & 48501781919\\
+\bottomrule
+\end{tabular}
+\end{center}
+In Step 4 the sharp prime mass through an integer $n$ equals $n(n+1)$ times the change in the normalized centered ramp potential between $n$ and $n+1$, as defined in the source. Subtracting the mass from $n$ gives the centered prefix. The dyadic difference recovers the Step 3 logarithmic quotient index beyond the original cutoffs. Stratifying by the integer degree-one residue mass in a field of degree $d_K$ gives a finite signed rounding error between zero and $5d_K\log(2x)$ for $x\ge2$. The higher-power relative error is at most $C e^{\sigma\log n}$ for each $\sigma>1/2$, with constant allowed to depend on the fields and $\sigma$.
+
+The norm-witness step identifies the quotient as an integer product with full residue multiplicities, and uses distinct roots of reduced minimal polynomials to certify divisor powers. The fresh-divisor deadline theorem keeps its conductor, freshness, pairwise coprimality, and upper deadline conditions. In the finite example $X^2-X-1$ has two distinct roots at each of $59,61,71,79$ in the interval $(42,84]$, giving the recorded squarefree product $20{,}186{,}791$. These are finite norm and lattice certificates in the backward ledger. They accompany the exact conditional Gaussian receiver of Theorem~\ref{thm:greceiver}. \cite{backward}
+
+\chapter{The balanced-count crossing formulation}\label{ch:crossing}
+The repository's \code{verification/cylinder-crossing} directory gives a count formulation equivalent to the matrix obstruction used in Chapter~\ref{ch:proof}. This is a separate theorem family, with its own source certificates. The equivalence reduces the crossing comparison to a finite signed counting problem.
+
+\section{Two disjoint collections with matching marginals}
+Put $N=2^w$ and let $\mathcal X$ be an alphabet of $N$ elements. Let $Y$ be the opposite-site match count \eqref{eq:cross} on $\mathcal X^4$. A product counter $T_j$ is an ordinary zero-one-faced contraction \eqref{eq:competitor} at $u_j+v_j=w$. A local test is a natural-valued function depending on at most three of the four sites.
+\begin{definition}[Balanced counts]
+For a fixed list $T_1,\ldots,T_r$ and $C\in\N$, balanced counts are multiplicity functions $m,n:\mathcal X^4\to\N$ such that
+\begin{align*}
+ m(z),n(z)&\le 2^{Cw},&m(z)n(z)&=0,\\
+ \sum_zm(z)&=\sum_zn(z),&\sum_zm(z)F(z)&=\sum_zn(z)F(z)\quad\text{for every local }F,\\
+ \sum_zm(z)T_j(z)&=\sum_zn(z)T_j(z)\quad(1\le j\le r),\\
+ \sum_zm(z)Y(z)&\ne\sum_zn(z)Y(z).
+\end{align*}
+The assertion \code{BalancedCounts} fixes $C,D\in\N$ with $D>0$ and, for arbitrarily large $w$, requires such multiplicities for every list of at most $2^{\lfloor w/D\rfloor}$ ordinary products. The two collections can depend on the list of products.
+\end{definition}
+For $w=1$, take even-parity and odd-parity strings of length four. They each contain eight strings and have identical marginals on each triple. Every match is of the form $abab$, with even total parity, giving match counts 4 and 0. This example concerns the local three-site tests. The source also exhausts all $2^{16}$ choices of masks for each one-bit orientation and checks all sixteen words; in each orientation 32 products give the two correct parity totals, and none agree with $Y$ at every word. \cite{crossing}
+
+\section{Equivalence with the obstruction}
+\begin{theorem}[Balanced-count equivalence]\label{thm:balanced}
+The assertion \code{BalancedCounts} is equivalent to the source's \code{RootedPrice.Obstruction}, and therefore to the joint obstruction \eqref{eq:obstruction}. The published \code{CylinderCalibration} obtains balanced counts from the matrix obstruction of Chapter~\ref{ch:proof}.
+\end{theorem}
+\begin{proof}[Source proof]
+Subtract the multiplicities to get an integer relation $f(z)=m(z)-n(z)$. The bounds imply $|f(z)|\le N^C$. The relation annihilates the listed products and every local test while leaving $\sum_z f(z)Y(z)\ne0$. Conversely, split such an integer relation into positive and negative parts. The constant local test gives equal total size; the three-site tests give equality of every triple marginal. The source's \code{CylinderBalanced.balanced} formalizes this operation.
+
+For a purported simultaneous modular fit at modulus $Q$, multiply each approximation inequality by $f(z)$ and sum. The product terms disappear. If $Q>N^{C+4}$, the integer discrepancy between the match total and an integer multiple of $Q$ has absolute value less than one. It must be zero, and the nonzero match total has magnitude below $Q$, a contradiction. The reverse implication uses the simultaneous residue theorem of \code{AxisResidue}: when all sufficiently bounded integer relations annihilating the listed columns also annihilate the target, one obtains the required simultaneous dyadic coefficients and modular correction. The ordinary products are obtained from the width and signed competitors by padding and expanding signs into at most sixteen indicator products. The centering step retains the relation after annihilating all local tests. The formal chain is \code{centering_iff_separation}, \code{counts_iff_separation}, \code{collisions_iff_counts}, \code{balanced_iff_collisions}, and \code{balanced_iff}. The equivalent word and joint obstruction is \code{RecoveryPrice.equivalence}. \cite{balanced,crossing,price}
+\end{proof}
+The source \code{CylinderBridge} supplies the all-field implication from this counting assertion. The theorem proving the assertion still reaches the imported host and compression argument through \code{Recovery.matrix_obstruction}. The replacement target, namely the remaining independent high-rank counter lists, is the precise subject of the additional finite comparison theorems in the crossing directory. \cite{crossing}
+
+\section{Finite lower-bound tests for the product counters}
+The source gives three quantitative tests for lists that approximate the match function.
+\begin{proposition}[Width, signed contrast, and joint rank]\label{prop:crossrank}
+Let $w>0$, $N=2^w$, and let $T_1,\ldots,T_r$ be binary product counters in the source fit convention. For an integer modulus $Q>0$, a fit means that there exist real coefficients $b_j$ and for each input $z$ an integer $n_z$ with
+\[
+ \left|Y(z)-\sum_{j=1}^r b_jT_j(z)-Q n_z\right|\le Q^{-1}.
+\]
+\begin{enumerate}
+\item For the $j$th split $(u_j,v_j)$, put
+\[
+ L_j(s)=\min(2^{2v_j+2w-s},2^{2u_j+s}),\qquad 0\le s\le2w.
+\]
+If $2\sum_j L_j(s)\le N^2$ at any scale $s$, the rectangle construction gives a separating test bounded by $N^6$. In particular a fit with $Q>N^{10}$ requires $6r>2w+1$.
+\item Let $g,h:\mathcal X\to\{-1,0,1\}$ with $\sum_a g(a)h(a)\ne0$. Set $A_j'=\sum_a g(a)A_{j,a}$ and $C_j'=\sum_c h(c)C_{j,c}$, and let $R_j=\rank_{\Q}(A_j')\rank_{\Q}(C_j')$. A fit with $Q>N^{22}$ requires $2\sum_jR_j>N$.
+\item For an integer matrix $F(a,c)$ with entries of absolute value at most one and nonzero trace, form the joint matrix with rows $b$ and columns $(j,d)$ from the sums $\sum_{a,c}F(a,c)T_j(a,b,c,d)$. A fit with $Q>N^{28}$ forces its rational rank to be greater than $N/2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Source proof]
+The rectangle test applies the cheaper of the two orientations to each shape and sums across all dyadic subalphabet scales; the summed contribution of each shape is less than $3N^2$. This gives the first necessary inequality (\code{CylinderRectangle}, \code{CylinderScale}, \code{CylinderCases}). For the second, select actual rational-basis columns of $A_j'$ and rows of $C_j'$. Their pairings with the free face impose at most $R_j$ integer equations. A bounded pigeonhole relation exists when the total dimension is at most $N/2$. The unannihilated match reading is recovered by selecting the fourth letter where the relation is nonzero. The basis coefficients are not used in the height bound (\code{CylinderContrast}, \code{CylinderRank}, \code{CylinderCore}). For the joint test the contracted target is $\Tr(F)I$; the source's projection lemma produces the indicated rank condition by the same bounded separation principle. \cite{crossing}
+\end{proof}
+The width condition is linear in $w$; the contrast condition gives $r>N/(2R)$ when every $R_j\le R$ with $R>0$. The source exhibits masks passing every width inequality while missing a crossed input. It also gives at even width a legal product returning $\one_{b=d}$ on every input: on the diagonal $a=c$ it agrees perfectly with $Y$ but fails to distinguish $(a,b,a,b)$ from $(b,b,a,b)$ for $a\ne b$. The crossing directory's \code{Dense} predicate retains the independent lists passing the three necessary tests. The collision formulation and the alternating construction identify the remaining direct-count task for those lists. \cite{crossing}
+
+\chapter{Verification, provenance, and reproduction}\label{ch:verification}
+\section{The standalone theorem and recorded kernel replay}
+The current release distributes an export of the complete Lean proof terms and their reachable dependencies. The final declaration is
+\begin{center}
+\texttt{FieldTarget.FiniteGrid.supplied\_erh}\par
+\texttt{: ExtendedRiemannHypothesis.Statement}.
+\end{center}
+The source's empty-environment compiled-module replay transcript is exactly:
+\begin{lstlisting}
+CLOSURE 164731 GROUP_ENQUEUES 0
+REPLAY 164728 TRUST 0
+REPLAY_DONE
+AXIOM Classical.choice
+AXIOM propext
+AXIOM Quot.sound
+FINAL 166475 ROOT FieldTarget.FiniteGrid.supplied_erh TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL
+\end{lstlisting}
+The first line is the reachable closure count. The next line is the number replayed at trust level zero. The final line records type and body equality. The source index comprises 5,491 modules; the final trace watches 216 named paths and checks 322 named exclusions, including the previous assembled ERH theorem. Of the 798 OpenAI modules imported by the grid build, 761 contribute reachable declarations. The grid build's original stage contains 993 modules, of which 942 have objects used by the final proof. The separate polynomial estimates have four module replays and 21 axiom reports outside the final theorem closure. \cite{grid,replay,standalone}
+
+\paragraph{Standalone CI evidence checked against this revision.}
+The actual GitHub Actions log for run 49151536087, job 151199306459, records a successful source inventory, Lean 4.35.0, both export hashes printed below, the three axiom names, and the exact acceptance messages \code{Lean default kernel accepts the solution} and \code{STANDALONE_ERH_PASS FieldTarget.FiniteGrid.supplied_erh}. The recorded acceptance time is 13 December 2026, 19:33:18 UTC. The CI commit is \code{10fd6350a6ed51deb15a04b6bebf16e544974931}. Comparison of the recursive Git trees at that commit and this manuscript's pinned revision found identical blob identities for all 19 compressed proof parts and their manifest. The verifier and exact statement source also have identical blob identities. This is a direct check of the recorded standalone execution and its data identity, not a new execution in the manuscript environment. The log does not establish a separate statement-only reference export comparison; that optional procedure is specified below. \cite{standaloneci,standalone}
+
+\section{Offline verification instructions}
+The complete export is bundled in 19 XZ parts under \code{standalone/proof/}. Install Lean 4.35.0 and Python 3.10 or later, then run from a clean checkout:
+\begin{lstlisting}[language=bash]
+git init erh
+cd erh
+git remote add origin https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git
+git fetch --depth 1 origin 346c1f3fe0caaf773dfe3cdd23cf9c622580cb53
+git checkout --detach FETCH_HEAD
+python -I -B standalone/verify.py
+\end{lstlisting}
+Once the toolchain and checkout exist, this command works offline. The source requires no other checkout, Lake cache, or project \code{.olean} files. It verifies compressed-part and reconstructed-stream identities, resolves the theorem names and target type in the export, checks its axiom records, then invokes Lean's stock \code{leanchecker --from-export} in a fresh environment. The recorded successful terminal messages are:
+\begin{lstlisting}
+AXIOM Classical.choice
+AXIOM Quot.sound
+AXIOM propext
+ROOT FieldTarget.FiniteGrid.supplied_erh TYPE ExtendedRiemannHypothesis.Statement
+Running leanchecker --from-export in an empty directory...
+Lean default kernel accepts the solution
+STANDALONE_ERH_PASS FieldTarget.FiniteGrid.supplied_erh
+\end{lstlisting}
+The proof export has format 3.1.0. Its recorded lengths and SHA-256 identities are:
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Data & Uncompressed bytes\\
+\midrule
+Statement prefix & 209,039,866\\
+Full proof export & 1,849,010,543\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Statement prefix SHA-256:}\par
+\noindent\small\texttt{8d643a7bfc9a64c77bcb8975116aa6951ed9875921096fe5b7a6358b1dd70480}\par\normalsize
+\noindent\textbf{Full proof export SHA-256:}\par
+\noindent\small\texttt{50c6ed126bb79b0f0f05eaf67e7b7f27493b4152a3eeaac06b148d723c702e17}\par\normalsize
+For byte inspection without replay, the standalone verifier accepts \code{--inspect-only --extract proof.ndjson}. For the direct POSIX invocation, decompress the ordered parts, compare the digest with the recorded full-export hash, and invoke the stock kernel:
+\begin{lstlisting}[language=bash]
+xz -dc standalone/proof/part-*.xz > proof.ndjson
+sha256sum proof.ndjson
+"$(lean --print-prefix)/bin/leanchecker" --from-export proof.ndjson
+\end{lstlisting}
+The independent target comparison builds only the statement source with the pinned Mathlib packages and compares the separately exported prefix against the proof stream:
+\begin{lstlisting}[language=bash]
+python -B standalone/reference.py /path/to/.lake/packages statement.ndjson
+python -I -B standalone/verify.py --reference statement.ndjson
+\end{lstlisting}
+The relevant messages are \code{REFERENCE_PASS}, \code{INDEPENDENT_STATEMENT_MATCH}, and kernel acceptance. The byte comparison covers the definitions underlying the target in addition to its name; it uses the recorded compiler and library versions. \cite{standalone}
+
+\section{Source archive, pins and source inventory}
+The repository distributes human-readable Lean source for every module contributing to the final proof in \code{standalone/sources.zip}. The module register \code{standalone/modules.tsv} identifies each source origin, number of reachable declarations and normalized source SHA-256. The guide partitions the 5,491 modules as follows.
+\begin{center}
+\begin{tabular}{@{}lrp{0.48\textwidth}@{}}
+\toprule
+Origin & Modules & Meaning\\
+\midrule
+Grid & 942 & Prepared build source, including 761 OpenAI modules.\\
+Repository & 1,036 & Earlier cylinder, Super Zeta, class-field and zeta modules.\\
+Library & 3,513 & Lean, Mathlib, Batteries and Aesop sources.\\
+\midrule
+Total & 5,491 & Reachable module source archive.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The inventory verifier compares the archive and source transformations and can regenerate the staged grid sources:
+\begin{lstlisting}[language=bash]
+python -B -X utf8 standalone/sources.py --prepare grid-sources
+\end{lstlisting}
+The recorded success message is \code{SOURCE_INVENTORY_PASS}. Re-elaboration of the original tactic scripts is a separate build, using the pinned prepared source and compiled suppliers; it may require imports that do not contribute declarations to the final proof. The bundled \code{vendor/openai-math/lean} is the upstream source directory for the grid build. The relevant source pins are
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.69\textwidth}@{}}
+\toprule
+Dependency & Revision\\
+\midrule
+Lean 4.35.0 & \texttt{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}\\
+OpenAI math & \code{0a7d702ba75db81ba09de7600adeefcd637588c1}\\
+AxiomMath class-field and Dedekind & \texttt{09afbb4ce6570c1615d58509dc197fc9f0956b7d}\\
+GRH compact edition & \texttt{72fead102f663d5c7a407964a13dc0cf9d977207}\\
+Mathlib (local integration pin) & \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Other library revisions are recorded in \code{lake-manifest.json}; source rights and the adaptation credits are given in \code{standalone/NOTICE.md} and in the respective vendored directories. The current proof export is credited to the project and its imported mathematical suppliers. \cite{notice,standalone,localrecords}
+
+\section{Successive all-field proof formulations}\label{sec:variants}
+The repository contains successive assemblies of the supplied target. The first version removes the identity from the commutator subgroup sum using the cleared abelian base and imports \code{arithmeticBound} and \code{gainLowerBound}. The relative-layer variant begins with $\Q$ and lifts along nonidentity relative layers. The signed-cylinder variant introduces the exact common determinant precision at degree 24, and the direct boundary variant explicitly treats $\Rea w\ge1$. The positive-scale, guarded, uniform-residue and focused-turn assemblies refine the admissible scales and direction selection. The later axis, sparse, radix, strip, square-mask, finite-phase, relative-quotient, exact-series, prefix, joint and single-limit grid versions retain the required comparison inputs while changing how the arithmetic and spectral interfaces are realized. \cite{comparison,research,guide}
+
+The following counts are from the source's named replay records; they are counts for their respective versions, rather than additive counts of distinct proofs.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.49\textwidth}rr@{}}
+\toprule
+Assembly or source family & Reachable declarations & Modules\\
+\midrule
+\code{CylinderAny} & 167,349 & 5,601\\
+\code{GuardedCylinder} & 167,549 & 5,624\\
+\code{OrbitResidues} & 130,783 & 4,169\\
+\code{FocusedCylinder} & 167,132 & 5,598\\
+Axis, selected imports & 165,163 & 5,523\\
+Finite phase & 163,444 & ---\\
+Rooted quotient & 163,545 & 5,447\\
+Convergent series & 164,516 & 5,477\\
+Finite prefix & 164,592 & 5,480\\
+Joint matrix recovery & 164,658 & 5,486\\
+Single-limit grid & 164,731 & 5,491\\
+\bottomrule
+\end{tabular}
+\end{center}
+The finite-phase source traces 760 contributing OpenAI modules, as do the rooted, series, prefix and joint variants. The final grid adds the six additional declarations from the upstream \code{MatrixApprox.Defs} module for the coordinate change and entrywise inverse norm bound. The shared-path record follows both the price interpolation and the finite-grid reconstruction to the same theorem \code{vander_mul_lagrange_of_le}; the reconstruction additionally uses \code{small_vandermonde_inv}. The exact source graph, theorem-body reference paths and checked exclusion sets are separately preserved for each version. \cite{guide,grid,comparison}
+
+\section{Integration, preservation and formal target coverage}
+Pull request \#204 merged on December 13, 2026 (merge commit \code{081b20c198a4215cc975726d238dae0f49330030}). Its consolidation preserves the branch-tip histories and the earlier source alternatives. The merge record gives all 24 branch tips as ancestors of the history merge \code{da4193102d2538d885bac90d2b6ecd2aadf91a86}, six port entries, exact copies of the 15 retired workflows, and the associated preservation and census checks. The comparison directory at the integration record contains 92 Lean modules, 367 audited declarations and eight empty-environment replay records. These are the merge record's scope counts; the current final proof export has the larger reachable closure specified above. \cite{merge}
+
+The initial exact formal-target inventory contains 41 statements, 110 outermost clauses, 7,424 source lines, 1,191 lexical declarations and 621 explicit \code{Prop} definitions. The source-only modules preserve the supplied definitions and remove the placeholder theorem lines. The historical first census examined 5,523 distinct paths, 2,942 unique Lean blobs, 34,884 lexical declarations and 8,935 imports. Its 138 lexical candidate links identify source relationships for subsequent type-level checks. The corrected overlap run elaborated all 41 exact specifications. The historical three-pass relationship accounting records 257 of 262 scoped checked relationships, with five remaining entries at that checkpoint. These are relationship and transport counts, not a count of accepted root conjectures. Appendix~\ref{app:targets} lists the exact 41 source targets. The supplied ERH target is identified by the final theorem of Chapter~\ref{ch:proof}. \cite{merge,inventory}
+
+The recursive Git tree at the pinned revision contains 10,147 entries, including 8,783 file blobs and 5,500 paths ending in \code{.lean}. These are repository-tree counts, distinct from the 5,491-module proof-source inventory that includes library sources. The top-level source layout includes \code{lean}, \code{lean-ideal73}, \code{lean-quartic-orders}, \code{stable-ports}, \code{validation}, \code{verification}, \code{archive}, \code{docs}, \code{vendor}, \code{standalone}, \code{statements_only}, \code{tools}, \code{site}, and \code{widgets}. The preservation guide records immutable dated archives, source identities, exact commands, numerical precision and separate evidence for analytic proofs, finite certificates and conjecture predicates. The archived research records retain the original bytes and manifest. The current source trace and standalone archive identify the actual dependencies of the published field theorem across this corpus. \cite{repo,preservation,standalone}
+
+\section{Conclusion}
+The constructions above identify the reciprocal neutral spectrum, its two reference corrections, and its inverse moment readings; the prime cylinder supplies exact Frobenius classifications, signed geometric integrals, finite determinant tests and the joint equality matrix. The field-independent interpolation schedule gives a single locally uniform finite-polynomial limit for each entire field function. The relative order calculation and analytic selector transport a prospective zero to an excess at every sufficiently late power. The matrix obstruction and the imported arithmetic and geometric comparison supply an unbounded family of powers on which all those excesses are excluded. The resulting common-scale contradiction, together with the field tower, descent and regularity on the right boundary, gives the exact statement of Theorem~\ref{thm:main}. The polynomial criterion and the simultaneous window theorems are further repository results with the quantifiers given in Chapter~\ref{ch:consequences}. The distributed proof term, target definition, source register and recorded Lean checks provide the machine-readable realization of the argument.
+
+\appendix
+\chapter{Exact Lean statement and final assembly}\label{app:lean}
+The statement file is \src{verification/formal-target-integration/FormalTargets/ExtendedRiemannHypothesis.lean}{\code{FormalTargets/ExtendedRiemannHypothesis.lean}}. Its definition, transcribed in mathematical notation, is the proposition
+\begin{align*}
+ &\forall (F:\mathrm{Type})\ [\mathrm{Field}\ F]\ [\mathrm{NumberField}\ F],\\
+ &\qquad\exists Z:\C\to\C,\quad \mathrm{Differentiable}_{\C}(Z)\ \land\\
+ &\qquad\quad (\forall s:\C,\ 1<\Rea s\Rightarrow Z(s)=(s-1)\mathrm{NumberField.dedekindZeta}(F,s))\ \land\\
+ &\qquad\quad (\forall s:\C,\ 0<\Rea s\Rightarrow Z(s)=0\Rightarrow\Rea s=1/2).
+\end{align*}
+This is the exact target semantics. It quantifies over fields, not over the choice of an external continuation. The final root is obtained by the following Lean declaration (ASCII source):
+\begin{lstlisting}
+namespace FieldTarget.FiniteGrid
+-- ... field, tends, field_eq, two_limits, zeros, Line,
+-- supplied_line, conclusion, equivalence ...
+theorem supplied_erh : _root_.ExtendedRiemannHypothesis.Statement :=
+  conclusion supplied_line
+end FieldTarget.FiniteGrid
+\end{lstlisting}
+The following theorem map records the steps of the final source in order.
+\begin{longtable}{@{}p{0.29\textwidth}p{0.64\textwidth}@{}}
+\toprule
+Declaration & Meaning\\
+\midrule\endhead
+\code{field K} & The pointwise limit of the finite polynomials from \code{Prefix.value K}.\\
+\code{tends} & The polynomials converge pointwise to \code{field K}.\\
+\code{field_eq} & The limit equals \code{Series.model K f} for the specified continuation.\\
+\code{two_limits} & The finite-grid limit equals \code{Recovery.reading K}.\\
+\code{zeros} & In the positive spectral half-plane its zeros are precisely those of $f_K(2s)$.\\
+\code{Line} & All fields, all positive-real-part spectral zeros have real part $1/4$.\\
+\code{supplied_line} & Matrix obstruction gives control; \code{Recovery.line} and \code{two_limits} give the line.\\
+\code{conclusion} & Change variable $s=z/2$ and give the required entire continuation.\\
+\code{equivalence} & Converse by the uniqueness of the entire continuation and doubled zero relation.\\
+\code{supplied_erh} & Apply \code{conclusion supplied_line}.\\
+\bottomrule
+\end{longtable}
+The final source prints the axioms for all these declarations. The standalone checker reads the exact export, not this rendered transcription. \cite{target,gridlean,standalone}
+
+\chapter{Source cross-reference register}\label{app:sources}
+All repository source links in this register refer to the pinned revision on the title page. For the complete module-level inventory consult \src{standalone/modules.tsv}{\code{standalone/modules.tsv}} and the \src{standalone/README.md}{standalone verification guide}. The following register is organized by the mathematical steps of this manuscript.
+\footnotesize
+\begin{longtable}{@{}p{0.28\textwidth}p{0.65\textwidth}@{}}
+\toprule
+Result group & Primary source and supporting modules\\
+\midrule\endhead
+Original reciprocal algebra & \src{docs/proofs/reciprocal-constructions.md}{Reciprocal constructions}; \src{lean/SuperZeta/Meme.lean}{\code{Meme.lean}}; \src{lean/SuperZeta/Reciprocal.lean}{\code{Reciprocal.lean}}; \src{stable-ports/lean/SuperZeta/SignWords.lean}{\code{SignWords.lean}}.\\
+Fold and quartet roots & \src{lean-ideal73/SuperZeta/Dottie.lean}{\code{Dottie.lean}}; \src{lean-ideal73/SuperZeta/Quartet.lean}{\code{Quartet.lean}}; \src{docs/proofs/quartet-spectrum.md}{Quartet-spectrum derivation}; \src{verification/dottie-height/README.md}{Marked interval certificate}.\\
+Spectrum and relative Mellin term & \src{lean-ideal73/SuperZeta/UnitSpectrum.lean}{\code{UnitSpectrum.lean}}; \src{lean-ideal73/SuperZeta/Reference.lean}{\code{Reference.lean}}; \src{docs/proofs/mellin-interaction.md}{Mellin identity, kernel series and high-band estimates}.\\
+Integer grid and real-root recovery & \src{verification/cylinder-channels/comparison/Recovery.md}{Root recovery guide}; \src{verification/cylinder-channels/comparison/source/OddGridEquality.lean}{\code{OddGridEquality}}; \src{verification/cylinder-channels/comparison/source/OddDottieProduct.lean}{\code{OddDottieProduct}}; \src{verification/cylinder-channels/comparison/source/OddIntegerAlgorithm.lean}{\code{OddIntegerAlgorithm}}; \src{verification/cylinder-channels/comparison/source/OddFirstDigits.lean}{\code{OddFirstDigits}}.\\
+Mellin peeling & \src{stable-ports/lean/SuperZeta/MellinRootPeeling.lean}{\code{MellinRootPeeling.lean}}; \src{docs/proofs/mellin-root-peeling.md}{Peeling and cylinder transforms}.\\
+Quartic field and places & \src{docs/proofs/gaussian-ideals-and-super-zeta.md}{Gaussian ideals and Super Zeta}; \src{lean-ideal73/RelativeQuartic.lean}{\code{RelativeQuartic}}; \src{lean-ideal73/ArchivedQuarticOrders.lean}{\code{ArchivedQuarticOrders}}; \src{lean-ideal73/PrimePowerIdealCount.lean}{\code{PrimePowerIdealCount}}.\\
+Finite field certificates & \src{verification/quartic-kernel/source/QuarticVerifiedKernel.lean}{\code{QuarticVerifiedKernel}}; \src{validation/dottie-score/DottieProductionField.lean}{\code{DottieProductionField}}; \src{validation/alpoge-super-zeta/gaussian-prime-windows/SpectralThermometer.lean}{\code{SpectralThermometer}}.\\
+Theta and sextic & \src{docs/proofs/theta-lift-reinforcement-map.md}{Theta reinforcement map}; \src{validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23CompletedProduct.lean}{\code{DedekindDiscriminant23CompletedProduct}}; \src{validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23ThirtyOneCount.lean}{\code{DedekindDiscriminant23ThirtyOneCount}}.\\
+Prime cylinder and exact joins & \src{validation/prime-cylinder/CylinderQuaternionCorners.lean}{\code{CylinderQuaternionCorners}}; \src{validation/prime-cylinder/PrimeHornAllRanks.lean}{\code{PrimeHornAllRanks}}; \src{validation/prime-cylinder/CylinderPrimePairOverlap.lean}{\code{CylinderPrimePairOverlap}}; \src{validation/prime-cylinder/SexticCountExcursions.lean}{\code{SexticCountExcursions}}.\\
+Planimeter & \src{verification/cylinder-painting-research/CylinderPlanimeter.lean}{\code{CylinderPlanimeter.lean}}; \src{docs/proofs/painted-prime-line-controls.md}{Painted prime-line controls}.\\
+Twelve channels and power sieve & \src{verification/cylinder-channels/source/CylinderTwelve.lean}{\code{CylinderTwelve}}; \src{verification/cylinder-channels/source/CylinderPrimePowerInversion.lean}{\code{CylinderPrimePowerInversion}}; \src{verification/cylinder-channels/comparison/source/SpireCalibration.lean}{\code{SpireCalibration}}; \src{verification/cylinder-channels/comparison/source/SpireProjection.lean}{\code{SpireProjection}}.\\
+Relative determinant & \src{verification/cylinder-channels/comparison/README.md}{Comparison source index}; \src{verification/cylinder-channels/comparison/source/DeterminantRank.lean}{\code{DeterminantRank}}; \src{verification/cylinder-channels/comparison/source/DeterminantPaintedExact.lean}{\code{DeterminantPaintedExact}}; \src{verification/cylinder-channels/comparison/source/OrientedPrimeTable.lean}{\code{OrientedPrimeTable}}.\\
+Exact series model & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/series/README.md}{Series route}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/series/SeriesData.lean}{\code{SeriesData}}.\\
+Prefix and rigidity & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/prefix/README.md}{Finite prefix route}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/prefix/PrefixLimit.lean}{\code{PrefixLimit}}.\\
+Joint reconstruction & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md}{Recovery route}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryMatrix.lean}{\code{RecoveryMatrix}}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryPacket.lean}{\code{RecoveryPacket}}.\\
+Finite grid & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md}{Finite grid guide}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridLimit.lean}{\code{FiniteGridLimit}}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/PacketDisk.lean}{\code{PacketDisk}}.\\
+Matrix obstruction & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryPrice.lean}{\code{RecoveryPrice}}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryERH.lean}{\code{RecoveryERH}}.\\
+Same-power comparison & \src{verification/cylinder-channels/comparison/axis/collision/source/AxisSparse.lean}{\code{AxisSparse}}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md}{Complete analytic and geometric argument guide}.\\
+Field tower and final statement & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryTower.lean}{\code{RecoveryTower}}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean}{\code{FiniteGridERH}}; \src{verification/formal-target-integration/FormalTargets/ExtendedRiemannHypothesis.lean}{Supplied target definition}.\\
+Returned criteria & \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean}{\code{GridSeparation}}; \src{verification/cylinder-channels/comparison/source/FourRoutes.lean}{\code{FourRoutes}}; \src{verification/cylinder-channels/comparison/source/PowerTogether.lean}{\code{PowerTogether}}; \src{verification/cylinder-channels/comparison/source/HeckeArtinReturn.lean}{\code{HeckeArtinReturn}}.\\
+Gaussian anchor & \src{verification/heat-landau-application/GaussianAllFieldReceiver.lean}{\code{GaussianAllFieldReceiver}}; \src{verification/heat-landau-application/GaussianSuppliedERH.lean}{\code{GaussianSuppliedERH}}; \src{verification/erh-backward/README.md}{Backward ledger}.\\
+Balanced counts & \src{verification/cylinder-crossing/README.md}{Crossing research guide}; \src{verification/cylinder-crossing/CylinderBalanced.lean}{\code{CylinderBalanced}}; \src{verification/cylinder-crossing/CylinderCalibration.lean}{\code{CylinderCalibration}}.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\chapter{The 41 supplied formal targets}\label{app:targets}
+The initial target inventory records the exact source-only specifications. The archive hash is
+\begin{center}
+\small\texttt{8320c39d8c43ba74d4ba5d3b2e3bb87a6340764d1c2e5d923d3f99f848636796}
+\end{center}
+for \code{statements_only.tar.gz}. The following table transcribes the inventory's file index. The source inventory also retains the quantified clauses and the supplementary \code{EffectiveMordell.JointStatement}, which is not a conjunct of that root statement. \cite{inventory}
+\small
+\begin{longtable}{@{}p{0.51\textwidth}rrr@{}}
+\toprule
+Source target (\texttt{.lean}) & Outer clauses & Prop defs. & Lines\\
+\midrule\endhead
+\code{AbcInequalityFields}&3&5&89\\
+\code{AbcInequalityRationals}&1&3&51\\
+\code{AbcInequalityRelative}&2&10&72\\
+\code{ArtinHolomorphy}&1&4&62\\
+\code{BogomolovMiyaokaYau}&7&20&331\\
+\code{BombieriLangConjecture}&2&23&228\\
+\code{BombieriLangHeights}&3&48&428\\
+\code{BombieriLangHypersurface}&3&18&194\\
+\code{ClassGroupsAndFields}&2&15&142\\
+\code{DedekindConjecture}&2&3&26\\
+\code{EffectiveFaltings}&2&7&124\\
+\code{EffectiveFaltingsCosets}&3&29&433\\
+\code{EffectiveMordell}&2&7&123\\
+\code{EffectiveMordellSharp}&2&12&126\\
+\code{EffectiveRidout}&1&4&55\\
+\code{EffectiveRoth}&1&2&29\\
+\code{EffectiveShafarevich}&1&5&104\\
+\code{EffectiveSubspace}&1&3&77\\
+\code{ErdosSzemeredi}&2&5&65\\
+\code{ExtendedRiemannHypothesis}&1&1&16\\
+\code{FourTermEquation}&1&4&39\\
+\code{FueterPolyaConjecture}&2&9&284\\
+\code{FueterPolyaExplicit}&1&2&21\\
+\code{HeightConjecture}&5&21&312\\
+\code{LangSilvermanConjecture}&3&22&381\\
+\code{MordellPlaneCurves}&1&4&72\\
+\code{PolynomialValues}&2&7&58\\
+\code{SerreUniformityQuestion}&4&8&113\\
+\code{ShafarevichVarieties}&2&22&245\\
+\code{SharpMordellConjecture}&8&95&787\\
+\code{SkolemPositivity}&10&26&215\\
+\code{SkolemProblem}&7&16&183\\
+\code{SzpiroConjecture}&3&14&195\\
+\code{SzpiroConjectureSharp}&2&15&255\\
+\code{TorsionConjecture}&2&5&90\\
+\code{UniformBombieriLang}&3&11&104\\
+\code{UniformMordellCount}&1&2&75\\
+\code{UniformMordellCountSharp}&2&6&118\\
+\code{VojtaConjecture}&2&28&390\\
+\code{ZilberPinkConjecture}&4&40&315\\
+\code{ZilberPinkHeights}&3&40&397\\
+\midrule
+Total&110&621&7,424\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\chapter{Local verification records and source scope}\label{app:local}
+The local Windows material consulted for this manuscript consists of the archived operator-supplied result summaries and terminal records associated with the Lean 4.35.0 integration, together with the local-result receipts preserved in the GitHub ledger. These reports refer to the original local checkout at source revision \code{388230f992d2b49255e26b648716bc497be9a781}, Lean commit \code{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}, and Mathlib commit \code{56a005855ea17e0b0958f73ec801ae140b0a1679}. The current manuscript is tied to the later consolidated GitHub revision, not to that earlier checkout's file state.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.68\textwidth}@{}}
+\toprule
+Archived local record & Recorded scope\\
+\midrule
+\code{summary(5).json} & Windows conditional and arithmetic repairs: Szpiro monotonicity and constant comparison, Bombieri hypersurface transport, Hu--Dottie right match and conditional legacy bridge; clean dense audit and allowed foundational axioms. The record states \code{proofAcceptanceIssued=false} and \code{denseAuditPassed=true}.\\
+\code{summary(6).json} & Authenticated Hu input objects and prior archives; discriminant-23 finite class exclusion source and object identities.\\
+\code{summary(7).json} & Dottie reinforcement core, height-31 reinforcement and linked height-31 source/object hashes.\\
+\code{summary(9).json} & Historical catch-up v3 checkpoint: 1,725 recovered staged blobs and six recovered new objects; finished checkpoint with historical catch-up incomplete at that recorded point.\\
+December 8 local build & Merge record: 10,598 jobs and 1,226 explicit clean axiom reports; six release assets preserve 3,301,884,168 archive bytes.\\
+December 10 local Step 4 & Gaussian relative cutoff module: strict compile, 14 allowed axiom reports and module replay. The amended higher-power port has separate clean replay and audit. The matching Linux source-built job is run 48501781919.\\
+\bottomrule
+\end{tabular}
+\end{center}
+These local receipts cover named modules, not the final all-field replay. The review accessed saved Windows records and pinned GitHub sources, but not the physical checkout or unuploaded changes. It checked the successful standalone CI log and proof-part identities (Chapter~\ref{ch:verification}) without independently re-executing the 1.849 GB stream. No repository files or evidence were modified. \cite{localrecords,merge,backward,standaloneci}
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+\bibitem{repo} N. Scott (NuckyDucky), \emph{Extended-Riemann-Hypothesis}, GitHub repository, revision \texttt{\commit}, 13 December 2026. \src{README.md}{Repository README}.
+\bibitem{research} N. Scott, \emph{Extended Riemann Hypothesis---An Evaluation Using Novel Techniques}, \src{docs/RESEARCH.md}{\code{docs/RESEARCH.md}}, pinned project revision.
+\bibitem{guide} N. Scott, \emph{From a zero to a contradiction, twice}, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md}{\code{phase/ARGUMENTS.md}}, with source and external theorem links, pinned project revision.
+\bibitem{grid} N. Scott, \emph{Recover two field functions from one finite array at each stage}, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md}{\code{grid/README.md}}, pinned project revision.
+\bibitem{gridlean} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean}{\code{FiniteGridERH.lean}}, final declaration \code{FieldTarget.FiniteGrid.supplied_erh}; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridLimit.lean}{\code{FiniteGridLimit.lean}}, pinned project revision.
+\bibitem{target} \src{verification/formal-target-integration/FormalTargets/ExtendedRiemannHypothesis.lean}{\code{FormalTargets/ExtendedRiemannHypothesis.lean}}, exact supplied statement, pinned project revision.
+\bibitem{strip} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/FieldTargetCheck.lean}{\code{FieldTargetCheck.lean}}, explicit strip and ordinary RH specialization, pinned project revision.
+\bibitem{standalone} N. Scott, \emph{Check the ERH proof from one checkout}, \src{standalone/README.md}{\code{standalone/README.md}}; \src{standalone/verify.py}{\code{verify.py}}; \src{standalone/proof/manifest.json}{proof manifest}; \src{standalone/modules.tsv}{module index}.
+\bibitem{standaloneci} N. Scott, \emph{Standalone ERH proof}, GitHub Actions \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/49151536087/job/151199306459}{run 49151536087, job 151199306459}, 13 December 2026, commit \code{10fd6350a6ed51deb15a04b6bebf16e544974931}. Successful stock-kernel replay and source inventory.
+\bibitem{replay} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/replay.log}{\code{grid/evidence/replay.log}}, trust-zero transcript; \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/report.json}{dependency report}.
+\bibitem{notice} N. Scott, \src{standalone/NOTICE.md}{Source and proof credits}, \code{standalone/NOTICE.md}; \src{lake-manifest.json}{\code{lake-manifest.json}}. Upstream authors and adapted source identities.
+\bibitem{reciprocal} N. Scott, \emph{The reciprocal construction, its spectrum and its certificates}, \src{docs/proofs/reciprocal-constructions.md}{\code{docs/proofs/reciprocal-constructions.md}}.
+\bibitem{quartets} N. Scott, \emph{The quartet spectrum is an explicit Fredholm spectrum}, \src{docs/proofs/quartet-spectrum.md}{\code{docs/proofs/quartet-spectrum.md}}; original archived derivation 16 November 2026 in \href{https://github.com/NuckyDucky/The-Super-Zeta-Function/blob/fc74801e6ea3df94406bfc9576016ece3e5e2364/archive/2026-11-16-super-zeta-v001/sources/foundation/cosine-spectrum.md}{The-Super-Zeta-Function}.
+\bibitem{unit} N. Scott, \src{lean-ideal73/SuperZeta/UnitSpectrum.lean}{\code{SuperZeta/UnitSpectrum.lean}}, root enumeration, determinant product, root sum, zero equivalence and multiplicity.
+\bibitem{reference} N. Scott, \src{lean-ideal73/SuperZeta/Reference.lean}{\code{SuperZeta/Reference.lean}}, reference sum and Mellin correction.
+\bibitem{mellin} N. Scott, \emph{The relative Mellin term $J(s;1)$}, \src{docs/proofs/mellin-interaction.md}{\code{docs/proofs/mellin-interaction.md}}.
+\bibitem{height} N. Scott, \src{verification/dottie-height/README.md}{Dottie height verification}, and \src{lean-ideal73/DottieMarkedHeight.lean}{\code{DottieMarkedHeight.lean}}, \src{lean-ideal73/DottieHeightTransport.lean}{\code{DottieHeightTransport.lean}}.
+\bibitem{recovery} N. Scott, \emph{Recovering the real root from the rest of the spectrum}, \src{verification/cylinder-channels/comparison/Recovery.md}{\code{comparison/Recovery.md}}, integer grid, product, moments, two-block and shuffle proofs.
+\bibitem{peeling} N. Scott, \emph{Recovering the spire roots from the unit Mellin function}, \src{docs/proofs/mellin-root-peeling.md}{\code{docs/proofs/mellin-root-peeling.md}}.
+\bibitem{worked} N. Scott, \emph{How I use the reciprocal lift, Super Zeta and the prime cylinder}, \src{docs/proofs/using-the-techniques.md}{\code{docs/proofs/using-the-techniques.md}}; \src{tools/erh_examples.py}{exact-arithmetic examples}.
+\bibitem{theoremindex} N. Scott, \emph{Theorem index}, \src{docs/theorems/README.md}{\code{docs/theorems/README.md}}, with named declarations and proof scope.
+\bibitem{gaussian} N. Scott, \src{docs/proofs/gaussian-ideals-and-super-zeta.md}{Gaussian ideals and Super Zeta}; \src{validation/alpoge-super-zeta/gaussian-prime-windows/README.md}{Gaussian prime-window results}.
+\bibitem{thermometer} N. Scott, \src{validation/alpoge-super-zeta/gaussian-prime-windows/SpectralThermometer.lean}{\code{SpectralThermometer.lean}}; \src{validation/alpoge-super-zeta/gaussian-prime-windows/spectral-thermometer-audit.txt}{five theorem axiom reports}.
+\bibitem{quarticcert} N. Scott, \src{verification/quartic-kernel/source/QuarticVerifiedKernel.lean}{\code{QuarticVerifiedKernel.lean}}; \src{validation/dottie-score/DottieProductionField.lean}{\code{DottieProductionField.lean}}; \src{validation/dottie-score/DottieProductionReferenceTight.lean}{\code{DottieProductionReferenceTight.lean}}.
+\bibitem{hermite} N. Scott, \src{validation/alpoge-super-zeta/gaussian-prime-windows/gaussian-hermite-norm-window.md}{Gaussian Hermite norm windows}, with linked norm and positive-area receivers and audit logs.
+\bibitem{placewords} N. Scott, \src{validation/quaternion-place-paths/ordered-turn-words.md}{Ordered turn words}; \src{validation/quaternion-place-paths/QuaternionTurnProduct.lean}{\code{QuaternionTurnProduct.lean}}.
+\bibitem{theta} N. Scott, \emph{Theta lifts and the project's reinforcement map}, \src{docs/proofs/theta-lift-reinforcement-map.md}{\code{theta-lift-reinforcement-map.md}}, 6 December 2026 update and source-linked character stages.
+\bibitem{cylinder} N. Scott, \src{validation/prime-cylinder/PRIME-CYLINDER-AUDIT.md}{Prime-cylinder audit}; \src{validation/dottie-score/dedekind-mixed-theta/prime-horn.md}{Prime horn and ordered-area derivation}; named modules in the theorem index.
+\bibitem{planimeter} N. Scott, \src{verification/cylinder-painting-research/CylinderPlanimeter.lean}{\code{CylinderPlanimeter.lean}}; \src{docs/proofs/painted-prime-line-controls.md}{Painted prime-line controls}.
+\bibitem{matrix} N. Scott, \src{verification/cylinder-channels/source/CylinderTwelve.lean}{\code{CylinderTwelve.lean}}, twelve-class Kronecker matrix and Gram theorem.
+\bibitem{comparison} N. Scott, \emph{Commutator selection and the cylinder}, \src{verification/cylinder-channels/comparison/README.md}{\code{comparison/README.md}}; comparison assembly and signed determinant source links.
+\bibitem{series} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/series/README.md}{Convergent series proof}, exact field model and uniqueness.
+\bibitem{prefix} N. Scott, \emph{How much of a root sum is enough?}, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/prefix/README.md}{\code{prefix/README.md}}, finite precision and sparse rigidity.
+\bibitem{joint} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md}{Joint matrix proof}, inverse coefficient reconstruction, joint packet and relative quotient.
+\bibitem{price} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryPrice.lean}{\code{RecoveryPrice.lean}}, exact Fit and Obstruction and their equivalence to the word encoding.
+\bibitem{recoverylean} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryERH.lean}{\code{RecoveryERH.lean}}, matrix obstruction and control assembly.
+\bibitem{tower} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryTower.lean}{\code{RecoveryTower.lean}}, relative lifts, rational start, tower, strip and final line.
+\bibitem{relativeanalytic} N. Scott, \src{verification/cylinder-channels/comparison/source/OrbitAnalyticTurn.lean}{\code{OrbitAnalyticTurn.lean}}; \src{verification/cylinder-channels/comparison/axis/source/AxisLayer.lean}{\code{AxisLayer.lean}}, fixed-subgroup series, identity, nonidentity layer and normalized mean continuation.
+\bibitem{sparse} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/source/AxisSparse.lean}{\code{AxisSparse.lean}}, signal, control, exact same-power intersection and determinant transport.
+\bibitem{separation} N. Scott, \src{verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean}{\code{GridSeparation.lean}}, compact polynomial separation and equivalence to ERH.
+\bibitem{paircells} N. Scott, \src{verification/formal-target-integration/local/prime-pairs/SignedPrimePairCells.lean}{\code{SignedPrimePairCells.lean}}; \src{verification/formal-target-integration/local/prime-pairs/SignedPrimePairRiesz.lean}{\code{SignedPrimePairRiesz.lean}}; \src{verification/formal-target-integration/local/prime-pairs/SignedPrimePairBlocks.lean}{\code{SignedPrimePairBlocks.lean}}.
+\bibitem{fourroutes} N. Scott, \src{verification/cylinder-channels/comparison/source/FourRoutes.lean}{\code{FourRoutes.lean}}; \src{verification/cylinder-channels/comparison/source/FarExact.lean}{\code{FarExact.lean}}.
+\bibitem{radical} N. Scott, \src{verification/cylinder-channels/comparison/source/PowerTogether.lean}{\code{PowerTogether.lean}}; \src{verification/cylinder-channels/comparison/source/PowerSigned.lean}{\code{PowerSigned.lean}}; \src{verification/cylinder-channels/comparison/source/PowerInput.lean}{\code{PowerInput.lean}}.
+\bibitem{hecke} N. Scott, \src{verification/cylinder-channels/comparison/source/HeckeArtinReturn.lean}{\code{HeckeArtinReturn.lean}}, ordinary, Hecke and Artin strip implications.
+\bibitem{choices} N. Scott, \src{verification/cylinder-channels/comparison/source/OddChoices.lean}{\code{OddChoices.lean}}; \src{verification/cylinder-channels/comparison/source/OddHoffman.lean}{\code{OddHoffman.lean}}.
+\bibitem{backward} N. Scott, \emph{ERH backward research ledger}, \src{verification/erh-backward/README.md}{\code{verification/erh-backward/README.md}}, centered cell, factorial, quotient and relative cutoff bridges with replay receipts.
+\bibitem{gaussianreceiver} N. Scott, \src{verification/heat-landau-application/GaussianAllFieldReceiver.lean}{\code{GaussianAllFieldReceiver.lean}}; \src{verification/heat-landau-application/GaussianAllFieldGrowth.lean}{\code{GaussianAllFieldGrowth.lean}}; \src{verification/heat-landau-application/GaussianSuppliedERH.lean}{\code{GaussianSuppliedERH.lean}}; \src{verification/erh-backward/GaussianDyadicArea.lean}{\code{GaussianDyadicArea.lean}}.
+\bibitem{crossing} N. Scott, \emph{What does the tensor argument have to prove?}, \src{verification/cylinder-crossing/README.md}{\code{verification/cylinder-crossing/README.md}}, exact four-site counts and finite rank tests.
+\bibitem{balanced} N. Scott, \src{verification/cylinder-crossing/CylinderBalanced.lean}{\code{CylinderBalanced.lean}}, balanced counts and equivalence to crossing obstruction.
+\bibitem{inventory} N. Scott, \emph{ERH integration---Step 1: exact formal target inventory}, \src{verification/formal-target-integration/target_inventory.md}{\code{target_inventory.md}}, exact source index and clause registry.
+\bibitem{merge} N. Scott, \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/pull/204}{Pull request \#204}, \emph{Consolidate ERH research, the prime cylinder and Super Zeta root recovery}, merged 13 December 2026; earlier local evidence and integration checkpoints preserved in the merged record.
+\bibitem{preservation} N. Scott, \src{PRESERVATION.md}{Depositing and preserving research}, repository preservation policy and manifest procedures.
+\bibitem{localrecords} Operator-supplied Windows Lean 4.35.0 verification summaries \code{summary(5).json}, \code{summary(6).json}, \code{summary(7).json}, \code{summary(9).json}, 8 December 2026; local checkpoint and application receipts linked in PR~\#204 and the ERH backward ledger. The source scopes are listed in Appendix~\ref{app:local}.
+\bibitem{upstream} OpenAI, \emph{math}, revision \code{0a7d702ba75db81ba09de7600adeefcd637588c1}, Apache 2.0. \href{\upbase}{Source tree}; notably \code{OAI/NumberTheory/ExtendedRiemannHypothesis}, \code{OAI/NumberTheory/Transcendence/Tensor/Diagonal}, and \code{OAI/NumberTheory/Transcendence/Shared/Grid/Vandermonde.lean}. Source adapters and exact mathematical uses are traced in \cite{guide,notice}.
+\bibitem{baker1} I. N. Baker and P. J. Rippon, work on cyclic exponential maps, \href{https://doi.org/10.1017/S0305004100067852}{doi:10.1017/S0305004100067852}; cited in the reciprocal-construction proof.
+\bibitem{baker2} I. N. Baker and P. J. Rippon, exponential half-step analysis, Theorem 8.1 and p.~200, \href{https://doi.org/10.1080/17476938908814364}{doi:10.1080/17476938908814364}.
+\bibitem{hupkes} H. J. Hupkes, doctoral thesis (2008), \S 2.3, eq.~(2.19), and \S 2.4, mixed-type functional differential equations. \href{https://math.leidenuniv.nl/scripties/PhdHupkes.pdf}{Thesis}.
+\bibitem{murphy} P. W. Murphy, \emph{real-dirichlet-dbn-lean}, revision \code{b0a613a65bfafb30774c6fe7ef05934720644b23}, \href{https://github.com/DrMurphyIsIn/real-dirichlet-dbn-lean/blob/b0a613a65bfafb30774c6fe7ef05934720644b23/lean/gauss/GaussSign.lean}{\code{GaussSign.lean}}, real primitive character sign theorem.
+\end{thebibliography}
+\end{document}
