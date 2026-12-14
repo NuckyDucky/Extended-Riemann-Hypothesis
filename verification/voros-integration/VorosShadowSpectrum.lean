@@ -16,9 +16,10 @@ theorem missing_mode {w : ℂ} (hw : 1 < w.re) :
   have h : Summable (fun n : ℕ => oddTerm w (2*n)) :=
     (odd_summable hw).comp_injective (i := fun n : ℕ => 2*n)
       (by intro i j hij; dsimp at hij; omega)
-  have h' := h.tsum_eq_zero_add
-  change positive w = oddTerm w (2*0) + ∑' n : ℕ, oddTerm w (2*(n+1)) at h'
-  simpa only [show oddTerm w (2*0) = 1 by simp [oddTerm]] using h'
+  have h' := h.sum_add_tsum_nat_add 1
+  change (∑ i ∈ Finset.range 1, oddTerm w (2*i)) + (∑' n : ℕ, oddTerm w (2*(n+1))) = positive w at h'
+  rw [Finset.sum_range_one, show oddTerm w (2*0) = 1 by simp [oddTerm]] at h'
+  exact h'.symm
 
 theorem shadow_total {w : ℂ} (hw : 1 < w.re) :
     shadowZeta w + shadowBeta w + (2:ℂ)^w = ((2:ℂ)^w - 1) * riemannZeta w := by
@@ -28,7 +29,7 @@ theorem shadow_total {w : ℂ} (hw : 1 < w.re) :
       rw [missing_mode hw]
       unfold shadowZeta shadowBeta
       ring
-    _ = _ := by rw [normalized_total hw]; field_simp [hn]; <;> ring
+    _ = _ := by rw [normalized_total hw]; field_simp [hn] <;> ring
 
 theorem shadow_difference {w : ℂ} (hw : 1 < w.re) :
     shadowZeta w - shadowBeta w + (2:ℂ)^w = (2:ℂ)^w * beta w := by

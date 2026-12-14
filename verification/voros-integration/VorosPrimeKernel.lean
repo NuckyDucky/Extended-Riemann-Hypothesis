@@ -1,7 +1,8 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-! Initial real-parameter tail estimate for the Mellin kernel of equation (89).
 For t ≥ 1 and σ ≥ 0 the Mellin factor is at most one, so the
