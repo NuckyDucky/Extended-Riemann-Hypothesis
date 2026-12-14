@@ -11,6 +11,10 @@ The most useful formulation we found is [`BalancedCounts`](CylinderBalanced.lean
 
 Lean proves that this assertion is **equivalent to the crossing obstruction** used in our ERH argument. This gives a precise replacement target. The [field implication](CylinderBridge.lean) goes from this counting assertion to the all-field ERH statement. The [proof of the assertion](CylinderCalibration.lean) still uses OpenAI’s compression argument through our published matrix theorem. The new results below isolate which cases we can already handle with the matrix tests. The existing [ERH proof](../../standalone/README.md) is unchanged.
 
+## December 14 adversarial controls
+
+[Determinant identity, 508 structured-family omission tests and five adversarial certificates](experiments/2026-12-14/README.md). These are a separate research extension; the existing finite export and field proof are unchanged.
+
 ## The smallest example
 
 [Try the four-site experiment](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/cylinder-crossing/). Hide a site, edit the four matrices and compare the score on each word.

@@ -43,3 +43,13 @@ jobs:
         run: |
           ulimit -s 65536
           python3 -I -B verification/cylinder-crossing/check.py --field
+      - name: Check independent bitwise identities
+        run: lean -DwarningAsError=true verification/cylinder-crossing/experiments/2026-12-14/BitwiseIdentity.lean
+      - name: Replay adversarial and bitwise controls
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cylinder-experiments"
+          "$RUNNER_TEMP/cylinder-experiments/bin/python" -m pip install numpy==2.3.5
+          cd verification/cylinder-crossing/experiments/2026-12-14
+          "$RUNNER_TEMP/cylinder-experiments/bin/python" -I -B replay_adversarial.py
+          "$RUNNER_TEMP/cylinder-experiments/bin/python" -I -B cylinder_bitwise_controls.py --output "$RUNNER_TEMP/cylinder_bitwise_controls.json"
+          cmp cylinder_bitwise_controls.json "$RUNNER_TEMP/cylinder_bitwise_controls.json"
