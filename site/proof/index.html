@@ -4,121 +4,230 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Nick Scott’s prime cylinder proof of ERH for every number field. Explore the Dottie spire, Super Zeta, the Lean theorem and its kernel replay.">
-<title>ERH is complete · Prime Cylinder Proof | Nick Scott</title>
+<meta name="description" content="A detailed guide to Nick Scott’s prime-cylinder proof of ERH: prime splitting, quaternion readings, signed volumes, arbitrarily late windows, and the Lean kernel verification.">
+<title>Extended Riemann Hypothesis · The prime-cylinder proof</title>
 <link rel="canonical" href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./home.mjs"></script>
 </head>
-<body>
-<a href="#main" class="skip-link">Skip to research</a>
+<body class="article-home">
+<a href="#main" class="skip-link">Skip to article</a>
 <div class="shell">
 <header class="site-header">
-  <a class="brand" href="./" aria-label="ERH Research, home"><span class="brand-symbol" aria-hidden="true">ERH</span><span class="brand-name">EXTENDED RIEMANN<small>RESEARCH / INTERACTIVE PROOF LAB</small></span></a>
-  <nav aria-label="Site navigation">
-    <a href="#discoveries">Discoveries</a><a href="./lab/">Interactive lab</a><a href="#routes">The proof</a>
-    <a href="#verification">Verification</a><a class="nav-cta" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a>
-  </nav>
+  <a class="brand" href="./" aria-label="ERH Research, home"><span class="brand-symbol" aria-hidden="true">ERH</span><span class="brand-name">EXTENDED RIEMANN<small>NICHOLAS SCOTT / RESEARCH &amp; PROOF</small></span></a>
+  <nav aria-label="Site navigation"><a href="#prime-cylinder">Prime cylinder</a><a href="#late-windows">Late windows</a><a href="#verification">Verification</a><a href="./lab/">Lab</a><a class="nav-cta" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">GitHub ↗</a></nav>
 </header>
 <main id="main">
-  <section class="hero" aria-labelledby="title">
-    <div>
-      <p class="eyebrow">Nick Scott &nbsp; / &nbsp; ERH is complete</p>
-      <h1 id="title">Extended Riemann <span class="gradient-text">Hypothesis.</span></h1>
-      <p class="hero-description">Every nontrivial zero of the Dedekind zeta function of every number field has real part ½. Our Lean proof combines Super Zeta measurements from the Dottie spire with a new use of the prime cylinder to detect an excess of primes.</p>
-      <div class="hero-buttons">
-        <a class="btn primary" href="#routes">Follow the proof <span aria-hidden="true">↗</span></a>
-        <a class="btn secondary" href="#verification">Verify in Lean <span aria-hidden="true">↗</span></a>
-        <a class="btn tertiary" href="./lab/">Enter the lab <span aria-hidden="true">↗</span></a>
+  <article aria-labelledby="title">
+    <header class="article-masthead">
+      <div class="article-heading">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> The prime-cylinder proof</p>
+        <h1 id="title">Extended Riemann<br><span>Hypothesis.</span></h1>
+        <p class="article-deck">Prime splitting, quaternion readings, and a formal proof for every number field.</p>
+        <p class="byline">Nicholas Scott <span aria-hidden="true">/</span> A guide to the mathematics and its verification</p>
       </div>
-    </div>
-    <aside class="hero-console" aria-label="Actual three-dimensional sextic prime cylinder">
-      <div class="hero-console-inner">
-        <div class="console-header"><span>PRIME CYLINDER / 821–853</span><span><i class="lamp"></i>3D / INTERACTIVE</span></div>
-        <iframe title="Original 3D prime cylinder: green split-prime markers, moving triangle and signed volumes. Drag to orbit."
-          src="./widgets/prime-cylinder/?embed=1" loading="lazy" style="width:100%;height:420px;display:block;border:0;background:#080c16"></iframe>
-        <div class="console-bottom"><span>“The signed box weight changes sign just after 829, while all three axial offsets are zero.” <sup><a href="#site-ref-2">[2]</a></sup></span><a href="./widgets/prime-cylinder/">Full 3D cylinder ↗</a></div>
-      </div>
-    </aside>
-  </section>
-  <section class="bar" aria-label="Project scope">
-    <div><strong>ALL NUMBER FIELDS</strong>Dedekind zeta functions</div>
-    <div><strong>LEAN 4.35.0</strong>Empty kernel, trust level 0</div>
-    <div><strong>164,731 DECLARATIONS</strong>Transitive proof dependencies</div>
-    <div><strong>BODY_EQUAL</strong>Exact ERH target</div>
-  </section>
-
-  <section class="section" id="discoveries" aria-labelledby="discoveries-title">
-    <div class="section-intro"><div><p class="eyebrow">01 / Novel structures</p><h2 id="discoveries-title">Explore the <span class="gradient-text">constructions.</span></h2><p>“The dashed curve on the cylinder records how far each triangle corner travels along the prime rail. I call it the axial trace.”<sup><a href="#site-ref-2">[2]</a></sup></p></div><a class="inline-link" href="./lab/">View entire interactive lab ↗</a></div>
-    <div class="cards">
-      <article class="panel lime"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Green primes / 3D cylinder</span><h3>The axial trace</h3>
-        <p>“On the segment from 821 to 853, B stays on the hinge during both transpositions. At the 827 swap A moves ahead of the center.”<sup><a href="#site-ref-2">[2]</a></sup></p>
-        <div class="panel-footer"><a href="./widgets/prime-cylinder/">Prime cylinder ↗</a><span class="index">QUATERNION / AREA</span></div></article>
-      <article class="panel violet"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Telescoping Stirling correction</span><h3>Factorial correction</h3>
-        <p>“I recover the exact Stirling remainder of each n! from the factorial weight on my quartet radii.”<sup><a href="#site-ref-3">[3]</a></sup></p>
-        <div class="panel-footer"><a href="./widgets/stirling-correction/">Stirling remainder ↗</a><span class="index">EXACT IDENTITY</span></div></article>
-      <article class="panel magenta"><div class="card-art" aria-hidden="true"><i class="spark"></i><i class="spark"></i><i class="node"></i></div><span class="tag">Super Zeta</span><h3>Cosine-root spectrum</h3>
-        <p>“Super Zeta sums inverse powers of the squared roots of u=±cos u from that condition.”<sup><a href="#site-ref-1">[1]</a></sup></p>
-        <div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/quartet-spectrum.md">Spectrum ↗</a><span class="index">SUP ZETA</span></div></article>
-    </div>
-  </section>
-
-  <section class="section" id="figures" aria-labelledby="figures-title">
-    <div class="section-intro"><div><p class="eyebrow">02 / Spectral experiments</p><h2 id="figures-title">Explore the <span class="gradient-text">geometry.</span></h2><p>These retained numerical figures can be interrogated through their controls. Each is reproducible from the committed research inputs.</p></div></div>
-    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))">
-      <article class="panel"><span class="tag">Sixth-zero / Controls</span><h3>Three passes at T = 37.25</h3><p>Inspect the recorded passes through the selected height and their folds. Original data and computation remain archived.</p><div class="panel-footer"><a href="./graphs/">Explore three passes ↗</a><span class="index">04 / SPECTRAL</span></div></article>
-      <article class="panel violet"><span class="tag">Two-input / Angular</span><h3>Two imaginary shifts</h3><p>Change the two spectral inputs and compare the full complex reading with the zero-angular-change baseline.</p><div class="panel-footer"><a href="./two-input/">Explore two-input map ↗</a><span class="index">05 / ANGULAR</span></div></article>
-    </div>
-  </section>
-
-  <section class="section" id="routes" aria-labelledby="routes-title">
-    <div class="section-intro"><div><p class="eyebrow">03 / The proof</p><h2 id="routes-title">From roots to <span class="gradient-text">number fields.</span></h2>
-      <p>Nick Scott’s starting point was Baker and Rippon’s work on exponential iteration. The reciprocal lift (P, Q) ↦ (e<sup>LQ</sup>, e<sup>−LP</sup>) leads to the roots of u = ±cos u. Their squares supply the Super Zeta spectrum.</p></div>
-      <a class="inline-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md">Full proof guide ↗</a></div>
-    <div class="two-column">
-      <div class="proof-chain">
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/RESEARCH.md"><span>01</span><strong>Reciprocal tetration and the Dottie spire</strong><small>Origins ↗</small></a>
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/README.md" style="--glow:var(--violet)"><span>02</span><strong>Super Zeta and the twelve-class decoder</strong><small>Matrix ↗</small></a>
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/DeterminantPaintedExact.lean" style="--glow:var(--lime)"><span>03</span><strong>The signed prime determinant</strong><small>Lean ↗</small></a>
-        <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean" style="--glow:var(--magenta)"><span>04</span><strong>ERH for every number field</strong><small>Lean ↗</small></a>
-      </div>
-      <aside class="callout">
-        <strong>THE PRIME CYLINDER</strong><h3>What would a zero off the line do?</h3>
-        <p>We combine finite root sums with ideal counts and use the quaternion matrix to recover two field readings separately. Comparing the fields isolates an excess of primes that an off-line zero would force.</p>
-        <p>The signed matrix keeps the two turn directions distinct. Its determinant measures the size of the excess. The arithmetic and geometric estimates rule it out.</p>
-        <div class="actions"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean" class="btn secondary">Equivalent polynomial criterion ↗</a><a href="./widgets/cylinder-crossing/" class="btn secondary">Try the four-site test ↗</a></div>
+      <aside class="publication-note" aria-label="Result and verification">
+        <p class="micro">The result</p>
+        <p>Every nontrivial zero of every Dedekind zeta function lies on the critical line.</p>
+        <dl><div><dt>Scope</dt><dd>All number fields</dd></div><div><dt>Formal system</dt><dd>Lean 4.35.0</dd></div><div><dt>Recorded replay</dt><dd>Empty kernel · trust 0</dd></div></dl>
+        <a href="#verification">Inspect the theorem and replay ↓</a>
       </aside>
-    </div>
-  </section>
+    </header>
 
-  <section class="section" id="verification" aria-labelledby="verification-title">
-    <div class="section-intro"><div><p class="eyebrow">04 / Verification</p><h2 id="verification-title">Lean <span class="gradient-text">kernel replay.</span></h2><p>The theorem has no extra hypotheses. The recorded replay started from an empty environment at trust level zero. The axiom report contains only the three entries below, with no sorryAx.</p></div>
-    <a class="inline-link" href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/replay.log">Original replay log ↗</a></div>
-    <pre style="margin:0 0 2rem;padding:1.3rem;border-left:2px solid var(--cyan);background:#10192a;color:#dcfaff;font:500 .84rem/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere"><code>CLOSURE 164731 GROUP_ENQUEUES 0
+    <div class="article-abstract">
+      <p>The Extended Riemann Hypothesis for Dedekind zeta functions concerns the distribution of prime ideals in number fields. Its conclusion is exact: for any number field <i>K</i>, a zero <i>ρ</i> in the critical strip has real part ½. The final theorem in this project, <code>FieldTarget.FiniteGrid.supplied_erh</code>, proves the all-field statement with no additional theorem hypotheses. Its recorded independent replay checks the full dependency closure in Lean’s kernel.<sup><a href="#ref-final" aria-label="Source 1">[1]</a></sup></p>
+      <div class="article-equation theorem-equation" aria-label="For every number field K, a zero of its Dedekind zeta function in the critical strip has real part one half">
+        <span class="equation-label">Critical-line conclusion</span>
+        <math display="block"><mrow><msub><mi>ζ</mi><mi>K</mi></msub><mo>(</mo><mi>ρ</mi><mo>)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"/><mn>0</mn><mo>&lt;</mo><mi mathvariant="normal">Re</mi><mi>ρ</mi><mo>&lt;</mo><mn>1</mn><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><mi mathvariant="normal">Re</mi><mi>ρ</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>
+      </div>
+      <p>The construction starts with the Dottie spire and Super Zeta measurements, combines those measurements with arithmetic data from each field, and uses the prime cylinder to preserve the signed comparison. The proof converts a hypothetical zero off the line into an excess of primes, expresses that excess through a determinant, and obtains an incompatible bound at the same scale. The interactive cylinder below makes the prime events, quaternion motion, and signed volumes visible; the linked theorems supply the statements at arbitrary scales.<sup><a href="#ref-guide" aria-label="Source 2">[2]</a></sup></p>
+    </div>
+
+    <nav class="article-contents" aria-label="Article sections">
+      <a href="#prime-cylinder"><span>01</span> Read the cylinder</a>
+      <a href="#signed-area"><span>02</span> Signed volumes</a>
+      <a href="#quaternions"><span>03</span> Quaternion readings</a>
+      <a href="#late-windows"><span>04</span> Arbitrarily late windows</a>
+      <a href="#routes"><span>05</span> The field proof</a>
+      <a href="#verification"><span>06</span> Verify &amp; reproduce</a>
+    </nav>
+
+    <section class="article-section" id="prime-cylinder" aria-labelledby="cylinder-title">
+      <header class="chapter-heading"><span class="chapter-number">01</span><div><p class="eyebrow">The arithmetic in view</p><h2 id="cylinder-title">Prime splitting determines the signed mass.</h2></div></header>
+      <div class="article-prose">
+        <p>The figure follows the splitting field of <span class="math-inline">T³ − T − 1</span>, a sextic field with Galois group <span class="math-inline">S₃</span> and quadratic subfield <span class="math-inline">ℚ(√−23)</span>. At an unramified prime <i>p</i>, Frobenius permutes the three roots. The moving triangle keeps the three labels <i>A</i>, <i>B</i>, and <i>C</i> visible while those permutations are represented by rotations. The distinguished prime 23 is omitted from the signed sum.<sup><a href="#ref-cylinder" aria-label="Source 3">[3]</a></sup></p>
+        <p>Let <span class="math-inline">r<sub>p</sub></span> be the number of roots of the cubic modulo <i>p</i>. Its signed coefficient is <span class="math-inline">c<sub>p</sub> = 1 − r<sub>p</sub></span>. A completely split prime fixes all three roots and contributes <strong>−2 log <i>p</i></strong>; a three-cycle fixes none and contributes <strong>+log <i>p</i></strong>; a transposition fixes one and contributes zero. Each prime is counted only while it lies in the moving half-open window <span class="math-inline">[x/2, x)</span>.</p>
+      </div>
+      <div class="article-equation" aria-label="S of x is the sum of c p log p over primes x over two less than or equal to p less than x, excluding 23">
+        <span class="equation-label">The displayed signed score</span>
+        <math display="block"><mrow><mi>S</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mtable><mtr><mtd><mrow><mi>x</mi><mo>/</mo><mn>2</mn><mo>≤</mo><mi>p</mi><mo>&lt;</mo><mi>x</mi></mrow></mtd></mtr><mtr><mtd><mrow><mi>p</mi><mtext> prime, </mtext><mi>p</mi><mo>≠</mo><mn>23</mn></mrow></mtd></mtr></mtable></munder><msub><mi>c</mi><mi>p</mi></msub><mi mathvariant="normal">log</mi><mi>p</mi><mo>,</mo><mspace width="1em"/><msub><mi>c</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msub><mi>r</mi><mi>p</mi></msub></mrow></math>
+      </div>
+
+      <figure class="cylinder-figure" aria-labelledby="cylinder-caption">
+        <div class="instrument-heading"><div><span class="live-dot" aria-hidden="true"></span><strong>Prime cylinder</strong><span class="instrument-subtitle">Sextic field / original arithmetic engine</span></div><a href="./widgets/prime-cylinder/">Open full-page instrument ↗</a></div>
+        <iframe id="prime-cylinder-frame" title="Full interactive prime cylinder with moving quaternion triangle, signed volumes, timeline, camera controls, and pause button"
+          src="./widgets/prime-cylinder/?embed=1" loading="eager" height="1000"></iframe>
+        <div class="live-reading-strip" aria-label="Current cylinder reading" aria-live="off">
+          <div><span>Cutoff x</span><output id="reading-cutoff">829.00</output></div>
+          <div><span>Prime event</span><output id="reading-prime">829 · fixed</output></div>
+          <div><span>Signed mass S(x)</span><output id="reading-score">See instrument</output></div>
+          <div><span>Smaller volume</span><output id="reading-area">See instrument</output></div>
+        </div>
+        <figcaption id="cylinder-caption"><strong>Figure 1.</strong> The camera turns slowly clockwise while the prime events and quaternion motion play. <strong>Drag either 3D view to hold the camera at your chosen angle;</strong> the mathematical motion continues. The small pause button at the cylinder’s bottom left stops both motions. Use <em>Resume rotation</em> to restart the camera, or the rail-position slider to inspect an exact cutoff. The segment selector changes the displayed interval.</figcaption>
+      </figure>
+
+      <div class="definition-layout">
+        <div>
+          <h3>What the marks mean</h3>
+          <div class="table-scroll"><table class="reading-key"><thead><tr><th scope="col">Visible object</th><th scope="col">Mathematical meaning</th></tr></thead><tbody>
+            <tr><th scope="row"><span class="key-mark green triangle" aria-hidden="true"></span>Green triangles</th><td>Completely split primes: all three roots are fixed, so <span class="math-inline">c<sub>p</sub> = −2</span>.</td></tr>
+            <tr><th scope="row"><span class="key-mark cyan" aria-hidden="true"></span>A <span class="key-mark pink" aria-hidden="true"></span>B <span class="key-mark violet" aria-hidden="true"></span>C</th><td>The three labelled corners. A swap turns two corners about the remaining hinge; a three-cycle advances all three labels.</td></tr>
+            <tr><th scope="row"><span class="key-mark teal" aria-hidden="true"></span>Teal volume</th><td>The positive part of the normalized signed score, integrated along logarithmic cutoff.</td></tr>
+            <tr><th scope="row"><span class="key-mark pink" aria-hidden="true"></span>Pink volume</th><td>The magnitude of the negative part of the same score. Its volume is nonnegative.</td></tr>
+            <tr><th scope="row">Rail &amp; profile</th><td>In <em>Prime-box volume</em> mode the axis is logarithmic cutoff. The profile shows signed volume density and the events where a prime enters or leaves the window.</td></tr>
+            <tr><th scope="row">Right-hand view</th><td>The transported triangle and normal in the quaternion tag frame. The view selector also exposes the complex trace and its 3D form.</td></tr>
+          </tbody></table></div>
+        </div>
+        <aside class="margin-explanation">
+          <p class="eyebrow">A useful exact comparison</p>
+          <h3>829 and 830</h3>
+          <p>At <span class="math-inline">x = 829</span>, the prime 829 has not entered the half-open window. At 830 it has, adding <span class="math-inline">−2 log 829</span> and changing the sign of the score.</p>
+          <p>All three axial offsets are zero at both cutoffs. The formal result <code>same_trace_opposite_scores</code> captures the distinction: the same axial trace can accompany opposite arithmetic signs. The signed score therefore remains an explicit reading.<sup><a href="#ref-trace" aria-label="Source 4">[4]</a></sup></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="article-section" id="signed-area" aria-labelledby="area-title">
+      <header class="chapter-heading"><span class="chapter-number">02</span><div><p class="eyebrow">From prime weights to geometry</p><h2 id="area-title">Cylinder volume is a signed-area calculation.</h2></div></header>
+      <div class="article-prose">
+        <p>The cylinder has a specific normalization. Put <span class="math-inline">u = log x</span> and <span class="math-inline">g(u) = e<sup>−u/2</sup>S(e<sup>u</sup>)</span>. In prime-box mode the cross-section at <i>x</i> has radius <span class="math-inline">r(x) = √(|S(x)| / (π√x))</span>. Its disk area is exactly <span class="math-inline">|g(log x)|</span>; the color records the sign. Integrating the disks in the logarithmic coordinate gives the positive and negative areas below.<sup><a href="#ref-area" aria-label="Source 5">[5]</a></sup></p>
+      </div>
+      <div class="article-equation equation-pair">
+        <div><span class="equation-label">The two nonnegative volumes</span><math display="block"><mrow><msub><mi>A</mi><mo>±</mo></msub><mo>(</mo><mi>U</mi><mo>,</mo><mi>V</mi><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><mi>U</mi><mi>V</mi></msubsup><mi mathvariant="normal">max</mi><mo>(</mo><mo>±</mo><mi>g</mi><mo>(</mo><mi>u</mi><mo>)</mo><mo>,</mo><mn>0</mn><mo>)</mo><mspace width=".2em"/><mi mathvariant="normal">d</mi><mi>u</mi></mrow></math></div>
+        <div><span class="equation-label">The smaller volume</span><math display="block"><mrow><mi>M</mi><mo>(</mo><mi>U</mi><mo>,</mo><mi>V</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">min</mi><mo>(</mo><msub><mi>A</mi><mo>+</mo></msub><mo>,</mo><msub><mi>A</mi><mo>−</mo></msub><mo>)</mo></mrow></math></div>
+      </div>
+      <div class="article-prose">
+        <p>The browser computes these volumes from constant-score cells. For a cell <span class="math-inline">[a,b]</span> with score <i>S</i>, the contribution is <span class="math-inline">2 max(±S, 0)(a<sup>−1/2</sup> − b<sup>−1/2</sup>)</span>. The formula includes the square-root normalization and the change from ordinary cutoff to logarithmic cutoff. The displayed readouts use this calculation directly.</p>
+        <h3>Green-to-green blocks retain the joins.</h3>
+        <p>Cut the interval at its green prime markers. In block <i>j</i>, let <span class="math-inline">P<sub>j</sub></span> and <span class="math-inline">N<sub>j</sub></span> be the two volumes and put <span class="math-inline">b<sub>j</sub> = P<sub>j</sub> − N<sub>j</sub></span>. The smaller volume of the entire interval includes cancellation inside each block and the additional cancellation created when blocks are joined:</p>
+      </div>
+      <div class="article-equation" aria-label="The smaller total volume equals the sum of smaller block volumes plus half the sum of absolute block differences minus the absolute total difference">
+        <span class="equation-label">Inside-block contribution + join contribution</span>
+        <math display="block"><mrow><mi>M</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mi mathvariant="normal">min</mi><mo>(</mo><msub><mi>P</mi><mi>j</mi></msub><mo>,</mo><msub><mi>N</mi><mi>j</mi></msub><mo>)</mo><mo>+</mo><mfrac><mrow><munder><mo>∑</mo><mi>j</mi></munder><mo>|</mo><msub><mi>b</mi><mi>j</mi></msub><mo>|</mo><mo>−</mo><mo>|</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>b</mi><mi>j</mi></msub><mo>|</mo></mrow><mn>2</mn></mfrac></mrow></math>
+      </div>
+      <div class="article-prose"><p><strong>The joins are part of the estimate.</strong> Separately small block contributions do not determine the total smaller volume, because opposite signed remainders can cancel across a boundary. The instrument reports both pieces using the original green-block calculation. The later window theorems retain the signed arithmetic when they return to the area criteria.<sup><a href="#ref-area" aria-label="Source 5">[5]</a></sup><sup><a href="#ref-windows" aria-label="Source 7">[7]</a></sup></p></div>
+    </section>
+
+    <section class="article-section" id="quaternions" aria-labelledby="quaternion-title">
+      <header class="chapter-heading"><span class="chapter-number">03</span><div><p class="eyebrow">Keeping the labels and the order</p><h2 id="quaternion-title">Quaternion readings preserve more than a trace.</h2></div></header>
+      <div class="article-prose">
+        <p>The moving geometry uses unit quaternions. A rotation through angle <i>θ</i> about unit axis <i>n</i> is represented by <span class="math-inline">q = cos(θ/2) + n sin(θ/2)</span>; it sends a vector <i>v</i> to <span class="math-inline">qvq<sup>−1</sup></span>. Successive prime moves multiply these rotors in order. This is the motion seen in the triangle; the slow orbit of the camera is a separate viewing operation.</p>
+        <p>The arithmetic also has a <strong>packed quaternion mark</strong>. If <i>G</i> is the two-dimensional standard representation of the labelled permutation, the mark stores the four matrix entries as <span class="math-inline">Q(g) = (G<sub>00</sub>, G<sub>10</sub>, G<sub>01</sub>, G<sub>11</sub>)</span>. The scalar coefficient above is <span class="math-inline">−tr G</span>. This packed mark and the unit rotor have different roles: one records the arithmetic matrix, and the other animates a rotation.<sup><a href="#ref-quaternion" aria-label="Source 6">[6]</a></sup></p>
+        <h3>The three-corner reading distinguishes the two turns.</h3>
+        <p>In the integral tag frame use <span class="math-inline">A = i − j</span>, <span class="math-inline">B = j + k</span>, <span class="math-inline">C = −k − i</span>, and normal <span class="math-inline">N = i + j − k</span>. Define <span class="math-inline">H(g) = −⅓(g(A)Ā + g(B)B̄ + g(C)C̄)</span>, where the bar denotes quaternion conjugation. This ordered three-corner reading gives <span class="math-inline">−2</span> for a fixed move, <span class="math-inline">1 + N</span> and <span class="math-inline">1 − N</span> for the two turn directions, and zero for a swap. Its real part recovers the signed coefficient; its imaginary part retains the orientation of a turn. The right-hand axis view places the transported triangle and normal in this frame.<sup><a href="#ref-quaternion" aria-label="Source 6">[6]</a></sup></p>
+        <p>For the field comparison, the construction combines four residue classes with three permutation classes into twelve channels. The resulting matrix has an exact Gram identity, so its dual rows recover individual classes. Pairing that reader with interpolation rows recovers two field readings separately from one array. The same pairing also supplies an equality test for the four-site tensor argument. These are the links between the visible quaternion labels, the arithmetic decoder, and the finite comparison in the proof.<sup><a href="#ref-guide" aria-label="Source 2">[2]</a></sup></p>
+      </div>
+      <aside class="article-note"><strong>Which field is on the screen?</strong><p>The animation displays the sextic score <i>S(x)</i> defined above. The later degree-24 comparison includes the residue restriction <span class="math-inline">p ≡ 1 (mod 12)</span> and the factor 8 in its signed prime weight. Its integer shells use <span class="math-inline">m/2 &lt; p ≤ m</span>. The theorems specify those weights and endpoints explicitly; the finite sextic readout remains labelled as such.<sup><a href="#ref-applications" aria-label="Source 10">[10]</a></sup></p></aside>
+    </section>
+
+    <section class="article-section" id="late-windows" aria-labelledby="windows-title">
+      <header class="chapter-heading"><span class="chapter-number">04</span><div><p class="eyebrow">The arbitrary-scale conclusion</p><h2 id="windows-title">One width works at arbitrarily late starts.</h2></div></header>
+      <div class="article-prose">
+        <p><strong>The late-window problem is resolved by a synchronized theorem.</strong> The current result chooses one fixed relative width and supplies starts beyond every prescribed threshold where the distant-pair, signed-score, and square-block estimates hold on the same interval. The conclusion is independent of how far the finite widget can be advanced. It is stated in <code>FourRoutes.Together</code> and supplied by <code>FourRoutes.together</code>, with <code>FourRoutes.cylinder</code> transferring it to every allowed choice of cylinder places.<sup><a href="#ref-windows" aria-label="Source 7">[7]</a></sup></p>
+        <h3>What “arbitrarily late” means</h3>
+        <p>Fix <span class="math-inline">0 &lt; ε &lt; ½</span> and any prescribed open interval of widths <span class="math-inline">0 &lt; l &lt; r &lt; 1</span>. There is a single <span class="math-inline">δ ∈ (l,r)</span> such that, for <em>every</em> requested threshold <i>t</i>, a positive start <span class="math-inline">U ≥ t</span> satisfies the simultaneous bounds. The width is chosen before <i>t</i>; the start may depend on <i>t</i>.</p>
+      </div>
+      <div class="window-statement">
+        <div class="window-quantifiers"><span class="equation-label">Order of choices</span><math display="block"><mrow><mo>∀</mo><mi>ε</mi><mo>,</mo><mi>l</mi><mo>,</mo><mi>r</mi><mspace width=".6em"/><mo>∃</mo><mi>δ</mi><mo>∈</mo><mo>(</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo>)</mo><mspace width=".6em"/><mo>∀</mo><mi>t</mi><mspace width=".6em"/><mo>∃</mo><mi>U</mi><mo>≥</mo><mi>t</mi></mrow></math></div>
+        <div class="window-coordinate"><div><span>Logarithmic window</span><b>[U, (1 + δ)U]</b></div><span aria-hidden="true">↔</span><div><span>Ordinary cutoff window</span><b>[e<sup>U</sup>, e<sup>(1 + δ)U</sup>]</b></div></div>
+      </div>
+      <div class="article-prose"><p>Write <span class="math-inline">V = (1 + δ)U</span>. On that <em>same</em> window, the theorem gives the following three bounds. The first quantity is a signed distant-pair integral; the latter two are positive areas of the corresponding signed scores.</p></div>
+      <div class="table-scroll"><table class="bounds-table"><thead><tr><th scope="col">Reading</th><th scope="col">Bound on the common window</th><th scope="col">Exact Lean quantity</th></tr></thead><tbody>
+        <tr><th scope="row">Distant prime pairs</th><td><span class="math-inline">F<sub>H</sub>(U,V) &lt; ¾e<sup>εU</sup></span><br><small>H = ⌊e<sup>εU</sup>⌋</small></td><td><code>farIntegral</code></td></tr>
+        <tr><th scope="row">Signed prime score</th><td><span class="math-inline">A<sub>score,+</sub>(U,V) ≤ e<sup>εU</sup></span></td><td><code>positiveAreaCellSum (score a)</code></td></tr>
+        <tr><th scope="row">Square-block score</th><td><span class="math-inline">A<sub>block,+</sub>(U,V) ≤ e<sup>εU</sup></span></td><td><code>positiveAreaCellSum b</code></td></tr>
+      </tbody></table></div>
+      <div class="article-prose">
+        <p>The distant-pair integral sums ordered prime pairs with strict separation <span class="math-inline">|p − q| &gt; H</span>. Its cutoff uses exactly the same exponent <i>ε</i> as the budget. The integral is kept with its sign; no absolute value is inserted. The theorem asserts the existence of unboundedly late good windows without requiring a fixed gap between successive starts. For a Galois field, <code>rh_iff_together</code> also proves the equivalence between the combined criterion and the corresponding Dedekind RH statement.<sup><a href="#ref-windows" aria-label="Source 7">[7]</a></sup></p>
+        <h3>How the fixed width is obtained</h3>
+        <p>The construction first chooses a varying cutoff <i>H</i> with start <span class="math-inline">U<sub>H</sub> = log H / ε</span>. This makes the identity <span class="math-inline">e<sup>εU<sub>H</sub></sup> = H</span> exact. The weighted square estimate and pair selection leave a strict margin in the distant-pair bound. Continuity in the endpoint makes that successful width stable in a neighborhood. The Baire-width argument then selects one width that works beyond every start threshold. Finally, the eventual signed-score and block-area estimates are applied after their shared threshold, at those same selected starts.<sup><a href="#ref-widths" aria-label="Source 8">[8]</a></sup></p>
+        <p><code>PowerTogether.cylinder_together</code> extends the common-window result to the signed radical reading for all sufficiently large radical exponents on each chosen window. That application has its own cited abc input. The returned pair, score, block, and radical conclusions share a field proof; their synchronization is additional information about their witnesses.<sup><a href="#ref-applications" aria-label="Source 10">[10]</a></sup></p>
+        <h3>The proof meets the obstruction at the same scale.</h3>
+        <p>The central contradiction uses a related quantifier distinction. A hypothetical zero forces <em>some failing scale at every sufficiently late power</em> <span class="math-inline">q<sup>k</sup></span>. The comparison supplies <em>passing bounds for every scale at arbitrarily large powers</em>. Choose one of those controlled powers after the zero’s threshold. The particular scale forced by the zero is then both failing and passing. <code>AxisSparse.meet</code> formalizes this exact meeting of the two statements.<sup><a href="#ref-same-scale" aria-label="Source 9">[9]</a></sup></p>
+      </div>
+      <div class="same-scale"><div><span class="equation-label">A zero would force</span><p>Every sufficiently late power<br><strong>has a failing scale.</strong></p></div><div><span class="equation-label">The comparison supplies</span><p>Arbitrarily large powers<br><strong>control every scale.</strong></p></div><p class="same-scale-conclusion">At a controlled power beyond the threshold, both statements apply to the very same scale.</p></div>
+    </section>
+
+    <section class="article-section" id="routes" aria-labelledby="proof-title">
+      <header class="chapter-heading"><span class="chapter-number">05</span><div><p class="eyebrow">From the spectrum to all number fields</p><h2 id="proof-title">The field proof connects each reading to its target.</h2></div></header>
+      <div class="article-prose">
+        <h3>The Dottie spire supplies the spectral coordinate.</h3>
+        <p>The reciprocal lift <span class="math-inline">(P,Q) ↦ (e<sup>LQ</sup>, e<sup>−LP</sup>)</span> leads to the roots of <span class="math-inline">u = ±cos u</span>. Their squares supply the Super Zeta spectrum. The regularized spectral reading is then combined with ideal counts from the selected number field. The final construction uses a common sequence of finite sample positions to recover an entire field function; arithmetic information enters through the field’s own ideal data.<sup><a href="#ref-spectrum" aria-label="Source 11">[11]</a></sup><sup><a href="#ref-guide" aria-label="Source 2">[2]</a></sup></p>
+        <h3>The relative quotient isolates the field extension.</h3>
+        <p>For a lower field <i>F</i> inside an upper field <i>K</i>, the normalized readings have the form <span class="math-inline">D<sub>K</sub>(s) = A(s)<sup>[K:ℚ]</sup> ζ<sub>K</sub>(2s)</span>, where <span class="math-inline">A(s) = 2π<sup>−2s</sup>(2<sup>2s</sup> − 1)</span> is the known Super Zeta factor. In <span class="math-inline">D<sub>K</sub>/D<sub>F</sub><sup>[K:F]</sup></span>, this factor cancels. Meromorphic orders record the difference between the upper and lower zeros, including the case where both readings vanish. Once the lower field has been cleared, an upper zero produces a nonzero residue. The Gaussian selection and rounding arguments turn that residue into the prime excess used by the comparison.<sup><a href="#ref-guide" aria-label="Source 2">[2]</a></sup></p>
+        <h3>The determinant and the finite comparison use the same data.</h3>
+        <p>The twelve-channel decoder separates the relevant arithmetic readings. A common integer precision clears their denominators, and the logarithm of the resulting prime-product determinant equals the required weighted prime sum. For the distinguished degree-24 layer, the strict test is</p>
+      </div>
+      <div class="article-equation" aria-label="The logarithm of the determinant of T is less than N s times log q over 24 plus b over m">
+        <span class="equation-label">The signed determinant test</span>
+        <math display="block"><mrow><mi mathvariant="normal">log</mi><mi mathvariant="normal">det</mi><mi>T</mi><mo>&lt;</mo><msub><mi>N</mi><mi>s</mi></msub><mo>(</mo><mfrac><mrow><mi mathvariant="normal">log</mi><mi>q</mi></mrow><mn>24</mn></mfrac><mo>+</mo><mfrac><mi>b</mi><mi>m</mi></mfrac><mo>)</mo></mrow></math>
+      </div>
+      <div class="article-prose">
+        <p>Here <span class="math-inline">N<sub>s</sub></span> is the shared precision, and <i>b</i>, <i>m</i>, and <i>q</i> are the selected scale parameters. An excess forces every allowed dilation to fail this strict test. The comparison supplies a passing dilation at the same scale. Its proof uses the equality tensor, the compression bound, and the digit-and-window construction documented in the proof guide. The labelled matrix identity supplies the equality test; the subsequent bounds supply the quantitative control.<sup><a href="#ref-guide" aria-label="Source 2">[2]</a></sup></p>
+        <h3>The conclusion descends to every number field.</h3>
+        <p>The argument establishes the rational case, passes through the degree-eight base and the degree-24 cylinder field, and applies the relative mean in a Galois overfield containing an arbitrary target field. Field descent and reflection give the critical-line conclusion. The final finite-grid theorem identifies the recovered function’s positive-half-plane zeros with the zeros of the pole-removed Dedekind continuation at <span class="math-inline">z = 2s</span>. Thus the spectral line <span class="math-inline">Re s = ¼</span> becomes the Dedekind line <span class="math-inline">Re z = ½</span>.<sup><a href="#ref-final" aria-label="Source 1">[1]</a></sup><sup><a href="#ref-guide" aria-label="Source 2">[2]</a></sup></p>
+        <h3>The polynomial criterion includes a uniform margin.</h3>
+        <p>There is also an equivalent formulation using the recovered finite polynomials. On every nonempty compact set in <span class="math-inline">Re s &gt; 0</span> avoiding <span class="math-inline">Re s = ¼</span>, their moduli eventually stay above a single positive constant. The lower bound holds for all points of the set and all sufficiently late polynomial stages. Uniform approximation connects that finite-polynomial statement to the entire limiting function.<sup><a href="#ref-grid" aria-label="Source 12">[12]</a></sup></p>
+      </div>
+      <div class="article-link-row"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md">Read the complete proof guide ↗</a><a href="./widgets/cylinder-crossing/">Inspect the four-site equality test ↗</a></div>
+    </section>
+
+    <section class="article-section" id="verification" aria-labelledby="verification-title">
+      <header class="chapter-heading"><span class="chapter-number">06</span><div><p class="eyebrow">The formal record</p><h2 id="verification-title">The complete proof can be checked offline.</h2></div></header>
+      <div class="article-prose">
+        <p>The final entry is <code>FieldTarget.FiniteGrid.supplied_erh : ExtendedRiemannHypothesis.Statement</code>. The recorded replay starts from an empty environment at trust level zero and reports equality with the exact ERH target. Its axiom list contains only <code>Classical.choice</code>, <code>propext</code>, and <code>Quot.sound</code>. The source archive, theorem export, dependency report, and verification commands are committed with the proof.<sup><a href="#ref-final" aria-label="Source 1">[1]</a></sup></p>
+      </div>
+      <div class="verification-grid">
+        <div><h3>Recorded kernel replay</h3><pre class="replay-record"><code>CLOSURE 164731 GROUP_ENQUEUES 0
 REPLAY 164728 TRUST 0
 REPLAY_DONE
 AXIOM Classical.choice
 AXIOM propext
 AXIOM Quot.sound
-FINAL 166475 ROOT FieldTarget.FiniteGrid.supplied_erh TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL</code></pre>
-    <div class="cards">
-      <article class="panel"><span class="tag">Lean 4.35.0 + Python</span><h3>Verify offline</h3><p>Clone once and run <code>python -I -B standalone/verify.py</code>. Lean checks the bundled proof in an empty environment. No separate math library or project build is needed.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md">Copy commands ↗</a></div></article>
-      <article class="panel violet"><span class="tag">5,491 modules</span><h3>Read the sources</h3><p>Browse the module index, inspect the Lean files, or compare the exported theorem with a fresh copy of the statement built from Mathlib.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/standalone/README.md">Verification guide ↗</a></div></article>
-      <article class="panel magenta"><span class="tag">Dependencies</span><h3>Trace the theorem</h3><p>Inspect the declarations used by the final proof and the checks for excluded shortcuts.</p><div class="panel-footer"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/report.json">Dependency report ↗</a></div></article>
-    </div>
-  </section>
+FINAL 166475
+ROOT FieldTarget.FiniteGrid.supplied_erh
+TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL</code></pre><p class="record-note">The final log line is wrapped here for readability. <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/replay.log">Read the original log ↗</a></p></div>
+        <div><h3>Reproduce the check</h3><p>Install Lean 4.35.0 and Python 3.10 or later, then run:</p><pre class="verify-commands"><code>git clone --depth 1 https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git erh
+cd erh
+python -I -B standalone/verify.py</code></pre><p>After cloning, verification works offline. The bundled proof export supplies the dependencies; a separate Mathlib installation or project build is unnecessary. The verifier checks the theorem and invokes Lean’s <code>leanchecker --from-export</code> in a fresh directory.</p><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/standalone/README.md">Full verification instructions ↗</a></div>
+      </div>
+      <div class="related-reading" id="discoveries">
+        <h3>Continue with the constructions</h3>
+        <p>The <a href="./lab/">interactive lab</a> collects the instruments. The <a href="./widgets/stirling-correction/">Stirling correction</a> evaluates the exact dyadic remainder; the <a href="./graphs/">three passes at T = 37.25</a> and <a href="./two-input/">two-input angular map</a> retain the original spectral computations. For the wider development, read the <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/RESEARCH.md">research notes</a> and <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md">repository overview</a>.</p>
+      </div>
+    </section>
 
-  <section class="section" id="references" aria-labelledby="home-references-title">
-    <p class="eyebrow">References</p><h2 id="home-references-title">Source notes</h2>
-    <ol style="color:var(--muted);font:500 .86rem/1.8 var(--mono)">
-      <li id="site-ref-1"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md">[1] Nick Scott, “Extended Riemann Hypothesis; An Evaluation Using Novel Techniques,” README.md.</a></li>
-      <li id="site-ref-2"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L90-L94">[2] Nick Scott, “The axial trace and the prime-cylinder rotations,” README.md.</a></li>
-      <li id="site-ref-3"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/docs/proofs/reciprocal-constructions.md">[3] Nick Scott, “The reciprocal construction, its spectrum and its certificates,” principal results and factorial correction.</a></li>
-      <li>We use <a href="https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1">OpenAI’s interpolation, tensor and analytic results</a> and <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a>. See the <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/RESEARCH.md#read-credits">full research credits</a>.</li>
-    </ol>
-  </section>
+    <section class="article-section source-section" id="references" aria-labelledby="references-title">
+      <header class="chapter-heading"><span class="chapter-number">↗</span><div><p class="eyebrow">Definitions, statements, and evidence</p><h2 id="references-title">Sources &amp; attribution</h2></div></header>
+      <ol class="source-list">
+        <li id="ref-final"><strong>Final all-field theorem and verification.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean">FiniteGridERH.lean</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/replay.log">trust-zero replay</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/evidence/report.json">dependency report</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/standalone/README.md">standalone verifier</a>.</li>
+        <li id="ref-guide"><strong>Full argument and dependency map.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md">From a zero to a contradiction, twice</a>, particularly Part II, steps 1–6.</li>
+        <li id="ref-cylinder"><strong>Original sextic cylinder.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/figures/sextic-cylinder-2026-12-02.html">Preserved geometry and signed-score engine</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean">labelled Frobenius moves</a>.</li>
+        <li id="ref-trace"><strong>Axial trace and the 829/830 distinction.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/prime-cylinder/CylinderAxialTrace.lean">CylinderAxialTrace.lean</a>, including <code>recover_offsets</code> and <code>same_trace_opposite_scores</code>.</li>
+        <li id="ref-area"><strong>Signed areas and green-block volumes.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean">SexticTraceArea.lean</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/figures/sextic-cylinder-2026-12-02.html">boxVolumesAt and greenBlocksAt in the source instrument</a>.</li>
+        <li id="ref-quaternion"><strong>Marked matrices and oriented quaternion readings.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/Discriminant23PaintedFrobenius.lean">Packed standard representation</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/validation/prime-cylinder/CylinderQuaternionCorners.lean">CylinderQuaternionCorners.lean</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/cylinder-corner-interactions.md#what-the-three-corners-measure-together">the three-corner formula H(g)</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md">twelve-channel decoder</a>.</li>
+        <li id="ref-windows"><strong>Common arbitrarily late windows.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/FourRoutes.lean">FourRoutes.lean</a>: <code>Together</code>, <code>rh_iff_together</code>, <code>together</code>, and <code>cylinder</code>.</li>
+        <li id="ref-widths"><strong>Fixed-width selection.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/FarExact.lean">FarExact.lean</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/BaireWidths.lean">BaireWidths.lean</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/SharpSameWindow.lean">SharpSameWindow.lean</a>.</li>
+        <li id="ref-same-scale"><strong>Meeting force and control on one scale.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/source/AxisSparse.lean">AxisSparse.lean</a>: <code>DenseAt</code>, <code>Along</code>, and <code>meet</code>.</li>
+        <li id="ref-applications"><strong>Field weights, radical readings, and shared windows.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/Applications.md">Reading a number from a theorem</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/PowerTogether.lean">PowerTogether.lean</a>. The radical application records its separate abc input.</li>
+        <li id="ref-spectrum"><strong>The reciprocal construction and Super Zeta spectrum.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/reciprocal-constructions.md">Reciprocal constructions</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/proofs/quartet-spectrum.md">quartet spectrum</a>.</li>
+        <li id="ref-grid"><strong>Finite polynomials and the uniform nonvanishing criterion.</strong> <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/README.md">Finite-grid construction</a>; <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/estimates/GridSeparation.lean">GridSeparation.lean</a>.</li>
+      </ol>
+      <p class="attribution">The proof uses <a href="https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1">OpenAI’s interpolation, tensor, and analytic results</a> and <a href="https://github.com/leanprover-community/mathlib4">Lean Mathlib</a>. Their contributions are traced in the proof guide and the <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/standalone/NOTICE.md">source notices</a>. Earlier research contributions appear in the <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/RESEARCH.md#read-credits">full credits</a>.</p>
+    </section>
+  </article>
 </main>
-<footer class="site-footer"><p>© ERH RESEARCH / NICK SCOTT <span style="color:var(--cyan)">◇</span> ERH · LEAN 4.35.0</p><div><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean">Lean entry</a> · <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">Repository</a> · <a href="./lab/">Lab</a></div></footer>
+<footer class="site-footer"><p>ERH RESEARCH / NICHOLAS SCOTT <span aria-hidden="true">·</span> LEAN 4.35.0</p><div><a href="#main">Back to top ↑</a><a href="./lab/">Interactive lab</a><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis">Repository ↗</a></div></footer>
 </div>
 </body>
 </html>

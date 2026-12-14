@@ -5,6 +5,22 @@ import { join, resolve } from 'node:path';
 const [destination] = process.argv.slice(2);
 assert(destination, 'Usage: node tools/check_pages_layout.mjs SITE_DIRECTORY');
 const site = resolve(destination);
+// The article's navigation, source citations and accessible names must resolve
+// without JavaScript. Ignore script/style bodies when inspecting HTML IDs.
+function checkNamedTargets(html, label) {
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  const known = new Set(ids);
+  assert.equal(known.size, ids.length, label + ' has duplicate IDs');
+  for (const [, fragment] of markup.matchAll(/\bhref="#([^"]+)"/g)) {
+    assert(known.has(decodeURIComponent(fragment)), label + ' has a broken fragment: #' + fragment);
+  }
+  for (const [, targets] of markup.matchAll(/\baria-(?:labelledby|describedby)="([^"]+)"/g)) {
+    for (const target of targets.split(/\s+/)) {
+      assert(known.has(target), label + ' has a missing accessible-name target: ' + target);
+    }
+  }
+}
 const files = [
   'index.html', 'style.css', 'home.mjs', 'proof/index.html',
   'lab/index.html', 'lab/lab.mjs', 'widgets/widget.css',
@@ -23,6 +39,7 @@ const [home, graph, map, alias] = await Promise.all([
   readFile(join(site, 'two-input/index.html'), 'utf8'),
   readFile(join(site, 'proof/index.html'), 'utf8'),
 ]);
+checkNamedTargets(home, 'Homepage');
 for (const link of [
   'href="./graphs/"', 'href="./two-input/"',
   'href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis"',
@@ -52,10 +69,16 @@ const stirling=await readFile(join(site,'widgets/stirling-correction/index.html'
 assert(stirling.includes('src="./widget.mjs"'), 'Stirling needs its numerical module');
 const cylinder=await readFile(join(site,'widgets/prime-cylinder/index.html'),'utf8');
 for(const math of ['id="sph-solid"', 'function boxVolumesAt(model, x)',
-  'erh:cylinder-reading', 'id="erh-ref-8"', 'id="erh-pos-bar"', 'id="erh-neg-bar"'])
+  'erh:cylinder-reading', 'id="erh-ref-8"', 'id="erh-pos-bar"', 'id="erh-neg-bar"',
+  'id="sph-motion-toggle"', 'id="sph-orbit"', 'erh:cylinder-resize'])
   assert(cylinder.includes(math),'The source-derived 3D cylinder is missing '+math);
+checkNamedTargets(cylinder, 'Prime cylinder');
+for (const section of ['prime-cylinder', 'signed-area', 'quaternions', 'late-windows']) {
+  assert(home.includes('id="' + section + '"'), 'The article is missing the definition section ' + section);
+}
+assert(home.includes('id="prime-cylinder-frame"'), 'The live cylinder must expose its parent reading bridge');
 const quaternion=await readFile(join(site,'widgets/quaternion-painting/index.html'),'utf8');
 assert(quaternion.includes('content="0; url=../prime-cylinder/"'),'The old flat paint widget must redirect to the 3D cylinder');
 assert(home.includes('src="./widgets/prime-cylinder/?embed=1"'),'The homepage must show the actual cylinder, not a simulated graph');
 assert(!lab.includes('data-category="geometry"'),'The lab should not list a separate flat quaternion widget');
-console.log('PAGES_LAYOUT_ACCEPTED: proof at root, graphs linked, old proof bookmark retained, Christmas widget removed.');
+console.log('PAGES_LAYOUT_ACCEPTED: article and source anchors resolve; full cylinder controls present; proof at root and research routes preserved.');

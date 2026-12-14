@@ -1,25 +1,63 @@
-import {primeDataset} from './widgets/prime-cylinder/model.mjs';
+// The homepage reads the original cylinder; it does not calculate a second model.
+const frame = document.querySelector('#prime-cylinder-frame');
+if (frame) {
+  const origin = new URL(frame.src, location.href).origin;
+  const outputs = Object.fromEntries(['cutoff', 'prime', 'score', 'area']
+    .map(name => [name, document.querySelector('#reading-' + name)]));
+  const moveNames = {fixed: 'all fixed', swap: 'swap', turn: 'three-cycle', ramified: 'ramified'};
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  let lastHeight = 0;
+  function resize(height) {
+    if (!finite(height) || height <= 0) return;
+    const next = Math.ceil(Math.max(320, Math.min(4500, height))) + 2;
+    if (next !== lastHeight) {
+      frame.style.height = next + 'px';
+      lastHeight = next;
+    }
+  }
+  function showReading(reading) {
+    if (!reading || ![reading.x, reading.prime, reading.score, reading.smaller].every(finite)) return;
+    outputs.cutoff.textContent = reading.x.toFixed(2);
+    outputs.prime.textContent = reading.prime + ' · ' + (moveNames[reading.move] || 'prime event');
+    outputs.score.textContent = (reading.score < 0 ? '−' : '+') + Math.abs(reading.score).toFixed(6);
+    outputs.area.textContent = reading.smaller.toFixed(6);
+    outputs.score.dataset.sign = reading.score < 0 ? 'negative' : 'positive';
+    frame.closest('figure').dataset.playing = String(Boolean(reading.playing));
+  }
+  function syncLoadedFrame() {
+    // An eager iframe can report before a deferred module has attached its
+    // listener. Read its existing same-origin state at startup and on load too.
+    try {
+      const doc = frame.contentDocument;
+      const content = doc?.querySelector('main.standalone-figure');
+      if (content) resize(content.getBoundingClientRect().height);
+      showReading(doc?.querySelector('#sextic-prime-horn')?.erhReading);
+    } catch {
+      // A browser may temporarily withhold the child document while navigating.
+    }
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== frame.contentWindow || event.origin !== origin) return;
+    const message = event.data;
+    if (!message || typeof message !== 'object') return;
+    if (message.type === 'erh:cylinder-resize') resize(message.height);
+    if (message.type === 'erh:cylinder-reading') showReading(message.detail);
+  });
+  frame.addEventListener('load', syncLoadedFrame);
+  syncLoadedFrame();
+}
 
-const canvas=document.querySelector('#hero-cylinder');
-if(canvas?.getContext){
- const ctx=canvas.getContext('2d'),primes=primeDataset(853);
- let theta=.3,drag=null;
- const palette={split:'#9dff79',transposition:'#4df4ff','three-cycle':'#ff63ce',ramified:'#ffd376'};
- function draw(){
-   const r=canvas.getBoundingClientRect(),w=Math.max(260,r.width),h=Math.max(260,r.height),dpr=Math.min(window.devicePixelRatio||1,2);
-   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
-   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-   const cx=w/2,top=h*.1,bottom=h*.85,rad=Math.min(w*.36,170),ry=h*.07;
-   for(let ring=0;ring<=8;ring++){const y=top+(bottom-top)*ring/8;ctx.beginPath();ctx.ellipse(cx,y,rad,ry,0,0,2*Math.PI);ctx.strokeStyle=ring%4===0?'#70a6b45e':'#4a698b32';ctx.stroke();}
-   const pts=primes.map(o=>{const ang=theta+2*Math.PI*(o.prime%23)/23;return {...o,depth:Math.sin(ang),x:cx+rad*Math.cos(ang),y:bottom-(bottom-top)*Math.log(o.prime)/Math.log(853)+ry*Math.sin(ang)};});
-   pts.sort((a,b)=>a.depth-b.depth);
-   for(const p of pts){const inBox=p.prime>=853/2;const color=palette[p.kind];ctx.globalAlpha=inBox?1:.27;ctx.beginPath();ctx.arc(p.x,p.y,inBox?3.7:2,0,2*Math.PI);ctx.fillStyle=color;if(inBox){ctx.shadowBlur=13;ctx.shadowColor=color;}ctx.fill();ctx.shadowBlur=0;}
-   ctx.globalAlpha=1;ctx.fillStyle='#94b1c7';ctx.font='11px ui-monospace,monospace';ctx.fillText('S₃ / 23',15,22);ctx.fillText('↔ DRAG / ROTATE',15,h-13);
- }
- canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,theta};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;theta=drag.theta+(e.clientX-drag.x)*.009;draw();});
- canvas.addEventListener('pointerup',()=>{drag=null});
- canvas.addEventListener('pointercancel',()=>{drag=null});
- canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();theta+=e.key==='ArrowLeft'?-0.14:0.14;draw();}});
- new ResizeObserver(draw).observe(canvas);draw();
+// Keep the compact article navigation in sync without intercepting native links.
+const chapterLinks = [...document.querySelectorAll('.article-contents a')];
+const chapters = chapterLinks.map(link => document.querySelector(link.hash)).filter(Boolean);
+if ('IntersectionObserver' in window && chapters.length) {
+  const observer = new IntersectionObserver(entries => {
+    const entry = entries.find(item => item.isIntersecting);
+    if (!entry) return;
+    for (const link of chapterLinks) {
+      if (link.hash === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }, {rootMargin: '-8% 0px -72% 0px', threshold: 0});
+  chapters.forEach(chapter => observer.observe(chapter));
 }

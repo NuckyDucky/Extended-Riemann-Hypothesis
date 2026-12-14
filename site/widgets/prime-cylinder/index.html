@@ -1584,17 +1584,52 @@ a{color:#65ecff}a:focus-visible,button:focus-visible,select:focus-visible,input:
 </style>
 <style id="erh-home-embed">
 html.erh-embedded{background:#080c16!important}
-.erh-embedded body{margin:0!important}
+.erh-embedded body{margin:0!important;background:#080c16!important}
 .erh-embedded main.standalone-figure{max-width:none!important;padding:0!important}
 .erh-embedded .erh-top,.erh-embedded .erh-intro,.erh-embedded .erh-live,.erh-embedded .erh-closing,.erh-embedded .erh-refs{display:none!important}
-.erh-embedded #sextic-prime-horn{padding:.15rem!important;border:0!important;clip-path:none!important;box-shadow:none!important}
-.erh-embedded #sextic-prime-horn .sph-views{grid-template-columns:minmax(0,1fr)!important}
-.erh-embedded #sextic-prime-horn .sph-scene{height:382px!important}
-.erh-embedded #sextic-prime-horn .sph-view:nth-child(2),
-.erh-embedded #sextic-prime-horn .sph-controls,
-.erh-embedded #sextic-prime-horn .sph-profile{height:1px!important;max-height:1px!important;overflow:hidden!important;opacity:0!important}
-.erh-embedded #sextic-prime-horn .sph-readings,.erh-embedded #sextic-prime-horn .sph-camera{display:none!important}
-.erh-embedded #sextic-prime-horn .sph-phase-heading{display:none!important}
+.erh-embedded #sextic-prime-horn{padding:clamp(.7rem,1.5vw,1.15rem)!important;border:0!important;clip-path:none!important;box-shadow:none!important;background:#080c16!important}
+.erh-embedded #sextic-prime-horn .sph-heading h3{display:none}
+.erh-embedded #sextic-prime-horn .sph-views{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1rem}
+.erh-embedded #sextic-prime-horn :is(.sph-scene,#sph-phase){height:clamp(330px,39cqi,470px)!important}
+.erh-embedded #sextic-prime-horn .sph-controls{grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:.9rem}
+.erh-embedded #sextic-prime-horn .sph-actions{gap:.6rem;align-items:end}
+.erh-embedded #sextic-prime-horn .sph-actions label{display:grid;gap:.25rem;min-width:0;flex:1 1 145px}
+.erh-embedded #sextic-prime-horn .sph-actions select{width:100%;min-height:40px}
+.erh-embedded #sextic-prime-horn .sph-actions button{min-height:40px}
+.erh-embedded #sextic-prime-horn .sph-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;font-size:.75rem;line-height:1.5;margin-top:.6rem}
+.erh-embedded #sextic-prime-horn .sph-readings span{min-width:0;min-height:3.5em;padding:.45rem .6rem;overflow-wrap:anywhere}
+.erh-embedded #sextic-prime-horn .sph-phase-readings{margin-top:.6rem;font-size:.75rem;line-height:1.7}
+.erh-embedded #sextic-prime-horn .sph-profile{margin-top:1rem}
+.erh-embedded #sextic-prime-horn #sph-profile{height:160px!important}
+.erh-embedded #sextic-prime-horn .sph-phase-heading h3{font-size:1rem;letter-spacing:-.02em;margin-bottom:.5rem}
+.erh-embedded #sextic-prime-horn .sph-phase-heading .text-small{font-size:.72rem}
+#sextic-prime-horn .sph-instructions{margin:.35rem 0 .8rem;color:#aebed3;font-size:.79rem;line-height:1.55}
+#sextic-prime-horn .sph-playback-status{margin-left:auto;color:#a1ff6d;font-size:.72rem;white-space:nowrap}
+#sextic-prime-horn .sph-motion-toggle{position:absolute;z-index:2;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:.4rem .7rem;border:1px solid #64829d;border-radius:4px;background:#091422ed;color:#edf8ff;font:650 .75rem system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 12px #0005}
+#sextic-prime-horn .sph-motion-toggle:hover{background:#19314a;border-color:#68ddeb}
+#sextic-prime-horn .sph-motion-toggle [aria-hidden]{font-size:1rem;line-height:1;width:.8rem;text-align:center}
+#sextic-prime-horn .sph-motion-toggle[data-paused="true"]{border-color:#58f5de}
+#sextic-prime-horn .sph-scene:focus-visible,#sextic-prime-horn #sph-phase:focus-visible{outline:2px solid #43edff;outline-offset:3px}
+#sextic-prime-horn #sph-orbit{font-size:.75rem}
+#sextic-prime-horn #sph-orbit[aria-pressed="true"]{color:#a1ff6d;border-color:#5e9468}
+#sextic-prime-horn #sph-rotor-value{font-family:ui-monospace,Consolas,monospace;font-size:.74rem;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .erh-embedded #sextic-prime-horn .sph-views{grid-template-columns:minmax(0,1fr)}
+ .erh-embedded #sextic-prime-horn .sph-scene{height:330px!important}
+ .erh-embedded #sextic-prime-horn #sph-phase{height:280px!important}
+ .erh-embedded #sextic-prime-horn .sph-phase-readings{grid-template-columns:minmax(0,1fr)}
+ .erh-embedded #sextic-prime-horn .sph-actions label{flex-basis:calc(50% - .6rem)}
+ .erh-embedded #sextic-prime-horn .sph-actions :is(button,select){min-height:44px}
+ #sextic-prime-horn .sph-motion-toggle{min-height:44px}
+}
+@media(max-width:420px){
+ .erh-embedded #sextic-prime-horn{padding:.6rem!important}
+ .erh-embedded #sextic-prime-horn .sph-readings{grid-template-columns:minmax(0,1fr)}
+ .erh-embedded #sextic-prime-horn .sph-readings span{min-height:0}
+ .erh-embedded #sextic-prime-horn .sph-actions label{flex-basis:100%}
+ .erh-embedded #sextic-prime-horn .sph-phase-heading{align-items:center}
+ #sextic-prime-horn .sph-playback-status{margin-left:0}
+}
 </style>
 <script>if(new URL(location.href).searchParams.has('embed'))document.documentElement.classList.add('erh-embedded');</script>
 </head>
@@ -1636,7 +1671,7 @@ html.erh-embedded{background:#080c16!important}
 </div>
 <div class="erh-explain-columns">
 <div><strong>Smaller signed volume</strong><p>“For raw cutoffs 0&lt;P≤Q, I use m(P,Q) for the smaller of the two prime-cylinder volumes.”<sup><a href="#erh-ref-2">[2]</a></sup></p><code id="erh-smaller">m(P,x) = —</code></div>
-<div><strong>Quaternion mark / same prime move</strong><p>“The standard S3 action with the root labels retained, and the local Euler denominator obtained by taking its determinant.”<sup><a href="#erh-ref-4">[4]</a></sup></p><code id="erh-mark">Q(g) = —</code><p><code id="erh-trace">Z(x) = —</code></p></div>
+<div><strong>Packed S3 mark / same prime move</strong><p>“The standard S3 action with the root labels retained, and the local Euler denominator obtained by taking its determinant.”<sup><a href="#erh-ref-4">[4]</a></sup></p><code id="erh-mark">Q(g) = —</code><p><code id="erh-trace">Z(x) = —</code></p></div>
 </div>
 </section>
 <section id="sextic-prime-horn" aria-labelledby="sph-title" data-phase-view="axis">
@@ -1646,16 +1681,19 @@ html.erh-embedded{background:#080c16!important}
       <span class="sph-a">A</span><span class="sph-b">B</span><span class="sph-c">C</span>
       <span class="sph-fixed">All roots fixed</span><span class="sph-gap" id="sph-gap-key" hidden>Gap-only rate</span>
     </div>
+    <span class="sph-playback-status" id="sph-status" aria-live="polite">Playing · auto-rotate</span>
   </div>
+  <p class="sph-instructions" id="sph-control-help">Drag or use arrow keys to hold a view; the quaternion motion continues. Pause stops both animations. Playback repeats the selected segment.</p>
   <div class="sph-views">
     <section class="sph-view" aria-label="Three-dimensional horn">
       <div class="sph-phase-heading">
         <h3 id="sph-surface-title">Prime-box volume</h3>
         <span class="text-small text-muted">Drag to orbit</span>
       </div>
-      <div class="sph-scene">
+      <div class="sph-scene" tabindex="0" role="group" aria-label="Interactive prime cylinder" aria-describedby="sph-control-help">
         <canvas id="sph-solid" role="img" aria-label="Three-dimensional horn formed from successive circular cross-sections at the selected corner's distance from the rail. Green triangles mark completely split primes. Drag to orbit or use the camera controls."></canvas>
         <canvas id="sph-moving" aria-hidden="true"></canvas>
+        <button class="sph-motion-toggle" id="sph-motion-toggle" type="button" aria-label="Pause all animation" title="Pause camera rotation and quaternion motion"><span id="sph-motion-symbol" aria-hidden="true">Ⅱ</span><span id="sph-motion-label">Pause</span></button>
       </div>
       <div class="sph-readings text-small tabular-nums" aria-live="off">
         <span id="sph-window"></span><span id="sph-volume"></span>
@@ -1667,10 +1705,11 @@ html.erh-embedded{background:#080c16!important}
         <h3 id="sph-phase-title">Stabilized normal</h3>
         <span id="sph-frame-label" class="text-small text-muted">Integral tag frame</span>
       </div>
-      <canvas id="sph-phase" class="cursor-interaction" role="img" aria-label="Stabilized normal, complex trace, or three-dimensional trace at the current cutoff."></canvas>
+      <canvas id="sph-phase" class="cursor-interaction" tabindex="0" role="img" aria-describedby="sph-control-help" aria-label="Stabilized normal, complex trace, or three-dimensional trace at the current cutoff."></canvas>
       <div class="sph-phase-readings sph-key text-small tabular-nums" aria-label="Current complex readings">
         <div><span id="sph-across-label" class="sph-across">Normal ratio</span> <output id="sph-across-value" aria-labelledby="sph-across-label" aria-live="off"></output></div>
         <div><span id="sph-along-label" class="sph-along">Completed prime step</span> <output id="sph-along-value" aria-labelledby="sph-along-label" aria-live="off"></output></div>
+        <div><span id="sph-rotor-label">Rotor q · (1, i, j, k)</span> <output id="sph-rotor-value" aria-labelledby="sph-rotor-label" aria-live="off"></output></div>
       </div>
     </section>
   </div>
@@ -1694,6 +1733,7 @@ html.erh-embedded{background:#080c16!important}
       </label>
       <button class="btn" id="sph-mid" type="button" title="Go to the nearest swap’s exact half-turn">Mid-swap</button>
       <button class="btn btn-primary" id="sph-play" type="button">Play</button>
+      <button class="btn" id="sph-orbit" type="button" aria-pressed="true" title="Toggle automatic camera rotation while playing">Auto-rotate</button>
     </div>
   </div>
   <details class="sph-camera">
@@ -1929,15 +1969,21 @@ html.erh-embedded{background:#080c16!important}
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scheme = matchMedia('(prefers-color-scheme: dark)');
   const slider = read('x'), segment = read('segment'), surfaceSelect = read('corner'), play = read('play');
+  const motionToggle=read('motion-toggle'), orbitToggle=read('orbit');
   const phaseViewSelect = read('phase-view');
   const yawInput=read('yaw'), pitchInput=read('pitch'), zoomInput=read('zoom');
   const solid = read('solid'), moving = read('moving'), profile = read('profile'), phasePlane = read('phase');
   const scene = solid.parentElement;
-  let model = models[2], corner = 0, boxView = true, phaseView = 'space', x = 829;
+  let model = models[2], corner = 0, boxView = true, phaseView = 'axis', x = 829;
   segment.value='2'; slider.min=model.a; slider.max=model.b;
   const radians = Math.PI/180;
   let yaw = .51, pitch = .46, cameraZoom = 1;
-  let playing = false, previousTime = null, scheduled = false, drag = null, needsBase = true;
+  // Playback and camera orbit are separate: a manual view never stops the mathematics.
+  // Global pause gates both clocks; resuming retains a manually held camera.
+  let playing = false, orbitEnabled = true, previousTime = null, scheduled = false, drag = null, needsBase = true;
+  let inView = true, lastPlaybackState = '', lastParentReading = -Infinity, lastParentState = '', lastParentHeight = 0;
+  const embedded=document.documentElement.classList.contains('erh-embedded');
+  const wrapAngle = value => Math.atan2(Math.sin(value),Math.cos(value));
   let samples, frame, plotFrame, palette, primeLabels;
   const swatch = document.createElement('span');
   swatch.hidden = true;
@@ -2401,32 +2447,84 @@ html.erh-embedded{background:#080c16!important}
     slider.value=x;
     read('position').value=x.toFixed(2);
     slider.setAttribute('aria-valuetext','Rail position '+x.toFixed(2));
-    play.textContent=playing?'Pause':motion.matches?'Step':'Play';
+    read('rotor-value').textContent='('+pose.map(value=>(Math.abs(value)<.0005?0:value).toFixed(3)).join(', ')+')';
+    syncPlaybackControls();
     const area=boxVolumesAt(model,x);
     const detail={window:[model.a,model.b],x,prime:step.p,
        move:step.move.kind,perm:step.move.perm.slice(),score,
        positive:area.above,negative:area.below,
        smaller:Math.min(area.above,area.below),trace:readings.along.slice(),
-       greens:model.marks.filter(mark=>mark.move.kind==='fixed').map(mark=>mark.p)};
+       greens:model.marks.filter(mark=>mark.move.kind==='fixed').map(mark=>mark.p),
+       playing,autoOrbit:playing&&orbitEnabled,orbitEnabled,yaw,pitch,pose:pose.slice()};
     root.erhReading=detail;
     root.dispatchEvent(new CustomEvent('erh:cylinder-reading',{detail}));
+    const now=performance.now(), playbackState=playing+':'+orbitEnabled;
+    if (embedded && (now-lastParentReading>=100 || playbackState!==lastParentState || !playing)) {
+      window.parent.postMessage({type:'erh:cylinder-reading',detail},location.origin);
+      lastParentReading=now; lastParentState=playbackState;
+    }
   }
   const signed = x => (x < -.005 ? '−' : x >= .005 ? '+' : '') + Math.abs(x).toFixed(2);
+  function syncPlaybackControls() {
+    const state=playing+':'+orbitEnabled;
+    if (state===lastPlaybackState) return;
+    lastPlaybackState=state;
+    play.textContent=playing?'Pause all':'Play';
+    play.setAttribute('aria-label',playing?'Pause all animation':'Play cylinder and quaternion motion');
+    read('motion-label').textContent=playing?'Pause':'Play';
+    read('motion-symbol').textContent=playing?'Ⅱ':'▶';
+    motionToggle.setAttribute('aria-label',playing?'Pause all animation':'Play cylinder and quaternion motion');
+    motionToggle.title=playing?'Pause camera rotation and quaternion motion':'Resume playback; keep the current camera mode';
+    motionToggle.dataset.paused=String(!playing);
+    orbitToggle.textContent=orbitEnabled?'Auto-rotate':'Resume rotation';
+    orbitToggle.setAttribute('aria-pressed',String(orbitEnabled));
+    orbitToggle.title=orbitEnabled?'Hold the camera while quaternion motion continues':'Enable automatic camera rotation while playing';
+    read('status').textContent=playing?(orbitEnabled?'Playing · auto-rotate':'Playing · view held'):'Paused';
+    root.dataset.playing=String(playing);
+    root.dataset.autoOrbit=String(playing&&orbitEnabled);
+  }
+  function notifyParentHeight() {
+    if (!embedded) return;
+    // Measure content, not the iframe viewport: a resized embed can shrink again.
+    const height=Math.ceil(document.querySelector('main.standalone-figure').getBoundingClientRect().height);
+    if (height>0 && height!==lastParentHeight) {
+      lastParentHeight=height;
+      window.parent.postMessage({type:'erh:cylinder-resize',height},location.origin);
+    }
+  }
   function requestDraw() {
     if (scheduled) return;
     scheduled=true;
     requestAnimationFrame(time => {
       scheduled=false;
-      if (playing) {
-        if (previousTime !== null) x = Math.min(model.b,x+(model.b-model.a)*(time-previousTime)/14000);
+      const advancing=playing&&inView&&!document.hidden;
+      if (advancing) {
+        // A hidden tab, suspended frame or long drag cannot cause a catch-up jump.
+        const elapsed=previousTime===null?0:clamp((time-previousTime)/1000,0,.05);
         previousTime=time;
-        if (x>=model.b) { stop(); save(); }
-      }
+        if (elapsed>0) {
+          const span=model.b-model.a;
+          x=model.a+((x-model.a+span*elapsed/32)%span);
+          if (orbitEnabled&&!drag) {
+            yaw=wrapAngle(yaw-elapsed*.055);
+            syncCameraControls(); needsBase=true;
+          }
+        }
+      } else previousTime=null;
       draw();
-      if (playing) requestDraw();
+      if (advancing) requestDraw();
     });
   }
   function stop() { playing=false; previousTime=null; }
+  function togglePlayback() {
+    if (playing) { stop(); save(); }
+    else { if (x>=model.b) x=model.a; playing=true; previousTime=null; }
+    requestDraw();
+  }
+  function holdCamera() {
+    orbitEnabled=false;
+    requestDraw();
+  }
   function syncViewControls() {
     surfaceSelect.value=boxView ? 'volume' : corner;
     phaseViewSelect.value=phaseView;
@@ -2501,7 +2599,7 @@ html.erh-embedded{background:#080c16!important}
     syncViewControls();
     requestDraw();
   }
-  segment.addEventListener('change',()=>{ stop(); setModel(Number(segment.value)); x=model.a; save(); requestDraw(); });
+  segment.addEventListener('change',()=>{ previousTime=null; setModel(Number(segment.value)); x=model.a; save(); requestDraw(); });
   surfaceSelect.addEventListener('change',()=>{
     boxView=surfaceSelect.value==='volume';
     if (!boxView) corner=Number(surfaceSelect.value);
@@ -2523,24 +2621,21 @@ html.erh-embedded{background:#080c16!important}
     if(boxView || step.slots[corner]===0)corner=step.slots.indexOf(1);
     boxView=false;syncViewControls();needsBase=true;save();requestDraw();
   });
-  play.addEventListener('click',()=>{
-    if (motion.matches) {
-      const points=[...new Set([...model.marks.map(p=>p.p),...model.events])].sort((a,b)=>a-b);
-      x=points.find(p=>p>x+1e-8) ?? model.a;
-      save();
-    } else if (playing) { stop(); save(); }
-    else { if (x>=model.b) x=model.a; playing=true; }
-    requestDraw();
-  });
+  play.addEventListener('click',togglePlayback);
+  motionToggle.addEventListener('click',togglePlayback);
+  orbitToggle.addEventListener('click',()=>{orbitEnabled=!orbitEnabled;requestDraw();});
   for (const canvas of [scene,phasePlane]) {
     canvas.addEventListener('pointerdown',e=>{
       if (drag || e.button!==0 || (canvas===phasePlane && phaseView==='plane')) return;
+      if (e.target.closest('button,input,select,a')) return;
+      holdCamera();
       drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+      canvas.focus({preventScroll:true});
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove',e=>{
       if (drag?.id!==e.pointerId) return;
-      yaw=Math.atan2(Math.sin(yaw-(e.clientX-drag.x)*.009),Math.cos(yaw-(e.clientX-drag.x)*.009));
+      yaw=wrapAngle(yaw-(e.clientX-drag.x)*.009);
       pitch=clamp(pitch+(e.clientY-drag.y)*.009,-75*radians,75*radians);
       drag.x=e.clientX; drag.y=e.clientY;
       syncCameraControls(); needsBase=true; requestDraw();
@@ -2550,9 +2645,23 @@ html.erh-embedded{background:#080c16!important}
       drag=null;
       save();
     });
+    canvas.addEventListener('keydown',e=>{
+      if (e.target!==canvas) return;
+      if (e.key===' ' || e.key==='Enter') {e.preventDefault();togglePlayback();return;}
+      if (canvas===phasePlane && phaseView==='plane') return;
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)) return;
+      e.preventDefault(); holdCamera();
+      if (e.key==='ArrowLeft') yaw=wrapAngle(yaw+.12);
+      if (e.key==='ArrowRight') yaw=wrapAngle(yaw-.12);
+      if (e.key==='ArrowUp') pitch=clamp(pitch+.09,-75*radians,75*radians);
+      if (e.key==='ArrowDown') pitch=clamp(pitch-.09,-75*radians,75*radians);
+      if (e.key==='Home') {yaw=.51;pitch=.46;cameraZoom=1;}
+      syncCameraControls();needsBase=true;save();requestDraw();
+    });
   }
   for (const range of [yawInput,pitchInput,zoomInput]) {
     range.addEventListener('input',()=>{
+      holdCamera();
       yaw=Number(yawInput.value)*radians;
       pitch=Number(pitchInput.value)*radians;
       cameraZoom=Number(zoomInput.value)/100;
@@ -2560,20 +2669,29 @@ html.erh-embedded{background:#080c16!important}
     });
     range.addEventListener('change',save);
   }
-  new ResizeObserver(()=>{needsBase=true;requestDraw();}).observe(root);
+  new ResizeObserver(()=>{needsBase=true;requestDraw();notifyParentHeight();}).observe(root);
+  new IntersectionObserver(entries=>{
+    inView=entries[0].isIntersecting;
+    previousTime=null;
+    if(inView)requestDraw();
+  }).observe(root);
+  document.addEventListener('visibilitychange',()=>{previousTime=null;if(!document.hidden)requestDraw();});
+  window.addEventListener('blur',()=>{drag=null;previousTime=null;});
+  window.addEventListener('pagehide',()=>{save();previousTime=null;});
   new MutationObserver(theme).observe(document.documentElement,{attributes:true});
   scheme.addEventListener('change',theme);
   motion.addEventListener('change',()=>{stop();requestDraw();});
   newSamples();
   restore(readSavedState());
+  playing=!motion.matches;
   theme();
 })();
 </script>
 
 <section class="erh-closing" aria-labelledby="erh-why">
- <h2 id="erh-why">The area we still need to bound</h2>
- <p>“The sextic all-height conclusion still needs cofinal control of the smaller signed cylinder volume.”<sup><a href="#erh-ref-1">[1]</a></sup></p>
- <p>“Can we bound the smaller cylinder volume on arbitrarily late windows?”<sup><a href="#erh-ref-6">[6]</a></sup></p>
+ <h2 id="erh-why">Arbitrarily late windows, now synchronized</h2>
+ <p>The current <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/cylinder-channels/comparison/source/FourRoutes.lean">FourRoutes.cylinder theorem</a> supplies one fixed width and arbitrarily late starts where the distant-pair, signed-score and square-block bounds hold on the same window. The browser displays one finite sextic segment; the theorem controls the associated field comparison at unbounded scales.</p>
+ <p><a href="../../#late-windows">Read how the late-window problem is resolved →</a></p>
  <p id="erh-scope">The graph shows a finite window and its two signed integrals. <sup><a href="#erh-ref-5">[5]</a></sup></p>
 </section>
 <footer id="erh-references" class="erh-refs" aria-labelledby="erh-ref-title">
@@ -2584,7 +2702,7 @@ html.erh-embedded{background:#080c16!important}
  <li id="erh-ref-3"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/PrimeHornFrobenius.lean">[3] PrimeHornFrobenius.lean, cubicMove, Move.coefficient, and ordered labels.</a></li>
  <li id="erh-ref-4"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/Discriminant23PaintedFrobenius.lean">[4] Discriminant23PaintedFrobenius.lean, marked representation, packed quaternion, and trace identity.</a></li>
  <li id="erh-ref-5"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean">[5] SexticTraceArea.lean, exactTraceReading and exactTraceSmallerArea.</a></li>
- <li id="erh-ref-6"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L283-L298">[6] Nick Scott, “Open question on arbitrarily late prime windows,” README.md.</a></li>
+ <li id="erh-ref-6"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/README.md#L283-L298">[6] Historical formulation: Nick Scott, “Open question on arbitrarily late prime windows,” README.md.</a> The current result is linked above.</li>
  <li id="erh-ref-7"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/docs/figures/sextic-cylinder-2026-12-02.html">[7] Original 3D sextic prime cylinder (December 2, 2026), preserved computational geometry and signed-area model.</a></li>
  <li id="erh-ref-8"><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/19e6d96baf70c440a5f5e1a6563af732986f2dc7/validation/prime-cylinder/CylinderAxialTrace.lean">[8] CylinderAxialTrace.lean, recover_offsets and same_trace_opposite_scores.</a></li>
 </ol>
@@ -2632,7 +2750,7 @@ html.erh-embedded{background:#080c16!important}
    }
    find('title').textContent=title;
    const wordsEl=find('words');wordsEl.replaceChildren(document.createTextNode(words+' '),cite());
-   find('scope').textContent='Displayed interval '+a+'–'+b+'. The sextic all-height conclusion still needs cofinal control of the smaller signed cylinder volume.';
+   find('scope').textContent='Displayed sextic interval '+a+'–'+b+'. For the field comparison and the theorem supplying arbitrarily late windows, see the explanation above.';
    for(const button of document.querySelectorAll('[data-erh-jump]'))
      button.setAttribute('aria-pressed',String(Math.abs(+button.dataset.erhJump-x)<.05));
  }
