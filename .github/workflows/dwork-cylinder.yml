@@ -1,0 +1,51 @@
+name: Dwork cylinder - guide integration
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'verification/dwork-cylinder/**'
+      - '.github/workflows/dwork-cylinder.yml'
+      - 'verification/cylinder-channels/source/CylinderTwelve.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: '1'
+  MATHLIB_NO_CACHE_ON_UPDATE: '1'
+jobs:
+  replay:
+    name: Dwork ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [weights, prefix-area, matrix-layer]
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            verification/dwork-cylinder
+            verification/full-rebuild
+            verification/cylinder-channels/source
+            verification/stable-prime-horn-all-ranks
+            verification/ordered-mass-cylinder
+      - uses: ./verification/full-rebuild
+      - name: Pinned Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
+          lake exe cache get Mathlib
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile, audit, replay exact objects
+        env:
+          TARGET: ${{ matrix.target }}
+        run: lake env bash verification/dwork-cylinder/replay.sh "$TARGET" "$RUNNER_TEMP/dwork-evidence"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: dwork-cylinder-${{ matrix.target }}
+          path: ${{ runner.temp }}/dwork-evidence
+          retention-days: 30
+          if-no-files-found: warn
