@@ -2,9 +2,6 @@
 const frame = document.querySelector('#prime-cylinder-frame');
 if (frame) {
   const origin = new URL(frame.src, location.href).origin;
-  const outputs = Object.fromEntries(['cutoff', 'prime', 'score', 'area']
-    .map(name => [name, document.querySelector('#reading-' + name)]));
-  const moveNames = {fixed: 'all fixed', swap: 'swap', turn: 'three-cycle', ramified: 'ramified'};
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   let lastHeight = 0;
   function resize(height) {
@@ -16,12 +13,7 @@ if (frame) {
     }
   }
   function showReading(reading) {
-    if (!reading || ![reading.x, reading.prime, reading.score, reading.smaller].every(finite)) return;
-    outputs.cutoff.textContent = reading.x.toFixed(2);
-    outputs.prime.textContent = reading.prime + ' · ' + (moveNames[reading.move] || 'prime event');
-    outputs.score.textContent = (reading.score < 0 ? '−' : '+') + Math.abs(reading.score).toFixed(6);
-    outputs.area.textContent = reading.smaller.toFixed(6);
-    outputs.score.dataset.sign = reading.score < 0 ? 'negative' : 'positive';
+    if (!reading || typeof reading.playing !== 'boolean') return;
     frame.closest('figure').dataset.playing = String(Boolean(reading.playing));
   }
   function syncLoadedFrame() {

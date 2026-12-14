@@ -12,10 +12,11 @@ Pages artifact is uploaded.
   full cylinder, signed volumes, quaternion readings, synchronized late windows,
   the field proof and its source notes.
 - /lab/ — site/lab/index.html, a client-side filterable instrument index.
-- /widgets/prime-cylinder/ — the preserved original 3D sextic prime-cylinder engine from
-  docs/figures/sextic-cylinder-2026-12-02.html. The live companion uses the
-  engine's own triangle, prime events, marked S3 permutations, signed box
-  weights and positive/negative disk integrals, with numbered source notes.
+- /widgets/prime-cylinder/ — a rebuilt two-view instrument using the original
+  mathematical engine from docs/figures/sextic-cylinder-2026-12-02.html. The
+  triangle, prime events, marked S3 permutations, signed box weights and disk
+  integrals retain their original definitions. The article supplies the source
+  notes and mathematical explanation.
 - /widgets/stirling-correction/ — the exact infinite dyadic/Laplace identity
   from lean/SuperZeta/StirlingCorrection.lean, evaluated numerically in-browser.
   The displayed tail estimate bounds only the omitted series, not roundoff or quadrature.
@@ -31,23 +32,34 @@ the generated graph. All links are relative to the GitHub Pages project path
 (/Extended-Riemann-Hypothesis/); no absolute-root URLs or framework router are
 required. Equations use native MathML and text. There is no server-side API,
 database, package CDN or runtime build.
+The staging script adds a content-derived version to the article's stylesheet,
+module and cylinder URLs so cached child resources match each published release.
 
 ## Homepage and cylinder interaction
 
-The homepage embeds the original cylinder with both 3D views, its full timeline,
-selectors, numerical readings and profile. Same-origin, source-checked messages
-resize the iframe to its content and mirror the engine's readings in the article.
-The homepage does not compute a substitute prime model. Article-specific CSS is
-scoped to `body.article-home` so the existing lab and instruments retain their
-shared styling.
+The homepage embeds the cylinder and quaternion views, one cutoff timeline,
+numerical readings and a signed-density profile. The interval 821–853 repeats
+during playback. There is no segment selector. Same-origin, source-checked
+messages resize the iframe and report playback status; the numerical readings
+appear once, inside the instrument. The homepage does not compute a substitute
+prime model. Article-specific CSS is scoped to `body.article-home` so the
+existing lab and instruments retain their shared styling.
 
-Both the slow clockwise camera orbit and the prime/quaternion motion play on
-load. Dragging a 3D view, using its arrow keys or adjusting a camera slider stops
-only automatic orbit; mathematical playback continues. The small bottom-left
-Pause control freezes both automatic motions. Resume preserves a manually held
-camera; Resume rotation explicitly restores the camera's rotation. The selected
-segment loops. Reduced-motion preference starts paused, and explicit Play opts
-in. Hidden/offscreen frames suspend their clock without catching up on return.
+The two visual windows have equal dimensions. Their cameras are independent;
+each has its own rotation control and a lock icon inside its top-right corner.
+Dragging or using arrow keys holds only that view's automatic rotation. A locked
+camera ignores manual camera changes while the quaternion and the other view
+continue. Locking preserves the previous rotation preference: unlocking an
+automatically rotating view resumes its orbit; unlocking a manually held view
+keeps it held. The small bottom-left Pause control freezes mathematical playback
+and both automatic camera rotations. Resume preserves both cameras' preferences.
+Reduced-motion preference starts paused; explicit Play opts in. Hidden/offscreen
+frames suspend their clock without catching up on return.
+
+Corner A is red (#ff626b), B is yellow (#ffd45a), and C is blue (#5e9eff) in the
+rendering, legend and article. All three are carried by the same unit quaternion;
+camera locks do not freeze individual corners. Green marks completely split
+primes. Teal and pink distinguish the positive and negative signed areas.
 
 The late-window section cites the current `FourRoutes.Together` theorem and its
 supplied witnesses, alongside `AxisSparse.meet` for the same-scale contradiction.
@@ -71,10 +83,10 @@ historical archive/ snapshots and mathematical .lean sources are preserved.
 
 ## 3D source identity
 
-The original self-contained 3D cylinder is reproduced from the pinned
-`docs/figures/sextic-cylinder-2026-12-02.html` widget. Only the publication
-appearance, preset selection, playback/camera controls and read-only companion
-state are altered.
-The cited labels and explanatory quotations come from the pinned README and
-original Lean source. The green markers are the original completely split
-prime events, and the area readouts reuse the original `boxVolumesAt` function.
+The mathematical core is retained from the pinned
+`docs/figures/sextic-cylinder-2026-12-02.html` widget. Its old presentation has
+been replaced with a compact two-view interface, separate camera states and one
+set of live readings. Prime classification, rotor multiplication, interpolation,
+signed scores and area integration retain their original functions. The green
+markers are the original completely split prime events, and the area readouts
+reuse `boxVolumesAt`. Historical snapshots and Lean source are unchanged.

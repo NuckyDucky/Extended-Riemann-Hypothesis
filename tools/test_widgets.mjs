@@ -62,15 +62,19 @@ test('the published 3D cylinder preserves source computations and parses its inl
    'id="sph-solid"', 'id="sph-moving"', 'id="sph-phase"', 'id="sph-profile"',
    'function buildModel(a,b)', "function stateAt(model,x,mode='weighted')",
    'function boxVolumesAt(model, x)', 'function drawBase()',
-   'erh:cylinder-reading', 'The signed box weight changes sign just after 829',
-   'id="erh-pos-bar"', 'id="erh-neg-bar"', 'id="erh-ref-8"',
-   'data-erh-jump="829"', 'data-erh-jump="830"'
- ])assert.ok(html.includes(phrase),'Missing original 3D calculation or cited explanation: '+phrase);
+   'erh:cylinder-reading', 'erh:cylinder-resize',
+   'id="sph-score"', 'id="sph-positive"', 'id="sph-negative"', 'id="sph-smaller"',
+   'id="sph-motion-toggle"', 'id="sph-cylinder-lock"', 'id="sph-quaternion-lock"',
+   'id="sph-cylinder-orbit"', 'id="sph-quaternion-orbit"'
+ ])assert.ok(html.includes(phrase),'Missing original calculation, live reading or camera control: '+phrase);
  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
- assert.ok(scripts.length>=3,'Expected original engine, companion and embedded-preview setup');
+ assert.ok(scripts.length>=2,'Expected the mathematical engine and embedded-view setup');
  for(const [,code] of scripts)assert.doesNotThrow(()=>new Script(code));
- assert.ok(html.includes("let model = models[2], corner = 0, boxView = true"),
-   'Default must show the actual signed-area geometry at 829');
+ const timeline=html.match(/<input\b[^>]*id="sph-x"[^>]*>/)?.[0]||'';
+ for(const attribute of ['min="821"','max="853"','value="829"'])
+   assert.ok(timeline.includes(attribute),'The default prime interval is missing '+attribute);
+ assert.match(html,/\bboxView\s*=\s*true\b/,'Default must show the signed-area geometry');
+ assert.ok(!html.includes('id="sph-segment"'),'The retired segment selector must not return');
 });
 test('green 829 enters the half-open prime box only after 829',()=>{
  const entries=primeDataset(850);

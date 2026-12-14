@@ -74,10 +74,17 @@ const stirling=await readFile(join(site,'widgets/stirling-correction/index.html'
 assert(stirling.includes('src="./widget.mjs"'), 'Stirling needs its numerical module');
 const cylinder=await readFile(join(site,'widgets/prime-cylinder/index.html'),'utf8');
 for(const math of ['id="sph-solid"', 'function boxVolumesAt(model, x)',
-  'erh:cylinder-reading', 'id="erh-ref-8"', 'id="erh-pos-bar"', 'id="erh-neg-bar"',
-  'id="sph-motion-toggle"', 'id="sph-orbit"', 'erh:cylinder-resize'])
+  'erh:cylinder-reading', 'id="sph-positive"', 'id="sph-negative"', 'id="sph-smaller"',
+  'id="sph-motion-toggle"', 'id="sph-cylinder-orbit"', 'id="sph-cylinder-lock"',
+  'id="sph-quaternion-orbit"', 'id="sph-quaternion-lock"',
+  'id="sph-cylinder-state"', 'id="sph-quaternion-state"', 'erh:cylinder-resize'])
   assert(cylinder.includes(math),'The source-derived 3D cylinder is missing '+math);
 checkNamedTargets(cylinder, 'Prime cylinder');
+assert(!cylinder.includes('id="sph-segment"'), 'The removed segment selector must not be published');
+const cylinderSurface = cylinder.match(/<div\b[^>]*class="[^"]*\bsph-scene\b[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
+const quaternionSurface = cylinder.match(/<div\b[^>]*id="sph-quaternion-scene"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
+assert(cylinderSurface.includes('id="sph-cylinder-lock"'), 'The cylinder lock must be inside its visual panel');
+assert(quaternionSurface.includes('id="sph-quaternion-lock"'), 'The quaternion lock must be inside its visual panel');
 for (const section of ['prime-cylinder', 'signed-area', 'quaternions', 'late-windows']) {
   assert(home.includes('id="' + section + '"'), 'The article is missing the definition section ' + section);
 }
