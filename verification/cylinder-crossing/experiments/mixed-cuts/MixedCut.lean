@@ -72,25 +72,17 @@ theorem local_bound (b : Block) :
   · have su := port_small b.h b.u hu
     by_cases hv : b.v < b.h
     · have sv := port_small b.h b.v hv
-      simp only [defects, bad, if_pos hu, if_pos hv, localMass, port, Bool.false_eq_true, if_false, if_true]
-      change 64 * (min (4^b.h) (4^b.v) + min (4^b.h) (4^b.u)) ≤ 25*(2*4^b.h)
-      omega
-    · simp only [defects, bad, if_pos hu, if_neg hv, localMass, port, Bool.false_eq_true, if_false, if_true]
-      change 8 * (min (4^b.h) (4^b.v) + min (4^b.h) (4^b.u)) ≤ 5*(2*4^b.h)
-      omega
+      simp [defects, bad, hu, hv, localMass, port] <;> omega
+    · simp [defects, bad, hu, hv, localMass, port] <;> omega
   · by_cases hv : b.v < b.h
     · have sv := port_small b.h b.v hv
-      simp only [defects, bad, if_neg hu, if_pos hv, localMass, port, Bool.false_eq_true, if_false, if_true]
-      change 8 * (min (4^b.h) (4^b.v) + min (4^b.h) (4^b.u)) ≤ 5*(2*4^b.h)
-      omega
-    · simp only [defects, bad, if_neg hu, if_neg hv, localMass, port, Bool.false_eq_true, if_false, if_true]
-      change min (4^b.h) (4^b.v) + min (4^b.h) (4^b.u) ≤ 2*4^b.h
-      omega
+      simp [defects, bad, hu, hv, localMass, port] <;> omega
+    · simp [defects, bad, hu, hv, localMass, port] <;> omega
 
 theorem local_width (b : Block) (B : Nat) (hb : b.h ≤ B) :
     2*b.h ≤ b.u+b.v+B*defects b := by
   by_cases hu : b.u < b.h <;> by_cases hv : b.v < b.h <;>
-    simp only [defects, bad, if_pos, if_neg, hu, hv] <;> omega
+    simp [defects, bad, hu, hv] <;> omega
 
 theorem width_bound (bs : List Block) (B : Nat)
     (hb : ∀ b ∈ bs, b.h ≤ B) :
@@ -269,15 +261,16 @@ theorem mixed_cut (ts : List (List Block)) (B w m l : Nat)
         (show 2^m*4^w < 2*cutSum m (familyLoad ts) by omega)
         (powPos 8 l (by decide))
       omega
-  by_contra no
-  have all (cs : List Bool) (hc : cs.length = m) : 4^w+1 ≤ 2*familyLoad ts cs := by
-    by_cases lo : 2*familyLoad ts cs ≤ 4^w
-    · exact False.elim (no ⟨cs,hc,lo⟩)
-    · omega
-  have lb := cutSum_lower m (4^w+1) (fun cs => 2*familyLoad ts cs) all
-  rw [cutSum_mul,Nat.mul_add,Nat.mul_one] at lb
-  have hp := powPos 2 m (by decide)
-  omega
+  by_cases yes : ∃ cs : List Bool, cs.length = m ∧ 2*familyLoad ts cs ≤ 4^w
+  · exact yes
+  · have all (cs : List Bool) (hc : cs.length = m) : 4^w+1 ≤ 2*familyLoad ts cs := by
+      by_cases lo : 2*familyLoad ts cs ≤ 4^w
+      · exact False.elim (yes ⟨cs,hc,lo⟩)
+      · omega
+    have lb := cutSum_lower m (4^w+1) (fun cs => 2*familyLoad ts cs) all
+    rw [cutSum_mul,Nat.mul_add,Nat.mul_one] at lb
+    have hp := powPos 2 m (by decide)
+    omega
 
 theorem growth (n : Nat) : 2*50^(3+n) ≤ (64:Nat)^(3+n) := by
   induction n with
@@ -298,9 +291,8 @@ theorem cofinal_budget (k r : Nat) (hk : 3 ≤ k) (hr : r ≤ 2^k) :
     _ ≤ 2*2^k*5^(2*k) := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hr)
     _ = 2*50^k := by
       rw [Nat.pow_mul, Nat.mul_assoc, ← Nat.mul_pow]
-      rfl
     _ ≤ 64^k := hg
-    _ = _ := by rw [Nat.pow_mul]; rfl
+    _ = _ := by rw [Nat.pow_mul]
 
 theorem cofinal_mixed_cut (ts : List (List Block)) (B k m : Nat)
     (hB : 0 < B) (hk : 3 ≤ k) (hr : ts.length ≤ 2^k)
