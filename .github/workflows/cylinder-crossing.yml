@@ -53,3 +53,31 @@ jobs:
           "$RUNNER_TEMP/cylinder-experiments/bin/python" -I -B replay_adversarial.py
           "$RUNNER_TEMP/cylinder-experiments/bin/python" -I -B cylinder_bitwise_controls.py --output "$RUNNER_TEMP/cylinder_bitwise_controls.json"
           cmp cylinder_bitwise_controls.json "$RUNNER_TEMP/cylinder_bitwise_controls.json"
+
+  support-leakage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Install stock Lean 4.35.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check support injections and leakage inequality
+        run: lean -DwarningAsError=true verification/cylinder-crossing/experiments/support-leakage/SupportLeakage.lean
+      - name: Replay exhaustive and adversarial controls
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          python3 -m venv "$RUNNER_TEMP/support-experiments"
+          "$RUNNER_TEMP/support-experiments/bin/python" -m pip install numpy==2.3.5
+          cd verification/cylinder-crossing/experiments/support-leakage
+          "$RUNNER_TEMP/support-experiments/bin/python" -I -B probe.py --output "$RUNNER_TEMP/support-results.json"
+          cmp results.json "$RUNNER_TEMP/support-results.json"

@@ -15,6 +15,8 @@ Lean proves that this assertion is **equivalent to the crossing obstruction** us
 
 [Determinant identity, 508 structured-family omission tests and five adversarial certificates](experiments/2026-12-14/README.md). These are a separate research extension; the existing finite export and field proof are unchanged.
 
+[Support and cancellation: sharp positive comparison and leakage ledger](experiments/support-leakage/README.md). This isolates an exact exponential obstruction for nonnegative sums and a necessary cancellation-or-wrap inequality for mixed signs.
+
 ## The smallest example
 
 [Try the four-site experiment](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/cylinder-crossing/). Hide a site, edit the four matrices and compare the score on each word.
