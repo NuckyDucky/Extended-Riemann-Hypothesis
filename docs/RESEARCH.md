@@ -4,6 +4,8 @@
 
 These research notes preserve the development of the proof, including earlier conditional results and separate experiments.
 
+**[Voros's Gaussian shadow spectrum and the Dottie reference channels](../verification/voros-integration/README.md)** — development integration of the 2003 paper; the parity decoder, shadow identities, moment receivers and prime-tail estimates are tracked separately from the published ERH proof.
+
 **[Liu’s alternative ERH argument, section by section](proofs/liu-alternative-erh.md)** covers all 21 sections and 81 subsections of the new paper, with formulas and links to the current field proof, the cylinder comparison and the earlier analytic routes. The accompanying [Lean multiplier package](../verification/liu-direct-comparison/README.md) verifies the local analytic connection in §21.5.
 
 **[From a zero to a contradiction, twice](../verification/cylinder-channels/comparison/axis/collision/radix/phase/ARGUMENTS.md)** walks through OpenAI’s original comparison and the Super Zeta and prime cylinder route, with formulas and source links for both.

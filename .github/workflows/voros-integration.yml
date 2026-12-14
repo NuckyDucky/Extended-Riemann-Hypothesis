@@ -1,0 +1,40 @@
+name: Voros spectral integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths:
+      - 'verification/voros-integration/**'
+      - '.github/workflows/voros-integration.yml'
+permissions:
+  contents: read
+concurrency:
+  group: voros-integration-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: '1'
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: ./verification/full-rebuild
+      - name: Fetch pinned Mathlib
+        working-directory: verification/voros-integration
+        run: |
+          lake exe cache get $(python3 -I -B check.py --imports)
+      - name: Build and replay each new module
+        run: python3 -I -B verification/voros-integration/check.py --out "$RUNNER_TEMP/voros"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: voros-integration-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/voros/*.log
+            ${{ runner.temp }}/voros/*.json
+          if-no-files-found: warn
+          retention-days: 30
