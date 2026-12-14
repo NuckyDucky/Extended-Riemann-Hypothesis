@@ -45,9 +45,14 @@ for (const link of [
   'href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis"',
   'href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/README.md"',
   'href="./style.css', 'href="./lab/"',
-  'href="./widgets/prime-cylinder/"', 'href="./widgets/stirling-correction/"',
-  'src="./widgets/prime-cylinder/?embed=1"',
+  'href="./widgets/prime-cylinder/?v=', 'href="./widgets/stirling-correction/"',
+  'src="./widgets/prime-cylinder/?embed=1&amp;v=',
 ]) assert(home.includes(link), 'The home page is missing ' + link);
+for (const asset of ['./style.css', './home.mjs', './widgets/prime-cylinder/']) {
+  const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert(new RegExp('(?:href|src)="' + escaped + '\\?(?:embed=1&amp;)?v=[a-f0-9]{12}"').test(home),
+    'The article asset must use a content version: ' + asset);
+}
 assert(home.includes('<h1 id="title">Extended Riemann'), 'The proof is not the homepage');
 assert(home.includes('<link rel="canonical" href="https://nuckyducky.github.io/Extended-Riemann-Hypothesis/">'),
   'The homepage canonical URL is incorrect');
@@ -79,6 +84,6 @@ for (const section of ['prime-cylinder', 'signed-area', 'quaternions', 'late-win
 assert(home.includes('id="prime-cylinder-frame"'), 'The live cylinder must expose its parent reading bridge');
 const quaternion=await readFile(join(site,'widgets/quaternion-painting/index.html'),'utf8');
 assert(quaternion.includes('content="0; url=../prime-cylinder/"'),'The old flat paint widget must redirect to the 3D cylinder');
-assert(home.includes('src="./widgets/prime-cylinder/?embed=1"'),'The homepage must show the actual cylinder, not a simulated graph');
+assert(/src="\.\/widgets\/prime-cylinder\/\?embed=1&amp;v=[a-f0-9]{12}"/.test(home),'The homepage must show the versioned actual cylinder');
 assert(!lab.includes('data-category="geometry"'),'The lab should not list a separate flat quaternion widget');
 console.log('PAGES_LAYOUT_ACCEPTED: article and source anchors resolve; full cylinder controls present; proof at root and research routes preserved.');

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { copyFile, cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 
@@ -37,7 +38,25 @@ await mkdir(graphDirectory, { recursive: false });
 for (const name of ['index.html', 'jets.json', 'turning.json', 'revisit.json']) {
   await rename(join(site, name), join(graphDirectory, name));
 }
-await writeFile(join(site, 'index.html'), proof);
+// Pages caches child resources independently of HTML. Give each article release
+// a content-derived asset URL so existing visitors receive matching controls,
+// parent messages and styles after a deployment.
+const articleAssets = await Promise.all([
+  readFile(join(proofSource, 'style.css')),
+  readFile(join(proofSource, 'home.mjs')),
+  readFile(join(dirname(proofSource), 'widgets/prime-cylinder/index.html')),
+]);
+const articleHash = createHash('sha256');
+for (const asset of articleAssets) articleHash.update(asset).update('\0');
+const articleVersion = articleHash.digest('hex').slice(0, 12);
+const publishedProof = proof
+  .replace('href="./style.css"', `href="./style.css?v=${articleVersion}"`)
+  .replace('src="./home.mjs"', `src="./home.mjs?v=${articleVersion}"`)
+  .replace('src="./widgets/prime-cylinder/?embed=1"',
+    `src="./widgets/prime-cylinder/?embed=1&amp;v=${articleVersion}"`)
+  .replace('href="./widgets/prime-cylinder/"',
+    `href="./widgets/prime-cylinder/?v=${articleVersion}"`);
+await writeFile(join(site, 'index.html'), publishedProof);
 await copyFile(join(proofSource, 'style.css'), join(site, 'style.css'));
 await copyFile(join(proofSource, 'home.mjs'), join(site, 'home.mjs'));
 // Native GitHub Pages: no runtime server, bundler, or rewriting; preserve relative URLs.
