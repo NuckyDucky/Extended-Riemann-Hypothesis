@@ -17,6 +17,8 @@ Lean proves that this assertion is **equivalent to the crossing obstruction** us
 
 [Support and cancellation: sharp positive comparison and leakage ledger](experiments/support-leakage/README.md). This isolates an exact exponential obstruction for nonnegative sums and a necessary cancellation-or-wrap inequality for mixed signs.
 
+[Mixed digit cuts](experiments/mixed-cuts/README.md) establish a uniform exponential port-budget obstruction for bounded, commonly block-factorized terms, including global width allocations, mixed orientations, and signed/modular separation via the integer-kernel receiver. The unrestricted lists are still open.
+
 ## The smallest example
 
 [Try the four-site experiment](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/cylinder-crossing/). Hide a site, edit the four matrices and compare the score on each word.
