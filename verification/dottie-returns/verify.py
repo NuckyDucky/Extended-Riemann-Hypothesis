@@ -4,7 +4,7 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-MODULES=['ReturnClocks','Capture','Spire','Bounds','Geometry','Phase','Classes','Sample','Audit']
+MODULES=['ReturnClocks','Capture','Spire','Bounds','Geometry','Phase','Classes','QuaternionPaint','Sample','Audit']
 
 def main():
     cmd=argparse.ArgumentParser()

@@ -1,5 +1,7 @@
 # Two clocks inside the Dottie Spire
 
+[Paint all 32 cycles and explore Sirius](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/paint/) · [Quaternion results, formulas and interval tests](PAINT.md)
+
 [Open the 4K atlas](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/) · [Original render](../../site/widgets/dottie-spire/original.png) · [Refined render](../../site/widgets/dottie-spire/refined.png) · [Recovery map](../../site/widgets/dottie-spire/recovery.png)
 
 **The paired period alone loses information about the two scalar orbits.** In the viewer choose **1,932 A**, then **1,932 B**. Both return after 1,932 updates. In A the two scalar periods are 42 and 23. In B they are 42 and 46. Advancing by one step exchanges the two scalar periods. No choice of starting phase can turn one unordered pair into the other.
@@ -94,6 +96,7 @@ For the last row of the sample table the odd offset is 17, far from the half tur
 | [Geometry](Geometry.lean) | Two scalar periods on the same limiting phase, the one-step swap, and a counterexample to recovering the smaller scalar clock from the total on all positive even inputs |
 | [Phase](Phase.lean) | Reachability of independent scalar phases and the second 1,932-cycle |
 | [Classes](Classes.lean) | Relative phase modulo the gcd, exact partition into paired orbits and the 32-cycle family |
+| [QuaternionPaint](QuaternionPaint.lean) | Paint axes, cyclic trace, cosine determinant, phase-independent gains and the odd-period lift |
 | [Sample](Sample.lean) | All 4,060 distinct triples in the stored half and the reversed inputs pass the clock formula by kernel reduction |
 | [Audit](Audit.lean) | [Transitive axioms](axioms.txt) of the audited results |
 
@@ -107,6 +110,7 @@ Run from the repository root. The first command uses only Python's standard libr
 python verification/dottie-returns/audit.py
 python -m pip install numpy==2.5.5 python-flint==0.9.0
 python verification/dottie-returns/phase_distances.py
+python verification/dottie-returns/paint_study.py
 python verification/dottie-returns/interval_replay.py --examples
 python verification/dottie-returns/interval_replay.py --workers 4
 ~~~
@@ -114,7 +118,7 @@ python verification/dottie-returns/interval_replay.py --workers 4
 Use the pinned Lean 4.35.0 toolchain and mathlib revision 56a005855ea17e0b0958f73ec801ae140b0a1679. The verification script builds fresh objects in a temporary directory, compares the axiom output and optionally replays Audit including its imports from an empty environment.
 
 ~~~sh
-lake exe cache get Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Dynamics.PeriodicPts.Defs Mathlib.Topology.MetricSpace.Contracting Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Analysis.Complex.ExponentialBounds
+lake exe cache get Mathlib.Algebra.Quaternion Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.Tactic.FieldSimp Mathlib.Tactic.LinearCombination Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Dynamics.PeriodicPts.Defs Mathlib.Topology.MetricSpace.Contracting Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Analysis.Complex.ExponentialBounds
 lake env python verification/dottie-returns/verify.py --fresh
 ~~~
 

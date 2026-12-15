@@ -29,6 +29,7 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: numpy==2.5.5 python-flint==0.9.0
           python verification/dottie-returns/phase_distances.py
+          python verification/dottie-returns/paint_study.py
           python verification/dottie-returns/interval_replay.py --workers 3
       - name: Install Lean 4.35.0
         run: |
@@ -40,7 +41,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch pinned mathematical dependencies
         run: |
-          lake exe cache get Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Dynamics.PeriodicPts.Defs Mathlib.Topology.MetricSpace.Contracting Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Analysis.Complex.ExponentialBounds
+          lake exe cache get Mathlib.Algebra.Quaternion Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.Tactic.FieldSimp Mathlib.Tactic.LinearCombination Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Dynamics.PeriodicPts.Defs Mathlib.Topology.MetricSpace.Contracting Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Analysis.Complex.ExponentialBounds
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
       - name: Compile the proofs and replay in a fresh kernel
         run: lake env python verification/dottie-returns/verify.py --fresh

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quaternion paint · Dottie Spire</title>
+<link rel="stylesheet" href="paint.css">
+</head>
+<body>
+<header><a href="../">← Dottie Spire</a><a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/verification/dottie-returns/PAINT.md">Methods &amp; verification ↗</a></header>
+<main>
+<div class="title"><div><small>Reciprocal tetration &nbsp; / &nbsp; Orbit atlas</small>
+<h1>Quaternion paint</h1></div>
+<nav aria-label="Experiment"><button id="atlas">32 cycles</button><button id="sirius">Sirius</button></nav></div>
+<div class="layout">
+<section class="stage">
+<div class="line"><strong id="name"></strong><button id="reset">Reset view</button></div>
+<canvas id="globe" width="960" height="840" tabindex="0" aria-label="Unit sphere of painted directions. Drag or use arrow keys to rotate."></canvas>
+<div class="line"><span>Drag sphere to rotate</span><span id="phaseNo"></span></div>
+<input id="phase" aria-label="Phase in the traversal" type="range" value="0" min="0" max="127">
+<div class="line"><button id="play">Play orbit</button><code id="direction"></code></div>
+<div class="read"><div><small>Ordered trace</small><b id="trace"></b></div><div><small id="other"></small><b id="number"></b></div></div>
+<div class="line"><span>Read the same points</span><nav><button id="forward">Forward</button><button id="reverse">Reverse</button></nav></div>
+</section>
+<section id="experiment">
+<div id="many"><h2>One period, 32 orbits</h2>
+<p>Each ribbon shows 128 successive directions. Pick an orbit or reverse the reading order. The scalar trace separates all 64 readings, including the closest pair, orbits 2 and 11.</p>
+<div id="choices" aria-label="Select a paired orbit"></div>
+<p class="note">The first point holds P fixed and shifts Q by the orbit number minus one. All 32 share both full-return derivatives. Reversal reads a recorded sequence backwards.</p>
+</div>
+<div id="star" hidden>
+<h2>Five visits near a repeller</h2>
+<p>At Sirius a 95-step scalar sink passes near a 19-step scalar source. Each row compares a visit with the same marked source phase. Select one to see where it begins.</p>
+<div id="tracks"></div>
+<div id="visits"><div class="row"><span>Start</span><span>Distance</span><span>19-step gain</span><span>Trace</span></div></div>
+<p id="story"></p>
+<p class="note">The five rows use the forward scalar reading. The paired sink starts from the original cap in the limit. The paired source uses the repelling cycle with a nine-step offset.</p>
+</div>
+</section>
+</div>
+<section class="guide"><h2>How to read the paint</h2>
+<div><p>Each point is the direction of H i H* on a unit sphere. Hue tracks longitude in the original frame and lightness tracks height. The outside ring reads the phases clockwise from the top. A white marker follows the selected phase.</p>
+<p>Each direction contributes a unit quaternion. We multiply in the chosen order and retain the real part. Cutting the loop elsewhere leaves it unchanged. The two reading orders use the same points.</p>
+<p>The inverse-square mean M averages 1/u² over the orbit. It uses the exponent coordinate from Super Zeta. The actual Super Zeta sum uses squared cosine roots. The viewer reports log₁₀ |M| so even the largest response fits.</p></div></section>
+<footer>Interval calculations with Python-FLINT · Lean proofs of the algebra · Rounded display values</footer>
+</main>
+<script src="study.js"></script><script src="paint.js"></script>
+</body></html>

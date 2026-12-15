@@ -1,4 +1,4 @@
-import Classes
+import QuaternionPaint
 import Sample
 open Dottie
 #print axioms Dottie.projection
@@ -23,3 +23,13 @@ open Dottie
 #print axioms Dottie.Clocks.partition
 #print axioms Dottie.thirty_two
 #print axioms Dottie.Clocks.displacement
+#print axioms Dottie.Paint.axis_coords
+#print axioms Dottie.Paint.radial
+#print axioms Dottie.Paint.cyclic
+#print axioms Dottie.Paint.factor
+#print axioms Dottie.Paint.balance
+#print axioms Dottie.Paint.determinant
+#print axioms Dottie.Paint.parabolic
+#print axioms Dottie.Paint.same_gains
+#print axioms Dottie.Paint.odd_lift
+#print axioms Dottie.Paint.intermediate_gain
