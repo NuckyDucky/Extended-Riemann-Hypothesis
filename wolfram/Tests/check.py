@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,5 +111,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     check_cylinder()
     check_evidence()
+    subprocess.run([sys.executable, "-I", "-B", str(ROOT / "CylinderLab" / "audit_forecast.py")],
+                   check=True)
     if args.lean:
         replay(args.lean)

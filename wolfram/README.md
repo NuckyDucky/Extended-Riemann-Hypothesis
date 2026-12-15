@@ -4,7 +4,7 @@ Download [PrimeCylinder.nb](Notebooks/PrimeCylinder.nb) with GitHub's **Download
 
 ## Cylinder research
 
-[Explore the directed eta rule and the held-out forecast](CylinderLab/README.md). The research scripts and interactive chart are independent of the notebook.
+[Explore the directed eta rule and the held-out forecast](CylinderLab/README.md). The [interactive chart](CylinderLab/Cylinder.html) shows all twelve held-out doublings through the cutoff $2^{38}$. The independent [TypeTheory conversion](Verification/README.md#independent-conversion-result) reached a recursion limit. Full independent verification remains open.
 
 ## Watch a prime enter the sum
 
@@ -60,7 +60,7 @@ wolframscript -file Scripts/Render.wls
 python3 -I -B Tests/check.py --lean /path/to/lean
 ~~~
 
-The [portable check](Tests/check.py) requires Python 3.10+, Node.js and stock Lean 4.35.0. Omit `--lean` to check just the HTML reference and evidence metadata. The [Actions workflow](../.github/workflows/wolfram.yml) runs the portable check with Lean. Wolfram is optional for all existing repository checks.
+The [portable check](Tests/check.py) requires Python 3.10+, Node.js and stock Lean 4.35.0. Omit `--lean` to check the HTML reference, evidence metadata and [frozen forecast](CylinderLab/README.md) without running Lean. The [Actions workflow](../.github/workflows/wolfram.yml) runs the portable check with Lean. Wolfram is optional for all existing repository checks.
 
 The Wolfram 15 Windows run passed 28 arithmetic and geometry checks, 34 initialization and control checks, and 13 exact algebra predicates. It regenerated the 198 Lean statements. The [December 2 reference](../docs/figures/sextic-cylinder-2026-12-02.html) supplied 270 comparisons. The largest absolute error was below $6\times10^{-14}$ and the largest quaternion norm error was below $2.3\times10^{-16}$. The front end opened the notebook and rendered five paused states without message cells. The callback tests inject mouse coordinates. They do not measure sustained playback speed or physical mouse behavior on every display.
 
