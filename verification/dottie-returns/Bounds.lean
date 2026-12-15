@@ -90,7 +90,7 @@ theorem tests_imply_evidence {L : ℂ} {D : Set ℂ} {a b : ℕ}
   simpa only [neg_neg,union_comm (box (-L) D)] using q.arc (neg_ne_zero.mpr hl) hv
 
 theorem huge (a : ℝ) (ha : 700 ≤ a) :
-    a + 1000000 + 4116 < Real.exp a / 10^100 := by
+    a + 1000000 + 24596 < Real.exp a / 10^100 := by
   have h : (2:ℝ)^700 ≤ Real.exp 700 := by
     have h2 : (2:ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
     have h3 := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2) h2 700
@@ -110,7 +110,7 @@ theorem huge (a : ℝ) (ha : 700 ≤ a) :
 
 theorem huge_projection {K E : ℂ} (ha : 700 ≤ E.re)
     (hd : direction K E ≤ -(1/10^100)) :
-    (K*Complex.exp E).re < -(E.re+1000000+4116) := by
+    (K*Complex.exp E).re < -(E.re+1000000+24596) := by
   rw [projection]
   apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left hd (Real.exp_pos _).le)
   linarith [huge E.re ha]
@@ -131,15 +131,34 @@ theorem small_step {K E : ℂ} {p : ℕ} (hk : ‖K‖ ≤ 8)
 
 /-- The shortcut checks both the cap bound and the derivative budget. -/
 theorem shortcut {K E : ℂ} {s : ℝ} {p : ℕ}
-    (hp : p ≤ 4096) (hk : ‖K‖ ≤ 8) (ha : 700 ≤ E.re)
+    (hp : p ≤ 24576) (hk : ‖K‖ ≤ 8) (ha : 700 ≤ E.re)
     (hd : direction K E ≤ -(1/10^100)) (hs : s + 2*Real.log ‖K‖ < 1000000) :
     ‖(ray (ray (K,E))).2‖ < (2:ℝ)^12 / 2^p ∧ s + stretch K 2 E < 0 := by
   have h := huge_projection ha hd
-  have h' : (p:ℝ) ≤ 4096 := by exact_mod_cast hp
+  have h' : (p:ℝ) ≤ 24576 := by exact_mod_cast hp
   constructor
   · exact small_step (K:=-K) (E:=K*Complex.exp E) (by simpa using hk) (by linarith)
   · simp only [stretch,norm_neg]
     linarith
+
+/-- Uniform inflation of the center derivative on a closed disk of radius d. -/
+theorem disk_gain {d : ℝ} (hd : 0 ≤ d) (hs : d ≤ 1/2) {v z K : ℂ} (hz : ‖z - v‖ ≤ d) :
+    ‖K * Complex.exp z‖ ≤ ‖K * Complex.exp v‖ * (1 + 2*d) := by
+  have h : Real.exp d ≤ 1 + 2*d := by
+    have m := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-d)) (by linarith : 0 ≤ 1+2*d)
+    have one : 1 ≤ (1+2*d) * Real.exp (-d) :=
+      le_trans (by nlinarith [mul_nonneg hd (show 0 ≤ 1-2*d by linarith)]) m
+    rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), one_mul] at one
+    exact one
+  have hle : z.re ≤ v.re + d := by
+    have h' := (Complex.re_le_norm (z-v)).trans hz
+    rw [Complex.sub_re] at h'
+    linarith
+  rw [norm_mul,norm_mul,Complex.norm_exp,Complex.norm_exp,mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (norm_nonneg K)
+  apply (Real.exp_le_exp.mpr hle).trans
+  rw [Real.exp_add]
+  exact mul_le_mul_of_nonneg_left h (Real.exp_pos _).le
 
 theorem conclusion {L : ℂ} {D : Set ℂ} {a b : ℕ}
     (hl : L ≠ 0) (hc : IsClosed D) (hv : Convex ℝ D) (h0 : 0 ∈ D)

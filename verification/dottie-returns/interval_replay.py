@@ -25,9 +25,9 @@ def arc(K, n, bits):
         if j+2==n and z.real>700:
             sin,cos = z.imag.sin_cos()
             h = K.real*cos-K.imag*sin
-            # exp(a)/10^100 > a + 10^6 + 4116 for a >= 700.
+            # exp(a)/10^100 > a + 10^6 + 24596 for a >= 700 and bits <= 24576.
             return h < -arb(1)/10**100 and total+2*logK < 10**6
-        if abs(z.real)>10000 or not z.is_finite():
+        if abs(z.real)>max(10000,bits) or not z.is_finite():
             return False
         total += logK+z.real
         z = K*z.exp()

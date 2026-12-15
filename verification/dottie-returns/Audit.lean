@@ -1,4 +1,5 @@
 import QuaternionPaint
+import Detached
 import Sample
 open Dottie
 #print axioms Dottie.projection
@@ -33,3 +34,6 @@ open Dottie
 #print axioms Dottie.Paint.same_gains
 #print axioms Dottie.Paint.odd_lift
 #print axioms Dottie.Paint.intermediate_gain
+#print axioms Dottie.detached
+#print axioms Dottie.fan_clock
+#print axioms Dottie.disk_gain

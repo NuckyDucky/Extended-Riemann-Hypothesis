@@ -21,7 +21,9 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('folder',type=Path)
     ap.add_argument('--width',type=int,default=4097)
+    ap.add_argument('--depth',action='store_true',help='Add the independent path pass and replay on the 4K grid')
     args=ap.parse_args()
+    if args.depth and args.width!=4097:ap.error('The deep atlas uses the exact 4097 by 3512 grid')
     if args.width%2!=1 or not 63<=args.width<=8193:ap.error('Width must be odd, 63 to 8193')
     dest=args.folder;dest.mkdir(parents=True,exist_ok=False)
     import gpu_engine as gpu,spire_assist,spire,os
@@ -59,4 +61,8 @@ def main():
     info['seconds']=time.monotonic()-start
     (dest/'counts.json').write_text(json.dumps(info,indent=2))
     print('Done',info['seconds'],flush=True)
+    if args.depth:
+        import subprocess,sys
+        subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/'deep_spire.py'),
+                        str(dest/'right-half.npz')],check=True)
 if __name__=='__main__':main()

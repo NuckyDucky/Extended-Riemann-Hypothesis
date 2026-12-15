@@ -1,5 +1,9 @@
 # Two clocks inside the Dottie Spire
 
+**[Zoom to the fan](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/#fan)** · [New interval results, method and replay](DEPTH.md) · [Deep 4K image](../../site/widgets/dottie-spire/depth.png)
+
+The Deep pass reduces the 418,229 black arithmetic limits in the hybrid image to 104,216. Of those newly colored pixels, 13,593 now have a paired period and 300,420 have one known path. Pairs shows only changes with a paired period, including 252,684 previously single-path pixels. The tables below describe the original hybrid pass.
+
 [Paint all 32 cycles and explore Sirius](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/paint/) · [Quaternion results, formulas and interval tests](PAINT.md)
 
 [Open the 4K atlas](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/) · [Original render](../../site/widgets/dottie-spire/original.png) · [Refined render](../../site/widgets/dottie-spire/refined.png) · [Recovery map](../../site/widgets/dottie-spire/recovery.png)
@@ -70,7 +74,7 @@ For $E=a+ib$ the sign of the next real coordinate comes from a bounded calculati
 
 $$\Re(K\exp E)=e^a H,\qquad H=\Re K\cos b-\Im K\sin b.$$
 
-When $a\ge700$ and $H\le-10^{-100}$, the next real coordinate lies below $-(a+10^6+4116)$. The following exponential returns to a tiny box near zero. [Dottie.shortcut](Bounds.lean) in namespace Dottie also accounts for the gain or loss accumulated before the jump. The CPU can use this bound without expanding the tower. The GPU pass uses a separate numerical shortcut with FP64 guards.
+When $a\ge700$ and $H\le-10^{-100}$, the next real coordinate lies below $-(a+10^6+24596)$. The following exponential returns to a tiny box near zero. [Dottie.shortcut](Bounds.lean) also accounts for the gain or loss accumulated before the jump. The CPU can use this bound without expanding the tower. The GPU pass uses a separate numerical shortcut with FP64 guards.
 
 For each initial sign, the interval pass checks a square $D$ about zero of coordinate radius $2^{12-p}$, using $p=192,1152,4096$ bits in turn. It tracks the entire starting box, excludes every intermediate visit to the box, checks strict return, and bounds the log derivative above by a negative number. Each derivative factor has modulus $|K|\exp(\Re E)$. The bound is uniform in the initial exponent for one fixed parameter. The contraction theorem gives an attracting periodic orbit. The marked starting cap can approach it asymptotically.
 
