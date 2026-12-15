@@ -3,10 +3,11 @@ Lean 4.35.0, Windows x86_64, eb6cafb7290e8bd5f2937522d8d804f58f02bafc
 mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
 The local run supplied the pinned package directories via LEAN_PATH.
 
+At e69638b2fe985bec4b89eecd4c0a8ada77f2c543
 Run 1. Sequential compilation of SuperZeta.Reciprocal, ReturnClocks, Capture,
 Spire, Bounds, Geometry, Sample and Audit. The last command was
 lean -j4 -DwarningAsError=true -o Audit.olean Audit.lean
-Exit 0. Exact output in axioms.txt.
+Exit 0. First 13 lines of axioms.txt.
 leanchecker --fresh --verbose Audit
 replaying Audit with --fresh
 Exit 0. This replays imported and local declarations into a fresh kernel.
@@ -14,6 +15,12 @@ Exit 0. This replays imported and local declarations into a fresh kernel.
 Run 2. Separate clean build in a temporary directory with verify.py.
 PASS clean Lean build and axiom comparison
 Exit 0. This run did not repeat --fresh.
+
+Phase extension
+Lean 4.35.0 compiled Phase.lean and the extended Audit.lean with
+-DwarningAsError=true, exit 0. The final five lines of axioms.txt cover
+the phase extension. The hosted Dottie Spire returns workflow replays
+the combined Audit module for each push that touches the proof.
 
 Independent numerical evidence (outside Lean)
 Python 3.12.11 / python-flint 0.9.0 / numpy 2.5.5

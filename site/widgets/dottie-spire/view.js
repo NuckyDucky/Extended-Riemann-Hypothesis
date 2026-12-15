@@ -25,6 +25,7 @@ function draw(){
 }
 function center(s){
   spot=null;
+  $('phase').hidden=true;
   for(const btn of document.querySelectorAll('.samples button'))btn.setAttribute('aria-pressed','false');
   z=s;x=(m.clientWidth-w*z)/2;y=(m.clientHeight-h*z)/2;draw();
   $('probe').textContent='Drag the divider to compare · Scroll to zoom · Drag to pan';
@@ -85,7 +86,7 @@ function locate(id,i,j,s){
   mode('period');split(19);z=12;spot=[i,j];
   x=Math.floor(m.clientWidth*.5)-(i+.5)*z;y=Math.floor(m.clientHeight*.5)-(j+.5)*z;
   for(const btn of document.querySelectorAll('.samples button'))btn.setAttribute('aria-pressed',btn.id===id);
-  $('explain').textContent=s;draw();
+  $('explain').textContent=s;draw();phaseReadout();
   if(m.getBoundingClientRect().bottom<200)m.scrollIntoView({block:'center'});
 }
 for(const [id,i,j,s] of [
@@ -94,6 +95,27 @@ for(const [id,i,j,s] of [
   ['p5040',2110,483,'Both paths return after even lengths. Their first simultaneous return occurs at lcm(80, 126) = 5,040.'],
   ['p128',2074,409,'The 17-step path joins the 128-step loop. The offset is not a half turn. The interval result corrects the GPU estimate of 144.']
 ])$(id).onclick=()=>locate(id,i,j,s);
+// The even scalar product evolves by (i,j) -> (i+1,j+1).
+// When the two primitive lengths differ, an odd paired time swaps them.
+let shift=1;
+function phaseReadout(){
+  if(!spot)return;
+  const [i,j]=spot, r=points.get(j*2049+Math.abs(i-2048));
+  $('phase').hidden=!r||r.a===r.b||r.a%2!==0||r.b%2!==0;
+  if($('phase').hidden)return;
+  const P=(i<2048?r.a:r.b)/2, Q=(i<2048?r.b:r.a)/2;
+  let t=0;
+  while(t*2<r.p && t%Q!==shift%Q)t+=P;
+  const intro='P = '+P+' · Q = '+Q+' scalar steps. ';
+  $('phaseResult').textContent=intro+(t*2<r.p?
+    'Same orbit. After '+(2*t).toLocaleString('en-US')+' paired updates P returns and Q advances by '+shift+' modulo '+Q+'.':
+    'Different orbit. No paired update returns P and advances Q by '+shift+' modulo '+Q+'.');
+}
+for(const n of [1,2])$('shift'+n).onclick=()=>{
+  shift=n;
+  for(const k of [1,2])$('shift'+k).setAttribute('aria-pressed',k===shift);
+  phaseReadout();
+};
 window.onresize=fit;
 mode('period');fit();
 

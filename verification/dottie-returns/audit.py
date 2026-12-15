@@ -31,6 +31,10 @@ def make():
         else:
             gpu+=w
             if original!=p: conflicts.extend([(col,row,original,p)]*w)
+    by_index={(i,j):(a,b,p) for i,j,a,b,p,_ in rows}
+    for index,expected in {(138,967):(46,84,1932), (122,398):(92,84,1932),
+                           (62,483):(80,126,5040), (26,409):(128,17,128)}.items():
+        check(by_index.get(index)==expected, "incorrect viewer landmark")
     info=dict(checked=covered,amber=amber,crosscheck=gpu,disagreement=len(conflicts),max_period=max(equiv))
     check(info==json.loads((SITE/'first-returns.json').read_text()),"count mismatch")
     print(len(rows),'stored samples,',len(freq),'clock rows,',covered,'including reflection')

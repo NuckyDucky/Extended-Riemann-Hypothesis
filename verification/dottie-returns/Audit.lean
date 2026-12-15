@@ -1,4 +1,4 @@
-import Geometry
+import Phase
 import Sample
 open Dottie
 #print axioms Dottie.projection
@@ -14,3 +14,8 @@ open Dottie
 #print axioms Dottie.no_scalar_decoder
 #print axioms Dottie.other_samples
 #print axioms Dottie.Sample.all_records
+#print axioms Dottie.family_A
+#print axioms Dottie.family_B
+#print axioms Dottie.family_B_two_orbits
+#print axioms Dottie.from_A
+#print axioms Dottie.from_B

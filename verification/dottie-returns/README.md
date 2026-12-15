@@ -15,6 +15,19 @@ The table uses zero-based columns and rows measured from the upper left of the f
 
 Across the data, **151 of 399** distinct periods with two even returns have at least two unordered decompositions. Period 120 has ten. Dropping the even restriction gives 219 of 468, but some of those differences can come from a transient. Only the even-even count supports the two scalar clocks interpretation directly. The parameter changes from point to point. The observation does not assert that two different phases on one orbit have different unordered scalar periods.
 
+## Hold P fixed and advance Q
+
+Select A or B, then choose **One scalar step** or **Two steps**. These moves change the independent scalar phases at the same parameter. They do not change the original starting cap in the image.
+
+Two paired updates advance both scalar clocks once. When their lengths differ, odd times exchange the lengths and cannot realize a shift that keeps the original ordering. To hold $P$ fixed and move $Q$ forward one scalar step, we need
+
+$$k=0 \pmod{42},\qquad k=1 \pmod{q}.$$
+
+* **A** has $q=23$. Take $k=714$, or 1,428 paired updates. In fact every combination of phases is on the same paired orbit.
+* **B** has $q=46$. No such $k$ exists. The independently shifted point has the same primitive period 1,932 on a second orbit. Moving $Q$ by two steps works at $k=462$, or 924 paired updates. The two orbits cover the whole product of the scalar cycles.
+
+[Phase.lean](Phase.lean) proves the orbit statements for the given scalar lengths, then connects them to the first-return assumptions with Dottie.from_A and Dottie.from_B. In B, the parity of the relative offset distinguishes the two orbits. This is a discrete distinction between phase choices. It does not measure a geometric distance in the parameter plane, or show that the original cap visits both cycles.
+
 ## From the original tower to a return
 
 The original [reciprocal map](../../lean/SuperZeta/Reciprocal.lean) starts at $(P,Q)=(1,1)$ and sends the pair to $(\exp(LQ),\exp(-LP))$. Follow its exponents instead of taking logarithms of observed values. The two marked strands start at $(L,0)$ and $(-L,0)$ and evolve by
@@ -51,6 +64,7 @@ For the last row of the sample table the odd offset is 17, far from the half tur
 | [Spire](Spire.lean) | Tagged lift, exact projection, reflected clock symmetry and periodicity in the project's original step |
 | [Bounds](Bounds.lean) | Derivative, overflow shortcut, and the implication from the two uniform first-return tests to capture |
 | [Geometry](Geometry.lean) | Two scalar periods on the same limiting phase, the one-step swap, and a counterexample to recovering the smaller scalar clock from the total on all positive even inputs |
+| [Phase](Phase.lean) | Reachability of independent scalar phases and the second 1,932-cycle |
 | [Sample](Sample.lean) | All 4,060 distinct triples in the stored half and the reversed inputs pass the clock formula by kernel reduction |
 | [Audit](Audit.lean) | [Transitive axioms](axioms.txt) of the audited results |
 
