@@ -133,7 +133,18 @@ function phaseReadout(){
 }
 for(const n of [1,2])$('shift'+n).onclick=()=>{shift=n;phaseReadout()};
 $('offset').oninput=()=>{shift=+$('offset').value;phaseReadout()};
-window.onresize=fit;
+// A viewport change (including mobile browser controls) must not discard
+// the selected sample, phase, or the point centered by a manual pan.
+let lastWidth=m.clientWidth,lastHeight=m.clientHeight;
+window.onresize=()=>{
+  const width=m.clientWidth,height=m.clientHeight;
+  x+=(width-lastWidth)/2;
+  y+=(height-lastHeight)/2;
+  lastWidth=width;
+  lastHeight=height;
+  if(spot)draw();
+  else fit();
+};
 mode('period');fit();
 
 // Group first returns modulo path exchange. One location per unordered pair.
