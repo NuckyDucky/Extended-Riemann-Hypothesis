@@ -1,0 +1,67 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Prime Cylinder · Beyond the cutoff</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#09121f;color:#f5f7fa;font:16px/1.5 "Segoe UI",sans-serif;max-width:1280px;padding:34px 5% 50px;font-variant-numeric:tabular-nums}
+header,nav,.row,.stats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,52px);letter-spacing:-1.5px;font-weight:600}h2{font-size:20px;font-weight:600}small,header{font:600 12px/1.5 "Segoe UI";letter-spacing:1.6px;text-transform:uppercase;color:#8fabc3}
+header{border-bottom:1px solid #2a3c53;padding-bottom:12px;margin-bottom:18px;color:#58e2c8}p{color:#b5c7db;max-width:920px}button{font:inherit;cursor:pointer;color:#cbd5e0;border:1px solid #39526d;background:transparent;padding:6px 14px;border-radius:5px}button:hover{border-color:white}button[aria-pressed=true]{color:#081423;background:#93e9de;border-color:#93e9de}
+section{margin:24px auto 14px;background:#0e1c2d;padding:18px 24px;border:1px solid #253850;border-radius:12px}nav{margin:0 0 8px}label{color:#adbed2}input{accent-color:#58e2c8}canvas{width:100%;display:block;height:320px;touch-action:pan-y}#read{font:14px Consolas,monospace;color:#bdcce2;min-height:26px}
+.stats{padding-top:14px;margin-top:10px;border-top:1px solid #30425a}.stats strong{display:block;font-size:24px;font-weight:500}
+#bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px;margin:14px 0}#bank button{font:14px Consolas,monospace;padding:8px 4px;color:#93a5ba}#bank button[aria-pressed=true]{color:#ffd17b;background:#302c28;border-color:#9c783d}
+#tail{font-size:14px}#controls{font-size:14px}#controls button{padding:4px 9px}#modes{display:flex;gap:6px}.dot{font-size:15px}footer{margin-top:20px;color:#96acc4;font-size:14px}
+@media(max-width:650px){body{padding:16px 3%}section{padding:12px}canvas{height:270px}button{font-size:14px;padding:5px 9px}.stats strong{font-size:20px}small{font-size:10px}}
+</style>
+<header><span>ERH &nbsp; / &nbsp; Prime Cylinder</span><span>X³ − X − 1 &nbsp; · &nbsp; Δ = −23</span></header>
+<h1>Beyond the cutoff</h1>
+<p>We used the triangle’s moves below 2²⁵ to find 42 frequencies. The plot starts at 2²⁶, where the forecast meets a new stretch of primes. Switch off a frequency to see what it contributes.</p>
+<section>
+<nav><div id=modes><button id=raw aria-pressed=true>Sharp cutoff</button><button id=soft aria-pressed=false>Smoothed</button></div>
+<div class=dot><span style="color:#5ddfd5">━ Measured</span> &nbsp; <span style="color:#ffbe54">┄ Forecast</span> &nbsp; <label style="color:#d69ce7"><input type=checkbox id=random>Scrambled</label></div></nav>
+<canvas id=chart tabindex=0 aria-label="Signed area versus log base two of cutoff. Left and right arrows move the reading."></canvas>
+<div id=read></div><div class=stats></div></section>
+<div class=row><h2 id=active></h2><div id=controls><button id=all>All 42</button> <button id=five>First five</button> <button id=none>None</button></div></div>
+<div id=bank></div><p id=tail></p>
+<footer>Signed area is S(x) / √x. Each doubling has 128 readings. Smoothing applies a Gaussian with σ = 0.10 in natural log cutoff, truncated at ±0.6. Only complete windows appear. The power and gamma corrections stay on. The phase scramble uses all 42 waves. All data are local.</footer>
+<script>
+const [freq,rawData,smoothData,count]=/*DATA*/;
+const $=s=>document.querySelector(s),on=freq.map(()=>true),ctx=$('canvas').getContext('2d')
+let smooth=false,x=-1,points=[],A=0,B=1,width=0,lo,hi
+const set=(el,v)=>el.setAttribute('aria-pressed',v)
+function update(){
+ points=(smooth?smoothData:rawData).map(r=>[r[0],r[1],r[2]+on.reduce((s,b,i)=>s+(b?r[i+4]:0),0),r[3]])
+ const n=points.length,mean=j=>points.reduce((s,r)=>s+r[j],0)/n,a=mean(1),b=mean(2)
+ let yy=0,zz=0,yz=0,e=0,k=0
+ for(let [,y,z] of points){yy+=(y-a)**2;zz+=(z-b)**2;yz+=(y-a)*(z-b);e+=(y-z)**2;k+=y*z>0}
+ $('.stats').innerHTML=[['Correlation',(yz/Math.sqrt(yy*zz)).toFixed(5)],['Correct signs',k+' / '+n],['RMS error',Math.sqrt(e/n).toFixed(5)],['Explained variance R²',(1-e/yy).toFixed(5)]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')
+ $('#active').textContent=on.filter(Boolean).length+' of 42 frequencies'
+ $('#tail').textContent=count.toLocaleString('en-US')+' prime moves checked against the eta construction. Each button shows a positive height rounded to four decimal places.'
+ set($('#raw'),!smooth);set($('#soft'),smooth)
+ Array.from($('#bank').children).forEach((el,i)=>set(el,on[i]))
+ x=Math.min(x,n-1);draw()
+}
+function draw(){
+ const c=$('canvas'),w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1
+ c.width=w*d;c.height=h*d;ctx.scale(d,d)
+ const l=42,r=w-12,t=24,b=h-42,cols=$('#random').checked?[3,1,2]:[1,2]
+ lo=points[0][0];hi=points.at(-1)[0];width=r-l
+ const values=points.flatMap(row=>cols.map(j=>row[j]))
+ A=Math.floor(Math.min(0,...values)*2)/2;B=Math.ceil(Math.max(...values)*2)/2
+ const X=v=>l+(v-lo)*width/(hi-lo),Y=v=>b-(v-A)*(b-t)/(B-A)
+ function line(a,b,c,d,col){ctx.beginPath();ctx.strokeStyle=col;ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+ ctx.font='12px Segoe UI';ctx.fillStyle='#a6bed7';ctx.textAlign='right'
+ for(let y=A;y<=B;y+=(B-A>4?1:.5)){let v=Y(y);line(l,v,r,v,y?'#23364c':'#7190aa');ctx.fillText(y.toFixed(1),l-6,v+4)}
+ ctx.textAlign='center'
+ for(let u=Math.ceil(lo);u<hi;u+=w<550?2:1){line(X(u),t,X(u),b,'#25374a');ctx.fillText(u,X(u),b+16)}
+ ctx.fillText('log₂ x',w/2,h-6);ctx.textAlign='left';ctx.fillText('S(x) / √x',l,14)
+ for(let j of cols){ctx.beginPath();ctx.lineWidth=j===1?2:1.8;ctx.setLineDash(j===2?[6,4]:[]);ctx.strokeStyle=['','#5ddfd5','#ffbe54','#d69ce7'][j];points.forEach((row,i)=>ctx[i?'lineTo':'moveTo'](X(row[0]),Y(row[j])));ctx.stroke()}
+ ctx.setLineDash([]);ctx.lineWidth=1
+ if(x<0)x=Math.floor(points.length/2)
+ let [v,y,z]=points[x];line(X(v),t,X(v),b,'#e0edf588')
+ $('#read').textContent='x ≈ '+Math.round(2**v).toLocaleString('en-US')+'   ·   measured '+y.toFixed(5)+'   ·   forecast '+z.toFixed(5)+'   ·   error '+(z-y).toFixed(5)
+}
+freq.forEach((g,i)=>{let el=document.createElement('button');el.textContent=g.toFixed(4);el.title='γ = '+g;el.onclick=()=>{on[i]=!on[i];update()};$('#bank').append(el)})
+for(const [id,n] of [['all',42],['five',5],['none',0]])$('#'+id).onclick=()=>{freq.forEach((_,i)=>on[i]=i<n);update()}
+$('#soft').onclick=()=>{smooth=true;update()};$('#raw').onclick=()=>{smooth=false;update()};$('#random').onchange=draw
+$('canvas').onpointermove=e=>{x=Math.min(points.length-1,Math.max(0,Math.round((e.offsetX-42)/width*(points.length-1))));draw()}
+$('canvas').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();x=Math.max(0,Math.min(points.length-1,x+(e.key==='ArrowLeft'?-1:1)));draw()}}
+window.onresize=draw;update()
+</script></html>

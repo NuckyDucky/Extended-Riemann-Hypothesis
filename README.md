@@ -8,6 +8,12 @@ We also show that [ERH is equivalent to a condition on finite polynomials][crite
 
 [Read the proof][guide] · [How the cylinder tests four sites](verification/cylinder-crossing/README.md) · [See the matrix calculation][matrix] · [Explore the full research notes](docs/RESEARCH.md)
 
+## Explore the mathematics
+
+Open the [Prime Cylinder notebook](wolfram/Notebooks/PrimeCylinder.nb) in a Wolfram 15 notebook front end. Compare cutoffs **829** and **830** to see the signed area reverse while the ordered triangle stays fixed. The [Wolfram guide](wolfram/README.md) connects the numerical readings to their Lean definitions and explains the scope of each check.
+
+[Browser figure](docs/figures/sextic-cylinder-2026-12-02.html) · [Wolfram source](wolfram/Kernel/PrimeCylinder.wl) · [Exact calculations](wolfram/Kernel/ERH.wl) · [Verification records](wolfram/Verification/README.md)
+
 ## Final Lean verification
 
 [The theorem][proof] has no extra hypotheses. Lean 4.35.0 [replayed it from an empty kernel][log] at trust level zero with no `sorryAx`.
