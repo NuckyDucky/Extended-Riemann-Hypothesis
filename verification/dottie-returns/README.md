@@ -1,0 +1,94 @@
+# Two clocks inside the Dottie Spire
+
+[Open the 4K atlas](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/) · [Original render](../../site/widgets/dottie-spire/original.png) · [Refined render](../../site/widgets/dottie-spire/refined.png) · [Recovery map](../../site/widgets/dottie-spire/recovery.png)
+
+**The paired period alone loses information about the two scalar orbits.** In the viewer choose **1,932 A**, then **1,932 B**. Both return after 1,932 updates. In A the two scalar periods are 42 and 23. In B they are 42 and 46. Advancing by one step exchanges the two scalar periods. No choice of starting phase can turn one unordered pair into the other.
+
+The table uses zero-based columns and rows measured from the upper left of the full image. The calculation uses binary64 parameters, with the right half sampled by NumPy linspace. Read the integers in this table to reproduce the exact inputs instead of retyping the rounded coordinates in the viewer.
+
+| Sample | Column, row | Directed first returns (+, −) | Paired period | Two-step periods (P, Q) |
+|---|---|---|---|---|
+| A | 2186, 967 | 46, 84 | 1932 | 42, 23 |
+| B | 2170, 398 | 92, 84 | 1932 | 42, 46 |
+| Long return | 2110, 483 | 80, 126 | 5040 | 63, 40 |
+| Disagreement | 2074, 409 | 128, 17 | 128 | mixed case |
+
+Across the data, **151 of 399** distinct periods with two even returns have at least two unordered decompositions. Period 120 has ten. Dropping the even restriction gives 219 of 468, but some of those differences can come from a transient. Only the even-even count supports the two scalar clocks interpretation directly. The parameter changes from point to point. The observation does not assert that two different phases on one orbit have different unordered scalar periods.
+
+## From the original tower to a return
+
+The original [reciprocal map](../../lean/SuperZeta/Reciprocal.lean) starts at $(P,Q)=(1,1)$ and sends the pair to $(\exp(LQ),\exp(-LP))$. Follow its exponents instead of taking logarithms of observed values. The two marked strands start at $(L,0)$ and $(-L,0)$ and evolve by
+
+$$R(K,E)=(-K,K\exp E).$$
+
+The ordered map applies $R$ to each strand and exchanges their slots. The first strand starts at $Q$, so the order of the scalar periods reverses in the table. Equality after exponentiation determines the entire next lifted state. This is why projection preserves the primitive period on a periodic orbit even though the complex exponential itself is many-to-one.
+
+For $E=a+ib$ the sign of the next real coordinate comes from a bounded calculation,
+
+$$\Re(K\exp E)=e^a H,\qquad H=\Re K\cos b-\Im K\sin b.$$
+
+When $a\ge700$ and $H\le-10^{-100}$, the next real coordinate lies below $-(a+10^6+4116)$. The following exponential returns to a tiny box near zero. [Dottie.shortcut](Bounds.lean) in namespace Dottie also accounts for the gain or loss accumulated before the jump. The CPU can use this bound without expanding the tower. The GPU pass uses a separate numerical shortcut with FP64 guards.
+
+For each initial sign, the interval pass checks a square $D$ about zero of coordinate radius $2^{12-p}$, using $p=192,1152,4096$ bits in turn. It tracks the entire starting box, excludes every intermediate visit to the box, checks strict return, and bounds the log derivative above by a negative number. Each derivative factor has modulus $|K|\exp(\Re E)$. The bound is uniform in the initial exponent for one fixed parameter. The contraction theorem gives an attracting periodic orbit. The marked starting cap can approach it asymptotically.
+
+## How the clock is read
+
+| First returns | Period rule |
+|---|---|
+| Both even | The least common multiple. Both paths keep their signs. |
+| Both odd and equal | The common length. The two paths exchange simultaneously. |
+| Both odd and unequal | The sum. Both directed arcs must be traversed. |
+| Even length $r$, odd length $o$ | The odd path joins the even loop. A half turn suffices exactly when $2(o\bmod r)=r$. Otherwise the period is $r$. |
+
+For the last row of the sample table the odd offset is 17, far from the half turn of 64. The FP64 candidate of 144 and its reflection are the two disagreements among 83,977 overlap locations. Both readings are retained. At the original point, the full GPU search had stopped before the Triton pass.
+
+## What Lean checked
+
+| File | Result |
+|---|---|
+| [ReturnClocks](ReturnClocks.lean) | Minimality for independent loops, an exchanged pair, and a single loop with an offset |
+| [Capture](Capture.lean) | Closed contracting arcs give a limiting phase along a positive stride of the marked pair |
+| [Spire](Spire.lean) | Tagged lift, exact projection, reflected clock symmetry and periodicity in the project's original step |
+| [Bounds](Bounds.lean) | Derivative, overflow shortcut, and the implication from the two uniform first-return tests to capture |
+| [Geometry](Geometry.lean) | Two scalar periods on the same limiting phase, the one-step swap, and a counterexample to recovering the smaller scalar clock from the total on all positive even inputs |
+| [Sample](Sample.lean) | All 4,060 distinct triples in the stored half and the reversed inputs pass the clock formula by kernel reduction |
+| [Audit](Audit.lean) | [Transitive axioms](axioms.txt) of the audited results |
+
+**Proof boundary.** Dottie.conclusion assumes the two analytic Test propositions. The concrete complex enclosures are checked by [a separate FLINT replay](interval_replay.py). Lean does not check FLINT, binary64 rounding, the renderer, or the table decoder. The unconditional finite calculation Dottie.Sample.all_records checks integer arithmetic on the generated table. The Python audit binds that table to the viewer records. No conclusion about an entire parameter pixel follows from its center. This is a dynamics experiment separate from the ERH theorem and its dependencies.
+
+## Repeat the checks
+
+Run from the repository root. The first command uses only Python's standard library. For the second and third use Python 3.12 with the indicated wheels.
+
+~~~sh
+python verification/dottie-returns/audit.py
+python -m pip install numpy==2.5.5 python-flint==0.9.0
+python verification/dottie-returns/interval_replay.py --examples
+python verification/dottie-returns/interval_replay.py --workers 4
+~~~
+
+Use the pinned Lean 4.35.0 toolchain and mathlib revision 56a005855ea17e0b0958f73ec801ae140b0a1679. The verification script builds fresh objects in a temporary directory, compares the axiom output and optionally replays Audit including its imports from an empty environment.
+
+~~~sh
+lake exe cache get Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Dynamics.PeriodicPts.Defs Mathlib.Topology.MetricSpace.Contracting Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Analysis.Complex.ExponentialBounds
+lake env python verification/dottie-returns/verify.py --fresh
+~~~
+
+[Local replay record](replay.txt) · [Source and asset hashes](hashes.txt) · [Hosted workflow](../../.github/workflows/dottie-returns.yml)
+
+## Render again
+
+On Windows x64 with Python 3.12 and a compatible NVIDIA GPU, use an isolated Python environment. The first run compiles the Triton kernel. The output directory must be new. The headless renderer uses the same kernels as the lab. No GPU is needed for the online viewer or the proof checks.
+
+~~~sh
+python -m pip install -r verification/dottie-returns/renderer/requirements.txt
+python verification/dottie-returns/renderer/render_spire.py Spire4K --width 4097
+~~~
+
+The new period.png corresponds to the published refined.png. The published recovery map marks both conflicting samples white. FP64 candidates can vary by device. The numerical arrays and the alternate GPU readings are retained in the new output. The Python script audit.py --generate only regenerates the Lean arithmetic table from the published arcs.js.
+
+The grid spans $[-0.14,0.14]\times[0.505,0.745]$. The half grid includes the center column. Left-side data use reflection $L\mapsto-\overline L$ and exchange the directed lengths. The viewer's arcs.js contains base64 records of six signed little-endian 16-bit integers, in order of column offset from center, row, plus length, minus length, minimal period and earlier code. A prior code of −6 denotes an interval return multiple. A positive prior code records a GPU candidate.
+
+Of 14,388,664 locations, the initial render left 1,506,879 unresolved. The new GPU pass produced 388,322 additional candidates. The CPU found return multiples at 128,788 additional locations, of which 128,628 passed the minimality checks. A further 507,452 have one returning path only. The remaining 482,317 have neither a new period nor a partial return. A resource limit gives no evidence of escape.
+
+[Original counts](../../site/widgets/dottie-spire/counts.json) · [First-return counts](../../site/widgets/dottie-spire/first-returns.json)

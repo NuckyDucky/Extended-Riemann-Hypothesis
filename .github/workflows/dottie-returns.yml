@@ -1,0 +1,45 @@
+name: Dottie Spire returns
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'verification/dottie-returns/**'
+      - 'site/widgets/dottie-spire/**'
+      - 'lean/SuperZeta/Reciprocal.lean'
+      - '.github/workflows/dottie-returns.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.11'
+      - name: Decode viewer records and verify published hashes
+        run: |
+          python verification/dottie-returns/audit.py
+          sha256sum -c verification/dottie-returns/hashes.txt
+      - name: Replay the interval tests on the computed half
+        run: |
+          python -m pip install --only-binary=:all: numpy==2.5.5 python-flint==0.9.0
+          python verification/dottie-returns/interval_replay.py --workers 3
+      - name: Install Lean 4.35.0
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned mathematical dependencies
+        run: |
+          lake exe cache get Mathlib.Analysis.SpecialFunctions.ExpDeriv Mathlib.Dynamics.PeriodicPts.Defs Mathlib.Topology.MetricSpace.Contracting Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.MeanValue Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Analysis.Complex.ExponentialBounds
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+      - name: Compile the proofs and replay in a fresh kernel
+        run: lake env python verification/dottie-returns/verify.py --fresh

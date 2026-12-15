@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dottie Spire · Ordered returns</title>
+<meta name="description" content="Compare two renders of the same Dottie Spire. Inspect the two directed first returns behind an attracting period.">
+<link rel="stylesheet" href="view.css">
+</head>
+<body>
+<header><div><a href="../../lab/">← Research lab</a> <span> / &nbsp; Reciprocal tetration</span></div>
+<a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/main/verification/dottie-returns">Source &amp; Lean proofs ↗</a></header>
+<main>
+<section>
+<div class="tools">
+ <nav aria-label="Right image"><button id="period" aria-pressed="true">Period</button><button id="recovery" aria-pressed="false">Recovery</button></nav>
+ <nav aria-label="Magnification"><button id="fit">Fit</button><button id="one">1:1</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></nav>
+</div>
+<div id="stage" tabindex="0" aria-label="Spire image. Drag to pan, use the mouse wheel to zoom, or use the controls above.">
+ <img id="before" src="original.png" alt="Original CUDA period map">
+ <div id="right"><img id="after" src="refined.png" alt="Hybrid period map"></div>
+ <b id="a">Original</b><b id="b">Triton + CPU</b>
+ <i id="mark" hidden></i>
+ <div id="bar" role="slider" tabindex="0" aria-label="Original share" aria-valuenow="32" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+<output id="probe">Drag the divider to compare · Scroll to zoom · Drag to pan</output>
+</section>
+<aside>
+<div class="eyebrow">4097 × 3512 &nbsp; / &nbsp; 4K atlas</div>
+<h1>Dottie Spire</h1>
+<p>The two paths of the reciprocal tower can return at different times. See how their order determines the period of the pair.</p>
+<h2>Jump to a sample</h2>
+<div class="samples">
+<button id="p1932"><strong>1,932 &nbsp; A</strong>46 &amp; 84</button>
+<button id="p1932b"><strong>1,932 &nbsp; B</strong>92 &amp; 84</button>
+<button id="p5040"><strong>5,040</strong>80 &amp; 126</button>
+<button id="p128"><strong>144 → 128</strong>128 &amp; 17</button>
+</div>
+<div id="explain" role="status">Compare A and B. Their paired periods match, but one scalar period doubles from 23 to 46. The other stays at 42.</div>
+<h2>Same period, different paths</h2>
+<div id="selector"><select id="periods" aria-label="Paired period with multiple even decompositions"></select>
+<button id="prev" aria-label="Previous return pair">←</button><button id="next" aria-label="Next return pair">→</button>
+<button id="mirror" title="Reflect across the imaginary axis and exchange paths">Mirror</button></div>
+<button id="visit">Explore period 120</button>
+<h2>Reading the image</h2>
+<div class="key" id="key"></div>
+<p class="note">The right half was computed and reflected with the paths exchanged. Lean checks the mathematical rule. FLINT interval calculations supply the first returns at sampled inputs. Other cycle colors are numerical estimates.</p>
+<footer><a href="refined.png">Full image</a> · <a href="original.png">Original</a> · <a href="counts.json">Counts</a> · <a href="first-returns.json">Audit</a></footer>
+</aside>
+</main>
+<script src="arcs.js"></script><script src="view.js"></script>
+</body></html>

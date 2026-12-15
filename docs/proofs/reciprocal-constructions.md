@@ -104,6 +104,12 @@ Their mean is $m=(Q-P)/2$ and their half-difference is $a=(Q+P)/2$. Thus $Q=m+a$
 
 <a name="fig-3"></a>**Fig. 3. Paired periods near the Dottie fold.** At each complex logarithm $L$ I iterate from $(1,1)$, using four color samples per pixel. Blue identifies a fixed pair. The other period colors distinguish returns after 2 through 256 updates. The right panel enlarges the white rectangle around the fold $L_*$ (white dot), where neighboring parameters can give different return periods. Gray marks no period detected in 8,000 updates, dark navy an arithmetic limit, and purple a phase-precision limit. [Layer 4 survey and color key](../../archive/2026-11-18-research-figures-v001/README.md#the-dottie-spire) · [Derivation of the fold](#user-content-read-dottie-spire)
 
+[![Hybrid 4K Dottie Spire](../../site/widgets/dottie-spire/refined-preview.png)](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)
+
+**[Explore the recovered bands](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)** · [Lean and interval checks](../../verification/dottie-returns/README.md)
+
+The newer atlas uses one sampled parameter at each location. Two pairs of directed returns, $(46,84)$ and $(92,84)$, give the same period of $1,932$ while the two-step scalar periods change from $(42,23)$ to $(42,46)$. The unordered scalar periods survive a change of phase. The original figure above retains its own sampling convention.
+
 <div><a name="the-complex-two-base-family"></a></div>
 
 ### The complex two-base family

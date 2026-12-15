@@ -14,6 +14,12 @@ Open the [Prime Cylinder notebook](wolfram/Notebooks/PrimeCylinder.nb) in a Wolf
 
 [Browser figure](docs/figures/sextic-cylinder-2026-12-02.html) · [Wolfram source](wolfram/Kernel/PrimeCylinder.wl) · [Exact calculations](wolfram/Kernel/ERH.wl) · [Verification records](wolfram/Verification/README.md)
 
+[![Dottie Spire, reconstructed from ordered returns](site/widgets/dottie-spire/refined-preview.png)](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)
+
+**[Explore the Dottie Spire in 4K](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)** · [Reproduce the image and check the Lean theorems](verification/dottie-returns/README.md)
+
+Two pairs of directed returns, $(46,84)$ and $(92,84)$, give the same period of $1{,}932$. Their two-step scalar periods differ. Lean proves the return rule and checks the recorded arithmetic. Independent interval computations supply the sample evidence. This experiment is separate from the ERH verification below.
+
 ## Final Lean verification
 
 [The theorem][proof] has no extra hypotheses. Lean 4.35.0 [replayed it from an empty kernel][log] at trust level zero with no `sorryAx`.

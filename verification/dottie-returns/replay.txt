@@ -1,0 +1,31 @@
+Dottie Spire local verification | 2026-12-15
+Lean 4.35.0, Windows x86_64, eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+The local run supplied the pinned package directories via LEAN_PATH.
+
+Run 1. Sequential compilation of SuperZeta.Reciprocal, ReturnClocks, Capture,
+Spire, Bounds, Geometry, Sample and Audit. The last command was
+lean -j4 -DwarningAsError=true -o Audit.olean Audit.lean
+Exit 0. Exact output in axioms.txt.
+leanchecker --fresh --verbose Audit
+replaying Audit with --fresh
+Exit 0. This replays imported and local declarations into a fresh kernel.
+
+Run 2. Separate clean build in a temporary directory with verify.py.
+PASS clean Lean build and axiom comparison
+Exit 0. This run did not repeat --fresh.
+
+Independent numerical evidence (outside Lean)
+Python 3.12.11 / python-flint 0.9.0 / numpy 2.5.5
+interval_replay.py, exact binary64 input, count per precision in bits
+{"192": 83263, "1152": 16472, "4096": 6704, "0": 0}
+106439 stored locations checked. Zero inconclusive results in this subset.
+The two FP64 disagreements on the full grid are at row 409, columns
+2022 and 2074, FP64 144 versus interval 128. They are a reflection pair.
+
+Independent rerender from the published renderer on RTX 4070 Ti SUPER
+4097 by 3512, 122.25 s. Original, refined, refined preview and arcs.js
+byte-identical to saved data. Recovery map differed from the earlier map
+only at the two disagreement locations. The updated recovery map and
+timings are published. This comparison does not certify floating-point
+results or turn the analytic hypotheses into Lean proofs.

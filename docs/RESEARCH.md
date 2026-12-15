@@ -369,6 +369,12 @@ On the positive imaginary $L$ axis, two fixed branches meet at $L_*=i e^{-\sin d
 
 The horizontal and vertical axes are the real and imaginary parts of $L$. For each sampled $L$ I start at $(1,1)$. Blue marks a numerically detected fixed pair, the other period colors mark returns after 2 through 256 updates, and gray means no period was assigned in 8,000 updates. The right panel enlarges the dashed box. The white dot is the exact fold $L_*=i e^{-\sin d}\simeq0.509864i$. The marked orbit for the Mellin height is verified separately. [Figure and color key](../docs/proofs/reciprocal-constructions.md#fig-3) · [Plot coordinates](../tools/figures/proof-archived-figures.py#L113) · [Marked orbit replay](../verification/dottie-height/README.md)
 
+[![Hybrid 4K Dottie Spire](../site/widgets/dottie-spire/refined-preview.png)](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)
+
+**[Explore the recovered bands](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)** · [Lean and interval checks](../verification/dottie-returns/README.md)
+
+The newer atlas uses one sampled parameter at each location. Two pairs of directed returns, $(46,84)$ and $(92,84)$, give the same period of $1,932$ while the two-step scalar periods change from $(42,23)$ to $(42,46)$. The unordered scalar periods survive a change of phase. The original figure above retains its own sampling convention.
+
 ### Ordered exponential stages
 
 A sign word is a finite list $(\varepsilon_1,\ldots,\varepsilon_n)$ with each $`\varepsilon_j\in\{-1,+1\}`$. Stage $j$ acts by $z\mapsto\exp(\varepsilon_j Lz)$, with bases $e^L$ and $e^{-L}$. I apply the stages in chronological order, starting with $\varepsilon_1$. Two updates of $F_L$ give the word $(-,+)$ on $P$ and $(+,-)$ on $Q$. [Sign words and two paired updates in Lean](../stable-ports/lean/SuperZeta/SignWords.lean#L13)
