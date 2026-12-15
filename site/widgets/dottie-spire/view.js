@@ -90,6 +90,7 @@ function locate(id,i,j,s){
   if(m.getBoundingClientRect().bottom<200)m.scrollIntoView({block:'center'});
 }
 for(const [id,i,j,s] of [
+  ['p32',2163,379,'Hold P fixed and slide Q through its 64 phases. The orbit repeats every 32 positions. Each of the 32 orbits has period 128.'],
   ['p1932',2186,967,'A · The two-step scalar periods are 42 and 23. The combined period is lcm(46, 84) = 1,932. Compare B.'],
   ['p1932b',2170,398,'B · The scalar periods are 42 and 46. Doubling the second one leaves lcm(92, 84) at 1,932.'],
   ['p5040',2110,483,'Both paths return after even lengths. Their first simultaneous return occurs at lcm(80, 126) = 5,040.'],
@@ -104,18 +105,25 @@ function phaseReadout(){
   $('phase').hidden=!r||r.a===r.b||r.a%2!==0||r.b%2!==0;
   if($('phase').hidden)return;
   const P=(i<2048?r.a:r.b)/2, Q=(i<2048?r.b:r.a)/2;
+  shift=Math.min(shift,Q);
+  $('offset').max=Q;
+  $('offset').value=shift;
+  $('shiftLabel').textContent=shift+' / '+Q;
+  for(const k of [1,2]){
+    $('shift'+k).disabled=k>Q;
+    $('shift'+k).setAttribute('aria-pressed',k===shift);
+  }
+  let g=P,b=Q;
+  while(b)[g,b]=[b,g%b];
   let t=0;
   while(t*2<r.p && t%Q!==shift%Q)t+=P;
-  const intro='P = '+P+' · Q = '+Q+' scalar steps. ';
+  const intro='P = '+P+' · Q = '+Q+' · Orbit '+(shift%g+1)+' of '+g+'. ';
   $('phaseResult').textContent=intro+(t*2<r.p?
     'Same orbit. After '+(2*t).toLocaleString('en-US')+' paired updates P returns and Q advances by '+shift+' modulo '+Q+'.':
     'Different orbit. No paired update returns P and advances Q by '+shift+' modulo '+Q+'.');
 }
-for(const n of [1,2])$('shift'+n).onclick=()=>{
-  shift=n;
-  for(const k of [1,2])$('shift'+k).setAttribute('aria-pressed',k===shift);
-  phaseReadout();
-};
+for(const n of [1,2])$('shift'+n).onclick=()=>{shift=n;phaseReadout()};
+$('offset').oninput=()=>{shift=+$('offset').value;phaseReadout()};
 window.onresize=fit;
 mode('period');fit();
 

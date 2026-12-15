@@ -18,9 +18,25 @@ Exit 0. This run did not repeat --fresh.
 
 Phase extension
 Lean 4.35.0 compiled Phase.lean and the extended Audit.lean with
--DwarningAsError=true, exit 0. The final five lines of axioms.txt cover
+-DwarningAsError=true, exit 0. Lines 14 through 18 of axioms.txt cover
 the phase extension. The hosted Dottie Spire returns workflow replays
 the combined Audit module for each push that touches the proof.
+
+At 5449c3cfae271e85549e8dfb4cdfff90b2a35143
+The local fresh replay of Phase and Audit exited 0. Hosted replay
+https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/49569172935
+also passed.
+
+Phase partition extension
+Run 1. Compile Classes and Audit, then replay the combined Audit.
+leanchecker --fresh --verbose Audit
+replaying Audit with --fresh
+Exit 0. Lines 19 through 21 of axioms.txt cover the new results.
+Run 2. Separate clean build in a temporary directory with verify.py.
+PASS clean Lean build and axiom comparison
+Exit 0. This run did not repeat --fresh.
+The five --examples records independently passed interval_replay.py.
+The 32-orbit example (115,379,128,64,128,-6) passed at 1152 bits.
 
 Independent numerical evidence (outside Lean)
 Python 3.12.11 / python-flint 0.9.0 / numpy 2.5.5

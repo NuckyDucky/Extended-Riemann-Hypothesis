@@ -1,5 +1,6 @@
 """Bind the published binary point table to an exact Lean arithmetic test."""
 from pathlib import Path
+from math import gcd
 import argparse,base64,collections,hashlib,json,struct
 
 HERE=Path(__file__).resolve().parent
@@ -33,7 +34,7 @@ def make():
             if original!=p: conflicts.extend([(col,row,original,p)]*w)
     by_index={(i,j):(a,b,p) for i,j,a,b,p,_ in rows}
     for index,expected in {(138,967):(46,84,1932), (122,398):(92,84,1932),
-                           (62,483):(80,126,5040), (26,409):(128,17,128)}.items():
+                           (115,379):(128,64,128), (62,483):(80,126,5040), (26,409):(128,17,128)}.items():
         check(by_index.get(index)==expected, "incorrect viewer landmark")
     info=dict(checked=covered,amber=amber,crosscheck=gpu,disagreement=len(conflicts),max_period=max(equiv))
     check(info==json.loads((SITE/'first-returns.json').read_text()),"count mismatch")
@@ -48,6 +49,10 @@ def make():
         if a%2==b%2==0: even[p].add(tuple(sorted((a,b))))
     print('Even paths',len(even),'periods,',sum(len(v)>1 for v in even.values()),'with multiple unordered pairs')
     print('Period 120',sorted(even[120]))
+    splits=[gcd(a//2,b//2) for pairs in even.values() for a,b in pairs if a!=b]
+    summary=(len(splits),sum(s>1 for s in splits),max(splits))
+    print('Unequal pairs, split pairs, most orbits',summary)
+    check(summary==(693,273,32),'phase counts changed')
     result=['import Spire','','-- Generated from the six signed little-endian 16-bit fields per record of arcs.js.',
             '-- SHA256 (decoded records) '+hashlib.sha256(raw).hexdigest(),
             'namespace Dottie.Sample','set_option maxRecDepth 4000','set_option maxHeartbeats 3000000',

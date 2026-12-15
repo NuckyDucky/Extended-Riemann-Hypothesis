@@ -1,4 +1,4 @@
-import Phase
+import Classes
 import Sample
 open Dottie
 #print axioms Dottie.projection
@@ -19,3 +19,6 @@ open Dottie
 #print axioms Dottie.family_B_two_orbits
 #print axioms Dottie.from_A
 #print axioms Dottie.from_B
+#print axioms Dottie.Clocks.relative
+#print axioms Dottie.Clocks.partition
+#print axioms Dottie.thirty_two

@@ -54,8 +54,8 @@ def main():
     args=ap.parse_args()
     rows=records()
     if args.examples:
-        rows=[r for r in rows if r[:2] in [(62,483),(138,967),(26,409),(122,398)]]
-        if len(rows)!=4: raise RuntimeError("missing reference points")
+        rows=[r for r in rows if r[:2] in [(115,379),(62,483),(138,967),(26,409),(122,398)]]
+        if len(rows)!=5: raise RuntimeError("missing reference points")
     counts={k:0 for k in (192,1152,4096,0)}
     with ProcessPoolExecutor(args.workers) as pool:
         for row,prec in zip(rows,pool.map(verify,rows,chunksize=64)):

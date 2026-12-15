@@ -11,6 +11,7 @@ The table uses zero-based columns and rows measured from the upper left of the f
 | A | 2186, 967 | 46, 84 | 1932 | 42, 23 |
 | B | 2170, 398 | 92, 84 | 1932 | 42, 46 |
 | Long return | 2110, 483 | 80, 126 | 5040 | 63, 40 |
+| 32 orbits | 2163, 379 | 128, 64 | 128 | 32, 64 |
 | Disagreement | 2074, 409 | 128, 17 | 128 | mixed case |
 
 Across the data, **151 of 399** distinct periods with two even returns have at least two unordered decompositions. Period 120 has ten. Dropping the even restriction gives 219 of 468, but some of those differences can come from a transient. Only the even-even count supports the two scalar clocks interpretation directly. The parameter changes from point to point. The observation does not assert that two different phases on one orbit have different unordered scalar periods.
@@ -27,6 +28,18 @@ $$k=0 \pmod{42},\qquad k=1 \pmod{q}.$$
 * **B** has $q=46$. No such $k$ exists. The independently shifted point has the same primitive period 1,932 on a second orbit. Moving $Q$ by two steps works at $k=462$, or 924 paired updates. The two orbits cover the whole product of the scalar cycles.
 
 [Phase.lean](Phase.lean) proves the orbit statements for the given scalar lengths, then connects them to the first-return assumptions with Dottie.from_A and Dottie.from_B. In B, the parity of the relative offset distinguishes the two orbits. This is a discrete distinction between phase choices. It does not measure a geometric distance in the parameter plane, or show that the original cap visits both cycles.
+
+## How many orbits have the same period?
+
+Choose **32 orbits · period 128**. Keep P fixed and drag the Q slider. At shift 1 the pair moves to a different orbit. At shift 32 it is back on the original orbit, 64 paired updates further along. At shift 64 it is back at the starting point. These are independent phase choices on the limiting scalar cycles. The picture marks one parameter throughout.
+
+For positive unequal scalar periods $p,q$, label a phase choice by $(i,j)$ and write $g=\gcd(p,q)$. Each pair of updates increments both indices, so $j-i$ modulo $g$ stays fixed. Odd times swap the unequal periods. Conversely, the Chinese remainder theorem gives a common time whenever two relative offsets agree modulo $g$. Thus the product of the two phase sets meets exactly
+
+$$g=\gcd(p,q)\quad\text{paired orbits, each of primitive period}\quad 2\operatorname{lcm}(p,q).$$
+
+[Clocks.partition](Classes.lean) proves this rule. The viewer numbers the residues from 1 through $g$, starting at relative offset zero. The theorem Dottie.thirty_two uses the directed return hypotheses 128 and 64 to give 32 pairwise disjoint cycles. It makes no claim about other cycles outside this product or the size of their basins.
+
+Of 693 distinct unordered unequal pairs of even returns in the table, 273 give more than one orbit. The largest value of $g$ in that sample is 32. These counts are over return pairs, not the area of the image.
 
 ## From the original tower to a return
 
@@ -65,6 +78,7 @@ For the last row of the sample table the odd offset is 17, far from the half tur
 | [Bounds](Bounds.lean) | Derivative, overflow shortcut, and the implication from the two uniform first-return tests to capture |
 | [Geometry](Geometry.lean) | Two scalar periods on the same limiting phase, the one-step swap, and a counterexample to recovering the smaller scalar clock from the total on all positive even inputs |
 | [Phase](Phase.lean) | Reachability of independent scalar phases and the second 1,932-cycle |
+| [Classes](Classes.lean) | Relative phase modulo the gcd, exact partition into paired orbits and the 32-cycle family |
 | [Sample](Sample.lean) | All 4,060 distinct triples in the stored half and the reversed inputs pass the clock formula by kernel reduction |
 | [Audit](Audit.lean) | [Transitive axioms](axioms.txt) of the audited results |
 
