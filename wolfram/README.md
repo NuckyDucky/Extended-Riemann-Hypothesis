@@ -2,6 +2,10 @@
 
 Download [PrimeCylinder.nb](Notebooks/PrimeCylinder.nb) with GitHub's **Download raw file** button and open it in a Wolfram 15 notebook front end. The notebook includes the computational definitions. It needs no local copy of Lean or external data files. The optional [Windows launcher](Notebooks/Open%20Prime%20Cylinder.cmd) goes beside the notebook.
 
+## Cylinder research
+
+[Explore the directed eta rule and the held-out forecast](CylinderLab/README.md). The research scripts and interactive chart are independent of the notebook.
+
 ## Watch a prime enter the sum
 
 Choose **829**, then **830**. Both buttons pause the animation. The green triangle at 829 marks a prime at which the cubic splits completely. Its contribution enters the sum only after the cutoff passes 829.
