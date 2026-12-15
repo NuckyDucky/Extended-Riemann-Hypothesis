@@ -28,6 +28,7 @@ jobs:
       - name: Replay the interval tests on the computed half
         run: |
           python -m pip install --only-binary=:all: numpy==2.5.5 python-flint==0.9.0
+          python verification/dottie-returns/phase_distances.py
           python verification/dottie-returns/interval_replay.py --workers 3
       - name: Install Lean 4.35.0
         run: |

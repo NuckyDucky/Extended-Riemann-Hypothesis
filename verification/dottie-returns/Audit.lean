@@ -22,3 +22,4 @@ open Dottie
 #print axioms Dottie.Clocks.relative
 #print axioms Dottie.Clocks.partition
 #print axioms Dottie.thirty_two
+#print axioms Dottie.Clocks.displacement

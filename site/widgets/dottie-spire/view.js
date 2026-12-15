@@ -113,6 +113,15 @@ function phaseReadout(){
     $('shift'+k).disabled=k>Q;
     $('shift'+k).setAttribute('aria-pressed',k===shift);
   }
+  const datum=j===379 && phaseSamples[i]?.[shift%Q];
+  const measure=$('measure');
+  measure.hidden=!datum;
+  if(datum){
+    measure.textContent=datum.lo?
+      'Both log₁₀ |ΔQ| and log₁₀ |Q| lie between '+datum.lo+' and '+datum.hi+'.':
+      '|ΔQ| ≈ '+datum[0]+'  ·  |Q| ≈ '+datum[1];
+    measure.title='FLINT interval readings from the limiting phase. P stays fixed.';
+  }
   let g=P,b=Q;
   while(b)[g,b]=[b,g%b];
   let t=0;

@@ -97,4 +97,20 @@ theorem thirty_two {D : Set ℂ} {a b : ℕ} (e : Evidence L D a b)
   intro i j hij n en
   have m := (c.relative hp hq ne i.val 0 j.val).mp ⟨n,en⟩
   exact hij (Fin.ext (by simpa only [Nat.zero_add,hd.1,Nat.ModEq,Nat.mod_eq_of_lt i.isLt,Nat.mod_eq_of_lt j.isLt] using m))
+
+/-- Holding P fixed, Q can move a positive complex distance within the
+same paired orbit exactly at multiples of the gcd short of full Q turns. -/
+theorem Clocks.displacement (h : Clocks L z p q) (hp : 0 < p) (hq : 0 < q)
+    (ne : p ≠ q) (t : ℕ) :
+    ((∃ n, (step L)^[n] z = phases L z 0 t) ∧ 0 < dist (phases L z 0 t).2 z.2) ↔
+    (Nat.gcd p q ∣ t ∧ ¬ q ∣ t) := by
+  have a := h.relative hp hq ne 0 0 t
+  rw [show phases L z 0 0 = z by simp [phases],Nat.zero_add] at a
+  have b : (phases L z 0 t).2 = z.2 ↔ q ∣ t := by
+    simpa only [phases,iterate_zero_apply,Nat.zero_mod,Nat.dvd_iff_mod_eq_zero] using
+      residue hq h.2 t 0
+  rw [a,dist_pos,Ne,not_congr b]
+  change (0 % Nat.gcd p q = t % Nat.gcd p q ∧ _) ↔ _
+  rw [Nat.zero_mod,eq_comm (a:=0),← Nat.dvd_iff_mod_eq_zero]
+
 end Dottie

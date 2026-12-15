@@ -35,11 +35,26 @@ Choose **32 orbits · period 128**. Keep P fixed and drag the Q slider. At shift
 
 For positive unequal scalar periods $p,q$, label a phase choice by $(i,j)$ and write $g=\gcd(p,q)$. Each pair of updates increments both indices, so $j-i$ modulo $g$ stays fixed. Odd times swap the unequal periods. Conversely, the Chinese remainder theorem gives a common time whenever two relative offsets agree modulo $g$. Thus the product of the two phase sets meets exactly
 
-$$g=\gcd(p,q)\quad\text{paired orbits, each of primitive period}\quad 2\operatorname{lcm}(p,q).$$
+$$g=\gcd(p,q)\quad\text{paired orbits, each of primitive period}\quad 2\mathrm{lcm}(p,q).$$
 
 [Clocks.partition](Classes.lean) proves this rule. The viewer numbers the residues from 1 through $g$, starting at relative offset zero. The theorem Dottie.thirty_two uses the directed return hypotheses 128 and 64 to give 32 pairwise disjoint cycles. It makes no claim about other cycles outside this product or the size of their basins.
 
 Of 693 distinct unordered unequal pairs of even returns in the table, 273 give more than one orbit. The largest value of $g$ in that sample is 32. These counts are over return pairs, not the area of the image.
+
+### Distance on one cycle
+
+[Clocks.displacement](Classes.lean) proves an exact criterion. Hold $P$ fixed. A shift of $t$ scalar steps in $Q$ stays on the original orbit **and** moves $Q$ a positive complex distance if and only if $\gcd(p,q)\mid t$ and $q\nmid t$.
+
+For the 32-orbit example, [the interval calculation](phase_distances.py) encloses the chord $|Q_t-Q_0|$ and the modulus $|Q_t|$ of the limiting phase. The first column counts scalar updates of $Q$ alone. The other time column counts updates of the original paired map.
+
+| Shift | Original orbit? | Paired time to reach it | Chord | Modulus |
+|---|---|---|---|---|
+| 0 | Yes | 0 | 0 | 1.000000 |
+| 1 | No | Unreachable | 0.914482 | 1.602308 |
+| 32 | Yes | 64 | 30.705277 | 31.695410 |
+| 64 | Yes | 0 modulo 128 | 0 | 1.000000 |
+
+Each displayed decimal is within $10^{-6}$ of the quantity under the interval tests. On the mirrored sample choose shift 31. The real exponent exceeds binary64 range. Both base-ten logarithms lie between $5.82381\times10^{322}$ and $5.82382\times10^{322}$. The calculation divides the real exponent by $\log 10$ and uses the triangle inequality to bound the chord without exponentiating that value. These numeric enclosures come from FLINT, outside Lean.
 
 ## From the original tower to a return
 
@@ -86,11 +101,12 @@ For the last row of the sample table the odd offset is 17, far from the half tur
 
 ## Repeat the checks
 
-Run from the repository root. The first command uses only Python's standard library. For the second and third use Python 3.12 with the indicated wheels.
+Run from the repository root. The first command uses only Python's standard library. For the numerical commands use Python 3.12 with the indicated wheels.
 
 ~~~sh
 python verification/dottie-returns/audit.py
 python -m pip install numpy==2.5.5 python-flint==0.9.0
+python verification/dottie-returns/phase_distances.py
 python verification/dottie-returns/interval_replay.py --examples
 python verification/dottie-returns/interval_replay.py --workers 4
 ~~~
