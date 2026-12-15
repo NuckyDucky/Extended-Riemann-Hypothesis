@@ -1,0 +1,45 @@
+name: Wolfram companion
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wolfram/**'
+      - 'docs/figures/sextic-cylinder-2026-12-02.html'
+      - '.github/workflows/wolfram.yml'
+  pull_request:
+    paths:
+      - 'wolfram/**'
+      - 'docs/figures/sextic-cylinder-2026-12-02.html'
+      - '.github/workflows/wolfram.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /wolfram/
+            /docs/figures/sextic-cylinder-2026-12-02.html
+      - name: Install stock Lean 4.35.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compare the browser reference and audit 198 finite Lean certificates
+        run: |
+          ulimit -s 65536
+          lean="$(ELAN_TOOLCHAIN=leanprover/lean4:v4.35.0 "$HOME/.elan/bin/elan" which lean)"
+          python3 -I -B wolfram/Tests/check.py --lean "$lean"

@@ -1,0 +1,31 @@
+# Verification records
+
+The [standalone verification guide](../../standalone/README.md) describes the repository's Lean replay. The Wolfram companion has four distinct checks.
+
+| Check | Evidence and scope |
+|---|---|
+| Finite arithmetic | [198 generated Lean statements](FiniteCertificatesGenerated.lean) cover 144 Gram entries, 45 inverse-row moments and nine dyadic inequalities. [Exact.wls](../Tests/Exact.wls) regenerates them in Wolfram. [check.py](../Tests/check.py) asks stock Lean 4.35.0 to check each statement and print its axioms. Each list must be empty. |
+| LeanLink | [Import record](evidence/result.json), [module receipt](evidence/lean-verify.txt) and [log](evidence/wolfram-public.log) report a check of 12 declarations in the root module. The [394-byte WXF](evidence/proof.wxf) holds the root expression. Dependencies are external. |
+| Graph traversal | [Summary](evidence/graph-summary.json) records 164,731 declarations in 5,491 modules, 5,924,788 reference edges and 4,876,497 theorem-body edges. Traversing the checked environment inventories dependencies. |
+| Independent TypeTheory | [TypeTheory.wls](TypeTheory.wls) tests a separate conversion and checker. **No accepted full-closure result is recorded here.** The historical LeanLink receipt's `NOT_REQUESTED` field describes that earlier import only. |
+
+The [provenance record](evidence/provenance-public.json) pins the LeanLink inputs to [02df1c62](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/02df1c622488d9d001e41480f4fab143df1f8ed7). The mathematical target is [FieldTarget.FiniteGrid.supplied_erh](../../verification/cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean) of type `ExtendedRiemannHypothesis.Statement`. The source credits for Lean, Mathlib and the OpenAI results are in the [repository notice](../../standalone/NOTICE.md).
+
+## Optional experiments
+
+These require a **built** Lean 4.35.0 project that can import `FiniteGridERH` and its dependency modules. The standalone proof export alone does not provide the compiled project. All commands below assume the working directory is `wolfram/`.
+
+- To inspect the dependency graph, run [Trace.lean](Trace.lean) in the built project's Lean environment with a fresh output directory as the working directory. It writes `grid-graph.ndjson`. Run `python3 Verification/graph.py /path/to/grid-graph.ndjson results/graph` to check the inventory and reproduce the summary. To inspect a neighborhood, load [GraphExplorer.wl](../Kernel/GraphExplorer.wl), call `erhReadGraph` on that NDJSON file and pass the result and target name to `erhNeighborhood`. The raw graph and large derived files stay local.
+- The independent experiment uses Wolfram 15, [LeanLink](https://resources.wolframcloud.com/PacletRepository/resources/Wolfram/LeanLink/ref/LeanToTypeTheory.html) 1.2.15 and WolframInstitute/TypeTheory (tested smoke version 0.92.1). With those already installed, create an ignored `plan.local.json` with absolute paths to the compiled project, the checked-in archive and a **new empty** output directory.
+
+~~~json
+{
+  "project": "/path/to/built-project",
+  "archive": "/path/to/wolfram/Verification/evidence/proof.wxf",
+  "output": "/path/to/fresh-output"
+}
+~~~
+
+Run `wolframscript -file Verification/TypeTheory.wls plan.local.json` only to start a new independent experiment. This can take many hours. The 16 GiB Wolfram allocation limit does not cap all process memory. Never reuse an active run's output directory.
+
+The driver checks the smoke theorem, root identity, type, proof expression and axiom list before the full conversion. Acceptance requires a checked environment, the actual target theorem entry, and exactly `Classical.choice`, `Quot.sound` and `propext`. A smoke pass, a graph match, ongoing CPU use or an interrupted run cannot establish independent acceptance.
