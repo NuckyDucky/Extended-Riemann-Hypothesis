@@ -1,0 +1,61 @@
+name: Finite grid proof on Lean 4.37
+
+on:
+  push:
+    branches: ['4.37.0-revision']
+    paths:
+      - 'verification/finite-grid-437/**'
+      - 'standalone/verify.py'
+      - 'standalone/proof/**'
+      - '.github/workflows/finite-grid-437.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lean 4.37 / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [original, rebuild]
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /standalone/verify.py
+            /standalone/proof/
+            /verification/finite-grid-437/
+      - name: Install stock Lean 4.37.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check the archived terms or rebuild and check the new export
+        run: |
+          set -euo pipefail
+          ulimit -s 65536
+          options=()
+          if [[ "${{ matrix.mode }}" == original ]]; then options+=(--archive-only); fi
+          python3 -I -B -u verification/finite-grid-437/verify.py "${options[@]}" \
+            --out "$RUNNER_TEMP/finite-grid-${{ matrix.mode }}" 2>&1 | tee "$RUNNER_TEMP/finite-grid.log"
+      - name: Keep verification results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: finite-grid-437-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/finite-grid.log
+            ${{ runner.temp }}/finite-grid-${{ matrix.mode }}/report.json
+          retention-days: 14
