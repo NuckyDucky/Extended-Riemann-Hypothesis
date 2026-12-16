@@ -141,3 +141,18 @@ M_0-\frac{M_0+M_1+M_2}{3}
 $$
 
 Thus the comparison in the preceding section is exactly $2M_0\ge M_1+M_2$, with the same box, constant, observation point and truncation lengths. The reference ordering stays fixed. The identity does not establish the sign for the arithmetic coefficients.
+
+### Area of failed comparisons
+
+[LiuPaintDisk](LiuPaintDisk.lean) uses the same two rows with the reference order fixed. Let E(n,C,j) be the set of points of the n-th right box where the alignment comparison fails for truncation j. For each fixed $0<q<1/2$, `field_iff_area_of_misalignment` identifies field RH with
+
+$$
+\forall N\in\mathbb N,\quad
+\exists n\ge N,\quad\exists C\ge N+1,\quad
+\text{for arbitrarily large }j,\quad
+\operatorname{area} E(n,C,j)\le \pi(q/C)^2.
+$$
+
+Here j is one truncation length for the entire area measurement. At a hypothetical zero s of order m in the open right half of the strip, the real part of the logarithmic derivative differs from $\Re(m/(w-s))$ by a locally bounded term. If M bounds its absolute value, the disk of radius $r=m/(2(C+M))$ centered at $s-r$ forces failures pointwise for all sufficiently long sums. The pointwise cutoff can vary across the disk. Increasing unions give the area conclusion without requiring a uniform cutoff. For any $0<2q<m$, all sufficiently large boxes and thresholds then have area strictly above the displayed limit for all sufficiently long sums. The proof leaves the upper estimate for the actual field coefficients open.
+
+The proof term of `field_iff_aligned` uses T and the real pairing. The skew matrix D, inversion difference and reduction modulo three supply additional identities. The alignment test does not take any of these identities as its arithmetic estimate.
