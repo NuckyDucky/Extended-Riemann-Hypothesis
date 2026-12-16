@@ -10,7 +10,7 @@ ARCHIVE = HERE.parent / "evidence" / "proof.wxf"
 ROOT = "FieldTarget.FiniteGrid.supplied_erh"
 LABEL = "OAI.NumberTheory.Transcendence.Tensor.Diagonal.Grammar.Params.label_slack"
 AXIOMS = ["Classical.choice", "Quot.sound", "propext"]
-MANIFEST_SHA = "51a6b65ccc1758f592a1b50d2808c901882625ee5479de3985589904627d2ee1"
+MANIFEST_SHA = "69e052238b6921aa37d9ea728c26fd10f4f2a0ee6de86ef9c7d13be021ea6e33"
 
 
 def require(condition, message):
@@ -84,19 +84,26 @@ def audit():
     accepted(label, LABEL, m)
     require(label["compiled"] is True and label["archiveMatch"] is True and
             label["checkedPrimaries"] == label["primaryNames"] == 2535, "isolated label")
-    events = [line.split(",", 1)[0].lstrip("{") for line in
-              (HERE / "console.log").read_text(encoding="utf-8").splitlines()]
+    repeat = read(HERE / "replay-result.json")
+    validate(repeat, m)
+    require(repeat["startedUTC"] > r["startedUTC"] + r["elapsed"], "distinct later run")
+    variable = {"pid", "startedUTC", "elapsed", "checkStart", "memory", "batches"}
+    require({k: v for k, v in r.items() if k not in variable} ==
+            {k: v for k, v in repeat.items() if k not in variable}, "replay disagreement")
     expected = ["START", "IMPORTING", "CHECKING"]
     for i in range(1, 35):
         expected.append("TRANSLATING_BATCH")
         if i == 33:
             expected.append("LEAN_RELEASED")
         expected.extend(["CHECKING_BATCH", "CHECKING_BATCH"])
-    require(events == expected + ["CHECKED_ENVIRONMENT", "TYPE_THEORY_ACCEPTED"], "kernel log")
+    for log in ("console.log", "replay-console.log"):
+        events = [line.split(",", 1)[0].lstrip("{") for line in
+                  (HERE / log).read_text(encoding="utf-8").splitlines()]
+        require(events == expected + ["CHECKED_ENVIRONMENT", "TYPE_THEORY_ACCEPTED"], log)
     return m
 
 
 if __name__ == "__main__":
     audit()
-    print("PASS  Recorded Wolfram result, controls, hashes and 34 batches (161882 names).")
+    print("PASS  Two Wolfram results, controls, hashes and 34 batches each (161882 names).")
     print("Evidence audit only. No Wolfram kernel started.")

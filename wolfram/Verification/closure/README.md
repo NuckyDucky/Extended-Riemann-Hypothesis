@@ -14,6 +14,10 @@
 
 **Evidence** · [Worker result](result.json) · [Supervisor result](latest.json) · [Kernel event log](console.log) · [Input and evidence hashes](manifest.json) · [Addition control](addition-control.json) · [Isolated label result](isolated-label.json)
 
+## Reproduction result
+
+A second native run on the same Windows PC used [replay.py](replay.py) with a new output directory, the same compiled project and checker DLL, and no saved prefix. It completed in **3,743.1 seconds**. The [second receipt](replay-result.json) and [second event log](replay-console.log) record the same verdict, input order, batch coverage, declarations, recursor counts, axiom list and hole count. Both runs used the exact [Release.wls](Release.wls) bytes in the manifest. The second run exercised the public launcher with existing compiled dependencies. A clean-room rebuild of all dependencies remains untested.
+
 The [earlier conversion](../evidence/typetheory-status.json) hit an 8,000-call recursion limit at `Grammar.Params.label_slack`. The compiled checker passed that declaration in isolation and checked it again in the full run. The [Lean graph inventory](../evidence/graph-summary.json) counts 164,731 declarations in 5,491 modules. Primary inputs, graph nodes and generated kernel declarations count different objects.
 
 ## Audit the recorded evidence
