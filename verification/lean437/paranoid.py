@@ -1,6 +1,7 @@
 """Optional Linux milestone audit of the same Lean objects used for replay."""
 import hashlib
 import json
+from pathlib import Path
 import subprocess
 import time
 
@@ -46,8 +47,10 @@ def audit(build, logs, env, roots, compiler):
     names = set((logs / "theorems.txt").read_text(encoding="utf-8").splitlines())
     if not names:
         raise ValueError("No public theorems to audit")
+    prefix = subprocess.check_output(["lean", "--print-prefix"], cwd=build, env=env, text=True)
+    exporter = Path(prefix.strip()) / "bin" / "leanexport"
     with export.open("wb") as out:
-        subprocess.run(["leanexport", *roots, "--", *sorted(names)], stdout=out, check=True,
+        subprocess.run([exporter, *roots, "--", *sorted(names)], stdout=out, check=True,
                        cwd=build, env=env)
     count = verify_export(export, names, compiler)
     with export.open("rb") as src:
