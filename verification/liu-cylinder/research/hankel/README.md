@@ -1,8 +1,10 @@
 # Shifted Hankel minors on Lean 4.37
 
-The two arithmetic roots are [SquareConverse](SquareConverse.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
+[One determinant in each dimension](Leading.md) explains the arithmetic criterion and its remaining positivity question.
+
+The two arithmetic roots are [SquareSingle](SquareSingle.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains the 33 Square and 16 Newton files and the eight motion
+The group contains the 40 Square and 16 Newton files and the eight motion
 and reversal prerequisites. It uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
 

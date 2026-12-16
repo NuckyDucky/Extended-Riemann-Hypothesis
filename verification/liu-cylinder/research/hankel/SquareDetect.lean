@@ -17,9 +17,9 @@ theorem unfiltered_of_signs {a : ℝ} {b : ℕ → ℂ} (h : Signs a b) : Unfilt
   obtain ⟨m,hm,h0⟩ := signs_late h 1 (fun _ => 1) M
   exact ⟨m,hm,by simpa [Q_real] using h0⟩
 
-theorem all_real {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
+theorem all_real_of_covers {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
     (hD : Differentiable ℂ D) (ha : D a ≠ 0) (hs : Germ D a b)
-    (h : Minors a b) (x : ℂ) (hx : D x = 0) : x.im = 0 := by
+    (h : CoversZeros D a b) (x : ℂ) (hx : D x = 0) : x.im = 0 := by
   have hne : (a:ℂ) - x ≠ 0 := sub_ne_zero.mpr (fun he => ha (he.symm ▸ hx))
   let d := ‖(a:ℂ) - x‖
   have hd : 0 < d := norm_pos_iff.mpr hne
@@ -31,11 +31,17 @@ theorem all_real {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
   have hz : ‖(d:ℂ) * node a x‖ = 1 := by
     rw [norm_mul,Complex.norm_of_nonneg hd.le,node,norm_inv]
     exact mul_inv_cancel₀ hd.ne'
-  have hr := selected_real hd hw ht' h hx0 hz
+  have hr := selected_real_of_covers hd hw ht'
+    (h s fun z hz' => ((hx' z).mp hz').2) hx0 hz
   simp only [node,map_inv₀,map_sub,Complex.conj_ofReal,inv_inj,sub_right_inj] at hr
   have e := congrArg Complex.im hr
   rw [Complex.conj_im] at e
   linarith
+
+theorem all_real {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
+    (hD : Differentiable ℂ D) (ha : D a ≠ 0) (hs : Germ D a b)
+    (h : Minors a b) (x : ℂ) (hx : D x = 0) : x.im = 0 :=
+  all_real_of_covers hD ha hs (h.coversZeros D) x hx
 
 def part (a d : ℝ) (w : ℂ → ℕ) (m : ℕ) (x : ℂ) : ℝ :=
   ((w x:ℂ) * weight a (node a x) * ((d:ℂ)*node a x)^m).re

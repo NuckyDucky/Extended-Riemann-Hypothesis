@@ -8,17 +8,42 @@ open scoped ComplexConjugate
 
 open Metric NumberField ArtinPrimitiveRootsConjecture
 
-theorem selected_real {a d : ℝ} {b : ℕ → ℂ} {s : Finset ℂ} {w : ℂ → ℕ}
+/-- A successful determinant along arbitrarily late shifts of one fixed test. -/
+def Success (a : ℝ) (b : ℕ → ℂ) (N : ℕ) (p : ℕ → ℝ) : Prop :=
+  ∀ M : ℕ, ∃ m ≥ M, 0 ≤ minor a b N p m
+
+/-- A polynomial only needs to be matched on the finite list of relevant
+nodes. This leaves its values at other points free, for example at a pole. -/
+def Covers (a : ℝ) (b : ℕ → ℂ) (s : Finset ℂ) : Prop :=
+  ∀ (N : ℕ) (p : ℕ → ℝ), ∃ (M : ℕ) (r : ℕ → ℝ),
+    (∀ z ∈ s.image (node a), read M r z = read N p z) ∧ Success a b M r
+
+def CoversZeros (F : ℂ → ℂ) (a : ℝ) (b : ℕ → ℂ) : Prop :=
+  ∀ s : Finset ℂ, (∀ x ∈ s, F x = 0) → Covers a b s
+
+theorem Minors.covers {a : ℝ} {b : ℕ → ℂ} (h : Minors a b) (s : Finset ℂ) :
+    Covers a b s :=
+  fun N p => ⟨N,p,fun _ _ => rfl,minors_late h N p⟩
+
+theorem Minors.coversZeros {a : ℝ} {b : ℕ → ℂ} (h : Minors a b) (F : ℂ → ℂ) :
+    CoversZeros F a b :=
+  fun s _ => h.covers s
+
+theorem selected_real_of_covers {a d : ℝ} {b : ℕ → ℂ} {s : Finset ℂ} {w : ℂ → ℕ}
     (hd : 0 < d) (hw : ∀ x ∈ s, 0 < w x)
     (ht : Tendsto (fun m => (d:ℂ)^(m+1) * (b m - terms a s w m)) atTop (𝓝 0))
-    (hl : Minors a b) {x : ℂ} (hx : x ∈ s) (hz : ‖(d:ℂ)*node a x‖ = 1) :
+    (hl : Covers a b s) {x : ℂ} (hx : x ∈ s) (hz : ‖(d:ℂ)*node a x‖ = 1) :
     conj (node a x) = node a x := by
   classical
   by_contra hn
   let z := node a x
-  obtain ⟨N,hN⟩ := select_pair (s.image (node a)) z
-  obtain ⟨p,hp⟩ := hN 1
-  choose n hn' hwin using minors_late hl N p
+  obtain ⟨N₀,hN⟩ := select_pair (s.image (node a)) z
+  obtain ⟨p₀,hp₀⟩ := hN 1
+  obtain ⟨N,p,he,hs⟩ := hl N₀ p₀
+  have hp : isolates (s.image (node a)) z N p 1 :=
+    fun y hy => (he y hy).trans (hp₀ y hy)
+  unfold Success at hs
+  choose n hn' hwin using hs
   obtain ⟨u,f,hu,_,hf,hph⟩ := phase_any hz n
   let m := fun j => n (f j)
   have hm : Tendsto m atTop atTop :=
@@ -41,6 +66,13 @@ theorem selected_real {a d : ℝ} {b : ℕ → ℂ} {s : Finset ℂ} {w : ℂ �
   have hneg := mul_neg_of_pos_of_neg (sq_pos_of_pos (mass_pos a hw hx)) (negative_minor hw' hz')
   change mass s a z w ^ 2 * _ < 0 at hneg
   exact (not_lt_of_ge h0) (by convert hneg using 1; ring)
+
+theorem selected_real {a d : ℝ} {b : ℕ → ℂ} {s : Finset ℂ} {w : ℂ → ℕ}
+    (hd : 0 < d) (hw : ∀ x ∈ s, 0 < w x)
+    (ht : Tendsto (fun m => (d:ℂ)^(m+1) * (b m - terms a s w m)) atTop (𝓝 0))
+    (hl : Minors a b) {x : ℂ} (hx : x ∈ s) (hz : ‖(d:ℂ)*node a x‖ = 1) :
+    conj (node a x) = node a x :=
+  selected_real_of_covers hd hw ht (hl.covers s) hx hz
 
 theorem selected_sign {a d : ℝ} {b : ℕ → ℂ} {s : Finset ℂ} {w : ℂ → ℕ}
     (hd : 0 < d) (hw : ∀ x ∈ s, 0 < w x)

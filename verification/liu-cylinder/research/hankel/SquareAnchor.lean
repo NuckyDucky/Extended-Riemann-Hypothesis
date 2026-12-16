@@ -3,8 +3,8 @@ import SquareOne
 noncomputable section
 namespace FieldTarget.NewtonReview.SquareTest
 open Filter Topology
-theorem mixed_excluded {a d A B R : ℝ} {b : ℕ → ℂ} {N : ℕ} {p : ℕ → ℝ}
-    (h : Minors a b) (ha : A < 0) (hb : 0 < B) (hr : 1 < R)
+theorem mixed_excluded_of_success {a d A B R : ℝ} {b : ℕ → ℂ} {N : ℕ} {p : ℕ → ℝ}
+    (h : Success a b N p) (ha : A < 0) (hb : 0 < B) (hr : 1 < R)
     (he : Tendsto (fun n => d^n * Q a b N p n - A * R^n) atTop (𝓝 B)) : False := by
   let f (n : ℕ) := d^n * Q a b N p n
   have shift (k : ℕ) : Tendsto (fun n => f (n+k) - A * R^(n+k)) atTop (𝓝 B) :=
@@ -24,24 +24,29 @@ theorem mixed_excluded {a d A B R : ℝ} {b : ℕ → ℂ} {N : ℕ} {p : ℕ �
   have hg := (tendsto_pow_atTop_atTop_of_one_lt hr).eventually
     (eventually_gt_atTop ((B+1)/(-A)))
   obtain ⟨M,hM⟩ := eventually_atTop.mp (hp.and (ht.and hg))
-  obtain ⟨n,hn,hw⟩ := minors_late h N p M
+  obtain ⟨n,hn,hw⟩ := h M
   obtain ⟨h1,h2,h3⟩ := hM n hn
   change f n - A * R^n < B+1 at h2
   have h4 := (div_lt_iff₀ (neg_pos.mpr ha)).mp h3
   have hf : f n < 0 := by linarith
   have hm : 0 ≤ f n * f (n+2) - f (n+1)^2 := normalized_det (d:=d) hw
   nlinarith only [hm,mul_neg_of_neg_of_pos hf h1,sq_nonneg (f (n+1)-R*f n)]
+
+theorem mixed_excluded {a d A B R : ℝ} {b : ℕ → ℂ} {N : ℕ} {p : ℕ → ℝ}
+    (h : Minors a b) (ha : A < 0) (hb : 0 < B) (hr : 1 < R)
+    (he : Tendsto (fun n => d^n * Q a b N p n - A * R^n) atTop (𝓝 B)) : False :=
+  mixed_excluded_of_success (minors_late h N p) ha hb hr he
 #print axioms mixed_excluded
 
 open Finset Metric
 open scoped ComplexConjugate
-theorem with_anchor {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
+theorem with_anchor_of_covers {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
     (hD : Differentiable ℂ D) (hn : ∀ t : ℝ, a ≤ t → D t ≠ 0) (hs : Germ D a b)
-    (h : Minors a b) (y : ℂ) (hy : D y = 0) (hy0 : y.re < 0)
+    (h : CoversZeros D a b) (y : ℂ) (hy : D y = 0) (hy0 : y.re < 0)
     (x : ℂ) (hx : D x = 0) : x.im = 0 ∧ x.re ≤ 0 := by
   classical
   have real (z : ℂ) (hz : D z = 0) : z.im = 0 ∧ z.re < a := by
-    have hi := all_real hD (hn a le_rfl) hs h z hz
+    have hi := all_real_of_covers hD (hn a le_rfl) hs h z hz
     refine ⟨hi,lt_of_not_ge fun hg => hn z.re hg ?_⟩
     rw [show (z.re:ℂ) = z from Complex.ext rfl hi.symm,hz]
   obtain ⟨xi,xa⟩ := real x hx
@@ -69,18 +74,21 @@ theorem with_anchor {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
     simpa [v,node] using e
   let g (z : ℂ) : ℂ := if z = x ∨ z = y then 1 else 0
   let P := Lagrange.interpolate s v g
-  let N := P.natDegree + 1
-  let p := fun i => 2 * ((1/2:ℂ) * P.coeff i).re
-  have val (z : ℂ) (hz : z ∈ s) : read N p (node a z) = g z := by
+  let N₀ := P.natDegree + 1
+  let p₀ := fun i => 2 * ((1/2:ℂ) * P.coeff i).re
+  have val₀ (z : ℂ) (hz : z ∈ s) : read N₀ p₀ (node a z) = g z := by
     have hi := (real z ((hh z).mp hz).2).1
     have hv : conj (v z) = v z := by
       simp [v,node,show conj z = z by apply Complex.ext <;> simp [hi]]
     have ev : P.eval (v z) = g z := Lagrange.eval_interpolate_at_node g inj hz
     change read (P.natDegree+1) _ (v z) = _
-    unfold p
+    unfold p₀
     rw [real_coeff,hv,ev]
     unfold g
     split <;> norm_num [show conj (2:ℂ) = 2 by rw [map_ofNat]]
+  obtain ⟨N,p,heq,hsucc⟩ := h s (fun z hz => ((hh z).mp hz).2) N₀ p₀
+  have val (z : ℂ) (hz : z ∈ s) : read N p (node a z) = g z :=
+    (heq _ (mem_image_of_mem _ hz)).trans (val₀ z hz)
   let A := (w x:ℝ) * (-x.re * ((a-x.re)⁻¹)^2)
   let B := (w y:ℝ) * (-y.re * ((a-y.re)⁻¹)^2)
   let R := d*(a-x.re)⁻¹
@@ -92,7 +100,7 @@ theorem with_anchor {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
     rw [show R = d/(a-x.re) by rw [div_eq_mul_inv],lt_div_iff₀ (sub_pos.mpr xa)]
     unfold d
     linarith
-  apply mixed_excluded (d:=d) (N:=N) (p:=p) h ha hb hr
+  apply mixed_excluded_of_success (d:=d) hsucc ha hb hr
   have he := (Complex.continuous_re.tendsto _).comp (row_error hd hl N p)
   rw [Complex.zero_re] at he
   have lim := he.add_const B
@@ -110,6 +118,12 @@ theorem with_anchor {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
     show d * (a-y.re)⁻¹ = 1 from mul_inv_cancel₀ hd.ne',one_pow,mul_one]
   change d^n * Q a b N p n - (A*R^n+B) + B = _
   ring
+
+theorem with_anchor {D : ℂ → ℂ} {b : ℕ → ℂ} {a : ℝ}
+    (hD : Differentiable ℂ D) (hn : ∀ t : ℝ, a ≤ t → D t ≠ 0) (hs : Germ D a b)
+    (h : Minors a b) (y : ℂ) (hy : D y = 0) (hy0 : y.re < 0)
+    (x : ℂ) (hx : D x = 0) : x.im = 0 ∧ x.re ≤ 0 :=
+  with_anchor_of_covers hD hn hs (h.coversZeros D) y hy hy0 x hx
 #print axioms with_anchor
 
 open NumberField ArtinPrimitiveRootsConjecture
