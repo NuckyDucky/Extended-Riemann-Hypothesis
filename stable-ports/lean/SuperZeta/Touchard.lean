@@ -165,14 +165,25 @@ theorem joint_coefficient_field (K : Subfield ℂ) (a : ℂ) (ha : a ≠ 0) (hp 
   constructor
   · intro h
     unfold cubic quartic
-    constructor <;> repeat first | assumption | apply K.div_mem | apply K.add_mem | apply K.mul_mem | apply K.pow_mem
+    have ha₁ := K.add_mem h h₁
+    constructor
+    · exact K.div_mem
+        (K.mul_mem two (K.add_mem (K.add_mem (K.pow_mem h 2) (K.mul_mem three h)) h₁))
+        (K.mul_mem three (K.pow_mem ha₁ 2))
+    · exact K.div_mem
+        (K.add_mem (K.add_mem (K.add_mem (K.pow_mem h 3)
+          (K.mul_mem six (K.pow_mem h 2))) (K.mul_mem seven h)) h₁)
+        (K.mul_mem three (K.pow_mem ha₁ 3))
   · rintro ⟨h₃,h₄⟩
     have hw : recoveryCoordinate (cubic a) (quartic a) ∈ K := by
       have h24 : (24:ℂ) ∈ K := natCast_mem K 24
       have h22 : (22:ℂ) ∈ K := natCast_mem K 22
       have h42 : (42:ℂ) ∈ K := natCast_mem K 42
       unfold recoveryCoordinate
-      repeat first | assumption | apply K.div_mem | apply K.sub_mem | apply K.add_mem | apply K.mul_mem
+      have hm := K.sub_mem h₁ h₃
+      exact K.div_mem
+        (K.add_mem (K.sub_mem (K.mul_mem h24 h₄) h22) (K.mul_mem h42 hm))
+        (K.sub_mem (K.mul_mem six hm) two)
     have h := K.div_mem (K.add_mem h₁ hw) (K.sub_mem h₁ hw)
     simpa only [recover_phase a ha hp] using h
 

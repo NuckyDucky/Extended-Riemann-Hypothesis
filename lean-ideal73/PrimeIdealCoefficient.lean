@@ -37,8 +37,9 @@ noncomputable def homEquivPrimeIndexIdeal (R : Type*) [CommRing R]
 /-- The prime coefficient appearing in Mathlib's `NumberField.dedekindZeta`. -/
 theorem primeCoefficient_eq_card_ringHom (K : Type*) [Field K] [NumberField K]
     (p : ℕ) [Fact p.Prime] :
-    Nat.card {I : Ideal (𝓞 K) // Ideal.absNorm I = p} = Nat.card (𝓞 K →+* ZMod p) :=
-  Nat.card_congr (homEquivPrimeIndexIdeal (𝓞 K) p).symm
+    Nat.card {I : Ideal (𝓞 K) // Ideal.absNorm I = p} = Nat.card (𝓞 K →+* ZMod p) := by
+  simp_rw [Ideal.absNorm_eq_natCard]
+  exact Nat.card_congr (homEquivPrimeIndexIdeal (𝓞 K) p).symm
 
 #print axioms primeCoefficient_eq_card_ringHom
 

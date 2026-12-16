@@ -36,6 +36,7 @@ theorem cyclotomic_localEuler_denominator_of_not_dvd
   let Q : Ideal ℤ := span {(p : ℤ)}
   let S := IsDedekindDomain.primesOverFinset Q (𝓞 K)
   let _ : IsCyclotomicExtension {m} ℚ K := CyclotomicField.isCyclotomicExtension m ℚ
+  letI : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {m} ℚ K
   let _ : IsGalois ℚ K := IsCyclotomicExtension.isGalois {m} ℚ K
   let g : (ZMod m)ˣ := ZMod.unitOfCoprime p ((Fact.out : p.Prime).coprime_iff_not_dvd.mpr hp)
   have hg : (g : ZMod m) = p := ZMod.coe_unitOfCoprime _ _

@@ -11,12 +11,18 @@ on:
       - 'verification/lean437/**'
       - '.github/workflows/lean-437.yml'
   workflow_dispatch:
+    inputs:
+      milestone:
+        description: Additional sandboxed kernel audit for one scope
+        type: choice
+        options: [none, core, cylinder, spectral, field]
+        default: none
 
 permissions:
   contents: read
 
 concurrency:
-  group: lean-437-${{ github.ref }}
+  group: lean-437-${{ github.ref }}-${{ inputs.milestone || (contains(github.event.head_commit.message, '[audit ') && github.run_id) || 'quick' }}
   cancel-in-progress: true
 
 jobs:
@@ -29,22 +35,39 @@ jobs:
       matrix:
         scope: [core, cylinder, spectral, field]
     env:
+      AUDIT: ${{ inputs.milestone == matrix.scope || contains(github.event.head_commit.message, format('[audit {0}]', matrix.scope)) }}
       LEAN_NUM_THREADS: '2'
       MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+          fetch-depth: 2
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /lean-toolchain
             /lake-manifest.json
             /lakefile.toml
             **/*.lean
+            !/vendor/openai-math/
             /verification/lean437/
-      - name: Resolve source closure
-        run: python3 verification/lean437/check.py "${{ matrix.scope }}" --plan
+      - name: Resolve source closure and check which proofs changed
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          python3 verification/lean437/check.py "${{ matrix.scope }}" --plan | tee "$RUNNER_TEMP/modules"
+          if [[ "$AUDIT" != true && -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only "$BEFORE" HEAD > "$RUNNER_TEMP/changes"
+            if ! grep -Eq '^(verification/lean437/|verification/liu-cylinder/ReplayLiu.lean$|\.github/workflows/lean-437.yml$|lake-manifest.json$|lakefile.toml$|lean-toolchain$)' "$RUNNER_TEMP/changes" &&
+               ! cut -d' ' -f2- "$RUNNER_TEMP/modules" | grep -Fx -f "$RUNNER_TEMP/changes" >/dev/null; then
+              echo "No changes in this closure."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - name: Install pinned elan
+        if: steps.plan.outputs.skip != 'true'
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -53,15 +76,27 @@ jobs:
           tar -xzf elan.tar.gz elan-init
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install sandbox for milestone check
+        if: env.AUDIT == 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap || ! test -x /usr/bin/time; then
+            sudo apt-get update -q
+            sudo apt-get install --no-install-recommends -y bubblewrap time
+          fi
+          bwrap --ro-bind / / -- /bin/true
       - name: Compile fresh modules and replay declarations
+        if: steps.plan.outputs.skip != 'true'
         run: |
           set -euo pipefail
           ulimit -Sn "$(ulimit -Hn)"
           elan toolchain install "$(cat lean-toolchain)"
-          python3 -u verification/lean437/check.py "${{ matrix.scope }}" \
+          options=()
+          if [[ "$AUDIT" == true ]]; then options+=(--paranoid); fi
+          python3 -u verification/lean437/check.py "${options[@]}" "${{ matrix.scope }}" \
             --prepare --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-proof"
       - name: Preserve Lean diagnostics
-        if: always()
+        if: always() && steps.plan.outputs.skip != 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: lean-437-${{ matrix.scope }}

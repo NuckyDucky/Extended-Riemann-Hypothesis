@@ -90,9 +90,9 @@ theorem hurwitz_pair {w : ℂ} (hw : w ≠ 1) :
   · refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) isOpen_compl_singleton
     have hp : DifferentiableAt ℂ (fun t : ℂ => (3 : ℂ) ^ t - 1) z := by fun_prop (disch := norm_num)
     exact (hp.mul (differentiableAt_riemannZeta hz)).differentiableWithinAt
-  · apply eventually_of_mem ((continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds
-      (by norm_num : 1 < (2 : ℂ).re))
-    exact fun z (hz : 1 < z.re) => hurwitz_pair_of_one_lt_re hz
+  · have ho : IsOpen {s : ℂ | 1 < s.re} := isOpen_lt continuous_const continuous_re
+    apply eventually_of_mem (ho.mem_nhds (show (2:ℂ) ∈ {s : ℂ | 1 < s.re} by norm_num))
+    exact fun z hz => hurwitz_pair_of_one_lt_re hz
 
 theorem reference_at_thirds {b : ℝ} (hb : b = 1/3 ∨ b = 2/3) {w : ℂ} (hw : w ≠ 1) :
     reference b w = (Real.pi : ℂ) ^ (-w) * (((3 : ℂ) ^ w - 1) * riemannZeta w) := by

@@ -83,7 +83,8 @@ theorem gaussian_sum {α : Type*} (w r : α → ℝ) {C v : ℝ} (hC : 0 ≤ C) 
     calc
       _ ≤ ∫ x in Set.Ioi (0:ℝ), g x :=
         setIntegral_mono_set hg.integrableOn (Filter.Eventually.of_forall
-          (fun x => (exp_pos _).le)) (Filter.Eventually.of_forall fun _ h => h.1)
+          (fun x => (exp_pos _).le))
+          (Filter.Eventually.of_forall fun x (h : x ∈ Set.Ioc (0:ℝ) R) => h.1)
       _ = √(2*π*v)/2 := by
         unfold g
         rw [integral_gaussian_Ioi, show π/b = 2*π*v by unfold b; field_simp]

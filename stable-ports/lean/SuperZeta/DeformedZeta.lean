@@ -282,9 +282,10 @@ theorem spectralZeta_analyticAt_zero {t : ℕ → ℝ} (roots : RootSelection t)
   have hb : ∀ᶠ s in 𝓝[≠] (0:ℂ), ‖f s‖ ≤ 1 :=
     (hl.norm.eventually_lt_const (by norm_num : ‖(-1/4:ℂ)‖ < 1)).mono fun _ hs => hs.le
   have hnear : ∀ᶠ s : ℂ in 𝓝 0, -1/4 < s.re ∧ s ≠ 1 := by
-    apply ((isOpen_lt continuous_const Complex.continuous_re).inter isOpen_compl_singleton).mem_nhds
-    change (-1/4:ℝ) < (0:ℂ).re ∧ (0:ℂ) ≠ 1
-    norm_num
+    have ho : IsOpen {s : ℂ | -1/4 < s.re} := isOpen_lt continuous_const Complex.continuous_re
+    filter_upwards [ho.mem_nhds (show (0:ℂ) ∈ {s : ℂ | -1/4 < s.re} by norm_num),
+      isOpen_compl_singleton.mem_nhds (show (0:ℂ) ∈ ({1} : Set ℂ)ᶜ by simp)]
+      with z hz hne using ⟨hz, hne⟩
   let U : Set ℂ := {s | (-1/4 < s.re ∧ s ≠ 1) ∧ (s ≠ 0 → ‖f s‖≤1)}
   have hU : U ∈ 𝓝 0 := hnear.and (eventually_nhdsWithin_iff.mp hb)
   have hd : DifferentiableOn ℂ f (U \ {0}) := fun _ hz =>

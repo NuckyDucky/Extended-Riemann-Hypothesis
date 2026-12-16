@@ -409,7 +409,7 @@ theorem inv_sqrt_neg_two_I_div (N : ℕ) [NeZero N] :
   have harg : |x.arg| < π / 2 := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hre)
   have hroot : (-I * (2 / (N : ℂ))) ^ (1 / 2 : ℂ) = x := by
     rw [← hx2, show (1 / 2 : ℂ) = ((2 : ℕ) : ℂ)⁻¹ by norm_num]
-    exact pow_cpow_nat_inv (by norm_num) (by push_cast; linarith [(abs_lt.mp harg).1])
+    exact pow_cpow_nat_inv (by push_cast; linarith [(abs_lt.mp harg).1])
       (by push_cast; linarith [(abs_lt.mp harg).2])
   rw [hroot, hx]
   have h2 : (1 - I) * (1 + I) = 2 := by ring_nf; rw [I_sq]; ring

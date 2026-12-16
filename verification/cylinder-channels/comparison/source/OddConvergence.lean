@@ -95,9 +95,9 @@ theorem root_hasSum_halfPlane {s : ℂ} (hs : 1/2 < s.re) :
   have hc : IsPreconnected U := (convex_halfSpace_gt Complex.reLm.isLinear (1/2)).isPreconnected
   have hx : (3/4:ℂ) ∈ U := by norm_num [U]
   have hh : rootSum =ᶠ[𝓝 (3/4:ℂ)] continuation := by
-    have ht : {z : ℂ | 1/2 < z.re ∧ z.re < 1} ∈ 𝓝 (3/4:ℂ) :=
-      ((isOpen_lt continuous_const Complex.continuous_re).inter
-        (isOpen_lt Complex.continuous_re continuous_const)).mem_nhds (by norm_num)
+    have ht : Complex.re ⁻¹' Set.Ioo (1/2 : ℝ) 1 ∈ 𝓝 (3/4:ℂ) :=
+      Complex.continuous_re.continuousAt.preimage_mem_nhds
+        (Ioo_mem_nhds (by norm_num) (by norm_num))
     filter_upwards [ht] with z hz using (root_hasSum hz.1 hz.2).tsum_eq
   have heq := hf.eqOn_of_preconnected_of_eventuallyEq hg hc hx hh (show s ∈ U from hs)
   rw [← heq]

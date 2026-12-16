@@ -14,8 +14,8 @@ private theorem weight_pos {n : ℕ} (h : 0 < n) : 0 < binaryWeight n := by
     (List.le_sum_of_mem (List.getLast_mem _))
 
 private theorem legendre_binary (n : ℕ) :
-    (padicValNat 2 n.factorial : ℤ) = n - (binaryWeight n : ℤ) := by
-  have h := sub_one_mul_padicValNat_factorial (p := 2) n
+    (multiplicity 2 n.factorial : ℤ) = n - (binaryWeight n : ℤ) := by
+  have h := Nat.prime_two.sub_one_mul_multiplicity_factorial n
   have hle := Nat.digit_sum_le 2 n
   simp only [Nat.reduceSub, one_mul] at h
   unfold binaryWeight
@@ -35,7 +35,7 @@ theorem determinant_valuation {n : ℕ} (hn : 2 ≤ n) :
   simp only [determinantCoeff, ite_eq_right hn0, ite_eq_right hn1, zero_add, sub_zero]
   rw [padicValRat.div (div_ne_zero hpow hfac) h₂, padicValRat.div hpow hfac,
     padicValRat.mul (pow_ne_zero n hm) (pow_ne_zero (2*n) h₂), padicValRat.pow (-1 : ℚ),
-    padicValRat.pow (2 : ℚ), padicValRat.of_nat, padicValNat_factorial_mul, val_two]
+    padicValRat.pow (2 : ℚ), padicValRat.of_nat, multiplicity_factorial_mul, val_two]
   simp only [padicValRat.neg, padicValRat.one, mul_zero, zero_add, mul_one, Nat.cast_add,
     Nat.cast_mul, Nat.cast_ofNat, legendre_binary]
   ring
@@ -114,7 +114,7 @@ numerator (or is zero). This is an all-index statement about the actual
 formal logarithmic derivative in Spectrum. -/
 theorem trace_norm_le_half (n : ℕ) : padicNorm 2 (traceCoeff 1 n) ≤ 1/2 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have he := newton_convolution 1 n
     rw [Finset.sum_range_succ'] at he
     have h0 : determinantCoeff 1 0 = 1 := by norm_num [determinantCoeff]
@@ -273,7 +273,7 @@ degree. The proof uses only norm inequalities after the displayed recurrence. -/
 theorem rationalized_unit {P : ℕ → ℚ} (h₀ : P 0 = 0) (hrec : RationalizedRecurrence P)
     (n : ℕ) : padicNorm 2 (P (n+1)) = 1 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     let a := -(sincCoeff (n+2) * (2 + fourPowerQuot (n+1)))
     let sum := ∑ j ∈ Finset.range (n+1), (Nat.choose (n+1) j : ℚ) * correctionCoeff (n+1-j) * P j
     have hs : padicNorm 2 sum ≤ 1 := by

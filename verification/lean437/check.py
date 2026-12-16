@@ -153,7 +153,7 @@ def check(args, modules, paths):
     logs.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(ROOT / "lean-toolchain", build / "lean-toolchain")
     env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, [build, *paths])),
-               LEAN_NUM_THREADS="2", LIU_BUILD=str(build))
+               LEAN_NUM_THREADS="2", LIU_BUILD=str(build), LIU_AUDIT=str(logs))
     lean = ["lean", "-j2", "-M8000", "--tstack=65536", "-DmaxHeartbeats=3600000"]
     results, passed = {}, []
     for index, (name, (path, deps)) in enumerate(modules.items(), 1):
@@ -203,8 +203,18 @@ def check(args, modules, paths):
     if replay.returncode or not match or int(match[1]) != len(passed):
         return 1
     report["replay"] = {"modules": int(match[1]), "declarations": int(match[2])}
+    loaded = read(logs / "modules.txt").splitlines()
+    if any(name.split(".", 1)[0] in {"OAI", "OpenAI"} for name in loaded):
+        raise ValueError("Excluded import found in the kernel environment")
+    report["loaded_modules"] = len(loaded)
+    report["public_theorems"] = len(read(logs / "theorems.txt").splitlines())
     save()
-    return int(len(passed) != len(modules))
+    if len(passed) != len(modules):
+        return 1
+    if args.paranoid:
+        from paranoid import audit
+        audit(build, logs, env, SCOPES[args.scope], COMPILER)
+    return 0
 
 
 def main():
@@ -213,6 +223,7 @@ def main():
     parser.add_argument("--package-root", type=Path)
     parser.add_argument("--prepare", action="store_true", help="Populate a new package directory")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--paranoid", action="store_true", help="Audit this milestone on Linux")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
     modules = plan(SCOPES[args.scope], vendor=args.scope == "field")
