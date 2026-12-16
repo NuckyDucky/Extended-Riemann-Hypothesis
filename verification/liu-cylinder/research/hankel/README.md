@@ -2,11 +2,16 @@
 
 [One determinant in each dimension](Leading.md) explains the arithmetic criterion and its remaining positivity question.
 
-The two arithmetic roots are [SquareSingle](SquareSingle.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
+The leading and finite model roots are [SquareSingle](SquareSingle.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains the 40 Square and 16 Newton files and the eight motion
+The group contains 43 Square, 10 CylinderRank and 16 Newton files and the eight motion
 and reversal prerequisites. It uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
+
+[The window comparison](Windows.md) follows the roots [SquareCarryRaw](SquareCarryRaw.lean)
+and [CylinderRankSigned](CylinderRankSigned.lean). The signed comparison is
+equivalent to the cofinal window condition for Galois fields. Proving
+the required bound remains open.
 
 In [SquareAdjacent](SquareAdjacent.lean), `Minors a b` requires that for
 every length and real coefficient vector there exists a shift m with
