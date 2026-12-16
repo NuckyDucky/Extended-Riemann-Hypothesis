@@ -59,7 +59,8 @@ theorem cm_difference_bound {p : ℝ} (hp : 2 ≤ p) :
     one_div_le_one_div_of_le (sq_pos_of_pos hp0) hd
   constructor
   · positivity
-  · linarith only [hle]
+  · rw [show (2:ℝ)/p^2 = 1/p^2 + 1/p^2 by ring]
+    exact add_le_add le_rfl hle
 
 /-- Compare both rates on exactly the same finite marked sample.
 This makes no claim that Alpöge and Dwork select the same primes. -/

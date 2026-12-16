@@ -3,6 +3,8 @@ import Batteries.Tactic.OpenPrivate
 
 namespace QuarticModel
 
+set_option maxRecDepth 8192
+
 open private logPartial logHornerTicks_spec from DottieNormLog
 
 private theorem residual_log_ticks (a b : ℕ) (hb : 0 < b) (hsmall : 64 * a ≤ b) :

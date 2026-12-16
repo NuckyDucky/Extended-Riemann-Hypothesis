@@ -17,6 +17,7 @@ noncomputable def contacts (q b U n δ : ℝ) : ℝ :=
   if 2*δ < 1 / (U * (9*n*q)^2 * b^2) then 1
   else n * (2*log b/log q + 1) * (2*δ*U + 1)
 
+set_option maxRecDepth 8192 in
 structure Bounds (q b m L U n δ θ ε : ℝ) : Prop where
   b_gt : 1 < b
   m_pos : 0 < m

@@ -10,6 +10,10 @@ The `heat` group includes the cubic and Dedekind local data, height samples and 
 
 The `corners`, `ordered` and `returns` groups cover the remaining corner probes, ordered-mass comparisons and Dottie return geometry. The `reuse` group handles the two-cutoff calculation. Its arithmetic check in the workflow uses both archived tables, with no moment collection or external package.
 
+The `channels`, `dwork` and `quadrature` groups cover the cylinder comparisons, signed weights and integral calculations. The prime-pair spire imports the existing prime-cell Mellin proof and keeps the qualified axiom checks. The `targets` group checks the supplied conjecture statements and their definitions. A successful build validates the formulation only. The 4.37 copy of SharpMordellConjecture spells out the ring map for the quotient while preserving the original statement file.
+
+See [area and prime pairs](../liu-cylinder/research/README.md#area-and-prime-pairs) for the `fieldarea`, `schwarz`, `multiplicity` and `centered` groups.
+
 ## Routine checks
 
 Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.

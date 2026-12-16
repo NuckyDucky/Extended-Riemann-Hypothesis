@@ -22,7 +22,7 @@ theorem signed_row (i : Idx) :
       16 * (rowMass (0,2) i - rowMass (0,0) i) := by
   rcases i with ⟨r,k⟩
   simp only [rowMass, row_dot]
-  fin_cases r <;> fin_cases k <;> norm_num [rowMark, multiplicity, A]
+  fin_cases r <;> fin_cases k <;> norm_num [rowMark, CylinderBand.Twelve.multiplicity, A]
 
 theorem signed_weight (i : Idx) (p : ℝ) :
     (rowMark i * Real.log p) * dwork p =

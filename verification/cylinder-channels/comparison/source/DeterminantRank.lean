@@ -57,6 +57,7 @@ theorem rank_pow_dvd (hA : A.det ≠ 0) (p : ℕ) (hp : Nat.Prime p) :
   have hm : Module.finrank (ZMod p) ((ι → ZMod p) ⧸ R) = Fintype.card ι - B.rank := by
     have h := R.finrank_quotient_add_finrank
     rw [Module.finrank_pi] at h
+    rw [← Matrix.finrank_range_mulVecLin B]
     exact Nat.eq_sub_of_add_eq h
   rw [← Int.natAbs_dvd_natAbs, Int.natAbs_pow, Int.natAbs_natCast, det_card A hA]
   have h := reduced_card_dvd A p
