@@ -18,6 +18,13 @@ def run(args, env, cwd):
     subprocess.run(args, env=env, cwd=cwd, check=True)
 
 
+def binary(env, name):
+    path = shutil.which(name, path=env["PATH"])
+    if not path:
+        raise ValueError(f"Missing {name}. Try --download.")
+    return path
+
+
 def rebuild(root, project, env, work):
     lib = project / ".lake/build/lib/lean"
     project.mkdir(parents=True, exist_ok=False)
@@ -28,15 +35,15 @@ def rebuild(root, project, env, work):
     run([sys.executable, "-I", "-B", root / "standalone/verify.py", "--inspect-only",
          "--extract", export], env, work)
     module = lib / "FiniteGridERH.olean"
-    run(["lean", "--run", root / "standalone/Rebuild.lean", export, module], env, work)
+    run([binary(env, "lean"), "--run", root / "standalone/Rebuild.lean", export, module], env, work)
     export.unlink()
-    run(["leanchecker", "--fresh", "FiniteGridERH"], dict(env, LEAN_PATH=str(lib)), project)
+    run([binary(env, "leanchecker"), "--fresh", "FiniteGridERH"], dict(env, LEAN_PATH=str(lib)), project)
     print("ERH_MODULE_RECHECK_PASS", module.stat().st_size, "bytes", flush=True)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["lean", "rebuild", "audit"], nargs="?", default="lean")
+    p.add_argument("mode", choices=[binary(env, "lean"), "rebuild", "audit"], nargs="?", default="lean")
     p.add_argument("--download", action="store_true", help="use a new temporary Lean distribution")
     p.add_argument("--out", type=Path, help="keep the rebuilt project in a new directory")
     args = p.parse_args()
@@ -62,7 +69,7 @@ def main():
         if args.mode == "lean":
             run([sys.executable, "-I", "-B", root / "standalone/verify.py"], env, work)
         else:
-            version = subprocess.check_output(["lean", "--version"], env=env, cwd=work, text=True)
+            version = subprocess.check_output([binary(env, "lean"), "--version"], env=env, cwd=work, text=True)
             if "eb6cafb7290e8bd5f2937522d8d804f58f02bafc" not in version:
                 raise ValueError("Need official Lean 4.35.0. Retry with --download.")
             project = args.out.resolve() if args.out else work / "project"
