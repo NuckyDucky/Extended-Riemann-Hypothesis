@@ -29,6 +29,10 @@ jobs:
           sparse-checkout: |
             /wolfram/
             /docs/figures/sextic-cylinder-2026-12-02.html
+      - name: Audit Wolfram closure receipts and run rejection tests
+        run: |
+          python3 -I -B wolfram/Verification/closure/audit.py
+          python3 -I -B wolfram/Verification/closure/test_closure.py
       - name: Install stock Lean 4.35.0
         working-directory: ${{ runner.temp }}
         run: |

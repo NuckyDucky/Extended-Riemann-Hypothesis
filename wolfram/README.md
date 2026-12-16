@@ -4,7 +4,7 @@ Download [PrimeCylinder.nb](Notebooks/PrimeCylinder.nb) with GitHub's **Download
 
 ## Cylinder research
 
-[Explore the directed eta rule and the held-out forecast](CylinderLab/README.md). The [interactive chart](CylinderLab/Cylinder.html) shows all twelve held-out doublings through the cutoff $2^{38}$. The independent [TypeTheory conversion](Verification/README.md#independent-conversion-result) reached a recursion limit. Full independent verification remains open.
+[Explore the directed eta rule and the held-out forecast](CylinderLab/README.md). The [interactive chart](CylinderLab/Cylinder.html) shows all twelve held-out doublings through the cutoff $2^{38}$. The [full TypeTheory check](Verification/closure/README.md) passed all 34 batches from an empty environment. The [kernel result](Verification/closure/result.json) records 166,475 declarations, zero holes and the three expected axioms.
 
 ## Watch a prime enter the sum
 

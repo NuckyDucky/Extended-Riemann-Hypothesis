@@ -34,6 +34,14 @@ AXIOM Quot.sound
 FINAL 166475 ROOT FieldTarget.FiniteGrid.supplied_erh TYPE ExtendedRiemannHypothesis.Statement BODY_EQUAL
 ```
 
+## Independent Wolfram verification
+
+On December 15, 2026, **Wolfram TypeTheory accepted the LeanLink translation of [`FieldTarget.FiniteGrid.supplied_erh`][proof]**, of type `ExtendedRiemannHypothesis.Statement`. The compiled checker started from an empty environment, checked all **161,882 primary names in 34 batches**, and produced **166,475 declarations**. The [kernel receipt](wolfram/Verification/closure/result.json) reports zero holes and exactly the same three axioms as Lean. A [second full run with the public launcher](wolfram/Verification/closure/replay-result.json) reproduced the result on the same Windows machine. Both runs started without a saved proof prefix.
+
+[Read the verification report](wolfram/Verification/closure/README.md) · [Inspect the kernel log](wolfram/Verification/closure/console.log) · [Run the full Wolfram check](wolfram/Verification/closure/README.md#native-replay-on-windows)
+
+To audit the published files and batch counts with Python 3.10 or later, run `python -I -B wolfram/Verification/closure/audit.py`. GitHub Actions runs this evidence audit. Repeating the mathematical check in Wolfram also requires the pinned Wolfram packages, native checker and compiled Lean project.
+
 ## Verify the proof offline
 
 The repository includes the **complete Lean proof terms** for the theorem and its dependencies. With [Lean 4.35.0](https://github.com/leanprover/lean4/releases/tag/v4.35.0) and Python 3.10 or later installed, run the following commands. On Windows, use a short checkout path such as `C:\src`.
