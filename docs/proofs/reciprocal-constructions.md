@@ -2,6 +2,8 @@
 
 [Return to the proof map and number-field results](../../README.md)
 
+[The Hamilton extension of the ordered update](../../verification/liu-cylinder/Spire.md) contains a transverse circle of fixed pairs at the same setting as the planar Dottie fold. The original cap remains planar.
+
 <div><a name="abstract"></a><a name="introduction"></a></div>
 
 I started with a quadratic approximation to π built from six integers and the number $e$. Its two real branches close into the two ovals of a genus-one quartic. At $x=e$ the upper branch gives my approximation $\widehat\pi$. Comparing the roots led me to the reciprocal difference $z-1/z$. I met the same expression in the alternating tower with stages $P'=e^{LQ}$ and $Q'=e^{-LP}$. At the Dottie fold the derivative of the two-stage return equals one. Imposing that same condition on all complex fixed pairs gives the signed cosine equations $u=\pm\cos u$. I call the sum of inverse powers of its squared roots the **super zeta function**. [Fixed pairs in my tetration preprint](../../archive/2026-11-18-lean-foundations-v001/papers/foundations/main.tex#L360-L402) · [The Dottie fold](../../archive/2026-11-18-lean-foundations-v001/papers/dottie-spire/main.tex#L145-L244)

@@ -1,5 +1,7 @@
 # Painting the prime line before the transform
 
+[Parity jumps](../../verification/liu-cylinder/LiuParity.lean) recover a prime's mark before taking a sum. [The tagged cylinder reading](../../verification/liu-cylinder/LiuTagged.lean) applies the signed crossing rule at those entries.
+
 Take a finite set of primes in \(x/2<p\le x\). Give each prime a mark and a real weight \(c_p\). For the restricted sextic score a turn weighs \(8\), a fixed prime weighs \(-16\), and a swap weighs zero. The residue filter sets \(c_p=0\) unless \(p\equiv1\bmod12\). The widget also accepts counterfactual marks and other residue filters. [Editable prime lines](../figures/painted-prime-lines.html)
 
 ## What the four readings remember

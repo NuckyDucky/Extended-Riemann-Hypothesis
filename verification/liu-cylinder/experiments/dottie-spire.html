@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dottie spire · Quaternion circles</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#e9f1fa;--sub:#a6b7d1;--gold:#ffda88;--line:#28354c;--bg:#080f1e}
+body{margin:0;background:var(--bg);font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--text)}
+main{max-width:1650px;margin:auto;padding:24px 38px}
+header,.row,footer,.tabs,.keys,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,2.5vw,42px);letter-spacing:-1px;font-weight:550;margin:0 0 2px}
+p{margin:0;color:var(--sub)}
+button{font:inherit;color:var(--text);background:#132038;border:1px solid #344762;border-radius:8px;padding:8px 15px;cursor:pointer}
+button:hover{background:#243752}
+button[aria-pressed=true]{background:#c4e9f8;color:#102134;border-color:#c4e9f8;font-weight:600}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--gold)}
+article{display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,30%,465px);align-items:stretch}
+figure{margin:0;position:relative;min-height:630px;display:grid;grid-template-rows:1fr auto}
+#view{position:relative}
+canvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{border-left:1px solid var(--line);padding:0 0 0 26px}
+section{padding:19px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2,.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.9px;font-weight:650;color:#a9bdd4;margin:0}
+output,td,th,.number{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+output{font-size:20px}
+input[type=range]{width:100%;margin:14px 0 9px;accent-color:var(--gold);cursor:pointer}
+input[type=checkbox]{accent-color:#7de0ff}
+#phase{accent-color:#6bebd3}
+.gold{color:var(--gold)}
+.small,footer,.tools,.keys{font-size:13px;color:var(--sub)}
+.keys button,.tools button{font-size:13px;padding:6px 10px}
+.keys{gap:6px}
+.keys>*{flex:auto}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+td,th{text-align:right;padding:4px 1px;font-weight:400}
+th{font-size:13px;color:#9aacbf}
+th:first-child{text-align:left;font-size:15px;font-weight:700}
+.gradient{height:7px;border-radius:7px;background:linear-gradient(to right,#ff7e62,#ff79cc,#9a81ff,#4d99ff,#42dcfe,#54efbc,#b7f580,#ffcf65,#ff7e62);margin:12px 0 3px}
+.tools{padding:10px 22px 18px 0;justify-content:flex-start;gap:16px;flex-wrap:wrap}
+.tools label{white-space:nowrap;cursor:pointer}
+.tools span{margin-left:auto}
+footer{border-top:1px solid var(--line);padding-top:15px;flex-wrap:wrap}
+#cap{min-height:42px;margin-top:8px}
+#caption{margin-top:7px}
+.dot{font-size:16px;font-weight:bold}
+@media(max-width:970px){main{padding:18px}aside{padding-left:14px}article{grid-template-columns:minmax(0,1fr) 337px}.tools{gap:6px}header{flex-wrap:wrap}}
+@media(max-width:800px){article{display:block}figure{min-height:0}#view{height:max(400px,78vw)}aside{border-left:0;border-top:1px solid var(--line);padding:0}.tools{padding-right:0}.tools span{margin:0}button{padding:6px 11px}.tabs{font-size:14px}main{padding:14px}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Dottie spire <span style="color:#7a91ad">/</span> Quaternion circles</h1>
+<p>Each ring shows the j and k components of fixed pairs at one Y.</p></div>
+<div class="tabs"><button id="near" aria-pressed="true">Fold close-up</button><button id="full" aria-pressed="false">Full family</button></div>
+</header>
+<article><figure>
+<div id="view"><canvas id="scene" tabindex="0" aria-label="Rotatable plot of quaternion circles in Y, j, k. Drag or use arrow keys to rotate."></canvas></div>
+<div class="tools"><button id="reset">Reset view</button><button id="spin" aria-pressed="false">Rotate</button><label><input id="surface" type="checkbox" checked> Surface</label><label><input id="lines" type="checkbox" checked> Phase trails</label><label><input id="axis" type="checkbox" checked> Cap</label><span>Drag to orbit</span></div>
+</figure>
+<aside>
+<section>
+<div class="row"><h2>Coupling Y</h2><output id="yVal" class="gold"></output></div>
+<input aria-label="Coupling Y within fixed family" type="range" min="0" max="10000" id="height">
+<div class="keys"><button id="open">π/4 opening</button><button id="fold" class="gold">Dottie fold</button><button id="end">Upper rim</button></div>
+<p id="caption" class="small"></p>
+</section>
+<section>
+<div class="row"><h2>Quaternion paint</h2><output id="angle"></output></div>
+<input aria-label="Phase of P in degrees" type="range" id="phase" min="0" max="360" step="1" value="118">
+<p class="small">Hue follows atan2(k, j). Q trails P by 90°.</p>
+<div class="gradient"></div>
+<div class="row small"><span>+j</span><span>+k</span><span>−j</span><span>−k</span><span>+j</span></div>
+</section>
+<section>
+<div class="row"><h2>Recorded pair</h2><span class="number" id="rho"></span></div>
+<label style="display:block;margin-top:10px"><input type="checkbox" id="tag" checked> Keep w·j before projection</label>
+<table><thead><tr><th></th><th>Re</th><th>i</th><th>j</th><th>k</th></tr></thead><tbody id="pair"></tbody></table>
+<p class="small" id="info"></p>
+<p id="recover" class="small gold" aria-live="polite"></p>
+</section>
+<section>
+<h2>Original cap (1, 1)</h2>
+<div class="row small" style="justify-content:start;gap:18px;margin-top:6px"><span><span class="dot" style="color:#71f0ff">●</span> Residual ≤ 10⁻¹²</span><span><span class="dot" style="color:#b3c1d9">○</span> Unresolved</span></div>
+<p id="cap"></p>
+</section>
+</aside>
+</article>
+<footer><span>F(P, Q) = (exp(iYQ), exp(−iYP)) &nbsp; · &nbsp; Left multiplication &nbsp; · &nbsp; j and k share a scale. Y is stretched.</span><span>Fixedness alone does not imply attraction.</span></footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), canvas=$('scene'), ctx=canvas.getContext('2d');
+const {PI,sin,cos,tan,exp,sqrt,hypot,abs,min,max,atan2}=Math, tau=2*PI, t=PI/4;
+const d=.7390851332151607, D=d/cos(d)*exp(-d*tan(d)), A=t/sin(t)*exp(-t), gold='#ffdb81';
+const capSamples=[[0,1],[0.006283185307179587,1],[0.012566370614359173,1],[0.01884955592153876,1],[0.025132741228718346,1],[0.031415926535897934,1],[0.03769911184307752,1],[0.0439822971502571,1],[0.05026548245743669,1],[0.05654866776461628,1],[0.06283185307179587,1],[0.06911503837897544,1],[0.07539822368615504,1],[0.08168140899333463,1],[0.0879645943005142,1],[0.09424777960769379,1],[0.10053096491487339,1],[0.10681415022205297,1],[0.11309733552923255,1],[0.11938052083641214,1],[0.12566370614359174,1],[0.13194689145077132,1],[0.13823007675795088,1],[0.1445132620651305,1],[0.15079644737231007,1],[0.15707963267948966,1],[0.16336281798666927,1],[0.16964600329384882,1],[0.1759291886010284,1],[0.18221237390820802,1],[0.18849555921538758,1],[0.19477874452256716,1],[0.20106192982974677,1],[0.20734511513692636,1],[0.21362830044410594,1],[0.21991148575128552,1],[0.2261946710584651,1],[0.2324778563656447,1],[0.23876104167282428,1],[0.24504422698000386,1],[0.25132741228718347,1],[0.257610597594363,1],[0.26389378290154264,1],[0.2701769682087222,1],[0.27646015351590175,1],[0.2827433388230814,1],[0.289026524130261,1],[0.29530970943744056,1],[0.30159289474462014,1],[0.3078760800517997,1],[0.3141592653589793,1],[0.3204424506661589,1],[0.32672563597333854,1],[0.33300882128051806,1],[0.33929200658769765,1],[0.3455751918948773,1],[0.3518583772020568,1],[0.3581415625092364,1],[0.36442474781641604,1],[0.37070793312359557,1],[0.37699111843077515,1],[0.3832743037379548,1],[0.3895574890451343,1],[0.39584067435231396,1],[0.40212385965949354,1],[0.40840704496667307,1],[0.4146902302738527,1],[0.4209734155810323,1],[0.4272566008882119,1],[0.43353978619539146,1],[0.43982297150257105,1],[0.44610615680975063,1],[0.4523893421169302,1],[0.4586725274241098,1],[0.4649557127312894,1],[0.47123889803846897,1],[0.47752208334564855,1],[0.48380526865282814,1],[0.4900884539600077,1],[0.49637163926718736,1],[0.5,1],[0.5001,1],[0.5002,1],[0.5003,1],[0.5004,1],[0.5005,1],[0.5006,1],[0.5007,1],[0.5008,1],[0.5009,1],[0.501,1],[0.5011,1],[0.5012,1],[0.5013,1],[0.5014,1],[0.5015000000000001,1],[0.5016,1],[0.5017,1],[0.5018,1],[0.5019,1],[0.502,1],[0.5021,1],[0.5022,1],[0.5023,1],[0.5024,1],[0.5025,1],[0.5026,1],[0.5026548245743669,1],[0.5027,1],[0.5028,1],[0.5029,1],[0.503,1],[0.5031,1],[0.5032,1],[0.5033,1],[0.5034,1],[0.5035000000000001,1],[0.5036,1],[0.5037,1],[0.5038,1],[0.5039,1],[0.504,1],[0.5041,1],[0.5042,1],[0.5043,1],[0.5044,1],[0.5045,1],[0.5046,1],[0.5047,1],[0.5048,1],[0.5049,1],[0.505,1],[0.5051,1],[0.5052,1],[0.5053,1],[0.5054,1],[0.5055000000000001,1],[0.5056,1],[0.5057,1],[0.5058,1],[0.5059,1],[0.506,1],[0.5061,1],[0.5062,1],[0.5063,1],[0.5064,1],[0.5064199321768535,1],[0.5064626807728548,1],[0.5065,1],[0.5065054392445913,1],[0.5065482075943069,1],[0.5065909858242461,1],[0.5066,1],[0.5066337739366543,1],[0.5066765719337777,1],[0.5067,1],[0.5067193798178629,1],[0.5067621975911573,1],[0.5068,1],[0.5068050252559088,1],[0.5068478628143669,1],[0.5068907102687809,1],[0.5069,1],[0.5069335676214012,1],[0.5069764348744787,1],[0.507,1],[0.5070193120302655,1],[0.5070621990910138,1],[0.5071,1],[0.507105096058977,1],[0.5071480029364088,1],[0.5071909197255641,1],[0.5072,1],[0.5072338464286982,1],[0.507276783048067,1],[0.5073,1],[0.5073197295859277,1],[0.5073626860445374,1],[0.5074,1],[0.5074056524261547,1],[0.5074486287330384,1],[0.5074916149674482,1],[0.5075000000000001,1],[0.5075346111316447,1],[0.5075776172278886,1],[0.5076,1],[0.5076206332584423,1],[0.5076636592255681,1],[0.5077,1],[0.5077066951315294,1],[0.5077497409785899,1],[0.5077927967690151,1],[0.5078,1],[0.5078240151402886,1],[0.5078358625050696,1],[0.5078789381890202,1],[0.5079,1],[0.5079220238231338,1],[0.5079651194096776,1],[0.508,1],[0.5080082249509204,1],[0.5080513404491311,1],[0.5080944659065796,1],[0.5081,1],[0.5081376013255364,1],[0.508180746708273,1],[0.5082,1],[0.508223902057061,1],[0.5082670673741734,1],[0.5083,1],[0.5083102426618836,1],[0.5083534279224659,1],[0.5083966231581949,1],[0.5084,1],[0.5084398283713464,1],[0.5084830435641968,1],[0.5085,1],[0.5085262687390233,1],[0.5085695038981035,1],[0.5086,1],[0.5086127490437161,1],[0.50865600417814,1],[0.5086992693036557,1],[0.5087,1],[0.5087425444225437,1],[0.5087858295370856,1],[0.5088,1],[0.5088291246495633,1],[0.50887242976226,1],[0.5089,1],[0.5089157448774592,1],[0.5089380098815465,1],[0.5089590699974452,1],[0.509,1],[0.5090024051245033,1],[0.5090457502609192,1],[0.5090891054089796,1],[0.5091,1],[0.5091324705709718,1],[0.5091758457491835,1],[0.5092,1],[0.5092192309459039,1],[0.509238750912006,1],[0.5092626261634223,1],[0.5093,1],[0.5093060314040291,1],[0.5093494466700148,1],[0.5093928719636716,1],[0.5094,1],[0.5094363072872916,1],[0.509479752643168,1],[0.5095000000000001,1],[0.5095232080335951,1],[0.5095666734608667,1],[0.5096,1],[0.5096101489272791,1],[0.5096536344351278,1],[0.5096971299867097,1],[0.5097,1],[0.5097406355843226,1],[0.5097841512302644,1],[0.5098,1],[0.5098276769268345,1],[0.5098635955230131,0],[0.5098636055230131,0],[0.5098636155230132,0],[0.5098712126763326,0],[0.5099,0],[0.509914758481059,0],[0.5099583143433151,0],[0.51,0],[0.5100018802654029,0],[0.5100454562496252,0],[0.5100890422982852,0],[0.5101,0],[0.5101326384136871,0],[0.5101762445981359,0],[0.5102,0],[0.5102198608539374,0],[0.510263487183398,0],[0.5103,0],[0.5103071235888245,0],[0.5103507700725252,0],[0.5103944266368085,0],[0.5104,0],[0.5104380932839835,0],[0.5104817700163607,0],[0.5105,0],[0.5105254568362511,0],[0.5105691537459655,0],[0.5106,0],[0.5106128607478169,0],[0.5106565778441179,0],[0.5106642193360482,0],[0.5107,0],[0.5107003050371829,0],[0.5107440423293257,0],[0.510787789722862,0],[0.5108,0],[0.5108315472201076,0],[0.5108753148233796,0],[0.5109,0],[0.5109190925349952,0],[0.5109628803572727,0],[0.511,0],[0.5110066782925311,0],[0.5110504863430901,0],[0.5110943045112702,0],[0.5111,0],[0.5111381327993927,0],[0.5111819712097792,0],[0.5112,0],[0.5112258197447528,0],[0.5112696784066366,0],[0.5113,0],[0.5113135471977552,0],[0.5113574261204331,0],[0.5114,0],[0.5114013151769964,0],[0.511445214369771,0],[0.5114891237010845,0],[0.5115000000000001,0],[0.5115330431732645,0],[0.5115769727886399,0],[0.5116,0],[0.51162091254954,0],[0.511664862458295,0],[0.5117,0],[0.5117088225172356,0],[0.5117527927286935,0],[0.5117967730950014,0],[0.5118,0],[0.511840763618492,0],[0.5118847643014993,0],[0.5119,0],[0.5119287751463582,0],[0.5119727961554036,0],[0.512,0],[0.515221195188726,0],[0.5215043804959058,0],[0.5277875658030853,0],[0.5340707511102648,0],[0.5403539364174444,0],[0.546637121724624,0],[0.5529203070318035,0],[0.5592034923389833,0],[0.5654866776461628,0],[0.5717698629533423,0],[0.578053048260522,0],[0.5843362335677015,0],[0.5906194188748811,0],[0.5969026041820608,0],[0.6031857894892403,0],[0.6094689747964198,0],[0.6157521601035995,0],[0.6220353454107791,0],[0.6283185307179586,0],[0.6346017160251383,0],[0.6408849013323178,0],[0.6471680866394973,0],[0.6534512719466771,0],[0.6597344572538566,0],[0.6660176425610361,0],[0.6723008278682158,0],[0.6785840131753953,0],[0.6848671984825748,0],[0.6911503837897546,0],[0.6974335690969341,0],[0.7037167544041136,0],[0.7099999397112933,0],[0.7162831250184728,0],[0.7225663103256524,0],[0.7288494956328321,0],[0.7351326809400116,0],[0.7414158662471911,0],[0.7476990515543708,0],[0.7539822368615503,0],[0.7602654221687299,0],[0.7665486074759096,0],[0.7728317927830891,0],[0.7791149780902686,0],[0.7853981633974483,0],[0.7916813487046279,0],[0.7979645340118074,0],[0.8042477193189871,0],[0.8105309046261666,0],[0.8168140899333461,0],[0.8230972752405259,0],[0.8293804605477054,0],[0.835663645854885,0],[0.8419468311620646,0],[0.8482300164692441,0],[0.8545132017764238,0],[0.8607963870836034,0],[0.8670795723907829,0],[0.8733627576979625,0],[0.8796459430051421,0],[0.8859291283123216,0],[0.8922123136195013,0],[0.8984954989266809,0],[0.9047786842338604,0],[0.91106186954104,0],[0.9173450548482196,0],[0.9236282401553992,0],[0.9299114254625788,0],[0.9361946107697584,0],[0.9424777960769379,0],[0.9487609813841175,0],[0.9550441666912971,0],[0.9613273519984767,0],[0.9676105373056563,0],[0.9738937226128359,0],[0.9801769079200154,0],[0.986460093227195,0],[0.9927432785343747,0],[0.9990264638415542,0],[1.0053096491487339,0],[1.0115928344559133,0],[1.017876019763093,0],[1.0241592050702726,0],[1.030442390377452,0],[1.0367255756846316,0],[1.0430087609918115,0],[1.049291946298991,0],[1.0555751316061706,0],[1.0618583169133502,0],[1.0681415022205296,0],[1.0744246875277093,0],[1.080707872834889,0],[1.0869910581420683,0],[1.093274243449248,0],[1.0995574287564276,0],[1.105840614063607,0],[1.1121237993707869,0],[1.1184069846779665,0],[1.124690169985146,0],[1.1309733552923256,0],[1.1372565405995052,0],[1.1435397259066846,0],[1.1498229112138643,0],[1.156106096521044,0],[1.1623892818282233,0],[1.168672467135403,0],[1.1749556524425828,0],[1.1812388377497622,0],[1.1875220230569419,0],[1.1938052083641215,0],[1.200088393671301,0],[1.2063715789784806,0],[1.2126547642856602,0],[1.2189379495928396,0],[1.2252211349000193,0],[1.231504320207199,0],[1.2377875055143783,0],[1.2440706908215582,0],[1.2503538761287378,0],[1.2566370614359172,0],[1.2629202467430969,0],[1.2692034320502765,0],[1.275486617357456,0],[1.2817698026646356,0],[1.2880529879718152,0],[1.2943361732789946,0],[1.3006193585861743,0],[1.3069025438933541,0],[1.3131857292005336,0],[1.3194689145077132,0],[1.3257520998148928,0],[1.3320352851220723,0],[1.338318470429252,0],[1.3446016557364315,0],[1.350884841043611,0],[1.3571680263507906,0],[1.3634512116579702,0],[1.3697343969651496,0],[1.3760175822723295,0],[1.3823007675795091,0],[1.3885839528866886,0],[1.3948671381938682,0],[1.4011503235010478,0],[1.4074335088082273,0],[1.413716694115407,0],[1.4199998794225865,0],[1.426283064729766,0],[1.4325662500369456,0],[1.4388494353441252,0],[1.4451326206513049,0],[1.4514158059584845,0],[1.4576989912656642,0],[1.4639821765728436,0],[1.4702653618800232,0],[1.4765485471872029,0],[1.4828317324943823,0],[1.489114917801562,0],[1.4953981031087415,0],[1.501681288415921,0],[1.5079644737231006,0],[1.5142476590302805,0],[1.5205308443374599,0],[1.5268140296446395,0],[1.5330972149518192,0],[1.5393804002589986,0],[1.5456635855661782,0],[1.5519467708733579,0],[1.5582299561805373,0],[1.564513141487717,0],[1.5707963267948966,0]];
+function family(y){
+  let lo=t,hi=2*t;
+  for(let i=0;i<55;i++){
+    const r=(lo+hi)/2;
+    if(r/sin(r)*exp(-r/tan(r))<y) lo=r; else hi=r;
+  }
+  const r=y===A?t:(lo+hi)/2,a=r===t?t:r/tan(r);
+  return {y,r,x:a/y,rho:sqrt(max(0,r*r-a*a))/y};
+}
+const palette=['ff7e62','ff79cc','9a81ff','4d99ff','42dcfe','54efbc','b7f580','ffcf65'].map(c=>c.match(/../g).map(x=>parseInt(x,16)));
+function paint(phi,light=1,alpha=1){
+  const s=((phi/tau%1+1)%1)*8,i=Math.floor(s)%8,b=s%1;
+  const rgb=palette[i].map((v,k)=>Math.round(light*(v*(1-b)+palette[(i+1)%8][k]*b)));
+  return 'rgba('+rgb.join(',')+','+alpha+')';
+}
+let close=true,Y=D,az=-.30,pitch=.30,spin=false,theta=118*PI/180;
+let ymin,ymax,w,h,zScale,rScale,cx,cy,dpr,mesh,dirty=true;
+const layer=document.createElement('canvas');
+function project(y,r,p){
+  const f=r*rScale*sin(p-az),z=zScale*(y-(ymin+ymax)/2);
+  return [cx+r*rScale*cos(p-az),cy+f*sin(pitch)-z*cos(pitch),f*cos(pitch)+z*sin(pitch)];
+}
+const at=(q,p)=>project(q.y,q.rho,p);
+function path(c,vs,color,width=1,fill=false,dash=[]){
+  c.beginPath();c.moveTo(vs[0][0],vs[0][1]);
+  for(let i=1;i<vs.length;i++)c.lineTo(vs[i][0],vs[i][1]);
+  if(fill){c.fillStyle=color;c.fill()}
+  else{c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;c.stroke();c.setLineDash([])}
+}
+function dot(c,[x,y],rad,color,stroke=null){
+  c.beginPath();c.arc(x,y,rad,0,tau);c.fillStyle=color;c.fill();
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}
+}
+function text(c,[x,y],str,col,size=14,align='left'){
+  c.font='600 '+size+'px "Segoe UI",sans-serif';c.fillStyle=col;c.textAlign=align;
+  c.lineWidth=4;c.strokeStyle='#080f1eca';c.strokeText(str,x,y);c.fillText(str,x,y);
+}
+function ring(c,q,color,width=1,lo=0,hi=tau,dash=[]){
+  const pts=[];
+  for(let i=0;i<=160;i++)pts.push(at(q,lo+(hi-lo)*i/160));
+  path(c,pts,color,width,false,dash);
+}
+function layout(){
+  ymin=close?.505:0;ymax=close?.512:PI/2;
+  cx=w*.50;cy=h*.508;
+
+  mesh=Array.from({length:97},(_,i)=>family(A+(ymax-A)*(i/96)**1.55));
+  dirty=true;
+}
+function base(){
+  const c=layer.getContext('2d');
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const bg=c.createRadialGradient(cx,cy,0,cx,cy,max(w,h)*.57);
+  bg.addColorStop(0,'#182944');bg.addColorStop(1,'#080f1e');
+  c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const small=w<600;
+  const radius=close?.36:1.41;
+  // Leave room for the outermost axis label at every elevation.
+  const half=min(h*.344,w*.43)*cos(pitch);
+  rScale=min(w*.355,h*.455,(h*.47-half)/(1.10*max(.01,abs(sin(pitch)))))/radius;
+  zScale=min(h*.688,w*.86)/(ymax-ymin);
+  for(let i=1;i<=4;i++)ring(c,{y:ymin,rho:radius*i/4},'#8196c32f');
+  for(let i=0;i<4;i++){
+    const p=PI*i/2;
+    path(c,[project(ymin,0,0),project(ymin,radius,p)],'#98b4d677');
+
+  }
+  const surface=$('surface').checked;
+  // Render the back and front halves separately. The translucent surface
+  // uses a directional light against normals of the scaled surface of revolution.
+  const N=88;
+  for(const side of [-1,1]){
+    const start=az+(side<0?PI:0);
+    if(surface){
+      for(let j=0;j<N;j++){
+        const p=start+PI*j/N,q=p+PI/N,mid=(p+q)/2;
+        for(let i=1;i<mesh.length;i++){
+          const u=mesh[i-1],v=mesh[i];
+          const dy=(v.y-u.y)*zScale,dr=(v.rho-u.rho)*rScale;
+          const light=(dy*(-.53*cos(mid-az)+.75*sin(mid-az))-.38*dr)/hypot(dy,dr);
+          const spec=max(0,light)**12+1.1*max(0,cos(mid-az-2.29))**58;
+          const col=paint(mid,.61+.53*max(0,light)+.62*spec,side<0?.24:.60);
+          const poly=[at(u,p),at(v,p),at(v,q),at(u,q)];
+          path(c,poly,col,1,true);
+          path(c,[...poly,poly[0]],paint(mid,.72,side<0?.055:.13),.72);
+        }
+      }
+      for(let i=6;i<=96;i+=6)ring(c,mesh[i],'#dcecff'+(side>0?'52':'28'),.9,start,start+PI);
+    }
+    if($('lines').checked){
+      for(let j=0;j<48;j++){
+        const p=j*tau/48;
+        if(sin(p-az)*side<0)continue;
+        path(c,mesh.map(q=>at(q,p)),paint(p,1.16,side>0?.79:.35),j%6===0?1.9:.82);
+      }
+    }
+    if(surface||$('lines').checked){
+      for(let j=0;j<N;j++){
+        const p=start+PI*j/N;
+        path(c,[at(mesh.at(-1),p),at(mesh.at(-1),p+PI/N)],paint(p,1.24),2.5);
+      }
+    }
+  }
+  for(let i=0;i<4;i++){
+    const p=PI*i/2;
+    const end=project(ymin,radius*1.08,p);end[1]+=5;
+    text(c,end,['+j','+k','−j','−k'][i],paint(p),14,'center');
+  }
+  const bottom=project(ymin,0,0),top=project(ymax,0,0);
+  path(c,[bottom,top],'#c1d3ff99',1,false,[4,5]);
+  if($('axis').checked){
+    for(const [y,pass] of capSamples)if(y>=ymin && y<=ymax){
+      dot(c,project(y,0,0),pass?2.2:2.5,pass?'#74edff':'#17253d',pass?null:'#b3c1d9');
+    }
+  }
+  text(c,[cx+10,top[1]-9],'Y','#d5e4ff',15);
+  const fold=family(D);
+  const origin=project(A,0,0);
+  const lx=small?10:w*.043;
+  function callout(point,offset,title,subtitle,color){
+    const [x,y]=point,ty=y+offset;
+    const end=min(x-5,lx+(small?77:120));
+    path(c,[[x,y],[max(x-22,end),ty],[lx,ty]],color,1);
+    text(c,[lx,ty-8],title,color,small?12:15);
+    text(c,[lx,ty+18],subtitle,color,small?11:13);
+  }
+  dot(c,origin,5,'#f7faff','#101420');
+  if(!small||close)callout(origin,close?23:42,close?'Opening · π/4':'Opening','Y = 0.506420','#e0eaff');
+  if(close){
+    callout(at(fold,az+PI),-38,'Dottie fold','Y = 0.509864',gold);
+  }else{
+    const x=at(fold,az);
+    path(c,[x,[x[0]+23,x[1]-24],[w-20,x[1]-24]],gold);
+    text(c,[w-20,x[1]-32],'Dottie fold',gold,14,'right');
+  }
+  text(c,[lx,28],close?'Y   0.505 → 0.512':'Y   0 → π/2','#abbed8',13);
+  dirty=false;
+}
+
+function render(){
+  if(dirty)base();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.drawImage(layer,0,0,w,h);
+  const fold=family(D),q=family(Y),o=project(Y,0,0);
+  ctx.shadowColor='#ffb128';ctx.shadowBlur=10;
+  ring(ctx,fold,gold,2.8);
+  ctx.shadowBlur=0;
+  if(Y!==D)ring(ctx,q,'white',2);
+  if(!q.rho)return;
+  const arc={y:Y,rho:q.rho*.36};
+  ring(ctx,arc,'#ffffffcc',1.3,theta-PI/2,theta);
+  for(const [name,phi] of [['P',theta],['Q',theta-PI/2]]){
+    const p=at(q,phi),col=paint(phi,1.18);
+    path(ctx,[o,p],'#0b172ccc',4);
+    path(ctx,[o,p],col,2);
+    ctx.shadowColor=col;ctx.shadowBlur=14;
+    dot(ctx,p,7,col,'white');ctx.shadowBlur=0;
+    const dx=cos(phi-az)>=0?14:-14;
+    text(ctx,[p[0]+dx,p[1]+6],name,col,19,dx>0?'left':'right');
+  }
+  dot(ctx,o,3,'white');
+}
+function sync(){
+  const q=family(Y);
+  $('height').value=10000*(Y-A)/(ymax-A);
+  $('yVal').textContent=Y.toFixed(10);
+  $('angle').textContent=q.rho?Math.round(theta*180/PI)+'°':'ρ = 0';
+  $('phase').disabled=!q.rho;
+  $('rho').textContent='ρ = '+q.rho.toFixed(6);
+  $('caption').textContent=Y===D?'Gold ring at the planar fold, d = cos d.':Y===A?'The circle collapses to one planar pair.':'White ring at selected Y. Gold marks the fold.';
+  const keep=$('tag').checked;
+  // w coefficients of the log norms of exp((L+w*j)Q), exp(-(L+w*j)P).
+  const wP=-q.rho*cos(theta-PI/2),wQ=q.rho*cos(theta);
+  const recovered=(Math.round(atan2(-wP,wQ)*180/PI)+360)%360;
+  const dir=[[wQ,-wP],[wP*-1,-wQ]];
+  $('pair').innerHTML=['P','Q'].map((name,i)=>{
+    const p=theta-i*PI/2;
+    return '<tr><th style="color:'+(keep&&q.rho?paint(p,1.1):'inherit')+'">'+name+'</th>'+
+      [q.x,i?-q.x:q.x,...dir[i]].map((v,k)=>'<td>'+((k>1&&!keep&&q.rho)?'—':(abs(v)<.000005?0:v).toFixed(5))+'</td>').join('')+'</tr>';
+  }).join('');
+  const flatRadius=sqrt(max(0,exp(2*Y*q.x)-2*q.x*q.x));
+  $('info').textContent='Radius from one complex step  '+flatRadius.toFixed(6);
+  $('recover').textContent=!q.rho?'Zero radius. No direction.':keep?'w in log lengths  ('+wP.toFixed(5)+', '+wQ.toFixed(5)+')  ·  '+recovered+'°':'Direction lost. The input angle still colors the ring.';
+  let x=1,b=0,msg='';
+  for(let n=0;n<=20000;n++){
+    const a=Y*b,s=exp(a);
+    if(s<1e-100||s>1e6){msg='Unresolved at update '+n+' (numerical range).';break}
+    const u=s*cos(Y*x),v=s*sin(Y*x),err=hypot(u-x,v-b);
+    if(err<=1e-12){msg='After '+n+' updates, P ≈ '+x.toFixed(5)+' + '+b.toFixed(5)+'i. The cap stays planar.';break}
+    if(n===20000)msg='Unresolved after 20,000 updates. Residual '+err.toExponential(2)+'.';
+    x=u;b=v;
+  }
+  $('cap').textContent=msg;
+  render();
+}
+function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  dpr=min(2,window.devicePixelRatio||1);
+  canvas.width=layer.width=Math.round(w*dpr);canvas.height=layer.height=Math.round(h*dpr);
+  layout();sync();
+}
+function mode(near){
+  close=near;
+  $('near').setAttribute('aria-pressed',close);
+  $('full').setAttribute('aria-pressed',!close);
+  layout();if(Y>ymax)Y=D;sync();
+}
+$('near').onclick=()=>mode(true);$('full').onclick=()=>mode(false);
+$('fold').onclick=()=>{Y=D;sync()};
+$('open').onclick=()=>{Y=A;sync()};
+$('end').onclick=()=>{Y=ymax;sync()};
+$('height').oninput=e=>{Y=A+(ymax-A)*Number(e.target.value)/10000;sync()};
+$('phase').oninput=e=>{theta=Number(e.target.value)*PI/180;sync()};
+$('tag').onchange=sync;
+for(const id of ['surface','lines','axis'])$(id).onchange=()=>{dirty=true;render()};
+let start=null,prev=0,raf=0;
+function move(dx,dy){
+  az+=dx;pitch=max(-1.3,min(1.3,pitch+dy));dirty=true;
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()});
+}
+function orbit(time){
+  if(!spin)return;
+  if(prev)move(min(.12,(time-prev)*.00032),0);
+  prev=time;requestAnimationFrame(orbit);
+}
+function rotate(v){
+  if(spin===v)return;
+  spin=v;$('spin').setAttribute('aria-pressed',spin);prev=0;
+  if(spin)requestAnimationFrame(orbit);
+}
+$('spin').onclick=()=>rotate(!spin);
+$('reset').onclick=()=>{rotate(false);az=-.30;pitch=.30;theta=118*PI/180;$('phase').value=118;Y=D;
+  for(const id of ['surface','lines','axis','tag'])$(id).checked=true;mode(true)};
+canvas.onpointerdown=e=>{rotate(false);canvas.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(start){move((e.clientX-start[0])*.008,(e.clientY-start[1])*.006);start=[e.clientX,e.clientY]}};
+canvas.onlostpointercapture=()=>start=null;
+canvas.onkeydown=e=>{
+  const dir={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.09],ArrowDown:[0,.09]}[e.key];
+  if(dir){e.preventDefault();rotate(false);move(...dir)}
+};
+new ResizeObserver(resize).observe($('view'));
+resize();
+</script></body></html>
