@@ -156,3 +156,15 @@ $$
 Here j is one truncation length for the entire area measurement. At a hypothetical zero s of order m in the open right half of the strip, the real part of the logarithmic derivative differs from $\Re(m/(w-s))$ by a locally bounded term. If M bounds its absolute value, the disk of radius $r=m/(2(C+M))$ centered at $s-r$ forces failures pointwise for all sufficiently long sums. The pointwise cutoff can vary across the disk. Increasing unions give the area conclusion without requiring a uniform cutoff. For any $0<2q<m$, all sufficiently large boxes and thresholds then have area strictly above the displayed limit for all sufficiently long sums. The proof leaves the upper estimate for the actual field coefficients open.
 
 The proof term of `field_iff_aligned` uses T and the real pairing. The skew matrix D, inversion difference and reduction modulo three supply additional identities. The alignment test does not take any of these identities as its arithmetic estimate.
+
+### The exact all-field target
+
+[LiuPaintERH](LiuPaintERH.lean) imports the [original statement](../../formal-target-integration/FormalTargets/ExtendedRiemannHypothesis.lean) unchanged. `statement_iff_fixed_order` equates it to the fixed alignment test for every number field. `statement_iff_area` equates it to the displayed area test for every number field with $q=1/4$, giving $\pi/(16C^2)$. Either estimate for the actual mixed-theta coefficients would complete this route. The estimate remains open. `positive_gap_failure` verifies that the nonnegative probes of $1$ and $-1$ fail the alignment comparison. This tests the inference from entrywise positivity alone. The example makes no claim that a field realizes this pair.
+
+[LiuEntireField](LiuEntireField.lean) constructs the entire continuation of $(s-1)\zeta_K(s)$ and reduces the statement for one field to its open strip. [LiuPrimeRight](LiuPrimeRight.lean) handles $\Re s\ge 1$. At $s=1$ the residue is nonzero. For real $x>1,t$ the prime ideal Euler product and $3+4\Re v+\Re(v^2)=2(1+\Re v)^2$ for $|v|=1$ give
+
+$$
+\left|\zeta_K(x)^3\zeta_K(x+it)^4\zeta_K(x+2it)\right|\ge 1.
+$$
+
+A zero at $1+it$ for $t\ne 0$ would force the left side to tend to zero as $x$ decreases to one. The fourth power supplies at least four vanishing factors, while the pole costs three. This argument uses the prime ideal Euler product from the [pinned dependency subset](../../lean437/README.md#open-attribution-check). Run `python verification/lean437/check.py painttarget` to check the two equivalences and their dependencies.
