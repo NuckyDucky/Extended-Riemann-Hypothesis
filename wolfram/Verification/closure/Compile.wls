@@ -1,0 +1,11 @@
+base=DirectoryName[$InputFileName];dir=FileNameJoin[{base,"Library","Windows-x86-64"}];
+Needs["WolframInstitute`TypeTheory`"];
+If[PacletObject["WolframInstitute/TypeTheory"]["Version"]=!="0.92.1",Exit[2]];
+WolframInstitute`TypeTheory`Checking`CompiledKernel`Private`$libraryDirectory=dir;
+Print[{$ProcessID,$Version,dir}];
+Print[WolframInstitute`TypeTheory`Checking`CompiledKernel`Private`compiledKernelHash[]];
+{sec,res}=AbsoluteTiming[WolframInstitute`TypeTheory`PackageScope`compileKernelLibrary[]];
+Print[{sec,res}];
+ok=WolframInstitute`TypeTheory`PackageScope`compiledKernelAvailableQ[];
+Export[FileNameJoin[{base,"build-status.json"}],<|"available"->ok,"seconds"->sec,"library"->ToString[res,InputForm]|>,"RawJSON"];
+Print[ok];If[!TrueQ[ok],Exit[1]];
