@@ -9,7 +9,8 @@ import tempfile
 
 from .toolchain import download
 
-ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = Path(__file__).resolve().parent
+ROOT = PACKAGE if (PACKAGE / "standalone/verify.py").is_file() else PACKAGE.parent
 CHAIN = "leanprover/lean4:v4.35.0"
 
 
@@ -41,16 +42,17 @@ def rebuild(root, project, env, work):
     print("ERH_MODULE_RECHECK_PASS", module.stat().st_size, "bytes", flush=True)
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=[binary(env, "lean"), "rebuild", "audit"], nargs="?", default="lean")
+    p.add_argument("mode", choices=["lean", "rebuild", "audit"], nargs="?", default="lean")
     p.add_argument("--download", action="store_true", help="use a new temporary Lean distribution")
     p.add_argument("--out", type=Path, help="keep the rebuilt project in a new directory")
-    args = p.parse_args()
+    p.add_argument("--bridge", action="store_true", help="also build and test LeanLink with rebuild")
+    args = p.parse_args(argv)
     root = ROOT
     closure = root / "wolfram/Verification/closure"
-    if args.out and args.mode != "rebuild":
-        p.error("--out requires rebuild")
+    if (args.out or args.bridge) and args.mode != "rebuild":
+        p.error("--out and --bridge require rebuild")
     env = os.environ.copy()
     for name in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LEAN_PLUGIN_PATH"):
         env.pop(name, None)
@@ -74,3 +76,6 @@ def main():
                 raise ValueError("Need official Lean 4.35.0. Retry with --download.")
             project = args.out.resolve() if args.out else work / "project"
             rebuild(root, project, env, work)
+            if args.bridge:
+                from .native import bridge
+                bridge(root, project, env, work, binary(env, "lean"), binary(env, "lake"))

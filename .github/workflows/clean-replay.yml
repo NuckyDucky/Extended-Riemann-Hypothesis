@@ -35,4 +35,4 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Linux ]; then ulimit -s 65536; fi
-          python -B verify.py ${{ matrix.mode }} --download
+          python -B verify.py ${{ matrix.mode }} --download ${{ matrix.mode == 'rebuild' && '--bridge' || '' }}
