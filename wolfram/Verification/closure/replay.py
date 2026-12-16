@@ -82,7 +82,7 @@ def run(args):
         if getattr(args, "single_module", False):
             env["ERH_DRIVER"] = str(driver)
             driver = HERE / "Bootstrap.wls"
-        proc = subprocess.Popen(["wolframscript", "-file", str(driver), str(request)],
+        proc = subprocess.Popen(["wolframscript", "-local", "-file", str(driver), str(request)],
                                 cwd=project or out, env=env, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS |
                                 subprocess.CREATE_NO_WINDOW)

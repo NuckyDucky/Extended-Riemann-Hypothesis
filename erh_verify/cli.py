@@ -57,15 +57,17 @@ def rebuild(root, project, env, work):
     run([sys.executable, "-I", "-B", root / "standalone/verify.py", "--inspect-only",
          "--extract", export], env, work)
     module = lib / "FiniteGridERH.olean"
+    print("Replaying the exported declarations in an empty kernel...", flush=True)
     run([binary(env, "lean"), "--run", root / "standalone/Rebuild.lean", export, module], env, work)
     export.unlink()
     run([binary(env, "leanchecker"), "--fresh", "FiniteGridERH"], dict(env, LEAN_PATH=str(lib)), project)
     print("ERH_MODULE_RECHECK_PASS", module.stat().st_size, "bytes", flush=True)
 
 
-def main(argv=None):
+def execute(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode", choices=["lean", "rebuild", "audit", "wolfram"], nargs="?", default="lean")
+    p.add_argument("mode", choices=["lean", "rebuild", "audit", "wolfram"], nargs="?", default="lean",
+                   help="default: fresh Lean replay. audit checks recorded results only")
     p.add_argument("--download", action="store_true", help="use a new temporary Lean distribution")
     p.add_argument("--out", type=Path, help="keep the rebuilt project in a new directory")
     p.add_argument("--bridge", action="store_true", help="also build and test LeanLink with rebuild")
@@ -136,6 +138,13 @@ def main(argv=None):
             if args.mode == "wolfram":
                 from .native import full
                 full(root, project, env, work, binary(env, "lean"), binary(env, "lake"), args)
+
+
+def main(argv=None):
+    try:
+        execute(argv)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        sys.exit(f"ERH verification incomplete. {exc}")
 
 
 def lean():

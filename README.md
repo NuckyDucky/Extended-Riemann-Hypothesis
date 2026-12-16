@@ -8,6 +8,21 @@ We also show that [ERH is equivalent to a condition on finite polynomials][crite
 
 [Read the proof][guide] · [How the cylinder tests four sites](verification/cylinder-crossing/README.md) · [See the matrix calculation][matrix] · [Explore the full research notes](docs/RESEARCH.md)
 
+## Verify it yourself
+
+With Git and Python 3.10 or newer, run the following in a terminal. No Wolfram account or Mathlib build is needed for the Lean check.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/NuckyDucky/Extended-Riemann-Hypothesis.git erh
+cd erh
+git sparse-checkout set erh_verify standalone wolfram/Verification
+python verify.py
+```
+
+The script locates Lean 4.35.0 or downloads a checksum-verified copy, unpacks the proof and runs Lean's kernel from an empty environment. Look for `STANDALONE_ERH_PASS FieldTarget.FiniteGrid.supplied_erh`. The earlier receipt audit alone does not establish fresh acceptance.
+
+For installed commands, run `python -m pip install .` in a virtual environment. Use **`erh-lean`** for the proof or **`erh-wolfram`** for the optional native route with your own licensed Windows Wolfram installation and the pinned paclets. A full licensed run from the newly reconstructed module remains unconfirmed. [Commands, prerequisites and expected results](VERIFY.md) · [Clean GitHub runs](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/clean-replay.yml)
+
 ## Explore the mathematics
 
 Open the [Prime Cylinder notebook](wolfram/Notebooks/PrimeCylinder.nb) in a Wolfram 15 notebook front end. Compare cutoffs **829** and **830** to see the signed area reverse while the ordered triangle stays fixed. The [Wolfram guide](wolfram/README.md) connects the numerical readings to their Lean definitions and explains the scope of each check.
@@ -40,7 +55,7 @@ On December 15, 2026, **Wolfram TypeTheory accepted the LeanLink translation of 
 
 [Read the verification report](wolfram/Verification/closure/README.md) · [Inspect the kernel log](wolfram/Verification/closure/console.log) · [Run the full Wolfram check](wolfram/Verification/closure/README.md#native-replay-on-windows)
 
-To audit the published files and batch counts with Python 3.10 or later, run `python -I -B wolfram/Verification/closure/audit.py`. GitHub Actions runs this evidence audit. Repeating the mathematical check in Wolfram also requires the pinned Wolfram packages, native checker and compiled Lean project.
+To audit the published files and batch counts with Python 3.10 or later, run `python -I -B wolfram/Verification/closure/audit.py`. GitHub Actions runs this evidence audit. The [original replay](wolfram/Verification/closure/README.md#native-replay-on-windows) uses the compiled Lean project. The [new launcher](VERIFY.md#optional-native-wolfram-check) reconstructs a single input module from the published proof terms.
 
 ## Verify the proof offline
 

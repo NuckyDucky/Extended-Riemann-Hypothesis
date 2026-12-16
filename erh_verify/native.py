@@ -79,7 +79,7 @@ def full(root, project, env, work, lean, lake, args):
         driver = work / "Compile.wls"
         shutil.copyfile(closure / "Compile.wls", driver)
         print("Compiling the TypeTheory checker...", flush=True)
-        subprocess.run(["wolframscript", "-file", closure / "Bootstrap.wls"],
+        subprocess.run(["wolframscript", "-local", "-file", closure / "Bootstrap.wls"],
                        env=dict(env, ERH_DRIVER=str(driver)), cwd=work, check=True,
                        stdin=subprocess.DEVNULL, timeout=3600)
     output = args.out.resolve() if args.out else Path.cwd() / time.strftime("erh-result-%Y%m%d-%H%M%S")
