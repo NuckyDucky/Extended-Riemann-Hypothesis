@@ -99,4 +99,10 @@ On pp. 181–182, [LiuBlocks](LiuBlocks.lean) proves the implication (67) → (6
 
 [DottieFresh](DottieFresh.lean) adds a mark at every step. Its `run_injective` uses Mathlib's transcendence of π to distinguish finite sign and winding histories at π/2 with exact readings. [DottieTimed](DottieTimed.lean) handles equal lengths on the planar Dottie fixed pair using the stated weight. [DottieOriginal](DottieOriginal.lean) connects the rotor to the original triplet frame and recovers unknown length using a second, calibrated reading. None of these injectivity statements provides an error tolerance for approximate observations.
 
-See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `reuse`, `blocks` and `signedblocks`.
+## Area and prime pairs
+
+[LiuFieldArea](LiuFieldArea.lean) uses planar Lebesgue area of the sublevel sets of the actual mixed-theta reading. For each compact subset of the open right half of the critical strip, `Thin` asks for arbitrarily small positive thresholds with area arbitrarily small relative to the threshold squared. Theorem `field_iff` identifies this condition with the field's Dedekind RH. In the one-scale test `margin_of_area` the area and oscillation estimates must use the same radius and threshold. The test does not assume an iteration-depth image represents these sets.
+
+[LiuCenteredReview](LiuCenteredReview.lean) subtracts the centre in proportion to the prime weights. When the total is nonzero, the squared discrepancy equals the sum of the squares of the individual contributions plus the signed sum over **ordered distinct** primes. In a positive-discrepancy window, `estimate` bounds the individual squares. The remaining pair test, with the original quantifiers and one-sided sign condition, is equivalent to `LiuPrime.Test K`. This leaves the signed pair estimate open.
+
+See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `reuse`, `blocks`, `signedblocks`, `fieldarea` and `centered`.
