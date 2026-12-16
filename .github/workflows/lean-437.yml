@@ -2,7 +2,7 @@ name: Lean 4.37 migration
 
 on:
   push:
-    branches: ['4.37.0-revision']
+    branches: ['4.37.0-revision', 'research/liu-early-437']
     paths:
       - '**.lean'
       - 'verification/liu-cylinder/research/**.py'
@@ -23,6 +23,8 @@ permissions:
 
 jobs:
   select:
+    # The topic starts from an already tested revision. Begin work on its first change.
+    if: github.event_name != 'push' || github.event.created != true
     runs-on: ubuntu-24.04
     outputs:
       scopes: ${{ steps.plan.outputs.scopes }}
