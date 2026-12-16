@@ -5,6 +5,8 @@ on:
     branches: ['4.37.0-revision', 'research/liu-early-437']
     paths:
       - '**.lean'
+      - 'archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz'
+      - 'archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json'
       - 'verification/liu-cylinder/research/**.py'
       - 'lean-toolchain'
       - 'lake-manifest.json'
@@ -59,12 +61,20 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /verification/liu-cylinder/research/
-      - name: Rebuild Liu's table and check the two rational budgets
+          sparse-checkout: |
+            /verification/liu-cylinder/research/
+            /lean-ideal73/DottieFixedArcInputs.lean
+            /archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz
+            /archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json
+      - name: Rebuild the finite rows and compare both moment archives
         working-directory: verification/liu-cylinder/research
         run: |
           python3 -B liu_thirty.py
           python3 -B liu_moment_budget.py
+          python3 -B liu_moment_reuse.py \
+            ../../../lean-ideal73/DottieFixedArcInputs.lean \
+            ../../../archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json \
+            ../../../archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz
 
   replay:
     needs: select

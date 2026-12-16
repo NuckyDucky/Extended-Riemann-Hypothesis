@@ -694,7 +694,7 @@ theorem heat_series_mellin_convergent {b : ℕ → ℂ} {s : ℂ}
     simp only [heatSeries,heatAtom,smul_eq_mul,tsum_mul_left]
   have hMass (n : ℕ) : (∫⁻ t in Ioi (0:ℝ), ‖heatAtom b s n t‖ₑ) =
       ‖∫ t in Ioi (0:ℝ), ‖heatAtom b s n t‖‖ₑ := by
-    dsimp [enorm]
+    simp only [enorm_eq_nnnorm]
     rw [lintegral_coe_eq_integral _ (hInt n).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
       Real.norm_of_nonneg (integral_nonneg (fun t => norm_nonneg (heatAtom b s n t)))]
     simp only [coe_nnnorm]

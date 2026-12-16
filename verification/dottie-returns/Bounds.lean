@@ -89,6 +89,7 @@ theorem tests_imply_evidence {L : ℂ} {D : Set ℂ} {a b : ℕ}
   refine ⟨hl,hc,h0,p.arc hl hv,?_⟩
   simpa only [neg_neg,union_comm (box (-L) D)] using q.arc (neg_ne_zero.mpr hl) hv
 
+set_option maxRecDepth 4096 in
 theorem huge (a : ℝ) (ha : 700 ≤ a) :
     a + 1000000 + 24596 < Real.exp a / 10^100 := by
   have h : (2:ℝ)^700 ≤ Real.exp 700 := by
@@ -108,6 +109,7 @@ theorem huge (a : ℝ) (ha : 700 ≤ a) :
   rw [lt_div_iff₀ (by norm_num : (0:ℝ)<10^100)]
   exact lt_of_lt_of_le (by linarith) h5
 
+set_option maxRecDepth 4096 in
 theorem huge_projection {K E : ℂ} (ha : 700 ≤ E.re)
     (hd : direction K E ≤ -(1/10^100)) :
     (K*Complex.exp E).re < -(E.re+1000000+24596) := by

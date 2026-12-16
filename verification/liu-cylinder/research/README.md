@@ -77,6 +77,14 @@ Equality in the lower counts exhausts the strip for W and N with simple zeros. T
 
 [LiuMomentWeights](LiuMomentWeights.lean) controls the replacement of the nodal interpolant by a degree-35 Taylor polynomial reduced modulo the nodal polynomial. [LiuMomentAccumulation](LiuMomentAccumulation.lean) derives the normalized input bound from component errors of at most one tick of size 2⁻⁹⁶ per summand and a single final rounding. Run `python liu_moment_budget.py` for exact rational examples including signed products, the reflected offsets and an omitted last slot. No archived moment table is asserted to meet the per-summand condition.
 
+### Splitting the two cutoffs
+
+[LiuMomentReuse](LiuMomentReuse.lean) uses 12 reference moments at M = 276,824,064 and 7 full moments at N = 1,442,840,576, for 19 complex inputs in all. Through degree six, subtraction gives the moments of M < n ≤ N. The logarithms in this interval lie between 19.4 and 21.1. On the full disk of radius 67/2048, the outer interpolation error is below 6.223 × 10⁻¹² and the combined error below 6.974 × 10⁻¹². With normalized complex inputs within 2⁻⁴⁷, the integer calculation gives raw error below 9.5 × 10⁻¹². This reduces the number of precise inputs required at the longer cutoff.
+
+[The fixed boxes](../../../lean-ideal73/DottieFixedArcInputs.lean) have normalized component radii of at least 10⁻⁶. Their zeroth interval already permits errors above the target. Removing the symmetric padding leaves one tick per component. The Lean results `core_eleven` and `core_reuse` are conditional on containment in the narrower intervals.
+
+[The arithmetic check](liu_moment_reuse.py) reads the [original moments](../../../archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz) and [signed blocks](../../../archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json). It checks the original hash and the common prefix, then intersects the successive rational sum intervals with all 24 recorded endpoints. The eighth block reaches M. All 17 archived reference moments determine unique nearest normalized ticks and the six overlapping reference boxes pass the narrower test at the level of the supplied intervals. This comparison leaves the analytic containment of the archived sums and the precision of the seven full moments open.
+
 ## Two other steps in Liu's argument
 
 On p. 103, [LiuOrientationTwo](LiuOrientationTwo.lean) constructs the lift of squaring modulo 4 in the quintic quotient. The substitution is 2X + 3X² + 2X³. Its orbit determinant is 1 modulo 4. The theorem `plus_class` assumes the roots, a reference determinant of +69457 and an even permutation acting by squaring modulo 2. Matching this data to the number field is a separate step.
@@ -91,4 +99,4 @@ On pp. 181–182, [LiuBlocks](LiuBlocks.lean) proves the implication (67) → (6
 
 [DottieFresh](DottieFresh.lean) adds a mark at every step. Its `run_injective` uses Mathlib's transcendence of π to distinguish finite sign and winding histories at π/2 with exact readings. [DottieTimed](DottieTimed.lean) handles equal lengths on the planar Dottie fixed pair using the stated weight. [DottieOriginal](DottieOriginal.lean) connects the rotor to the original triplet frame and recovers unknown length using a second, calibrated reading. None of these injectivity statements provides an error tolerance for approximate observations.
 
-See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `blocks` and `signedblocks`.
+See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `reuse`, `blocks` and `signedblocks`.

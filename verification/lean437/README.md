@@ -8,6 +8,8 @@ The `quartic` group checks both the archived and current models together. [Quart
 
 The `heat` group includes the cubic and Dedekind local data, height samples and disk checks. The `odd` group includes the odd-grid recovery proofs. The `windows` and `transforms` groups cover Gaussian windows, quaternion products, Mellin transforms and estimates. See the [scope files](scopes) for the exact roots.
 
+The `corners`, `ordered` and `returns` groups cover the remaining corner probes, ordered-mass comparisons and Dottie return geometry. The `reuse` group handles the two-cutoff calculation. Its arithmetic check in the workflow uses both archived tables, with no moment collection or external package.
+
 ## Routine checks
 
 Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.
