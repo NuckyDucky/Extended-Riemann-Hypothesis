@@ -1,8 +1,8 @@
 # Shifted Hankel minors on Lean 4.37
 
-The two roots are [SquareInfinite](SquareInfinite.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
+The two arithmetic roots are [SquareConverse](SquareConverse.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains the 25 Square and 16 Newton files and the five motion
+The group contains the 33 Square and 16 Newton files and the eight motion
 and reversal prerequisites. It uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
 
@@ -20,6 +20,23 @@ infinitude unconditionally for every number field. The only remaining
 hypothesis in `statement_of_minors_only` is the arithmetic minor condition
 for every field. `statement_of_difference` uses its equivalent formulation
 with the two-row determinant of scaled Liu differences.
+
+[SquareSpectrum](SquareSpectrum.lean) gives the field trace `powers`
+and the filtered series `Q_series`. [SquarePairSum](SquarePairSum.lean)
+sums over ordered pairs in `minor_series` to obtain twice the minor.
+These identities require no zero-location assumption. In
+[SquareConverse](SquareConverse.lean), `field_iff_minors` and
+`statement_iff_difference` establish both directions for the field
+condition and the all-field Liu determinant condition respectively.
+The equivalences leave determinant positivity open.
+
+The additional roots [LiuPaintDirection](LiuPaintDirection.lean) and
+[LiuPaintSpire](LiuPaintSpire.lean) cover the three directional derivatives
+and a local return through [LiuPaintParabolic](LiuPaintParabolic.lean).
+The existing Lake mapping supplies [SuperZeta.Dottie](../../../../lean-ideal73/SuperZeta/Dottie.lean).
+At an assumed right-strip zero, `field_spire` realizes the Dottie return
+with an analytic weight chosen for that zero. The argument gives no
+common weight or area bound across a box.
 
 From the repository root, run
 `python3 verification/lean437/check.py hankel --plan` to inspect
