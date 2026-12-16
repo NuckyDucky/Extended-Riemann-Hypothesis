@@ -1,8 +1,12 @@
 name: Voros spectral integration
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'verification/voros-integration/**'
+      - '.github/workflows/voros-integration.yml'
   push:
-    branches: [development]
+    branches: [main]
     paths:
       - 'verification/voros-integration/**'
       - '.github/workflows/voros-integration.yml'

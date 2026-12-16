@@ -27,7 +27,7 @@ theorem firstMoment_product (x dx ddx y dy ddy : ℂ) (hx : x ≠ 0) (hy : y ≠
       firstMoment x dx ddx + firstMoment y dy ddy := by
   unfold firstMoment
   field_simp [hx, hy]
-  <;> ring
+  ring
 
 end SuperZeta.Voros
 #print axioms SuperZeta.Voros.firstMoment_tendsto
