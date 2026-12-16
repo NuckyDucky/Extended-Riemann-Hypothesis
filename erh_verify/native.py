@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import time
 import zipfile
 
 from .toolchain import fetch
@@ -33,3 +35,56 @@ def bridge(root, project, env, work, lean, lake):
     subprocess.run([lean, "--run", root / "standalone/Bridge.lean",
                     project / ".lake/build/lib/lean"], cwd=native, env=build, check=True)
     return link
+
+
+def build_sources(root, project, env, work, lean, lake):
+    link = bridge(root, project, env, work, lean, lake)
+    theory = source("TypeTheory", work) / "TypeTheory"
+    engine = Path(env.get("ERH_WOLFRAM_ROOT", r"C:\Program Files\Wolfram Research\Wolfram Engine\15.0"))
+    headers = engine / "SystemFiles/IncludeFiles/C"
+    if not (headers / "WolframLibrary.h").is_file():
+        raise ValueError("Set ERH_WOLFRAM_ROOT to the Engine 15.0 installation directory")
+    gcc = shutil.which("gcc", path=env["PATH"])
+    if not gcc:
+        raise ValueError("Need x64 MinGW gcc on PATH for --source")
+    prefix = subprocess.check_output([lean, "--print-prefix"], env=env, text=True).strip()
+    build = work / "build"
+    subprocess.run(["cmake", "-S", link / "Native/shim", "-B", build, "-G", "Ninja",
+                    "-DCMAKE_C_COMPILER=" + Path(gcc).as_posix(), "-DCMAKE_BUILD_TYPE=Release",
+                    "-DLEAN_HOME=" + Path(prefix).as_posix(), "-DWL_INCLUDE=" + headers.as_posix(),
+                    "-DWL_SYSID=Windows-x86-64"], cwd=work, env=env, check=True)
+    subprocess.run(["cmake", "--build", build, "--target", "LeanLinkShim", "-j", "2"],
+                   cwd=work, env=env, check=True)
+    if not (link / "LeanLink/LibraryResources/Windows-x86-64/libLeanLinkShim.dll").is_file():
+        raise ValueError("Missing compiled LeanLink shim")
+    env["ERH_LEANLINK"] = str(link / "LeanLink")
+    env["ERH_TYPETHEORY"] = str(theory)
+
+
+def full(root, project, env, work, lean, lake, args):
+    closure = root / "wolfram/Verification/closure"
+    env = env.copy()
+    for key in ("ERH_LEANLINK", "ERH_TYPETHEORY", "ERH_DRIVER"):
+        env.pop(key, None)
+    if args.source:
+        build_sources(root, project, env, work, lean, lake)
+    # Restrict the optional entitlement to the licensed steps.
+    if args.entitlement:
+        env["WOLFRAMSCRIPT_ENTITLEMENTID"] = os.environ["WOLFRAMSCRIPT_ENTITLEMENTID"]
+    if args.library:
+        library = args.library.resolve()
+    else:
+        library = work / "Library/Windows-x86-64"
+        library.mkdir(parents=True)
+        driver = work / "Compile.wls"
+        shutil.copyfile(closure / "Compile.wls", driver)
+        print("Compiling the TypeTheory checker...", flush=True)
+        subprocess.run(["wolframscript", "-file", closure / "Bootstrap.wls"],
+                       env=dict(env, ERH_DRIVER=str(driver)), cwd=work, check=True,
+                       stdin=subprocess.DEVNULL, timeout=3600)
+    output = args.out.resolve() if args.out else Path.cwd() / time.strftime("erh-result-%Y%m%d-%H%M%S")
+    print("New Wolfram result directory:", output, flush=True)
+    subprocess.run([sys.executable, "-I", "-B", closure / "replay.py", "full",
+                    "--project", project, "--library", library, "--out", output,
+                    "--rebuilt", "--single-module", "--minutes", "210"],
+                   cwd=work, env=env, check=True)

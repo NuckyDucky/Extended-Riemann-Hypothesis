@@ -3,9 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import platform
-import shutil
 import sys
-import tempfile
 import time
 import urllib.request
 import zipfile

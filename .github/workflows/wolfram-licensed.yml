@@ -1,0 +1,71 @@
+name: Optional licensed Wolfram replay
+on:
+  workflow_dispatch:
+    inputs:
+      authorize:
+        description: 'Use my Wolfram entitlement and Service Credits for this one run'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: licensed-wolfram
+  cancel-in-progress: false
+jobs:
+  wolfram:
+    if: inputs.authorize && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    environment: wolfram
+    timeout-minutes: 350
+    steps:
+      - name: Require a private license entitlement
+        env:
+          LICENSE_CONFIGURED: ${{ secrets.WOLFRAMSCRIPT_ENTITLEMENTID != '' }}
+        run: |
+          if ($env:LICENSE_CONFIGURED -ne 'true') { throw 'Configure WOLFRAMSCRIPT_ENTITLEMENTID in the wolfram environment.' }
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /verify.py
+            /erh_verify/
+            /standalone/
+            /wolfram/Verification/
+      - name: Install the pinned Windows Engine and locate build tools
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-PSDrive -Name C,D
+          $root = 'C:\Program Files\Wolfram Research\Wolfram Engine\15.0'
+          $zip = Join-Path $PWD 'engine.zip'
+          curl.exe -fL --retry 3 'https://files.wolframcdn.com/packages/winget/15.0.0.0/WolframEngine_15.0.0_WIN.zip' -o $zip
+          if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $zip).Hash -ne '357CE8157A065355C113DBF50A9AC86A12F51E5CE63EEFD1E9C541BE05D026F4') { throw 'Engine checksum failure' }
+          Expand-Archive -LiteralPath $zip -DestinationPath engine
+          $installer = Join-Path $PWD 'engine\M-WIN64-WolframEngine-15.0.0-13651831.exe'
+          $setup = Start-Process -WindowStyle Hidden -FilePath $installer -ArgumentList '/quiet','/norestart',('InstallFolder="' + $root + '"') -Wait -PassThru
+          if ($setup.ExitCode -notin 0,3010 -or !(Test-Path "$root\wolframscript.exe")) { throw "Engine setup failed $($setup.ExitCode)" }
+          Remove-Item -LiteralPath $zip,$installer
+          $gcc = @('C:\mingw64\bin','C:\msys64\mingw64\bin','C:\msys64\ucrt64\bin') | Where-Object { Test-Path "$_\gcc.exe" } | Select-Object -First 1
+          if (!$gcc) { throw 'Missing MinGW x64' }
+          Get-Command cmake,ninja
+          $gcc >> $env:GITHUB_PATH
+          $root >> $env:GITHUB_PATH
+      - name: Reconstruct the module, build LeanLink and TypeTheory, and check the full theorem
+        env:
+          WOLFRAMSCRIPT_ENTITLEMENTID: ${{ secrets.WOLFRAMSCRIPT_ENTITLEMENTID }}
+        run: |
+          python -B verify.py wolfram --source --entitlement --out "$env:RUNNER_TEMP\result"
+          if ($LASTEXITCODE) { throw 'Full Wolfram replay failed' }
+          Get-Content -LiteralPath "$env:RUNNER_TEMP\result\result.json" -Raw | ConvertFrom-Json |
+            Select-Object status,target,done,groups,holes,axioms,declarations,usedCachedPrefix
+      - name: Keep the fresh receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wolfram-result
+          path: ${{ runner.temp }}/result/result.json
+          if-no-files-found: error
+          retention-days: 7

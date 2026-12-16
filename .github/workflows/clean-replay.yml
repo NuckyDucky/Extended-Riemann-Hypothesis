@@ -2,10 +2,10 @@ name: Clean ERH replay
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['verify.py', 'erh_verify/**', 'standalone/**', 'wolfram/Verification/closure/**', '.github/workflows/clean-replay.yml', 'pyproject.toml']
+    paths: ['verify.py', 'erh_verify/**', 'tests/test_replay.py', 'standalone/**', 'wolfram/Verification/closure/**', '.github/workflows/clean-replay.yml', 'pyproject.toml']
   push:
     branches: [main]
-    paths: ['verify.py', 'erh_verify/**', 'standalone/**', 'wolfram/Verification/closure/**', '.github/workflows/clean-replay.yml', 'pyproject.toml']
+    paths: ['verify.py', 'erh_verify/**', 'tests/test_replay.py', 'standalone/**', 'wolfram/Verification/closure/**', '.github/workflows/clean-replay.yml', 'pyproject.toml']
 permissions:
   contents: read
 jobs:
@@ -27,12 +27,27 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.gitattributes
+            /pyproject.toml
             /verify.py
             /erh_verify/
+            /tests/test_replay.py
             /standalone/
             /wolfram/Verification/
-      - name: Clean download and kernel verification
+      - name: Check offline behavior and failure cases
+        run: python -B tests/test_replay.py
+      - name: Install the package and replay outside the checkout
+        if: runner.os == 'Linux'
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then ulimit -s 65536; fi
-          python -B verify.py ${{ matrix.mode }} --download ${{ matrix.mode == 'rebuild' && '--bridge' || '' }}
+          python -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install --no-cache-dir --no-deps .
+          cd "$RUNNER_TEMP"
+          erh-verify audit
+          erh-wolfram --help
+          erh-lean --download
+      - name: Rebuild from terms and inspect with upstream LeanLink
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -B verify.py rebuild --download --bridge
