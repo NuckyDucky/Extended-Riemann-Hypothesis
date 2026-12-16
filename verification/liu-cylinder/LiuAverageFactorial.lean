@@ -59,7 +59,7 @@ theorem upper_half (m : ℕ) :
 
 theorem psi_bound (n : ℕ) : psi n ≤ n * log 4 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n ≤ 8
     · have hf : n.factorial ≤ 4^n := by interval_cases n <;> decide
       have hf' : (n.factorial:ℝ) ≤ 4^n := by exact_mod_cast hf

@@ -87,12 +87,12 @@ private theorem integrable_tsum_norm {ι : Type*} [Countable ι] {μ : Measure �
     {F : ι → ℝ → ℂ} (hi : ∀ j, Integrable (F j) μ)
     (hs : Summable (fun j => ∫ t, ‖F j t‖ ∂μ)) :
     Integrable (fun t => ∑' j, F j t) μ := by
-  have hmeas j : AEMeasurable (fun t => ‖F j t‖ₑ) μ := (hi j).1.enorm
+  have hmeas j : AEMeasurable (fun t => ‖F j t‖ₑ) μ := (hi j).1.eNorm
   have hle (j : ι) : ∫⁻ t, ‖F j t‖ₑ ∂μ = ‖∫ t, ‖F j t‖ ∂μ‖ₑ := by
-    dsimp [enorm]
-    rw [lintegral_coe_eq_integral (fun t => ‖F j t‖₊) (hi j).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
+    dsimp [eNorm]
+    rw [lintegral_coe_eq_integral (fun t => ‖F j t‖₊) (hi j).norm, ENNReal.coe_nnreal_eq, coe_nnNorm,
       Real.norm_of_nonneg (integral_nonneg (fun t => norm_nonneg (F j t)))]
-    simp only [coe_nnnorm]
+    simp only [coe_nnNorm]
   have hfin : (∫⁻ t, ∑' j, ‖F j t‖ₑ ∂μ) ≠ ⊤ := by
     rw [lintegral_tsum hmeas]
     simp_rw [hle]
@@ -108,7 +108,7 @@ private theorem integrable_tsum_norm {ι : Type*} [Countable ι] {μ : Measure �
     simpa only [Finset.sum_apply, HasSum, SummationFilter.unconditional_filter] using ht.of_norm.hasSum
   · filter_upwards [hsum] with t ht
     have hh := ENNReal.coe_tsum (f:=fun j => ‖F j t‖₊) (NNReal.summable_coe.mp ht)
-    simp only [enorm_eq_nnnorm, ← hh, ENNReal.coe_toReal,NNReal.coe_tsum]
+    simp only [eNorm_eq_nnNorm, ← hh, ENNReal.coe_toReal,NNReal.coe_tsum]
     exact norm_tsum_le_tsum_norm ht
 
 def resolvent {ι : Type*} (l : ι → ℂ) (t : ℝ) : ℂ := ∑' j, ((t:ℂ)+l j)⁻¹

@@ -79,12 +79,17 @@ theorem coupledDet_simple {w : ℂ} (h : coupledDet w=0) : deriv coupledDet w �
   obtain ⟨z,rfl⟩ := square_preimage w
   rw [coupledDet_sq] at h
   intro hd
-  have he := (coupledDet_analytic (z^2)).differentiableAt.hasDerivAt.comp z ((hasDerivAt_id z).pow 2)
-  rw [hd, zero_mul] at he
-  change HasDerivAt (fun w : ℂ => coupledDet (w^2)) 0 z at he
-  have hg : HasDerivAt (fun w : ℂ => cos w ^ 2 - w^2) 0 z := by
-    simpa only [coupledDet_sq] using he
-  exact Quartet.determinant_root_simple h hg.deriv
+  have hzero : HasDerivAt coupledDet 0 (z ^ 2) := by
+    rw [← hd]
+    exact (coupledDet_analytic _).differentiableAt.hasDerivAt
+  have hs := (hasDerivAt_id z).pow 2
+  change HasDerivAt (fun w : ℂ => w ^ 2) _ z at hs
+  have he := hzero.comp z hs
+  rw [zero_mul] at he
+  have hfun : coupledDet ∘ (fun w : ℂ => w ^ 2) =
+      (fun w : ℂ => cos w ^ 2 - w ^ 2) := funext coupledDet_sq
+  rw [hfun] at he
+  exact Quartet.determinant_root_simple h he.deriv
 
 end
 end SuperZeta.Spectrum

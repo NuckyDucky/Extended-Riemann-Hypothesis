@@ -15,7 +15,7 @@ open Lean
   let mut fresh : Std.HashMap Name ConstantInfo := {}
   for m in names do
     let path ← findOLean m
-    let expected := System.FilePath.mk dir / (m.toString ++ ".olean")
+    let expected := System.FilePath.mk dir / ((m.toString.replace "." "/") ++ ".olean")
     unless (← IO.FS.realPath path) == (← IO.FS.realPath expected) do
       throw <| IO.userError s!"unexpected path for {m}: {path}"
     let mut files := #[path]

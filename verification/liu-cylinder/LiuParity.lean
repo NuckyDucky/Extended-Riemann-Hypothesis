@@ -81,7 +81,7 @@ theorem recovery {x y : ℕ → V} (N : ℕ) (hs : ∀ n ≤ N, track x n = trac
     ∀ n ≤ N, 0 < n → x n = y n := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn hpos
     have e := hs n hn
     rw [diagonal x hpos,diagonal y hpos] at e
