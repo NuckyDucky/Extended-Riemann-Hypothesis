@@ -40,8 +40,8 @@ The two-order calculation in the first note is consistent with it. For $q=w+xi+y
 For $G=S_3\times(\mathbb Z/12)^\times$ the existing [powerMark and relative_trace](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-painting-research/CylinderWeilTrace.lean#L13-L31) give the entries of $K_1(g,h)=Y(g^{-1}h)$. Two labels lie in the same fibre when they have the same permutation sign and the same unit residue. Let $H$ average the three entries in each such fibre. Lean checks
 
 $$
-K_1=-24(I-H),\quad H^2=H,\quad \operatorname{rank}H=8,\quad
-\operatorname{rank}K_1=16,\quad K_1^2=-24K_1.
+K_1=-24(I-H),\quad H^2=H,\quad \mathrm{rank}H=8,\quad
+\mathrm{rank}K_1=16,\quad K_1^2=-24K_1.
 $$
 
 On $(a,b,c)$ this projection subtracts the mean. Its squared length is $((a-b)^2+(b-c)^2+(c-a)^2)/3$. The two triangles for each residue give eight in total. [LiuTriangles.signed_diagonal](LiuTriangles.lean) checks the ranks $8$ and $24$ of $I+K_1/24$ and $I-K_1/24$.

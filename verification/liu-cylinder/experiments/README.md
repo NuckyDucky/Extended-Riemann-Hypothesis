@@ -1,5 +1,14 @@
 # Two critical points in the Hamilton extension
 
+[Rotate the painted Dottie family](dottie-spire.html) · [Fold view](dottie-spire.png) · [Full family](dottie-spire-full.png) · [Lean results and derivation](../Spire.md)
+
+Download the HTML and open it locally. The surface uses Y vertically and
+the two signed transverse coordinates horizontally. Compare opposite paint
+angles with the w·j checkbox off, then on. The table reports the recovered
+pair. The input angle still controls the surface when the mark is absent.
+A zero radius has no angle. The two unwrapped log-length marks recover
+the signed direction on every positive-radius circle.
+
 At **Y = 0.5085262687390233**, the original cap reached the residual tolerance
 after 356 updates at (Re P, Imᵢ P, ρ) ≈ **(1.395323, 1.198250, 0)**.
 At that same Y the explicit fixed circle gave **(1.538939, 1.538939, 0.216513)**.
@@ -53,4 +62,6 @@ for 1 and j. The tests compare **full vectors** against (u/cos u)² v or
 tan²(u) v on all four directions. The largest discrepancy was 7.73 × 10⁻¹⁵
 or less. A central difference using the closed Hamilton exponential and
 step 10⁻⁵ agreed within 1.61 × 10⁻¹⁰. These are sampled checks of the local
-derivative. They do not establish attraction of the circles or a basin boundary.
+derivative. [The transverse gain proof](../DottieGain.lean) independently
+establishes the limiting scalar. Attraction of the circles and basin
+boundaries remain separate questions.

@@ -8,7 +8,7 @@ This is a source map of the [project argument](https://github.com/NuckyDucky/Ext
 
 ## 1. Make the same reader do two jobs
 
-The [twelve classes](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/source/CylinderTwelve.lean) combine four residue classes and three permutation types. Write the class matrix as $M=Q\otimes A_3$. The rows of $A_3$ are $(1,1,-2),(1,-1,0),(1,1,1)$, giving mass, parity and signed trace. The row Gram matrices are $4I$ and $\operatorname{diag}(6,2,3)$ respectively. For row $a$, written as a column $v_a$, put $u_a=m_a v_a/24$ with class size $m_a$ equal to $1,3,2$ respectively. Hence $u_a^T v_b=\delta_{ab}$. Multiplying these pairings letter by letter gives the [word reader](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/rooted/CylinderWire.lean).
+The [twelve classes](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/source/CylinderTwelve.lean) combine four residue classes and three permutation types. Write the class matrix as $M=Q\otimes A_3$. The rows of $A_3$ are $(1,1,-2),(1,-1,0),(1,1,1)$, giving mass, parity and signed trace. The row Gram matrices are $4I$ and $\mathrm{diag}(6,2,3)$ respectively. For row $a$, written as a column $v_a$, put $u_a=m_a v_a/24$ with class size $m_a$ equal to $1,3,2$ respectively. Hence $u_a^T v_b=\delta_{ab}$. Multiplying these pairings letter by letter gives the [word reader](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/rooted/CylinderWire.lean).
 
 At order $k$, use $V_{ih}=(-1/i)^h$ for $1\le i\le k+1$, $0\le h\le k$, and $W=V^{-1}$. The [joint reader](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryJoint.lean) now satisfies
 
@@ -21,7 +21,7 @@ $$
 These are bilinear contractions. For joint addresses $\alpha,\beta$ put $E_{\alpha\beta}=C_\alpha D_\beta^T$. Multiplying once and closing the trace gives
 
 $$
-\operatorname{Re}\operatorname{tr}(E_{\alpha\beta}E_{\delta\gamma})
+\mathrm{Re}\mathrm{tr}(E_{\alpha\beta}E_{\delta\gamma})
 =(D_\beta^T C_\delta)(D_\gamma^T C_\alpha)
 =\mathbf 1_{\alpha=\gamma}\mathbf 1_{\beta=\delta}.
 $$
@@ -33,7 +33,7 @@ This is the crossing tensor. A second use of the same identity projects two seri
 A label belongs to $L_w=\{0,\ldots,2^w-1\}$. [RecoveryPrice.Fit](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryPrice.lean) permits **any** injective coding of $L_w$ into joint addresses of any degree and word length. The target on labels is always $Y(a,b,c,d)=\delta_{ac}\delta_{bd}$. In each [rectangular term](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchCrossing.lean), choose $u_i+v_i\le w$. Four $2^{u_i}\times 2^{v_i}$ tables with entries in $\{0,\pm1\}$ each see just one label. [CylinderShop.around](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/rooted/CylinderShop.lean) gives the contraction
 
 $$
-Z_i(a,b,c,d)=\operatorname{tr}\big((T_{i,2}(b)^T T_{i,1}(a))
+Z_i(a,b,c,d)=\mathrm{tr}\big((T_{i,2}(b)^T T_{i,1}(a))
 (T_{i,4}(d)^T T_{i,3}(c))\big).
 $$
 
@@ -72,15 +72,15 @@ A tensor layout assigns the local information to sites. A price adds on independ
 For nonzero integral $T$ and finite places $U$, suppose $T^{\otimes n}$ has local replacements with price at most $n(C(T)-\delta)$ and entrywise error at most $e^{na_v}$ at $v\in U$. [AxisPricePatch.individual](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/source/AxisPricePatch.lean#L38-L89) gives, when the first factor is positive,
 
 $$
-0\le (n\delta-\operatorname{width}(S)\log |U|)
-\left(\operatorname{arch}(T)+\sum_{v\in U}w_v a_v\right)
-+2\operatorname{fee}(S)\sum_{v\in U}w_v\max(0,-a_v).
+0\le (n\delta-\mathrm{width}(S)\log |U|)
+\left(\mathrm{arch}(T)+\sum_{v\in U}w_v a_v\right)
++2\mathrm{fee}(S)\sum_{v\in U}w_v\max(0,-a_v).
 $$
 
 Common arbitrarily large powers force the parenthesized height to be nonnegative. [AxisPriceRelay](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/source/AxisPriceRelay.lean) combines this with integer tensor-power control. OpenAI's [product formula](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean) and [descent](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Descent.lean) supply a characteristic-zero price $H$ at the field embedding. Explicitly, for every such tensor, finite $U$ and $\tau>0$, there are local samples $P_v$ with
 
 $$
-0\le \sum_{v\in U} w_v\big(P_v(iT)-H(iT)\big)+\tau\operatorname{arch}(T)
+0\le \sum_{v\in U} w_v\big(P_v(iT)-H(iT)\big)+\tau\mathrm{arch}(T)
 $$
 
 at the embedding $i$. A compatible reduction supplies $J_q$ over $\mathbb F_q$.
@@ -88,7 +88,7 @@ at the embedding $i$. A compatible reduction supplies $J_q$ over $\mathbb F_q$.
 **From prices to a winning test.** For Galois $K$ of degree $d$, `AxisCollision.wins` fixes a digit prime $q>10^6$ before the scale parameters $P=(J,c)$. Write $b=q^k$, $m=b^J$, $X=m^2b^{100}$. A view $V$ specifies what each site can distinguish. $V^+$ adds low residues at their sites and $n$ outputs at $(1/100,0)$. [Admissibility and gain](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean) use low budgets $m^2b^{50},m^C$, output log width $m\log(q)/d+C\sqrt{\log m}$ and depth-$m$ spectral passage for every good test with horizontal momentum one. The comparison is
 
 $$
-G=\frac{J_q.\operatorname{center}(V^+)-H.\operatorname{center}(V)-\operatorname{charge}(\mathrm{lows})}{n}.
+G=\frac{J_q.\mathrm{center}(V^+)-H.\mathrm{center}(V)-\mathrm{charge}(\mathrm{lows})}{n}.
 $$
 
 [AxisMirror](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/strip/AxisMirror.lean) bounds the cost of a permuted read by transport and a twist limit. Splitting a bit $x$ with a fresh pad $g$ gives $t=g+1-x$ and $g+1-t=x$. [AxisReflection](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/source/AxisReflection.lean) and the probe argument turn a mirror cost into a marginal cost via convexity. Low pulses and high digits implement the read. [AxisRadix](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/source/AxisRadix.lean) packs two residues as $x+q^m y$. [OrbitContext.from_circuits](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/source/OrbitContext.lean) combines the blocks and cancels their shared read cost. It supplies $C$ **before** the requested gain. Request one more than the [project ceiling](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/source/OrbitPrices.lean)
@@ -107,9 +107,9 @@ In [AxisSparse.Control](https://github.com/NuckyDucky/Extended-Riemann-Hypothesi
 
 1. Write $z=2s$, $A(s)=2\pi^{-2s}(2^{2s}-1)$ and $D_K(s)=A(s)^d\zeta_K(2s)$. The [entire model](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/series/SeriesData.lean) is $(2s-1)D_K(s)$ continued across $s=1/2$. Restore the pole before taking orders. For $F\subset K$, $t=[K:F]>1$, [RecoveryChannel](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/collision/radix/phase/recovery/RecoveryChannel.lean) reads the nonidentity layer mean using
    $$
-   \frac{\operatorname{ord}_s(D_K/D_F^t)}{d(t-1)}
-   =\frac1{t-1}\left(\frac{\operatorname{ord}_z\zeta_K}{d}
-   -\frac{\operatorname{ord}_z\zeta_F}{[F:\mathbb Q]}\right).
+   \frac{\mathrm{ord}_s(D_K/D_F^t)}{d(t-1)}
+   =\frac1{t-1}\left(\frac{\mathrm{ord}_z\zeta_K}{d}
+   -\frac{\mathrm{ord}_z\zeta_F}{[F:\mathbb Q]}\right).
    $$
    The degree powers cancel, and the nonzero derivative of $2s$ preserves orders. [AxisLayer](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/source/AxisLayer.lean) sums the subgroup fixing $F$, removes the identity and divides by $t-1$. Removing the identity reverses the sign of the upper-field order. In the $s$ variable the prime series is twice the original series evaluated at $2s$, compensating the change in residue. The rational identity channel uses **negative** order. Rational real nonvanishing provides its sign hypothesis. Each higher layer uses the already established lower-field result to set the lower order to zero in $1/2<\Re z<1$.
 2. A zero there gives a nonzero residue. Choose $J$ with $1/2+51/(2J+100)<\Re z$. [AxisMean](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/source/AxisMean.lean), [Gaussian approximation](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/source/AxisGaussian.lean) and [interval selection](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/axis/source/AxisColor.lean) give excess in a direction at **some** scale over **every sufficiently late** $q^k$. Excess requires weight at least $\log(q)/d+b/m$ at **every** allowed dilation. The direction can vary with $k$. `AxisSparse.meet` picks a successful power of control beyond this threshold and applies it to exactly that scale and direction.

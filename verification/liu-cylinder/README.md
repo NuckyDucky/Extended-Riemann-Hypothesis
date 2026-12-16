@@ -1,8 +1,19 @@
 # Liu, the cylinder and the grid
 
+**Quaternion fixed pairs.** [Open the rotatable Dottie spire](experiments/dottie-spire.html) or [read the derivation](Spire.md). The Hamilton extension has a circle of fixed pairs at the Dottie setting. One complex step at the projected pair recovers the radius. Applying the cylinder's square-zero mark to both slots before projection also recovers the direction.
+
 This is an isolated research directory at project revision `3e1800be925e99decb6138bd1efc919ddfeb9f48`. The released proof and its imports are unchanged. The conditional Lean route has an arithmetic input that can now be written in three ways. For the actual degree-24 field it can be read from our three quaternion sums. For every finite Galois field it can be written as one prime inequality or as the cost of two integer axes. None of the new implications proves the input independently.
 
 **Start here.** [Inspect the matrices interactively](Matrices.html) or [follow the calculation on the actual fields](Cylinder.md). [The two geometric arguments](Geometry.md) and [the dependency table for all 73 modules](Modules.md) explain what the changes remove and retain. [The Gaussian review](GaussianReview.md) covers the separate spectral proposals and [interval results](GaussianIntervals.txt).
+
+## What the additional measurements give
+
+- [Parity](LiuParity.lean) recovers signed prime paint at a jump. [The paired checksum](LiuChecksum.lean) only sees the exceptional prime 2 in the doubled comparison. [Nested paint](LiuPaint.lean) retains recorded axes through weighted sums.
+- [The polynomial mask](LiuMask.lean) selects all late split primes with one integer across the shifts. [Tagged edges](LiuTagged.lean) keep signed entering contributions. [The oriented determinant](LiuOriented.lean) simultaneously reads the product of both axes and the second axis. [The quarter-line mark](LiuQuarter.lean) retains the sign of a squared coordinate. [The rotor](LiuRotor.lean) distinguishes all twelve marked powers.
+- [Unwrapped phase](LiuAveragePhase.lean) gives the central binomial coefficient. [Averaging](LiuAverage.lean) controls the finite-row error. [The fixed polynomial version](LiuPolynomialAverage.lean) keeps every allowed starting position. [The joint theorem](LiuJoint.lean) checks the marked height and gives the equivalence with the target statement. Its input remains a simultaneous upper bound.
+- [The factorial bound](LiuAverageGaussian.lean) controls the total prime mass. [The exponential improvement](LiuAverageDecay.lean) gives a uniform error of order $C e^{-c\delta^2 T}$ for that total, with $c>0$. Its proved exponent is smaller than the required one. [The combined field series](LiuAverageField.lean) supplies the target under a continuation hypothesis. For every finite Galois field and arbitrarily small positive $\delta$, the regularized series on the right edge must extend differentiably over the [rectangle](LiuAverageRectangle.lean) with real bounds $-(1/2-5\delta/2),\delta$ and imaginary bounds $\pm 10^6/\delta$. This continuation is open.
+
+The dynamical parameter of the Dottie fold and the arithmetic normalization called `dottieHeight` play distinct roles. The quaternion calculations concern retention of information. They do not establish the required upper bound.
 
 ## The exact target
 
@@ -58,11 +69,11 @@ This is where the two matrix questions differ. Our finite reading is reversible.
 
 ## How the sign and Dottie height enter
 
-**Real zeros.** In [OpenAI's residue calculation](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1805-L1831), the class functions are normalized per element. Multiplying by class size and summing counts each Frobenius power once. The resulting residue is $-\operatorname{ord}\zeta_{\mathbb Q}$. For real $1/2<x<1$ the rational order is zero. The identity residue is $-m_K/n$, leaving $m_K/n$ in the complement. [The selection argument](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1942-L1983) can pick a positive class. [LiuCancellation](LiuCancellation.lean) uses `OrbitAnalyticTurn.fixed` over $\mathbb Q$ and the cylinder's [dyadic sign argument](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/source/DyadicSign.lean). Its statement for class-indexed residues assumes those class functions represent the indicated prime series. Its aggregate and nonidentity-layer statements do not require separate class continuations.
+**Real zeros.** In [OpenAI's residue calculation](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1805-L1831), the class functions are normalized per element. Multiplying by class size and summing counts each Frobenius power once. The resulting residue is $-\mathrm{ord}\zeta_{\mathbb Q}$. For real $1/2<x<1$ the rational order is zero. The identity residue is $-m_K/n$, leaving $m_K/n$ in the complement. [The selection argument](https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1942-L1983) can pick a positive class. [LiuCancellation](LiuCancellation.lean) uses `OrbitAnalyticTurn.fixed` over $\mathbb Q$ and the cylinder's [dyadic sign argument](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/3e1800be925e99decb6138bd1efc919ddfeb9f48/verification/cylinder-channels/comparison/source/DyadicSign.lean). Its statement for class-indexed residues assumes those class functions represent the indicated prime series. Its aggregate and nonidentity-layer statements do not require separate class continuations.
 
 **One fixed weight.** The normalized residue in [LiuOneWeight](LiuOneWeight.lean) is
 $$
-\frac{\theta\,\operatorname{ord}\zeta_K/n-\operatorname{ord}\zeta_{\mathbb Q}}
+\frac{\theta\,\mathrm{ord}\zeta_K/n-\mathrm{ord}\zeta_{\mathbb Q}}
 {2(1-\theta/n)}.
 $$
 The denominator is positive. Integer orders and irrational $\theta$ preclude hiding a nonzero upper order by cancellation with the rational term. [LiuLayer](LiuLayer.lean) also preserves an alternative reduction by averaging over a relative layer.
@@ -90,7 +101,7 @@ The short proof uses OpenAI's [volume inequality](https://github.com/openai/math
 
 ## Local verification
 
-The pinned project uses Lean 4.35.0. [Local kernel replay](Replay.txt) checked 21 research modules with 394 declarations together. The comparison with the old proof ran separately. [closure.json](closure.json) separates loaded modules from declarations reachable in types and proof terms. The [first audit](LiuAudit.lean) starts at `LiuCylinder.conclusion`. The second runs the same traversal at `LiuWindows.criterion`. Both contain the Dottie and finite-grid steps. The second also contains `LiuAxes.exact_height`, `le_of_fits` and `CylinderDet.det_oriented`. The [module map](Modules.md) gives actual call paths for the first root. An auxiliary comparison file deliberately imports the historical proof. It is separate from both roots.
+The pinned project uses Lean 4.35.0. [Local kernel replay](Replay.txt) checked 57 modules with 1,133 declarations together, including three project support modules. The comparison with the old proof ran separately. [closure.json](closure.json) separates loaded modules from declarations reachable in types and proof terms. The [first audit](LiuAudit.lean) starts at `LiuCylinder.conclusion`. The second runs the same traversal at `LiuWindows.criterion`. Both contain the Dottie and finite-grid steps. The second also contains `LiuAxes.exact_height`, `le_of_fits` and `CylinderDet.det_oriented`. The [module map](Modules.md) gives actual call paths for the first root. An auxiliary comparison file deliberately imports the historical proof. It is separate from both roots.
 
 | Root | OpenAI used | OpenAI imported | Tensor used / imported |
 |---|---:|---:|---:|

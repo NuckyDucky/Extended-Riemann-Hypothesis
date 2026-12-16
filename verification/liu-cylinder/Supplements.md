@@ -13,7 +13,7 @@ I_N=C+G+L,\qquad 2^{49w} C\text{ integral},\qquad
 G\in 2^{40w}M_N(\mathbb Z),\qquad \max|L_{ij}|\le2^{-40w}.
 $$
 
-Here the integer in each entry may be different. The entries of $L$ are rational because the target is binary and the competitor sum is dyadic. Lemma D.1 applies over $\mathbb Q$ with $E=2w$, $B=49w$ since $40w\ge18E$. It gives $40w(N-r)\le49wr$ for $r=\operatorname{rank}C$. Expanding `trace_split` yields at most $2^{2v_i}$ outer products in the first arrangement. Reflecting by `flip_eq` gives $2^{2u_i}$ in the second. Subadditivity gives both bounds
+Here the integer in each entry may be different. The entries of $L$ are rational because the target is binary and the competitor sum is dyadic. Lemma D.1 applies over $\mathbb Q$ with $E=2w$, $B=49w$ since $40w\ge18E$. It gives $40w(N-r)\le49wr$ for $r=\mathrm{rank}C$. Expanding `trace_split` yields at most $2^{2v_i}$ outer products in the first arrangement. Reflecting by `flip_eq` gives $2^{2u_i}$ in the second. Subadditivity gives both bounds
 
 $$
 \sum_i 2^{2v_i}\ge\frac{40}{89}2^{2w},
@@ -42,7 +42,7 @@ For $D\ge2$ and sufficiently large $w$ these maxima must occur on distinct terms
 Page 221 finishes §39. In the ordinary test the three line hypotheses on twists and the weighted cell estimate give a separated assertion. A sub-$H\log H$ bound along a sequence for simultaneous multiplicities at least two on $N$ and three on $T$ under a common twist would suffice for matching. That bound and the initial two binary matches over $M$ remain inputs.
 
 **Corollary 40.1.** Aramata–Brauer [12] passes a strip zero to the Galois closure. Corollaries 4.1 and 5.2 put it on the line, giving the real nonvanishing used in Theorems 17.1, 20.1, 21.1 and 37.1. For solvable $K/k$ Galois with group $G$, at $0<\Re s_0<1$ all irreducible Artin functions are holomorphic there if
-$\operatorname{ord}_{s_0}(\zeta_K/\zeta_{K^{G''}})\le6+\mathbf1_{2744\nmid |G|}$.
+$\mathrm{ord}_{s_0}(\zeta_K/\zeta_{K^{G''}})\le6+\mathbf1_{2744\nmid |G|}$.
 The quotient by $G''$ is abelian by abelian. The exceptional obstruction at order seven would require $7\cdot49\cdot8\mid |G|$. This is an order restriction on top of the zero location.
 
 **Size of the input, p. 222.** For $K/\mathbb Q$ Galois of degree $d$, take $F_C=\mathbf1_C/|C|$, $d_p=(p-1)/p^2$, $0<\delta<10^{-3}$, $m\asymp X^{1/2-\delta}$, $\xi=\delta/1000$. With fixed $b>0$ use a uniformly Lipschitz nonnegative partition weight supported in $[-\xi\log m/2,\xi\log m/2]$ whose $b$-periodization is one. For every $m^{-\xi}\le s\le m^\xi$, the weighted unramified sum of $d_p\log p\,F_C(\mathrm{Frob}_p)W_0(\log(sp/X))$ differs from $b/d$ by $O_K(X^{-1/2}m^{3\xi/4}\log^2X)=o(X^{-1/2+7\delta})$. Under the line hypothesis effective Chebotarev [32] and partial summation start at $Y=Xm^{-3\xi/2}$. Periodization gives the main term. A pole and zero on the line give the same absolute exponential decay. Substituting a negative order for an off-line zero cannot provide the required excess of [52, Lemma 3.5]. Theorem 30.2 tracks additional information.
@@ -53,7 +53,7 @@ The quotient by $G''$ is abelian by abelian. The exceptional obstruction at orde
 $x^-=(-7,-3,55,91)$ and $x^+=(105,13,7,11)$.
 Both have sum 136, square sum 11364 and the same residues termwise modulo 16. Both characters lack a trivial constituent, have degree $408+48M$ and pass (92). Proper restrictions are genuine. The diagonal means are controlled separately at lengths one and two and by $(11M)^k-59(2M)^k>0$ at larger lengths. Only $Y_+$ is genuine.
 
-For $K_Y=[Y(g^{-1}h)]$, independent changes of basis on the two legs preserve the geometric value, and locally integral equivalences preserve the admissible functionals and finite maximum norms. Above two use the projectors $K_{U\boxtimes\eta_i}/80$ and the congruences. At odd primes separate the four blocks, match valuations and use $K_U/20$, with the special pairs $(-7,13),(-3,7),(55,105),(91,11)$ at five. Orthogonality gives equal Frobenius norms at both embeddings. These equalities persist under powers for all common placements. The fixed-pairing measurement $(\|K_Y\|_{\rm tr}-\operatorname{tr}K_Y)/|P|$ is 60 versus zero. This limits the data of bare translation matrices. Auxiliary prime congruence tensors in [52] have extra structure.
+For $K_Y=[Y(g^{-1}h)]$, independent changes of basis on the two legs preserve the geometric value, and locally integral equivalences preserve the admissible functionals and finite maximum norms. Above two use the projectors $K_{U\boxtimes\eta_i}/80$ and the congruences. At odd primes separate the four blocks, match valuations and use $K_U/20$, with the special pairs $(-7,13),(-3,7),(55,105),(91,11)$ at five. Orthogonality gives equal Frobenius norms at both embeddings. These equalities persist under powers for all common placements. The fixed-pairing measurement $(\|K_Y\|_{\rm tr}-\mathrm{tr}K_Y)/|P|$ is 60 versus zero. This limits the data of bare translation matrices. Auxiliary prime congruence tensors in [52] have extra structure.
 
 **Propositions 40.4–40.5, pp. 225–228.** For a nontrivial irreducible $\chi$, assume the line hypothesis for $\zeta_K$. Put $b=\log q$ for a prime $q$, $X_j=q^j$, $u=\log(p/X_j)$, and take a nonnegative smooth compactly supported weight $w$ with periodization one. The unramified sum $D_j(\gamma)$ uses $d_p\log p\,e^{u/2}w(u)\Re(\chi(\mathrm{Frob}_p)p^{-i\gamma})$. A nonnegative implementation must subtract the same baseline accurately. Write $\nu_\chi=|G|^{-1}\sum_g\chi(g^2)$ and $n_\gamma$ for the order at $1/2+i\gamma$. For $1/2<\theta<1$, $R=\lceil\theta\log_q J\rceil$, $m_j=q^{\lceil j/2\rceil-R}$, $c_j=q^{j/2-\lceil j/2\rceil}$ over $J\le j<2J$,
 $$
@@ -148,7 +148,7 @@ $$
 I_N=C+G+L,\quad 2^BC\text{ integral},\quad G\in2^{20E}M_N(\mathcal O_F),\quad
 \max_\iota\|\iota L\|_{\max}\le2^{-18E}.
 $$
-At every embedding the operator norm of the error is at most $N2^{-18E}$, so $0<|\det(I-L)|\le\exp(2^{-16E})<2$. If $r_0=\operatorname{rank}C$, multilinearity kills terms using more than $r_0$ columns of $C$. Hence $\det(C+G)$ lies in $2^{20E(N-r_0)-Br_0}\mathcal O_F$. A positive exponent forces an absolute field norm at least $2^{[F:\mathbb Q]}$, impossible. Thus $20E(N-r_0)\le Br_0$.
+At every embedding the operator norm of the error is at most $N2^{-18E}$, so $0<|\det(I-L)|\le\exp(2^{-16E})<2$. If $r_0=\mathrm{rank}C$, multilinearity kills terms using more than $r_0$ columns of $C$. Hence $\det(C+G)$ lies in $2^{20E(N-r_0)-Br_0}\mathcal O_F$. A positive exponent forces an absolute field norm at least $2^{[F:\mathbb Q]}$, impossible. Thus $20E(N-r_0)\le Br_0$.
 
 **The program and the two cuts, pp. 252–253.** Assume a modular spectral line and no modular spectral plane as in [49]. Use its dimension-one construction, binary logs, large powers of two $h$, fixed $A$, $V=2^h$, $T=2^{(\log h)^4}$, $P=V/h^A$, $e=TP$, $E=e/128=2^{h+o(h)}$. The $T$ copies each have $P/128$ paired rails. With other indices fixed [49, §§13–14] gives
 $X-\widehat X=C+G+L$
@@ -157,8 +157,8 @@ with $2^{B_0}C$ integral, $B_0\le eh^{O(1)}$, $G$ divisible by $2^{1000E}$ and e
 A description has $r$ cells, $m$ calls per cell, $n=2^g$, $(\log h)^2\le g\le h$, $R=n\lceil g^{1+\kappa}\rceil$, $E\le U=rmR\le V^2$, $N_c\le C_3R$. Record the bits crossing each of the two gaps between layers $-1,0,1$. A two-gap path counts twice. Histories cost $o(mR)$ bits per cell. Fixing the $b$ crossing bits gives at most $2^b$ outer products. The discard test bounds total crossings by $2rmN_c-U/M$ with length cost $M\ge1$ per bit per gap.
 
 Group $q=2^{\lceil\log_2(1+C_3U/E)\rceil}$ cells so $(q-1)E/r\ge mN_c$. Other rails in a group carry the catalyst pairs in series. **All $2q$ choices induce the same exterior partition.** Each cuts $E-(r/q)mN_c$ exterior connecting bits. Averaging internal crossings and adding the history cost gives
-$\log_2\operatorname{rank}\le E-U/(2Mq)+o(U/q)$.
-The saving before error is at least $E/(4M(1+C_3))$. Description lengths and extra counts cost $o(E)$, so summing gives $\operatorname{rank}C\le2^{(1-\eta)E}$ for fixed $\eta>0$. This is where Liu obtains a common matrix for a sum even though internal cuts can vary.
+$\log_2\mathrm{rank}\le E-U/(2Mq)+o(U/q)$.
+The saving before error is at least $E/(4M(1+C_3))$. Description lengths and extra counts cost $o(E)$, so summing gives $\mathrm{rank}C\le2^{(1-\eta)E}$ for fixed $\eta>0$. This is where Liu obtains a common matrix for a sum even though internal cuts can vary.
 
 **Identity recovery, p. 254.** The universal signed machine of [49, §15] takes selectors of length $s=o(E)$, words of length $\lambda<\min(E/100,\eta E/4)$ and multipliers $2^j$ with $|j|\le100E$. Fewer than $2^{s+1+\lambda}$ terms leave rank at most $2^{(1-\eta/2)E}$ with $B=B_0+100E$, divisibility $2^{900E}$ and error $2^{-900E+s+1+\lambda}$. The compression and program choice from [49] give $Z(u)=I+F(u)$ with $F(u)-\widehat Z(u)$ within $2^{-19E}$ of multiples of $2^{20E}$. Subtract to apply D.1 over $\mathbb Q$. It forces $\eta E/2\le\log_2(1+B/(20E))=O(\log h)$, impossible. This uses the imported architecture to pass from a modular line to a plane. The determinant lemma is valid separately over any number field.
 

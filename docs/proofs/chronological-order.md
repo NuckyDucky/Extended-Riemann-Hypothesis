@@ -4,6 +4,8 @@ I write a word in the order its stages act. At a fixed positive real lift, the v
 
 ## Statement and proof
 
+For the off-plane version at a purely imaginary lift, [the signed-word calculation](../../verification/liu-cylinder/Spire.md#the-ordered-extension) gives a necessary condition on the length of a returning word.
+
 Let $L>0$ be real, put $E_\pm(x)=\exp(\pm Lx)$, and set $W_{\varnothing}(x)=x$. For a letter $\sigma$ appended on the right, define $W_{u\sigma}=E_\sigma\circ W_u$. If $u$ acts before $v$, then $W_{uv}=W_v\circ W_u$. For finite lists of phrases $P,Q$, let $p,q$ be their respective concatenations. Then
 
 ~~~math

@@ -73,9 +73,11 @@ footer{border-top:1px solid var(--line);padding-top:15px;flex-wrap:wrap}
 <div class="row small"><span>+j</span><span>+k</span><span>−j</span><span>−k</span><span>+j</span></div>
 </section>
 <section>
-<div class="row"><h2>Fixed pair</h2><span class="number" id="rho"></span></div>
+<div class="row"><h2>Recorded pair</h2><span class="number" id="rho"></span></div>
+<label style="display:block;margin-top:10px"><input type="checkbox" id="tag" checked> Keep w·j before projection</label>
 <table><thead><tr><th></th><th>Re</th><th>i</th><th>j</th><th>k</th></tr></thead><tbody id="pair"></tbody></table>
 <p class="small" id="info"></p>
+<p id="recover" class="small gold" aria-live="polite"></p>
 </section>
 <section>
 <h2>Original cap (1, 1)</h2>
@@ -262,12 +264,19 @@ function sync(){
   $('phase').disabled=!q.rho;
   $('rho').textContent='ρ = '+q.rho.toFixed(6);
   $('caption').textContent=Y===D?'Gold ring at the planar fold, d = cos d.':Y===A?'The circle collapses to one planar pair.':'White ring at selected Y. Gold marks the fold.';
+  const keep=$('tag').checked;
+  // w coefficients of the log norms of exp((L+w*j)Q), exp(-(L+w*j)P).
+  const wP=-q.rho*cos(theta-PI/2),wQ=q.rho*cos(theta);
+  const recovered=(Math.round(atan2(-wP,wQ)*180/PI)+360)%360;
+  const dir=[[wQ,-wP],[wP*-1,-wQ]];
   $('pair').innerHTML=['P','Q'].map((name,i)=>{
     const p=theta-i*PI/2;
-    return '<tr><th style="color:'+paint(p,1.1)+'">'+name+'</th>'+
-      [q.x,i?-q.x:q.x,q.rho*cos(p),q.rho*sin(p)].map(v=>'<td>'+(abs(v)<.000005?0:v).toFixed(5)+'</td>').join('')+'</tr>';
+    return '<tr><th style="color:'+(keep&&q.rho?paint(p,1.1):'inherit')+'">'+name+'</th>'+
+      [q.x,i?-q.x:q.x,...dir[i]].map((v,k)=>'<td>'+((k>1&&!keep&&q.rho)?'—':(abs(v)<.000005?0:v).toFixed(5))+'</td>').join('')+'</tr>';
   }).join('');
-  $('info').textContent='r = '+q.r.toFixed(8)+' rad   ·   ρ = √(j² + k²)';
+  const flatRadius=sqrt(max(0,exp(2*Y*q.x)-2*q.x*q.x));
+  $('info').textContent='Radius from one complex step  '+flatRadius.toFixed(6);
+  $('recover').textContent=!q.rho?'Zero radius. No direction.':keep?'w in log lengths  ('+wP.toFixed(5)+', '+wQ.toFixed(5)+')  ·  '+recovered+'°':'Direction lost. The input angle still colors the ring.';
   let x=1,b=0,msg='';
   for(let n=0;n<=20000;n++){
     const a=Y*b,s=exp(a);
@@ -298,6 +307,7 @@ $('open').onclick=()=>{Y=A;sync()};
 $('end').onclick=()=>{Y=ymax;sync()};
 $('height').oninput=e=>{Y=A+(ymax-A)*Number(e.target.value)/10000;sync()};
 $('phase').oninput=e=>{theta=Number(e.target.value)*PI/180;sync()};
+$('tag').onchange=sync;
 for(const id of ['surface','lines','axis'])$(id).onchange=()=>{dirty=true;render()};
 let start=null,prev=0,raf=0;
 function move(dx,dy){
@@ -316,7 +326,7 @@ function rotate(v){
 }
 $('spin').onclick=()=>rotate(!spin);
 $('reset').onclick=()=>{rotate(false);az=-.30;pitch=.30;theta=118*PI/180;$('phase').value=118;Y=D;
-  for(const id of ['surface','lines','axis'])$(id).checked=true;mode(true)};
+  for(const id of ['surface','lines','axis','tag'])$(id).checked=true;mode(true)};
 canvas.onpointerdown=e=>{rotate(false);canvas.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]};
 canvas.onpointermove=e=>{if(start){move((e.clientX-start[0])*.008,(e.clientY-start[1])*.006);start=[e.clientX,e.clientY]}};
 canvas.onlostpointercapture=()=>start=null;

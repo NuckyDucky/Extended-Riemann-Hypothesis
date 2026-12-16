@@ -17,7 +17,7 @@ The last equality comes from subtracting the abelian characters in the regular r
 
 The cubic discriminant is $-23$. Tame transposition inertia has a one-dimensional fixed space at 23, so the standard conductor is 23. The twisting conductors $1,4,3,12$ are coprime to 23. At a prime of twist ramification the unramified two-dimensional factor doubles the character conductor exponent. Thus the four conductors are $23,368,207,3312$, with $N_A=N_C=76176$. Complex conjugation is a transposition, so each twist has one direction of each parity. Its gamma factor is $\Gamma_{\mathbb R}(w)\Gamma_{\mathbb R}(w+1)=2(2\pi)^{-w}\Gamma(w)$.
 
-Write $T_{p,k}$ and $d_{p,k}$ for the coefficients of $\log p\,p^{-kw}$ in $-F'/F$ and $-D'/D$. The cylinder mark in $(F^2)'/F^2$ is $c_{p,k}=-2T_{p,k}$. For $p\nmid138$, let $r=p\bmod12$ and $g$ be its cubic Frobenius. With $a=\chi_{-4}(p)^k$, $b=\chi_{-3}(p)^k$ and $t_k=\operatorname{tr}_{\rm std}(g^k)$ we obtain
+Write $T_{p,k}$ and $d_{p,k}$ for the coefficients of $\log p\,p^{-kw}$ in $-F'/F$ and $-D'/D$. The cylinder mark in $(F^2)'/F^2$ is $c_{p,k}=-2T_{p,k}$. For $p\nmid138$, let $r=p\bmod12$ and $g$ be its cubic Frobenius. With $a=\chi_{-4}(p)^k$, $b=\chi_{-3}(p)^k$ and $t_k=\mathrm{tr}_{\rm std}(g^k)$ we obtain
 
 $$
 T_{p,k}=(1+a)(1+b)t_k=4\,\mathbf1_{r^k=1}t_k,\qquad
@@ -35,7 +35,7 @@ At 2 and 3 the cubic is irreducible. Of the two nontrivial primitive characters 
 | 2 or 3 | $(1+\epsilon)v_k$ | $(1-\epsilon)v_k$ |
 | 23 | $2(1+\epsilon)$ | $2(1-\epsilon)$ |
 
-Thus **every even exponent vanishes in $D$**, including at ramified primes. For good primes define $b_{p,j}=4\mathbf1_{r^j=11}(1+\operatorname{sgn}(g^j))$ and for the three bad primes set $b_{p,j}=4\mathbf1_{j\text{ odd}}$. Then $d_{p,3j}=b_{p,j}$, since $\operatorname{tr}_{\rm std}(g^{3j})=1+\operatorname{sgn}(g^j)$. For $\Re w>1$,
+Thus **every even exponent vanishes in $D$**, including at ramified primes. For good primes define $b_{p,j}=4\mathbf1_{r^j=11}(1+\mathrm{sgn}(g^j))$ and for the three bad primes set $b_{p,j}=4\mathbf1_{j\text{ odd}}$. Then $d_{p,3j}=b_{p,j}$, since $\mathrm{tr}_{\rm std}(g^{3j})=1+\mathrm{sgn}(g^j)$. For $\Re w>1$,
 
 $$
 -\frac{D'}{D}(w)-\sum_{p,j\ge1} b_{p,j}\log p\, p^{-3jw}

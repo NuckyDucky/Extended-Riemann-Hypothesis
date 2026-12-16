@@ -17,7 +17,24 @@ LOCAL = WORK / "tmp/pdfs/liu16"
 FILES = ["LiuPrime", "LiuLayer", "LiuOneWeight", "LiuGrid", "LiuPhase", "LiuGaussian",
          "LiuImport", "LiuCylinder", "LiuDifference", "LiuCancellation", "LiuMarks",
          "LiuAxes", "LiuWindows", "LiuDottie", "LiuDiagonal", "LiuFrequency",
-         "LiuTriangles", "LiuOpposite", "LiuReturn", "LiuBalanced", "LiuMoments"]
+         "LiuTriangles", "LiuOpposite", "LiuReturn", "LiuBalanced", "LiuMoments",
+         "CylinderDualPlanimeter", "CylinderCounterexampleLines", "QuarterLiftOrientation",
+         "LiuParity", "LiuChecksum", "LiuReading", "LiuDual", "LiuMask",
+         "LiuAveragePhase", "LiuAverageRows", "LiuTagged", "LiuAverage",
+         "LiuAverageFactorial", "LiuAverageGaussian", "LiuAverageRate", "LiuAverageTransform",
+         "LiuAverageSeries", "LiuAverageRectangle", "LiuAverageMesh", "LiuAverageZeta",
+         "LiuAverageDecay", "LiuAverageField", "LiuPolynomialAverage",
+         "LiuPaint", "LiuOriented", "LiuQuarter", "LiuRotor", "LiuJoint",
+         "DottieCircle", "DottieWords", "DottieFrame", "DottieGain", "DottieShadow",
+         "DottieHistory", "DottieMarks", "DottieRotor"]
+# Compile these existing sources under the flat module names used by the
+# independent research build. Never change their locations in the project.
+SUPPORT = {
+    name: HERE.parent / "cylinder-painting-research" / (name + ".lean")
+    for name in ["CylinderDualPlanimeter", "CylinderCounterexampleLines"]
+}
+SUPPORT["QuarterLiftOrientation"] = (HERE.parents[1] / "lean" / "SuperZeta" /
+                                  "QuarterLine" / "QuarterLiftOrientation.lean")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 BANNED = ("OAI.NumberTheory.Transcendence.Tensor.",
           "OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.",
@@ -113,7 +130,7 @@ def main():
 
         for name in FILES + (["CompareRoutes"] if opt.compare else []):
             src = name + ".lean"
-            shutil.copyfile(HERE / src, build / src)
+            shutil.copyfile(SUPPORT.get(name, HERE / src), build / src)
             run(["-o", name + ".olean", src])
             if opt.replay or (name == "CompareRoutes" and CHECKER.exists()):
                 env.update(ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(build / (name + ".olean")))
@@ -137,6 +154,8 @@ def main():
     if ORIGINAL.exists():
         data["original"] = describe(ORIGINAL, clean=False)
     data["sources"] = {p.name: digest(p) for p in sorted(HERE.glob("*.lean"))}
+    data["support_sources"] = {p.relative_to(HERE.parents[1]).as_posix(): digest(p)
+                               for p in sorted(SUPPORT.values())}
     report = json.dumps(data, indent=2) + "\n"
     if opt.output:
         opt.output.write_text(report, encoding="utf-8")
