@@ -1,12 +1,17 @@
 # Liu, the cylinder and the grid
 
+**What happens when we paint first?** [The ring, the prime sum and the height test](Depth.md) shows how to recover the split mass from a translated length and how to read the old degree-24 over degree-eight ratio with its original constant. The same numerical height can label an entire parameter sphere under a fixed reference. The archived 640-step returns are planar throughout the witness interval.
+
 **Quaternion fixed pairs.** [Open the rotatable Dottie spire](experiments/dottie-spire.html) or [read the derivation](Spire.md). The Hamilton extension has a circle of fixed pairs at the Dottie setting. One complex step at the projected pair recovers the radius. Applying the cylinder's square-zero mark to both slots before projection also recovers the direction.
 
-This is an isolated research directory at project revision `3e1800be925e99decb6138bd1efc919ddfeb9f48`. The released proof and its imports are unchanged. The conditional Lean route has an arithmetic input that can now be written in three ways. For the actual degree-24 field it can be read from our three quaternion sums. For every finite Galois field it can be written as one prime inequality or as the cost of two integer axes. None of the new implications proves the input independently.
+This research directory started from project revision `3e1800be925e99decb6138bd1efc919ddfeb9f48`. The released proof and its imports are unchanged. For the actual degree-24 field the input can be read from three quaternion sums. For every finite Galois field it can be written as one prime inequality, as the cost of two integer axes, or through a single signed reading selected by polynomial divisibility. The simultaneous upper estimate remains open in this route.
 
 **Start here.** [Inspect the matrices interactively](Matrices.html) or [follow the calculation on the actual fields](Cylinder.md). [The two geometric arguments](Geometry.md) and [the dependency table for all 73 modules](Modules.md) explain what the changes remove and retain. [The Gaussian review](GaussianReview.md) covers the separate spectral proposals and [interval results](GaussianIntervals.txt).
 
 ## What the additional measurements give
+
+- [One signed channel](LiuRingCylinder.lean) and [one translated squared length](LiuRingAnchor.lean) each give an equivalent prime test. The [untranslated loss](LiuRingLoss.lean) works for degree at least three with one order comparison. [The shell calculation](LiuRingShell.lean) checks the earlier ratio and area implication directly.
+- [The quadratic field](LiuAverageHeight.lean) now has a signed exponential bound for every fixed positive multiple of the squared width at sufficiently small widths. [The painted version](LiuRingRates.lean) retains this rate. [The contour test](LiuDottieDepth.lean) separates the height and depth inequalities from the analytic continuation hypothesis.
 
 - [Parity](LiuParity.lean) recovers signed prime paint at a jump. [The paired checksum](LiuChecksum.lean) only sees the exceptional prime 2 in the doubled comparison. [Nested paint](LiuPaint.lean) retains recorded axes through weighted sums.
 - [The polynomial mask](LiuMask.lean) selects all late split primes with one integer across the shifts. [Tagged edges](LiuTagged.lean) keep signed entering contributions. [The oriented determinant](LiuOriented.lean) simultaneously reads the product of both axes and the second axis. [The quarter-line mark](LiuQuarter.lean) retains the sign of a squared coordinate. [The rotor](LiuRotor.lean) distinguishes all twelve marked powers.
@@ -101,7 +106,7 @@ The short proof uses OpenAI's [volume inequality](https://github.com/openai/math
 
 ## Local verification
 
-The pinned project uses Lean 4.35.0. [Local kernel replay](Replay.txt) checked 57 modules with 1,133 declarations together, including three project support modules. The comparison with the old proof ran separately. [closure.json](closure.json) separates loaded modules from declarations reachable in types and proof terms. The [first audit](LiuAudit.lean) starts at `LiuCylinder.conclusion`. The second runs the same traversal at `LiuWindows.criterion`. Both contain the Dottie and finite-grid steps. The second also contains `LiuAxes.exact_height`, `le_of_fits` and `CylinderDet.det_oriented`. The [module map](Modules.md) gives actual call paths for the first root. An auxiliary comparison file deliberately imports the historical proof. It is separate from both roots.
+The pinned project uses Lean 4.35.0. [Local kernel replay](Replay.txt) checked 80 modules with 1,462 declarations, including five project support modules. Two quadratic field files replayed first because older upstream modules import them. The other 78 replayed together. The comparison with the old proof ran separately. [closure.json](closure.json) separates loaded modules from declarations reachable in types and proof terms. The [first audit](LiuAudit.lean) starts at `LiuCylinder.conclusion`. The second runs the same traversal at `LiuWindows.criterion`. Both contain the Dottie and finite-grid steps. The second also contains `LiuAxes.exact_height`, `le_of_fits` and `CylinderDet.det_oriented`. The [module map](Modules.md) gives actual call paths for the first root. An auxiliary comparison file deliberately imports the historical proof. It is separate from both roots.
 
 | Root | OpenAI used | OpenAI imported | Tensor used / imported |
 |---|---:|---:|---:|

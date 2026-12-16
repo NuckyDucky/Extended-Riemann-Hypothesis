@@ -1,5 +1,7 @@
 # How the Dottie ring retains its direction
 
+[How this affects the marked height and the Gaussian prime sum](Depth.md)
+
 [Rotate the family offline](experiments/dottie-spire.html) · [Full surface](experiments/dottie-spire-full.png) · [Numerical experiments](experiments/README.md) · [Kernel replay](Replay.txt)
 
 ![The gold ring at the fold, with signed j and k paint on the two ordered states](experiments/dottie-spire.png)

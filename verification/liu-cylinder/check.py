@@ -26,7 +26,14 @@ FILES = ["LiuPrime", "LiuLayer", "LiuOneWeight", "LiuGrid", "LiuPhase", "LiuGaus
          "LiuAverageDecay", "LiuAverageField", "LiuPolynomialAverage",
          "LiuPaint", "LiuOriented", "LiuQuarter", "LiuRotor", "LiuJoint",
          "DottieCircle", "DottieWords", "DottieFrame", "DottieGain", "DottieShadow",
-         "DottieHistory", "DottieMarks", "DottieRotor"]
+         "DottieHistory", "DottieMarks", "DottieRotor",
+         "DedekindDiscriminant23Field", "DedekindDiscriminant23Quadratic",
+         "LiuAverageSplit", "LiuAverageCharacter", "LiuAverageProduct",
+         "LiuAverageQuadratic", "LiuAverageStrip", "LiuAverageHeight",
+         "DottieFlank", "DottieShell", "DottieTilt", "DottieSlice", "LiuDottieDepth",
+         "DottieReference", "LiuRingPaint", "LiuRingDiagonal", "LiuRingPairs",
+         "LiuRingChord", "LiuRingRates", "LiuRingCylinder", "LiuRingLoss",
+         "LiuRingAnchor", "LiuRingShell"]
 # Compile these existing sources under the flat module names used by the
 # independent research build. Never change their locations in the project.
 SUPPORT = {
@@ -35,6 +42,14 @@ SUPPORT = {
 }
 SUPPORT["QuarterLiftOrientation"] = (HERE.parents[1] / "lean" / "SuperZeta" /
                                   "QuarterLine" / "QuarterLiftOrientation.lean")
+SUPPORT.update({
+    name: HERE.parents[1] / "validation" / "dottie-score" / "dedekind-mixed-theta" / (name + ".lean")
+    for name in ["DedekindDiscriminant23Field", "DedekindDiscriminant23Quadratic"]
+})
+# The older cylinder imports these two files through its upstream field library.
+# Replay them directly against Mathlib first, then use those freshly built objects.
+FIELD_FILES = ["DedekindDiscriminant23Field", "DedekindDiscriminant23Quadratic"]
+REPLAY_BATCHES = [FIELD_FILES, [name for name in FILES if name not in FIELD_FILES]]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 BANNED = ("OAI.NumberTheory.Transcendence.Tensor.",
           "OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.",
@@ -136,8 +151,9 @@ def main():
                 env.update(ERH_BATCH_MODULE=name, ERH_BATCH_OLEAN=str(build / (name + ".olean")))
                 run([str((opt.replay or CHECKER).resolve())])
         if not opt.replay:
-            env.update(LIU_MODULES=",".join(FILES), LIU_BUILD=str(build))
-            run([str(HERE / "ReplayLiu.lean")])
+            for batch in REPLAY_BATCHES:
+                env.update(LIU_MODULES=",".join(batch), LIU_BUILD=str(build))
+                run([str(HERE / "ReplayLiu.lean")])
         shutil.copyfile(HERE / "LiuAudit.lean", build / "LiuAudit.lean")
         run(["LiuAudit.lean"])
         graph = build / "LiuCylinder.ndjson"
