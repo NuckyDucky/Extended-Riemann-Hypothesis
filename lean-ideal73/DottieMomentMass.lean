@@ -116,7 +116,7 @@ theorem archivedMomentMass_le_two_sqrt (N : ℕ) :
     · have hv := lt_of_not_ge h
       have hu' := hu p
       have hlt : ¬ v p + u p ≤ v p := by omega
-      simp only [h, if_false, max_eq_right hv.le, hlt, Nat.add_sub_cancel_left]
+      simp only [h, ite_false, max_eq_right hv.le, hlt, Nat.add_sub_cancel_left]
   have hinj : Set.InjOn slot ↑source := by
     intro p hp q hq h
     have hv := (hrecover p).symm.trans ((congrArg decode h).trans (hrecover q))

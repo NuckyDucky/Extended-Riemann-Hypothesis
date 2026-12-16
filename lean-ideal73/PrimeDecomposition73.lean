@@ -126,22 +126,29 @@ theorem distinct : P₉ ≠ P₆₄ ∧ P₉ ≠ P₃₄ ∧ P₆₄ ≠ P₃₄
 
 theorem unramified : P₉.ramificationIdx ℤ = 1 ∧ P₆₄.ramificationIdx ℤ = 1 ∧
     P₃₄.ramificationIdx ℤ = 1 := by
-  have h0 := Polynomial.map_monic_ne_zero (minpoly.monic theta.isIntegral) (f := red)
   have ha := Polynomial.irreducible_X_sub_C (9 : ZMod 73)
   have hb := Polynomial.irreducible_X_sub_C (64 : ZMod 73)
   obtain ⟨hab,hac,hbc⟩ := unequal_factors
   rw [← span₁, ← span₂, ← span₃]
-  simp only [primesEquiv, NumberField.Ideal.ramificationIdx_primesOverSpanEquivMonicFactorsMod_symm_apply',
-    multiplicity_eq_count_normalizedFactors ha h0, multiplicity_eq_count_normalizedFactors hb h0,
-    multiplicity_eq_count_normalizedFactors irr₃ h0, (monic_X_sub_C (9:ZMod 73)).normalize_eq_self,
+  have e {Q : (ZMod 73)[X]} (hQ : Q ∈ NumberField.RingOfIntegers.monicFactorsMod theta 73) :=
+    NumberField.Ideal.ramificationIdx_primesOverSpanEquivMonicFactorsMod_symm_apply'
+      QuarticAt73.good_reduction hQ
+  unfold primesEquiv
+  rw [e h₁, e h₂, e h₃]
+  simp only [q₁, q₂, q₃, multiplicity_eq_count_normalizedFactors ha,
+    multiplicity_eq_count_normalizedFactors hb, multiplicity_eq_count_normalizedFactors irr₃, (monic_X_sub_C (9:ZMod 73)).normalize_eq_self,
     (monic_X_sub_C (64:ZMod 73)).normalize_eq_self,
     (monic_X_pow_sub_C (34:ZMod 73) (by decide : 2 ≠ 0)).normalize_eq_self, factors]
   simp [hab, hac, hbc, Ne.symm hab, Ne.symm hac, Ne.symm hbc]
 
 theorem degrees : P₉.inertiaDeg ℤ = 1 ∧ P₆₄.inertiaDeg ℤ = 1 ∧ P₃₄.inertiaDeg ℤ = 2 := by
   rw [← span₁, ← span₂, ← span₃]
-  simp only [primesEquiv, NumberField.Ideal.inertiaDeg_primesOverSpanEquivMonicFactorsMod_symm_apply',
-    q₁, q₂, q₃, natDegree_X_sub_C, natDegree_X_pow_sub_C, and_self]
+  have e {Q : (ZMod 73)[X]} (hQ : Q ∈ NumberField.RingOfIntegers.monicFactorsMod theta 73) :=
+    NumberField.Ideal.inertiaDeg_primesOverSpanEquivMonicFactorsMod_symm_apply'
+      QuarticAt73.good_reduction hQ
+  unfold primesEquiv
+  rw [e h₁, e h₂, e h₃]
+  simp only [q₁, q₂, q₃, natDegree_X_sub_C, natDegree_X_pow_sub_C, and_self]
 
 private theorem norm_from_degree (P : Ideal (𝓞 K)) (h : P ∈ above) :
     P.absNorm = 73 ^ P.inertiaDeg ℤ := by

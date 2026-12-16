@@ -15,7 +15,7 @@ def reflection (s : ℂ) : ℂ := ⟨1 - s.re, s.im⟩
 /-- Positive denominator also for the first box (which has height zero). -/
 noncomputable def margin (n : ℕ) : ℝ := 1 / ((n : ℝ) + 5)
 
-def rightBox (n : ℕ) : Set ℂ :=
+noncomputable def rightBox (n : ℕ) : Set ℂ :=
   Complex.reProdIm (Icc (1 / 2 + margin n) (1 - margin n))
     (Icc (-(n : ℝ)) (n : ℝ))
 

@@ -28,10 +28,41 @@ Run `python3 liu_thirty.py` here to reconstruct the 30 rows by rational interval
 - [LiuDeficit](LiuDeficit.lean) proves the normalized integer constraints on p. 173, sum −1 and squared sum 1, characterize one missing coordinate. A mixed reading using the resulting mask extracts the corresponding entry of any real list.
 - `python3 liu_moment_budget.py` checks two rational upper bounds for the proposed interpolation remainders on pp. 145–154. It checks the numerical inequalities separately from interpolation, sampling and rounding.
 
+### How much the signed combination adds
+
+Let A and B denote the two Gaussian columns in this paragraph. For nonnegative integers p and q, the combined column pA − qB has remaining allowance
+
+    ∑ eᵢ (|p Aᵢ − q Bᵢ| + p radius(Aᵢ) + q radius(Bᵢ)).
+
+[LiuJointAllocation](LiuJointAllocation.lean) proves the necessity of this bound for every legal full assignment, including accumulated rounding radii. At length 15, A − 8B keeps five prefixes. Their pairs are (−2, 0) and (0, 0). The earlier zero sum excludes the former. At length 16, 7A − 57B selects just one of the 13 prefixes without the old condition. Exactly eight of the 13 pass the earlier compatibility test. The two explicit witnesses establish finite attainability of the zero pair.
+
+[LiuFullCounts](LiuFullCounts.lean) extends the scans to 30 entries. The two-column scan returns 600 distinct vectors. The five-column scan on p. 138 returns 84, all among those 600. Its three additional tests eliminate 516 vectors. [LiuFiveComplete](LiuFiveComplete.lean) proves equivalence with the unpruned five-column terminal test and uniqueness of the 25-entry prefix. Every signed combination above preserves all 600 final vectors. The advantage is earlier pruning. The Python [independent check](liu_table_audit.py) reconstructs all five columns, checks the five starting residuals, and checks the remaining suffixes directly.
+
+[LiuBetweenFibers](LiuBetweenFibers.lean) handles any integral middle quaternion. Zero loses both weights. A nonzero quaternion on the indicated axis retains exactly their sum. Any other quaternion retains both weights. Either highlighted signed component by itself retains exactly the difference.
+
+### Five-cycle orientation and counts
+
+[LiuOrientation](LiuOrientation.lean) defines the positive five-cycle by translation by one on ℤ/5ℤ and proves the two conjugacy classes in A₅. For every permutation of the five roots the orientation of its kth power is χ(k) times its orientation, where χ on residues 0 through 4 is (0, 1, −1, −1, 1). This proves the power law used in the Möbius inversion. Starting the orbit at any root gives the same Vandermonde sign. Decoding assumes ordered reference determinant D with D ≠ −D. Identifying a particular prime's arithmetic Frobenius still needs data.
+
+[LiuCounts](LiuCounts.lean) uses the project's unshifted finite-strip count through height 8/5. Given the local identity for orders of K, ℚ, W and N and the sign, continuity and reflection data for the brackets, it proves
+
+    C_K ≤ C_ℚ + 28   ↔   (C_W, C_N) = (16, 12)
+    C_K ≤ 28         ↔   C_ℚ = 0 and (C_W, C_N) = (16, 12).
+
+Equality in the lower counts exhausts the strip for W and N with simple zeros. The proposed degree-12 field, its local order identity, the actual signs and the upper count require independent certification. [LiuContinuations](LiuContinuations.lean) separates ownership of a simple zero from nonnegativity of its two possible orders. Given the reported continuation data, four of 36 tails on p. 163 and at most 16 of 171 on p. 172 have only nonnegative orders. With 59 predecessor prefixes, 112 or more permit a negative order in the last slot. These counts refer to candidates.
+
+### Interpolation and rounding
+
+[LiuMomentCells](LiuMomentCells.lean) verifies the local quartic correction and the translation and tail identities. It gives distinct nonnegative arrays with equal first four moments and a difference of 24 at degree four. The correction has an error bound even though exact reconstruction from four moments fails in general.
+
+[LiuMomentInterpolation](LiuMomentInterpolation.lean) and [LiuMomentCorrection](LiuMomentCorrection.lean) bound a separate Chebyshev interpolation of the exponential. On the archived raw Dottie prefix, twelve moments give error below 7.51 × 10⁻¹³ for offsets of norm at most 67/2048. The fourteen-moment local bound below 1.48 × 10⁻²⁷ assumes a vertical step of norm at most 1/128 and mass at most 50.
+
+[LiuMomentRounding](LiuMomentRounding.lean) includes normalized inputs, integer dot products and final division. For inputs and weights within 2/2⁶⁴ of their exact values, the raw twelve-moment error is below 8.50 × 10⁻¹³. Mathematical floors meet this assumption. On the reflected circle the error bound carries the sum of the absolute completion factors. Certification of any externally computed input table, numerical special-function values and the omitted analytic tail are separate.
+
 ## Two different marking rules
 
 [HigherCircles](HigherCircles.lean) constructs higher fixed circles and independent incoming whole turns. [DottieWinding](DottieWinding.lean) recovers the signed incoming sheets from a single marked step. [DottieDecoder](DottieDecoder.lean) reconstructs the input given the common first landing, parameter, delay and terminal reading, under the stated noncommutation hypotheses. At π/2 two different sign words can collide. [DottieTriplets](DottieTriplets.lean) separates all triples by a mixed initial mark and exhibits four-step collisions for every initial tangent.
 
 [DottieFresh](DottieFresh.lean) adds a mark at every step. Its `run_injective` uses Mathlib's transcendence of π to distinguish finite sign and winding histories at π/2 with exact readings. [DottieTimed](DottieTimed.lean) handles equal lengths on the planar Dottie fixed pair using the stated weight. [DottieOriginal](DottieOriginal.lean) connects the rotor to the original triplet frame and recovers unknown length using a second, calibrated reading. None of these injectivity statements provides an error tolerance for approximate observations.
 
-See the [Lean 4.37 runner](../../lean437/README.md). The two groups are `middle` and `dottie`.
+See the [Lean 4.37 runner](../../lean437/README.md). The groups are `middle`, `dottie`, `allocation`, `orientation`, `counts` and `moments`.

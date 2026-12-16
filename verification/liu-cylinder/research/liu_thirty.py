@@ -71,3 +71,10 @@ if __name__=='__main__':
     if table not in source.read_text(encoding="utf8"):
         raise ValueError("The reconstructed table differs from LiuThirty.lean")
     print('All 30 rows match Lean.')
+
+    # Cross-check the independently reconstructed tables and modulated scans.
+    import liu_table_audit as audit
+    audit.verify_intervals()
+    audit.check_tails()
+    audit.verify_quaternions()
+    audit.check_scans(source.parent)

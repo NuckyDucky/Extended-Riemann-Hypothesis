@@ -30,10 +30,10 @@ private theorem sum_dottieSharpSide (N : ℕ) (w : ℂ) :
     (∑ n ∈ range (N+1), dottieSharpSide w n) =
       dottieSharpFactor w * signedDirichletPolynomial archivedLatticeCoeff N w := by
   rw [Finset.sum_range_succ', signedDirichletPolynomial, Finset.mul_sum,
-    show dottieSharpSide w 0 = 0 from if_pos rfl, add_zero]
+    show dottieSharpSide w 0 = 0 from ite_eq_left rfl, add_zero]
   apply sum_congr rfl
   intro n _
-  rw [dottieSharpSide, if_neg (Nat.succ_ne_zero n), dottieSharpFactor, signedTerm,
+  rw [dottieSharpSide, ite_eq_right (Nat.succ_ne_zero n), dottieSharpFactor, signedTerm,
     Complex.ofReal_div,
     Complex.div_cpow_ofReal_nonneg archivedThetaScale_pos.le (Nat.cast_nonneg (α := ℝ) (n+1)),
     Complex.ofReal_natCast, Complex.cpow_neg]
@@ -77,7 +77,7 @@ theorem dottie_sharp_moments_error {w : ℂ} (hw : ‖w-dottieSharpCenter‖ ≤
       1/10^11 := by
   have hlog : Real.log (dottiePrefixEnd : ℝ) < 22 := by
     have hp : (2.7 : ℝ)^22 ≤ Real.exp 22 := by
-      rw [show (22 : ℝ) = (22 : ℕ)*(1 : ℝ) by norm_num, Real.exp_nat_mul]
+      rw [show (22 : ℝ) = (22 : ℕ)*(1 : ℝ) by norm_num, Real.exp_natCast_mul]
       exact pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) _
     exact (Real.log_lt_iff_lt_exp (by norm_num [dottiePrefixEnd])).mpr
       ((by norm_num [dottiePrefixEnd] : (dottiePrefixEnd : ℝ) < (2.7 : ℝ)^22).trans_le hp)
