@@ -2,6 +2,8 @@
 
 The page numbers below refer to Baiying Liu, *Two alternative proofs of Artin holomorphy and the extended Riemann hypothesis, with applications*, version 2. They identify the comparison. These proofs use project sources and Mathlib.
 
+The [pages 1–100 proofs](../early/README.md) share the same corner map. The finite volume comparison there is equivalent to a signed crossing bound in the supplied network. The size of those crossings remains an input.
+
 ## What inserting a corner measures
 
 Write T and R for the existing turn and reverse turn in [CylinderCornerInteraction](../../cylinder-painting-research/CylinderCornerInteraction.lean). The product in either order is 36. [LiuBetween](LiuBetween.lean) proves that TqR = RqT precisely when the imaginary coordinates of the integral quaternion q are (a, a, −a). All the combined interaction marks satisfy this condition. The three original corners give the following table.
@@ -26,7 +28,19 @@ Run `python3 liu_thirty.py` here to reconstruct the 30 rows by rational interval
 - For the degree-24 reading P and the sextic reading s, set A = P − s and H = P − 4s (pp. 177–180). Then 3P = 4A − H and 3s = A − H. The even terms of H vanish when r² = 1. These are coefficient identities. A global field quotient requires the corresponding field and Artin identifications.
 - [LiuFreshReadings](LiuFreshReadings.lean) distinguishes the two lists that agree under the old sheet reading. [LiuOriginalProbe](LiuOriginalProbe.lean) identifies the mixed coefficient with a finite sum of products and exactly recovers the original discrepancy on the same prime set. Its `ProbeTest` is equivalent to both `LiuPrime.Test` and `PairTest` with the original mesh quantifiers. These equivalences leave the estimate as a hypothesis.
 - [LiuDeficit](LiuDeficit.lean) proves the normalized integer constraints on p. 173, sum −1 and squared sum 1, characterize one missing coordinate. A mixed reading using the resulting mask extracts the corresponding entry of any real list.
-- `python3 liu_moment_budget.py` checks two rational upper bounds for the proposed interpolation remainders on pp. 145–154. It checks the numerical inequalities separately from interpolation, sampling and rounding.
+- [LiuParseval](LiuParseval.lean) starts with the two uncentered moments. [LiuFourierDeficit](LiuFourierDeficit.lean) starts with the cyclic character sums. For integer multiplicities of total mq − 1, the following three conditions are equivalent. Every nonzero frequency has modulus at most one. Their squared moduli sum to at most m − 1. Precisely one multiplicity equals q − 1 and all others equal q. When m > 1, the first complex coefficient is −χ(−k) in the negative-exponent convention. It identifies the same k extracted by `crossRead`. This last statement uses the phase of the coefficient.
+- [LiuSignedBlocks](LiuSignedBlocks.lean) gives the negative part of H for units r modulo 12. It is 8 exactly when r differs from 1, the power k is coprime to 6 and the permutation is a three-cycle. It is zero otherwise. A nonunit example at k = 2 shows why the hypothesis matters. Reversing the coefficient sign in a logarithmic expansion changes which events are negative. For nonnegative weights, grouping reduces or preserves the negative mass. The same windows work before and after grouping assuming (67) for the original mass.
+
+### The last five slots on p. 138
+
+[LiuFinalSlots](LiuFinalSlots.lean) fixes the first 25 entries and checks all 108 allowed endings. The last two entries are free on this finite list. Four of the 18 triples fail, leaving 14 × 6 = 84 full vectors.
+
+[LiuTailCorners](LiuTailCorners.lean) uses [the same triplet paint](../early/LiuTriplet.lean) for the entries a, b, c at positions 26–28. Write s = a + b + c, q = aA + bB + cC and Δ = (TqR − RqT)ₖ. Lean proves
+
+    Δ = 36(b + c − 2a)
+    144s + 108 − Δ = 108(2a + b + c + 1).
+
+The acceptance test is |144s + 108 − Δ| ≤ 432. On this alphabet it accepts s in {−3, −1, 1} and also s = 3 when Δ is positive. Neither s nor q alone suffices. The two explicit collisions are in `separate_collisions`. All these calculations read a proposed assignment.
 
 ### How much the signed combination adds
 
@@ -67,6 +81,8 @@ Equality in the lower counts exhausts the strip for W and N with simple zeros. T
 
 On p. 103, [LiuOrientationTwo](LiuOrientationTwo.lean) constructs the lift of squaring modulo 4 in the quintic quotient. The substitution is 2X + 3X² + 2X³. Its orbit determinant is 1 modulo 4. The theorem `plus_class` assumes the roots, a reference determinant of +69457 and an even permutation acting by squaring modulo 2. Matching this data to the number field is a separate step.
 
+[LiuOrbitFive](LiuOrbitFive.lean) constructs the orbit in the quotient and exhausts the roots both there and in the residue field. It proves irreducibility over the field of two elements, the integers and the rationals. For either reference sign, `ordered_frobenius` constructs the unique squaring permutation, proves it is even of order five and identifies its class. The theorem `arithmetic_ordering` transfers the conclusion given a reduction map on the ring containing the labeled integral roots and a determinant of ±69457.
+
 On pp. 181–182, [LiuBlocks](LiuBlocks.lean) proves the implication (67) → (66) using disjoint integer intervals. If the liminf of the square sum divided by log R is zero, there are windows with starting points and length ratios tending to infinity where the square sums tend to zero. Applying this to particular negative block masses still requires the liminf hypothesis.
 
 ## Two different marking rules
@@ -75,4 +91,4 @@ On pp. 181–182, [LiuBlocks](LiuBlocks.lean) proves the implication (67) → (6
 
 [DottieFresh](DottieFresh.lean) adds a mark at every step. Its `run_injective` uses Mathlib's transcendence of π to distinguish finite sign and winding histories at π/2 with exact readings. [DottieTimed](DottieTimed.lean) handles equal lengths on the planar Dottie fixed pair using the stated weight. [DottieOriginal](DottieOriginal.lean) connects the rotor to the original triplet frame and recovers unknown length using a second, calibrated reading. None of these injectivity statements provides an error tolerance for approximate observations.
 
-See the [Lean 4.37 runner](../../lean437/README.md). The groups are `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `counts`, `moments`, `eleven` and `blocks`.
+See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `blocks` and `signedblocks`.
