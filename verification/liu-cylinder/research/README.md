@@ -109,4 +109,20 @@ On pp. 181–182, [LiuBlocks](LiuBlocks.lean) proves the implication (67) → (6
 
 [LiuCenteredReview](LiuCenteredReview.lean) subtracts the centre in proportion to the prime weights. When the total is nonzero, the squared discrepancy equals the sum of the squares of the individual contributions plus the signed sum over **ordered distinct** primes. In a positive-discrepancy window, `estimate` bounds the individual squares. The remaining pair test, with the original quantifiers and one-sided sign condition, is equivalent to `LiuPrime.Test K`. This leaves the signed pair estimate open.
 
-See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `reuse`, `blocks`, `signedblocks`, `fieldarea`, `schwarz`, `multiplicity` and `centered`.
+### Same-input estimates and even coefficients
+
+[LiuAreaScale](LiuAreaScale.lean) tests the real and imaginary parts of the entire mixed-theta reading at the same input. On arbitrarily large right boxes with index n, one dyadic level t = 2^(−k) must give joint area below t²/(n+1). This is `Scale.field_iff_sparse`. [LiuAreaEven](LiuAreaEven.lean) pairs the series about 1/2. For the finite version first fix the box and level, then ask for arbitrarily long sums at threshold 2t. A single sum also suffices if the uniform error is certified below t. [LiuAreaError](LiuAreaError.lean) accounts for the integral of the squared error. [LiuAreaRay](LiuAreaRay.lean) uses the original Super Zeta angle bound on comparison products. The roots of the actual truncated series are unrestricted.
+
+[LiuAreaJet](LiuAreaJet.lean) evaluates a complex reading F with a square-zero coefficient v F′. At a zero s of order k, division of the coefficient by the ordinary reading with v = w−s tends to k as w approaches s through the punctured neighbourhood. In direction u the leading response is a uᵏ, with the same a whose magnitude normalizes the area law.
+
+For the paired polynomial Pₘ at w put u = w−1/2. [LiuAreaCoefficients](LiuAreaCoefficients.lean) gives Qₘ = u Pₘ′ by multiplying the j-th even summand by its original degree 2j. Both Pₘ and its derivative converge locally uniformly on the open right half of the strip.
+
+[LiuAreaSlope](LiuAreaSlope.lean) proves `Scale.field_iff_quadratic`. For each original right box there must be one constant C ≥ 0 such that at **every** w in that box **arbitrarily large** m satisfy
+
+$$
+\Re(\overline{B_m}Q_m)+C|B_m|^2\ge0,\qquad B_m=uP_m(w).
+$$
+
+The cutoff may depend on the observation point. The inequality makes sense even if one truncation vanishes. When Bₘ is nonzero it says Re(Pₘ′/Pₘ) ≥ −C. If the continuation had a zero of order k at s in the open right half of the strip, then for every tolerance δ > 0 and all sufficiently small positive t, all sufficiently large m at w = s−t would give |−t Re(Pₘ′/Pₘ) − k| < δ. This order of limits is essential. The equivalence leaves the box-wide lower bound for the field coefficients to prove.
+
+See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `reuse`, `blocks`, `signedblocks`, `fieldarea`, `schwarz`, `multiplicity`, `areascale`, `areajet` and `centered`.
