@@ -2,6 +2,8 @@
 
 This branch checks project proofs with Lean 4.37.0 and the [pinned Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a). A passing group covers the exact source closure listed by `--plan`. It does not settle hypotheses in the statements. In particular, the equivalences for `FieldTarget.LiuPrime.Bound` leave an estimate to prove.
 
+The [Liu and Dottie proof map](../liu-cylinder/research/README.md) covers the two independent groups `middle` and `dottie`. The exact row and moment computations run in parallel with group selection. Each group also imports all its roots together to detect declarations that conflict when combined. Routine runs use the standard Lean checker. The additional checkers remain opt-in.
+
 ## Routine checks
 
 Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.

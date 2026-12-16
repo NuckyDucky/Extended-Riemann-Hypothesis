@@ -235,6 +235,17 @@ def check(args, modules, paths):
     save()
     if len(passed) != len(modules):
         return 1
+    # Isolated builds can succeed even if two roots export the same name.
+    # Exercise the real import path before publishing or auditing this group.
+    imports = "".join(f"import {name}\n" for name in SCOPES[args.scope])
+    combined = subprocess.run([*lean, "--stdin"], input=imports.encode("utf-8"), cwd=build,
+                              env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (logs / "imports.log").write_bytes(combined.stdout)
+    report["joint_import"] = {"roots": SCOPES[args.scope], "returncode": combined.returncode}
+    save()
+    if combined.returncode:
+        print(combined.stdout.decode("utf-8", "replace")[:3400], flush=True)
+        return 1
     if args.paranoid:
         from paranoid import audit
         audit(build, logs, env, SCOPES[args.scope], COMPILER)

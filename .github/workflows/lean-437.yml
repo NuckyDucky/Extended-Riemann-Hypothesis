@@ -5,6 +5,7 @@ on:
     branches: ['4.37.0-revision']
     paths:
       - '**.lean'
+      - 'verification/liu-cylinder/research/**.py'
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.toml'
@@ -46,6 +47,22 @@ jobs:
           MESSAGE: ${{ github.event.head_commit.message }}
           MANUAL: ${{ inputs.milestone }}
         run: python3 verification/lean437/select_scopes.py
+
+  arithmetic:
+    name: Exact rational row and moment checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /verification/liu-cylinder/research/
+      - name: Rebuild Liu's table and check the two rational budgets
+        working-directory: verification/liu-cylinder/research
+        run: |
+          python3 -B liu_thirty.py
+          python3 -B liu_moment_budget.py
 
   replay:
     needs: select
