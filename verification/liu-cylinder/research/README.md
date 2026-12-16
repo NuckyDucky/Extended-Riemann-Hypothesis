@@ -126,3 +126,18 @@ $$
 The cutoff may depend on the observation point. The inequality makes sense even if one truncation vanishes. When Bₘ is nonzero it says Re(Pₘ′/Pₘ) ≥ −C. If the continuation had a zero of order k at s in the open right half of the strip, then for every tolerance δ > 0 and all sufficiently small positive t, all sufficiently large m at w = s−t would give |−t Re(Pₘ′/Pₘ) − k| < δ. This order of limits is essential. The equivalence leaves the box-wide lower bound for the field coefficients to prove.
 
 See the [Lean 4.37 runner](../../lean437/README.md). The groups are `early`, `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `orbitfive`, `counts`, `endings`, `deficit`, `moments`, `eleven`, `reuse`, `blocks`, `signedblocks`, `fieldarea`, `schwarz`, `multiplicity`, `areascale`, `areajet` and `centered`.
+
+### The two ordered triples
+
+[LiuPaintBlock](LiuPaintBlock.lean) evaluates the original corner products with integer coefficients, so the raw sum equals three times H. In the common order rⁱ and τrⁱ the normalized diagonal blocks are T + (i+j−k)D. The scalar matrix T is the negative Gram matrix of the three marks and the skew matrix D has first row (0,1,−1). Both identities D² = T and DᵀD = −T hold over the integers. [LiuPaintThree](LiuPaintThree.lean) reduces the entries modulo three. D is nonzero and square-zero on balanced triples. On unrestricted triples its cube vanishes and its square can survive.
+
+[LiuPaintRelative](LiuPaintRelative.lean) compares the two character readings χ(g⁻¹h) and χ(gh). Their difference is three times the product of the two signed turns. This product is invariant under simultaneous relabelling. Separate conjugacy classes do not in general supply that common labelling. The adjacent powers of one Frobenius element have a common frame by construction.
+
+[LiuPaintPair](LiuPaintPair.lean) recovers the real and imaginary parts of the complex product $\bar z w$ by contracting the three probes against T and D. [LiuPaintArea](LiuPaintArea.lean) identifies the diagonal reading with 18 times squared magnitude after reversing the sign. [LiuPaintMatched](LiuPaintMatched.lean) evaluates nonnegative triples at $B_m$ and $Q_m+C B_m$. If $M_r=\frac13\sum_i x_i y_{i+r}$, then
+
+$$
+M_0-\frac{M_0+M_1+M_2}{3}
+=2\big(\Re(\overline{B_m}Q_m)+C|B_m|^2\big).
+$$
+
+Thus the comparison in the preceding section is exactly $2M_0\ge M_1+M_2$, with the same box, constant, observation point and truncation lengths. The reference ordering stays fixed. The identity does not establish the sign for the arithmetic coefficients.
