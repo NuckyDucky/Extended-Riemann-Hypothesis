@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "erh-verify"
+version = "1.0.0"
+description = "Replay the archived ERH theorem in Lean or run the Wolfram TypeTheory checker"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+erh-verify = "erh_verify.cli:main"
+erh-lean = "erh_verify.cli:lean"
+erh-wolfram = "erh_verify.cli:wolfram"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["erh_verify", "erh_verify.standalone", "erh_verify.wolfram.Verification.closure", "erh_verify.wolfram.Verification.evidence"]
+
+[tool.setuptools.package-dir]
+"erh_verify.standalone" = "standalone"
+"erh_verify.wolfram.Verification.closure" = "wolfram/Verification/closure"
+"erh_verify.wolfram.Verification.evidence" = "wolfram/Verification/evidence"
+
+[tool.setuptools.package-data]
+"erh_verify.standalone" = ["proof/*.xz", "proof/manifest.json", "NOTICE.md", "sources.zip", "*.lean"]
+"erh_verify.wolfram.Verification.closure" = ["Bootstrap.wls", "Compile.wls", "Release.wls", "console.log", "replay-console.log", "result.json", "replay-result.json", "addition-control.json", "isolated-label.json", "manifest.json", "latest.json", "README.md"]
+"erh_verify.wolfram.Verification.evidence" = ["proof.wxf", "provenance-public.json"]

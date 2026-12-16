@@ -28,7 +28,12 @@ def inputs(args, manifest):
         tc = (project / "lean-toolchain").read_text(encoding="utf-8-sig").strip()
         require(tc == "leanprover/lean4:v4.35.0", "expected Lean 4.35.0")
         lib = project / ".lake/build/lib/lean"
-        paths.extend([lib / "FiniteGridERH.olean", lib / GRAMMAR])
+        paths.append(lib / "FiniteGridERH.olean")
+        if getattr(args, "single_module", False):
+            require(args.rebuilt and args.mode == "full", "single module requires rebuilt full mode")
+            require(list(lib.rglob("*.olean")) == [paths[-1]], "expected a single proof module")
+        else:
+            paths.append(lib / GRAMMAR)
     hashes = {path.name: sha(path) for path in paths}
     for name, digest in hashes.items():
         if manifest["external"][name] != digest:
@@ -73,7 +78,11 @@ def run(args):
     start = time.monotonic()
     receipt = out / "result.json"
     with (out / "console.log").open("xb") as log:
-        proc = subprocess.Popen(["wolframscript", "-file", str(HERE / "Release.wls"), str(request)],
+        driver = HERE / "Release.wls"
+        if getattr(args, "single_module", False):
+            env["ERH_DRIVER"] = str(driver)
+            driver = HERE / "Bootstrap.wls"
+        proc = subprocess.Popen(["wolframscript", "-local", "-file", str(driver), str(request)],
                                 cwd=project or out, env=env, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS |
                                 subprocess.CREATE_NO_WINDOW)
@@ -121,6 +130,7 @@ if __name__ == "__main__":
     parser.add_argument("--project", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--minutes", type=int, default=160)
+    parser.add_argument("--single-module", action="store_true", help="use a fresh zero-import module")
     parser.add_argument("--no-trim", action="store_true")
     parser.add_argument("--rebuilt", action="store_true", help="allow locally rebuilt binary hashes")
     run(parser.parse_args())
