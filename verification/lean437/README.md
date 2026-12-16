@@ -2,9 +2,11 @@
 
 This branch checks project proofs with Lean 4.37.0 and the [pinned Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a). A passing group covers the exact source closure listed by `--plan`. It does not settle hypotheses in the statements. In particular, the equivalences for `FieldTarget.LiuPrime.Bound` leave an estimate to prove.
 
-The [Liu and Dottie proof map](../liu-cylinder/research/README.md) covers `middle`, `dottie`, `allocation`, `orientation`, `counts` and `moments`. The exact row and moment computations run in parallel with group selection. Each group also imports all its roots together to detect declarations that conflict when combined. Routine runs use the standard Lean checker. The additional checkers remain opt-in.
+The [Liu and Dottie proof map](../liu-cylinder/research/README.md) covers `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `counts`, `moments`, `eleven` and `blocks`. The exact row and moment computations run in parallel with group selection. Each group also imports all its roots together to detect declarations that conflict when combined. Routine runs use the standard Lean checker. The additional checkers remain opt-in.
 
 The `quartic` group checks both the archived and current models together. [QuarterLineImports](QuarterLineImports.lean) exercises the original module names alongside the shared quarter-line implementations. The two models use common [Dirichlet characters](../../lean-ideal73/QuarticCharacterTotal.lean) and [Hamilton operations](../../lean-ideal73/QuarticHamilton.lean). The direct and Lucas primality certificates are both retained. The even-conductor Gauss proof reuses the existing odd-conductor step.
+
+The `heat` group includes the cubic and Dedekind local data, height samples and disk checks. The `odd` group includes the odd-grid recovery proofs. The `windows` and `transforms` groups cover Gaussian windows, quaternion products, Mellin transforms and estimates. See the [scope files](scopes) for the exact roots.
 
 ## Routine checks
 

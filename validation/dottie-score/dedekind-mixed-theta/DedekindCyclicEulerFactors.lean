@@ -24,7 +24,7 @@ private theorem weighted_degree_multiplicity
     simp only [Finset.sum_ite_eq, Nat.mem_divisors]
     simp only [and_iff_left hn]
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     by_cases hd : d = 0
     · subst d
       simp [c, hpositive]

@@ -59,10 +59,20 @@ Equality in the lower counts exhausts the strip for W and N with simple zeros. T
 
 [LiuMomentRounding](LiuMomentRounding.lean) includes normalized inputs, integer dot products and final division. For inputs and weights within 2/2⁶⁴ of their exact values, the raw twelve-moment error is below 8.50 × 10⁻¹³. Mathematical floors meet this assumption. On the reflected circle the error bound carries the sum of the absolute completion factors. Certification of any externally computed input table, numerical special-function values and the omitted analytic tail are separate.
 
+[LiuMomentEleven](LiuMomentEleven.lean) uses ten interior nodes and the right endpoint. A weighted mass bound of 190,000 gives error below 9.25 × 10⁻¹² on the disk of radius 1/32, including both circle offsets. With the stated input bounds and integer rounding the raw error is below 9.35 × 10⁻¹². The twelve-moment bound is smaller and holds on a larger disk.
+
+[LiuMomentWeights](LiuMomentWeights.lean) controls the replacement of the nodal interpolant by a degree-35 Taylor polynomial reduced modulo the nodal polynomial. [LiuMomentAccumulation](LiuMomentAccumulation.lean) derives the normalized input bound from component errors of at most one tick of size 2⁻⁹⁶ per summand and a single final rounding. Run `python liu_moment_budget.py` for exact rational examples including signed products, the reflected offsets and an omitted last slot. No archived moment table is asserted to meet the per-summand condition.
+
+## Two other steps in Liu's argument
+
+On p. 103, [LiuOrientationTwo](LiuOrientationTwo.lean) constructs the lift of squaring modulo 4 in the quintic quotient. The substitution is 2X + 3X² + 2X³. Its orbit determinant is 1 modulo 4. The theorem `plus_class` assumes the roots, a reference determinant of +69457 and an even permutation acting by squaring modulo 2. Matching this data to the number field is a separate step.
+
+On pp. 181–182, [LiuBlocks](LiuBlocks.lean) proves the implication (67) → (66) using disjoint integer intervals. If the liminf of the square sum divided by log R is zero, there are windows with starting points and length ratios tending to infinity where the square sums tend to zero. Applying this to particular negative block masses still requires the liminf hypothesis.
+
 ## Two different marking rules
 
 [HigherCircles](HigherCircles.lean) constructs higher fixed circles and independent incoming whole turns. [DottieWinding](DottieWinding.lean) recovers the signed incoming sheets from a single marked step. [DottieDecoder](DottieDecoder.lean) reconstructs the input given the common first landing, parameter, delay and terminal reading, under the stated noncommutation hypotheses. At π/2 two different sign words can collide. [DottieTriplets](DottieTriplets.lean) separates all triples by a mixed initial mark and exhibits four-step collisions for every initial tangent.
 
 [DottieFresh](DottieFresh.lean) adds a mark at every step. Its `run_injective` uses Mathlib's transcendence of π to distinguish finite sign and winding histories at π/2 with exact readings. [DottieTimed](DottieTimed.lean) handles equal lengths on the planar Dottie fixed pair using the stated weight. [DottieOriginal](DottieOriginal.lean) connects the rotor to the original triplet frame and recovers unknown length using a second, calibrated reading. None of these injectivity statements provides an error tolerance for approximate observations.
 
-See the [Lean 4.37 runner](../../lean437/README.md). The groups are `middle`, `dottie`, `allocation`, `orientation`, `counts` and `moments`.
+See the [Lean 4.37 runner](../../lean437/README.md). The groups are `middle`, `dottie`, `allocation`, `orientation`, `orientedtwo`, `counts`, `moments`, `eleven` and `blocks`.

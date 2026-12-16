@@ -125,9 +125,9 @@ theorem frobeniusJets_grid_separate {K Rows : Type*} [Field K] [Fintype K] [Fint
         (by omega)
       intro i _
       by_cases hir : (degree i).1 = r
-      · rw [Polynomial.coeff_monomial, if_pos hir]
+      · rw [Polynomial.coeff_monomial, Finsupp.single_apply, if_pos hir.symm]
         exact (Polynomial.natDegree_monomial_le _).trans (by have := hSecond i; omega)
-      · simp [Polynomial.coeff_monomial, hir]
+      · simp [Polynomial.coeff_monomial, Finsupp.single_apply, Ne.symm hir]
     · intro b
       change Polynomial.evalRingHom b (Q.coeff r) = 0
       have hh := congrArg (fun P : Polynomial K => P.coeff r) (hZero b)

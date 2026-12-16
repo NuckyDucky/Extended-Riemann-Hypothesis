@@ -58,7 +58,9 @@ theorem disk_stack_measure_eq {g : ℝ → ℝ} {center : ℝ → DiskPlane}
     (hg : Measurable g) (hc : Measurable center) (a b : ℝ) :
     diskStackMeasure g center a b = ∫⁻ u in Icc a b, ENNReal.ofReal (max (g u) 0) := by
   have hset : MeasurableSet (diskStack g center a b) := by
-    apply (measurableSet_Icc.preimage measurable_fst).inter
+    change MeasurableSet (Prod.fst ⁻¹' Icc a b ∩
+      {q : ℝ × DiskPlane | dist q.2 (center q.1) < signDiskRadius (g q.1)})
+    refine (measurableSet_Icc.preimage measurable_fst).inter ?_
     exact measurableSet_lt (measurable_snd.dist (hc.comp measurable_fst))
       ((measurable_signDiskRadius hg).comp measurable_fst)
   have hslice (u : ℝ) :

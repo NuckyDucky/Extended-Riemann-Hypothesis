@@ -102,18 +102,13 @@ theorem depth_six_real_varies : ∃ u ∈ Metric.ball center radius,
       (angularPolynomial 262144 u).re ≠ (angularPolynomial 262144 v).re :=
   real_part_varies (by norm_num) center (disk_parameters.2.2 ▸ by norm_num)
 
-/-- Every tail of the actual norm-73 angular orbit detects a change in the
-real reading. A constant projected boundary would pin every interior point,
-by applying Dottie's signed theorem to P(w)-P(u) at its known zero u. -/
-theorem distinct_power_readings (N : ℕ) :
-    ∃ j ≥ N, ∃ k ≥ N, (angularPolynomial 262144 (point (primeMark^j))).re ≠
-      (angularPolynomial 262144 (point (primeMark^k))).re := by
+private theorem distinct_of_varies (P : ℂ → ℂ) (hdiff : Differentiable ℂ P)
+    (varies : ∃ u ∈ Metric.ball center radius, ∃ v ∈ Metric.ball center radius, (P u).re ≠ (P v).re)
+    (N : ℕ) : ∃ j ≥ N, ∃ k ≥ N, (P (point (primeMark^j))).re ≠ (P (point (primeMark^k))).re := by
   by_contra! flat
-  let P := angularPolynomial 262144
   let b := (P (point (primeMark^N))).re
   have same (k : ℕ) : (P (point (primeMark^(N+k)))).re = b :=
     flat _ (Nat.le_add_right N k) _ le_rfl
-  have hdiff : Differentiable ℂ P := by unfold P angularPolynomial; fun_prop
   have pin (z : ℂ) (hz : z ∈ Metric.ball center radius) : (P z).re = b := by
     let F (w : ℂ) := P w-P z
     have hF : DifferentiableOn ℂ F (Complex.re ⁻¹' Ioo (0:ℝ) 1) :=
@@ -131,8 +126,17 @@ theorem distinct_power_readings (N : ℕ) :
       intro k
       change (I * (P (point (primeMark^(N+k))) - P z)).im ≤ -((P z).re-b)
       simp [Complex.mul_im, same]
-  obtain ⟨u,hu,v,hv,hd⟩ := depth_six_real_varies
+  obtain ⟨u,hu,v,hv,hd⟩ := varies
   exact hd ((pin u hu).trans (pin v hv).symm)
+
+/-- Every tail of the actual norm-73 angular orbit detects a change in the
+real reading. A constant projected boundary would pin every interior point,
+by applying Dottie's signed theorem to P(w)-P(u) at its known zero u. -/
+theorem distinct_power_readings (N : ℕ) :
+    ∃ j ≥ N, ∃ k ≥ N, (angularPolynomial 262144 (point (primeMark^j))).re ≠
+      (angularPolynomial 262144 (point (primeMark^k))).re := by
+  exact distinct_of_varies (angularPolynomial 262144) (by unfold angularPolynomial; fun_prop)
+    depth_six_real_varies N
 
 /-- In the project's one-complex-slot reading, the quaternion algebra map
 preserves every multiplication and sum of the finite polynomial. -/

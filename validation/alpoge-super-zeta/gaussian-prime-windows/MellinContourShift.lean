@@ -115,10 +115,9 @@ theorem mellinInv_eq_of_power_decay {g : ℂ → ℂ} {a b C v r : ℝ} (hr : 1 
     unfold f
     rw [norm_mul, mul_div_assoc]
     exact mul_le_mul hPower (hbound z ha hb) (norm_nonneg _) hP
-  rw [mellinInv, mellinInv]
-  simp only [smul_eq_mul]
-  exact congrArg (fun w : ℂ => (1 / (2 * Real.pi)) • w)
-    (verticalIntegral_eq_of_power_decay hr hab hD hB)
+  unfold mellinInv
+  apply congrArg (fun w : ℂ => (1 / (2 * Real.pi)) • w)
+  exact verticalIntegral_eq_of_power_decay (f := f) hr hab hD hB
 
 theorem verticalIntegrable_of_square_decay {f : ℂ → ℂ} {σ a b C : ℝ}
     (hσa : a ≤ σ) (hσb : σ ≤ b)
