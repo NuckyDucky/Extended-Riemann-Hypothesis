@@ -1,0 +1,35 @@
+# Checking the Lean 4.37 port
+
+This branch checks project proofs with Lean 4.37.0 and the [pinned Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a). A passing group covers the exact source closure listed by `--plan`. It does not settle hypotheses in the statements. In particular, the equivalences for `FieldTarget.LiuPrime.Bound` leave an estimate to prove.
+
+## Routine checks
+
+Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.
+
+```sh
+python3 verification/lean437/check.py --help
+python3 verification/lean437/check.py cylinder --plan
+python3 verification/lean437/check.py cylinder --prepare --package-root .lake/port437 --out .lake/cylinder-1
+python3 verification/lean437/check.py rotor --package-root .lake/port437 --out .lake/rotor-1
+```
+
+The runner resolves the Lake source owners and [standalone proof groups](scopes/). It checks the compiler hash and package revisions, builds into an empty directory and replays the declarations in Lean. It rejects placeholders, project axioms and loaded modules under `OAI` or `OpenAI`. The report lists paths, hashes, timings and dependencies. The logs include the loaded modules and public theorem names.
+
+[GitHub Actions](../../.github/workflows/lean-437.yml) selects affected groups for normal pushes. A change to shared code or the toolchain reruns the groups that use it. A new group has its own job. Runtime overlap is cancelled only for a superseded ordinary job in the same group.
+
+## Milestone audit
+
+On a push that touches a watched file, include one tag such as `[audit core]` in the head commit message to request an audit of just that group. The manual workflow also accepts the group name as its `milestone` input when available. Ordinary pushes run without this additional audit. On Linux with bubblewrap and GNU time, the local equivalent is
+
+```sh
+python3 verification/lean437/check.py core --package-root .lake/port437 --out .lake/core-audit --paranoid
+```
+
+The audit exports the dependency closure of the public theorem roots. It requires sandboxed axiom approval and successful results from Lean default, Lean paranoid, lean4lean, nanoda, con-leche and con-ron. Look in the job artifact for `logs/paranoid.json`, `logs/export.json` and `logs/resources.txt`. The last file measures the checker invocation after export. The [first core run](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/49853094697/job/153617688987) is one measurement for that group.
+
+## Source boundaries
+
+* [DottieCoordinates](../../lean-ideal73/DottieCoordinates.lean) gives the factorial phase and the marked height a single set of declarations. The calibration uses the disk center without importing the entire quartic zero calculation.
+* [LiuPhase](../liu-cylinder/LiuPhase.lean) proves the exponent identity with the project's Gaussian transform. [LiuDottieTurns](../liu-cylinder/LiuDottieTurns.lean) uses it for the full turn, half turn, shifted center and mesh estimate.
+* [CylinderTwistPaint](../cylinder-painting-research/CylinderTwistPaint.lean) supplies the original quaternion identities to the rotor and to the historical field comparison. [LiuClassSum](../liu-cylinder/LiuClassSum.lean) groups Frobenius powers and records the equivalence of the two prime estimates.
+* The project keeps the historical comparison sources and proof receipts for reference. They have a different dependency graph. The [original 4.35 checkout](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4) contains the original source reconstruction, including the 1,009 external OpenAI modules omitted here. Its `supplied_erh` result is outside the 4.37 proof groups.

@@ -1,4 +1,10 @@
-# ERH is complete
+# Lean 4.37 revision
+
+[Run the 4.37 checks](verification/lean437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
+
+This branch ports the prime cylinder, Dottie, spectral and field proofs without the OpenAI Lean modules. The independent estimate `FieldTarget.LiuPrime.Bound` remains open. The results and commands below describe the [archived Lean 4.35 release](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4). Its complete source reconstruction requires that checkout.
+
+## Original Lean 4.35 release notes
 
 We prove the **Extended Riemann Hypothesis for Dedekind zeta functions of every number field**. Every nontrivial zero has real part $1/2$.
 
