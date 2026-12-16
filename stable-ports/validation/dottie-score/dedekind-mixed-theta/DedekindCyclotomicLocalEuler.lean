@@ -25,19 +25,17 @@ private theorem dirichlet_character_euler_determinant (m : ℕ) [NeZero m]
       Equiv.prod_comp e (fun ρ : ComplexDual ((ZMod m)ˣ) ↦ 1 - (ρ g : ℂ) * z)
     _ = _ := regularCharacterDeterminant g z
 
-/-- At an unramified rational prime the actual cyclotomic Euler denominator
-is the product of all modulus-`m` Dirichlet Euler denominators. -/
-theorem cyclotomic_localEuler_denominator_of_not_dvd
-    (m : ℕ) [NeZero m] (p : ℕ) [Fact p.Prime] (hp : ¬ p ∣ m) (z : ℂ) :
-    (∏ P ∈ IsDedekindDomain.primesOverFinset (span {(p : ℤ)}) (𝓞 (CyclotomicField m ℚ)),
+private theorem localEuler_aux (m : ℕ) [NeZero m] (K : Type) [Field K] [NumberField K]
+    [IsCyclotomicExtension {m} ℚ K] [IsGalois ℚ K]
+    (p : ℕ) [Fact p.Prime] (hp : ¬ p ∣ m) (z : ℂ) :
+    (∏ P ∈ IsDedekindDomain.primesOverFinset (span {(p : ℤ)}) (𝓞 K),
       (1 - z ^ P.inertiaDeg ℤ)) = ∏ χ : DirichletCharacter ℂ m, (1 - χ (p : ZMod m) * z) := by
   classical
-  let K := CyclotomicField m ℚ
   let Q : Ideal ℤ := span {(p : ℤ)}
   let S := IsDedekindDomain.primesOverFinset Q (𝓞 K)
-  let _ : IsCyclotomicExtension {m} ℚ K := CyclotomicField.isCyclotomicExtension m ℚ
-  letI : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {m} ℚ K
-  let _ : IsGalois ℚ K := IsCyclotomicExtension.isGalois {m} ℚ K
+  let : MulSemiringAction Gal(K/ℚ) (𝓞 K) := IsIntegralClosure.MulSemiringAction ℤ ℚ K (𝓞 K)
+  let : IsGaloisGroup Gal(K/ℚ) ℤ (𝓞 K) :=
+    IsGaloisGroup.of_isFractionRing Gal(K/ℚ) ℤ (𝓞 K) ℚ K
   let g : (ZMod m)ˣ := ZMod.unitOfCoprime p ((Fact.out : p.Prime).coprime_iff_not_dvd.mpr hp)
   have hg : (g : ZMod m) = p := ZMod.coe_unitOfCoprime _ _
   have hf : Q.inertiaDegIn (𝓞 K) = orderOf g := by
@@ -65,6 +63,17 @@ theorem cyclotomic_localEuler_denominator_of_not_dvd
     (Finset.prod_congr rfl (fun P hP ↦
       congrArg (fun d : ℕ ↦ 1 - z ^ d) (hdeg P hP)) :
         (∏ P ∈ S, (1 - z ^ P.inertiaDeg ℤ)) = ∏ _P ∈ S, (1 - z ^ orderOf g))
+
+/-- At an unramified rational prime the actual cyclotomic Euler denominator
+is the product of all modulus-`m` Dirichlet Euler denominators. -/
+theorem cyclotomic_localEuler_denominator_of_not_dvd
+    (m : ℕ) [NeZero m] (p : ℕ) [Fact p.Prime] (hp : ¬ p ∣ m) (z : ℂ) :
+    (∏ P ∈ IsDedekindDomain.primesOverFinset (span {(p : ℤ)}) (𝓞 (CyclotomicField m ℚ)),
+      (1 - z ^ P.inertiaDeg ℤ)) = ∏ χ : DirichletCharacter ℂ m, (1 - χ (p : ZMod m) * z) := by
+  let K := CyclotomicField m ℚ
+  let : IsCyclotomicExtension {m} ℚ K := CyclotomicField.isCyclotomicExtension m ℚ
+  let : IsGalois ℚ K := IsCyclotomicExtension.isGalois {m} ℚ K
+  exact localEuler_aux m K p hp z
 
 #check @cyclotomic_localEuler_denominator_of_not_dvd
 #print axioms cyclotomic_localEuler_denominator_of_not_dvd
