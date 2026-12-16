@@ -1,8 +1,8 @@
 # Shifted Hankel minors on Lean 4.37
 
-The two roots are [SquareAnchor](SquareAnchor.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
+The two roots are [SquareInfinite](SquareInfinite.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains the 17 Square and 16 Newton files and the five motion
+The group contains the 25 Square and 16 Newton files and the five motion
 and reversal prerequisites. It uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
 
@@ -15,8 +15,11 @@ a^6 times the minor at shift t+2. At a = 9/4 and b = atTwo K,
 `field_anchor` proves DedekindZetaRH K assuming Minors and a zero
 of D K with negative real part. `infinite_anchor` replaces that
 zero hypothesis by infinitely many distinct zeros of D K.
-These implications leave the arithmetic minor condition and the
-anchor input as hypotheses.
+In [SquareInfinite](SquareInfinite.lean), `infinite_D` proves this
+infinitude unconditionally for every number field. The only remaining
+hypothesis in `statement_of_minors_only` is the arithmetic minor condition
+for every field. `statement_of_difference` uses its equivalent formulation
+with the two-row determinant of scaled Liu differences.
 
 From the repository root, run
 `python3 verification/lean437/check.py hankel --plan` to inspect
