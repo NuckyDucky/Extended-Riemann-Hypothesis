@@ -14,16 +14,11 @@ on:
     inputs:
       milestone:
         description: Additional sandboxed kernel audit for one scope
-        type: choice
-        options: [none, core, cylinder, spectral, field]
+        type: string
         default: none
 
 permissions:
   contents: read
-
-concurrency:
-  group: lean-437-${{ github.ref }}-${{ inputs.milestone || (contains(github.event.head_commit.message, '[audit ') && github.run_id) || 'quick' }}
-  cancel-in-progress: true
 
 jobs:
   select:
@@ -54,6 +49,9 @@ jobs:
 
   replay:
     needs: select
+    concurrency:
+      group: lean-437-${{ github.ref }}-${{ matrix.scope }}-${{ needs.select.outputs.audit == 'true' && github.run_id || 'quick' }}
+      cancel-in-progress: true
     if: needs.select.outputs.scopes != '[]'
     name: Lean 4.37 / ${{ matrix.scope }}
     runs-on: ${{ needs.select.outputs.audit == 'true' && 'ubuntu-22.04' || 'ubuntu-24.04' }}

@@ -70,7 +70,8 @@ private theorem rank_trace (A : End24) (ha : A * A = A) : (A.rank : ℝ) = A.tra
     change A.toLin' ∘ₗ A.toLin' = A.toLin'
     rw [← Matrix.toLin'_mul,ha]
   have hproj := (LinearMap.isProj_range_iff_isIdempotentElem _).mpr he
-  rw [Matrix.rank,← Matrix.toLin'_apply',← hproj.trace,Matrix.trace_toLin'_eq]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.toLin'_apply', ← hproj.trace,
+    Matrix.trace_toLin'_eq]
 
 theorem avg_rank : avg.rank = 8 := by
   have h := rank_trace avg idempotent

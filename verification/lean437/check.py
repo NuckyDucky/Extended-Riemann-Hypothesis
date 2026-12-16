@@ -29,6 +29,23 @@ SCOPES = {
     "field": ["FieldInterfaceAudit"],
 }
 
+# Additional proof groups are independent so a new port need only run its own closure.
+# Reuse the project's Lake owners. Explicit paths are for standalone Lean files.
+VENDOR_SCOPES = {"field"}
+EXTRA_SOURCES = {}
+for spec in sorted((ROOT / "verification/lean437/scopes").glob("*.json")):
+    name = spec.stem
+    info = json.loads(spec.read_text(encoding="utf-8"))
+    if not re.fullmatch(r"[a-z0-9-]+", name) or name in SCOPES or not info["roots"]:
+        raise ValueError(f"Invalid proof group {spec}")
+    SCOPES[name] = info["roots"]
+    if info.get("vendor", False):
+        VENDOR_SCOPES.add(name)
+    for module, source in info.get("sources", {}).items():
+        path = Path(source)
+        if path.suffix != ".lean" or EXTRA_SOURCES.setdefault(module, path) != path:
+            raise ValueError(f"Conflicting path for {module}")
+
 
 def read(file):
     return file.read_text(encoding="utf-8-sig")
@@ -115,6 +132,11 @@ def owners(vendor=False):
     ]:
         for file in sorted((ROOT / folder).glob(pattern)):
             sources.setdefault(file.stem, file.relative_to(ROOT))
+    for name, path in EXTRA_SOURCES.items():
+        if not vendor and path.parts[0] == 'vendor':
+            continue
+        if sources.setdefault(name, path) != path:
+            raise ValueError(f"Multiple sources for {name}")
     return sources
 
 
@@ -132,6 +154,8 @@ def plan(roots, vendor=False):
         if name in visiting or name not in sources:
             raise ValueError("Unresolved or cyclic import: " + " -> ".join(visiting + [name]))
         path = sources[name]
+        if path.parts[:2] == ("vendor", "openai-math") or name.split(".", 1)[0] in {"OAI", "OpenAI"}:
+            raise ValueError(f"Excluded module {name}")
         src = (ROOT / path).resolve(strict=True)
         if not src.is_relative_to(ROOT):
             raise ValueError(f"Source outside checkout: {src}")
@@ -226,7 +250,7 @@ def main():
     parser.add_argument("--paranoid", action="store_true", help="Audit this milestone on Linux")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
-    modules = plan(SCOPES[args.scope], vendor=args.scope == "field")
+    modules = plan(SCOPES[args.scope], vendor=args.scope in VENDOR_SCOPES)
     if args.plan:
         for name, (path, _) in modules.items():
             print(name, path.as_posix())

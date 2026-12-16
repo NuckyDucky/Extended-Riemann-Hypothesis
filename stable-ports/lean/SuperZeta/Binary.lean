@@ -15,7 +15,7 @@ private theorem weight_pos {n : ℕ} (h : 0 < n) : 0 < binaryWeight n := by
 
 private theorem legendre_binary (n : ℕ) :
     (multiplicity 2 n.factorial : ℤ) = n - (binaryWeight n : ℤ) := by
-  have h := Nat.prime_two.sub_one_mul_multiplicity_factorial n
+  have h := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := n)
   have hle := Nat.digit_sum_le 2 n
   simp only [Nat.reduceSub, one_mul] at h
   unfold binaryWeight
@@ -154,23 +154,24 @@ def correctionCoeff (n : ℕ) : ℚ := sincCoeff (n+1) * (fourPowerQuot n / (n+2
 
 theorem quot_val (n : ℕ) :
     padicValRat 2 (fourPowerQuot n) = 2*(n+1 : ℤ) - padicValNat 2 (n+1) := by
+  rw [Nat.padicValNat_def]
   unfold fourPowerQuot
   rw [padicValRat.div (by positivity) (by positivity), padicValRat.pow (2 : ℚ), val_two]
-  have h : padicValRat 2 ((n:ℚ)+1) = padicValNat 2 (n+1) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+1))
+  have h : padicValRat 2 ((n:ℚ)+1) = multiplicity 2 (n+1) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+1))
   rw [h]
   push_cast
   ring
 
-private theorem vlt (n : ℕ) (h : n ≠ 0) : padicValNat 2 n < n :=
-  (padicValNat_le_nat_log n).trans_lt (Nat.log_lt_self 2 h)
+private theorem vlt (n : ℕ) (h : n ≠ 0) : multiplicity 2 n < n :=
+  (multiplicity_le_nat_log n).trans_lt (Nat.log_lt_self 2 h)
 
 theorem correction_small (n : ℕ) : padicNorm 2 (correctionCoeff n) ≤ 1/2 := by
   unfold correctionCoeff
   rw [padicNorm.mul, sinc_unit, one_mul]
   apply norm_le_half_of_val
   have hq : fourPowerQuot n ≠ 0 := by unfold fourPowerQuot; positivity
-  have h₂ : padicValRat 2 ((n:ℚ)+2) = padicValNat 2 (n+2) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+2))
-  rw [padicValRat.div hq (by positivity), quot_val, h₂]
+  have h₂ : padicValRat 2 ((n:ℚ)+2) = multiplicity 2 (n+2) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+2))
+  rw [padicValRat.div hq (by positivity), quot_val, Nat.padicValNat_def, h₂]
   have h₁ := vlt (n+1) (by omega)
   have h₂' := vlt (n+2) (by omega)
   omega
@@ -184,7 +185,7 @@ private theorem a_small (n : ℕ) :
   apply padicNorm.nonarchimedean.trans
   apply max_le norm_two.le
   apply norm_le_half_of_val
-  rw [quot_val]
+  rw [quot_val, Nat.padicValNat_def]
   have h := vlt (n+1) (by omega)
   omega
 

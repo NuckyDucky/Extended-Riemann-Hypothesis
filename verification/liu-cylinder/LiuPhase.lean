@@ -1,5 +1,5 @@
 import DottieMarkedHeight
-import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Select.Dominance
+import LiuAverageTransform
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -11,7 +11,18 @@ orbit at an arbitrary ordinate is needed or inferred. -/
 noncomputable section
 namespace FieldTarget.LiuDottie
 open SuperZeta.StirlingCorrection Real Set
-open OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Selection (phase)
+/-- Exponent of our shifted Gaussian transform at the displacement from 1. -/
+def phase (c T u : ℝ) (z : ℂ) : ℂ :=
+  ((T - u : ℝ) : ℂ) * (z - 1) + ((c * T : ℝ) : ℂ) / 2 * (z - 1)^2
+
+theorem exp_phase (c T u : ℝ) (z : ℂ) :
+    Complex.exp (phase c T u z) = LiuAverage.W (T - u) (c * T) (z - 1) := rfl
+
+theorem phase_eq (c T u : ℝ) (z : ℂ) :
+    phase c T u z = (z - 1) * (T - u) + c * T / 2 * (z - 1)^2 := by
+  unfold phase
+  push_cast
+  ring
 
 def step (x y : ℝ) := Real.log (‖(⟨x,y⟩ : ℂ)‖^320 / y^320)
 def height (x y : ℝ) := dottieModulusHeight 320 1 (dottieLogModulus x y)

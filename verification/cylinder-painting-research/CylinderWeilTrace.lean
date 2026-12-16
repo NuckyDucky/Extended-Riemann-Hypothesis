@@ -162,7 +162,16 @@ theorem examples_829_853 :
     primesWithRootCount 829 0 = [541, 577, 601, 673] ∧
     primesWithRootCount 829 3 = [829] ∧
     primesWithRootCount 853 0 = [541, 577, 601, 673] ∧
-    primesWithRootCount 853 3 = [829, 853] := by decide +kernel
+    primesWithRootCount 853 3 = [829, 853] := by
+  -- Filter by interval and residue before asking Lean to check primality.
+  have sieve (n : ℕ) :
+      (primesBelow (n+1)).filter (fun p => n < 2*p && p%12 == 1) =
+        ((List.range (n+1)).filter fun p => n < 2*p && p%12 == 1).filter
+          (fun p => decide p.Prime) := by
+    simp only [primesBelow, List.filter_filter, Bool.and_comm]
+  unfold primesWithRootCount
+  simp only [sieve]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- In the weighted paint total, correct labels cancel in the difference.
 The two directions of error contribute opposite signs and retain log p.

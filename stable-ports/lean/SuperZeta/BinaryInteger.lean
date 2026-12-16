@@ -31,7 +31,7 @@ theorem factorial_trace_integral (n : ℕ) :
     ∃ k : ℤ, (k:ℚ) = ((2*(n+1)).factorial : ℚ) * traceCoeff 1 n := by
   change ((2*(n+1)).factorial : ℚ) * traceCoeff 1 n ∈ integralRationals
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have eqn := newton_convolution 1 n
     rw [Finset.sum_range_succ'] at eqn
     have e₀ : determinantCoeff 1 0 = 1 := by norm_num [determinantCoeff]
@@ -64,9 +64,9 @@ theorem factorial_trace_integral (n : ℕ) :
     linear_combination ((2*(n+1)).factorial : ℚ) * eqn
 
 private lemma doubled_factorial_value (n : ℕ) :
-    (padicValNat 2 (2*n).factorial : ℤ) = 2*(n:ℤ)-binaryWeight n := by
-  rw [padicValNat_factorial_mul]
-  have h := sub_one_mul_padicValNat_factorial (p:=2) n
+    (multiplicity 2 (2*n).factorial : ℤ) = 2*(n:ℤ)-binaryWeight n := by
+  rw [multiplicity_factorial_mul]
+  have h := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := n)
   have hle := Nat.digit_sum_le 2 n
   simp only [Nat.reduceSub, one_mul] at h
   unfold binaryWeight
@@ -146,8 +146,8 @@ theorem normalized_trace_mod_four (n : ℕ) :
     simpa [one_div] using (padicNorm.padicNorm_p (p:=2) (by decide))
   have qsmall : padicNorm 2 (fourPowerQuot (n+1)) ≤ 1/4 := by
     have hq : fourPowerQuot (n+1) ≠ 0 := by unfold fourPowerQuot; positivity
-    rw [padicNorm.eq_zpow_of_nonzero hq, quot_val]
-    have h := (padicValNat_le_nat_log (p:=2) (n+1+1)).trans_lt (Nat.log_lt_self 2 (by omega))
+    rw [padicNorm.eq_zpow_of_ne_zero hq, quot_val, Nat.padicValNat_def]
+    have h := (multiplicity_le_nat_log (p:=2) (n+1+1)).trans_lt (Nat.log_lt_self 2 (by omega))
     calc
       _ ≤ (2:ℚ)^(-2:ℤ) := zpow_le_zpow_right₀ (by norm_num) (by norm_num; omega)
       _ = _ := by norm_num

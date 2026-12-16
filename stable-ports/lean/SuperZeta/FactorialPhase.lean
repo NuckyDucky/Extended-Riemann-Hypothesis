@@ -1,3 +1,4 @@
+import DottieCoordinates
 import SuperZeta.StirlingCorrection
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 
@@ -56,18 +57,6 @@ theorem phaseFactor_quotient (w : ℂ) (x y : ℝ) :
   rw [e]
   simp [Complex.mul_im]
   ring
-
-/-- The exact squared horizontal-to-vertical ratio of the archived witnesses. -/
-def witnessRatio : ℝ := (0.00000004749479070945369 / 0.509892982511772)^2
-
-def heightDelta : ℝ := 160 * log (1+witnessRatio)
-
-def dottieHeight : ℝ := 2*π/heightDelta
-
-theorem heightDelta_pos : 0 < heightDelta := by
-  have h : 1 < 1+witnessRatio := by norm_num [witnessRatio]
-  unfold heightDelta
-  exact mul_pos (by norm_num) (log_pos h)
 
 private theorem log_one_add_bounds {v : ℝ} (hv : 0≤v) :
     v/(1+v) ≤ log (1+v) ∧ log (1+v) ≤ v := by

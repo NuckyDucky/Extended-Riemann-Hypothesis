@@ -109,7 +109,10 @@ lemma zeta_integral {w : ℂ} (hw : 0 < w.re) (hi : w.im ≠ 0) :
     riemannZeta w = w/(w-1) - w*mellin floorKernel (-w) := by
   let U : Set ℂ := {v | 0 < v.re} ∩ (if 0 < w.im then {v | 0 < v.im} else {v | v.im < 0})
   have hopen : IsOpen U := by
-    dsimp [U]; split <;> apply IsOpen.inter <;> first | exact isOpen_Ioi.preimage continuous_re | exact isOpen_Ioi.preimage continuous_im | exact isOpen_Iio.preimage continuous_im
+    apply IsOpen.inter (isOpen_lt continuous_const continuous_re)
+    split
+    · exact isOpen_lt continuous_const continuous_im
+    · exact isOpen_lt continuous_im continuous_const
   have hconv : Convex ℝ U := by
     dsimp [U]; split <;> apply Convex.inter <;> first | exact convex_halfSpace_re_gt 0 | exact convex_halfSpace_im_gt 0 | exact convex_halfSpace_im_lt 0
   have memU (x : ℝ) (hx : 0<x) : (⟨x,w.im⟩:ℂ) ∈ U := by
@@ -130,7 +133,8 @@ lemma zeta_integral {w : ℂ} (hw : 0 < w.re) (hi : w.im ≠ 0) :
     have hd : DifferentiableAt ℂ (fun u : ℂ => u) z := differentiableAt_id
     exact ((hd.div (hd.sub_const 1) h).sub
       (hd.mul (kernel_diff (w:=z) hz.1))).differentiableWithinAt
-  · filter_upwards [(isOpen_Ioi.preimage continuous_re).mem_nhds (show 1 < (⟨2,w.im⟩:ℂ).re by norm_num)]
+  · have ho : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const continuous_re
+    filter_upwards [ho.mem_nhds (show (⟨2,w.im⟩:ℂ) ∈ {z : ℂ | 1 < z.re} by norm_num)]
     exact fun z hz => zeta_integral_right hz
 
 theorem zeta_half_bound {w : ℂ} (hw : w.re=1/2) (hi : w.im ≠ 0) :

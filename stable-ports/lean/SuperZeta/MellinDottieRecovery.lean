@@ -11,7 +11,7 @@ open scoped ComplexConjugate Topology
 open QuartetShiftContinuation
 
 private abbrev strip : Set ℂ :=
-  {s | (3/4 : ℝ) < s.re ∧ (-1 : ℝ) < s.im ∧ s.im < 1}
+  {s | (3/4 : ℝ) < s.re} ∩ ({s | (-1 : ℝ) < s.im} ∩ {s | s.im < 1})
 
 private lemma strip_open : IsOpen strip :=
   (isOpen_lt continuous_const continuous_re).inter

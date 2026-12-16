@@ -4,7 +4,7 @@ import os
 import re
 import subprocess
 
-from check import ROOT, SCOPES, plan
+from check import ROOT, SCOPES, VENDOR_SCOPES, plan
 
 
 def select(before, message, manual):
@@ -23,12 +23,14 @@ def select(before, message, manual):
         ["git", "diff", "--name-only", "-z", before, "HEAD"], cwd=ROOT, text=True).split("\0"))
     shared = {"lean-toolchain", "lake-manifest.json", "lakefile.toml",
               "verification/liu-cylinder/ReplayLiu.lean", ".github/workflows/lean-437.yml"}
-    if shared & changed or any(p.startswith("verification/lean437/") for p in changed):
+    if shared & changed or any(p.startswith("verification/lean437/") and p.endswith(".py")
+                              for p in changed):
         return list(SCOPES), False
     affected = []
     for scope, roots in SCOPES.items():
-        sources = plan(roots, vendor=scope == "field")
-        if any(path.as_posix() in changed for path, _ in sources.values()):
+        sources = plan(roots, vendor=scope in VENDOR_SCOPES)
+        if (f"verification/lean437/scopes/{scope}.json" in changed or
+                any(path.as_posix() in changed for path, _ in sources.values())):
             affected.append(scope)
     return affected, False
 

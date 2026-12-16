@@ -14,6 +14,8 @@ private lemma heights : StrictMono UnitSpectrum.levelHeight := by
   obtain ⟨hn,en⟩ := UnitSpectrum.levelHeight_spec n
   obtain ⟨hm,em⟩ := UnitSpectrum.levelHeight_spec m
   apply (QuartetRadius.level_strictMonoOn.lt_iff_lt hn hm).mp
+  change QuartetRadius.level (UnitSpectrum.levelHeight n) <
+    QuartetRadius.level (UnitSpectrum.levelHeight m)
   rw [en,em]
   gcongr
 
