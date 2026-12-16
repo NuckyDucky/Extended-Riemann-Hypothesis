@@ -26,18 +26,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  replay:
-    name: Lean 4.37 / ${{ matrix.scope }}
+  select:
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        scope: [core, cylinder, spectral, field]
-    env:
-      AUDIT: ${{ inputs.milestone == matrix.scope || contains(github.event.head_commit.message, format('[audit {0}]', matrix.scope)) }}
-      LEAN_NUM_THREADS: '2'
-      MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+    outputs:
+      scopes: ${{ steps.plan.outputs.scopes }}
+      audit: ${{ steps.plan.outputs.audit }}
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
@@ -51,23 +44,47 @@ jobs:
             **/*.lean
             !/vendor/openai-math/
             /verification/lean437/
-      - name: Resolve source closure and check which proofs changed
+      - name: Select affected proof groups
         id: plan
         env:
           BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          python3 verification/lean437/check.py "${{ matrix.scope }}" --plan | tee "$RUNNER_TEMP/modules"
-          if [[ "$AUDIT" != true && -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            git diff --name-only "$BEFORE" HEAD > "$RUNNER_TEMP/changes"
-            if ! grep -Eq '^(verification/lean437/|verification/liu-cylinder/ReplayLiu.lean$|\.github/workflows/lean-437.yml$|lake-manifest.json$|lakefile.toml$|lean-toolchain$)' "$RUNNER_TEMP/changes" &&
-               ! cut -d' ' -f2- "$RUNNER_TEMP/modules" | grep -Fx -f "$RUNNER_TEMP/changes" >/dev/null; then
-              echo "No changes in this closure."
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
+          MESSAGE: ${{ github.event.head_commit.message }}
+          MANUAL: ${{ inputs.milestone }}
+        run: python3 verification/lean437/select_scopes.py
+
+  replay:
+    needs: select
+    if: needs.select.outputs.scopes != '[]'
+    name: Lean 4.37 / ${{ matrix.scope }}
+    runs-on: ${{ needs.select.outputs.audit == 'true' && 'ubuntu-22.04' || 'ubuntu-24.04' }}
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ${{ fromJSON(needs.select.outputs.scopes) }}
+    env:
+      AUDIT: ${{ needs.select.outputs.audit }}
+      LEAN_NUM_THREADS: '2'
+      MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /lake-manifest.json
+            /lakefile.toml
+            **/*.lean
+            !/vendor/openai-math/
+            /verification/lean437/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        if: env.AUDIT == 'true'
+        with:
+          python-version: '3.12'
+      - name: Resolve source closure
+        run: python3 verification/lean437/check.py "${{ matrix.scope }}" --plan
       - name: Install pinned elan
-        if: steps.plan.outputs.skip != 'true'
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
@@ -86,7 +103,6 @@ jobs:
           fi
           bwrap --ro-bind / / -- /bin/true
       - name: Compile fresh modules and replay declarations
-        if: steps.plan.outputs.skip != 'true'
         run: |
           set -euo pipefail
           ulimit -Sn "$(ulimit -Hn)"
@@ -96,7 +112,7 @@ jobs:
           python3 -u verification/lean437/check.py "${options[@]}" "${{ matrix.scope }}" \
             --prepare --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-proof"
       - name: Preserve Lean diagnostics
-        if: always() && steps.plan.outputs.skip != 'true'
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: lean-437-${{ matrix.scope }}
