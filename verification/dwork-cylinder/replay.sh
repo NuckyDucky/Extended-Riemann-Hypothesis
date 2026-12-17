@@ -21,12 +21,12 @@ for module in "${modules[@]}"; do
   if [[ "$module" == CylinderTwelve ]]; then src="$original/$module.lean"; fi
   cp "$src" "$out/source/"
   sha256sum "$out/source/$module.lean" >> "$out/source-sha256.txt"
-  lean -j1 -M6000 -DwarningAsError=true --root="$(dirname "$src")" \
+  lean -j1 -M11000 -DwarningAsError=true --root="$(dirname "$src")" \
     -o "$out/objects/$module.olean" "$src" 2>&1 | tee "$out/$module.build.log"
   python3 verification/ordered-mass-cylinder/verify_axioms.py "$src" "$out/$module.build.log" \
     | tee "$out/$module.axioms.log"
   ERH_BATCH_MODULE="$module" ERH_BATCH_OLEAN="$out/objects/$module.olean" \
-    lean -j1 -M6000 --tstack=65536 verification/stable-prime-horn-all-ranks/ReplayOne.lean \
+    lean -j1 -M11000 --tstack=65536 verification/stable-prime-horn-all-ranks/ReplayOne.lean \
     2>&1 | tee "$out/$module.replay.log"
   grep -Fx "KERNEL_REPLAY $module" "$out/$module.replay.log"
   sha256sum "$out/objects/$module.olean" >> "$out/object-sha256.txt"

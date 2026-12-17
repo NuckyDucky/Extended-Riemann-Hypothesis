@@ -1,5 +1,17 @@
 # Shifted Hankel minors on Lean 4.37
 
+[The pole and the zeros](Spectrum.md) relates the local determinant
+comparison to the original zeros in [SquareOriginalZeros](SquareOriginalZeros.lean).
+[SquarePoleExample](SquarePoleExample.lean) gives a separate two-atom model.
+
+[The finite prime comparison](PrimeComparison.md) explains the remaining
+upper bound in [SquarePrimeBump](SquarePrimeBump.lean). For every number
+field and fixed real polynomial $p$, arbitrarily large indices $n$ must
+satisfy $S_{K,2n}(p_n) \le G_K(p_n)+1$ for $p_n=p+(2X)^n$.
+`statement_iff_unit_floor` proves equivalence with the all-field statement.
+The upper bound is open. [SquarePrimeSigns](SquarePrimeSigns.lean)
+checks both signs in the prime contributions.
+
 [One determinant in each dimension](Leading.md) explains the arithmetic criterion and its remaining positivity question.
 
 [A finite upper bound on each normalized set](Upper.md) gives an equivalent
@@ -12,7 +24,7 @@ relates the two diagonal readings to the original carry form.
 
 The leading and finite model roots are [SquareSingle](SquareSingle.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains 50 Square, 23 CylinderRank and 16 Newton files and the eight motion
+The group contains 65 Square, 23 CylinderRank and 16 Newton files and the eight motion
 and reversal prerequisites. It uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
 
