@@ -42,9 +42,8 @@ theorem continuation_eq_off_one {Z W : ℂ → ℂ}
   apply AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
     (hZ.1.analyticOnNhd isOpen_compl_singleton) (hW.1.analyticOnNhd isOpen_compl_singleton)
     hconn htwo
-  have hopen : IsOpen {t : ℂ | 1 < t.re} := isOpen_lt continuous_const continuous_re
-  have hhalf := hopen.mem_nhds (show (2 : ℂ) ∈ {t : ℂ | 1 < t.re} by simp)
-  exact Filter.eventually_of_mem hhalf fun t ht ↦ (hZ.2 t ht).trans (hW.2 t ht).symm
+  refine Filter.eventually_of_mem ?_ (fun t (ht : 1 < t.re) ↦ (hZ.2 t ht).trans (hW.2 t ht).symm)
+  exact (continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds (by simp : 1 < (2 : ℂ).re)
 
 /-- Any candidate with the stated regularity and right-half-plane identity supplies
 an actual continuation and determines the critical-strip RH proposition. -/

@@ -82,7 +82,7 @@ theorem reconstruction_from_ray_product {d : ℝ} (hd : 0<d) {t : ℕ → ℝ}
   have hl := (Complex.hasDerivAt_log slit).scomp r hp.2.2
   have heq : (fun y : ℝ => (Real.log (Real.cosh (Real.sqrt y)^2+y):ℂ)) =ᶠ[𝓝 r]
       (Complex.log ∘ P) := by
-    filter_upwards [Ioi_mem_nhds (show 0 < r from hr)] with y hy
+    filter_upwards [Ioi_mem_nhds hr] with y hy
     have hypos : 0<y := hy
     change _ = Complex.log (∏' j, _)
     rw [product_eq y hy, Complex.ofReal_log (by positivity)]

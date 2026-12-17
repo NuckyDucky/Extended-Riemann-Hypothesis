@@ -14,6 +14,16 @@ The `channels`, `dwork` and `quadrature` groups cover the cylinder comparisons, 
 
 See [area and prime pairs](../liu-cylinder/research/README.md#area-and-prime-pairs) for the `fieldarea`, `schwarz`, `multiplicity` and `centered` groups.
 
+## Toolchain-specific sources
+
+The root Lake configuration and the moments scope select the Lean 4.37
+versions under [stable-ports/lean-ideal73](../../stable-ports/lean-ideal73)
+and [stable-ports/lean-quartic-orders](../../stable-ports/lean-quartic-orders)
+where the legacy proofs require different APIs or import paths.
+The original ideal-count project retains Lean 4.33.1. The original
+quartic-order replay uses the separate Lean 4.19 project under `lean/`.
+Use `--plan` to inspect the source selected for each module.
+
 ## Routine checks
 
 Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.

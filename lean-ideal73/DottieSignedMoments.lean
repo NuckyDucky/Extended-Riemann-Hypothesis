@@ -120,11 +120,11 @@ theorem dottieReferencePolynomial_eq_scaled_dirichlet :
     dottieReferencePolynomial = (archivedThetaScale : ℂ)^dottieReferencePoint *
       signedDirichletPolynomial archivedLatticeCoeff 276824064 dottieReferencePoint := by
   rw [dottieReferencePolynomial, Finset.sum_range_succ', signedDirichletPolynomial,
-    Finset.mul_sum, show referenceTerm 0 = 0 from ite_eq_left rfl, add_zero]
+    Finset.mul_sum, show referenceTerm 0 = 0 from if_pos rfl, add_zero]
   apply Finset.sum_congr rfl
   intro n _
   have hn : n+1 ≠ 0 := Nat.succ_ne_zero n
-  rw [referenceTerm, ite_eq_right hn, signedTerm, Complex.ofReal_div,
+  rw [referenceTerm, if_neg hn, signedTerm, Complex.ofReal_div,
     Complex.div_cpow_ofReal_nonneg archivedThetaScale_pos.le (Nat.cast_nonneg (α := ℝ) (n+1)),
     Complex.ofReal_natCast, Complex.cpow_neg]
   ring
@@ -147,7 +147,7 @@ theorem dottie_reference_taylor_bound :
   have hd : ‖d‖ = 1/512 := by norm_num [d, norm_mul, norm_div, Complex.norm_ofNat]
   have hlog : Real.log 276824064 < 20 := by
     have hpow : (2.7 : ℝ)^20 ≤ Real.exp 20 := by
-      rw [show (20:ℝ) = (20:ℕ) * (1:ℝ) by norm_num, Real.exp_natCast_mul]
+      rw [show (20:ℝ) = (20:ℕ) * (1:ℝ) by norm_num, Real.exp_nat_mul]
       exact pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) _
     exact (Real.log_lt_iff_lt_exp (by norm_num)).mpr ((by norm_num : (276824064:ℝ) < 2.7^20).trans_le hpow)
   let q := ‖d‖*Real.log 276824064
@@ -203,8 +203,6 @@ theorem archivedMomentMass_le_cutoff (N : ℕ) :
       intro n _
       exact (div_le_one (by positivity)).mpr (by exact_mod_cast hcoeff (n+1))
     _ = _ := by simp
-
-attribute [local irreducible] signedMomentMass
 
 /-- Absolute error at the reference point, using only the row count and
 the exact published cutoff. -/

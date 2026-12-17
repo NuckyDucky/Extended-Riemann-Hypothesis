@@ -86,8 +86,7 @@ noncomputable def relativeFactorResidueEquiv {I : Ideal GaussianInt} [I.IsMaxima
       (full_order_coprime I) thetaHalf_integral_gaussian Q).symm
   have hmap : D.map (Ideal.Quotient.mk B) =
       (H.map (Ideal.Quotient.mk A)).map (e : (𝓞 K ⧸ A) →+* ((GaussianInt ⧸ I)[X] ⧸ B)) := by
-    simp only [D, H, Ideal.map_span, Set.image_singleton]
-    exact congrArg (fun z => Ideal.span {z}) he.symm
+    simp only [D, H, Ideal.map_span, Set.image_singleton, RingEquiv.coe_toRingHom, he]
   have hle : B ≤ D := by
     apply Ideal.span_singleton_le_span_singleton.mpr
     simpa only [thetaHalf_minpoly_gaussian] using hQ

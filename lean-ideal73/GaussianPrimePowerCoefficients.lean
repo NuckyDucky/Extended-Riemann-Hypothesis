@@ -11,9 +11,8 @@ open scoped Classical
 
 abbrev GaussianNormFiber (n : ℕ) := {I : Ideal GaussianInt // I.absNorm = n}
 
-instance gaussianNormFiber_finite (n : ℕ) : Finite (GaussianNormFiber n) := by
-  letI : Ring.HasFiniteQuotients GaussianInt := .of_module_finite ℤ _
-  exact (Ring.HasFiniteQuotients.finite_absNorm_eq n).to_subtype
+instance gaussianNormFiber_finite (n : ℕ) : Finite (GaussianNormFiber n) :=
+  (Ideal.finite_setOfPred_absNorm_eq n).to_subtype
 
 noncomputable def signedIdealNormSum (n : ℕ) : ℂ :=
   ∑' I : GaussianNormFiber n, (archivedIdealCharacter I.val : ℂ)

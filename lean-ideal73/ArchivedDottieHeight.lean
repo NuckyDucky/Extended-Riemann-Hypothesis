@@ -1,13 +1,24 @@
-import DottieCoordinates
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
 
-/-! Height enclosure extracted from SuperZeta/FactorialPhase.lean at
+/-! Extracted unchanged from SuperZeta/FactorialPhase.lean at
 7053444979826a20e4393085454a38835602c48f. -/
 namespace SuperZeta.StirlingCorrection
 open Real
 noncomputable section
+
+/-- The exact squared horizontal-to-vertical ratio of the archived witnesses. -/
+def witnessRatio : ℝ := (0.00000004749479070945369 / 0.509892982511772)^2
+
+def heightDelta : ℝ := 160 * log (1+witnessRatio)
+
+def dottieHeight : ℝ := 2*π/heightDelta
+
+theorem heightDelta_pos : 0 < heightDelta := by
+  have h : 1 < 1+witnessRatio := by norm_num [witnessRatio]
+  unfold heightDelta
+  exact mul_pos (by norm_num) (log_pos h)
 
 private theorem witness_log_error :
     |log (1+witnessRatio) - (witnessRatio - witnessRatio^2/2)| ≤

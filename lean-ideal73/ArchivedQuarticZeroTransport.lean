@@ -1,4 +1,3 @@
-import DottieCoordinates
 import QuarticConductorSign
 import Mathlib.Analysis.Complex.AbsMax
 
@@ -93,6 +92,9 @@ theorem archivedMellin_im_le_on_disk {c : ℂ} {r m : ℝ} (hr : 0 < r)
   have hmax := Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball
     hreg.diffContOnCl hedge hclosed
   rwa [hnorm, Real.exp_le_exp] at hmax
+
+/-- The archived right-circle center with a variable reference height. -/
+noncomputable def archivedRightCenter (T : ℝ) : ℂ := ⟨33/64,T-1/512⟩
 
 theorem archivedRightDisk_horizontal_gap {T : ℝ} {w : ℂ}
     (hw : w ∈ Metric.closedBall (archivedRightCenter T) (31/2048)) :

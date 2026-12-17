@@ -128,14 +128,14 @@ private theorem quartic_factorCounts (I : Ideal GaussianInt) [hI : I.IsMaximal] 
   let R := normalizedFactors (relativePolynomial.map (Ideal.Quotient.mk I))
   have hL : ∀ J, J ∈ L.toFinset ↔ J ∈ L := fun _ => Multiset.mem_toFinset
   have hR : ∀ q, q ∈ R.toFinset ↔ q ∈ R := fun _ => Multiset.mem_toFinset
-  let : Fintype {J // J ∈ L} := Fintype.ofFinset (p := {x | x ∈ L}) L.toFinset hL
-  let : Fintype {q // q ∈ R} := Fintype.ofFinset (p := {x | x ∈ R}) R.toFinset hR
+  let : Fintype {J // J ∈ L} := Fintype.ofFinset L.toFinset hL
+  let : Fintype {q // q ∈ R} := Fintype.ofFinset R.toFinset hR
   apply Prod.ext
   · change L.toFinset.card = R.toFinset.card
     calc
-      L.toFinset.card = Fintype.card {J // J ∈ L} := (Fintype.card_ofFinset (p := {x | x ∈ L}) L.toFinset hL).symm
+      L.toFinset.card = Fintype.card {J // J ∈ L} := (Fintype.card_ofFinset L.toFinset hL).symm
       _ = Fintype.card {q // q ∈ R} := Fintype.card_congr (quarticPrimeFactorEquiv I hI')
-      _ = R.toFinset.card := Fintype.card_ofFinset (p := {x | x ∈ R}) R.toFinset hR
+      _ = R.toFinset.card := Fintype.card_ofFinset R.toFinset hR
   · have hcon : (conductor GaussianInt thetaHalf).comap (algebraMap GaussianInt (𝓞 K)) ⊔ I = ⊤ := by
       rw [conductor_eq_top_of_adjoin_eq_top gaussian_adjoin_thetaHalf_eq_top, Ideal.comap_top, top_sup_eq]
     have h := KummerDedekind.normalizedFactors_ideal_map_eq_normalizedFactors_min_poly_mk_map

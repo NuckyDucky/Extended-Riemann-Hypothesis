@@ -53,12 +53,12 @@ theorem dottieCircleReference_eq_gamma_phase_projection :
   have hterm (n : ℕ) : dottieSharpSide z n = g * referenceTerm n := by
     by_cases h : n = 0
     · simp [dottieSharpSide, referenceTerm, h]
-    · simp only [dottieSharpSide, referenceTerm, h, ite_false, z, g, A]
+    · simp only [dottieSharpSide, referenceTerm, h, if_false, z, g, A]
       ring
   refine ⟨φ, hφ₁, hφ₂, hφ, ?_⟩
   change dottieCircleReference = (2 * ‖Gamma z‖ / A) *
     |(Complex.exp ((φ : ℂ)*I) * P).re|
-  simp only [dottieCircleReference, hpoint, hmirror]
+  rw [dottieCircleReference, hpoint, hmirror]
   simp only [hterm, Finset.sum_add_distrib, ← map_sum, ← Finset.mul_sum]
   change ‖g * P + conj (g * P)‖ = _
   have hro (v : ℂ) : v + conj v = ((2*v.re : ℝ) : ℂ) := by
