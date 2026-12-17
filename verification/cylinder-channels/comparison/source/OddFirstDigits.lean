@@ -11,6 +11,7 @@ different arguments.
 namespace SuperZeta.Moments
 open UnitSpectrum
 
+set_option maxRecDepth 4096 in
 private theorem digits {y : ℝ}
     (h : (739085133215160641655312087673873404013411758900757464965680635773284654883547594599376106931766531849801246643969314326:ℝ) / 10^120
         < y ∧ y <

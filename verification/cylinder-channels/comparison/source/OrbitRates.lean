@@ -13,6 +13,8 @@ sqrt(L) / log U and the independent score and geometric allowances
 are both 6 log(m) / tilt. There is no dependence on a shift net.
 -/
 namespace FieldTarget.OrbitRates
+
+set_option maxRecDepth 8192
 open Real Filter
 
 structure Bounds (q b m L U n δ θ ε : ℝ) : Prop where

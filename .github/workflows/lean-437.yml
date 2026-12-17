@@ -1,0 +1,150 @@
+name: Lean 4.37 migration
+
+on:
+  push:
+    branches: ['4.37.0-revision', 'research/liu-early-437']
+    paths:
+      - '**.lean'
+      - 'archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz'
+      - 'archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json'
+      - 'verification/liu-cylinder/research/**.py'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.toml'
+      - 'verification/lean437/**'
+      - '.github/workflows/lean-437.yml'
+  workflow_dispatch:
+    inputs:
+      milestone:
+        description: Additional sandboxed kernel audit for one scope
+        type: string
+        default: none
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    # The topic starts from an already tested revision. Begin work on its first change.
+    if: github.event_name != 'push' || github.event.created != true
+    runs-on: ubuntu-24.04
+    outputs:
+      scopes: ${{ steps.plan.outputs.scopes }}
+      audit: ${{ steps.plan.outputs.audit }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /lake-manifest.json
+            /lakefile.toml
+            **/*.lean
+            !/vendor/openai-math/
+            /verification/lean437/
+      - name: Select affected proof groups
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          MANUAL: ${{ inputs.milestone }}
+        run: python3 verification/lean437/select_scopes.py
+
+  arithmetic:
+    name: Exact rational row and moment checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /verification/liu-cylinder/research/
+            /lean-ideal73/DottieFixedArcInputs.lean
+            /archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz
+            /archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json
+      - name: Rebuild the finite rows and compare both moment archives
+        working-directory: verification/liu-cylinder/research
+        run: |
+          python3 -B liu_thirty.py
+          python3 -B liu_moment_budget.py
+          python3 -B liu_moment_reuse.py \
+            ../../../lean-ideal73/DottieFixedArcInputs.lean \
+            ../../../archive/2026-11-21-gaussian-rectangle-v001/signed-blocks.json \
+            ../../../archive/2026-11-20-gaussian-circle-phases-v001/moments.json.gz
+
+  replay:
+    needs: select
+    concurrency:
+      group: lean-437-${{ github.ref }}-${{ matrix.scope }}-${{ needs.select.outputs.audit == 'true' && github.run_id || 'quick' }}
+      cancel-in-progress: true
+    if: needs.select.outputs.scopes != '[]'
+    name: Lean 4.37 / ${{ matrix.scope }}
+    runs-on: ${{ needs.select.outputs.audit == 'true' && 'ubuntu-22.04' || 'ubuntu-24.04' }}
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ${{ fromJSON(needs.select.outputs.scopes) }}
+    env:
+      AUDIT: ${{ needs.select.outputs.audit }}
+      LEAN_NUM_THREADS: '2'
+      MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /lake-manifest.json
+            /lakefile.toml
+            **/*.lean
+            !/vendor/openai-math/
+            /verification/lean437/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        if: env.AUDIT == 'true'
+        with:
+          python-version: '3.12'
+      - name: Resolve source closure
+        run: python3 verification/lean437/check.py "${{ matrix.scope }}" --plan
+      - name: Install pinned elan
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz -o elan.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install sandbox for milestone check
+        if: env.AUDIT == 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap || ! test -x /usr/bin/time; then
+            sudo apt-get update -q
+            sudo apt-get install --no-install-recommends -y bubblewrap time
+          fi
+          bwrap --ro-bind / / -- /bin/true
+      - name: Compile fresh modules and replay declarations
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          elan toolchain install "$(cat lean-toolchain)"
+          options=()
+          if [[ "$AUDIT" == true ]]; then options+=(--paranoid); fi
+          python3 -u verification/lean437/check.py "${options[@]}" "${{ matrix.scope }}" \
+            --prepare --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-proof"
+      - name: Preserve Lean diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: lean-437-${{ matrix.scope }}
+          path: |
+            ${{ runner.temp }}/erh-proof/report.json
+            ${{ runner.temp }}/erh-proof/logs
+          if-no-files-found: warn
+          retention-days: 14

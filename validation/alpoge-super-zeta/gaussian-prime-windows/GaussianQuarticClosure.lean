@@ -22,7 +22,8 @@ theorem exists_residueMap73 : Nonempty (𝓞 QuarticModel.K →+* ZMod 73) := by
     rw [QuarticAt73.ideal_count]
     decide
   obtain ⟨P⟩ := (Nat.card_pos_iff.mp hPositive).1
-  have hCard : Nat.card (𝓞 QuarticModel.K ⧸ P.val) = 73 := P.property
+  have hCard : Nat.card (𝓞 QuarticModel.K ⧸ P.val) = 73 := by
+    simpa only [Ideal.absNorm_apply, Submodule.cardQuot_apply] using P.property
   have hCardPos : 0 < Nat.card (𝓞 QuarticModel.K ⧸ P.val) := by rw [hCard]; decide
   let : Finite (𝓞 QuarticModel.K ⧸ P.val) := (Nat.card_pos_iff.mp hCardPos).2
   let : Fintype (𝓞 QuarticModel.K ⧸ P.val) := Fintype.ofFinite _

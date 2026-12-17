@@ -14,23 +14,10 @@ noncomputable section
 
 theorem grid_agrees {s : ℂ} (hs : 1/2 < s.re) :
     integerSeries s = gridDifference s := by
-  let f := fun j => squaredRoot j ^ (-s)
-  have h := root_hasSum_halfPlane hs
-  have hp : Summable (fun n => node n ^ (-s)) :=
-    (h.summable.comp_injective Sum.inr_injective).comp_injective Sum.inl_injective
-  have hm : Summable (fun n => conj (node n) ^ (-s)) :=
-    (h.summable.comp_injective Sum.inr_injective).comp_injective Sum.inr_injective
-  have hg : HasSum f (realTerm s +
-      ((∑' n, node n ^ (-s)) + ∑' n, conj (node n) ^ (-s))) :=
-    HasSum.sum (f:=f) (hasSum_unique (f ∘ Sum.inl))
-      (HasSum.sum (f:=f ∘ Sum.inr) hp.hasSum hm.hasSum)
-  have he : realTerm s + ((∑' n, node n ^ (-s)) + ∑' n, conj (node n) ^ (-s)) =
-      continuation s := hg.unique h
-  have hr : HasSum (fun n => integerResidual n s)
-      (((∑' n, node n ^ (-s)) + ∑' n, conj (node n) ^ (-s)) -
-        2*(Real.pi:ℂ)^(-(2*s))*riemannZeta (2*s)) :=
-    (hp.hasSum.add hm.hasSum).sub (grid_reference hs)
-  rw [integerSeries,hr.tsum_eq, ← add_sub_assoc,he,gridDifference]
+  have he := subtract_reference _ _ (root_hasSum_halfPlane hs) (grid_reference hs)
+  unfold integerSeries gridDifference
+  unfold integerResidual
+  exact he
 
 theorem grid_continues {s : ℂ} (hs : -(1/2) < s.re) :
     integerSeries s = integerContinuation s := by

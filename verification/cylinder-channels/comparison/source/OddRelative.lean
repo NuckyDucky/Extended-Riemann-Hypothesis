@@ -45,26 +45,25 @@ theorem relative_analytic {s : ℂ} (hs : 0 < s.re) : AnalyticAt ℂ relative s 
   filter_upwards [hU.mem_nhds hmem] with z hz
   exact congrArg (fun t => realTerm z + t) ((summable_residual (ha.trans hz.1)).sum_add_tsum_nat_add 3)
 
+/-- Separating the real term before subtracting the reference series. -/
+theorem subtract_reference (f : Unit ⊕ (ℕ ⊕ ℕ) → ℂ) (b : ℕ → ℂ) {x y : ℂ}
+    (hf : HasSum f x) (hb : HasSum b y) :
+    f (.inl ()) + ∑' n, (f (.inr (.inl n)) + f (.inr (.inr n)) - b n) = x - y := by
+  have hp := (hf.summable.comp_injective Sum.inr_injective).comp_injective Sum.inl_injective
+  have hm := (hf.summable.comp_injective Sum.inr_injective).comp_injective Sum.inr_injective
+  have hs := HasSum.sum (f := f) (hasSum_unique (f ∘ Sum.inl))
+    (HasSum.sum (f := f ∘ Sum.inr) hp.hasSum hm.hasSum)
+  have he := hs.unique hf
+  have hr := (hp.hasSum.add hm.hasSum).sub hb
+  change f (.inl ()) + ((∑' n, f (.inr (.inl n))) + ∑' n, f (.inr (.inr n))) = x at he
+  simp only [Function.comp_apply] at hr
+  rw [hr.tsum_eq, ← add_sub_assoc, he]
+
 theorem relative_agrees {s : ℂ} (hs : 1/2 < s.re) :
     relative s = Reference.entireCorrection 1 s := by
-  let f := fun j => squaredRoot j ^ (-s)
-  have h := root_hasSum_halfPlane hs
-  have hp : Summable (fun n => node n ^ (-s)) :=
-    (h.summable.comp_injective Sum.inr_injective).comp_injective Sum.inl_injective
-  have hm : Summable (fun n => conj (node n) ^ (-s)) :=
-    (h.summable.comp_injective Sum.inr_injective).comp_injective Sum.inr_injective
-  have hg : HasSum f (realTerm s +
-      ((∑' n, node n ^ (-s)) + ∑' n, conj (node n) ^ (-s))) :=
-    HasSum.sum (f:=f) (hasSum_unique (f ∘ Sum.inl))
-      (HasSum.sum (f:=f ∘ Sum.inr) hp.hasSum hm.hasSum)
-  have he : realTerm s + ((∑' n, node n ^ (-s)) + ∑' n, conj (node n) ^ (-s)) =
-      continuation s := hg.unique h
-  have hr : HasSum (fun n => residual n s)
-      (((∑' n, node n ^ (-s)) + ∑' n, conj (node n) ^ (-s)) -
-        Spectrum.riemannFactor s * riemannZeta (2*s)) :=
-    (hp.hasSum.add hm.hasSum).sub (Reference.reference_hasSum hs)
-  unfold relative
-  rw [hr.tsum_eq, ← add_sub_assoc, he,continuation,add_sub_cancel_right]
+  have he := subtract_reference _ _ (root_hasSum_halfPlane hs) (Reference.reference_hasSum hs)
+  rw [continuation, add_sub_cancel_right] at he
+  exact he
 
 theorem relative_eq {s : ℂ} (hs : 0 < s.re) :
     relative s = Reference.entireCorrection 1 s := by

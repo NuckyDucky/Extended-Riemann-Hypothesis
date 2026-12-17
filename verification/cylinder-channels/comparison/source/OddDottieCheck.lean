@@ -72,6 +72,7 @@ private theorem numerator_spec (a b : ℕ) (hb : 0 < b) (k : ℕ) (hk : k ≤ 49
 private theorem scale_pos (b : ℕ) (hb : 0 < b) : 0 < (scale b:ℝ) := by
   exact_mod_cast Nat.mul_pos (pow_pos hb _) (Nat.factorial_pos _)
 
+set_option maxRecDepth 4096 in
 private theorem bracket (a b c : ℕ) (hb : 0 < b) (ha : a ≤ b) (hc : c ≤ b)
     (hl : (a:ℤ) * scale b < numerator a b 48 * b)
     (hu : numerator c b 49 * b < (c:ℤ) * scale b) :

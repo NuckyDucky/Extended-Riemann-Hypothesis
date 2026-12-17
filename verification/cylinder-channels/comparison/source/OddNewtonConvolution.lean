@@ -41,7 +41,7 @@ theorem formal_convolution (n : ℕ) :
 
 theorem trace_at_zero (n : ℕ) : resolvent n 0 = (traceCoeff 1 n:ℂ) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have h := (measured_convolution n).trans (formal_convolution n).symm
     rw [← sub_eq_zero,← sum_sub_distrib,sum_eq_single 0] at h
     · have h0 : determinantCoeff 1 0 = 1 := by norm_num [determinantCoeff,Nat.factorial]

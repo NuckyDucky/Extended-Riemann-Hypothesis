@@ -57,7 +57,8 @@ private theorem level_start : level (6/5) < 2*π := by
 theorem height_lower (n : ℕ) : 6/5 < levelHeight n := by
   obtain ⟨ht,he⟩ := levelHeight_spec n
   by_contra! hf
-  have h := (level_strictMonoOn.monotoneOn ht (show (0:ℝ) < 6/5 by norm_num) hf).trans_lt level_start
+  have h : level (levelHeight n) < 2 * π :=
+    (level_strictMonoOn.monotoneOn ht (show (0:ℝ) < 6/5 by norm_num) hf).trans_lt level_start
   rw [he] at h
   nlinarith [pi_pos, Nat.cast_nonneg (α:=ℝ) n]
 

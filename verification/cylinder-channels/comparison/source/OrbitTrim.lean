@@ -12,6 +12,8 @@ restriction on other constructions of regular bands.
 -/
 namespace FieldTarget.OrbitTrim
 
+set_option maxRecDepth 8192
+
 /-- A common trim whose cost is 2Nδ, with sampling mass t^E and
 physical mass t^(AJ), requires strict separation of the exponents. -/
 theorem necessary {t A J E N : ℕ} {δ : ℝ} (ht : 2 ≤ t)

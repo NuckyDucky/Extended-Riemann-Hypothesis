@@ -90,11 +90,11 @@ theorem smaller_mass_second_moment {ι : Type*} (s : Finset ι) (w v : ι → �
   dsimp only
   have hs := signed_mass_identity s w v
   have ha := absolute_mass_identity s w v
-  have hcs := Finset.sum_sq_le_sum_mul_sum_of_sq_eq_mul s
+  have hcs := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s
     (f := w) (g := fun i => w i*v i^2) (r := fun i => w i*|v i|)
     hw (fun i hi => mul_nonneg (hw i hi) (sq_nonneg _)) (fun i _ => by
       rw [mul_pow,sq_abs]
-      ring)
+      exact le_of_eq (by ring))
   rw [← ha] at hcs
   rw [← hs]
   by_cases h : positiveMass s w v ≤ negativeMass s w v

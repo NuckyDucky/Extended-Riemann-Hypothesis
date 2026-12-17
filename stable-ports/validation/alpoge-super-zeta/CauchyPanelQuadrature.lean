@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! Error of a positive quadrature rule from Cauchy's power series bounds. -/
 noncomputable section

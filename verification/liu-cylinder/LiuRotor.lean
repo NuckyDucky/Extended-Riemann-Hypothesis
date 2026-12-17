@@ -1,5 +1,5 @@
 import CylinderDualPlanimeter
-import SignedPrimePairTwistPaint
+import CylinderTwistPaint
 import LiuParity
 import Mathlib.GroupTheory.OrderOfElement
 
@@ -49,7 +49,7 @@ theorem turn_k : paint turn twelfth = star TwistPaint.rootJ := by
 
 theorem order_twelve (q : H) (hs : q ^ 6 = -1) (hf : (q ^ 4).re = -1/2) :
     orderOf q = 12 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
+  apply orderOf_eq_of_pow_and_pow_div_prime
   · rw [show (12:ℕ) = 6*2 by decide,pow_mul,hs]
     norm_num
   · intro p hp hd

@@ -121,7 +121,7 @@ private lemma middle_choose (n : ℕ) :
 
 private theorem reference_close (n : ℕ) : Small (twiceReference (n+1)-1) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     let b (j : ℕ) : ℚ := (n+1).choose (j+1)
     let term (j : ℕ) := twiceReference (j+1)*sincCoeff ((n+1)-(j+1))
     have hterms : Small (∑ j ∈ Finset.range n, b j*(term j-1)) := by

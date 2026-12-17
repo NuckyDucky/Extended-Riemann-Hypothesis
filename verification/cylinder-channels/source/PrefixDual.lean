@@ -68,7 +68,7 @@ theorem D_continuous : Continuous (D S q w c) := by
   rw [funext (D_eq S q w c)]
   apply Continuous.add
   · exact continuous_finsetSum _ fun i _ => by unfold pulse; fun_prop
-  · fun_prop
+  · exact continuous_const.mul (Real.continuous_exp.mul (continuous_const.sub continuous_id))
 
 theorem D_right (x : ℝ) :
     HasDerivWithinAt (D S q w c) (exp x * F S q w c x) (Ioi x) x := by

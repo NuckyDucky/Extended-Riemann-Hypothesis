@@ -17,6 +17,7 @@ theorem phase_slice (L : H) (z : H × H) (f : ℕ → ℕ)
       (isClosed_eq (continuous_const.mul continuous_snd) (continuous_snd.mul continuous_const))
   exact hc.mem_of_tendsto h (Filter.Eventually.of_forall fun n => cap_slice L (f n))
 
+set_option maxRecDepth 4096 in
 /-- The equality of increments uses the same norm in the numerator.
 Changing the length of the reference changes the denominator. -/
 theorem same_ruler {a y j k : ℝ} (ha : 0 < a) (hy : 0 < y) :

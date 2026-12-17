@@ -53,7 +53,7 @@ theorem gen23_adjoin : Algebra.adjoin ℚ ({gen23} : Set Base23) = ⊤ := by
   have h := e.map_adjoin {AdjoinRoot.root discriminant23Quadratic}
   have hx : Algebra.adjoin ℚ ({AdjoinRoot.root discriminant23Quadratic} :
       Set Discriminant23QuadraticField) = ⊤ := AdjoinRoot.adjoinRoot_eq_top
-  rw [hx,Set.image_singleton] at h
+  erw [hx,Set.image_singleton] at h
   have he : (⊤ : Subalgebra ℚ Discriminant23QuadraticField).map e = ⊤ := by
     apply eq_top_iff.mpr
     intro y _

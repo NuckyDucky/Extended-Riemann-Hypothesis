@@ -1,5 +1,5 @@
 import AxisMean
-import LiuPhase
+import LiuDottieTurns
 
 /-!
 A finite Gaussian test on a mesh of shifts. The implication in each direction
@@ -14,7 +14,7 @@ open OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Selection (score phase)
 open OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian
 open scoped ComplexConjugate
 open Filter Real Set Topology OrbitGauss
-open LiuDottie (widths)
+open LiuDottie (widths sample)
 open private finite_window from OrbitGaussRead
 open private exists_goodBox from OrbitGaussBox
 
@@ -76,11 +76,6 @@ theorem of_vanish (ha : PrimeAnalytic w r d)
   rw [hs.tsum_eq] at hle
   exact hle.trans (sub_le_iff_le_add'.mp he)
 
-private theorem sample {T x ℓ : ℝ} (ht : 0 < T) (hx : 0 ≤ x) (hl : 1 ≤ ℓ*T) :
-    ∃ i : ℕ, (i:ℝ)/T ∈ Icc x (x+ℓ) := by
-  refine ⟨⌈x*T⌉₊,(le_div_iff₀ ht).mpr (Nat.le_ceil _),(div_le_iff₀ ht).mpr ?_⟩
-  linarith [Nat.ceil_lt_add_one (mul_nonneg hx ht.le)]
-
 private theorem beats {a B : ℝ} (ha : a < B) (M : ℝ) :
     ∀ᶠ T : ℝ in atTop, M * exp (a*T) < exp (B*T) := by
   have hl : Tendsto (fun T : ℝ => exp ((B-a)*T)) atTop atTop :=
@@ -131,6 +126,7 @@ theorem vanish (ha : PrimeAnalytic w r d)
       (((tendsto_id.const_mul_atTop hℓ).eventually (eventually_ge_atTop 1)).and
       ((beats he (C+K)).and hd)))))).exists
   change L ≤ (hi-lo)*T at htw
+  simp only [LiuDottie.phase_eq] at arc
   obtain ⟨x,hx,hx',hw⟩ := arc (r z) harg T (lo*T)
   obtain ⟨i,hi'⟩ := sample ht ((mul_pos hlo ht).le.trans hx) htℓ
   let u := (i:ℝ)/T

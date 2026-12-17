@@ -121,7 +121,7 @@ theorem slope_lower {mass v : ℝ → ℝ} {a : ℝ} (ha : |a| ≤ 1/20)
     exact (hdebt x hx0).trans (mul_le_mul_of_nonneg_left (by linarith) (hm x hx0))
   have hmass : ∫ x in Icc 0 18, mass x ≤ ∫ x in Ici 0, mass x :=
     setIntegral_mono_set hmI ((ae_restrict_iff' measurableSet_Ici).mpr
-      (Filter.Eventually.of_forall hm)) hc.eventuallyLE
+      (Filter.Eventually.of_forall hm)) (Filter.Eventually.of_forall fun _ h => hc h)
   have hsplit := setIntegral_union hdis measurableSet_Ioi hdc hdt
   rw [hcov] at hsplit
   have hdiff : ∫ x in Ici 0, diff x =

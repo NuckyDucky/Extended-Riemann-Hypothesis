@@ -173,7 +173,7 @@ theorem partial_sum {p : ℕ} (hp : 0 < p) {f : ℕ → ℝ}
     (hf : ∀ b, |f b| ≤ a) (L n : ℕ) :
     |∑ j ∈ range L, f (n+j)| ≤ p*a := by
   induction L using Nat.strong_induction_on generalizing n with
-  | h L ih =>
+  | ind L ih =>
     by_cases h : L < p
     · exact (edge_bound hf n L).trans (mul_le_mul_of_nonneg_right
         (by exact_mod_cast h.le) ha)

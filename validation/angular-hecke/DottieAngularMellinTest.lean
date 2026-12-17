@@ -96,6 +96,13 @@ private theorem rootNumber_norm : ‖rootNumber‖ = 1 := by
   rw [norm_div, norm_pow, norm_pow, show 4=2*2 by decide, pow_mul, hd]
   norm_num [conductor]
 
+private theorem range_norm_bound {n : ℕ} (f : ℕ → ℂ) {C R : ℝ}
+    (hf : ∀ j < n, ‖f j‖ ≤ C) (hR : n * C < R) :
+    ‖∑ j ∈ Finset.range n, f j‖ < R := by
+  refine (norm_sum_le _ _).trans_lt ?_
+  refine (Finset.sum_le_sum (s := Finset.range n) (fun j hj => hf j (Finset.mem_range.mp hj))).trans_lt ?_
+  simpa only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] using hR
+
 def head (w : ℂ) : ℂ :=
   ∑ j ∈ Finset.range 4096, let n := j+1
     raw n * headKernel (w+2) (lambda*n) +
@@ -125,11 +132,11 @@ theorem head_bound {w : ℂ} (hw : w ∈ Metric.closedBall center radius) :
     have hA := mul_le_mul hr (kernel_bound low hx hx') (norm_nonneg _) (by norm_num : (0:ℝ) ≤ 4096^3)
     have hB := mul_le_mul hr (kernel_bound high hx hx') (norm_nonneg _) (by norm_num : (0:ℝ) ≤ 4096^3)
     linarith
-  unfold head
-  apply (norm_sum_le _ _).trans_lt
-  apply (Finset.sum_le_sum (fun j hj => term j (Finset.mem_range.mp hj))).trans_lt
-  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  norm_num
+  exact range_norm_bound (n := 4096)
+    (fun j => let n := j+1
+      raw n * headKernel (w+2) (lambda*n) +
+        rootNumber * conj (raw n) * headKernel (3-w) (lambda*n))
+    term (by norm_num)
 
 /-- The 4097th summand of the absolute tail allowance already includes
 this number, from the constant term after multiplying by n^3 on both halves. -/
@@ -144,6 +151,8 @@ theorem first_tail_large : 1000000 < firstTailComponent := by
   apply (lt_div_iff₀ (mul_pos (by norm_num : 0 < heightFloor) (pow_pos h.1 3))).mpr
   norm_num at hc ⊢
   linarith
+
+attribute [local irreducible] head
 
 /-- A sign-free absolute estimate made this way encloses zero at all points
 of the disk even after rotating to test the real sign of the uncompleted W. -/
@@ -160,6 +169,8 @@ calculation. raw(n)/n² is the sum of the fourth angular marks at norm n. -/
 def angularPolynomial (cutoff : ℕ) (w : ℂ) : ℂ :=
   ∑ j ∈ Finset.range cutoff, let n := j+1
     raw n / (n:ℂ)^2 * Complex.exp (-w * (Real.log (n:ℝ):ℂ))
+
+attribute [local irreducible] angularPolynomial
 
 /-- The polynomial estimate here is a premise. Its independent interval
 calculation and its signed allowance are recorded in depth-six-intervals.json. -/
@@ -184,7 +195,7 @@ theorem zero_forces_polynomial_deficit {F : ℂ → ℂ}
     Complex.neg_im, Complex.I_im, neg_one_mul, zero_add] at hread
   refine ⟨n, hn, ?_⟩
   simp only [Pi.sub_apply, Complex.sub_re]
-  linarith [polynomial_floor (primeMark^n)]
+  linarith only [hread, polynomial_floor (primeMark^n)]
 
 #print axioms raw_bound
 #print axioms lambda_bounds

@@ -161,16 +161,16 @@ theorem nativeMark_eq_unit {y : ℝ} (hy : y ≠ 0) (p : ℂ) :
   rw [mul_comm]
   exact norm_mul_exp_arg_mul_I _
 
+set_option maxRecDepth 8192 in
 /-- The positive real rate product contributes zero angle. The complete native
 mark is the exponential of the unwrapped sum of stage arguments. -/
 theorem nativeMark_from_lifts {y : ℝ} (hy : y ≠ 0) (p : ℂ) :
     nativeMark y p = exp
       (((exponentTrace (alternating (I * (y : ℂ)) 320) p).sum.im : ℂ) * I) := by
   let W := (exponentTrace (alternating (I * (y : ℂ)) 320) p).sum
-  have hypos : 0 < y ^ 640 := by
-    rw [show (640 : ℕ) = 2 * 320 by decide, pow_mul]
-    exact pow_pos (sq_pos_of_ne_zero hy) _
-  have hpos := mul_pos hypos (Real.exp_pos W.re)
+  have heven : Even (640 : ℕ) := ⟨320, rfl⟩
+  have hypos := heven.pow_pos hy
+  have hpos := mul_pos (a := y ^ (640 : ℕ)) hypos (Real.exp_pos W.re)
   have hfactor : deriv (capReturn y) p = (↑(y ^ 640 * Real.exp W.re) : ℂ) * exp ((W.im : ℂ) * I) := by
     rw [capReturn_derivative_from_lifts]
     change (y : ℂ) ^ 640 * exp W = _

@@ -124,7 +124,7 @@ theorem moebius_siftedPowerMark (g : RootPerm) (r : ZMod 12) (hr : r ^ 2 = 1)
     rw [hf]
     have hs : (∑ d ∈ k.divisors, moebius d) = if k = 1 then 1 else 0 := by
       have h := congrArg (fun f : ArithmeticFunction ℤ ↦ f k) moebius_mul_coe_zeta
-      simpa only [coe_mul_zeta_apply, one_apply] using h
+      simpa only [coe_mul_zeta_apply, ArithmeticFunction.one_apply] using h
     calc
       _ = ∑ d ∈ k.divisors, moebius d * powerMark g r 1 := by
         apply sum_congr rfl

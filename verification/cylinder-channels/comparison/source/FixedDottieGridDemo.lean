@@ -44,6 +44,7 @@ private theorem score_unit (m : ℕ) (r R : ℝ) (hq : r / R = 62 / 63) :
   rw [score, hres, zero_add, tail, cap_unit, hq]
   ring
 
+set_option maxRecDepth 8192
 /-- The two numerical costs leave a strict margin even when doubled. -/
 theorem margin :
     2 * (126 * (62 / 63 : ℝ)^384 + 63 * (1 / 384 + 2 * (dyadicStep 384 : ℝ))) < 1 := by

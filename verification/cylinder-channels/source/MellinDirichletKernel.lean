@@ -89,7 +89,7 @@ private theorem dirichletKernelSum_div_hasMellin (a : ArithmeticFunction ℂ)
     exact ha.norm.mul_right I
   have hENorm (n : ℕ) :
       (∫⁻ x, ‖F n x‖ₑ ∂μ) = ‖(∫ x, ‖F n x‖ ∂μ)‖ₑ := by
-    dsimp [enorm]
+    simp only [enorm_eq_nnnorm]
     rw [lintegral_coe_eq_integral _ (hInt n).norm, ENNReal.coe_nnreal_eq, coe_nnnorm,
       Real.norm_of_nonneg (integral_nonneg fun x => norm_nonneg (F n x))]
     simp only [coe_nnnorm]

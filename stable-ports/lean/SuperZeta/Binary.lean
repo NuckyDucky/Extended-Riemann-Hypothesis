@@ -14,8 +14,8 @@ private theorem weight_pos {n : ℕ} (h : 0 < n) : 0 < binaryWeight n := by
     (List.le_sum_of_mem (List.getLast_mem _))
 
 private theorem legendre_binary (n : ℕ) :
-    (padicValNat 2 n.factorial : ℤ) = n - (binaryWeight n : ℤ) := by
-  have h := sub_one_mul_padicValNat_factorial (p := 2) n
+    (multiplicity 2 n.factorial : ℤ) = n - (binaryWeight n : ℤ) := by
+  have h := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := n)
   have hle := Nat.digit_sum_le 2 n
   simp only [Nat.reduceSub, one_mul] at h
   unfold binaryWeight
@@ -35,7 +35,7 @@ theorem determinant_valuation {n : ℕ} (hn : 2 ≤ n) :
   simp only [determinantCoeff, ite_eq_right hn0, ite_eq_right hn1, zero_add, sub_zero]
   rw [padicValRat.div (div_ne_zero hpow hfac) h₂, padicValRat.div hpow hfac,
     padicValRat.mul (pow_ne_zero n hm) (pow_ne_zero (2*n) h₂), padicValRat.pow (-1 : ℚ),
-    padicValRat.pow (2 : ℚ), padicValRat.of_nat, padicValNat_factorial_mul, val_two]
+    padicValRat.pow (2 : ℚ), padicValRat.of_nat, multiplicity_factorial_mul, val_two]
   simp only [padicValRat.neg, padicValRat.one, mul_zero, zero_add, mul_one, Nat.cast_add,
     Nat.cast_mul, Nat.cast_ofNat, legendre_binary]
   ring
@@ -114,7 +114,7 @@ numerator (or is zero). This is an all-index statement about the actual
 formal logarithmic derivative in Spectrum. -/
 theorem trace_norm_le_half (n : ℕ) : padicNorm 2 (traceCoeff 1 n) ≤ 1/2 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have he := newton_convolution 1 n
     rw [Finset.sum_range_succ'] at he
     have h0 : determinantCoeff 1 0 = 1 := by norm_num [determinantCoeff]
@@ -154,23 +154,24 @@ def correctionCoeff (n : ℕ) : ℚ := sincCoeff (n+1) * (fourPowerQuot n / (n+2
 
 theorem quot_val (n : ℕ) :
     padicValRat 2 (fourPowerQuot n) = 2*(n+1 : ℤ) - padicValNat 2 (n+1) := by
+  rw [Nat.padicValNat_def]
   unfold fourPowerQuot
   rw [padicValRat.div (by positivity) (by positivity), padicValRat.pow (2 : ℚ), val_two]
-  have h : padicValRat 2 ((n:ℚ)+1) = padicValNat 2 (n+1) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+1))
+  have h : padicValRat 2 ((n:ℚ)+1) = multiplicity 2 (n+1) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+1))
   rw [h]
   push_cast
   ring
 
-private theorem vlt (n : ℕ) (h : n ≠ 0) : padicValNat 2 n < n :=
-  (padicValNat_le_nat_log n).trans_lt (Nat.log_lt_self 2 h)
+private theorem vlt (n : ℕ) (h : n ≠ 0) : multiplicity 2 n < n :=
+  (multiplicity_le_nat_log n).trans_lt (Nat.log_lt_self 2 h)
 
 theorem correction_small (n : ℕ) : padicNorm 2 (correctionCoeff n) ≤ 1/2 := by
   unfold correctionCoeff
   rw [padicNorm.mul, sinc_unit, one_mul]
   apply norm_le_half_of_val
   have hq : fourPowerQuot n ≠ 0 := by unfold fourPowerQuot; positivity
-  have h₂ : padicValRat 2 ((n:ℚ)+2) = padicValNat 2 (n+2) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+2))
-  rw [padicValRat.div hq (by positivity), quot_val, h₂]
+  have h₂ : padicValRat 2 ((n:ℚ)+2) = multiplicity 2 (n+2) := by exact_mod_cast (padicValRat.of_nat (p:=2) (n:=n+2))
+  rw [padicValRat.div hq (by positivity), quot_val, Nat.padicValNat_def, h₂]
   have h₁ := vlt (n+1) (by omega)
   have h₂' := vlt (n+2) (by omega)
   omega
@@ -184,7 +185,7 @@ private theorem a_small (n : ℕ) :
   apply padicNorm.nonarchimedean.trans
   apply max_le norm_two.le
   apply norm_le_half_of_val
-  rw [quot_val]
+  rw [quot_val, Nat.padicValNat_def]
   have h := vlt (n+1) (by omega)
   omega
 
@@ -273,7 +274,7 @@ degree. The proof uses only norm inequalities after the displayed recurrence. -/
 theorem rationalized_unit {P : ℕ → ℚ} (h₀ : P 0 = 0) (hrec : RationalizedRecurrence P)
     (n : ℕ) : padicNorm 2 (P (n+1)) = 1 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     let a := -(sincCoeff (n+2) * (2 + fourPowerQuot (n+1)))
     let sum := ∑ j ∈ Finset.range (n+1), (Nat.choose (n+1) j : ℚ) * correctionCoeff (n+1-j) * P j
     have hs : padicNorm 2 sum ≤ 1 := by

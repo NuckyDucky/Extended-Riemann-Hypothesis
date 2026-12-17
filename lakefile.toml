@@ -4,7 +4,7 @@ defaultTargets = ["StableResults"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 [[lean_lib]]
 name = "StableSpectralUmbrella"
@@ -63,8 +63,6 @@ name = "StableSpectralIdeal73"
 srcDir = "lean-ideal73"
 roots = [
   "SuperZeta.Barnes",
-  "SuperZeta.CoupledDeterminant",
-  "SuperZeta.CoupledProduct",
   "SuperZeta.DeterminantProduct",
   "SuperZeta.DiskGrowth",
   "SuperZeta.DiskLog",
@@ -77,7 +75,6 @@ roots = [
   "SuperZeta.Quartet",
   "SuperZeta.QuartetLevels",
   "SuperZeta.QuartetRadius",
-  "SuperZeta.Ray",
   "SuperZeta.Reference",
   "SuperZeta.ReferenceProduct",
   "SuperZeta.ReferenceResolvent",
@@ -85,6 +82,16 @@ roots = [
   "SuperZeta.Stieltjes",
   "SuperZeta.TaylorKernel",
   "SuperZeta.UnitSpectrum",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableSpectralIdeal73Port437"
+srcDir = "stable-ports/lean-ideal73"
+roots = [
+  "SuperZeta.CoupledDeterminant",
+  "SuperZeta.CoupledProduct",
+  "SuperZeta.Ray",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
 
@@ -116,7 +123,7 @@ moreLeanArgs = ["-j1", "-M5000"]
 
 [[lean_lib]]
 name = "SharedFieldTarget"
-srcDir = "lean-ideal73"
+srcDir = "stable-ports/lean-ideal73"
 roots = [
   "FieldTarget",
 ]
@@ -126,22 +133,18 @@ moreLeanArgs = ["-j1", "-M3500"]
 name = "StableDottieHeight1"
 srcDir = "lean-ideal73"
 roots = [
-  "ArchivedDottieHeight",
+  "DottieCoordinates",
   "QuarticFiniteFourier",
   "QuarticPrimitive",
   "GenThetaFE",
-  "GaussQuad",
   "GaussPrime",
   "GaussCRT",
   "MurphyOddStep",
-  "PrimeIdealCoefficient",
   "QuarticModel",
   "GoodPrime",
   "QuarticAt73",
   "RelativeQuartic",
   "RelativeGaussianBase",
-  "RelativeQuarticPrimeNorms",
-  "RelativeQuarticSplitting",
   "RelativeQuarticNormCharacter",
   "RelativeQuarticSplitPrimes",
   "RelativeQuarticConductorPrimes",
@@ -165,7 +168,6 @@ roots = [
   "RelativeQuarticSplitSign",
   "QuarticArchivedEuler",
   "QuarticArchivedPrimePowers",
-  "GaussianPrimePowerCoefficients",
   "GaussianQuarterLattice",
   "QuarticArchivedCoefficients",
   "IdealMul",
@@ -177,11 +179,24 @@ roots = [
   "ArchivedGaussianContinuation",
   "ArchivedThetaPoisson",
   "QuarticConductorSign",
-  "ArchivedQuarticZeroTransport",
-  "DottieHeightCalibration",
   "DottieModulusStrip",
   "DottieHeightTransport",
   "DottieMarkedHeight",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableDottieHeight1Port437"
+srcDir = "stable-ports/lean-ideal73"
+roots = [
+  "ArchivedDottieHeight",
+  "GaussQuad",
+  "PrimeIdealCoefficient",
+  "RelativeQuarticPrimeNorms",
+  "RelativeQuarticSplitting",
+  "GaussianPrimePowerCoefficients",
+  "ArchivedQuarticZeroTransport",
+  "DottieHeightCalibration",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
 
@@ -345,13 +360,21 @@ srcDir = "lean-ideal73"
 roots = []
 globs = [
   "OriginalQuarticBranch",
-  "PrimeDecomposition73",
   "PrimePowerIdealCount",
   "GaussianZeroFiber",
   "QuarticRingMidpoint",
   "DerivativeRectangle",
-  "StripCover",
   "IdealCount73",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableArithmetic2_1Port437"
+srcDir = "stable-ports/lean-ideal73"
+roots = []
+globs = [
+  "PrimeDecomposition73",
+  "StripCover",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
 
@@ -809,6 +832,22 @@ name = "StableQuarticOrders1_2"
 srcDir = "lean-quartic-orders"
 roots = []
 globs = [
+  "ReflectedGaussianReading",
+  "GaussPow",
+  "GenChi4",
+  "GaussianSideIntegral",
+  "GaussianSideReal",
+  "GaussianSideSign",
+  "OrderedSignControl",
+  "NegativeIntegerPaint",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableQuarticOrders1_2Port437"
+srcDir = "stable-ports/lean-quartic-orders"
+roots = []
+globs = [
   "QuartetLeadingParts",
   "QuarterEuler",
   "QuartetBandParts",
@@ -819,14 +858,6 @@ globs = [
   "QuartetShiftBoundsApplied",
   "QuarterLineTest",
   "QuarterHorizontal",
-  "ReflectedGaussianReading",
-  "GaussPow",
-  "GenChi4",
-  "GaussianSideIntegral",
-  "GaussianSideReal",
-  "GaussianSideSign",
-  "OrderedSignControl",
-  "NegativeIntegerPaint",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
 
@@ -2506,12 +2537,20 @@ globs = [
   "ArchivedGaussianHalfMellin",
   "ArchivedDottieTailPartition",
   "ArchivedGaussianStripBound",
-  "ArchivedQuarticTotal",
   "ArchivedDottieContourSum",
-  "ArchivedQuarticOrders",
   "ArchivedDottieContourShift",
   "ArchivedDottieSmoothedIdentity",
   "ArchivedQuarticSpectralAddress",
+]
+moreLeanArgs = ["-j1", "-M5000"]
+
+[[lean_lib]]
+name = "StableGaussianPairPrerequisites1Port437"
+srcDir = "stable-ports/lean-ideal73"
+roots = []
+globs = [
+  "ArchivedQuarticTotal",
+  "ArchivedQuarticOrders",
 ]
 moreLeanArgs = ["-j1", "-M5000"]
 

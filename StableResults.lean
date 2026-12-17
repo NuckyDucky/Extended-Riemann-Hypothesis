@@ -5,7 +5,7 @@ import QuaternionPrimePowerPaths
 import AngularHecke73
 import QuarticDualLine
 
-/-! Public entry point for the proofs replayed with stable Lean 4.35.0. -/
+/-! Public entry point for the proofs replayed with stable Lean 4.37.0. -/
 
 #print axioms SuperZeta.Dottie.dottie_fixed_multiplier
 #print axioms SuperZeta.Dottie.dottie_curvature_neg

@@ -24,7 +24,7 @@ theorem discriminant23_class_small_representative (C : ClassGroup (𝓞 F)) :
     apply (div_lt_iff₀ Real.pi_pos).mpr
     linarith only [hs, Real.pi_gt_d2]
   obtain ⟨I, hI, hN⟩ := NumberField.exists_ideal_in_class_of_norm_le C
-  rw [hc, hdeg, discriminant23_quadratic_discriminant] at hN
+  rw [minkowskiNormBound, hc, hdeg, discriminant23_quadratic_discriminant] at hN
   norm_num [Nat.factorial] at hN
   have hN' : ((I : Ideal (𝓞 F)).absNorm : ℝ) < 4 := hN.trans_lt (by norm_num at hM ⊢; exact hM)
   have hNat : (I : Ideal (𝓞 F)).absNorm < 4 := by exact_mod_cast hN'
