@@ -43,7 +43,7 @@ This choice uses the moments alone, without knowing which primes split. Write $R
 $$
 M=\sum_{m\in I}w_m(C_m-\widehat B_m)_+=R_{S_*}+E_{S_*}-O_{S_*}.
 $$
-Let $A$ denote the original green-rank area. Let $J$ be the signed reading of the actual arithmetic cylinder on $S_*$, with no positive part inside this sum. For a Galois field and $U\ge\max(4,2|\operatorname{disc} L|)$ the following bounds hold unconditionally.
+Let $A$ denote the original green-rank area. Let $J$ be the signed reading of the actual arithmetic cylinder on $S_*$, with no positive part inside this sum. For a Galois field and $U\ge\max(4,2|\mathrm{disc} L|)$ the following bounds hold unconditionally.
 $$
  J\le A\le M<J+1 .
 $$

@@ -23,7 +23,7 @@ On a Gaussian prime set [gaussian_increment](SquareCarryGaussian.lean) instead g
 $$
 -\langle X_m,T Y_m\rangle
 =\langle D X_m,D Y_m\rangle
-=9(\operatorname{matched}-\operatorname{independent})
+=9(\mathrm{matched}-\mathrm{independent})
 =18(C_m-B_m),\qquad
 (C_m-B_m)_+=X_m(0)Y_m(0)/16.
 $$
@@ -48,7 +48,7 @@ For each fixed $a$ and integer $t>0$, the Newton orders are $j_k=3(k+1)t-1$. On 
 [Interpolation after squaring](CylinderRankSigned.lean) uses sites $(\log p)^{6t}$. For the polynomial $P$ with values $h_S(p)e^{a\log p}/(\log p)^{6t}$ the same reading is
 
 $$
-\sum_k [X^k]P\,(j_k!)^2\,\operatorname{discreteGram}(L,B,W,a,j_k).
+\sum_k [X^k]P\,(j_k!)^2\,\mathrm{discreteGram}(L,B,W,a,j_k).
 $$
 
 Any fixed initial prime cutoff $B$ is allowed on sufficiently late windows. Negative coefficients require upper estimates when bounding this expression from below. [local_gram](LiuNewtonCylinder.lean) gives lower comparisons at a local radius with a common stride and cutoff for each requested list length. The interpolated comparison uses signed coefficients, the window's own cutoff and all subsets simultaneously. No bound on interpolation cost is assumed.

@@ -150,7 +150,7 @@ $$
 \forall N\in\mathbb N,\quad
 \exists n\ge N,\quad\exists C\ge N+1,\quad
 \text{for arbitrarily large }j,\quad
-\operatorname{area} E(n,C,j)\le \pi(q/C)^2.
+\mathrm{area} E(n,C,j)\le \pi(q/C)^2.
 $$
 
 Here j is one truncation length for the entire area measurement. At a hypothetical zero s of order m in the open right half of the strip, the real part of the logarithmic derivative differs from $\Re(m/(w-s))$ by a locally bounded term. If M bounds its absolute value, the disk of radius $r=m/(2(C+M))$ centered at $s-r$ forces failures pointwise for all sufficiently long sums. The pointwise cutoff can vary across the disk. Increasing unions give the area conclusion without requiring a uniform cutoff. For any $0<2q<m$, all sufficiently large boxes and thresholds then have area strictly above the displayed limit for all sufficiently long sums. The proof leaves the upper estimate for the actual field coefficients open.
