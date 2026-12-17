@@ -42,8 +42,7 @@ theorem cm_difference {p : ℝ} (hp : 2 ≤ p) :
   have h : p ≠ 0 := by linarith
   have h' : p^2-1 ≠ 0 := by nlinarith [sq_nonneg (p-2)]
   unfold cm dwork
-  field_simp
-  <;> ring
+  field_simp; ring
 
 /-- The guide compares these rates per derivative/factor, not their distinct
 multiplicity constructions. The scalar discrepancy is positive and O(p⁻²). -/
@@ -59,8 +58,9 @@ theorem cm_difference_bound {p : ℝ} (hp : 2 ≤ p) :
     one_div_le_one_div_of_le (sq_pos_of_pos hp0) hd
   constructor
   · positivity
-  · rw [show (2:ℝ)/p^2 = 1/p^2 + 1/p^2 by ring]
-    exact add_le_add le_rfl hle
+  · calc
+      1/p^2 + 1/(p*(p^2-1)) ≤ 1/p^2 + 1/p^2 := add_le_add le_rfl hle
+      _ = 2/p^2 := by ring
 
 /-- Compare both rates on exactly the same finite marked sample.
 This makes no claim that Alpöge and Dwork select the same primes. -/
