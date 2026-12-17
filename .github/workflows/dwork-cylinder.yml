@@ -1,4 +1,4 @@
-name: Dwork cylinder - guide integration
+name: Historical Lean 4.35 - Dwork cylinder - guide integration
 on:
   push:
     branches: [main]
@@ -26,11 +26,15 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            verification/historical-435
             verification/dwork-cylinder
             verification/full-rebuild
             verification/cylinder-channels/source
             verification/stable-prime-horn-all-ranks
             verification/ordered-mass-cylinder
+      - uses: ./verification/historical-435
+        with:
+          scope: dwork
       - uses: ./verification/full-rebuild
       - name: Pinned Mathlib
         run: |

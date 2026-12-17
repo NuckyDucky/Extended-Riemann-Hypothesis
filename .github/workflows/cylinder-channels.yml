@@ -1,4 +1,4 @@
-name: Cylinder channels and one-sided prime windows
+name: Historical Lean 4.35 - Cylinder channels and one-sided prime windows
 on:
   push:
     branches: [main, research/formal-target-integration-20261207]
@@ -22,7 +22,11 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            verification/historical-435
             verification/cylinder-channels
+      - uses: ./verification/historical-435
+        with:
+          scope: channels
       - run: python3 -B -X utf8 verification/cylinder-channels/verify.py --windows
       - name: Check the paired root interval at one half
         run: python3 -B -X utf8 verification/cylinder-channels/comparison/half_example.py 4096
@@ -56,9 +60,13 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            verification/historical-435
             verification/cylinder-channels
             verification/full-rebuild
             verification/stable-prime-horn-all-ranks
+      - uses: ./verification/historical-435
+        with:
+          scope: mathlib
       - uses: ./verification/full-rebuild
       - name: Verify pinned Mathlib
         run: |
@@ -80,12 +88,16 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            verification/historical-435
             lean-ideal73/SuperZeta
             stable-ports/lean-ideal73/SuperZeta
             stable-ports/lean/SuperZeta
             verification/cylinder-channels
             verification/full-rebuild
             verification/stable-prime-horn-all-ranks
+      - uses: ./verification/historical-435
+        with:
+          scope: spectrum
       - uses: ./verification/full-rebuild
       - name: Verify pinned Mathlib
         run: |

@@ -1,4 +1,4 @@
-name: Cylinder channel Windows replay
+name: Historical Lean 4.35 - Cylinder channel Windows replay
 on:
   push:
     branches: [main, research/formal-target-integration-20261207]
@@ -29,6 +29,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            verification/historical-435
             verification/cylinder-channels
             verification/ordered-mass-cylinder
             verification/formal-target-integration/local/prime-pairs
@@ -38,6 +39,9 @@ jobs:
             validation/dottie-score/dedekind-mixed-theta
             verification/stable-prime-horn-all-ranks
             verification/formal-target-integration/local/liu-step5
+      - uses: ./verification/historical-435
+        with:
+          scope: windows
       - name: Install the official pinned Windows compiler
         shell: pwsh
         run: |

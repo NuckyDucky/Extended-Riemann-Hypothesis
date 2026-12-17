@@ -1,0 +1,28 @@
+name: Historical Lean 4.35 inputs
+description: Retain live verifiers and data while staging pinned sources in the runner.
+inputs:
+  scope:
+    required: true
+    description: Source set to stage
+runs:
+  using: composite
+  steps:
+    - id: files
+      shell: bash
+      env:
+        SCOPE: ${{ inputs.scope }}
+      run: |
+        echo 'paths<<END' >> "$GITHUB_OUTPUT"
+        python "$GITHUB_ACTION_PATH/overlay.py" paths "$SCOPE" >> "$GITHUB_OUTPUT"
+        echo END >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      with:
+        persist-credentials: false
+        ref: 6584c1cadce594c7926352edd0c0600e93ffeaf4
+        path: .replay-435
+        sparse-checkout-cone-mode: false
+        sparse-checkout: ${{ steps.files.outputs.paths }}
+    - shell: bash
+      env:
+        SCOPE: ${{ inputs.scope }}
+      run: python "$GITHUB_ACTION_PATH/overlay.py" apply "$SCOPE"
