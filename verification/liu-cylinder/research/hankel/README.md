@@ -2,9 +2,17 @@
 
 [One determinant in each dimension](Leading.md) explains the arithmetic criterion and its remaining positivity question.
 
+[A finite upper bound on each normalized set](Upper.md) gives an equivalent
+formulation in [SquareUnitBound](SquareUnitBound.lean). The open assumption
+in `statement_iff_bounded` is that for every number field and every starting
+length $M$, there exist $N \ge M$ and a finite real $C$ such that all
+$p \in \mathbb R^N$ with $Q_0(p)=1$ satisfy $Q_2(p) \le C$. The bound may
+depend on the field and length. [SquareDiagonalCarry](SquareDiagonalCarry.lean)
+relates the two diagonal readings to the original carry form.
+
 The leading and finite model roots are [SquareSingle](SquareSingle.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains 43 Square, 10 CylinderRank and 16 Newton files and the eight motion
+The group contains 50 Square, 23 CylinderRank and 16 Newton files and the eight motion
 and reversal prerequisites. It uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
 
@@ -12,6 +20,10 @@ and reversal prerequisites. It uses the existing proof of
 and [CylinderRankSigned](CylinderRankSigned.lean). The signed comparison is
 equivalent to the cofinal window condition for Galois fields. Proving
 the required bound remains open.
+
+[The parity enclosure](Parity.md) uses [CylinderRankOnePrice](CylinderRankOnePrice.lean)
+to reduce the window comparison to one selected set of cells per window.
+The required growth estimate on that set remains open.
 
 In [SquareAdjacent](SquareAdjacent.lean), `Minors a b` requires that for
 every length and real coefficient vector there exists a shift m with
