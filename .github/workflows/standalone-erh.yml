@@ -1,4 +1,4 @@
-name: Standalone ERH proof
+name: Historical Lean 4.35 - Standalone ERH proof
 
 on:
   workflow_dispatch:
@@ -23,6 +23,9 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+      - uses: ./verification/historical-435
+        with:
+          scope: standalone
       - name: Check the module inventory and reconstruct the grid sources
         run: python3 -B -X utf8 standalone/sources.py
       - name: Install stock Lean 4.35.0

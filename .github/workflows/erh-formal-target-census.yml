@@ -33,7 +33,13 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s verification/formal-target-integration/tests -v
           if test -f verification/formal-target-integration/first-pass-migration.json; then
-            python3 verification/formal-target-integration/verify_staging.py
+            # The first-pass claim is about the activation tree, not every later commit.
+            snapshot="$RUNNER_TEMP/first-pass"
+            git worktree add --detach --no-checkout "$snapshot" bc42086784075ae3578271d49b893c1dab0d828a
+            git -C "$snapshot" restore --source=HEAD --worktree -- verification/formal-target-integration/{first-pass-migration,revision-snapshots,source-context-activation}.json
+            cp verification/formal-target-integration/verify_staging.py "$snapshot/verification/formal-target-integration/"
+            python3 "$snapshot/verification/formal-target-integration/verify_staging.py"
+            python3 verification/historical-435/live_stage.py
           fi
           python3 - <<'PY'
           import json, subprocess
