@@ -38,9 +38,26 @@ def apply(scope, root, history):
             require(path.resolve().is_relative_to(root) and not path.is_symlink(), name)
             current = path.read_bytes().replace(b'\r\n', b'\n')
             old = (history / name).read_bytes().replace(b'\r\n', b'\n')
-            require([hashlib.sha256(b).hexdigest() for b in (current, old)] == expected,
-                    f'Unexpected current or historical source: {name}')
-            writes[path] = old
+            if group == 'dwork' and name == 'verification/dwork-cylinder/CylinderDworkWeights.lean':
+                # Authenticate the original historical input, then apply only the
+                # reviewed tactic substitutions. Require the live source to match.
+                require(hashlib.sha256(old).hexdigest() == expected[1],
+                        f'Unexpected historical source: {name}')
+                substitutions = [
+                    ("  field_simp\n  <;> ring", "  field_simp; ring"),
+                    ("  · linarith only [hle]", "  · calc\n      1/p^2 + 1/(p*(p^2-1)) ≤ 1/p^2 + 1/p^2 := add_le_add le_rfl hle\n      _ = 2/p^2 := by ring"),
+                ]
+                repaired = old.decode('utf-8')
+                for before, after in substitutions:
+                    require(repaired.count(before) == 1, f'Unexpected patch context: {name}')
+                    repaired = repaired.replace(before, after, 1)
+                repaired = repaired.encode('utf-8')
+                require(current == repaired, f'Unexpected repaired live source: {name}')
+                writes[path] = repaired
+            else:
+                require([hashlib.sha256(b).hexdigest() for b in (current, old)] == expected,
+                        f'Unexpected current or historical source: {name}')
+                writes[path] = old
     if scope == 'standalone':
         ledger = root / 'verification/cylinder-channels/comparison/axis/evidence/sources.json'
         modules = json.loads(ledger.read_bytes())['modules']
