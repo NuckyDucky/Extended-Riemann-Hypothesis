@@ -1,0 +1,453 @@
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Bridge.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Bridge.lean
+@@ -68 +68 @@
+-      rw [one_smul]
++      rw [show (1 : Gal(K/ℚ)) • z j = z j by ext i; simp [Pi.smul_apply]]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Test.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Test.lean
+@@ -95 +95 @@
+-  refine ⟨_, Sensors.Has.frobTag (t := t) V hf (by simpa using ht), ?_⟩
++  refine ⟨_, Sensors.Has.frobTag (t := t) V hf (by rw [show h⁻¹ • h • a.x = a.x by ext i; simp [Pi.smul_apply]]; exact ht), ?_⟩
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/MaskPrice/Basic.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/MaskPrice/Basic.lean
+@@ -44 +44 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Radial.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Radial.lean
+@@ -63 +63 @@
+-    exact eq_false this
++    exact iff_false_intro this
+@@ -67 +67 @@
+-    change (a < ρ (r • x)) = (a / ρ x < r)
++    change (a < ρ (r • x)) ↔ (a / ρ x < r)
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/WittInterpolation.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/WittInterpolation.lean
+@@ -71,2 +71,2 @@
+-private theorem degree_sel (f : I → W (P R)) :
+-    totalDegree (∏ i, sel n (f i)) ≤ q ^ n * ∑ i, ∑ j, totalDegree ((f i).coeff j) := by
++private theorem degree_sel (f : I → Fin e → P R) :
++    totalDegree (∏ i, ∏ j, (1 - f i j ^ (q ^ n - 1))) ≤ q ^ n * ∑ i, ∑ j, totalDegree (f i j) := by
+@@ -76 +75,0 @@
+-  unfold sel
+@@ -102 +101 @@
+-  · refine le_trans ?_ (degree_sel v)
++  · refine le_trans ?_ (degree_sel (q := q) (n := n) fun i j => (v i).coeff j)
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Slices.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Slices.lean
+@@ -84 +84 @@
+-  let f n := coeff d (if n = e then slice F n else 0)
++  let f n := coeff d (if e = n then slice F n else 0)
+@@ -86 +86 @@
+-  exact hasSum_single (f := f) e fun n hn => by simp [f, hn]
++  exact hasSum_single (f := f) e fun n hn => by simp [f, Ne.symm hn]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Exchange/TagPressure.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Exchange/TagPressure.lean
+@@ -192 +192 @@
+-  | h c ih =>
++  | ind c ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Compare.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Compare.lean
+@@ -29 +29 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Envelope.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Envelope.lean
+@@ -134 +134 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofModel.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofModel.lean
+@@ -168 +168 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofRegular.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofRegular.lean
+@@ -72 +72 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Sector/Geometric.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Sector/Geometric.lean
+@@ -92 +92 @@
+-    rw [← exp_nat_mul _ n, ← log_le_iff_le_exp (by positivity),
++    rw [← exp_natCast_mul n _, ← log_le_iff_le_exp (by positivity),
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/ArtinHasse.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/ArtinHasse.lean
+@@ -82 +82 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Valuation.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Valuation.lean
+@@ -53 +53 @@
+-    Nat.factorization_def _ hp.out]
++    Nat.factorization_def _ hp.out, Nat.padicValNat_def]
+@@ -66 +66 @@
+-  · simp [hj, defect]
++  · simp [hj, defect, Nat.padicValNat_def]
+@@ -67,0 +68 @@
++  simp only [Nat.padicValNat_def]
+@@ -71 +72 @@
+-  exact_mod_cast (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p hj).le
++  exact_mod_cast (sub_one_mul_multiplicity_factorial_lt_of_ne_zero p hj).le
+@@ -76 +77,2 @@
+-  rw [← padicValNat_mul_div_factorial (p := p) j, padicValNat_factorial_mul,
++  simp only [Nat.padicValNat_def]
++  rw [← multiplicity_mul_div_factorial (p := p) j, multiplicity_factorial_mul,
+@@ -89 +91 @@
+-  | h j ih =>
++  | ind j ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Admissible.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Admissible.lean
+@@ -46,2 +46,2 @@
+-  refine isCompact_iff_compactSpace.mp <| FlexPrice.isCompact_of_bddAbove ?_
+-    (fun L T => ⟨_, fun p hp => hp.1 L T⟩)
++  refine isCompact_iff_compactSpace.mp <| FlexPrice.isCompact_of_bddAbove (C := {p : FlexPrice Plane v | Admissible H p}) ?_
++    (fun L T => ⟨_, fun p (hp : Admissible H p) => hp.1 L T⟩)
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Soft.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Soft.lean
+@@ -290 +290 @@
+-    continuous_id.abs.subtype_mk _
++    by fun_prop
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Box.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Box.lean
+@@ -52,2 +52,3 @@
+-  have e : Ideal.absNorm (RingHom.ker f) = m :=
+-    (Nat.card_congr
++  have e : Ideal.absNorm (RingHom.ker f) = m := by
++    rw [Ideal.absNorm_apply, Submodule.cardQuot_apply]
++    exact (Nat.card_congr
+@@ -74,2 +75,3 @@
+-  have : Finite (𝓞 K ⧸ I) := Nat.card_pos_iff.mp (show 0 < Ideal.absNorm I from
+-    Nat.cast_pos.mp ((Real.exp_pos _).trans hi)) |>.2
++  have hpos : 0 < Ideal.absNorm I := Nat.cast_pos.mp ((Real.exp_pos _).trans hi)
++  rw [Ideal.absNorm_apply, Submodule.cardQuot_apply] at hpos
++  have : Finite (𝓞 K ⧸ I) := (Nat.card_pos_iff.mp hpos).2
+@@ -80,2 +82,3 @@
+-  have hc : Nat.card (WidthBox K h) ≤ Ideal.absNorm I :=
+-    show _ ≤ Nat.card (𝓞 K ⧸ I) from Nat.card_le_card_of_injective f hinj
++  have hc : Nat.card (WidthBox K h) ≤ Ideal.absNorm I := by
++    rw [Ideal.absNorm_apply, Submodule.cardQuot_apply]
++    exact show _ ≤ Nat.card (𝓞 K ⧸ I) from Nat.card_le_card_of_injective f hinj
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Exists.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Exists.lean
+@@ -42 +42,3 @@
+-  have hc : Nat.card (𝓞 K ⧸ I) = q ^ j := map_pow Ideal.absNorm _ j
++  have hc : Nat.card (𝓞 K ⧸ I) = q ^ j := by
++    have h : Ideal.absNorm I = q ^ j := map_pow Ideal.absNorm v.asIdeal j
++    rwa [Ideal.absNorm_apply, Submodule.cardQuot_apply] at h
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobAPI.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobAPI.lean
+@@ -109,0 +110 @@
++    rw [← Ideal.absNorm_eq_natCard]
+@@ -144 +145 @@
+-    change Ideal.absNorm v.asIdeal = _
++    rw [← Ideal.absNorm_eq_natCard]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobRestrict.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobRestrict.lean
+@@ -43 +43,2 @@
+-  exact ⟨g, hv, hg⟩
++  refine ⟨g, hv, fun x => ?_⟩
++  simpa only [FinPlace.resPrime, Ideal.absNorm_eq_natCard] using! hg x
+@@ -48,2 +49,4 @@
+-  have hg' : IsArithFrobAt ℤ g v.asIdeal := hg.2
+-  have hh' : IsArithFrobAt ℤ h v.asIdeal := hh.2
++  have hg' : IsArithFrobAt ℤ g v.asIdeal := fun x => by
++    simpa only [FinPlace.resPrime, Ideal.absNorm_eq_natCard] using! hg.2 x
++  have hh' : IsArithFrobAt ℤ h v.asIdeal := fun x => by
++    simpa only [FinPlace.resPrime, Ideal.absNorm_eq_natCard] using! hh.2 x
+@@ -58,0 +62 @@
++    rw [← Ideal.absNorm_eq_natCard]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Accounting.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Accounting.lean
+@@ -63 +63 @@
+-    Set.indicator_nonneg (fun _ h => sub_nonneg.mpr h.2.le) _
++    by refine Set.indicator_nonneg ?_ _; exact fun _ h => sub_nonneg.mpr h.2.le
+@@ -191 +191 @@
+-    exact Set.indicator_of_notMem (fun h => (lt_irrefl 0) h.1) _
++    refine Set.indicator_of_notMem ?_ _; exact fun h => (lt_irrefl 0) h.1
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Budget.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Budget.lean
+@@ -212,2 +212,4 @@
+-lemma gain_nonneg : 0 ≤ gain p P :=
+-  Set.indicator_nonneg (fun _ h =>
++lemma gain_nonneg : 0 ≤ gain p P := by
++  unfold gain
++  refine Set.indicator_nonneg ?_ _
++  exact (fun _ h =>
+@@ -215 +217 @@
+-      h.2.1.le) _
++      h.2.1.le)
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/SeriesBlocks.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/SeriesBlocks.lean
+@@ -67,7 +67 @@
+-  commutes' r := by
+-    classical
+-    rw [algebraMap_apply, algebraMap_apply, algebraMap_apply]
+-    ext i j
+-    change coeff (sumIndex (i, j)) (C r) = coeff j (coeff i (C (C r)))
+-    simp only [coeff_C, sumIndex_zero]
+-    split_ifs <;> simp_all [coeff_C]
++  map_smul' _ _ := rfl
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Compactness.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Compactness.lean
+@@ -26 +26,2 @@
+-  IsInducing.subtypeVal.continuous_iff.mpr (continuous_pi h)
++  by
++  exact (continuous_pi (f := fun a => (f a).val) h).subtype_mk (fun a => (f a).property)
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/NoFork.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/NoFork.lean
+@@ -156 +156 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Spectrum.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Spectrum.lean
+@@ -88 +88 @@
+-      fun _ _ e => Subtype.ext (le_antisymm (h.res e.2) (h.res e.1))
++      fun _ _ e => NNReal.eq (le_antisymm (h.res e.2) (h.res e.1))
+@@ -91,2 +91,2 @@
+-      map_zero' := by rw [← ops.zero]; exact Subtype.ext h.zero
+-      map_one' := by rw [← ops.one]; exact Subtype.ext h.one
++      map_zero' := by rw [← ops.zero]; exact NNReal.eq h.zero
++      map_one' := by rw [← ops.one]; exact NNReal.eq h.one
+@@ -98 +98 @@
+-        exact Subtype.ext (h.mul x y)
++        exact NNReal.eq (h.mul x y)
+@@ -106 +106 @@
+-        exact Subtype.ext ((h.direct L t hr).trans (Fintype.sum_bool _))
++        exact NNReal.eq ((h.direct L t hr).trans (Fintype.sum_bool _))
+@@ -111 +111 @@
+-      nonneg := fun x => by rw [hg]; exact (g _).prop
++      nonneg := fun x => by rw [hg]; exact (g _).2
+--- a/OAI/NumberTheory/Transcendence/Arith/Adele/Ray.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Adele/Ray.lean
+@@ -69 +69 @@
+-    refine inter_mem ?_ (mem_of_superset (hu i) (fun _ h' _ => h'))
++    refine inter_mem (s := {y | i ∈ S → y ∈ A i}) (t := {y | i ∈ I → y ∈ u i}) ?_ (mem_of_superset (hu i) (fun _ h' _ => h'))
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/Exact.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Exact.lean
+@@ -347 +347 @@
+-  | h n' ih =>
++  | ind n' ih =>
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean
+@@ -525 +525 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean
+@@ -701 +701 @@
+-  rw [Units.val_mul, mul_apply]
++  rw [Units.val_mul, Matrix.mul_apply]
+--- a/OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean
+@@ -44 +44 @@
+-      (fun x h => ⟨by simpa using h.2, h.1⟩)).image _
++      (show {x : E | x ∈ L ∧ ‖x‖ ≤ t} ⊆ _ from fun x h => ⟨by simpa using h.2, h.1⟩)).image _
+--- a/OAI/NumberTheory/Transcendence/Arith/Geometry/MinimaBasic.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/MinimaBasic.lean
+@@ -4,0 +5 @@
++import Mathlib.Data.Set.Finite.Lemmas
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Approx.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Approx.lean
+@@ -644,3 +644,2 @@
+-    v.place.Completion ≃ₐ[ℚ_[p]] w.place.Completion where
+-  __ := Place.mapEquiv e ((comap_eq_iff _).mp h)
+-  commutes' := (map e.toRingHom h).commutes
++    v.place.Completion ≃ₐ[ℚ_[p]] w.place.Completion :=
++  AlgEquiv.ofCommutes (Place.mapEquiv e ((comap_eq_iff _).mp h)) (map e.toRingHom h).commutes
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+@@ -316 +316,4 @@
+-  UniformSpace.Completion.norm_coe (WithAbs.toAbs v.abv x)
++  by
++    change ‖algebraMap K v.abv.Completion x‖ = _
++    rw [AbsoluteValue.Completion.algebraMap_def]
++    exact AbsoluteValue.Completion.norm_coe (WithAbs.toAbs v.abv x)
+@@ -321 +324 @@
+-  have h := e.surjective.denseRange.comp UniformSpace.Completion.denseRange_coe e.continuous
++  have h := e.surjective.denseRange.comp (AbsoluteValue.Completion.denseRange_coe v.abv) e.continuous
+@@ -325 +328,4 @@
+-  exact ⟨y.ofAbs, rfl⟩
++  refine ⟨y.ofAbs, ?_⟩
++  change e (algebraMap K v.abv.Completion y.ofAbs) = e (y : v.abv.Completion)
++  rw [AbsoluteValue.Completion.algebraMap_def]
++  rfl
+@@ -360 +366,2 @@
+-    (v.isometry_comp_withAbs f hf).continuous).comp v.completionEquiv.toRingHom
++    (v.isometry_comp_withAbs f hf).continuous).comp
++      (AbsoluteValue.Completion.toCompletion.comp v.completionEquiv.toRingHom)
+@@ -363 +370,2 @@
+-  (v.isometry_comp_withAbs f hf).completion_extension.comp v.completionEquiv_isometry
++  (v.isometry_comp_withAbs f hf).completion_extension.comp
++    ((AbsoluteValue.Completion.isometry_toCompletion v.abv).comp v.completionEquiv_isometry)
+@@ -367,2 +375,9 @@
+-  UniformSpace.Completion.extensionHom_coe (f.comp (WithAbs.equiv v.abv).toRingHom)
+-    (v.isometry_comp_withAbs f hf).continuous (WithAbs.toAbs v.abv x)
++  by
++    unfold extend
++    rw [RingHom.comp_apply, RingHom.comp_apply]
++    change (UniformSpace.Completion.extensionHom (f.comp (WithAbs.equiv v.abv).toRingHom)
++      (v.isometry_comp_withAbs f hf).continuous)
++      (AbsoluteValue.Completion.toCompletion (algebraMap K v.abv.Completion x)) = _
++    rw [AbsoluteValue.Completion.toCompletion_algebraMap]
++    exact UniformSpace.Completion.extensionHom_coe (f.comp (WithAbs.equiv v.abv).toRingHom)
++      (v.isometry_comp_withAbs f hf).continuous (WithAbs.toAbs v.abv x)
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Infinity.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Infinity.lean
+@@ -32,3 +32,2 @@
+-    (Place.inf v).Completion ≃ₐ[K] v.Completion where
+-  __ := (Place.inf v).completionEquiv.trans (InfinitePlace.Completion.equiv v).symm
+-  commutes' _ := rfl
++    (Place.inf v).Completion ≃ₐ[K] v.Completion :=
++  AlgEquiv.ofCommutes (Place.inf v).completionEquiv (fun _ => rfl)
+@@ -47 +46,4 @@
+-  InfinitePlace.Completion.extensionEmbedding_coe v (WithAbs.toAbs v.val x)
++  by
++    change InfinitePlace.Completion.extensionEmbedding v (algebraMap K v.val.Completion x) = _
++    rw [AbsoluteValue.Completion.algebraMap_def]
++    exact InfinitePlace.Completion.extensionEmbedding_coe v (WithAbs.toAbs v.val x)
+@@ -96,4 +98,3 @@
+-def equivReal (hv : v.IsReal) : (Place.inf v).Completion ≃ₐ[ℝ] ℝ where
+-  __ := ringEquivReal hv
+-  commutes' x := Complex.ofReal_injective
+-    ((coe_ringEquivReal hv _).trans (embedding_algebraMap_real v x))
++def equivReal (hv : v.IsReal) : (Place.inf v).Completion ≃ₐ[ℝ] ℝ :=
++  AlgEquiv.ofCommutes (ringEquivReal hv) (fun x => Complex.ofReal_injective
++    ((coe_ringEquivReal hv _).trans (embedding_algebraMap_real v x)))
+@@ -115,3 +116,2 @@
+-def equivComplex (hv : v.IsComplex) : (Place.inf v).Completion ≃ₐ[ℝ] ℂ where
+-  __ := ringEquivComplex hv
+-  commutes' := embedding_algebraMap_real v
++def equivComplex (hv : v.IsComplex) : (Place.inf v).Completion ≃ₐ[ℝ] ℂ :=
++  AlgEquiv.ofCommutes (ringEquivComplex hv) (embedding_algebraMap_real v)
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/LocalGlobal.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/LocalGlobal.lean
+@@ -254,2 +254 @@
+-  { mapEquiv g.val.toRingEquiv (stabilizer_comap g) with
+-    commutes' x := by
++  AlgEquiv.ofCommutes (mapEquiv g.val.toRingEquiv (stabilizer_comap g)) (fun x => by
+@@ -260 +259 @@
+-      simp only [he] }
++      simp only [he])
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+@@ -152,3 +152,3 @@
+-      map_zero' := Subtype.ext (map_zero w)
+-      map_one' := Subtype.ext (map_one w)
+-      map_mul' := fun x y => Subtype.ext (map_mul w x y)
++      map_zero' := Nonneg.ext (map_zero w)
++      map_one' := Nonneg.ext (map_one w)
++      map_mul' := fun x y => Nonneg.ext (map_mul w x y)
+--- a/OAI/NumberTheory/Transcendence/Arith/Prime/Tauberian.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Prime/Tauberian.lean
+@@ -59 +59 @@
+-  have hi : Integrable K := ((𝓕 h).memLp _ volume).integrable_norm_pow (by norm_num)
++  have hi : Integrable K := ((𝓕 h).memLp (↑(2 : ℕ)) (by norm_num) volume).integrable_norm_pow (by norm_num)
+--- a/OAI/NumberTheory/Transcendence/Arith/Scl/Pack.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Scl/Pack.lean
+@@ -2,0 +3 @@
++import Mathlib.Algebra.Ring.Divisibility.Basic
+--- a/OAI/NumberTheory/Transcendence/Arith/Thesis/LocalHaar.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Thesis/LocalHaar.lean
+@@ -61,2 +61,2 @@
+-  rw [tsum_fintype, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card]
+-  rfl
++  rw [tsum_fintype, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
++    Ideal.absNorm_apply, Submodule.cardQuot_apply]
+@@ -340 +340 @@
+-  have hf : MemLp f 1 μ := h.trans_lt ENNReal.ofReal_lt_top
++  have hf : MemLp f 1 μ := (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).mpr (h.trans_lt ENNReal.ofReal_lt_top)
+--- a/OAI/NumberTheory/Transcendence/MixedTate/Rankin/Domain.lean
++++ b/OAI/NumberTheory/Transcendence/MixedTate/Rankin/Domain.lean
+@@ -39 +39,6 @@
+-    (continuous_im.subtype_mk _).measurable
++    by
++      have he : (fun z : ℍ => NNReal.mk z.im z.im_pos.le) = Real.toNNReal ∘ im := by
++        ext z
++        simp [Real.toNNReal_of_nonneg z.im_pos.le]
++      rw [he]
++      exact (continuous_real_toNNReal.comp continuous_im).measurable
+--- a/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean
+@@ -72,0 +73 @@
++  have hi : IsInducing (fun q : Price K S => (q : Obj K S → ℝ)) := ⟨rfl⟩
+@@ -74 +75 @@
+-    tendsto_id'.mp (IsInducing.subtypeVal.tendsto_nhds_iff.mpr (tendsto_pi_nhds.mpr hp))⟩
++    tendsto_id'.mp (hi.tendsto_nhds_iff.mpr (tendsto_pi_nhds.mpr hp))⟩
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Boundary.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Boundary.lean
+@@ -173 +173,2 @@
+-    refine inter_mem mem (inter_mem ?_ ?_)
++    refine inter_mem mem (inter_mem (s := {q : Price K S | q.pay d < q.pay c + (γ - 1)})
++      (t := {q : Price K S | q.pay c + (γ - 10) < q.pay y}) ?_ ?_)
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean
+@@ -273 +273,6 @@
+-  IsInducing.subtypeVal.continuous_iff.mpr (continuous_pi h)
++  by
++    have hi : IsInducing (fun p : Price K S => (p : Obj K S → ℝ)) := by
++      exact ⟨rfl⟩
++    apply hi.continuous_iff.mpr
++    apply continuous_pi
++    exact h
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Extension.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Extension.lean
+@@ -2,0 +3 @@
++import Mathlib.Data.Fin.Tuple.Sort
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean
+@@ -152 +152 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/OAI/NumberTheory/Transcendence/Shared/Compound.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Compound.lean
+@@ -5,0 +6 @@
++import Mathlib.LinearAlgebra.Matrix.SchurComplement
+@@ -236 +237 @@
+-  simp only [det_apply', mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum,
++  simp only [det_apply', Matrix.mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum,
+--- a/OAI/NumberTheory/Transcendence/Shared/Grid/Mv.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Grid/Mv.lean
+@@ -59 +59 @@
+-  exact hm (by simp [mvL, coeff_monomial, h])
++  exact hm (by simp [mvL, coeff_monomial, fun e => (h e).symm])
+--- a/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Coefficient.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Coefficient.lean
+@@ -26 +26 @@
+-  coeff_X i m
++  by simpa only [coeff, eq_comm] using (coeff_X i m (R := R))
+@@ -31 +31 @@
+-  coeff_monomial m n a
++  by simpa only [coeff, eq_comm] using (coeff_monomial m n a (R := R))
+@@ -40 +40 @@
+-  coeff_smul m a p
++  by simp [coeff]
+@@ -44 +44 @@
+-  coeff_neg σ m p
++  by simp [coeff]
+@@ -52 +52 @@
+-  coeff_one m
++  by simpa only [coeff, eq_comm] using (coeff_one m (R := R))
+@@ -64 +64 @@
+-  coeff_C m a
++  by simpa only [coeff, eq_comm] using (coeff_C m a (R := R))
+--- a/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Norm.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Norm.lean
+@@ -84 +84 @@
+-  neg' p := by simp [map_neg_eq_map]
++  neg' p := by simp [coeff_neg_apply, map_neg_eq_map]
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean
+@@ -416 +416 @@
+-  · rw [ite_eq_right he]
++  · rw [if_neg (Ne.symm he)]
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean
+@@ -249 +249 @@
+-  simp [approxPoly, Polynomial.coeff_monomial, hn]
++  simp [approxPoly, Polynomial.coeff_monomial, Finsupp.single_apply, hn]
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean
+@@ -244 +244 @@
+-  exact closure_minimal (convexHull_min (fun p hp ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp
++  exact closure_minimal (convexHull_min (fun p (hp : p ∈ S ×ˢ S) ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp
