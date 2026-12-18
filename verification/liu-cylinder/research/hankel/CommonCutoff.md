@@ -46,6 +46,10 @@ Fix any prefix rule $B$. In **common_failure**, after choosing the polynomial, b
 
 These implications pass through the field criterion. They supply no numerical conversion of a prime deficit into a geometric area or of one test's first failing index into another's. A direct quantitative comparison is a separate question.
 
+## The cubic splitting field
+
+For the splitting field of $X^3-X-1$, the [interval calculation](s3-height/README.md) covers every stage when $|z_i|\le\min(n,10^{31})$. Thus the fixed witness with margin one, if it exists, must have some coefficient of absolute value greater than $10^{31}$. The calculation leaves open the case of unbounded coefficient height.
+
 ## Reflection
 
 [NilpotentCutoff](NilpotentCutoff.md) splits each row into $u+v$ on disjoint sets of coefficient positions. The nilpotent coefficient of $H_{K,n}(u+\varepsilon v)$ records the difference between $H_{K,n}(u+v)$ and the mean of the two reflected readings. A fixed failure of the prime comparison defeats every such split, even if the split changes at each cutoff.

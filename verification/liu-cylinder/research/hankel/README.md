@@ -10,6 +10,12 @@ area test. The prime estimate remains open.
 the smaller of two reflected prime gaps falls below their mean. Any split
 of the coefficients gives the same finite test on the full integer box.
 
+[A uniform coefficient bound for the cubic splitting field](s3-height/README.md)
+uses a 33-dimensional positive extension and outward-rounded arithmetic to
+cover all boxes through $n=10^{31}$. For every later cutoff it still covers
+all real rows of height at most $10^{31}$. The numerical certificate runs
+outside Lean. Removing the height ceiling remains open.
+
 [The pole and the zeros](Spectrum.md) relates the local determinant
 comparison to the original zeros in [SquareOriginalZeros](SquareOriginalZeros.lean).
 [SquarePoleExample](SquarePoleExample.lean) gives a separate two-atom model.
