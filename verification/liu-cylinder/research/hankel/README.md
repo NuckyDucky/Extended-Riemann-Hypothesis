@@ -1,5 +1,11 @@
 # Shifted Hankel minors on Lean 4.37
 
+[The common cutoff](CommonCutoff.md) gives a finite test with integer
+coefficients for each number field. An off-line zero forces a fixed
+integer polynomial to violate the comparison at every sufficiently late
+cutoff. The same field then fails both the Newton lists and the recovery
+area test. The prime estimate remains open.
+
 [The pole and the zeros](Spectrum.md) relates the local determinant
 comparison to the original zeros in [SquareOriginalZeros](SquareOriginalZeros.lean).
 [SquarePoleExample](SquarePoleExample.lean) gives a separate two-atom model.
