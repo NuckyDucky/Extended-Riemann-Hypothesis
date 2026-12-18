@@ -46,6 +46,10 @@ Fix any prefix rule $B$. In **common_failure**, after choosing the polynomial, b
 
 These implications pass through the field criterion. They supply no numerical conversion of a prime deficit into a geometric area or of one test's first failing index into another's. A direct quantitative comparison is a separate question.
 
+## Reflection
+
+[NilpotentCutoff](NilpotentCutoff.md) splits each row into $u+v$ on disjoint sets of coefficient positions. The nilpotent coefficient of $H_{K,n}(u+\varepsilon v)$ records the difference between $H_{K,n}(u+v)$ and the mean of the two reflected readings. A fixed failure of the prime comparison defeats every such split, even if the split changes at each cutoff.
+
 ## Verification
 
-Run the [Lean 4.37 checker](../../../lean437/README.md) with the [hankel scope](../../../lean437/scopes/hankel.json). Its root `CommonCutoff` imports both other modules. This group excludes the historical OpenAI namespace. It does not invoke the archived finite-grid conclusion.
+Run the [Lean 4.37 checker](../../../lean437/README.md) with the [hankel scope](../../../lean437/scopes/hankel.json). Its root `NilpotentCutoff` imports `CommonCutoff` and both prerequisites. This group excludes the historical OpenAI namespace. It does not invoke the archived finite-grid conclusion.
