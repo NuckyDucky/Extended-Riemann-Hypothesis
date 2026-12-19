@@ -40,6 +40,8 @@ For each factorization, $m=59^{b-1}13^{c-1}$ realizes the color away from the th
 
 [Three fixed visits](HelixFour.lean) at 6, 58 and 87 give 139 distinct triples. The only collision is the table above. Adding 174 resolves it.
 
+[The general fixed schedule](HelixCensus.md) recovers every grid at height $4\cdot3^k$ with $d+1$ predetermined paired readings. When $k\ge d$, this number is minimal at the product cutoff. [The three signs](HelixColorPi.md) give the exact number of positive, neutral and negative grids.
+
 ## An independent finite check
 
 Run `python -B verification/liu-cylinder/research/prime-lists/helix_colors.py` from the checkout root. The [script](../prime-lists/helix_colors.py) checks the formula against direct lattice counts at the 29 permitted multipliers for each of 800 small starts and both witnesses. Separately, it searches the 140 patterns.

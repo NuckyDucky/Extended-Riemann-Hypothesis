@@ -61,10 +61,15 @@ def plan():
 
 def statements(log, roots):
     # Check both the ordered type list and the associated axiom reports.
-    rows = re.findall(r"^'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log, re.M)
+    # Lean prints a distinct message for theorems proved without any axioms.
+    rows = re.findall(
+        r"^'([^'\n]+)' (?:depends on axioms:\s*\[([^\]]+)\]|does not depend on any axioms)$",
+        log, re.M,
+    )
     require([name for name, _ in rows] == roots, "Incomplete or reordered axiom checks")
     for name, axs in rows:
-        require(set(re.split(r",\s*", axs)) <= AXIOMS, "Unexpected axiom at " + name)
+        used = set(re.split(r",\s*", axs)) if axs else set()
+        require(used <= AXIOMS, "Unexpected axiom at " + name)
     require(re.findall(r"^@?([\w.]+) :", log, re.M) == roots, "Incomplete type checks")
     saved = (HERE / "statements.txt").read_text(encoding="utf-8")
     require(log.split() == saved.split(), "The printed theorem statements or axioms have changed.")
@@ -89,8 +94,61 @@ def inspect(folder, roots, modules):
     return result
 
 
+# Exact Mathlib facts reviewed for the series and local orders. An unlisted
+# root must reach none of them, even via a declaration shared with a listed root.
+_R = "Mathlib.NumberTheory.LSeries.RiemannZeta"
+_D = "Mathlib.NumberTheory.LSeries.Dirichlet"
+ZETA_FACTS = {
+    "riemannZeta": (_R, "definition"),
+    "completedRiemannZeta": (_R, "definition"),
+    "completedRiemannZeta.eq_1": (_R, "theorem"),
+    "HurwitzZeta.completedCosZeta_zero": (_R, "theorem"),
+    "HurwitzZeta.cosZeta_zero": (_R, "theorem"),
+    "zeta_eq_tsum_one_div_nat_cpow": (_R, "theorem"),
+    "LSeries_one_eq_riemannZeta": (_D, "theorem"),
+    "ArithmeticFunction.LSeries_zeta_eq_riemannZeta": (_D, "theorem"),
+    "analyticOn_riemannZeta": (_R, "theorem"),
+    "differentiableOn_riemannZeta": (_R, "theorem"),
+    "differentiableAt_riemannZeta": (_R, "theorem"),
+}
+_VALUE = {"riemannZeta"}
+_REGULAR = {"analyticOn_riemannZeta", "differentiableOn_riemannZeta", "differentiableAt_riemannZeta"}
+_C = "FieldTarget.CylinderThesis.Ellipse.Corners.Census."
+ZETA_EXPECTED = {
+    **{_C + n: _VALUE for n in ("extra_direction", "active_by_silent", "silent_zero", "active_zero")},
+    **{_C + n: _VALUE | _REGULAR for n in ("silent_order", "active_order", "full_order")},
+    **{_C + n: ZETA_FACTS.keys() - _REGULAR for n in ("grid_series", "silent_series", "active_series")},
+}
+
+
+def zeta_dependencies(rows, roots):
+    """Check the exact reviewed dependencies of each root, including empty sets."""
+    callers = {}
+    for name, (module, kind, deps) in rows.items():
+        if name in ZETA_FACTS:
+            require((module, kind) == ZETA_FACTS[name], "Changed owner or kind of " + name)
+        for dep in deps:
+            callers.setdefault(dep, []).append(name)
+    reached = {root: set() for root in roots}
+    for fact in ZETA_FACTS.keys() & rows.keys():
+        todo, seen = [fact], {fact}
+        while todo:
+            name = todo.pop()
+            if name in reached:
+                reached[name].add(fact)
+            for caller in callers.get(name, ()):
+                if caller not in seen:
+                    seen.add(caller)
+                    todo.append(caller)
+    for root, facts in reached.items():
+        change = facts ^ ZETA_EXPECTED.get(root, set())
+        require(not change, f"Changed zeta dependencies at {root}: {sorted(change)}")
+    return {name: sorted(facts) for name, facts in reached.items() if facts}
+
+
 def walk(rows, roots, project):
     """Visit types and bodies. Retain a shortest witness for a failed check."""
+    reviewed = zeta_dependencies(rows, roots)
     todo = deque(roots)
     prev = dict.fromkeys(roots)
     used, axioms = set(), set()
@@ -102,7 +160,8 @@ def walk(rows, roots, project):
         name = todo.popleft()
         require(name in rows, f"Missing dependency record for {name}")
         m, kind, deps = rows[name]
-        if BLOCKED.search(m) or BLOCKED.search(name) or (kind == "axiom" and name not in AXIOMS):
+        flagged = BLOCKED.search(m) or BLOCKED.search(name)
+        if (flagged and name not in ZETA_FACTS) or (kind == "axiom" and name not in AXIOMS):
             chain = [name]
             while prev[chain[-1]] is not None:
                 chain.append(prev[chain[-1]])
@@ -116,7 +175,8 @@ def walk(rows, roots, project):
                 prev[d] = name
                 todo.append(d)
     require(len(prev) == len(rows), "Extraneous rows in trace")
-    return dict(roots=len(roots), axioms=sorted(axioms), totalDeclarations=len(rows),
+    return dict(roots=len(roots), axioms=sorted(axioms), zetaDependencies=reviewed,
+                totalDeclarations=len(rows),
                 usedModules=len(used), usedProjectModules=len(used & project),
                 projectDeclarations=own, upstream=sorted(set(m.split(".")[0] for m in used - project)))
 
