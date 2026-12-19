@@ -48,7 +48,7 @@ These implications pass through the field criterion. They supply no numerical co
 
 ## The cubic splitting field
 
-For the splitting field of $X^3-X-1$, the [interval calculation](s3-height/README.md) covers every stage when $|z_i|\le\min(n,10^{31})$. Thus the fixed witness with margin one, if it exists, must have some coefficient of absolute value greater than $10^{31}$. The calculation leaves open the case of unbounded coefficient height.
+For the splitting field of $X^3-X-1$, the [interval calculation](s3-height/README.md) covers every stage when $|z_i|\le\min(n,10^{83})$. Thus the fixed witness with margin one, if it exists, must have some coefficient of absolute value greater than $10^{83}$. The calculation leaves open the case of unbounded coefficient height.
 
 ## Reflection
 

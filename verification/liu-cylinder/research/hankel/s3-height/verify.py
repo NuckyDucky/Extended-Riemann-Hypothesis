@@ -4,6 +4,7 @@ from math import factorial
 from flint import arb, arb_series, ctx
 from finite_w import check as finite_check, pivots, stencil
 from bounded_w import bound, evaluate
+from residual_w import residual_bound
 
 
 def verify_tail():
@@ -16,6 +17,9 @@ def verify_tail():
              * (Fraction(100, 3)+Fraction(25, 9))/20**4)
     if first != Fraction(65, 72):
         raise ArithmeticError("tail constant failed")
+    # All later stages gain a factor smaller than 2/3 from the first step.
+    if Fraction(11, 10)**4 >= Fraction(2, 3)*(1+Fraction(6, 5)):
+        raise ArithmeticError('tail ratio refinement failed')
     return first
 
 
@@ -37,7 +41,8 @@ def verify_model(c, factors):
     loss = bound(d, [Y[k] for k in range(K-1)], factors, 10)
     if not loss*10**64 < 4:
         raise ArithmeticError("insufficient accuracy for the height bound")
-    return Fraction(4, 10**64)
+    residual_bound(Y, factors)
+    return Fraction(2, 10**167)
 
 
 def main():
@@ -45,12 +50,13 @@ def main():
     finite_check(9, 192)
     print("Computing local coefficients with 128 nodes, 760 terms and 1200 bits", flush=True)
     model = verify_model(*evaluate(32, 128, 760, 1200))
-    height = 10**31
-    if tail+model*height**2 >= 1:
+    height = 10**83
+    if tail+model*10**2 >= 1 or tail*Fraction(2, 3)+model*height**2 >= 1:
         raise ArithmeticError("combined budget exceeded")
     print("Finite stages 0 through 9 passed.")
-    print(f"Later stages lose less than {tail} + {model*height**2} < 1.")
-    print("For all n and real rows with |p_i| <= min(n, 10^31), H_n(p) > -1.")
+    print(f"Stage 10 loses at most {tail} + 2/10^165 < 1.")
+    print(f"Later stages lose at most {tail*Fraction(2,3)} + {model*height**2} < 1.")
+    print("For all n and real rows with |p_i| <= min(n, 10^83), H_n(p) > -1.")
 
 
 if __name__ == "__main__":

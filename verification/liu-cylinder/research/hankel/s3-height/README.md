@@ -10,13 +10,15 @@ $$
 **Claim.** For every integer $n\ge0$ and every real polynomial $p=\sum_{i=0}^n p_i X^i$,
 
 $$
-|p_i|\le\min(n,10^{31})\quad\text{for every }i
+|p_i|\le\min(n,10^{83})\quad\text{for every }i
 \quad\Longrightarrow\quad H_n(p)>-1.
 $$
 
-In particular every [integer box](../CommonCutoff.md) through $n=10^{31}$ passes. At *every* later stage the result still applies to all rows of height at most $10^{31}$. By [reflection](../NilpotentCutoff.md) the two square-zero readings then satisfy $|L|<1+D$ for every partition. A separate consequence is $F(p)>0$ for every nonzero real polynomial of degree at most 32.
+In particular every [integer box](../CommonCutoff.md) through $n=10^{83}$ passes. At *every* later stage the result still applies to all rows of height at most $10^{83}$. By [reflection](../NilpotentCutoff.md) the two square-zero readings then satisfy $|L|<1+D$ for every partition. A separate consequence is $F(p)>0$ for every nonzero real polynomial of degree at most 32.
 
 This is a written argument with outward-rounded ball arithmetic. It uses no zero-location assumption, tensor estimate or spectral height inequality. The computation is external to Lean. The height ceiling is finite. In particular this does not establish the arbitrarily late full boxes required by the field criterion or Liu's $C(T)=o(T)$ estimate.
+
+The [weighted residual calculation](Residual.md) proves the height stated above. Sections 1 and 2 below give the construction and a preliminary bound at height $10^{31}$. The improvement compares the two series after clearing their denominators.
 
 ## Reproduce the calculation
 
@@ -32,7 +34,9 @@ python -B verification/liu-cylinder/research/hankel/s3-height/verify.py
 
 [ContractionExtension](ContractionExtension.lean) proves the contraction by applying the two quadratic bounds to $x+10Ax$ and $x-10Ax$. It derives the positive extension, the matching odd endpoint and the moment decay. [CoefficientBudget](CoefficientBudget.lean) bounds the finite double sum in every dimension and verifies the final rational budget. Run the [Lean 4.37 checker](../../../../lean437/README.md) with the [coefficient-height scope](../../../../lean437/scopes/coefficient-height.json).
 
-The theorem `FieldTarget.CylinderThesis.Extension.bounded_height` takes an inner-product model, its block identities, coefficient envelope and one-sided tail estimate as inputs. The conversion of the interval matrices to this model, the analytic estimates and the computation of the field data are justified outside Lean. The theorem does not certify a numerical file.
+[ResidualBudget](ResidualBudget.lean) proves the weighted-error transfer in `residual_floor` and the height $10^{83}$ budget for stages $n\ge11$ in `residual_height`. It takes the sequence error and finite prime tail as inputs.
+
+The preliminary theorem `FieldTarget.CylinderThesis.Extension.bounded_height` takes an inner-product model, its block identities, coefficient envelope and one-sided tail estimate as inputs. The conversion of the interval matrices to this model, the analytic estimates and the computation of the field data are justified outside Lean. The theorem does not certify a numerical file.
 
 ## 1. From 66 moments to all degrees
 
@@ -189,7 +193,7 @@ $$
 \left(\frac{10n}{3}+\frac{25}9\right).
 $$
 
-Integrate the decreasing summand from $\lfloor e^{2n}\rfloor\ge(99/100)e^{2n}$. The last expression decreases for $n\ge10$ since the ratio of polynomial factors is at most $(11/10)^4<e^{6/5}$. At 10 the strict inequality $e^3>20$ puts it below $65/72$. Combining this with §1 gives $H_n(p)>-65/72-1/25>-1$.
+Integrate the decreasing summand from $\lfloor e^{2n}\rfloor\ge(99/100)e^{2n}$. The last expression decreases for $n\ge10$ since the ratio of polynomial factors is at most $(11/10)^4<e^{6/5}$. At 10 the strict inequality $e^3>20$ puts it below $65/72$. For $h\le10^{31}$, combining this with §1 gives $H_n(p)>-65/72-1/25>-1$. The [refined estimate](Residual.md#return-to-the-prime-cutoff) gives the stated bound for $h\le10^{83}$, still under $h\le n$.
 
 ## 4. Stages below 10
 
