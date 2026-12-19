@@ -51,3 +51,5 @@ The multiplier is at least two and the last term is at least $-1$, so the [recur
 At height 20 with no axes the residuals are $20,-10,-4,2$. The sign count ties, yet their sum is 8 and their cubes sum to 6,944. On the three-axis ring the first three sums are 656, 33,152 and 1,763,360.
 
 The [Lean scope](../../../lean437/scopes/helix-bands.json) covers the correspondence and moment proofs. The [finite tests](../prime-lists/helix_census.py) compare 2,984 amplitude pairs and 3,600 moments. They enumerate grids at fixed height, with no weighting by how often their starting integers occur.
+
+[Reading those same grids at the start](HelixOrigin.md) leaves only five visible signs on one spoke of the ring at height 108. The initial majority reverses.

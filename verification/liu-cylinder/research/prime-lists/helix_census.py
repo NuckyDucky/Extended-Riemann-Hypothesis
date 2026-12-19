@@ -113,6 +113,35 @@ def check_bands():
     print(f"{amplitudes} amplitude pairs, {moments} positive moments")
 
 
+def check_origin():
+    """Keep the full pattern, changing only which sign is counted."""
+    cases = flips = 0
+    for d, n in product(range(5), range(1, 145)):
+        heights = Counter()
+        for state in patterns(n, d):
+            a, b = reading(state, (0,)*d)
+            heights[a-b] += 1
+            flips += (a-b) * state[1] < 0
+        for t in divisors(n):
+            turn = (0, 1, -1)[t % 3]
+            if turn:
+                assert heights[2*(n//t)*turn] == tuples(t, d+1)
+        assert sum(v for u, v in heights.items() if u) == sum(
+            tuples(t, d+1) for t in divisors(n) if t % 3)
+        cases += 1
+    print(f"{cases} initial distributions, {flips} individual sign flips")
+    for d, k in product(range(5), range(6)):
+        raw = Counter()
+        for state in patterns(2 * 3**k, d):
+            a, b = reading(state, (0,)*d)
+            raw[a-b] += 1
+            if a != b:
+                assert all(x in (1, 2) for x in state[0][:-1])
+                assert state[0][-1] in (3**k, 2*3**k)
+        assert raw[4*3**k] == 1 and raw[-2*3**k] == d+1
+        assert sum(v for u, v in raw.items() if u) == d + 2
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -162,5 +191,6 @@ if __name__ == "__main__":
     check_counts()
     check_excess()
     check_bands()
+    check_origin()
     check_visits()
     check_words()
