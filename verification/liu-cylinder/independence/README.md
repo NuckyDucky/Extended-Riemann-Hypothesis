@@ -1,0 +1,42 @@
+# What the cylinder proofs use
+
+I traced the [43 selected theorems](claims.txt) about the prime helix, ellipse counts, prime windows, height lists and full turns. I wanted to know both what each theorem assumes and which earlier proofs it actually calls.
+
+For example, [TurnPulse.sublinear](../research/hankel/TurnLink.lean) assumes symmetric weights, a width in $(0,1/10]$, a density limit and an upper bound of $o(T)$ for the signed triangle lists. It transfers that bound to the original centered lists. [The calculation](../research/hankel/TurnStack.md) gives the arithmetic interpretation and identifies the remaining estimate. The [printed statements](statements.txt) include the hypotheses even where the result uses only standard Lean axioms.
+
+## Two checks I keep separate
+
+* **Kernel replay** checks the formal proofs. The [4.37 verifier](../../lean437/README.md) runs this on the selected project modules. For example, the [turn-stack group](../../lean437/scopes/turn-stack.json) replays 87 project modules containing 2,405 declarations.
+* **Dependency review** follows types and bodies from the selected theorems through the private proof data, including upstream declarations. [Trace.lean](Trace.lean) records the edges. [verify.py](verify.py) checks the import list, source digests, exact printed statements up to spacing, axiom reports, graph reachability and [counts](review.json). It flags unfamiliar axioms and names associated with the historical proof, line hypotheses, tensor or spectral arguments. A flagged dependency gives a path from a claim.
+
+The 133 project modules in [the source list](sources.json) supply the imports. The actual dependency walk reaches 899 declarations from 61 of those modules. Including upstream code, it reaches 36,943 declarations. The axiom set is `Classical.choice`, `Quot.sound` and `propext`.
+
+The [historical finite-grid proof](../../finite-grid-437/source/README.md) has the same axiom set. Its dependency graph contains this path.
+
+```text
+FieldTarget.FiniteGrid.supplied_erh
+→ FieldTarget.FiniteGrid.supplied_line
+→ FieldTarget.Recovery.matrix_obstruction
+→ OAI.NumberTheory.Transcendence.Tensor.Diagonal.PhaseB._proof_1
+```
+
+I keep that proof separate. Replaying it tests the migration. I do not use it to derive the independent arithmetic estimate.
+
+## Reproducing the review
+
+Run from the checkout root. The first command checks the pinned source list and saved statements without compiling. The second inspects an existing local trace.
+
+```sh
+python -I -B verification/liu-cylinder/independence/verify.py --plan
+python -I -B verification/liu-cylinder/independence/verify.py --inspect PATH_TO_TRACE
+```
+
+For a fresh replay, use the [pinned compiler and shared packages](../../lean437/README.md), with `lean` on `PATH`. Choose an unused output directory. Follow the [local queue instructions](../../../AGENTS.md) if the machine has a shared build queue.
+
+```sh
+python -I -B verification/liu-cylinder/independence/verify.py --out NEW_DIRECTORY --package-root EXISTING_PACKAGE_ROOT
+```
+
+This produces a fresh trace under `NEW_DIRECTORY/trace`. Its `graph.jsonl` rows list the owning module, declaration name, kind and dependency names. The inspection mode trusts the provenance of the supplied trace. A fresh replay connects the review to freshly built objects.
+
+The scope is the named theorems on the reviewed inputs. Name checks can miss a differently named argument. I review changes to a hypothesis or a proof before updating the source list or statement record. An implication can have an open arithmetic premise even with no flagged dependencies.

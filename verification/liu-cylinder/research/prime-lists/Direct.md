@@ -39,7 +39,9 @@ For ordinary RH take the trivial extension alone. Its corrected kernel is simply
 
 ## The height calculation
 
-For any fixed finite Galois extension of degree $m$ use [Liu's admissible lists](https://arxiv.org/pdf/2612.28560#page=42), $T\ge1$. Put $N_T=m(1+T/\beta)$, $q=\lceil\log_2\sqrt{N_T}\rceil$, and
+For any fixed finite Galois extension of degree $m$, [Section 12](https://arxiv.org/pdf/2612.28560#page=42) uses the lists described in [Corollary 9.1(2)](https://arxiv.org/pdf/2612.28560#page=30). The heights and starts are nonnegative reals. Two starts carrying the same label are separated by more than $\beta$, and each interval lies in $[0,T]$. I use this definition alone. Corollary 9.1 assumes the critical line for $\zeta_L$, so its inequality cannot supply our bound.
+
+For $T\ge1$ put $N_T=m(1+T/\beta)$, $q=\lceil\log_2\sqrt{N_T}\rceil$, and
 
 $$
 \mathcal H_T=\{0,1,2^{-1},\ldots,2^{-q}\}.
@@ -60,7 +62,7 @@ $$
 9b^2-8((l+h)b-lh)=(3b-4l)^2.
 $$
 
-For $l=0,h=\delta$, $\delta b\le b^2+\delta^2/4$. Since $N\delta^2\le1\le\sum b_i^2$, the expected energy is at most $(9/8+1/4)\sum b_i^2$. Every rounded list is bounded above by $D_2(T)$ times its energy, with zero for the empty list. Taking expectations and restoring the uniform error proves the stated bound. The reverse comparison follows by restriction.
+For $l=0,h=\delta$, $\delta b\le b^2+\delta^2/4$. Since $N\delta^2\le1\le\sum b_i^2$, the expected energy is at most $(9/8+1/4)\sum b_i^2$. The definition of $D_2(T)$ bounds the corrected sum for every rounded list by $D_2(T)$ times its energy, with zero for the empty list. This is the `vertices` premise in `HeightGrid.dyadic_transfer`. The dependence of $D_2(T)$ on $T$ remains to be estimated. Taking expectations and restoring the uniform error proves the stated bound. The reverse comparison follows by restriction.
 
 **Exact finite version.** Keep all prime powers instead of the square correction. Let $C_2^{\rm grid}(T)$ be the supremum for the original $P-M$, including the diagonal, restricted to this height set. Here the subscript refers to dyadic levels, not Liu's two-interval constant. The diagonal is $-B\sum b_i^2/m$. Moving it to the other side before rounding gives
 

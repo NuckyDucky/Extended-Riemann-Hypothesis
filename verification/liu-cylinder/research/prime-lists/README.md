@@ -14,6 +14,10 @@ The [prime-square calculation](PrimeLists.md) explains why omitting the square t
 
 For $K=23$ and width $1/10$, [the first positive lists](FirstContact.md) already distinguish the full problem from two intervals. The limiting ratio at onset is $4/3$. Only the prime 29 contributes there.
 
+## Measuring the signed area over a full turn
+
+For each pair of intervals I take the prime-power reading at three levels, $X/8$, $X$ and $8X$. The [signed triangle](../hankel/TurnStack.md) removes both exponential background terms. A stack of translated lists recovers the original upper bound from the triangle bound and a density limit. The proof keeps each label and allows every nonnegative height. I still need the uniform sublinear estimate on the signed lists. The [dependency review](../../independence/README.md) includes the transfer theorem and its assumptions.
+
 ## A single sequence of prime sums
 
 Let $\mathcal P$ consist of primes at which the cubic has three distinct roots. Define
