@@ -42,6 +42,17 @@ The alternating word `*|*|*|` has run lengths $(1,1,1,0)$. These give powers $(3
 
 The opposite word `|*|*|*` has powers $(1,3,3,3)$. It supplies another diamond, four circles and four squares. Together these two words give fourteen grids. [Lean checks all ten spokes](HelixWords.lean), including that the generated list is a permutation of the arithmetic list and the 140 infinite grids are distinct. The positions and angles are a display convention.
 
+## Every positive dimension
+
+The [general bijection](HelixSpokes.lean) works for every $d>0$. Start with a short word containing $d$ dividers and $d-1$ stars. Append a star and take the complement of the resulting word. This gives the two balanced words on the spoke. Exactly one ends in a star, so erasing its last character recovers the short word. There are $\binom{2d-1}{d}=C_d/2$ choices.
+
+* Each balanced word gives a diamond and a circle for each of its $d+1$ slots.
+* The short word gives one square per slot.
+
+That gives $2+2(d+1)+(d+1)=3d+5$ marks per spoke. At $d=1$ there is one spoke with eight marks. At $d=6$ there are 462 spokes with 23 marks each.
+
+The [word map](HelixSpelling.lean) records runs of stars. [Complementation and parsing](HelixComplement.lean) recover those runs from either word. [Packing](HelixPacking.lean) converts each run length to a power of three. [The marked slot](HelixSlot.lean) records the factor of two. The [three sign classes](HelixDictionary.lean) then cover the actual grids. Surjectivity and the matching finite sizes prove that every infinite grid has exactly one place in the drawing.
+
 ## Returning to the earlier Stirling limit
 
 Let $c_d$ be the number of diamonds, or equivalently the above signed combination of populations for $d>0$. The approximation constructed from that count is

@@ -1224,3 +1224,118 @@ FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Words.no_overlap : (List.map
 'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Words.no_overlap' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.dictionary : ∀ (d k : ℕ),
+  Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.spell d)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.runs d k)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.language d k)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.dictionary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.pack : ∀ {d k : ℕ},
+  Set.BijOn FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.powers
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.runs d k)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.tuples d (3 ^ k))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.pack' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.store_bij : ∀ {d n : ℕ} (c : ℕ),
+  0 < n →
+    Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.storeClass c)
+      (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.tuples d n)
+      (FieldTarget.CylinderThesis.Ellipse.Corners.Census.fixedClass d n c)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.store_bij' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.tag : ∀ {d : ℕ}
+  (a : Fin (d + 1) × FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.Runs d) (i : Fin (d + 1)),
+  2 ∣ FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.amplify a i ↔ i = a.1
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.tag' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.pack_twice : ∀ {d k : ℕ},
+  Set.BijOn FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.amplify
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.labels d k)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.tuples d (2 * 3 ^ k))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.pack_twice' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.diamonds : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.encodeNegative k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.runs ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.shade ps (2 * 3 ^ k) fun x => x < 0)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.diamonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.circles : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.encodePositive k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.labels ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.shade ps (2 * 3 ^ k) fun x => 0 < x)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.circles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.squares : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.encodeNeutral k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.labels ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.silent ps (2 * 3 ^ (k + 1)))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.squares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.no_squares : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps → FieldTarget.CylinderThesis.Ellipse.Corners.Census.silent ps 2 = ∅
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.no_squares' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.grow_flip : ∀ (b : Bool) (w : List Bool),
+  FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.grow (!b, w) =
+    FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.flip
+      (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.grow (b, w))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.grow_flip' depends on axioms: [propext, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.balanced_pairs : ∀ (d : ℕ),
+  Set.BijOn FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.grow
+    (Set.univ ×ˢ FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.language (d + 1) d)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.language (d + 1) (d + 1))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.balanced_pairs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.parser : ∀ (d k : ℕ),
+  Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.parse d)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.language d k)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.runs d k)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.parser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.badge_count : ∀ (d : ℕ),
+  Fintype.card (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.Badge d) = 3 * d + 5
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.badge_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.sheet_size : ∀ (d k : ℕ),
+  d = k + 1 →
+    2 * (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.sheet d k).ncard = (3 * d + 5) * d.centralBinom
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.sheet_size' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.spoke_onto : ∀ {ps : List ℕ} {k : ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ps.length = k + 1 →
+      Set.SurjOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.spoke ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.sheet ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.grids ps (2 * 3 ^ (k + 1)))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.spoke_onto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.all_dimensions : ∀ {ps : List ℕ} {k : ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ps.length = k + 1 →
+      Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.spoke ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.sheet ps.length k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.grids ps (2 * 3 ^ (k + 1)))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.Spelling.all_dimensions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
