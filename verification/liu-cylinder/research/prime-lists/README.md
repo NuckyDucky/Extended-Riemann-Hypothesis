@@ -18,7 +18,7 @@ For $K=23$ and width $1/10$, [the first positive lists](FirstContact.md) already
 
 On the [height-108 cube](../hankel/HelixReadings.md), I can recover the height profile from the signed area at multipliers 1, 24 and 58. No two later height visits below 58 can guarantee this, even with an adaptive second choice. The [interactive triangle](../../../../site/widgets/helix-triangle/index.html) shows why the two original starts still need a signed reading at 174. The [integer checks](helix_readings.py) cover all 80 profiles.
 
-Restoring the signed differences gives [140 grids](../hankel/HelixColors.md). The [counting series](../hankel/HelixCensus.md) separates permanent agreement from a difference that appears later. [One color remembers π](../hankel/HelixColorPi.md) shows how the 20 negative patterns reproduce the central binomial coefficient. [Explore the ring](../../../../site/widgets/helix-census/index.html) or run [the counting tests](helix_census.py).
+Restoring the signed differences gives [140 grids](../hankel/HelixColors.md). The [counting series](../hankel/HelixCensus.md) separates permanent agreement from a difference that appears later. [One color remembers π](../hankel/HelixColorPi.md) shows how the 20 negative patterns reproduce the central binomial coefficient. [Explore the ring](../../../../site/widgets/helix-census/index.html) or run [the counting tests](helix_census.py). [Reading the three-step turn](../hankel/HelixSign.md) gives the minimum margin between circles and diamonds at every height and recovers the turn from two counts at a prime half-height.
 
 ## Measuring the signed area over a full turn
 

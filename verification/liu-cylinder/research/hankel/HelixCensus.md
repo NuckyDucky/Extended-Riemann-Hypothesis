@@ -2,7 +2,7 @@
 
 A measurement can agree with another one for a long time. When should two starts count as the same pattern? I count them once exactly when **both ellipse counts agree at every point of the infinite grid**. There are finitely many such patterns at any positive height. Their number depends on the number of balanced prime directions, independently of the chosen primes.
 
-On the axes 2, 3 and 29 at height 108, there are [140 patterns](HelixColors.md). In 40 of them, the two counts agree forever. The other 100 eventually show a difference. The [three-color drawing](HelixColorPi.md) separates them by their residual sign.
+On the axes 2, 3 and 29 at height 108, there are [140 patterns](HelixColors.md). In 40 of them, the two counts agree forever. The other 100 eventually show a difference. The [three-color drawing](HelixColorPi.md) separates them by their residual sign. The [signed count](HelixSign.md) recovers the turn modulo three.
 
 ## What is counted
 

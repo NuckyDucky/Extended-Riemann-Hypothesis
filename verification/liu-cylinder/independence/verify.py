@@ -115,9 +115,9 @@ _VALUE = {"riemannZeta"}
 _REGULAR = {"analyticOn_riemannZeta", "differentiableOn_riemannZeta", "differentiableAt_riemannZeta"}
 _C = "FieldTarget.CylinderThesis.Ellipse.Corners.Census."
 ZETA_EXPECTED = {
-    **{_C + n: _VALUE for n in ("extra_direction", "active_by_silent", "silent_zero", "active_zero")},
-    **{_C + n: _VALUE | _REGULAR for n in ("silent_order", "active_order", "full_order")},
-    **{_C + n: ZETA_FACTS.keys() - _REGULAR for n in ("grid_series", "silent_series", "active_series")},
+    **{_C + n: _VALUE for n in ("extra_direction", "active_by_silent", "silent_zero", "active_zero", "sign_by_silent")},
+    **{_C + n: _VALUE | _REGULAR for n in ("silent_order", "active_order", "full_order", "sign_order")},
+    **{_C + n: ZETA_FACTS.keys() - _REGULAR for n in ("grid_series", "silent_series", "active_series", "sign_series")},
 }
 
 

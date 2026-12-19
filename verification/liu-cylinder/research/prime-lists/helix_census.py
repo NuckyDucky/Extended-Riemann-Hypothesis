@@ -36,6 +36,57 @@ def check_counts():
     print("360 complete enumerations at half-heights 1 through 72")
 
 
+def factor(n):
+    p = 2
+    while p*p <= n:
+        if n % p == 0:
+            k = 0
+            while n % p == 0:
+                k += 1
+                n //= p
+            yield p, k
+        p += 1
+    if n > 1:
+        yield n, 1
+
+
+@lru_cache(None)
+def observed(d, n):
+    # Enumerate the actual grid parameters before using any count formula.
+    counts = Counter((c > 0) - (c < 0) for _, c in patterns(n, d))
+    return counts[1] - counts[-1], counts[0]
+
+
+def check_excess():
+    """Reconstruct the turn table from observations only, in increasing order."""
+    checks, ties, sharp = 0, 0, 0
+    for d in range(5):
+        recovered = {}
+        for n in range(1, 145):
+            gap, _ = observed(d, n)
+            quiet = {t: observed(d, 3*(n//t))[1] for t in divisors(n)}
+            assert quiet[n] == 1
+            recovered[n] = gap - sum(recovered[t]*q for t, q in quiet.items() if t < n)
+            assert recovered[n] == (0, 1, -1)[n % 3]
+            powers = list(factor(n))
+            if powers == [(n, 1)]:
+                assert gap - quiet[1] == recovered[n]
+            if d:
+                minimum = observed(d-1, 3*n)[1]
+                assert minimum == tuples(n, d)
+                assert minimum == prod(comb(k+d-1, d-1) for _, k in powers)
+                assert gap >= minimum > 0
+                assert (gap == minimum) == all(p % 3 == 2 and k == 1 for p, k in powers)
+                sharp += gap == minimum
+            else:
+                local = lambda p, k: (1, k+1, int(k % 2 == 0))[p % 3]
+                assert gap == prod(local(p, k) for p, k in powers)
+                assert (gap == 0) == any(p % 3 == 2 and k % 2 for p, k in powers)
+                ties += gap == 0
+            checks += 1
+    print(f"{checks} finite turn recoveries, {ties} base ties, {sharp} sharp bounds")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -83,5 +134,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     check_counts()
+    check_excess()
     check_visits()
     check_words()
