@@ -87,6 +87,32 @@ def check_excess():
     print(f"{checks} finite turn recoveries, {ties} base ties, {sharp} sharp bounds")
 
 
+def check_bands():
+    """Read one fewer axis by fixing an amplitude. Compare exact moments."""
+    amplitudes = moments = 0
+    for d, n in product(range(5), range(1, 145)):
+        colors = Counter(c for _, c in patterns(n, d))
+        for b in divisors(n):
+            if d:
+                lower = Counter((c > 0) - (c < 0) for _, c in patterns(n//b, d-1))
+                assert (colors[2*b], colors[-2*b]) == (lower[1], lower[-1])
+                assert colors[2*b] >= colors[-2*b] + int(d >= 2)
+                amplitudes += 1
+        for j in range(1, 6):
+            actual = sum(k * c**j for c, k in colors.items())
+            expected = sum(
+                (2*b*(0, 1, -1)[t % 3])**j * ways
+                for b in divisors(n) for t in divisors(n//b)
+                for ways in [tuples(n//(b*t), d) if d else int(n == b*t)]
+            )
+            assert actual == expected > 0
+            moments += 1
+    assert sum(c**3 for _, c in patterns(10, 0)) == 6944
+    assert [sum(c**j for _, c in patterns(54, 3))
+            for j in [1, 2, 3]] == [656, 33152, 1763360]
+    print(f"{amplitudes} amplitude pairs, {moments} positive moments")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -135,5 +161,6 @@ if __name__ == "__main__":
         raise RuntimeError("Run with assertions enabled")
     check_counts()
     check_excess()
+    check_bands()
     check_visits()
     check_words()

@@ -73,3 +73,5 @@ $$
 The continued formulas satisfy $\mathcal G_d(s)=3^s L(s,\chi_3)\mathcal Q_d(s)$, where $\mathcal Q_d(s)=3^{-s}\zeta(s)^{d+1}$ is the series for the squares. This product identity avoids division at shared zeros. Away from the pole at 1 the order of vanishing of $\mathcal G_d$ is the sum of the orders of $L(s,\chi_3)$ and $\mathcal Q_d$, including at a common zero. The identity makes no assumption about where those zeros lie.
 
 The [Lean scope](../../../lean437/scopes/helix-sign.json) includes the finite and analytic results. [The enumeration](../prime-lists/helix_census.py) reconstructs the turns at 720 dimension and height pairs. These are counts across grids at fixed height. Liu's bound concerns a signed sum over primes in moving intervals.
+
+[Fixing the amplitude](HelixBands.md) turns the two sign counts into the corresponding counts with one fewer axis. The same calculation explains what happens when we sum the cubes.
