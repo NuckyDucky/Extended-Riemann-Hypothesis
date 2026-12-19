@@ -26,14 +26,16 @@ Use `--plan` to inspect the source selected for each module.
 
 ## Routine checks
 
-Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.
+Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. First look for an existing package root with the same pins. Share it across workers and worktrees. Use an empty output directory for each clean replay. The project outputs are separate from the package root.
 
 ```sh
 python3 verification/lean437/check.py --help
 python3 verification/lean437/check.py cylinder --plan
-python3 verification/lean437/check.py cylinder --prepare --package-root .lake/port437 --out .lake/cylinder-1
-python3 verification/lean437/check.py rotor --package-root .lake/port437 --out .lake/rotor-1
+python3 verification/lean437/check.py cylinder --package-root "$ERH_LEAN437_ROOT" --out .lake/cylinder-1
+python3 verification/lean437/check.py rotor --package-root "$ERH_LEAN437_ROOT" --out .lake/rotor-1
 ```
+
+Set `ERH_LEAN437_ROOT` to the directory that contains the prepared `.lake/packages` tree. On the local ERH workstation see [the shared build instructions](../../AGENTS.md). On a new machine with no compatible store, choose a new absolute path outside the worktrees and add `--prepare` to the first build only. A direct import path shares the files without copying them. Any second name created by a hardlink must also be treated as immutable.
 
 The runner resolves the Lake source owners and [standalone proof groups](scopes/). It checks the compiler hash and package revisions, builds into an empty directory and replays the declarations in Lean. It rejects placeholders, project axioms and loaded modules under `OAI` or `OpenAI`. The report lists paths, hashes, timings and dependencies. The logs include the loaded modules and public theorem names.
 
