@@ -53,6 +53,8 @@ The audit exports the dependency closure of the public theorem roots. It require
 
 ## Source boundaries
 
+The [joint replay of 126 historical targets](../target-replay-437/README.md) includes a source inventory, pinned port changes and the four independent replays for names with alternate proof bodies. Its [list of excluded targets](../target-replay-437/outside.tsv) distinguishes the four waiting for the compact Dirichlet proof from the 26 requiring generated proofs.
+
 * [DottieCoordinates](../../lean-ideal73/DottieCoordinates.lean) gives the factorial phase and the marked height a single set of declarations. The calibration uses the disk center without importing the entire quartic zero calculation.
 * [LiuPhase](../liu-cylinder/LiuPhase.lean) proves the exponent identity with the project's Gaussian transform. [LiuDottieTurns](../liu-cylinder/LiuDottieTurns.lean) uses it for the full turn, half turn, shifted center and mesh estimate.
 * [CylinderTwistPaint](../cylinder-painting-research/CylinderTwistPaint.lean) supplies the original quaternion identities to the rotor and to the historical field comparison. [LiuClassSum](../liu-cylinder/LiuClassSum.lean) groups Frobenius powers and records the equivalence of the two prime estimates.
