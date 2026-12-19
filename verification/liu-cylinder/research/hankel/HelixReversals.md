@@ -47,3 +47,5 @@ $$
 The [positive lower bound](HelixSign.md) for $G_d(m)$ is strict for $d\ge1$. That is the step that rules out every tie from the third axis on.
 
 The [Lean scope](../../../lean437/scopes/helix-reversals.json) checks the general statements. The [finite test](../prime-lists/helix_census.py) compares 1,296 pairs of dimension and half-height, including 147 two-axis ties and 324 reversal majorities.
+
+[How close can a reversal be?](HelixMargin.md) gives the sharp margin and characterizes every result decided by one grid.

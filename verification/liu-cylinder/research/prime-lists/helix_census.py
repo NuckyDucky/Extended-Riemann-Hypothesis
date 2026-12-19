@@ -209,6 +209,30 @@ def check_switch():
     print(f"{cases} comparisons, {ties} two-axis ties, {reversed_cases} flip majorities")
 
 
+def check_margin():
+    """Compare the sharp bound with an enumeration of complete grids."""
+    cases = sharp = decided_by_one = 0
+    for d, n in product(range(3, 6), range(1, 217)):
+        m = n
+        while m % 3 == 0:
+            m //= 3
+        factors = list(factor(m))
+        thin = all(p % 3 == 2 and k == 1 for p, k in factors)
+        delta, total = agreement(d, n)
+        floor = tuples(m, d-2)
+        assert abs(delta) >= floor
+        assert (abs(delta) == floor) == thin
+        assert (abs(delta) == 1) == (thin if d == 3 else m == 1)
+        if thin:
+            r = len(factors)
+            assert total == (d+2)**r and delta == (2-d)**r
+        cases += 1
+        sharp += thin
+        decided_by_one += abs(delta) == 1
+    assert [agreement(d, 110) for d in range(3, 6)] == [(-1, 125), (-8, 216), (-27, 343)]
+    print(f"{cases} margins, {sharp} sharp, {decided_by_one} decided by one")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -261,5 +285,6 @@ if __name__ == "__main__":
     check_origin()
     check_redistribution()
     check_switch()
+    check_margin()
     check_visits()
     check_words()
