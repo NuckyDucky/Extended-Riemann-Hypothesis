@@ -53,7 +53,9 @@ The audit exports the dependency closure of the public theorem roots. It require
 
 ## Source boundaries
 
-The [joint replay of 126 historical targets](../target-replay-437/README.md) includes a source inventory, pinned port changes and the four independent replays for names with alternate proof bodies. Its [list of excluded targets](../target-replay-437/outside.tsv) distinguishes the four waiting for the compact Dirichlet proof from the 26 requiring generated proofs.
+The [joint replay of 126 historical targets](../target-replay-437/README.md) includes a source inventory, pinned port changes and the four independent replays for names with alternate proof bodies. Its [list of excluded targets](../target-replay-437/outside.tsv) distinguishes four entries waiting for the compact Dirichlet proof from 26 entries whose original imports led to generated proofs.
+
+The [isolated Liu replay](../liu-cylinder/replay-437/README.md) covers **14 more complete entry files** by selecting the required declarations from 18 supporting files. All **140 of 156** covered entries loaded together and passed the declaration comparison. The kernel replays cover 126 and 14 separately. The remaining 16 entries comprise the four compact Dirichlet targets and twelve discriminant-23 targets. The historical imports are separate from the [independent cylinder checks](../liu-cylinder/independence/README.md).
 
 * [DottieCoordinates](../../lean-ideal73/DottieCoordinates.lean) gives the factorial phase and the marked height a single set of declarations. The calibration uses the disk center without importing the entire quartic zero calculation.
 * [LiuPhase](../liu-cylinder/LiuPhase.lean) proves the exponent identity with the project's Gaussian transform. [LiuDottieTurns](../liu-cylinder/LiuDottieTurns.lean) uses it for the full turn, half turn, shifted center and mesh estimate.
