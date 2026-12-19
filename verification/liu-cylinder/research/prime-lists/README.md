@@ -1,0 +1,31 @@
+# A prime-cylinder test for the splitting field of $X^3-X-1$
+
+I start from the interval problem in [Baiying Liu's Theorem 12.2](https://arxiv.org/pdf/2612.28560#page=42). For this cubic a prime has one of three unramified splitting types. My first question was how much of a list of intervals I could recover by sliding a window along the primes.
+
+## Recovering the list
+
+At each separation I use the same prime window over the rational field, the quadratic field of discriminant $-23$ and the splitting field. Once I restore the prime squares, those three readings give an estimate for the optimal list constant $C(T)$ with a bounded additive error. If I restrict the normalized heights to the dyadic list of [Direct](Direct.md), the resulting supremum $D_2(T)$ satisfies
+
+$$
+D_2(T)-O(1)\le C(T)\le\frac{11}{8}D_2(T)+O(1).
+$$
+
+The [prime-square calculation](PrimeLists.md) explains why omitting the square term can cost a quantity of order $T$. [Prime contacts](PrimeContacts.md) reduce the choice of starts to finitely many trees at each fixed horizon, with the explicit change of horizon and comparison factor given there.
+
+For $K=23$ and width $1/10$, [the first positive lists](FirstContact.md) already distinguish the full problem from two intervals. The limiting ratio at onset is $4/3$. Only the prime 29 contributes there.
+
+## A single sequence of prime sums
+
+Let $\mathcal P$ consist of primes at which the cubic has three distinct roots. Define
+
+$$
+d_n=\frac1{n^6}\sum_{\substack{p<n^4\\p\in\mathcal P}}(n^4-p)\log p-\frac{n^2}{12}.
+$$
+
+The [triangle argument](Triangle.md) gives the equivalence between $C(T)=o(T)$ and $d_n<-1/6$ for every sufficiently large integer $n$. It uses the analytic implications of Theorem 12.2 and the known factorization for this field. The finite certificate covers all integers $2\le n\le50$ and the intervening real cutoffs.
+
+The [positive average](PositiveAverage.md) bounds all three smoothed channels and gives equality on the all-prime three-cycle channel. It also gives [placements of the sharp intervals](Placement.md) with small excess. The [half-step paint](Paint.md) preserves the growing modes lost by that average. On the [fourth-power samples](FourthSamples.md) the first average has signed limit $-4/9$. Averages below the threshold still allow exceptional large samples.
+
+**Open estimate.** Can the prime sum itself give the upper bound on every sufficiently late sample? The separate [bounded-height argument](../hankel/s3-height/README.md) proves a uniform result on an expanding family of polynomial tests for this same field. Its coefficient restriction still matters.
+
+See [the checks](Checks.md) for the exact scope of the Lean proofs, rational certificates and numerical comparisons.

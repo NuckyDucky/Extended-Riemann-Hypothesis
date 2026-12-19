@@ -4,6 +4,8 @@ The page numbers below refer to Baiying Liu, *Two alternative proofs of Artin ho
 
 The [pages 1–100 proofs](../early/README.md) share the same corner map. The finite volume comparison there is equivalent to a signed crossing bound in the supplied network. The size of those crossings remains an input.
 
+The [prime-list calculations](prime-lists/README.md) apply the three readings to the splitting field of the cubic of discriminant −23. The [common cutoff](hankel/CommonCutoff.md) compares the finite polynomial test with Newton moments and recovery area on a fixed field.
+
 ## What inserting a corner measures
 
 Write T and R for the existing turn and reverse turn in [CylinderCornerInteraction](../../cylinder-painting-research/CylinderCornerInteraction.lean). The product in either order is 36. [LiuBetween](LiuBetween.lean) proves that TqR = RqT precisely when the imaginary coordinates of the integral quaternion q are (a, a, −a). All the combined interaction marks satisfy this condition. The three original corners give the following table.
