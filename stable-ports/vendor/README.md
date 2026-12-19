@@ -1,20 +1,22 @@
 # Rebuilding historical dependencies on Lean 4.37
 
-These are source ports for the [finite-grid comparison](../../verification/finite-grid-437/README.md). I keep the original files intact and apply edits in a separate output directory. The [cylinder checker](../../verification/lean437/README.md) runs independently and still excludes the OpenAI namespace.
+These source ports support the [finite-grid comparison](../../verification/finite-grid-437/README.md) and the wider historical library. I keep the original files intact and apply edits in a separate output directory. The [cylinder checker](../../verification/lean437/README.md) runs independently and still excludes the OpenAI namespace.
 
 | Group | Sources | Changed | Public theorems | Replayed declarations |
 | --- | ---: | ---: | ---: | ---: |
 | [Class field theory](class-field-theory/README.md) | 1,030 | 170 | 12,996 | 29,166 |
 | [Additional local definitions](class-field-theory/local.txt) | 3 | 0 | 2 | 12 |
 | [OpenAI math](openai-math/README.md) | 798 | 53 | 12,605 | 29,910 |
+| [GRH compact library](grh-compact/README.md) | 300 | 164 | 5,063 | 17,754 |
 
-These counts are from local source compilation, joint root imports and kernel replay on Lean 4.37.0. The first group contains all 1,028 class field theory modules in the historical import list, plus `RayClassSubgroupExistence` and `RayClassFieldReciprocity`. The three local definitions form a separate chain. The counts describe imported source groups. They are not counts of dependencies used by the final proof term.
+These counts are from local source compilation, joint root imports and kernel replay on Lean 4.37.0. The first group contains all 1,028 class field theory modules in the historical import list, plus `RayClassSubgroupExistence` and `RayClassFieldReciprocity`. The three local definitions form a separate chain. The GRH compact row covers 300 of the 573 archived library modules. Each row counts an import closure. The final proof term can use a smaller subset.
 
 ## Repeat the checks
 
 Use Python 3.11 or later and the [pinned compiler and packages](../../verification/lean437/README.md). Run from the repository root. Set `PACKAGES` to the existing directory containing `.lake/packages` for this revision. The runner checks the pinned commits and reuses the package build without creating a new Lake workspace. Choose a fresh output path for each build.
 
 ```sh
+python -I -B stable-ports/vendor/check.py grh-compact --package-root "$PACKAGES" --out grh-437
 python -I -B stable-ports/vendor/check.py local-definitions --package-root "$PACKAGES" --out local-437
 python -I -B stable-ports/vendor/check.py class-field-theory --package-root "$PACKAGES" --out class-437
 python -I -B stable-ports/vendor/check.py openai-math --stage "$GRID/src" --package-root "$PACKAGES" --out oai-437

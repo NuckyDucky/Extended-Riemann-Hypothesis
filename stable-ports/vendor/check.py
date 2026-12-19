@@ -21,7 +21,9 @@ def sha(data):
 
 def load_sources(group, stage):
     folder = HERE / ("class-field-theory" if group == "local-definitions" else group)
-    spec = importlib.util.spec_from_file_location("overlay", folder / "materialize.py")
+    # Both historical libraries use the same exact, zero-context patch format.
+    engine = HERE / "class-field-theory" if group == "grh-compact" else folder
+    spec = importlib.util.spec_from_file_location("overlay", engine / "materialize.py")
     overlay = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(overlay)
     if group == "openai-math":
@@ -30,6 +32,20 @@ def load_sources(group, stage):
         edits = overlay.sources(stage)
         vendor = None
         expected = 798
+    elif group == "grh-compact":
+        vendor = ROOT / "vendor/grh-compact/src"
+        overlay.HERE, overlay.VENDOR = folder, vendor
+        edits = overlay.sources()
+        expected = 300
+        # Pin the unchanged sources too. Every module must appear in exactly one index.
+        unchanged = {}
+        for row in (folder / "unchanged.tsv").read_text(encoding="utf-8").splitlines():
+            name, digest = row.split("\t")
+            if name in unchanged or name in edits:
+                raise ValueError(f"Duplicate source record for {name}")
+            unchanged[name] = digest
+        if len(unchanged) + len(edits) != expected:
+            raise ValueError("Incomplete source indices")
     elif group == "local-definitions":
         edits = {}
         vendor = overlay.VENDOR
@@ -58,6 +74,8 @@ def load_sources(group, stage):
             data = (vendor / rel).read_text(encoding="utf-8").encode("utf-8")
         else:
             raise ValueError(f"Unlisted dependency {name}")
+        if group == "grh-compact" and name not in edits and sha(data) != unchanged.get(name):
+            raise ValueError(f"Unreviewed library dependency {name}")
         for line in base.IMPORT.findall(data.decode("utf-8-sig")):
             for dependency in line.split("--", 1)[0].split():
                 if dependency != "all":
@@ -141,7 +159,7 @@ def build_group(group, roots, order, packages, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["class-field-theory", "local-definitions", "openai-math"])
+    parser.add_argument("group", choices=["class-field-theory", "local-definitions", "openai-math", "grh-compact"])
     parser.add_argument("--stage", type=Path, help="Historical grid source folder containing OAI/")
     parser.add_argument("--plan", action="store_true", help="Verify hashes and print the source order")
     parser.add_argument("--package-root", type=Path, default=ROOT)
