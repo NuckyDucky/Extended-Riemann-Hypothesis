@@ -555,6 +555,36 @@ def check_phase_cost():
     print("Half-heights 1 to 1000 and all 16 fixed costs checked.")
 
 
+def check_axis_capacity():
+    """Balanced sets of visits separate all ordered pairs of axes."""
+    from itertools import combinations
+    from helix_colors import shapes
+
+    for m in range(2, 11):
+        words = [sum(1 << a for a in s) for s in combinations(range(m), m//2)]
+        full = (1 << m) - 1
+        assert len(set(words)) == len(words) == comb(m, m//2)
+        assert all(0 < x < full for x in words)
+        assert all(x & ~y for x in words for y in words if x != y)
+        # Check the actual attainable patterns at half-height six
+        # for the first five complete layers.
+        if m <= 6:
+            d = len(words)
+            seen = set()
+            for factors in shapes(6, d):
+                visits = full
+                u = tuple(a % 3 for a in factors[:-1])
+                for a, word in zip(u, words, strict=True):
+                    if a == 0:
+                        visits &= word
+                    elif a == 2:
+                        visits &= full ^ word
+                assert visits
+                seen.add(u)
+            assert len(seen) == 1 + 2*d + d*(d-1)
+    print("All ordered pairs checked for 2 to 10 visits, up to 252 axes.")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -615,5 +645,6 @@ if __name__ == "__main__":
     check_adaptive()
     check_forward()
     check_phase_cost()
+    check_axis_capacity()
     check_visits()
     check_words()

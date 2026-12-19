@@ -13,7 +13,7 @@ Take the same unnamed ellipse at each visit. You know its starting height $A+2B=
 
 For example, $N=6$ needs three fixed visits. Moving to $N=12$ still costs three. One more factor of 2 takes $N$ to 24 and raises the cost to four. Starting instead at $N=12$ and multiplying by 3 takes $N$ to 36 and raises the cost to five. All four heights need just two visits when the second choice can [depend on the first count](HelixForward.md).
 
-The [fixed minimum theorem](HelixFixedCost.lean) applies to every list of three axes satisfying [independence](HelixMarks.lean). It counts possible **functions**. Different starts or labels can give the very same function. The result also says that if a particular pair of locations succeeds, there exists a single location that succeeds. The single location can be somewhere else.
+The [fixed minimum theorem](HelixFixedCost.lean) applies to every list of three axes satisfying [independence](EllipseTower.lean). It counts possible **functions**. Different starts or labels can give the very same function. The result also says that if a particular pair of locations succeeds, there exists a single location that succeeds. The single location can be somewhere else.
 
 ## Which patterns can occur?
 
@@ -46,3 +46,5 @@ Adding more factors preserves these lower bounds. The [matching designs and boun
 [Three-axis reduction](HelixDigitCube.lean) · [Lean scope](../../../lean437/scopes/helix-fixed-cost.json) · [Independent enumeration](../prime-lists/helix_census.py)
 
 The enumeration generates patterns from actual ordered divisors for $1\le N\le1000$ on three axes and for $1\le N\le120$ on one through five axes. It searches the 27 possible phases directly for each of the sixteen table cells. The general result follows from the Lean proofs.
+
+[Six visits, twenty axes](HelixCapacity.md) holds the height at 12 and varies the number of axes. It gives the exact fixed capacity and arbitrarily large gaps from the two adaptive visits.
