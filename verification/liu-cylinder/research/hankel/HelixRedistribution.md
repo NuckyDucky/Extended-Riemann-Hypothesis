@@ -39,3 +39,5 @@ The eligible divisors all divide $m$. The [complement map](HelixComplementSign.l
 These formulas give the two totals. To see which individual grids reverse their signs we must keep the two readings paired.
 
 The [Lean scope](../../../lean437/scopes/helix-redistribution.json) contains the proof. The [finite tests](../prime-lists/helix_census.py) compare the two counts at 1,080 pairs of dimension and height.
+
+[Pair the readings on each grid](HelixReversals.md) to see why reversals can first win at three axes.

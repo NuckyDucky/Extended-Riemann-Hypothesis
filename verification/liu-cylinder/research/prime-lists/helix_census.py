@@ -168,6 +168,47 @@ def check_redistribution():
     print(f"{total} redistributions, {same} keep the sign order, {swapped} swap it")
 
 
+@lru_cache(None)
+def agreement(d, n):
+    """Positive products minus negative products on the same grids."""
+    counts = Counter()
+    for state in patterns(n, d):
+        a, b = reading(state, (0,)*d)
+        value = (a-b)*state[1]
+        counts[(value > 0) - (value < 0)] += 1
+    return counts[1] - counts[-1], counts[1] + counts[-1]
+
+
+def check_switch():
+    cases = ties = reversed_cases = 0
+    for d, n in product(range(6), range(1, 217)):
+        m = n
+        while m % 3 == 0:
+            m //= 3
+        margin, visible = agreement(d, n)
+        assert (margin, visible) == agreement(d, m)
+        assert visible == tuples(m, d+2)
+        if d:
+            assert margin == sum((0, 1, -1)[t % 3]*agreement(d-1, n//t)[0]
+                                 for t in divisors(n))
+        if d < 2:
+            assert margin > 0
+        if d == 2:
+            assert margin == sum(observed(0, t)[0]*observed(0, m//t)[0]
+                                 for t in divisors(m))
+            assert (margin == 0) == any(p % 3 == 2 and k % 2 for p, k in factor(m))
+            ties += margin == 0
+        if d >= 2:
+            assert (0, 1, -1)[m % 3]*margin >= observed(d-2, m)[0] >= 0
+        if d >= 3:
+            assert (0, 1, -1)[m % 3]*margin > 0
+        reversed_cases += margin < 0
+        cases += 1
+    assert [agreement(d, 54) for d in range(1, 4)] == [(1, 3), (0, 4), (-1, 5)]
+    assert agreement(2, 10) == (0, 16) and agreement(3, 10) == (1, 25)
+    print(f"{cases} comparisons, {ties} two-axis ties, {reversed_cases} flip majorities")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -219,5 +260,6 @@ if __name__ == "__main__":
     check_bands()
     check_origin()
     check_redistribution()
+    check_switch()
     check_visits()
     check_words()
