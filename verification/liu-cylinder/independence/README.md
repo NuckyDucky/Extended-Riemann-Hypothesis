@@ -1,6 +1,6 @@
 # What the cylinder proofs use
 
-I traced the [210 selected theorems](claims.txt) about the prime helix, ellipse counts, prime windows, height lists and full turns. I wanted to know both what each theorem assumes and which earlier proofs it actually calls.
+I traced the [222 selected theorems](claims.txt) about the prime helix, ellipse counts, prime windows, height lists and full turns. I wanted to know both what each theorem assumes and which earlier proofs it actually calls.
 
 For example, [TurnPulse.sublinear](../research/hankel/TurnLink.lean) assumes symmetric weights, a width in $(0,1/10]$, a density limit and an upper bound of $o(T)$ for the signed triangle lists. It transfers that bound to the original centered lists. [The calculation](../research/hankel/TurnStack.md) gives the arithmetic interpretation and identifies the remaining estimate. The [printed statements](statements.txt) include the hypotheses even where the result uses only standard Lean axioms.
 
@@ -16,12 +16,14 @@ The [amplitude comparison](../research/hankel/HelixBands.md) pairs the two signs
 
 The [initial reading](../research/hankel/HelixOrigin.md) counts grids by the sign at offset zero. Its three analytic declarations use the same checked Mathlib facts as the corresponding residual series, order and product identities. The audit verifies each list separately.
 
+[The two sign populations](../research/hankel/HelixRedistribution.md) follow from pairing complementary divisors after removing the powers of three. The comparison and the sign of the initial majority are finite statements.
+
 ## Two checks I keep separate
 
 * **Kernel replay** checks the formal proofs. The [4.37 verifier](../../lean437/README.md) runs this on the selected project modules. For example, the [turn-stack group](../../lean437/scopes/turn-stack.json) replays 87 project modules containing 2,405 declarations.
 * **Dependency review** follows types and bodies from the selected theorems through the private proof data, including upstream declarations. [Trace.lean](Trace.lean) records the edges. [verify.py](verify.py) checks the import list, source digests, exact printed statements up to spacing, axiom reports, graph reachability and [counts](review.json). It flags unfamiliar axioms and names associated with the historical proof, line hypotheses, tensor or spectral arguments. A flagged dependency gives a path from a claim.
 
-The 202 project modules in [the source list](sources.json) supply the imports. The actual dependency walk reaches 1,783 declarations from 132 of those modules. Including upstream code, it reaches 60,381 declarations. The axiom set is `Classical.choice`, `Quot.sound` and `propext`.
+The 207 project modules in [the source list](sources.json) supply the imports. The actual dependency walk reaches 1,823 declarations from 137 of those modules. Including upstream code, it reaches 60,424 declarations. The axiom set is `Classical.choice`, `Quot.sound` and `propext`.
 
 The [review](review.json) lists exactly which of eleven Mathlib facts each listed analytic claim uses. These comprise the zeta definition, its completed version, zero-parameter Hurwitz identities, the convergent series and regularity away from the pole. Here “zero parameter” means evaluation at parameter 0. None of these facts asserts a location for a zero. Each other claim must reach an empty set of these facts, even when its proof shares a helper with an analytic one. The check also matches the owner and kind of every listed declaration and follows its dependencies. [Regression cases](test_guard.py) cover leakage through a shared helper, a new line hypothesis, a changed owner, an unexpected axiom and the message Lean prints for a proof using no axioms.
 

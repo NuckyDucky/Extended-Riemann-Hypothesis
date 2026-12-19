@@ -142,6 +142,32 @@ def check_origin():
         assert sum(v for u, v in raw.items() if u) == d + 2
 
 
+def check_redistribution():
+    total = swapped = same = 0
+    for d, n in product(range(5), range(1, 217)):
+        m, k = n, 0
+        while m % 3 == 0:
+            m //= 3
+            k += 1
+        sign = (0, 1, -1)[m % 3]
+        split = comb(d+k, d)
+        first, later = Counter(), Counter()
+        for state in patterns(n, d):
+            a, b = reading(state, (0,)*d)
+            first[(a > b) - (a < b)] += 1
+            c = state[1]
+            later[(c > 0) - (c < 0)] += 1
+        for e in [-1, 1]:
+            assert later[sign*e] == split * first[e]
+        assert first[0] - later[0] == (split - 1) * (first[1] + first[-1])
+        if d:
+            assert sign * (first[1] - first[-1]) > 0
+        same += sign == 1
+        swapped += sign == -1
+        total += 1
+    print(f"{total} redistributions, {same} keep the sign order, {swapped} swap it")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -192,5 +218,6 @@ if __name__ == "__main__":
     check_excess()
     check_bands()
     check_origin()
+    check_redistribution()
     check_visits()
     check_words()

@@ -1909,3 +1909,154 @@ FieldTarget.CylinderThesis.Ellipse.Corners.Census.sign_product : ∀ (d : ℕ) (
 'FieldTarget.CylinderThesis.Ellipse.Corners.Census.sign_product' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.residual_union : ∀ {N : ℕ} {e : ℤ} (d : ℕ),
+  0 < N →
+    e = 1 ∨ e = -1 →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.subsetMarks d N
+          (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e) =
+        ⋃ t ∈ ↑(FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign N e),
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.fixedClass d (N / t) t
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.residual_union' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.origin_union : ∀ {N : ℕ} {e : ℤ} (d : ℕ),
+  0 < N →
+    e = 1 ∨ e = -1 →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.rawMarks d N
+          (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e) =
+        ⋃ t ∈ ↑(FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign N e),
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.startClass d (N / t) t
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.origin_union' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.residual_sum : ∀ {N : ℕ} {e : ℤ} (d : ℕ),
+  0 < N →
+    e = 1 ∨ e = -1 →
+      (FieldTarget.CylinderThesis.Ellipse.Corners.Census.subsetMarks d N
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e)).ncard =
+        ∑ t ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign N e,
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.equalCount d (3 * (N / t))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.residual_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.origin_sum : ∀ {N : ℕ} {e : ℤ} (d : ℕ),
+  0 < N →
+    e = 1 ∨ e = -1 →
+      (FieldTarget.CylinderThesis.Ellipse.Corners.Census.rawMarks d N
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e)).ncard =
+        ∑ t ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign N e,
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.equalCount d (3 * t)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.origin_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.sign_without_three : ∀ {m : ℕ} {e : ℤ} (k : ℕ),
+  0 < m →
+    e = 1 ∨ e = -1 →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign (3 ^ k * m) e =
+        FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign m e
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.sign_without_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.complement_mem : ∀ {m t : ℕ} {e : ℤ},
+  0 < m →
+    e = 1 ∨ e = -1 →
+      t ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign m e →
+        m / t ∈
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign m
+            (FieldTarget.CylinderThesis.Ellipse.Corners.chi m * e)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.complement_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.floor_scale : ∀ {t : ℕ} (d k : ℕ),
+  0 < t →
+    ¬3 ∣ t →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.equalCount d (3 * (3 ^ k * t)) =
+        FieldTarget.CylinderThesis.Ellipse.Corners.Census.bin d k *
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.equalCount d (3 * t)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.floor_scale' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.factor_swap : ∀ {m : ℕ} {e : ℤ} (d k : ℕ),
+  0 < m →
+    ¬3 ∣ m →
+      e = 1 ∨ e = -1 →
+        ∑
+            t ∈
+              FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign m
+                (FieldTarget.CylinderThesis.Ellipse.Corners.chi m * e),
+            FieldTarget.CylinderThesis.Ellipse.Corners.Census.equalCount d (3 * (3 ^ k * m / t)) =
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.bin d k *
+            ∑ t ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.factorsOfSign m e,
+              FieldTarget.CylinderThesis.Ellipse.Corners.Census.equalCount d (3 * t)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.factor_swap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.redistribute : ∀ {m : ℕ} {e : ℤ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          e = 1 ∨ e = -1 →
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.shade ps (3 ^ k * m)
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.chi m * e))).ncard =
+              FieldTarget.CylinderThesis.Ellipse.Corners.Census.bin ps.length k *
+                (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps (3 ^ k * m)
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e)).ncard
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.redistribute' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.initial_reduced : ∀ {m : ℕ} {ps : List ℕ} {e : ℤ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          e = 1 ∨ e = -1 →
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps (3 ^ k * m)
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.chi m * e))).ncard =
+              (FieldTarget.CylinderThesis.Ellipse.Corners.Census.shade ps m
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e)).ncard
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.initial_reduced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.reduced_majority : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    0 < ps.length →
+      ∀ (k : ℕ),
+        0 < m →
+          ¬3 ∣ m →
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps (3 ^ k * m)
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                    (-FieldTarget.CylinderThesis.Ellipse.Corners.chi m))).ncard <
+              (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps (3 ^ k * m)
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.chi m))).ncard
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.reduced_majority' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.initial_law : ∀ {N : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    0 < ps.length →
+      0 < N →
+        ∃ k m,
+          0 < m ∧
+            ¬3 ∣ m ∧
+              N = 3 ^ k * m ∧
+                (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps N
+                        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                          (-FieldTarget.CylinderThesis.Ellipse.Corners.chi m))).ncard <
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps N
+                        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                          (FieldTarget.CylinderThesis.Ellipse.Corners.chi m))).ncard ∧
+                  ∀ (e : ℤ),
+                    e = 1 ∨ e = -1 →
+                      (FieldTarget.CylinderThesis.Ellipse.Corners.Census.shade ps N
+                            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone
+                              (FieldTarget.CylinderThesis.Ellipse.Corners.chi m * e))).ncard =
+                        FieldTarget.CylinderThesis.Ellipse.Corners.Census.bin ps.length k *
+                          (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstSet ps N
+                              (FieldTarget.CylinderThesis.Ellipse.Corners.Census.tone e)).ncard
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.initial_law' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

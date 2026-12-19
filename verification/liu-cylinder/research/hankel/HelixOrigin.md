@@ -50,3 +50,5 @@ $$
 The [product and order formulas](HelixTranspose.lean) give $\mathcal R_d\mathcal G_d=(\zeta L)^{d+2}$ for the continued expressions. Away from $s=1$, the order of $\mathcal R_d$ is the order of $\zeta$ plus $d+1$ times the order of $L$. This includes shared zeros, without assuming where the zeros occur.
 
 The [Lean scope](../../../lean437/scopes/helix-origin.json) covers the count, spoke and series. The [enumeration](../prime-lists/helix_census.py) independently checks 720 initial distributions.
+
+[The rule for every height](HelixRedistribution.md) explains when the two columns exchange and gives the exact multiplier.
