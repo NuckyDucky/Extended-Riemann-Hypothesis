@@ -4,7 +4,7 @@
 
 **The triple helix.** Start at 59. Three doublings bring the colors back to their starting positions. Each ellipse has gained four points.
 
-[Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
+[Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Explore the 18 crossings](verification/liu-cylinder/research/hankel/HelixTorus.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
 
 ## Lean 4.37 revision
 
