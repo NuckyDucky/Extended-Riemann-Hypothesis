@@ -233,6 +233,61 @@ def check_margin():
     print(f"{cases} margins, {sharp} sharp, {decided_by_one} decided by one")
 
 
+def slot_state(k, v):
+    from helix_colors import chi
+    c, b, *x = v
+    return (*x, 3**k*b*c), 2*3**k*b*chi(c)
+
+
+def check_slots():
+    """Compare all ordered assignments with the grids having two readable signs."""
+    from helix_colors import chi, shapes
+    cases = verified = 0
+    for d, n in product(range(5), range(1, 121)):
+        k, m = 0, n
+        while m % 3 == 0:
+            k, m = k+1, m//3
+        direct = set()
+        for state in patterns(n, d):
+            a, b = reading(state, (0,)*d)
+            if (a-b)*state[1]:
+                direct.add(state)
+        lifted = set()
+        openings = Counter()
+        by_scale = {}
+        for v in shapes(m, d+1):
+            state = slot_state(k, v)
+            assert state not in lifted
+            lifted.add(state)
+            amplitude = 2*3**k*v[1]
+            a, b = reading(state, (0,)*d)
+            assert state[1] == amplitude*chi(v[0])
+            assert a-b == amplitude*chi(m)*chi(v[1])
+            openings[a, b] += 1
+            assert by_scale.setdefault(v[1], (a, b)) == (a, b)
+            for j in range(d+1):
+                swap = v[:j]+(v[j+1], v[j])+v[j+2:]
+                assert slot_state(k, swap) in direct
+            verified += 1
+        assert direct == lifted
+        assert len(openings) == len(by_scale) == len(divisors(m))
+        assert all(openings[pair] == tuples(m//t, d+1) for t, pair in by_scale.items())
+        cases += 1
+    before, after = slot_state(0, (2, 5, 11, 1, 1)), slot_state(0, (1, 5, 11, 2, 1))
+    assert reading(before, (0, 0, 0)) == reading(after, (0, 0, 0)) == (80, 70)
+    assert before[1] == -10 and after[1] == 10
+    # Independent integer discriminant counts for both openings and the next tripling.
+    from helix_corners import counts
+    for state, u, tail in ((before, 1, 13), (after, 3, 1)):
+        residual = 59**4*tail
+        a, b = counts(residual)
+        assert a-b == state[1]
+        start = 2**10*u*residual
+        for j in (0, 1):
+            assert counts(start*3**j) == reading(state, (0, j, 0))
+    print(f"{verified} distinct readable grids in {cases} slot comparisons")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -286,5 +341,6 @@ if __name__ == "__main__":
     check_redistribution()
     check_switch()
     check_margin()
+    check_slots()
     check_visits()
     check_words()

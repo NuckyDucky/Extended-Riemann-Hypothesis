@@ -48,3 +48,5 @@ $$
 The first inequality keeps the term at $t=1$. Every second factor is positive. For a prime $p\equiv1\pmod3$ the term at $t=p$ contributes since $G_0(p)=2$. For $p\equiv2\pmod3$ a repeated factor contributes at $t=p^2$ since $G_0(p^2)=1$. If neither occurs, every divisor greater than one has zero first factor. The remaining term attains its lower bound. Finally, $\tau_1(m)=1$ for all $m$, whereas $\tau_j(m)>1$ for $j\ge2$ and $m>1$. This is the change between three and four axes.
 
 The [Lean scope](../../../lean437/scopes/helix-margin.json) ends at the two cardinalities of sets of grids. The [finite check](../prime-lists/helix_census.py) enumerates all grids for $3\le d\le5$ and $1\le N\le216$. Of the 648 cases, 234 attain the bound and 88 have a margin of one.
+
+[How many grids have the same opening?](HelixSlots.md) identifies the two hidden factors and counts all the grids at each opening.

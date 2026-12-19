@@ -2335,3 +2335,202 @@ FieldTarget.CylinderThesis.Ellipse.Corners.Census.sign_product : ∀ (d : ℕ) (
 'FieldTarget.CylinderThesis.Ellipse.Corners.Census.grid_two_powers' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_member : ∀ {d m : ℕ} (k : ℕ) {v : Fin (d + 2) → ℕ},
+  v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (d + 2) m →
+    FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotMark k v ∈
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.marks d (3 ^ k * m)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_member' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.units_of_slots : ∀ {m : ℕ},
+  ¬3 ∣ m →
+    ∀ {q : ℕ} {v : Fin q → ℕ},
+      v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments q m →
+        ∀ (i : Fin q),
+          FieldTarget.CylinderThesis.Ellipse.Corners.chi (v i) = 1 ∨
+            FieldTarget.CylinderThesis.Ellipse.Corners.chi (v i) = -1
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.units_of_slots' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slots_inj : ∀ {d m : ℕ} (k : ℕ),
+  0 < m →
+    ¬3 ∣ m →
+      Set.InjOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotMark k)
+        (FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (d + 2) m)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slots_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_live : ∀ {d m : ℕ} (k : ℕ),
+  0 < m →
+    ¬3 ∣ m →
+      ∀ {v : Fin (d + 2) → ℕ},
+        v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (d + 2) m →
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotMark k v ∈
+            FieldTarget.CylinderThesis.Ellipse.Corners.Census.litMarks d (3 ^ k * m)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_fill : ∀ {d m : ℕ} (k : ℕ)
+  {r : FieldTarget.CylinderThesis.Ellipse.Corners.Census.Mark d},
+  r ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.litMarks d (3 ^ k * m) →
+    ∃ v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (d + 2) m,
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotMark k v = r
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_image : ∀ {m : ℕ} (d k : ℕ),
+  0 < m →
+    ¬3 ∣ m →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotMark k ''
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (d + 2) m =
+        FieldTarget.CylinderThesis.Ellipse.Corners.Census.litMarks d (3 ^ k * m)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_image' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.lit_image : ∀ {N : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    0 < N →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Census.draw N ''
+          FieldTarget.CylinderThesis.Ellipse.Corners.Census.litMarks ps.length N =
+        FieldTarget.CylinderThesis.Ellipse.Corners.Census.pairedSet ps N fun x => x ≠ 0
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.lit_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_bijection : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m)
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m)
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.pairedSet ps (3 ^ k * m) fun x => x ≠ 0)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_bijection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.amplitude_pos : ∀ {d m : ℕ} (k : ℕ) {v : Fin (d + 2) → ℕ},
+  v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (d + 2) m →
+    0 < m → 0 < FieldTarget.CylinderThesis.Ellipse.Corners.Census.amplitude k v
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.amplitude_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_signs : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          ∀ {v : Fin (ps.length + 2) → ℕ},
+            v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m →
+              FieldTarget.CylinderThesis.Ellipse.Corners.Census.color
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m v) =
+                  FieldTarget.CylinderThesis.Ellipse.Corners.Census.amplitude k v *
+                    FieldTarget.CylinderThesis.Ellipse.Corners.chi (v 0) ∧
+                FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstDiff
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m v) =
+                  FieldTarget.CylinderThesis.Ellipse.Corners.Census.amplitude k v *
+                      FieldTarget.CylinderThesis.Ellipse.Corners.chi m *
+                    FieldTarget.CylinderThesis.Ellipse.Corners.chi (Fin.tail v 0)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_signs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_shuffle : ∀ {m q : ℕ} (σ : Equiv.Perm (Fin q)),
+  Set.BijOn (fun v => v ∘ ⇑σ) (FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments q m)
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments q m)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_shuffle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_permute : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          ∀ (σ : Equiv.Perm (Fin (ps.length + 2))),
+            Set.BijOn (fun v => FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m (v ∘ ⇑σ))
+              (FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m)
+              (FieldTarget.CylinderThesis.Ellipse.Corners.Census.pairedSet ps (3 ^ k * m) fun x => x ≠ 0)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_permute' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_window : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          ∀ {v : Fin (ps.length + 2) → ℕ},
+            v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m →
+              ∀ (σ : Equiv.Perm (Fin (ps.length + 2))),
+                have g := FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m (v ∘ ⇑σ);
+                have a := 2 * ↑(3 ^ k * v (σ 1));
+                FieldTarget.CylinderThesis.Ellipse.Corners.Census.color g =
+                    a * FieldTarget.CylinderThesis.Ellipse.Corners.chi (v (σ 0)) ∧
+                  FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstDiff g =
+                    a * FieldTarget.CylinderThesis.Ellipse.Corners.chi m *
+                      FieldTarget.CylinderThesis.Ellipse.Corners.chi (v (σ 1))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_window' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.grid_start_mass : ∀ {N : ℕ} {ps : List ℕ}
+  {g : FieldTarget.CylinderThesis.Ellipse.Corners.Census.GridRead ps.length},
+  g ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.grids ps N → (g 0).1 + 2 * (g 0).2 = 2 * ↑N
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.grid_start_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_abs : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          ∀ {v : Fin (ps.length + 2) → ℕ},
+            v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m →
+              |FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstDiff
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m v)| =
+                2 * 3 ^ k * ↑(v 1)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_first_iff : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          ∀ {u v : Fin (ps.length + 2) → ℕ},
+            u ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m →
+              v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (ps.length + 2) m →
+                (FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m u 0 =
+                    FieldTarget.CylinderThesis.Ellipse.Corners.Census.slotGrid k m v 0 ↔
+                  u 1 = v 1)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.slot_first_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.head_part : ∀ {m q a : ℕ},
+  a ∈ m.divisors →
+    FieldTarget.CylinderThesis.Ellipse.Corners.Census.headPart q m a =
+      {v | v ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments (q + 1) m ∧ v 0 = a}
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.head_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignment_count : ∀ {m : ℕ} (q : ℕ),
+  0 < m →
+    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments q m).Finite ∧
+      ↑(FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignments q m).ncard =
+        FieldTarget.CylinderThesis.Ellipse.Corners.Census.floorCount q m
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.assignment_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.first_pairs : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          Set.BijOn (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstWith ps.length k m) (↑m.divisors)
+            (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstPairs ps (3 ^ k * m))
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.first_pairs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.first_pairs_count : ∀ {m : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m → (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstPairs ps (3 ^ k * m)).ncard = m.divisors.card
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.first_pairs_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Census.opening_count : ∀ {m t : ℕ} {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (k : ℕ),
+      0 < m →
+        ¬3 ∣ m →
+          t ∈ m.divisors →
+            ↑(FieldTarget.CylinderThesis.Ellipse.Corners.Census.withOpening ps (3 ^ k * m)
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.Census.firstWith ps.length k m t)).ncard =
+              FieldTarget.CylinderThesis.Ellipse.Corners.Census.floorCount (ps.length + 1) (m / t)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Census.opening_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Eight openings · Prime cylinder</title>
+<style>
+:root{color-scheme:dark;--bg:#061122;--text:#f6f9ff;--muted:#bbcfdf;--teal:#60f0cf;--rose:#ffa2d3;--gold:#ffdd90;--line:#2c455f;--pad:clamp(18px,4vw,54px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 55% 0,#16334e 0,transparent 60%),var(--bg);color:var(--text);font:17px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:24px var(--pad) 48px}
+nav,header,.flex,.modes,.action,.legend,.counter,.route{display:flex;align-items:center;gap:14px}
+nav{border-bottom:1px solid var(--line);padding-bottom:16px;color:var(--muted);font-weight:600;font-size:15px}
+nav svg{width:32px;height:28px}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{margin-left:auto;text-decoration:none}
+a:hover{text-decoration:underline}
+header{justify-content:space-between;gap:18px;margin:30px 0 24px}
+h1,h2,p{margin:0}
+h1{font:500 clamp(37px,5.1vw,68px)/1.08 Georgia,serif;letter-spacing:-.045em}
+h1 em{white-space:nowrap;color:var(--teal);font-weight:400}
+h2{font-size:20px;letter-spacing:-.018em;font-weight:630}
+header p{margin-top:10px}
+p,.label,small{color:var(--muted)}
+button,select{color:inherit;background:none;border:1px solid var(--line);font:inherit;cursor:pointer;touch-action:manipulation;border-radius:9px}
+button{min-height:43px;padding:8px 14px;font-weight:600;font-size:15px}
+button:hover,select:hover{border-color:#91bfd8;background:#193554}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button[aria-pressed=true]{background:#203f5a;border-color:#6085a2}
+.primary{color:#05221e;background:var(--teal);border-color:var(--teal);font-size:16px;padding:11px 19px}
+.primary:disabled{opacity:.55;cursor:default}.primary:hover{background:#b0ffeb;border-color:#b0ffeb}
+.counter{gap:12px;flex:0 0 auto;border-left:1px solid #4a667e;padding:6px 0 6px 22px}
+.counter b{font:500 50px/1 Georgia,serif;color:var(--gold)}
+.counter span{display:block;font-size:15px;color:var(--muted);line-height:1.4}
+.stage{background:linear-gradient(135deg,#0b2139b3,#08192ed9);border:1px solid #375169;border-radius:18px;overflow:hidden}
+.route{padding:18px 22px;justify-content:space-between;flex-wrap:wrap}
+.modes,.action,.legend{gap:8px;flex-wrap:wrap}
+.modes b{font-size:15px;color:var(--muted);font-weight:520;margin-right:5px}
+#drawing{width:100%;height:clamp(260px,24vw,312px);display:block}
+#drawing text{font:15px system-ui,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+#drawing .tick{fill:#fff;font-weight:650}
+#drawing .hit{cursor:pointer}
+.legend{font-size:14px;color:var(--muted);padding:10px 22px 18px;justify-content:space-between}
+.legend b{font-weight:580}
+.ref{color:var(--rose)}.trial{color:var(--teal)}
+.legend .line{text-align:right}
+.step{background:#081729;border-top:1px solid var(--line);padding:15px 24px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:15px;align-items:center}
+.step .label{font-size:15px;display:block}
+.step output{white-space:nowrap;display:block;font-weight:600;font-size:clamp(21px,3.2vw,29px)}
+.step .flex{gap:10px}
+.step button{width:42px;padding:0;font-size:22px;line-height:1}
+.step button:disabled{cursor:default;color:#56748b;background:transparent}
+#walk{width:95px;text-align:center;font-size:17px}
+#explain{font-size:17px;margin-top:14px;min-height:26px;color:#e2f0fc}
+#explain strong{color:var(--gold)}
+.work{display:grid;grid-template-columns:1.32fr 1fr;gap:clamp(26px,4vw,60px);margin-top:28px}
+.work h2{margin-bottom:6px}
+.work p{font-size:16px}
+.slotgrid{display:grid;grid-template-columns:48px repeat(5,1fr);gap:6px;text-align:center;align-items:center;margin-top:17px}
+.slotgrid .head{font-size:14px;font-weight:570;color:#d3e7fa}
+.slotgrid .key{color:var(--gold)}
+.slotgrid button{padding:0;min-height:40px;background:#0e243b;border-color:#23405a;font-size:18px;color:#88a9bf}
+.slotgrid button:hover{background:#244763}
+.slotgrid button[aria-pressed=true]{border-color:var(--teal);background:#153f42;color:var(--teal)}
+.slotgrid button:not([aria-pressed=true]) .inside{display:none}
+.slotgrid button[aria-pressed=true] .outside{display:none}
+.slotgrid .foot{font-size:18px;padding:2px 0}
+.slotgrid .key.foot{background-color:#473c28;border-radius:6px}
+.action{margin-top:15px}
+#distribution{display:flex;align-items:end;gap:8px;min-height:140px;margin:18px 0 10px}
+#distribution button{display:grid;flex:1;align-items:end;grid-template-rows:108px 29px;gap:5px;padding:2px 0;line-height:1.2;background:none;border:0;min-width:0}
+#distribution button:hover span{color:var(--teal)}
+#distribution span{color:var(--muted);font-size:15px;padding:5px 0;width:100%;border-radius:5px}
+#distribution b{font-size:15px;font-weight:550;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}
+#distribution i{display:block;width:73%;min-height:3px;background:#6289ad;border-radius:4px 4px 1px 1px}
+#distribution [aria-pressed=true] b{color:var(--gold)}
+#distribution [aria-pressed=true] i{background:var(--gold)}
+#distribution [aria-pressed=true] span{color:var(--gold);background:#473c28}
+#distribution button:hover i{background:var(--teal)}
+#detail{margin-bottom:8px;color:#f4f8ff}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+details p{margin-top:12px;max-width:880px;overflow-wrap:anywhere}
+#seed{color:var(--gold);font-variant-numeric:tabular-nums}
+@media(max-width:840px){.work{grid-template-columns:1fr}.counter{display:none}.step{padding:13px 16px}.route{gap:10px;padding:12px 15px}.modes b{margin-right:2px}.legend{padding:8px 16px 15px}.modes button{padding:6px 12px}header{margin:22px 0}.modes{gap:5px}.legend .line{text-align:left}.step .flex{gap:3px}#walk{width:80px}}
+@media(max-width:620px){main{padding:14px 14px 36px}nav{font-size:14px;gap:8px}nav svg{width:26px}h1{font-size:37px}header p{font-size:16px}.step{grid-template-columns:1fr 1fr;gap:9px}.step .flex{grid-column:span 2;justify-content:center}.step output{font-size:clamp(17px,5.1vw,22px)}.step .label{font-size:14px}.modes button{font-size:14px;padding:5px 10px}.step button{min-height:38px}.slotgrid{grid-template-columns:30px repeat(5,minmax(0,1fr));gap:4px}.slotgrid .head{font-size:13px}.slotgrid button{min-height:44px}#drawing{height:240px}.legend{gap:6px}#distribution{gap:4px}#explain{font-size:16px}.legend b{font-size:14px}.legend .line{width:100%}.action{gap:6px}.action button{padding:9px 12px}.route{align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){nav{font-size:13px}.step{padding:10px}.modes b{display:none}.slotgrid .head{font-size:12px}.slotgrid{grid-template-columns:25px repeat(5,minmax(0,1fr))}.legend{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<nav><svg viewBox="0 0 32 28" aria-hidden="true"><g fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M2 21C14 21 18 6 30 6" stroke="#60f0cf"/><path d="M2 6C14 6 18 21 30 21" stroke="#ffa2d3"/><path d="M2 14H30" stroke="#ffdd90"/></g></svg><span>Prime cylinder · 220</span><a href="../helix-census/index.html">Height 108 ↗</a></nav>
+<header><div><h1>Eight openings. <em>125 grids.</em></h1><p id="intro">Two grids begin at (80, 70). One tripling separates them.</p></div>
+<div class="counter"><b id="multiplicity">16</b><span>grids share<br>this opening</span></div></header>
+<section class="stage" aria-label="Compare two walks">
+<div class="route">
+<div class="modes" id="axis" aria-label="Prime step"><b>Walk by</b><button data-dir="0" aria-pressed="false">×2</button><button data-dir="1" aria-pressed="true">×3</button><button data-dir="2" aria-pressed="false">×29</button></div>
+<div class="modes" id="mode"><button data-pose="wave" aria-pressed="true">Side view</button><button data-pose="tube" aria-pressed="false">Helix</button><button data-pose="end" aria-pressed="false">End view</button></div>
+</div>
+<svg id="drawing" role="img" aria-label="Signed differences at seven consecutive steps"></svg>
+<div class="legend"><div class="flex"><b class="ref">○ &nbsp;Reference</b><b class="trial">◆ &nbsp;Your grid</b></div><span class="line" id="graphNote">Each point shows A − B. The curves join samples.</span></div>
+<div class="step"><div class="flex"><button id="back" aria-label="Previous step">‹</button><strong id="walk">Step 1</strong><button id="next" aria-label="Next step">›</button></div>
+<div><span class="label">Reference (A, B)</span><output id="ref" class="ref"></output></div>
+<div><span class="label">Your grid (A, B)</span><output id="trial" class="trial"></output></div></div>
+</section>
+<p id="explain" aria-live="polite"></p>
+<div class="work">
+<section><h2>Move one factor</h2>
+<p>Place each of 2, 5 and 11 in one of five columns. Only the <span style="color:var(--gold)">scale</span> column decides the opening pair.</p>
+<div id="slots" class="slotgrid" role="group" aria-label="Place the three factors"></div>
+<div class="action"><button class="primary" id="swap">Swap color and ×3</button><button id="reset">Reset</button></div>
+</section>
+<section><h2>How many start together?</h2>
+<p>Each bar counts grids with the same opening. Choose a scale below to visit another group.</p>
+<div id="distribution" aria-label="Grid counts for each scale" role="group"></div>
+<p id="detail"></p><p id="info"></p>
+</section>
+</div>
+<details><summary>Check the two ellipse counts</summary>
+<p>A counts all integer solutions of x² + xy + 6y² = n. B counts all integer solutions of 2x² + xy + 3y² = n. At the start A + 2B = 220. A grid records both counts after multiplying n by arbitrary nonnegative powers of 2, 3 and 29.</p>
+<p>Read the five products as c, b, x, y and z, with empty columns equal to 1. Their product is 110. For this demonstration a starting number is 13<sup>c−1</sup> · 59<sup>b−1</sup> · 2<sup>x−1</sup> · 3<sup>y−1</sup> · 29<sup>z−1</sup>. The reference starts at 161,306,309,632.</p>
+<p id="seed"></p>
+<p>Let χ take the values 0, +1 and −1 on the residues 0, 1 and 2 modulo three. The residual color is 2bχ(c). Each step adds one to the corresponding axis entry. At any step the difference is 2bχ(c)χ(x)χ(y)χ(z) and the height is 2bcxyz. Together they determine both counts.</p>
+<p>The 125 grids come from five choices for each of three distinct factors. Fixing b leaves four choices for each remaining factor. The continuous helix interpolates the signed difference by a sine wave. Only its marked integer steps represent ellipse counts.</p>
+</details>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const factors = [2, 5, 11], axes = [2, 3, 29], columns = ["Color", "Scale", "×2", "×3", "×29"];
+const rose="#ffa2d3", teal="#60f0cf";
+const ref = [0, 1, 2], start = [3, 1, 2], chi = n => [0, 1, -1][n%3];
+const pair = a => "(" + a.join(", ") + ")";
+const signed = x => x > 0 ? "+"+x : String(x).replace("-", "−");
+const mult = a => a.reduce((v,x) => v*x, 1);
+let positions = start.slice(), axis = 1, step = 1, pose = "wave";
+function products(loc) {
+  const v = [1,1,1,1,1];
+  loc.forEach((j,i) => v[j] *= factors[i]);
+  return v;
+}
+function read(v, dir, k) {
+  const [c,b,...a] = v;
+  a[dir] += k;
+  const h=2*b*c*mult(a), d=2*b*chi(c)*mult(a.map(chi));
+  return [(h+2*d)/3,(h-d)/3];
+}
+function amplitude(v) {
+  return 2*v[1]*chi(v[0])*mult(v.slice(2).map((n,i) => i===axis ? 1 : chi(n)));
+}
+function seed(v) {
+  return [13,59,2,3,29].reduce((a,p,i)=>a*BigInt(p)**BigInt(v[i]-1),1n);
+}
+const counts = new Map();
+for (let c=0; c<125; ++c) {
+  const v=products([c%5, Math.floor(c/5)%5, Math.floor(c/25)]);
+  counts.set(v[1],(counts.get(v[1])||0)+1);
+}
+const scales=Array.from(counts.keys()).sort((a,b)=>a-b);
+const slots=$("slots");
+slots.innerHTML='<span></span>'+columns.map((c,i)=>'<span class="head '+(i===1?'key':'')+'">'+c+'</span>').join("");
+for (let i=0; i<3; ++i) {
+  const label = document.createElement("strong");
+  label.textContent=factors[i]; slots.append(label);
+  columns.forEach((c,j)=>{
+    const el=document.createElement("button");
+    el.dataset.row=i; el.dataset.col=j;
+    el.setAttribute("aria-label","Put "+factors[i]+" in "+c);
+    el.innerHTML='<span class="outside">·</span><span class="inside">'+factors[i]+'</span>';
+    el.onclick=()=>{positions[i]=j;render()};
+    slots.append(el);
+  });
+}
+slots.insertAdjacentHTML("beforeend",'<span class="label" aria-label="Product">∏</span>'+columns.map((c,j)=>'<b class="foot '+(j===1?'key':'')+'" id="v'+j+'"></b>').join(""));
+scales.forEach(b=>{
+  const el=document.createElement("button");
+  el.dataset.scale=b;
+  el.setAttribute("aria-label","Scale "+b+", "+counts.get(b)+" grids");
+  el.innerHTML='<b>'+counts.get(b)+'<i style="height:'+counts.get(b)*1.25+'px"></i></b><span>'+b+'</span>';
+  el.onclick=()=>{positions=positions.map((pos,i)=>b%factors[i]===0 ? 1 : pos===1 ? 0 : pos);render()};
+  $("distribution").append(el);
+});
+function draw() {
+  const svg=$("drawing"), w=svg.clientWidth, h=svg.clientHeight;
+  if(!w||!h)return;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  const end = pose==="end", tube=pose==="tube", wave=pose==="wave";
+  const v0=products(ref), v1=products(positions), r=Math.max(v0[1],v1[1])*2;
+  const mid=h/2-8, radius=mid-21, ax=wave?0:tube ? .37 : 1;
+  const inset=wave?65:tube?radius*ax+19:w/2, length=w-inset-(wave?25:inset);
+  const X=t=>inset+t*length/6;
+  const pt=(v,t)=>{
+    const theta=(v[2+axis]+t)*2*Math.PI/3;
+    const scale=radius*amplitude(v)/r;
+    const z=scale*Math.cos(theta);
+    return [X(t)+ax*z,mid-scale*Math.sin(theta),z];
+  };
+  const path=(d,style)=>'<path d="'+d+'" fill="none" '+style+'/>';
+  const line=(a,b,style)=>path("M"+a+" L"+b,style);
+  const dot=(x,y,s,style)=>'<circle cx="'+x+'" cy="'+y+'" r="'+s+'" '+style+'/>';
+  const label=(x,y,t,anchor="middle",cl="")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cl+'">'+t+'</text>';
+  const arc=(u,style)=>'<ellipse cx="'+X(u)+'" cy="'+mid+'" rx="'+radius*ax+'" ry="'+radius+'" fill="none" '+style+'/>';
+  const show=(x,y)=>x.toFixed(2)+" "+y.toFixed(2);
+  const out=['<defs><filter id="glow" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>'];
+  if(wave) {
+    for(const value of [r,0,-r]) {
+      const y=mid-radius*value/r*Math.sqrt(3)/2;
+      out.push(line([inset,y],[w-15,y],'stroke="'+(value?"#395470":"#6283a0")+'" stroke-dasharray="'+(value?"4 5":"0")+'"'),label(inset-21,y+5,signed(value),"end"));
+    }
+  } else {
+    for(let f=0;f<12;f++) {
+      const t=f*Math.PI/6, xx=radius*ax*Math.cos(t), yy=mid-radius*Math.sin(t);
+      const a=end?[w/2,mid]:[X(0)+xx,yy];
+      out.push(line(a,[X(6)+xx,yy],'stroke="#385269" opacity=".54"'));
+    }
+    out.push(arc(0,'stroke="#637e97" stroke-width="1.3"'));
+  }
+  if (!end) for(let j=0;j<7;++j) {
+    const f=j===step;
+    const color=f?"#ffdd90":"#36516b";
+    if(wave) out.push(line([X(j),7],[X(j),h-36],'stroke="'+color+'" stroke-width="'+(f?1.8:1)+'"'));
+    else out.push(arc(j,'stroke="'+color+'" stroke-width="'+(f?1.7:1)+'"'));
+    if(f)out.push(dot(X(j),h-16,14,'fill="#614d2d"'));
+    out.push(label(X(j),h-11,j,"middle",f?"tick":""));
+  }
+  const lines=[];
+  for(const [v,c,f] of [[v0,rose,true],[v1,teal,false]]) {
+    let curve="",last;
+    for(let i=0;i<=288;++i) {
+      const [x,y,z]=pt(v,i/48);
+      curve+=(i?" L":"M")+show(x,y);
+      if(last && !wave) lines.push([z,line(last,[x,y],'stroke="'+c+'" stroke-width="3.2" stroke-linecap="round" opacity="'+(z>=0?".92":".53")+'"')]);
+      last=[x,y];
+    }
+    if(wave){
+      out.push(path(curve,'stroke="'+c+'" stroke-width="6" opacity=".25" filter="url(#glow)"'));
+      out.push(path(curve,'stroke="'+c+'" stroke-width="'+(f?"3.8":"3.1")+'" '+(f?'stroke-dasharray="9 5"':"")));
+    }
+  }
+  lines.sort((u,v)=>u[0]-v[0]).forEach(row=>out.push(row[1]));
+  for (const [v,c,refMark] of [[v0,rose,true],[v1,teal,false]]) {
+    for(let j=0;j<(end?3:7);++j) {
+      const [x,y]=pt(v,j);
+      const s=(end?step%3:step)===j;
+      if (s)out.push(dot(x,y,17,'fill="'+c+'" opacity=".14"'),dot(x,y,16,'fill="none" stroke="'+c+'" stroke-opacity=".6"'));
+      const k=s?7:5;
+      if(refMark)out.push(dot(x,y,k+2,'fill="#0b1e34" stroke="'+c+'" stroke-width="2.8"'));
+      else out.push('<path d="M'+x+' '+(y-k)+' l'+k+' '+k+' -'+k+' '+k+' -'+k+' -'+k+' Z" fill="'+c+'" stroke="#081729" stroke-width="1.3"/>');
+    }
+  }
+  if(!end)for(let i=0;i<=6;i++) {
+    const half=length/12;
+    out.push('<rect class="hit" data-step="'+i+'" x="'+(X(i)-half)+'" y="0" width="'+(2*half)+'" height="'+h+'" fill="transparent"/>');
+  }
+  svg.innerHTML=out.join("");
+  $("graphNote").textContent=wave?"A − B at each step. Curves connect the samples.":end?"Three turns return to the same phase.":"One turn every three steps. Read the marked points.";
+}
+function render() {
+  const v0=products(ref), v=products(positions), b=v[1];
+  const f0=read(v0,axis,0), f=read(v,axis,0);
+  const a0=read(v0,axis,step), a=read(v,axis,step);
+  const together=b===v0[1], same=pair(a0)===pair(a), count=counts.get(b);
+  const caption=together?"Both grids open at "+pair(f)+".":"The openings are "+pair(f0)+" and "+pair(f)+".";
+  $("intro").textContent=caption+(together && axis===1 && positions.join()===start.join() ? " One tripling separates them." : "");
+  $("multiplicity").textContent=count;
+  document.querySelector(".counter span").innerHTML=count===1?"grid has<br>this opening":"grids share<br>this opening";
+  $("ref").textContent=pair(a0);
+  $("trial").textContent=pair(a);
+  $("walk").textContent="Step "+step;
+  $("back").disabled=step===0; $("next").disabled=step===6;
+  const diff0=a0[0]-a0[1], diff=a[0]-a[1];
+  let desc;
+  if (positions.join()===ref.join()) desc="Both walks now use the same grid. Move a factor to change it.";
+  else if (together && v0[axis+2]===v[axis+2]) desc="These grids agree for the entire ×"+axes[axis]+" walk. Try ×"+axes.find((p,i)=>v0[i+2]!==v[i+2])+".";
+  else if (step===0) desc=together?"The opening counts agree. Move forward to compare the walks.":"The scale changed, so the opening counts differ.";
+  else if (same) desc="These counts agree at this step. Try a different axis or step.";
+  else if (diff0===diff) desc="The differences agree. The two heights still separate the pairs.";
+  else desc="After "+step+" "+(step===1?"step":"steps")+" along ×"+axes[axis]+", A − B is "+signed(diff0)+" on the reference and "+signed(diff)+" on your grid.";
+  $("explain").textContent=desc;
+  const n=seed(v);
+  $("seed").textContent="Your starting number is "+n.toLocaleString("en-US")+".";
+  $("swap").disabled=!positions.some(x=>x===0||x===3);
+  $("detail").textContent=count===1?"Only one grid opens at "+pair(f)+".":count+" grids open at "+pair(f)+".";
+  $("info").textContent="Residual color "+signed(2*v[1]*chi(v[0]))+" · Opening difference "+signed(f[0]-f[1]);
+  for(const el of slots.querySelectorAll("button"))el.setAttribute("aria-pressed",String(positions[Number(el.dataset.row)]===Number(el.dataset.col)));
+  v.forEach((x,j)=>$("v"+j).textContent=x);
+  for(const el of $("distribution").children)el.setAttribute("aria-pressed",String(Number(el.dataset.scale)===b));
+  for(const el of $("axis").querySelectorAll("button"))el.setAttribute("aria-pressed",String(Number(el.dataset.dir)===axis));
+  for(const el of $("mode").querySelectorAll("button"))el.setAttribute("aria-pressed",String(el.dataset.pose===pose));
+  $("drawing").setAttribute("aria-label","Walk along ×"+axes[axis]+". A minus B for steps 0 through 6. "+[v0,v].map((u,i)=>(i?"Your grid, ":"Reference, ")+Array.from({length:7},(_,k)=>{const [a,b]=read(u,axis,k);return a-b}).join(", ")).join(". "));
+  draw();
+}
+$("back").onclick=()=>{step=Math.max(0,step-1);render()};
+$("next").onclick=()=>{step=Math.min(6,step+1);render()};
+$("reset").onclick=()=>{positions=start.slice();axis=1;step=1;pose="wave";render()};
+$("swap").onclick=()=>{
+  positions=positions.map(x=>x===0?3:x===3?0:x);
+  axis=1;step=1;render();
+};
+$("mode").onclick=e=>{if(e.target.dataset.pose){pose=e.target.dataset.pose;render()}};
+$("axis").onclick=e=>{if(e.target.dataset.dir){axis=Number(e.target.dataset.dir);render()}};
+$("drawing").onclick=e=>{if(e.target.dataset.step){step=Number(e.target.dataset.step);render()}};
+new ResizeObserver(draw).observe($("drawing"));
+render();
+</script>
+</body>
+</html>
