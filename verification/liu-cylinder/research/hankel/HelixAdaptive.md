@@ -64,3 +64,5 @@ On three axes, consider the three slices obtained by fixing the first digit. Eac
 Here a phase specifies the remainders of the exponents. The actual locations must also separate the corresponding phase functions. For $660$ use the first location in the table and the three cyclic rotations of $(9,42,19)$. For $1{,}980$ use its first location, the three cyclic rotations of $(21,16,58)$ and $(8,23,68)$.
 
 [Slice lower bounds](HelixSliceCount.lean) · [Sharp schedules](HelixAdaptiveGap.lean) · [Lean scope](../../../lean437/scopes/helix-adaptive.json)
+
+[The least forward step](HelixForward.md) proves that you can also continue directly from the first visit. [Try it on the three axes](../../../../site/widgets/helix-two-visits/index.html).

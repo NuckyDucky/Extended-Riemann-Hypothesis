@@ -476,6 +476,36 @@ def check_adaptive():
         assert reading(state, (0, 0, 1)) == expected
 
 
+def check_forward():
+    """Every nontrivial group splits at its least forward step."""
+    from collections import defaultdict
+    tested = 0
+    for n, first in ((110, (3, 12, 21)), (330, (12, 27, 42)), (990, (42, 51, 57))):
+        groups = defaultdict(dict)
+        for row, c in patterns(n, 3):
+            for side, mult in enumerate((2, -1)):
+                initial = reading((row, c), first)[side]
+                groups[initial][row, mult*c] = (row, c, side)
+        for group in groups.values():
+            x = next(iter(group))[0][:-1]
+            shortest = tuple(int(a % 3 == 0) for a in x)
+            assert all(row[:-1] == x for row, _ in group)
+            for k in product(range(2), repeat=3):
+                j = tuple(a+b for a, b in zip(first, k, strict=True))
+                answers = {reading((row, c), j)[side] for row, c, side in group.values()}
+                visible = all((a+b) % 3 for a, b in zip(x, j, strict=True))
+                assert len(answers) == (len(group) if visible else 1)
+                if visible:
+                    assert all(a <= b for a, b in zip(shortest, k, strict=True))
+                if k == shortest:
+                    assert len(answers) == len(group)
+                tested += len(group)
+    assert tested == 29560
+    assert reading(((11, 5, 3, 2), -2), (12, 27, 43)) == (45140, 45142)
+    assert reading(((11, 5, 3, 2), 4), (12, 27, 43)) == (45144, 45140)
+    print(f"{tested} forward counts checked across eight binary increments")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -534,5 +564,6 @@ if __name__ == "__main__":
     check_single_count()
     check_blind()
     check_adaptive()
+    check_forward()
     check_visits()
     check_words()
