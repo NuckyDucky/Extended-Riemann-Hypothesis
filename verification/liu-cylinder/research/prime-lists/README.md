@@ -26,6 +26,10 @@ The [triangle argument](Triangle.md) gives the equivalence between $C(T)=o(T)$ a
 
 The [positive average](PositiveAverage.md) bounds all three smoothed channels and gives equality on the all-prime three-cycle channel. It also gives [placements of the sharp intervals](Placement.md) with small excess. The [half-step paint](Paint.md) preserves the growing modes lost by that average. On the [fourth-power samples](FourthSamples.md) the first average has signed limit $-4/9$. Averages below the threshold still allow exceptional large samples.
 
-**Open estimate.** Can the prime sum itself give the upper bound on every sufficiently late sample? The separate [bounded-height argument](../hankel/s3-height/README.md) proves a uniform result on an expanding family of polynomial tests for this same field. Its coefficient restriction still matters.
+## How often would an obstruction have to appear?
+
+The [short-window argument](ShortWindows.md) recovers the growth exponent from both signs on the same windows. A failure of the critical line for this field would force a long consecutive run above the threshold in **every** sufficiently late block from $M$ to $\lfloor M\log M\rfloor$. For the old cofinal test the [join of the two areas](RelativeJoins.md) suffices on this centered cylinder. The restricted degree-24 join sees four twists of the standard factor. The quadratic base still has to be accounted for separately.
+
+**Open estimate.** Can one find arbitrarily late blocks with longest run of failures $M^{o(1)}$? The separate [bounded-height argument](../hankel/s3-height/README.md) proves a uniform result on an expanding family of polynomial tests for this same field. Its coefficient restriction still matters.
 
 See [the checks](Checks.md) for the exact scope of the Lean proofs, rational certificates and numerical comparisons.
