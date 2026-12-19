@@ -64,6 +64,6 @@ $$
 
 The grid rule now gives both counts everywhere by $A_k=(M_k+2D_k)/3$ and $B_k=(M_k-D_k)/3$. The signed sample includes its magnitude. When $H=0$ the grid is zero. When $H>0$ and every rise vanishes, the grid is constant and the starting difference suffices. This includes the empty list of directions.
 
-In the example $H=108$ and each rise is $36$. So the heights tell me to take all three steps. The one remaining measurement gives $-2$ or $4$. In $d$ dimensions this procedure uses at most $d+2$ scalar readings. It does not establish minimality among adaptive procedures.
+In the example $H=108$ and each rise is $36$. So the heights tell me to take all three steps. The one remaining measurement gives $-2$ or $4$. In $d$ dimensions this procedure uses at most $d+2$ scalar readings. I later proved that [three adaptive scalar readings suffice and two can fail](HelixReadings.md) when there is at least one direction and offsets are unrestricted. The new argument also gives a shorter triangle on this cube.
 
 [HelixHeights.forecast](HelixHeights.lean) proves the prediction for every offset and every integer start. The [direct check](../prime-lists/helix_corners.py) enumerates ellipse points by the quadratic formula. It checks all eight possible hiding places in the cube, all 54 nonzero pictures and 32,256 predictions on positive starts, with separate tests at $-1,0,1$. The proof concerns exact representation counts. It places no estimate on the size of a prime sum.

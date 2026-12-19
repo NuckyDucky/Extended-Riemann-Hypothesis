@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>When the colors go quiet · Prime cylinder</title>
+<style>
+:root{--ink:#f2f7ff;--muted:#afc4da;--rule:#29415d;--mint:#67f2c6;--gold:#ffcc78;--blue:#8fc5ff;--pink:#ff96cb}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 60% 0%,#102642 0%,#071524 43%,#030b18 85%);color:var(--ink);font:17px/1.52 system-ui,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(1180px,93%);padding:32px 0 46px}
+header{display:flex;align-items:center;gap:12px;color:var(--mint);text-transform:uppercase;font-size:.75rem;letter-spacing:.18em;font-weight:750}
+header:after{content:"";flex:1;height:1px;background:var(--rule)}
+.mark{display:flex;gap:5px;align-items:center}
+.mark i{background:currentColor;width:9px;height:9px;border-radius:50%}
+.mark i:first-child{color:var(--pink)}.mark i:last-child{color:var(--blue)}
+h1{font:normal clamp(2.2rem,5vw,4.35rem)/1.07 Georgia,serif;letter-spacing:-.045em;margin:.32em 0 .18em}
+p{margin:0;color:var(--muted)}
+.intro{font-size:clamp(1rem,1.55vw,1.22rem);max-width:880px}
+b,strong{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:24px 0 16px}
+button,select{font:inherit;color:var(--ink);background:#101f36;border:1px solid #425a76;border-radius:10px;min-height:46px;padding:9px 16px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button[aria-pressed="true"]{background:#123d3c;border-color:var(--mint);color:#abffe7}
+button small{color:var(--muted);margin-left:7px}
+label{display:flex;align-items:center;gap:.6rem;color:var(--muted)}
+.controls label{margin-left:auto}
+.panel{border:1px solid var(--rule);border-radius:20px;background:#08182bdd;display:grid;grid-template-columns:1.65fr 1fr;overflow:hidden}
+figure{margin:0;padding:20px 22px 18px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.upper{font-weight:700;letter-spacing:.1em;font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+#sign{color:var(--gold);font-weight:600}
+#plot{width:100%;height:clamp(285px,29vw,348px);display:block;overflow:visible}
+#plot text{font-family:system-ui,sans-serif;fill:var(--muted)}
+#plot .num{fill:#f7fbff;font-weight:700;paint-order:stroke;stroke:#09192b;stroke-width:6px;stroke-linejoin:round}
+figcaption{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:8px;color:var(--muted);border-top:1px solid var(--rule)}
+#code{font-size:clamp(1.7rem,3.3vw,2.55rem);line-height:1.3;color:var(--gold)}
+#formula{font-size:.97rem}
+aside{padding:24px 26px;background:linear-gradient(135deg,#112743bb,#0a1a30);border-left:1px solid var(--rule)}
+.score{font-size:2.7rem;font-weight:700;line-height:1.2;letter-spacing:-.04em;margin:6px 0 0}
+.score span{color:var(--mint)}
+#dots{display:grid;grid-template-columns:repeat(16,1fr);gap:7px;margin:17px 0}
+#dots i{display:block;aspect-ratio:1;border-radius:50%;background:var(--mint);opacity:.75}
+#dots i.shared{background:none;border:2px solid var(--pink)}
+#dots i.picked{background:var(--gold);border:2px solid #fff3cc;box-shadow:0 0 10px #ffbe6d66;opacity:1}
+#match{color:var(--ink);font-weight:620}
+#sideText{font-size:1rem;margin:.4em 0 1em}
+aside label{display:block}
+#row{display:block;margin-top:6px;font-size:.97rem;width:100%;max-width:100%}
+#chosen{margin-top:.55rem;color:var(--blue);font-size:1rem}
+.example{margin:20px 0 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px}
+h2{font:normal clamp(1.45rem,2.5vw,2rem)/1.2 Georgia,serif;margin:0 0 .4rem;letter-spacing:-.02em}
+#reveal{color:#06142b;background:var(--mint);border-color:transparent;font-weight:720;min-width:174px}
+#reveal[aria-expanded="true"]{color:var(--mint);background:#0f2c33;border-color:#377f76}
+#result{border-top:1px solid var(--rule);padding:14px 0}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:.55rem .6rem;border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--muted);font-weight:550;font-size:.92rem}
+#result p{margin-top:10px}
+.pink{color:var(--pink)}.blue{color:var(--blue)}
+details{border-top:1px solid var(--rule);padding-top:15px}
+summary{cursor:pointer;color:var(--blue);padding:.4em 0}
+details p{margin:.5em 0;max-width:900px}
+.tableWrap{overflow:auto}
+@media(max-width:890px){
+  .panel{grid-template-columns:1fr}
+  aside{border-left:0;border-top:1px solid var(--rule)}
+  #dots{max-width:390px}#row{max-width:430px}.controls label{margin-left:0}
+  .example{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  main{padding-top:20px}.controls{gap:8px;margin-top:16px}
+  button,select{font-size:1rem;padding:9px 12px}.controls label,.controls select{flex:1}
+  .controls label{min-width:100%}.controls button{flex:1;padding:8px 5px}
+  button small{display:block;margin:0}.upper{font-size:.68rem}
+  figure,aside{padding:16px 14px}.top{gap:6px}#sign,#formula{font-size:.88rem}
+  #plot{height:268px}#dots{gap:5px}#row{font-size:.9rem}td,th{padding:.5rem .28rem;font-size:.93rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Prime cylinder &nbsp; / &nbsp; Height 108</header>
+<h1>When the colors go quiet</h1>
+<p class="intro">On the original walk the signed color is zero at all three visits. The triangle still tells us where to look for a difference.</p>
+<div class="controls">
+<button id="before" type="button">×24, ×54 <small>Shorter walk</small></button>
+<button id="best" type="button">×24, ×58 <small>All 80 profiles</small></button>
+<label>Other visits <select id="moves" aria-label="Two later multipliers"></select></label>
+</div>
+<section class="panel" aria-label="Area experiment">
+<figure>
+<div class="top"><span class="upper">Height by multiplier</span><span id="sign"></span></div>
+<svg id="plot" role="img" aria-label="The triangle above the multiplier axis"></svg>
+<figcaption><span>−2 × signed area<br><span id="formula"></span></span><strong id="code"></strong></figcaption>
+</figure>
+<aside aria-live="polite" aria-atomic="true">
+<div class="upper">Distinct area readings</div>
+<div class="score"><span id="score"></span> / 80</div>
+<div id="dots" aria-hidden="true"></div>
+<p id="match"></p><p id="sideText"></p>
+<label>Explore a height profile
+<select id="row" aria-label="Prime exponents and base mass"></select></label>
+<p id="chosen"></p>
+</aside>
+</section>
+<div class="example">
+<div><h2>The two original starts</h2>
+<p>At ×1, ×24 and ×58, <b>393,588</b> and <b>1,786,284</b> have exactly the same counts. Their shared area picks out exponents (2, 2, 2). A step in all three directions brings the signed color back.</p></div>
+<button id="reveal" type="button" aria-controls="result" aria-expanded="false">Visit ×174 &nbsp;→</button>
+</div>
+<div id="result" hidden>
+<div class="tableWrap"><table><thead><tr><th>Visit</th><th class="pink">393,588</th><th class="blue">1,786,284</th><th>Height</th></tr></thead>
+<tbody id="counts"></tbody></table></div>
+<p>At ×174, the two counts differ by <b class="pink">−2</b> and <b class="blue">+4</b>. The common height is still 256. The area chooses the corner. The signed measurement distinguishes the starts.</p>
+</div>
+<details><summary>What is measured, and why does 58 matter?</summary>
+<p>Count integer points on the two ellipses <b>x² + xy + 6y² = n</b> and <b>2x² + xy + 3y² = n</b>. Call the counts A and B. The height is A + 2B. The signed color is A − B. The horizontal coordinate is the multiplier applied to n.</p>
+<p>Strip out the powers of 2, 3 and 29. Add one to each exponent to get x, y and z. The remaining mass is even, say 2u. At height 108 we have xyzu = 54. The dots represent the 80 ordered positive factorizations. Green marks a unique reading, a pink ring marks a shared reading, and gold marks the selected profile.</p>
+<p>Each multiplier 2ᵃ 3ᵇ 29ᶜ gives height 2u(x+a)(y+b)(z+c). The displayed integer is the negative of twice the signed area. It comes from the i component of the second-order quaternion coefficient. The chart rescales its axes for visibility. The calculation uses exact coordinates.</p>
+<p>The menu includes all 136 increasing pairs of later multipliers through 58 on these axes. Only (24, 58) and (48, 58) separate all 80 profiles by area. Lean proves that below 58 even a second height visit chosen after the first answer cannot guarantee recovery. This concerns height profiles. A signed color may still be needed to recover both counts.</p>
+</details>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US").replace("-","−");
+const P=[2,3,29], rows=[], steps=[], options=[];
+for(let x=1;x<=54;x++) if(54%x===0)
+  for(let y=1;y<=54/x;y++) if(54%(x*y)===0)
+    for(let z=1;z<=54/x/y;z++) if(54%(x*y*z)===0)
+      rows.push({a:[x,y,z], m:108/(x*y*z)});
+for(let a=0;a<6;a++)for(let b=0;b<4;b++)for(let c=0;c<2;c++){
+  const t=2**a*3**b*29**c;
+  if(t>1&&t<=58) steps.push({t,e:[a,b,c]});
+}
+steps.sort((p,q)=>p.t-q.t);
+for(const q of steps) for(const p of steps) if(p.t<q.t){
+  options.push([p,q]); el("moves").add(new Option("×"+p.t+"  and  ×"+q.t,p.t+"-"+q.t));
+}
+const seed=rows.findIndex(r=>r.a.every(n=>n===3));
+rows.forEach((r,i)=>el("row").add(new Option("("+r.a.map(v=>v-1).join(", ")+")  ·  base "+r.m+(i===seed?"  ·  original":""),i)));
+function height(r,p){return r.a.reduce((h,v,i)=>h*(v+p.e[i]),r.m)}
+function signed(r,p,s){return r.a.reduce((h,v,i)=>h*[1,-1,0][(v-1+p.e[i])%3],s)}
+function counts(r,p,s){
+  const m=height(r,p),d=signed(r,p,s);
+  return "("+((m+2*d)/3)+", "+((m-d)/3)+")";
+}
+const original=rows[seed];
+for(const p of [{t:1,e:[0,0,0]},...steps.filter(p=>p.t===24||p.t===58),{t:174,e:[1,1,1]}]){
+  const row=el("counts").insertRow();
+  ["×"+p.t,counts(original,p,-2),counts(original,p,4),height(original,p)].forEach((s,i)=>{
+    const c=row.insertCell();c.textContent=s;
+    if(p.t===174&&(i===1||i===2))c.className=i===1?"pink":"blue";
+  });
+}
+let vertices;
+function draw(){
+  if(!vertices)return;
+  const svg=el("plot"),w=Math.round(svg.clientWidth),h=Math.round(svg.clientHeight);
+  if(w<150)return;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  const f=w<440?14:16, left=43, right=w-27, base=h-37;
+  const top=Math.max(...vertices.map(v=>v[1])), bottom=108;
+  const X=n=>left+(right-left)*(n-1)/(vertices[2][0]-1);
+  const Y=n=>base-25-(base-80)*(n-bottom)/Math.max(1,top-bottom);
+  const pts=vertices.map(([a,b])=>[X(a),Y(b)]);
+  let g='<defs><linearGradient id="fill" x2=".9" y2=".85"><stop stop-color="#59f2bc" stop-opacity=".52"/><stop offset="1" stop-color="#57a9ff" stop-opacity=".13"/></linearGradient></defs>';
+  for(let i=0;i<5;i++){
+    const y=base-(base-33)*i/4;
+    g+='<path d="M'+left+' '+y+'H'+right+'" stroke="#274460" stroke-width="1" stroke-dasharray="'+(i?"3 5":"none")+'"/>';
+  }
+  const coord=pts.map(p=>p.join(",")).join(" ");
+  g+='<polygon points="'+coord+'" fill="url(#fill)" stroke="none"/>';
+  g+='<polyline points="'+coord+'" fill="none" stroke="#6df3ca" stroke-linejoin="round" stroke-width="3.5"/>';
+  g+='<path d="M'+pts[2].join(" ")+'L'+pts[0].join(" ")+'" stroke="#ffcd77" stroke-width="2.5" stroke-dasharray="7 5"/>';
+  const colors=["#ff96cb","#67f2c6","#91c4ff"];
+  pts.forEach(([x,y],i)=>{
+    const nearLeft=i===1&&x-left<48, nearRight=i===1&&right-x<53;
+    const tx=nearLeft?left+53:nearRight?right-54:x;
+    const a=i===0?"start":i===2?"end":"middle";
+    const nx=i===0?x-7:i===2?x+8:tx;
+    const axisX=i===0?x-24:i===2?x+18:tx;
+    g+='<path d="M'+x+' '+(y+9)+' V'+base+'" stroke="'+colors[i]+'" stroke-opacity=".46" stroke-dasharray="3 5"/>';
+    g+='<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+colors[i]+'" opacity=".14"/><circle cx="'+x+'" cy="'+y+'" r="6.5" stroke="#061320" stroke-width="2.5" fill="'+colors[i]+'"/>';
+    g+='<text class="num" x="'+nx+'" y="'+(y-17)+'" text-anchor="'+a+'" font-size="'+(f+2)+'">'+fmt(vertices[i][1])+'</text>';
+    g+='<text x="'+axisX+'" y="'+(base+23)+'" text-anchor="'+a+'" font-size="'+f+'">×'+vertices[i][0]+'</text>';
+  });
+  svg.innerHTML=g;
+  svg.setAttribute("aria-label",vertices.map(v=>"Multiplier "+v[0]+", height "+v[1]).join(". "));
+}
+function update(){
+  const [p,q]=options[el("moves").selectedIndex], idx=el("row").selectedIndex;
+  const codes=rows.map(r=>(q.t-1)*(height(r,p)-108)-(p.t-1)*(height(r,q)-108));
+  const freq=new Map();
+  codes.forEach(c=>freq.set(c,(freq.get(c)||0)+1));
+  const r=rows[idx], y=height(r,p),z=height(r,q),tag=codes[idx],n=freq.get(tag);
+  vertices=[[1,108],[p.t,y],[q.t,z]];
+  el("code").textContent=fmt(tag);
+  el("formula").textContent=(q.t-1)+" × "+fmt(y-108)+" − "+(p.t-1)+" × "+fmt(z-108);
+  el("score").textContent=freq.size;
+  el("sign").textContent=idx===seed&&[p,q].every(t=>signed(r,t,4)===0)?"Zero at all three visits":"Height profile";
+  el("dots").innerHTML=codes.map((c,i)=>'<i class="'+(i===idx?"picked":freq.get(c)>1?"shared":"")+'"></i>').join("");
+  el("match").textContent=n===1?"One profile has this area.":n+" profiles share this area.";
+  const target=r.a.reduce((z,a,i)=>z*(a%3===0?P[i]:1),1);
+  el("sideText").textContent=n===1?"The next signed reading belongs at ×"+fmt(target)+".":p.t===24&&q.t===54?"Both visits skip 29. Switch to ×58 to measure its effect.":"These visits leave a choice. Try ×24 and ×58 to separate every profile.";
+  el("chosen").textContent="Rises along 2, 3, 29  ·  "+r.a.map(a=>108/a).join("  /  ");
+  el("before").setAttribute("aria-pressed",el("moves").value==="24-54");
+  el("best").setAttribute("aria-pressed",el("moves").value==="24-58");
+  draw();
+}
+function choose(v){el("moves").value=v;el("row").selectedIndex=seed;update()}
+el("before").onclick=()=>choose("24-54");
+el("best").onclick=()=>choose("24-58");
+el("moves").onchange=el("row").onchange=update;
+el("reveal").onclick=()=>{
+  el("result").hidden=!el("result").hidden;
+  el("reveal").setAttribute("aria-expanded",String(!el("result").hidden));
+  el("reveal").textContent=el("result").hidden?"Visit ×174  →":"Hide counts";
+  if(!el("result").hidden)el("result").scrollIntoView({block:"nearest"});
+};
+choose("24-58");
+new ResizeObserver(draw).observe(el("plot"));
+</script>
+</body>
+</html>

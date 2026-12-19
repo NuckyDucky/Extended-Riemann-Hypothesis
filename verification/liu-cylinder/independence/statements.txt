@@ -398,3 +398,221 @@ FieldTarget.CylinderThesis.TurnStack.quaternion : ∀ (q h y z : ℝ) (f : ℕ �
           FieldTarget.CylinderThesis.TurnLists.Sublinear (FieldTarget.CylinderThesis.TurnPulse.signed w β) β →
             FieldTarget.CylinderThesis.TurnLists.Sublinear (FieldTarget.CylinderThesis.TurnPulse.field w β c) β
 'FieldTarget.CylinderThesis.TurnPulse.sublinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.three_readings : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (n : ℤ) (k : Fin ps.length → ℕ),
+      have h := FieldTarget.CylinderThesis.Ellipse.mass n;
+      have y :=
+        FieldTarget.CylinderThesis.Ellipse.Corners.level ps n (FieldTarget.CylinderThesis.Ellipse.Corners.radix h)
+          (FieldTarget.CylinderThesis.Ellipse.Corners.stride ps.length h);
+      have r := FieldTarget.CylinderThesis.Ellipse.Corners.extract ps.length h y;
+      have s :=
+        FieldTarget.CylinderThesis.Ellipse.diff
+          (FieldTarget.CylinderThesis.Ellipse.Corners.scale ps
+              (FieldTarget.CylinderThesis.Ellipse.Corners.cornerAt h r) *
+            n);
+      FieldTarget.CylinderThesis.Ellipse.Corners.predict h r s k =
+        FieldTarget.CylinderThesis.Ellipse.Crossing.pair (FieldTarget.CylinderThesis.Ellipse.Corners.scale ps k * n)
+'FieldTarget.CylinderThesis.Ellipse.Corners.three_readings' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.color_fixed : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (n : ℤ) (B c : ℕ),
+      FieldTarget.CylinderThesis.Ellipse.diff
+          (FieldTarget.CylinderThesis.Ellipse.Corners.scale ps
+              (FieldTarget.CylinderThesis.Ellipse.Corners.offset ps.length B (3 * c)) *
+            n) =
+        FieldTarget.CylinderThesis.Ellipse.diff n
+'FieldTarget.CylinderThesis.Ellipse.Corners.color_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.two_fail : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    2 ≤ ps.length →
+      ∀ (k : Fin ps.length → ℕ) (next : ℤ × ℤ → Fin ps.length → ℕ),
+        ∃ x y,
+          0 < x ∧
+            0 < y ∧
+              FieldTarget.CylinderThesis.Ellipse.Corners.observe ps x k =
+                  FieldTarget.CylinderThesis.Ellipse.Corners.observe ps y k ∧
+                FieldTarget.CylinderThesis.Ellipse.Corners.observe ps x
+                      (next (FieldTarget.CylinderThesis.Ellipse.Corners.observe ps x k)) =
+                    FieldTarget.CylinderThesis.Ellipse.Corners.observe ps y
+                      (next (FieldTarget.CylinderThesis.Ellipse.Corners.observe ps y k)) ∧
+                  ∃ j,
+                    FieldTarget.CylinderThesis.Ellipse.Corners.observe ps x j ≠
+                      FieldTarget.CylinderThesis.Ellipse.Corners.observe ps y j
+'FieldTarget.CylinderThesis.Ellipse.Corners.two_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.adjacent : ∀ {p : ℤ},
+  p ≠ 0 →
+    FieldTarget.CylinderThesis.Ellipse.Balance p →
+      ∀ {x y : ℤ},
+        FieldTarget.CylinderThesis.Ellipse.Crossing.pair x = FieldTarget.CylinderThesis.Ellipse.Crossing.pair y →
+          FieldTarget.CylinderThesis.Ellipse.Crossing.pair (p * x) =
+              FieldTarget.CylinderThesis.Ellipse.Crossing.pair (p * y) →
+            ∀ (k : ℕ),
+              FieldTarget.CylinderThesis.Ellipse.Crossing.pair (p ^ k * x) =
+                FieldTarget.CylinderThesis.Ellipse.Crossing.pair (p ^ k * y)
+'FieldTarget.CylinderThesis.Ellipse.Corners.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.two_scalars_fail : ∀ {p : ℕ},
+  Nat.Prime p →
+    FieldTarget.CylinderThesis.Ellipse.Balance ↑p →
+      ∀ (first : FieldTarget.CylinderThesis.Ellipse.Corners.Question)
+        (next : ℤ → FieldTarget.CylinderThesis.Ellipse.Corners.Question),
+        ∃ x y,
+          0 < x ∧
+            0 < y ∧
+              FieldTarget.CylinderThesis.Ellipse.Corners.query (↑p) x first =
+                  FieldTarget.CylinderThesis.Ellipse.Corners.query (↑p) y first ∧
+                FieldTarget.CylinderThesis.Ellipse.Corners.query (↑p) x
+                      (next (FieldTarget.CylinderThesis.Ellipse.Corners.query (↑p) x first)) =
+                    FieldTarget.CylinderThesis.Ellipse.Corners.query (↑p) y
+                      (next (FieldTarget.CylinderThesis.Ellipse.Corners.query (↑p) y first)) ∧
+                  ∃ j,
+                    FieldTarget.CylinderThesis.Ellipse.Crossing.pair (↑p ^ j * x) ≠
+                      FieldTarget.CylinderThesis.Ellipse.Crossing.pair (↑p ^ j * y)
+'FieldTarget.CylinderThesis.Ellipse.Corners.two_scalars_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.diagonal_forecast : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ {n : ℤ},
+      n ≠ 0 →
+        ∀ (r : ℕ),
+          FieldTarget.CylinderThesis.Ellipse.mass n = 2 ^ r * 3 ^ ps.length →
+            FieldTarget.CylinderThesis.Ellipse.mass
+                  ((FieldTarget.CylinderThesis.Ellipse.Corners.scale ps fun x => 1) * n) =
+                2 ^ r * 4 ^ ps.length →
+              ∀ (k : Fin ps.length → ℕ),
+                FieldTarget.CylinderThesis.Ellipse.Corners.predict (FieldTarget.CylinderThesis.Ellipse.mass n)
+                    (fun x => FieldTarget.CylinderThesis.Ellipse.mass n / 3)
+                    (FieldTarget.CylinderThesis.Ellipse.diff
+                      ((FieldTarget.CylinderThesis.Ellipse.Corners.scale ps fun x => 1) * n))
+                    k =
+                  FieldTarget.CylinderThesis.Ellipse.Crossing.pair
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.scale ps k * n)
+'FieldTarget.CylinderThesis.Ellipse.Corners.diagonal_forecast' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.painted_forecast : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (i : Fin ps.length) (n : ℤ) (k : Fin ps.length → ℕ),
+      have h := FieldTarget.CylinderThesis.Ellipse.mass n;
+      have B := FieldTarget.CylinderThesis.Ellipse.Corners.paintBase ps i h;
+      have K :=
+        FieldTarget.CylinderThesis.Ellipse.Corners.scale ps
+          (FieldTarget.CylinderThesis.Ellipse.Corners.offset ps.length B (3 * B ^ ps.length));
+      have r := fun j =>
+        FieldTarget.CylinderThesis.Ellipse.Corners.digit (↑B)
+          (FieldTarget.CylinderThesis.Ellipse.Corners.painted K n / (3 * ↑B ^ ps.length)) ↑j;
+      FieldTarget.CylinderThesis.Ellipse.Corners.predict h r
+          (FieldTarget.CylinderThesis.Ellipse.diff
+            (FieldTarget.CylinderThesis.Ellipse.Corners.scale ps
+                (FieldTarget.CylinderThesis.Ellipse.Corners.cornerAt h r) *
+              n))
+          k =
+        FieldTarget.CylinderThesis.Ellipse.Crossing.pair (FieldTarget.CylinderThesis.Ellipse.Corners.scale ps k * n)
+'FieldTarget.CylinderThesis.Ellipse.Corners.painted_forecast' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.short_triangle : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (n : ℤ) (k : Fin ps.length → ℕ),
+      1 < FieldTarget.CylinderThesis.Ellipse.Corners.scale ps k →
+        (FieldTarget.CylinderThesis.Ellipse.Corners.height fun i => k i + k i) *
+              FieldTarget.CylinderThesis.Ellipse.mass n ≤
+            FieldTarget.CylinderThesis.Ellipse.Corners.scale ps k →
+          have K := FieldTarget.CylinderThesis.Ellipse.Corners.scale ps k;
+          FieldTarget.CylinderThesis.Ellipse.Corners.openTriangle K (FieldTarget.CylinderThesis.Ellipse.mass n)
+              (FieldTarget.CylinderThesis.Ellipse.Corners.painted K n) 0 =
+            (FieldTarget.CylinderThesis.Ellipse.mass (K * n), FieldTarget.CylinderThesis.Ellipse.mass (K ^ 2 * n))
+'FieldTarget.CylinderThesis.Ellipse.Corners.short_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.even_mass : ∀ {n : ℤ},
+  n ≠ 0 → ∃ u, FieldTarget.CylinderThesis.Ellipse.mass n = 2 * ↑u
+'FieldTarget.CylinderThesis.Ellipse.Corners.even_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.every_even : ∀ {ps : List ℕ},
+  FieldTarget.CylinderThesis.Ellipse.independent ps →
+    ∀ (u : ℕ),
+      0 < u →
+        ∃ m,
+          0 < m ∧
+            FieldTarget.CylinderThesis.Ellipse.Corners.free ps m ∧ FieldTarget.CylinderThesis.Ellipse.mass m = 2 * ↑u
+'FieldTarget.CylinderThesis.Ellipse.Corners.every_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Cube.separated : (List.map
+    FieldTarget.CylinderThesis.Ellipse.Corners.Cube.tag (FieldTarget.CylinderThesis.Ellipse.Corners.Cube.rows 54)).Nodup
+'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.separated' depends on axioms: [propext]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Cube.reconstruct : ∀ {n : ℤ},
+  0 < n →
+    FieldTarget.CylinderThesis.Ellipse.mass n = 108 →
+      ∀ {r : FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Row},
+        r ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Cube.rows 54 →
+          FieldTarget.CylinderThesis.Ellipse.Corners.Cube.tag r =
+              FieldTarget.CylinderThesis.Ellipse.Corners.Cube.signal n →
+            ∀ (k : Fin 3 → ℕ),
+              FieldTarget.CylinderThesis.Ellipse.Corners.predict 108
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.Cube.slopes r)
+                  (FieldTarget.CylinderThesis.Ellipse.diff
+                    (FieldTarget.CylinderThesis.Ellipse.Corners.scale
+                        FieldTarget.CylinderThesis.Ellipse.Corners.Cube.axes
+                        (FieldTarget.CylinderThesis.Ellipse.Corners.cornerAt 108
+                          (FieldTarget.CylinderThesis.Ellipse.Corners.Cube.slopes r)) *
+                      n))
+                  k =
+                FieldTarget.CylinderThesis.Ellipse.Crossing.pair
+                  (FieldTarget.CylinderThesis.Ellipse.Corners.scale FieldTarget.CylinderThesis.Ellipse.Corners.Cube.axes
+                      k *
+                    n)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Corners.Cube.at_8328 : ∀ {n : ℤ},
+  0 < n →
+    FieldTarget.CylinderThesis.Ellipse.mass n = 108 →
+      FieldTarget.CylinderThesis.Ellipse.Corners.Cube.signal n = 8328 →
+        ∀ (k : Fin 3 → ℕ),
+          FieldTarget.CylinderThesis.Ellipse.Corners.predict 108 (fun x => 36)
+              (FieldTarget.CylinderThesis.Ellipse.diff (174 * n)) k =
+            FieldTarget.CylinderThesis.Ellipse.Crossing.pair
+              (FieldTarget.CylinderThesis.Ellipse.Corners.scale FieldTarget.CylinderThesis.Ellipse.Corners.Cube.axes k *
+                n)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.at_8328' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Cube.realized : ∀ (r : FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Row),
+  FieldTarget.CylinderThesis.Ellipse.Corners.Cube.valid r →
+    r ∈ FieldTarget.CylinderThesis.Ellipse.Corners.Cube.rows 54 ∧
+      ∃ n,
+        0 < n ∧
+          FieldTarget.CylinderThesis.Ellipse.mass n = 108 ∧
+            FieldTarget.CylinderThesis.Ellipse.Corners.Cube.signal n =
+                FieldTarget.CylinderThesis.Ellipse.Corners.Cube.tag r ∧
+              ∀ (k : FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Move),
+                FieldTarget.CylinderThesis.Ellipse.mass
+                    (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier k) * n) =
+                  ↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.valueAt r k)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Cube.budget_lower : ∀
+  (k : FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Move),
+  FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier k < 58 →
+    ∀ (next : ℤ → FieldTarget.CylinderThesis.Ellipse.Corners.Cube.Move),
+      (∀ (h : ℤ), FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier (next h) < 58) →
+        ∃ x y,
+          0 < x ∧
+            0 < y ∧
+              FieldTarget.CylinderThesis.Ellipse.mass x = 108 ∧
+                FieldTarget.CylinderThesis.Ellipse.mass y = 108 ∧
+                  FieldTarget.CylinderThesis.Ellipse.mass
+                        (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier k) * x) =
+                      FieldTarget.CylinderThesis.Ellipse.mass
+                        (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier k) * y) ∧
+                    FieldTarget.CylinderThesis.Ellipse.mass
+                          (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier
+                                (next
+                                  (FieldTarget.CylinderThesis.Ellipse.mass
+                                    (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier k) * x)))) *
+                            x) =
+                        FieldTarget.CylinderThesis.Ellipse.mass
+                          (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier
+                                (next
+                                  (FieldTarget.CylinderThesis.Ellipse.mass
+                                    (↑(FieldTarget.CylinderThesis.Ellipse.Corners.Cube.multiplier k) * y)))) *
+                            y) ∧
+                      FieldTarget.CylinderThesis.Ellipse.Corners.Cube.signal x ≠
+                        FieldTarget.CylinderThesis.Ellipse.Corners.Cube.signal y
+'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.budget_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Corners.Cube.two_starts : FieldTarget.CylinderThesis.Ellipse.Corners.Cube.traceAt
+      393588 =
+    ((36, 36), (96, 96), (64, 64), 8328, 84, 86) ∧
+  FieldTarget.CylinderThesis.Ellipse.Corners.Cube.traceAt 1786284 = ((36, 36), (96, 96), (64, 64), 8328, 88, 84)
+'FieldTarget.CylinderThesis.Ellipse.Corners.Cube.two_starts' depends on axioms: [propext, Classical.choice, Quot.sound]

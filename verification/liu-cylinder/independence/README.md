@@ -1,15 +1,17 @@
 # What the cylinder proofs use
 
-I traced the [43 selected theorems](claims.txt) about the prime helix, ellipse counts, prime windows, height lists and full turns. I wanted to know both what each theorem assumes and which earlier proofs it actually calls.
+I traced the [59 selected theorems](claims.txt) about the prime helix, ellipse counts, prime windows, height lists and full turns. I wanted to know both what each theorem assumes and which earlier proofs it actually calls.
 
 For example, [TurnPulse.sublinear](../research/hankel/TurnLink.lean) assumes symmetric weights, a width in $(0,1/10]$, a density limit and an upper bound of $o(T)$ for the signed triangle lists. It transfers that bound to the original centered lists. [The calculation](../research/hankel/TurnStack.md) gives the arithmetic interpretation and identifies the remaining estimate. The [printed statements](statements.txt) include the hypotheses even where the result uses only standard Lean axioms.
+
+The [helix reconstruction](../research/hankel/HelixReadings.md) concerns exact counts. The two-height lower bound at 58 assumes a positive start of height 108 on the three specified axes. It permits the second multiplier to depend on the first answer. Its finite witness table uses Lean’s kernel decision procedure.
 
 ## Two checks I keep separate
 
 * **Kernel replay** checks the formal proofs. The [4.37 verifier](../../lean437/README.md) runs this on the selected project modules. For example, the [turn-stack group](../../lean437/scopes/turn-stack.json) replays 87 project modules containing 2,405 declarations.
 * **Dependency review** follows types and bodies from the selected theorems through the private proof data, including upstream declarations. [Trace.lean](Trace.lean) records the edges. [verify.py](verify.py) checks the import list, source digests, exact printed statements up to spacing, axiom reports, graph reachability and [counts](review.json). It flags unfamiliar axioms and names associated with the historical proof, line hypotheses, tensor or spectral arguments. A flagged dependency gives a path from a claim.
 
-The 133 project modules in [the source list](sources.json) supply the imports. The actual dependency walk reaches 899 declarations from 61 of those modules. Including upstream code, it reaches 36,943 declarations. The axiom set is `Classical.choice`, `Quot.sound` and `propext`.
+The 144 project modules in [the source list](sources.json) supply the imports. The actual dependency walk reaches 1,103 declarations from 72 of those modules. Including upstream code, it reaches 37,354 declarations. The axiom set is `Classical.choice`, `Quot.sound` and `propext`.
 
 The [historical finite-grid proof](../../finite-grid-437/source/README.md) has the same axiom set. Its dependency graph contains this path.
 

@@ -14,6 +14,10 @@ The [prime-square calculation](PrimeLists.md) explains why omitting the square t
 
 For $K=23$ and width $1/10$, [the first positive lists](FirstContact.md) already distinguish the full problem from two intervals. The limiting ratio at onset is $4/3$. Only the prime 29 contributes there.
 
+## Where the signed color returns
+
+On the [height-108 cube](../hankel/HelixReadings.md), I can recover the height profile from the signed area at multipliers 1, 24 and 58. No two later height visits below 58 can guarantee this, even with an adaptive second choice. The [interactive triangle](../../../../site/widgets/helix-triangle/index.html) shows why the two original starts still need a signed reading at 174. The [integer checks](helix_readings.py) cover all 80 profiles.
+
 ## Measuring the signed area over a full turn
 
 For each pair of intervals I take the prime-power reading at three levels, $X/8$, $X$ and $8X$. The [signed triangle](../hankel/TurnStack.md) removes both exponential background terms. A stack of translated lists recovers the original upper bound from the triangle bound and a density limit. The proof keeps each label and allows every nonnegative height. I still need the uniform sublinear estimate on the signed lists. The [dependency review](../../independence/README.md) includes the transfer theorem and its assumptions.
