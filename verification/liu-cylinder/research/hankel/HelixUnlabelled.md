@@ -72,3 +72,5 @@ For three axes and $m=110=2\cdot5\cdot11$, each prime can go into any of five sl
 [One location](HelixUnlabelled.lean) chosen before observing the unknown reading separates all $U$ functions. The exponents can be taken as $3z_i$ with $0\le z_i\le\binom U2$. For the [125-grid example](../../../../site/widgets/helix-slots/index.html), the [finite calculation](../prime-lists/helix_census.py) checks that all six permutations of $(21,12,3)$ already attain all 225 classes. That particular choice of exponents is a separate arithmetic check.
 
 These identities describe exactly what the helix can hide when the ellipse label is lost. They do not estimate how often primes in a long window sample any one of the grids.
+
+[Where to look after the first reading](HelixAdaptive.md) treats equal starts and proves the sharp difference between two adaptive visits and four or five preselected visits.

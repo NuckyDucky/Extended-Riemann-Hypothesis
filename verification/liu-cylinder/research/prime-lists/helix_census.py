@@ -406,6 +406,76 @@ def check_blind():
     print(f"{tested} grids lifted, 225 unlabelled traces at height 220, both return probes checked")
 
 
+def check_adaptive():
+    """Check the actual scalar visits, including the starts with equal counts."""
+    from helix_colors import chi
+    from helix_corners import counts
+    from itertools import combinations
+
+    def visit(pattern, side, j):
+        return reading(pattern, j)[side]
+
+    def blind_patterns(n):
+        # At fixed n, distinct functions have distinct axis factors or signed coefficients.
+        for row, residual in patterns(n, 3):
+            for side, factor in enumerate((2, -1)):
+                yield (row, factor*residual), (row, residual), side
+
+    def rotated(j):
+        return j, (j[2], j[0], j[1]), (j[1], j[2], j[0])
+
+    def cover_number(keys):
+        # Exhaustive lower check over phase lists, independent of the slice argument.
+        triples = sorted({tuple(x % 3 for x in row[:-1]) for row, _ in keys})
+        full = (1 << len(triples))-1
+        masks = [sum(1 << i for i, x in enumerate(triples)
+                     if all((a+b) % 3 for a, b in zip(x, e, strict=True)))
+                 for e in product(range(3), repeat=3)]
+        for k in range(1, 6):
+            for cover in combinations(masks, k):
+                seen = 0
+                for mask in cover:
+                    seen |= mask
+                if seen == full:
+                    return k
+        raise AssertionError("no five-phase cover")
+
+    cases = (
+        (110, (3, 12, 21), [(3, 12, 21)], 225, 225),
+        (330, (12, 27, 42), [(12, 27, 42), *rotated((9, 42, 19))], 964, 481),
+        (990, (42, 51, 57), [(42, 51, 57), *rotated((21, 16, 58)), (8, 23, 68)],
+         2506, 865),
+    )
+    for n, first, fixed, size, first_size in cases:
+        actions, answers, tuples_seen, values = {}, {}, {}, {}
+        for key, pattern, side in blind_patterns(n):
+            row, signed = key
+            x, y, z, rest = row
+            start = visit(pattern, side, first)
+            assert 3*start == (2*rest*prod(a+b for a, b in zip((x, y, z), first, strict=True))
+                               + signed*chi(x*y*z))
+            action = tuple(int(a % 3 == 0) for a in (x, y, z))
+            assert actions.setdefault(start, action) == action
+            final = start, visit(pattern, side, actions[start])
+            probes = tuple(visit(pattern, side, j) for j in fixed)
+            assert answers.setdefault(final, key) == key
+            assert tuples_seen.setdefault(probes, key) == key
+            assert values.setdefault(key, (final, probes)) == (final, probes)
+        assert len(answers) == len(values) == len(tuples_seen) == size
+        assert len(actions) == first_size
+        assert cover_number(values) == len(fixed)
+        print(f"height {2*n}: {size} traces, {first_size} first values, "
+              f"{len(fixed)} fixed visits, at most two adaptive visits")
+
+    for p, expected in ((13, (292, 294)), (59, (296, 292))):
+        start = 2**10 * 3**4 * 29**2 * p
+        assert counts(start) == (220, 220)
+        assert counts(29*start) == expected
+        state = ((11, 5, 3, 2), -2 if p == 13 else 4)
+        assert reading(state, (12, 27, 42)) == (44160, 44160)
+        assert reading(state, (0, 0, 1)) == expected
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -463,5 +533,6 @@ if __name__ == "__main__":
     check_faces()
     check_single_count()
     check_blind()
+    check_adaptive()
     check_visits()
     check_words()
