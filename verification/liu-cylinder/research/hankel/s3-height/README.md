@@ -28,6 +28,12 @@ python -B verification/liu-cylinder/research/hankel/s3-height/verify.py
 
 [The verifier](verify.py) regenerates all inputs locally. It uses no tabulated zeros or downloaded prime data. All sign decisions use integers, rationals or strict interval inequalities. The decimals below identify intermediate results and are unnecessary for verification.
 
+### What Lean checks
+
+[ContractionExtension](ContractionExtension.lean) proves the contraction by applying the two quadratic bounds to $x+10Ax$ and $x-10Ax$. It derives the positive extension, the matching odd endpoint and the moment decay. [CoefficientBudget](CoefficientBudget.lean) bounds the finite double sum in every dimension and verifies the final rational budget. Run the [Lean 4.37 checker](../../../../lean437/README.md) with the [coefficient-height scope](../../../../lean437/scopes/coefficient-height.json).
+
+The theorem `FieldTarget.CylinderThesis.Extension.bounded_height` takes an inner-product model, its block identities, coefficient envelope and one-sided tail estimate as inputs. The conversion of the interval matrices to this model, the analytic estimates and the computation of the field data are justified outside Lean. The theorem does not certify a numerical file.
+
 ## 1. From 66 moments to all degrees
 
 Write $a=9/4$, $s=1/2+\sqrt{a-z}$ near $z=0$, and let $c_m$ denote the [logarithmic derivative coefficients](../Leading.md). Put
@@ -42,7 +48,7 @@ Then $F(p)=\sum_{i,j}p_i p_j a_{i+j}$. Here $D(w)$ denotes the difference polyno
 1. With $G=(a_{i+j})$ and $J=(a_{i+j+1})$ for $0\le i,j\le32$, the three matrices $G,G-10J,G+10J$ are positive definite.
 2. For some $B$ with $B+a_0<5.20$ one has $|a_m|\le B\,10^{-m}$ for every $m\ge0$.
 
-In $\mathbb R^{33}$ give the coordinate vectors the inner product with Gram matrix $G$. Define $A=G^{-1}J$. It is self-adjoint for this inner product and $\|A\|<1/10$ by the last two inequalities. The columns give $Ae_i=e_{i+1}$ through $i=31$. Consequently
+In $\mathbb R^{33}$ give the coordinate vectors the inner product with Gram matrix $G$. Define $A=G^{-1}J$. It is self-adjoint for this inner product. Apply $G-10J$ to $x+10Ax$ and $G+10J$ to $x-10Ax$, then add. The result is $2\|x\|_G^2-200\|Ax\|_G^2\ge0$. The columns give $Ae_i=e_{i+1}$ through $i=31$. Consequently
 
 $$
 b_m=\langle e_0,A^m e_0\rangle_G
