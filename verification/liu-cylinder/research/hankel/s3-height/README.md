@@ -1,5 +1,7 @@
 # A uniform coefficient bound for the splitting field of X³ − X − 1
 
+**Further results.** The [quartic count](Quartic.md) and [interpolation proof](Variation.md) raise the uniform height bound to $10^{1200}$ and give strict positivity in unrestricted degree for a separate class with up to 312 sign changes. The proof below establishes the earlier bound directly from arithmetic moments.
+
 Let $W$ denote the splitting field over $\mathbb Q$. I use the [finite prime comparison](../PrimeComparison.md) with **no extra high monomial**. At stage $n$ let
 
 $$
