@@ -10,7 +10,9 @@
 
 [Run the 4.37 checks](verification/lean437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
 
-This branch ports the prime cylinder, Dottie, spectral and field proofs without the OpenAI Lean modules. The independent estimate `FieldTarget.LiuPrime.Bound` remains open. The results and commands below describe the [archived Lean 4.35 release](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4). Its complete source reconstruction requires that checkout.
+The [prime-cylinder work](verification/liu-cylinder/research/prime-lists/README.md) has its own source checks. The independent estimate `FieldTarget.LiuPrime.Bound` and the sublinear list bound remain open.
+
+The [historical finite-grid proof](verification/finite-grid-437/source/README.md) passed a separate source replay on 4.37 with its original OpenAI tensor dependencies. The results and commands below describe the [archived Lean 4.35 release](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4). Its complete source reconstruction requires that checkout.
 
 ## Original Lean 4.35 release notes
 

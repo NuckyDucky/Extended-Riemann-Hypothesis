@@ -1,5 +1,7 @@
 # Rechecking the finite-grid proof under Lean 4.37.0
 
+For the separate 4.37 source port against current Mathlib, see [rebuilding the historical proof](source/README.md). Both checks preserve the original tensor argument.
+
 The target is `FieldTarget.FiniteGrid.supplied_erh : ExtendedRiemannHypothesis.Statement`. This verification keeps the [4.35.0 proof archive](../../standalone/README.md) intact and uses the 4.37.0 kernel to check it. The [source theorem](../cylinder-channels/comparison/axis/collision/radix/phase/grid/FiniteGridERH.lean) concludes with `conclusion supplied_line`.
 
 Use Python 3.10 or newer with the standard `lzma` module and stock Lean 4.37.0. With Elan, first run `elan toolchain install leanprover/lean4:v4.37.0`. Alternatively set `LEAN437_BIN` to the bin directory. Run either command from the repository root.
@@ -17,4 +19,4 @@ The first command checks the original stream directly in an empty environment. T
 
 ## What the result covers
 
-The historical library definitions, including its Mathlib definitions and credited [external results](../../standalone/NOTICE.md), travel with the archived terms. The only fresh source theorem in this check is the final application. Re-elaborating all the supporting tactic sources against the new Mathlib is a separate task. The [4.37 cylinder route](../liu-cylinder/research/README.md#the-exact-all-field-target) checks independent equivalences against the current target. This archived proof does not remove the original dependencies from those mathematical arguments.
+The historical library definitions, including its Mathlib definitions and credited [external results](../../standalone/NOTICE.md), travel with the archived terms. The only fresh source theorem in this check is the final application. The [source check](source/README.md) re-elaborates the supporting modules needed by this target against the new Mathlib. The [4.37 cylinder route](../liu-cylinder/research/README.md#the-exact-all-field-target) checks independent equivalences against the current target. This archived proof does not remove the original dependencies from those mathematical arguments.

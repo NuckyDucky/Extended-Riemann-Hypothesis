@@ -1,0 +1,1668 @@
+--- a/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauTails.lean
++++ b/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/landauTails.lean
+@@ -32 +32 @@
+-    (IntegrableOn.mono_set i3 sdiff_subset) hm ?_) (setIntegral_mono_set i3 ?_ sdiff_subset.eventuallyLE)
++    (IntegrableOn.mono_set i3 sdiff_subset) hm ?_) (setIntegral_mono_set i3 ?_ (Filter.Eventually.of_forall fun _ hv => hv.1))
+--- a/SexticFrobeniusGram.lean
++++ b/SexticFrobeniusGram.lean
+@@ -32 +32 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/PrimeHornSexticWindow.lean
++++ b/PrimeHornSexticWindow.lean
+@@ -32 +32 @@
+-    exact indicator_of_notMem (fun hu => (not_lt_of_ge (hN.le.trans
++    exact indicator_of_notMem (fun hu : Real.exp u ∈ Ioc (n : ℝ) (2 * n) => (not_lt_of_ge (hN.le.trans
+--- a/SignedPrimePairERH.lean
++++ b/SignedPrimePairERH.lean
+@@ -2,5 +1,0 @@
+-import TenthPassERHLinked
+-
+-/-! The relative pair estimate implies the exact pole-removed target.
+-Conversely, failure forces one fixed field with a surviving zero and a
+-positive signed distinct-pair excess on every sufficiently late window. -/
+@@ -9,4 +3,0 @@
+-
+-open ArtinPrimitiveRootsConjecture DyadicPrimeWindow
+-open private commutator_fixedField_isAbelian from DedekindSolvableQuotient
+-
+@@ -14 +4,0 @@
+-
+@@ -17,57 +6,0 @@
+-
+-def RestrictedPairs : Prop :=
+-  ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+-    (∃ ζ : L, IsPrimitiveRoot ζ 12) → (Discriminant23GaloisField →ₐ[ℚ] L) →
+-    PairBudget (weight (base L) L)
+-
+-theorem field_of_pairs (L : Type) [Field L] [NumberField L] [IsGalois ℚ L]
+-    (h : PairBudget (weight (base L) L)) : DedekindZetaRH L := by
+-  let F := base L
+-  let : IsAbelianGalois ℚ F := commutator_fixedField_isAbelian ℚ L
+-  exact dedekindZetaRH_of_dirichlet_and_galois_commutator_prime_area L
+-    (compactDirichlet_premise_eq ▸ publishedDirichletOnFieldPin)
+-    ((relativeDedekindPrimeArea_iff_splitDifference F L).mpr
+-      ((cofinalRelativeNonsplitArea_iff_splitDifference F L).mp
+-        (relative_area_of_pairs F L h)))
+-
+-theorem supplied_erh_of_pairs (h : RestrictedPairs) :
+-    ExtendedRiemannHypothesis.Statement := by
+-  apply TenthPassJoint.supplied_erh_of_relative_area
+-  intro L _ _ _ root inc
+-  let F := base L
+-  let : IsAbelianGalois ℚ F := commutator_fixedField_isAbelian ℚ L
+-  exact relative_area_of_pairs F L (h L root inc)
+-
+-/-- Each field can use whichever of the independent conclusions is available. -/
+-theorem supplied_erh_of_pairs_or_cover
+-    (h : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+-      (∃ ζ : L, IsPrimitiveRoot ζ 12) → (Discriminant23GaloisField →ₐ[ℚ] L) →
+-      PairBudget (weight (base L) L) ∨ HasDottieCompletedWeightedSamplesToSevenEighths L) :
+-    ExtendedRiemannHypothesis.Statement := by
+-  apply NinthPass.supplied_erh_iff_all_field_rh.mpr
+-  suffices H : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+-      (∃ ζ : L, IsPrimitiveRoot ζ 12) → (Discriminant23GaloisField →ₐ[ℚ] L) → DedekindZetaRH L from
+-    fun K _ _ => allRH_of_twelfth_root_sextic_overfield_RH H K
+-  intro L _ _ _ root inc
+-  rcases h L root inc with hp | hc
+-  · exact field_of_pairs L hp
+-  · exact (EighthPass.dedekindZetaRH_iff_completed_weighted_samples_to_seven_eighths L).mpr hc
+-
+-theorem failure_forces_pairs (h : ¬ ExtendedRiemannHypothesis.Statement) :
+-    ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : IsGalois ℚ L),
+-      (∃ ζ : L, IsPrimitiveRoot ζ 12) ∧ Nonempty (Discriminant23GaloisField →ₐ[ℚ] L) ∧
+-      (∃ w : ℂ, 1/2 < w.re ∧ w.re ≤ 7/8 ∧ 0 ≤ w.im ∧ mixedThetaContinuation L w = 0) ∧
+-      ∃ κ : ℝ, 0 < κ ∧ κ < 1/2 ∧ ∀ δ > (0:ℝ), ∃ t : ℝ, ∀ U ≥ t,
+-        Real.exp (κ*U) < pairIntegral (weight (base L) L) U ((1+δ)*U) := by
+-  have bad : ¬ ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
+-      (∃ ζ : L, IsPrimitiveRoot ζ 12) → (Discriminant23GaloisField →ₐ[ℚ] L) → DedekindZetaRH L :=
+-    fun HH => h (NinthPass.supplied_erh_iff_all_field_rh.mpr
+-      fun K _ _ => allRH_of_twelfth_root_sextic_overfield_RH HH K)
+-  push Not at bad
+-  obtain ⟨L,fl,nf,gal,root,inc,hbad⟩ := bad
+-  have hz := mt (EighthPass.dedekindZetaRH_iff_seven_eighths_nonnegative_band L).mpr hbad
+-  have hp := mt (field_of_pairs L) hbad
+-  unfold PairBudget at hp
+-  push Not at hz hp
+-  exact ⟨L,fl,nf,gal,root,⟨inc⟩,hz,hp⟩
+-
+@@ -77,5 +9,0 @@
+-#print axioms FieldTarget.PrimePairs.field_of_pairs
+-#print axioms FieldTarget.PrimePairs.supplied_erh_of_pairs
+-#print axioms FieldTarget.PrimePairs.supplied_erh_of_pairs_or_cover
+-#print axioms FieldTarget.PrimePairs.failure_forces_pairs
+-
+--- a/CommutatorSums.lean
++++ b/CommutatorSums.lean
+@@ -1 +1 @@
+-import SignedPrimePairGrounding
++import SignedPrimePairERH
+@@ -15,15 +14,0 @@
+-
+-theorem residue_abelian_base (r : Gal(K/ℚ) → ℂ) [Fintype (commutator Gal(K/ℚ))] :
+-    (∑ g, if ∀ x : base K, g (x : K) = (x : K) then r g else 0) =
+-      ∑ g : commutator Gal(K/ℚ), r g := by
+-  let H := commutator Gal(K/ℚ)
+-  have hmem (g : Gal(K/ℚ)) : (∀ x : base K, g (x : K) = (x : K)) ↔ g ∈ H := by
+-    conv_rhs => rw [← IntermediateField.fixingSubgroup_fixedField H,
+-      IntermediateField.mem_fixingSubgroup_iff]
+-    exact ⟨fun h x hx => h ⟨x,hx⟩, fun h x => h x x.property⟩
+-  simp_rw [hmem]
+-  rw [← Finset.sum_filter]
+-  exact Finset.sum_subtype (p := fun g => g ∈ H) _ (by simp) r
+-
+-#print axioms FieldTarget.PrimePairs.residue_full_field
+-#print axioms FieldTarget.PrimePairs.residue_abelian_base
+@@ -32 +16,0 @@
+-
+--- a/RelativeLayer.lean
++++ b/RelativeLayer.lean
+@@ -6,0 +7,3 @@
++import FieldTarget
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
+--- a/SexticQuaternionTriples.lean
++++ b/SexticQuaternionTriples.lean
+@@ -1,0 +2 @@
++import PrimeHornFrobeniusCountRestored
+--- a/SexticPrefixVolume.lean
++++ b/SexticPrefixVolume.lean
+@@ -1,0 +2 @@
++import PrimeHornFrobeniusCountRestored
+@@ -11 +12 @@
+-open private nat_log_step_nonneg from PrimeHornFrobeniusCountBound
++open private nat_log_step_nonneg from PrimeHornFrobeniusCountRestored
+--- a/SexticPrimeNTuples.lean
++++ b/SexticPrimeNTuples.lean
+@@ -1,0 +2 @@
++import PrimeHornFrobeniusCountRestored
+@@ -8 +9 @@
+-open private standardTrace_values from PrimeHornFrobeniusCountBound
++open private standardTrace_values from PrimeHornFrobeniusCountRestored
+--- a/RelativeTwoTurns.lean
++++ b/RelativeTwoTurns.lean
+@@ -2,0 +3,3 @@
++import Lib.Cohomology.Etale.TestCohomology
++import Lib.Cohomology.Etale.TestRings
++import MinimalCompositumFields
+--- a/FrobeniusTurns.lean
++++ b/FrobeniusTurns.lean
+@@ -2,0 +3,3 @@
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
+@@ -58 +61 @@
+-    Subgroup.Normal.conj_mem inferInstance x hx u
++    Subgroup.Normal.conj_mem x hx u
+--- a/OrbitAnalyticTurn.lean
++++ b/OrbitAnalyticTurn.lean
+@@ -6,0 +7,17 @@
++import CommutatorSums
++import Lib.PadicComparison.Descent.ReductionModP
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Hecke
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
++import OAI.NumberTheory.Transcendence.Arith.CFT.Hecke
++import OAI.NumberTheory.Transcendence.Arith.Place.Below
++import OAI.NumberTheory.Transcendence.Arith.Place.Defs
++import OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
++import OAI.NumberTheory.Transcendence.Arith.Thesis.L
++import RelativeLayer
++import RelativeTwoTurns
+--- a/AxisLayer.lean
++++ b/AxisLayer.lean
+@@ -2,0 +3,12 @@
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.DirichletAPI
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Zeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
++import OAI.NumberTheory.Transcendence.Arith.Place.Defs
++import OAI.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
++import RelativeLayer
+--- a/RootedOrders.lean
++++ b/RootedOrders.lean
+@@ -3,0 +4,5 @@
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import RelativeLayer
++import SuperZeta.Multiplicity
++import SuperZeta.Spectrum
+--- a/RelativeMass.lean
++++ b/RelativeMass.lean
+@@ -2,0 +3,7 @@
++import DedekindGaloisSplitCells
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
++import OAI.NumberTheory.Transcendence.Arith.Place.Below
++import OAI.NumberTheory.Transcendence.Arith.Place.Defs
++import OAI.NumberTheory.Transcendence.Arith.Place.Value
+--- a/SignedPrimePairTower.lean
++++ b/SignedPrimePairTower.lean
+@@ -1 +0,0 @@
+-import SignedPrimePairEndgame
+@@ -3,4 +2,4 @@
+-
+-/-! The arithmetic used in the degree-24 scan is tied to the all-field
+-weight at each prime. A bound on this one tower suffices for the original
+-sextic by Galois descent. -/
++import DedekindGaloisSplitCells
++import DedekindRelativePrimeArea
++import DedekindRelativePrimePrefix
++import SignedPrimePairCells
+@@ -26,53 +24,0 @@
+-
+-def restrictedMark (P : PlaceChoices) (p : ℕ) : ℝ :=
+-  if p % 12 = 1 then 8 * signedPrimeCoefficient P p * Real.log p else 0
+-
+-theorem weight_at_minimal (P : PlaceChoices) {m p : ℕ} (hm : 46 ≤ m) (hp : p ∈ shell m) :
+-    weight CommutatorField Upper p = restrictedMark P p := by
+-  have h := mem_filter.mp hp
+-  rw [weight_eq_good _ _ (relativeGoodPrime_of_mem_cell_of_ge_46 hm h.1 h.2),
+-    relativeGoodPrimeScore_eq_filtered_signedPrimeCoefficient P]
+-  simp only [restrictedMark, h.2, true_and]
+-
+-theorem restricted_distant (P : PlaceChoices) (H : ℕ) {m : ℕ} (hm : 46 ≤ m) :
+-    distant (weight CommutatorField Upper) H m = distant (restrictedMark P) H m := by
+-  unfold distant
+-  refine sum_congr rfl fun p hp => sum_congr rfl fun q hq => ?_
+-  rw [weight_at_minimal P hm hp, weight_at_minimal P hm (mem_filter.mp hq).1]
+-
+-theorem restricted_far (P : PlaceChoices) (H : ℕ) {U V : ℝ} (hu : Real.log 46 ≤ U) :
+-    farIntegral (weight CommutatorField Upper) H U V = farIntegral (restrictedMark P) H U V := by
+-  have h0 : 46 ≤ ⌊Real.exp U⌋₊ := Nat.le_floor (by
+-    have h := (Real.log_le_iff_le_exp (by norm_num : (0 : ℝ) < 46)).mp hu
+-    exact_mod_cast h)
+-  unfold farIntegral
+-  refine sum_congr rfl fun m hm => ?_
+-  rw [restricted_distant P H (h0.trans (mem_Ico.mp hm).1)]
+-
+-theorem tower_and_sextic_of_restricted (P : PlaceChoices) (h : FarBudget (restrictedMark P)) :
+-    DedekindZetaRH Upper ∧ DedekindZetaRH Discriminant23GaloisField := by
+-  have hf : FarBudget (weight CommutatorField Upper) := by
+-    intro ε he he'
+-    obtain ⟨δ,hd,g⟩ := h ε he he'
+-    refine ⟨δ,hd,fun t => ?_⟩
+-    obtain ⟨U,hU,hu⟩ := g (max t (Real.log 46))
+-    refine ⟨U,(le_max_left _ _).trans hU,?_⟩
+-    rw [restricted_far P _ ((le_max_right _ _).trans hU)]
+-    exact hu
+-  have hr := field_of_pairs Upper (far_to_pairs CommutatorField Upper hf)
+-  let e : Sextic →ₐ[ℚ] Upper := sexticInUpper.val.comp
+-    (sexticEquiv.trans sexticInUpperEquiv.symm).toAlgHom
+-  exact ⟨hr,dedekindZetaRH_of_galois_embedding Sextic Upper e hr⟩
+-
+-theorem class_zero_forces_restricted_pairs (P : PlaceChoices)
+-    {w : ℂ} (hl : 1/2 < w.re) (hr : w.re ≤ 7/8) (hi : 31 < w.im)
+-    (hz : discriminant23CharacterFold w = 0) :
+-    ∃ ε : ℝ, 0 < ε ∧ ε < 1/2 ∧ ∀ δ > (0:ℝ), ∃ t : ℝ, ∀ U ≥ t,
+-      Real.exp (ε*U) < farIntegral (restrictedMark P) ⌊Real.exp (ε*U)⌋₊ U ((1+δ)*U) := by
+-  have hn : ¬ FarBudget (restrictedMark P) :=
+-    fun h => EighthPass.sexticRH_iff_character_tail.mp
+-      (tower_and_sextic_of_restricted P h).2 w hl hr hi hz
+-  unfold FarBudget at hn
+-  push Not at hn
+-  exact hn
+-
+@@ -82,7 +27,0 @@
+-#print axioms FieldTarget.PrimePairs.weight_eq_good
+-#print axioms FieldTarget.PrimePairs.weight_at_minimal
+-#print axioms FieldTarget.PrimePairs.restricted_distant
+-#print axioms FieldTarget.PrimePairs.restricted_far
+-#print axioms FieldTarget.PrimePairs.tower_and_sextic_of_restricted
+-#print axioms FieldTarget.PrimePairs.class_zero_forces_restricted_pairs
+-
+--- a/ClassReadout.lean
++++ b/ClassReadout.lean
+@@ -1 +1 @@
+-import TertiaryCounts
++import SignedPrimePairERH
+@@ -3,22 +2,0 @@
+-/-! Recover the 12 normalized class masses from three quaternion sums.
+-The sample and weight are arbitrary. The shell specialization uses the
+-project's actual field and the places on the painted path. -/
+-namespace PrimeHorn
+-open FieldTarget
+-theorem decoded_three_values (P : PlaceChoices) (p : ℕ) :
+-    decodedPrimeTrace P p = -1 ∨ decodedPrimeTrace P p = 0 ∨ decodedPrimeTrace P p = 2 :=
+-  by
+-    classical
+-    let t := readStep (paintedPath (sexticStep P) p) (paintedPath (sexticStep P) (p+1))
+-    obtain ⟨g,hg⟩ := discriminant23GaloisPermutation.surjective t
+-    have he : decodedPrimeTrace P p = discriminant23StandardTrace g := by
+-      rw [discriminant23StandardTrace, hg]
+-      rfl
+-    rw [he]
+-    by_cases h : g = 1
+-    · right; right
+-      subst g
+-      simpa using (discriminant23_standardTrace_adams 1).2.2
+-    · rw [discriminant23_standardTrace_eq_indicators, ite_eq_right h]
+-      split <;> norm_num
+-end PrimeHorn
+@@ -26,3 +3,0 @@
+-open PrimeHorn MinimalCompositum TwistPaint Finset
+-open SuperZetaResearch.LiuComparison
+-open scoped Quaternion Classical
+@@ -32,80 +6,0 @@
+-
+-def project (r : ℕ) (q : ℍ[ℝ]) : ℝ :=
+-  let x : ℝ := if r%3 = 1 then 1 else -1
+-  let y : ℝ := if r%4 = 1 then 1 else -1
+-  (q.re + x*q.imI + y*q.imJ - x*y*q.imK)/4
+-
+-theorem one_mark {r p : ℕ} (hr : unit12 r) (hp : unit12 p) (b : ℝ) :
+-    project r (twist p b) = if p%12 = r%12 then b else 0 := by
+-  unfold unit12 at hr hp
+-  simp only [project,twist]
+-  split_ifs <;> first | omega | ring
+-
+-def packet (S : Finset ℕ) (b : ℕ → ℝ) : ℍ[ℝ] := ∑ p ∈ S, twist p (b p)
+-
+-theorem read_packet {r : ℕ} (hr : unit12 r) (S : Finset ℕ)
+-    (hs : ∀ p ∈ S, unit12 p) (b : ℕ → ℝ) :
+-    project r (packet S b) = ∑ p ∈ S, if p%12 = r%12 then b p else 0 := by
+-  classical
+-  induction S using Finset.induction_on with
+-  | empty => simp [project,packet]
+-  | @insert a S ha ih =>
+-    rw [packet,sum_insert ha, sum_insert ha]
+-    change project r (twist a (b a) + packet S b) = _
+-    rw [← one_mark hr (hs a (mem_insert_self ..)), ← ih (fun p h => hs p (mem_insert_of_mem h))]
+-    simp [project]
+-    split_ifs <;> ring
+-
+-def parity (c : ℝ) : ℝ := if c = 0 then -1 else 1
+-
+-def mass (t : ℝ) (r : ℕ) (S : Finset ℕ) (b c : ℕ → ℝ) : ℝ :=
+-  ∑ p ∈ S, if p%12 = r%12 ∧ c p = t then b p else 0
+-
+-theorem possible (P : PlaceChoices) (p : ℕ) :
+-    signedPrimeCoefficient P p = -2 ∨ signedPrimeCoefficient P p = 0 ∨
+-    signedPrimeCoefficient P p = 1 := by
+-  have h := decoded_three_values P p
+-  unfold signedPrimeCoefficient
+-  split
+-  · rcases h with h|h|h <;> norm_num [h]
+-  · simp
+-
+-theorem recover {r : ℕ} (hr : unit12 r) (S : Finset ℕ)
+-    (hs : ∀ p ∈ S, unit12 p) (b : ℕ → ℝ) (P : PlaceChoices) :
+-    let c := signedPrimeCoefficient P
+-    let T := project r (packet S b)
+-    let D := project r (packet S (fun p => b p * parity (c p)))
+-    let C := project r (packet S (fun p => b p * c p))
+-    (T + D - 2*C)/6 = mass (-2) r S b c ∧
+-    (T - D)/6 = mass 0 r S b c / 3 ∧
+-    (T + D + C)/6 = mass 1 r S b c / 2 := by
+-  dsimp only
+-  simp only [read_packet hr S hs,mass, mul_sum,← sum_add_distrib,← sum_sub_distrib,
+-    Finset.sum_div]
+-  refine ⟨sum_congr rfl ?_,sum_congr rfl ?_,sum_congr rfl ?_⟩
+-  all_goals
+-    intro p _
+-    rcases possible P p with h|h|h <;> by_cases he : p%12 = r%12 <;>
+-      norm_num [h,he,parity] <;> ring
+-
+-theorem field_shell (P : PlaceChoices) {m : ℕ} (hm : 46 ≤ m) :
+-    8 * project 1 (packet (shell m) (fun p => signedPrimeCoefficient P p * Real.log p)) =
+-      score (weight CommutatorField Upper) m := by
+-  have hs : ∀ p ∈ shell m, unit12 p := by
+-    intro p hp
+-    obtain ⟨hi,hprime⟩ := mem_filter.mp hp
+-    have hi' : m < 2*p := (mem_filter.mp hi).2
+-    have h2 : ¬ 2 ∣ p := fun hd => by
+-      have := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 2) hprime).mp hd
+-      omega
+-    have h3 : ¬ 3 ∣ p := fun hd => by
+-      have := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) hprime).mp hd
+-      omega
+-    unfold unit12
+-    omega
+-  rw [read_packet (by left; rfl : unit12 1) _ hs,mul_sum]
+-  refine sum_congr rfl fun p hp => ?_
+-  rw [weight_at_minimal P hm hp, restrictedMark]
+-  norm_num
+-  split <;> ring
+-
+@@ -115,7 +9,0 @@
+-#print axioms PrimeHorn.decoded_three_values
+-#print axioms FieldTarget.PrimePairs.ClassReadout.one_mark
+-#print axioms FieldTarget.PrimePairs.ClassReadout.read_packet
+-#print axioms FieldTarget.PrimePairs.ClassReadout.possible
+-#print axioms FieldTarget.PrimePairs.ClassReadout.recover
+-#print axioms FieldTarget.PrimePairs.ClassReadout.field_shell
+-
+--- a/ClassDistant.lean
++++ b/ClassDistant.lean
+@@ -5,8 +4,0 @@
+-open MeasureTheory Set Real
+-noncomputable section
+-
+-variable (S : Finset ℕ) (w : ℕ → ℝ) (a b l c : ℝ)
+-
+-open Filter PrimeHorn FieldTarget.PrimePairs.ClassReadout
+-open scoped Classical
+-
+@@ -16,88 +7,0 @@
+-
+-def Kind.mark : Kind → ℝ
+-  | .identity => -2
+-  | .swap => 0
+-  | .turn => 1
+-
+-def Kind.size : Kind → ℝ
+-  | .identity => 1
+-  | .swap => 3
+-  | .turn => 2
+-
+-def primeFactor (p : ℕ) := ((p:ℝ)-1)/(p:ℝ)^2 * log p
+-
+-variable (P : PlaceChoices) (r : ℕ) (k : Kind)
+-abbrev selected (p : ℕ) := p%12=r%12 ∧ signedPrimeCoefficient P p = k.mark
+-
+-def classWeight (p : ℕ) :=
+-  if selected P r k p then primeFactor p / k.size else 0
+-
+-def decoded (v : ℕ → ℝ) :=
+-  let tr := signedPrimeCoefficient P
+-  let t := project r (packet S v)
+-  let d := project r (packet S (fun p => v p * parity (tr p)))
+-  let z := project r (packet S (fun p => v p * tr p))
+-  match k with
+-  | .identity => (t+d-2*z)/6
+-  | .swap => (t-d)/6
+-  | .turn => (t+d+z)/6
+-
+-def masked (l : ℝ) (E : Set ℝ) (u : ℝ) (p : ℕ) :=
+-  E.indicator (fun _ => primeFactor p) (u+(log p-l))
+-
+-theorem decoded_sum (hr : unit12 r) (hs : ∀ p ∈ S, unit12 p) (v : ℕ → ℝ) :
+-    decoded S P r k v =
+-      (∑ p ∈ S, if selected P r k p then v p else 0) / k.size := by
+-  obtain ⟨hi,hsw,ht⟩ := recover hr S hs v P
+-  cases k
+-  · rw [Kind.size,div_one]
+-    exact hi
+-  · exact hsw
+-  · exact ht
+-
+-theorem decoded_dilation (hr : unit12 r) (hs : ∀ p ∈ S, unit12 p) (E : Set ℝ) (u : ℝ) :
+-    decoded S P r k (masked l E u) = dilation S (classWeight P r k) l E u := by
+-  rw [decoded_sum S P r k hr hs,Finset.sum_div,dilation]
+-  refine Finset.sum_congr rfl fun p _ => ?_
+-  by_cases hm : u+(log p-l) ∈ E
+-  · simp only [masked,classWeight,Set.indicator_of_mem hm]
+-    split <;> simp
+-  · simp [masked,hm]
+-
+-theorem class_bound {p : ℕ} (hp : 1 ≤ p) :
+-    |classWeight P r k p| ≤ log p / p := by
+-  have h1 : (1:ℝ) ≤ p := by exact_mod_cast hp
+-  have hp' : (0:ℝ) < p := by linarith
+-  have hlog := Real.log_natCast_nonneg p
+-  have hs : 1 ≤ k.size := by cases k <;> norm_num [Kind.size]
+-  have hpos : 0 ≤ primeFactor p := mul_nonneg (div_nonneg (by linarith) (sq_nonneg _)) hlog
+-  unfold classWeight
+-  split
+-  · rw [abs_of_nonneg (div_nonneg hpos (by linarith))]
+-    refine (div_le_self hpos hs).trans ?_
+-    unfold primeFactor
+-    field_simp
+-    nlinarith
+-  · rw [abs_zero]
+-    positivity
+-
+-/-- Universal in the chosen residue, class, dilation and band.
+-The finite sample must contain the primes contributing to the intended test. -/
+-theorem decoder_pressure {δ η B ε : ℝ} (hη : 0 ≤ η) (hgap : η < 2*δ)
+-    (hB : 0 < B) (he : 0 < ε) :
+-    ∀ᶠ T : ℝ in atTop, ∀ (S : Finset ℕ) (P : PlaceChoices) (r : ℕ) (k : Kind)
+-      (H N : ℕ) (l R : ℝ) (E : Set ℝ),
+-      unit12 r → (∀ p ∈ S, unit12 p) →
+-      log N ≤ 2*T → (H:ℝ) ≤ exp (η*T) → S ⊆ Finset.Icc 1 N →
+-      MeasurableSet E → E ⊆ Icc (T-2*R) (T+2*R) → 0 ≤ l → volume.real E ≤ B →
+-      (∀ u ∈ Icc 0 l, B*(1/24)+gap T R δ ≤ decoded S P r k (masked l E u)) →
+-      (l^2-ε)*exp (2*δ*T) ≤ B * far S (classWeight P r k) (T-2*R) (T+2*R) l (1/24) H := by
+-  filter_upwards [far_pressure hη hgap hB he] with T hT
+-  intro S P r k H N l R E hr hs hn hh hS hE hsub hl hb h
+-  refine hT S _ H N l (1/24) R E hn hh hS
+-    (fun p hp => class_bound P r k (Finset.mem_Icc.mp (hS hp)).1) hE hsub hl (by norm_num) hb ?_
+-  intro u hu
+-  rw [← decoded_dilation S l P r k hr hs]
+-  exact h u hu
+-
+-end
+@@ -106,5 +9,0 @@
+-#print axioms CylinderBand.decoded_sum
+-#print axioms CylinderBand.decoded_dilation
+-#print axioms CylinderBand.class_bound
+-#print axioms CylinderBand.decoder_pressure
+-
+--- a/CylinderEscape.lean
++++ b/CylinderEscape.lean
+@@ -2,0 +3,3 @@
++import ClassReadout
++import CylinderPrimePairArithmetic
++import PrimeHornOrderedPathArithmetic
+@@ -15 +17,0 @@
+-def size (i : Label) := i.2.size
+@@ -20,15 +21,0 @@
+-def sample (N : ℕ) :=
+-  (Finset.Icc 1 N).filter (fun p => Nat.Prime p ∧ p ≠ 23 ∧ unit12 p)
+-
+-theorem sample_le (N : ℕ) : sample N ⊆ Finset.Icc 1 N := Finset.filter_subset _ _
+-theorem sample_unit (N : ℕ) : ∀ p ∈ sample N, unit12 p :=
+-  fun _ hp => (Finset.mem_filter.mp hp).2.2.2
+-
+-theorem total_size : ∑ i ∈ labels, size i = 24 := by
+-  rw [labels, Finset.sum_product]
+-  norm_num [size,Kind.size]
+-
+-theorem size_min (i : Label) : 1 ≤ size i := by
+-  rcases i with ⟨r,k⟩
+-  cases k <;> norm_num [size,Kind.size]
+-
+@@ -41,58 +27,0 @@
+-
+-theorem label_parts {i : Label} (hi : i ∈ labels) : unit12 i.1 ∧ i.1 % 12 = i.1 := by
+-  have hr := (Finset.mem_product.mp hi).1
+-  simp only [Finset.mem_insert,Finset.mem_singleton] at hr
+-  unfold unit12
+-  omega
+-
+-theorem weight_match (P : PlaceChoices) {i : Label} (hi : i ∈ labels) :
+-    lane primeFactor (paintAt P) size i = classWeight P i.1 i.2 := by
+-  funext p
+-  have h : paintAt P p = i ↔ selected P i.1 i.2 p := by
+-    have hr := (label_parts hi).2
+-    rcases i with ⟨r,k⟩
+-    change r%12=r at hr
+-    cases k <;> rcases possible P p with h|h|h <;>
+-      norm_num [selected,paintAt,kindAt,h,Kind.mark,hr]
+-  simp only [lane,classWeight,h,size]
+-
+-/-- One scalar statistic for all twelve normalized classes. -/
+-def test (P : PlaceChoices) (N H : ℕ) (T R l : ℝ) :=
+-  collision (sample N) primeFactor (T-2*R) (T+2*R) l (1/24) labels (paintAt P) size H
+-
+-theorem dominates (P : PlaceChoices) (N H : ℕ) (T R l : ℝ) {i : Label} (hi : i ∈ labels) :
+-    size i * energy (sample N) (classWeight P i.1 i.2) (T-2*R) (T+2*R) l (1/24) ≤
+-    test P N H T R l + 24*shortCost H N := by
+-  unfold test
+-  rw [← weight_match P hi,← total_size]
+-  apply one_le_collision _ _ _ _ _ _ _ _ _ H N (sample_le N)
+-    (fun p hp => paint_mem P (sample_unit N p hp)) (fun j _ => size_min j) _ hi
+-  intro j hj p hp
+-  rw [weight_match P hj]
+-  exact class_bound P j.1 j.2 (Finset.mem_Icc.mp (sample_le N hp)).1
+-
+-/-- An upper test below threshold rules out persistent excess for every
+-class and every measurable translated band. The escaping visit may depend
+-on the class and the band. -/
+-theorem all_escape {δ η B l : ℝ} (hη : 0 ≤ η) (hgap : η < 2*δ)
+-    (hB : 0 < B) (hl : 0 < l) :
+-    ∀ᶠ T : ℝ in atTop, ∀ (P : PlaceChoices) (N H : ℕ) (R : ℝ),
+-      log N ≤ 2*T → (H:ℝ) ≤ exp (η*T) →
+-      B * test P N H T R l ≤ l^2/2 * exp (2*δ*T) →
+-      ∀ i ∈ labels, ∀ E : Set ℝ, MeasurableSet E → E ⊆ Icc (T-2*R) (T+2*R) →
+-        volume.real E ≤ B → ∃ u ∈ Icc 0 l,
+-          decoded (sample N) P i.1 i.2 (masked l E u) < B*(1/24)+gap T R δ := by
+-  filter_upwards [negligible hη hgap (show 0 < B*24 by positivity)
+-    (show 0 < l^2/4 by positivity)] with T ht
+-  intro P N H R hn hh htest i hi E hE hsub hb
+-  by_contra! h
+-  have hp := (forced_scale (sample N) (classWeight P i.1 i.2) l (1/24) T R δ
+-    hE hsub hl.le (by norm_num) hB hb (fun u hu => by
+-      rw [← decoded_dilation _ _ _ _ _ (label_parts hi).1 (sample_unit N)]
+-      exact h u hu)).2
+-  have hd := dominates P N H T R l hi
+-  have hi' := le_mul_of_one_le_left (nonneg_energy (sample N) (classWeight P i.1 i.2)
+-    (T-2*R) (T+2*R) l (1/24)) (size_min i)
+-  linarith only [hp,mul_le_mul_of_nonneg_left (hi'.trans hd) hB.le,ht H N hn hh,
+-    htest,mul_pos (sq_pos_of_pos hl) (exp_pos (2*δ*T))]
+-
+@@ -102,10 +30,0 @@
+-#print axioms CylinderBand.sample_le
+-#print axioms CylinderBand.sample_unit
+-#print axioms CylinderBand.total_size
+-#print axioms CylinderBand.size_min
+-#print axioms CylinderBand.paint_mem
+-#print axioms CylinderBand.label_parts
+-#print axioms CylinderBand.weight_match
+-#print axioms CylinderBand.dominates
+-#print axioms CylinderBand.all_escape
+-
+--- a/PacketBridge.lean
++++ b/PacketBridge.lean
+@@ -2 +2,6 @@
+-import PacketPairs
++import ClassDistant
++import CylinderEscape
++import CylinderPrimePairArithmetic
++import Discriminant23PrimeMellin
++import PrimeHornFrobeniusCountBound
++import PrimeHornOrderedPathArithmetic
+@@ -18,4 +22,0 @@
+-
+-theorem ix_size (i : Label) : multiplicity (ix i) = size i := by
+-  rcases i with ⟨r,k⟩
+-  cases k <;> norm_num [ix,multiplicity,col,size,Kind.size]
+@@ -40,29 +40,0 @@
+-def dot (i j : Label) := (∑ k, M (ix i) k * M (ix j) k)/24
+-
+-theorem dot_as_class {i j : Label} (hi : i ∈ labels) (hj : j ∈ labels) :
+-    dot i j = if i=j then 1/size i else 0 := by
+-  simp only [dot,row_dot,ix_size,show ix i = ix j ↔ i = j from ⟨ix_inj hi hj,congrArg ix⟩]
+-
+-theorem dot_packet (P : PlaceChoices) {p q : ℕ} (hp : unit12 p) (hq : unit12 q) (w : ℝ) :
+-    w * dot (paintAt P p) (paintAt P q) =
+-    project p (FieldTarget.PrimePairs.TwistPaint.twist q w) * corr P p q := by
+-  rw [packet_pair P hp hq,dot_as_class (paint_mem P hp) (paint_mem P hq)]
+-  split <;> ring
+-
+-def gramTest (P : PlaceChoices) (N H : ℕ) (T R l : ℝ) :=
+-  let a := T-2*R
+-  let b := T+2*R
+-  (∑ p ∈ sample N, ∑ q ∈ (sample N).filter (fun q => ¬ closePair H p q),
+-    term primeFactor a b l p q * dot (paintAt P p) (paintAt P q)) +
+-  (24 * ((l*(1/24))^2 * max (Real.exp b-Real.exp a) 0) -
+-    2*(l*(1/24)) * ∑ p ∈ sample N, primeFactor p * kernel a b l p p)
+-
+-theorem gramTest_eq (P : PlaceChoices) (N H : ℕ) (T R l : ℝ) :
+-    gramTest P N H T R l = test P N H T R l := by
+-  rw [← packetTest_eq]
+-  unfold gramTest packetTest
+-  refine congrArg (fun z : ℝ => z + _) (Finset.sum_congr rfl ?_)
+-  intro p hp
+-  refine Finset.sum_congr rfl fun q hq => ?_
+-  exact dot_packet P (sample_unit N p hp) (sample_unit N q (Finset.mem_filter.mp hq).1) _
+-
+@@ -76,9 +47,0 @@
+-
+-theorem test_independent (P P' : PlaceChoices) (N H : ℕ) (T R l : ℝ) :
+-    test P N H T R l = test P' N H T R l := by
+-  have h : paintAt P = paintAt P' := by
+-    funext p
+-    simp only [paintAt,kindAt,independent P P' p]
+-  unfold test
+-  rw [h]
+-
+@@ -87,7 +49,0 @@
+-#print axioms CylinderBand.Twelve.ix_size
+-#print axioms CylinderBand.Twelve.ix_inj
+-#print axioms CylinderBand.Twelve.dot_as_class
+-#print axioms CylinderBand.Twelve.dot_packet
+-#print axioms CylinderBand.Twelve.gramTest_eq
+-#print axioms CylinderBand.Twelve.independent
+-#print axioms CylinderBand.Twelve.test_independent
+--- a/TurnOrder.lean
++++ b/TurnOrder.lean
+@@ -1,0 +2 @@
++import PrimeHornOrderedPathArithmetic
+@@ -4,4 +5,2 @@
+-open PrimeHorn FieldTarget FieldTarget.PrimePairs.TwistPaint
+-open FieldTarget.PrimePairs.TwistPaint.Tertiary
+-open Finset
+-open scoped Quaternion Classical
++open PrimeHorn FieldTarget
++open scoped Classical
+@@ -9 +7,0 @@
+-
+@@ -14,70 +11,0 @@
+-
+-theorem tag_step (P : PlaceChoices) (p : ℕ) :
+-    rightTag P p = decide (sexticStep P p 0 = 1) := by rw [rightTag,readStep_on_path]
+-
+-/-- Actual signed direction difference in a selected part of the ordered path. -/
+-def skew (tag : ℕ → Bool) (S : Finset ℕ) (P : PlaceChoices) (r : ℕ) :=
+-  ∑ p ∈ S, if tag p then 2 * classWeight P r .turn p else -(2 * classWeight P r .turn p)
+-
+-theorem split_turns (tag : ℕ → Bool) (S : Finset ℕ) (P : PlaceChoices) (r : ℕ) :
+-    let z := ∑ p ∈ S, classWeight P r .turn p
+-    let h := skew tag S P r
+-    z + h/2 = (∑ p ∈ S, if tag p then 2*classWeight P r .turn p else 0) ∧
+-    z - h/2 = ∑ p ∈ S, if tag p then 0 else 2*classWeight P r .turn p := by
+-  dsimp only [skew]
+-  rw [Finset.sum_div,← sum_add_distrib,← sum_sub_distrib]
+-  constructor <;> refine sum_congr rfl fun p _ => ?_ <;> split <;> ring
+-
+-def turnCost (a b c : ℝ) :=
+-  2 * sqSize (paint3 a b c - paint R (paint3 a b c))
+-
+-theorem turn_split (a b c : ℝ) :
+-    turnCost a b c - 3*(a-b)^2 = (a+b-2*c)^2 := by
+-  rw [turnCost,imbalance]
+-  ring
+-
+-/-- The four real inputs are the three centered normalized class masses,
+-then the signed difference of the two raw turn masses. -/
+-def corrected (i s t h : ℝ) :=
+-  ((i+3*s+2*t)^2 + (i-3*s+2*t)^2 + turnCost (t+h/2) (t-h/2) i - 3*h^2)/6
+-
+-theorem corrected_eq (i s t h : ℝ) : corrected i s t h = i^2 + 3*s^2 + 2*t^2 := by
+-  rw [corrected,turnCost,imbalance]
+-  ring
+-
+-theorem correction_exact (i s t h : ℝ) :
+-    ((i+3*s+2*t)^2 + (i-3*s+2*t)^2 + turnCost (t+h/2) (t-h/2) i)/6 =
+-    corrected i s t h + h^2/2 := by unfold corrected; ring
+-
+-def residues : Finset ℕ := {1,5,7,11}
+-def norm2 (f : Label → ℝ) := ∑ i ∈ labels, size i * (f i)^2
+-def rotors (f : Label → ℝ) (h : ℕ → ℝ) :=
+-  ∑ r ∈ residues, corrected (f (r,.identity)) (f (r,.swap)) (f (r,.turn)) (h r)
+-
+-theorem rotors_eq (f : Label → ℝ) (h : ℕ → ℝ) : rotors f h = norm2 f := by
+-  unfold rotors norm2 labels residues
+-  rw [Finset.sum_product]
+-  refine sum_congr rfl fun r _ => ?_
+-  rw [corrected_eq]
+-  simp [size, Kind.size, Finset.sum_insert, Finset.sum_singleton,add_assoc]
+-
+-/-- A local group with both turn directions, one identity, and three swaps,
+-all at common mass m, changes none of the centered readings when the
+-local per-element baseline advances by m. -/
+-def localScore (a b c d base : ℝ) :=
+-  corrected (c-base) (d/3-base) ((a+b)/2-base) (a-b)
+-
+-theorem balanced_group (a b c d base m : ℝ) :
+-    localScore (a+m) (b+m) (c+m) (d+3*m) (base+m) = localScore a b c d base := by
+-  simp only [localScore,corrected_eq]
+-  ring
+-
+-/-- The direction correction is essential even on paths with no trace discrepancy. -/
+-theorem skew_only (m : ℝ) :
+-    turnCost (2*m) 0 m = 12*m^2 ∧ turnCost m m m = 0 ∧
+-    localScore (2*m) 0 m (3*m) m = 0 := by
+-  simp only [turnCost,imbalance,localScore,corrected_eq]
+-  constructor
+-  · ring
+-  constructor <;> ring
+-
+@@ -86,8 +13,0 @@
+-#print axioms CylinderBand.Order.tag_step
+-#print axioms CylinderBand.Order.split_turns
+-#print axioms CylinderBand.Order.turn_split
+-#print axioms CylinderBand.Order.corrected_eq
+-#print axioms CylinderBand.Order.correction_exact
+-#print axioms CylinderBand.Order.rotors_eq
+-#print axioms CylinderBand.Order.balanced_group
+-#print axioms CylinderBand.Order.skew_only
+--- a/RelativeTurnMass.lean
++++ b/RelativeTurnMass.lean
+@@ -3 +2,0 @@
+-import TurnBalance
+@@ -4,0 +4,19 @@
++import TurnOrder
++import ClassDistant
++import CylinderEscape
++import CylinderPrimePairArithmetic
++import DedekindGaloisSplitCells
++import DedekindRelativePrimeArea
++import DedekindRelativePrimePrefix
++import FrobeniusConjugacy
++import Lib.General.NumberTheory.QuadField
++import MinimalCompositumFields
++import MinimalCompositumFiniteCells
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import PrimeHornOrderedPathArithmetic
++import RelativeLayer
++import RelativeTwoTurns
++import SignedPrimePairArea
++import SignedPrimePairCells
+--- a/FixedDottieCriterion.lean
++++ b/FixedDottieCriterion.lean
+@@ -2 +1,0 @@
+-import DottieGlobalTailLinked
+@@ -4,7 +3,3 @@
+-
+-/-!
+-# A cofinal sequence of prescribed disk tests for Dedekind zeta
+-
+-The lists of centers and radii use only N and H. The witnesses depend on K.
+-In particular a failure in any one box persists on all larger boxes.
+--/
++import DedekindMixedThetaSignedRings
++import DottieDyadicGeometry
++import FixedDottieMesh
+@@ -22,5 +16,0 @@
+-
+-/-- A cofinal set of successful boxes. Depth and height must grow together. -/
+-def CofinalBoxes (Pass : ℕ → ℕ → Prop) : Prop :=
+-  ∀ n : ℕ, ∃ N ≥ n, ∃ H ≥ n, Pass N H
+-
+@@ -31,13 +20,0 @@
+-
+-def Weighted (N H : ℕ) : Prop := ∀ a ∈ grid N H, ∃ (m : ℕ) (b : Fin m → ℚ × ℚ),
+-    IsDottieCompletedWeightedSampleCertificate K (height a.1 a.2) (5*a.1)
+-      (dottieRationalWeight (point a) b)
+-
+-theorem weighted_iff_clear (N H : ℕ) : Weighted K N H ↔ Clear K N H := by
+-  constructor
+-  · intro h a ha z hz
+-    obtain ⟨_, _, hcert⟩ := h a ha
+-    exact mixedTheta_ne_zero_of_dottie_weighted_samples K ⟨_, hcert⟩ hz
+-  · intro h a ha
+-    exact exists_dottieRationalWeightedSamples_of_nonzero K _ _ (h a ha)
+-
+@@ -49,37 +25,0 @@
+-
+-theorem rh_of_cofinal_clear (h : CofinalBoxes (Clear K)) : DedekindZetaRH K := by
+-  apply (EighthPass.dedekindZetaRH_iff_seven_eighths_nonnegative_band K).mpr
+-  intro w hlo hhi him
+-  obtain ⟨n, hn⟩ := eventually_clear (sub_pos.mpr hlo)
+-  obtain ⟨m, hm⟩ := exists_nat_gt w.im
+-  obtain ⟨N, hN, H, hH, hg⟩ := h (max n m)
+-  have h₁ := hn N ((le_max_left _ _).trans hN)
+-  have h₂ : m ≤ H := (le_max_right _ _).trans hH
+-  exact zero_free_rectangle K hg (by linarith only [h₁]) (by linarith only [hhi])
+-    him (hm.le.trans (by exact_mod_cast h₂))
+-
+-theorem clear_of_rh (h : DedekindZetaRH K) (N H : ℕ) : Clear K N H := by
+-  intro a _ z hz hz0
+-  have hs := dottieScaledRightDisk_strip (T := height a.1 a.2) (n := 5*a.1) hz
+-  exact (ne_of_gt hs.1) (h (mixedThetaContinuation K) (mixedThetaContinuation_isDedekind K)
+-    z (by linarith only [hs.1]) hs.2 hz0)
+-
+-/-- The generic interface used by stronger finite witnesses. -/
+-theorem cofinal_criterion {Pass : ℕ → ℕ → Prop}
+-    (sound : ∀ N H, Pass N H → Clear K N H)
+-    (complete : DedekindZetaRH K → ∀ N H, Pass N H) :
+-    DedekindZetaRH K ↔ CofinalBoxes Pass := by
+-  refine ⟨fun h n => ⟨n, le_rfl, n, le_rfl, complete h n n⟩, fun h => rh_of_cofinal_clear K ?_⟩
+-  intro n
+-  obtain ⟨N,hN,H,hH,hp⟩ := h n
+-  exact ⟨N,hN,H,hH,sound N H hp⟩
+-
+-theorem rh_iff_cofinal_weighted : DedekindZetaRH K ↔ CofinalBoxes (Weighted K) :=
+-  cofinal_criterion K (fun N H => (weighted_iff_clear K N H).mp)
+-    (fun h N H => (weighted_iff_clear K N H).mpr (clear_of_rh K h N H))
+-
+-theorem cofinal_weighted_iff_original :
+-    CofinalBoxes (Weighted K) ↔ HasDottieCompletedWeightedSamplesToSevenEighths K :=
+-  (rh_iff_cofinal_weighted K).symm.trans
+-    (EighthPass.dedekindZetaRH_iff_completed_weighted_samples_to_seven_eighths K)
+-
+@@ -89,8 +28,0 @@
+-#print axioms FieldTarget.FixedDottieMesh.weighted_iff_clear
+-#print axioms FieldTarget.FixedDottieMesh.zero_free_rectangle
+-#print axioms FieldTarget.FixedDottieMesh.rh_of_cofinal_clear
+-#print axioms FieldTarget.FixedDottieMesh.clear_of_rh
+-#print axioms FieldTarget.FixedDottieMesh.cofinal_criterion
+-#print axioms FieldTarget.FixedDottieMesh.rh_iff_cofinal_weighted
+-#print axioms FieldTarget.FixedDottieMesh.cofinal_weighted_iff_original
+-
+--- a/FixedDottieOuter.lean
++++ b/FixedDottieOuter.lean
+@@ -1,0 +2,6 @@
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaTail
++import DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair
++import DottieDyadicGeometry
++import FixedDottieGrid
++import FixedDottieMesh
+--- a/FixedDottieTruncation.lean
++++ b/FixedDottieTruncation.lean
+@@ -2,0 +3,6 @@
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaTail
++import DedekindZetaZeroFree.HarmonicAnalysis.Mellin.TailRemainder
++import DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair
++import FixedDottieCriterion
++import FixedDottieGrid
+--- a/FixedDottieJets.lean
++++ b/FixedDottieJets.lean
+@@ -2,0 +3,6 @@
++import ContourTaylor
++import DedekindMixedThetaCompletedRings
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieOuter
++import Lib.Shimura.Uniformisation.LieExponential
+--- a/FixedDottieJetNoise.lean
++++ b/FixedDottieJetNoise.lean
+@@ -2,0 +3,9 @@
++import DedekindMixedThetaCompletedRings
++import DiskMatrixJet
++import DiskMatrixTail
++import DiskMatrixTest
++import DiskMatrixWeight
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieOuter
++import FixedDottieTruncation
+--- a/FixedDottieMoments.lean
++++ b/FixedDottieMoments.lean
+@@ -2,0 +3,10 @@
++import ComplexMellinFoldEstimates
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaTail
++import DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair
++import DiskMatrixJet
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieJets
++import FixedDottieOuter
++import FixedDottieTruncation
+--- a/FixedDottiePowerTail.lean
++++ b/FixedDottiePowerTail.lean
+@@ -1 +0,0 @@
+-import FixedDottieCap
+@@ -2,0 +2,7 @@
++import FixedDottieMoments
++import DedekindMixedThetaTail
++import DedekindZetaZeroFree.HarmonicAnalysis.Mellin.TailRemainder
++import DedekindZetaZeroFree.Theta.Inversion.MixedPairGlobalSelfDuality
++import DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair
++import FixedDottieTruncation
++import Lib.Shimura.Uniformisation.LieExponential
+--- a/FixedDottieTwo.lean
++++ b/FixedDottieTwo.lean
+@@ -1,0 +2,11 @@
++import DedekindMixedThetaCompletedRings
++import DedekindZetaZeroFree.HarmonicAnalysis.Mellin.WeakPairPoleClearing
++import DedekindZetaZeroFree.LFunctions.Dedekind.GammaFactors
++import DedekindZetaZeroFree.LFunctions.Dedekind.MixedThetaPairMellin
++import DedekindZetaZeroFree.Theta.Inversion.MixedPairGlobalSelfDuality
++import DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieOuter
++import FixedDottieTruncation
++import Lib.Shimura.Uniformisation.HolomorphicFamily
+--- a/FixedDottieTwoTest.lean
++++ b/FixedDottieTwoTest.lean
+@@ -2,0 +3,10 @@
++import DedekindMixedThetaCompletedRings
++import DiskMatrixJet
++import DiskMatrixTest
++import DiskMatrixWeight
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieJetNoise
++import FixedDottieMoments
++import FixedDottieOuter
++import FixedDottieTruncation
+--- a/RelativeDisk.lean
++++ b/RelativeDisk.lean
+@@ -2,0 +3,8 @@
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaSignedRings
++import FieldTarget
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieOuter
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
+--- a/FixedDottieRational.lean
++++ b/FixedDottieRational.lean
+@@ -4,0 +5,12 @@
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaSignedRings
++import DiskMatrixJet
++import DiskMatrixRational
++import DiskMatrixTest
++import DiskMatrixWeight
++import DottieDyadicGeometry
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieMesh
++import FixedDottieOuter
++import FixedDottieTruncation
+--- a/FixedDottiePrecision.lean
++++ b/FixedDottiePrecision.lean
+@@ -1 +0,0 @@
+-import FixedDottieUniform
+@@ -3,0 +3,18 @@
++import FixedDottieRational
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaSignedRings
++import DedekindZetaZeroFree.Theta.Profiles.MixedThetaFunctionalEquationPair
++import DiskMatrixBoxes
++import DiskMatrixComplete
++import DiskMatrixJet
++import DiskMatrixNoise
++import DiskMatrixPass
++import DiskMatrixRational
++import DiskMatrixTest
++import DiskMatrixWeight
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieMoments
++import FixedDottieOuter
++import FixedDottieRadii
++import FixedDottieTruncation
+@@ -120,14 +136,0 @@
+-/-- In particular one integer t may serve as order, cutoff and precision. -/
+-theorem rh_iff_common_precision (hB : twoCap K ≤ B) :
+-    DedekindZetaRH K ↔ ∀ k : ℕ, ∀ᶠ t : ℕ in atTop, ∀ a ∈ grid k k, Stable K a B t t t := by
+-  constructor
+-  · intro h k
+-    obtain ⟨p, hp⟩ := eventually_atTop.mp
+-      ((clear_iff_eventually_stable K B hB k k).mp (clear_of_rh K h k k))
+-    refine eventually_atTop.mpr ⟨max p.1 (max p.2.1 p.2.2), fun t ht => hp (t,t,t) ?_⟩
+-    exact ⟨(max_le_iff.mp ht).1, max_le_iff.mp (max_le_iff.mp ht).2⟩
+-  · intro h
+-    apply rh_of_cofinal_clear K
+-    intro k
+-    obtain ⟨t, ht⟩ := (h k).exists
+-    exact ⟨k, le_rfl, k, le_rfl, fun a ha => stable_sound K B hB (ht a ha)⟩
+@@ -146 +148,0 @@
+-#print axioms FieldTarget.FixedDottieMesh.rh_iff_common_precision
+--- a/FixedDottieCheckedGrid.lean
++++ b/FixedDottieCheckedGrid.lean
+@@ -2,0 +3,6 @@
++import DiskMatrixBoxes
++import FixedDottieBudget
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieMoments
++import FixedDottieTwo
+@@ -53,22 +58,0 @@
+-/-- The quantified criterion with a fixed user-supplied field bound. -/
+-theorem rh_iff_checked_grid (hB : twoCap K ≤ B) :
+-    DedekindZetaRH K ↔ ∀ k : ℕ, ∃ (t : ℕ) (D : GridData k k t),
+-      Measured K t t D ∧ checkGrid k k t t t B D = true := by
+-  refine ⟨fun h k => (clear_iff_checked_grid K B hB k k).mp (clear_of_rh K h k k), ?_⟩
+-  intro h
+-  exact rh_of_cofinal_clear K fun k =>
+-    ⟨k, le_rfl, k, le_rfl, (clear_iff_checked_grid K B hB k k).mpr (h k)⟩
+-
+-/-- The cap can also be chosen once before any grid size is specified. -/
+-theorem rh_iff_exists_checked_grid :
+-    DedekindZetaRH K ↔ ∃ B : ℚ, twoCap K ≤ B ∧
+-      ∀ k : ℕ, ∃ (t : ℕ) (D : GridData k k t),
+-        Measured K t t D ∧ checkGrid k k t t t B D = true := by
+-  constructor
+-  · intro h
+-    obtain ⟨b, hb⟩ := exists_nat_gt (twoCap K)
+-    have hB : twoCap K ≤ ((b : ℚ) : ℝ) := by simpa using hb.le
+-    exact ⟨b, hB, (rh_iff_checked_grid K b hB).mp h⟩
+-  · rintro ⟨b, hb, h⟩
+-    exact (rh_iff_checked_grid K b hb).mpr h
+-
+@@ -80,2 +63,0 @@
+-#print axioms FieldTarget.FixedDottieMesh.rh_iff_checked_grid
+-#print axioms FieldTarget.FixedDottieMesh.rh_iff_exists_checked_grid
+--- a/FixedDottieTwoGrid.lean
++++ b/FixedDottieTwoGrid.lean
+@@ -1,0 +2,5 @@
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaSignedRings
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieOuter
+@@ -66,18 +70,0 @@
+-theorem rh_iff_cofinal_two : DedekindZetaRH K ↔ CofinalBoxes (TwoBox K) :=
+-  cofinal_criterion K (fun N H => (twoBox_iff_clear K N H).mp)
+-    (fun h N H => (twoBox_iff_clear K N H).mpr (clear_of_rh K h N H))
+-
+-/-- One diagonal test at each stage serves every smaller box. -/
+-theorem rh_iff_two_prefixes : DedekindZetaRH K ↔
+-    ∀ n : ℕ, ∃ m ≥ n, ∀ N ≤ n, ∀ H ≤ n, TwoGrid K N H m := by
+-  constructor
+-  · intro h n
+-    obtain ⟨m, hm, hp⟩ := ((eventually_ge_atTop n).and
+-      (twoGrid_eventually K (clear_of_rh K h n n))).exists
+-    exact ⟨m, hm, fun _ hN _ hH => twoGrid_restrict K hp hN hH⟩
+-  · intro h
+-    apply (rh_iff_cofinal_two K).mpr
+-    intro n
+-    obtain ⟨m, _, hp⟩ := h n
+-    exact ⟨n, le_rfl, n, le_rfl, m, hp n le_rfl n le_rfl⟩
+-
+@@ -91,2 +77,0 @@
+-#print axioms FieldTarget.FixedDottieMesh.rh_iff_cofinal_two
+-#print axioms FieldTarget.FixedDottieMesh.rh_iff_two_prefixes
+--- a/RelativeGrid.lean
++++ b/RelativeGrid.lean
+@@ -3,0 +4,2 @@
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
+--- a/PaintedMatrixTurn.lean
++++ b/PaintedMatrixTurn.lean
+@@ -1,0 +2,6 @@
++import ClassDistant
++import ClassReadout
++import CylinderEscape
++import CylinderPrimePairArithmetic
++import CylinderTwelve
++import PrimeHornOrderedPathArithmetic
+@@ -7,2 +13 @@
+-24 gives its indicator. The same indicator can be read by the quaternion
+-axis operation on the total, parity and signed-trace marks.
++24 gives its indicator. 
+@@ -14 +19 @@
+-open FieldTarget.PrimePairs.TwistPaint Finset
++open Finset
+@@ -58,27 +62,0 @@
+-/-- The same scalar from the quaternion operations in TwistPaint, with the
+-third imaginary coordinate carrying its original negative sign. -/
+-theorem matrixTurn_quaternion (P : PlaceChoices) {p : ℕ} (hp : unit12 p) :
+-    matrixTurn P p =
+-      (upperRead (twist p 1) + upperRead (twist p (parity (signedPrimeCoefficient P p))) +
+-        upperRead (twist p (signedPrimeCoefficient P p))) / 12 := by
+-  rw [matrixTurn_eq_unit P hp, twist_filter, twist_filter, twist_filter]
+-  by_cases h : p % 12 = 1 <;> rcases possible P p with hc | hc | hc <;>
+-    norm_num [h, hc, kindAt, parity]
+-
+-/-- Aggregate the matrix indicators with arbitrary real weights. Three
+-quaternion packets suffice without keeping the individual rows. -/
+-theorem matrixTurn_packet (P : PlaceChoices) (S : Finset ℕ) (hs : ∀ p ∈ S, unit12 p)
+-    (b : ℕ → ℝ) :
+-    (∑ p ∈ S, b p * matrixTurn P p) =
+-      (project 1 (packet S b) +
+-        project 1 (packet S (fun p => b p * parity (signedPrimeCoefficient P p))) +
+-        project 1 (packet S (fun p => b p * signedPrimeCoefficient P p))) / 3 := by
+-  have he : (∑ p ∈ S, b p * matrixTurn P p) =
+-      ClassReadout.mass 1 1 S b (signedPrimeCoefficient P) := by
+-    refine sum_congr rfl fun p hp => ?_
+-    rw [matrixTurn_eq_unit P (hs p hp)]
+-    by_cases h : p % 12 = 1 <;> rcases possible P p with hc | hc | hc <;>
+-      norm_num [h, hc, kindAt]
+-  rw [he]
+-  have hr := (recover (r := 1) (by left; rfl) S hs b P).2.2
+-  linarith only [hr]
+@@ -94,2 +71,0 @@
+-#print axioms CylinderBand.Twelve.matrixTurn_quaternion
+-#print axioms CylinderBand.Twelve.matrixTurn_packet
+--- a/RelativePaintedBand.lean
++++ b/RelativePaintedBand.lean
+@@ -3,0 +4,12 @@
++import ClassDistant
++import CylinderEscape
++import FrobeniusConjugacy
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import PrimeHornOrderedPathArithmetic
++import RelativeTwoTurns
+--- a/PaintedDetCap.lean
++++ b/PaintedDetCap.lean
+@@ -2,0 +3,15 @@
++import ClassDistant
++import CylinderDeterminant
++import CylinderEscape
++import CylinderTwelve
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Hecke
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import PacketBridge
++import PaintedMatrixTurn
++import PrimeHornOrderedPathArithmetic
++import RelativeTwoTurns
+--- a/RelativeERH.lean
++++ b/RelativeERH.lean
+@@ -2 +2,5 @@
+-import GeneralReceiver
++import DedekindSolvableQuotient
++import FieldTarget
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
+--- a/SpireProjection.lean
++++ b/SpireProjection.lean
+@@ -2,0 +3,8 @@
++import CylinderTwelve
++import DottieModulusStrip
++import Lib.Shimura.Uniformisation.LieExponential
++import OddUnordered
++import SignedPrimePairSpire
++import SuperZeta.Dottie
++import SuperZeta.Reciprocal
++import SuperZeta.UnitSpectrum
+--- a/SpireTower.lean
++++ b/SpireTower.lean
+@@ -5,0 +6,6 @@
++import ClassDistant
++import CylinderEscape
++import CylinderTwelve
++import PacketBridge
++import PaintedMatrixTurn
++import PrimeHornOrderedPathArithmetic
+--- a/PaintedOrientedCap.lean
++++ b/PaintedOrientedCap.lean
+@@ -2 +1,0 @@
+-import PaintedTurnOrder
+@@ -3,0 +3,7 @@
++import CylinderDeterminant
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import OrientedPrimeTable
++import PrimeHornOrderedPathArithmetic
++import RelativePaintedBand
++import TurnOrder
+@@ -51,8 +56,0 @@
+-theorem read_axis_step (ht : t ∈ s.H.carrier) {n : ℕ} (hn : 0 < n)
+-    (p : Nat.Primes) (b : Bool) (h : ∀ i, (p.val : ℤ) ∣ (twoTable P s t n *ᵥ axis b) i)
+-    (j : Fin 3) :
+-    readStep (paintedPath (sexticStep P) p.val) (paintedPath (sexticStep P) (p.val+1)) j =
+-      if b then j + 1 else j + 2 := by
+-  obtain ⟨hp, hb, hm⟩ := (read_axis P s ht hn p b).mp h
+-  rw [painted_turn P p.property (core_good s ht hp) hm, hb]
+-
+@@ -105 +102,0 @@
+-#print axioms FieldTarget.PrimePairs.TurnReading.read_axis_step
+--- a/DeterminantScale.lean
++++ b/DeterminantScale.lean
+@@ -3,0 +4,8 @@
++import CylinderDeterminant
++import DeterminantBand
++import DeterminantCopies
++import DeterminantHeight
++import Lib.General.NumberTheory.QuadField
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
+--- a/DeterminantPaintedExact.lean
++++ b/DeterminantPaintedExact.lean
+@@ -2,0 +3,14 @@
++import CylinderDeterminant
++import DeterminantBand
++import DeterminantExact
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import PaintedMatrixTurn
++import PaintedOrientedCap
++import PrimeHornOrderedPathArithmetic
++import RelativePaintedBand
++import RelativeTurnMass
++import RelativeTwoTurns
+--- a/CylinderERH.lean
++++ b/CylinderERH.lean
+@@ -3,0 +4,10 @@
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import PaintedDetCap
++import PrimeHornOrderedPathArithmetic
++import RelativePaintedBand
++import RelativeTwoTurns
++
+--- a/CylinderCertified.lean
++++ b/CylinderCertified.lean
+@@ -2,0 +3,10 @@
++import DedekindMixedThetaSignedRings
++import FieldTarget
++import FixedDottieCheck
++import FixedDottieCheckedGrid
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieTwo
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import RelativeDisk
++import RelativeERH
+--- a/AxisSparse.lean
++++ b/AxisSparse.lean
+@@ -7,0 +8,29 @@
++import CylinderDetError
++import CylinderDeterminant
++import CylinderERH
++import CylinderTwelve
++import DeterminantCopies
++import DeterminantExact
++import DeterminantHeight
++import FrobeniusConjugacy
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Round.Statement
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import OddUnordered
++import OrbitRescale
++import PaintedDetCap
++import PrimeHornOrderedPathArithmetic
++import RelativeGrid
++import RelativeLayer
++import RelativePaintedBand
++import RelativeTwoTurns
++import SpireCalibration
++import SpireProjection
++import SpireTower
++import SuperZeta.UnitSpectrum
+@@ -266,14 +294,0 @@
+-theorem strip (force : Signal) (cap : Control) (F : Type) [Field F] [NumberField F] : DedekindZetaRH F := by
+-  apply allRH_of_twelfth_root_sextic_overfield_RH _ F
+-  intro L _ _ _ root incl
+-  exact lift_layer force cap L (upperEmbedding L root incl).toRingHom (upper force cap)
+-
+-theorem conclusion (force : Signal) (cap : Control) : _root_.ExtendedRiemannHypothesis.Statement := by
+-  intro F _ _
+-  obtain ⟨f,hf,_⟩ := existsContinuation F
+-  refine ⟨f,hf.entire,hf.eqOn,fun z hp hz => ?_⟩
+-  rcases lt_or_ge z.re 1 with hu|hu
+-  · have hne : z ≠ 1 := by rintro rfl; simp at hu
+-    exact strip force cap F _ (continuation_dedekind hf) z hp hu ((meromorphicZeta_zero_iff hne).mpr hz)
+-  · exact (AxisLayer.right hf hu hz).elim
+-
+@@ -294,3 +309 @@
+-#print axioms FieldTarget.PrimePairs.AxisSparse.strip
+-#print axioms FieldTarget.PrimePairs.AxisSparse.conclusion
+-
++
+--- a/RootedChannel.lean
++++ b/RootedChannel.lean
+@@ -2,0 +3,10 @@
++import AxisLayer
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import RelativeLayer
++import RelativeTwoTurns
++import SuperZeta.Multiplicity
+--- a/SeriesData.lean
++++ b/SeriesData.lean
+@@ -1,0 +2,6 @@
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Rational
++import SuperZeta.MellinContinuation
++import SuperZeta.Multiplicity
++import SuperZeta.Spectrum
++import SuperZeta.UnitSpectrum
+--- a/PrefixRate.lean
++++ b/PrefixRate.lean
+@@ -1,0 +2 @@
++import Lib.Shimura.Uniformisation.LieExponential
+--- a/PrefixCut.lean
++++ b/PrefixCut.lean
+@@ -1,0 +2,11 @@
++import AxisLayer
++import Lib.Shimura.Uniformisation.LieExponential
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
++import RootedChannel
++import SeriesData
++import SuperZeta.MellinContinuation
++import SuperZeta.QuartetRadius
++import SuperZeta.RootBounds
++import SuperZeta.UnitSpectrum
+--- a/PrefixLimit.lean
++++ b/PrefixLimit.lean
+@@ -1,0 +2,7 @@
++import Lib.Shimura.Uniformisation.LieExponential
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Rational
++import PrefixRate
++import SeriesData
++import SuperZeta.MellinContinuation
++import SuperZeta.UnitSpectrum
+--- a/RecoveryMatrix.lean
++++ b/RecoveryMatrix.lean
+@@ -2,0 +3,2 @@
++import Lib.Shimura.Uniformisation.HolomorphicFamily
++import PrefixRate
+--- a/RecoveryLimit.lean
++++ b/RecoveryLimit.lean
+@@ -2,0 +3,3 @@
++import Lib.Shimura.Uniformisation.LieExponential
++import PrefixLimit
++import PrefixRate
+--- a/RecoverySeries.lean
++++ b/RecoverySeries.lean
+@@ -1,0 +2,9 @@
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
++import PrefixLimit
++import PrefixRate
++import RecoveryMatrix
++import RootedOrders
++import SeriesData
++import SuperZeta.Spectrum
+--- a/FiniteGridBound.lean
++++ b/FiniteGridBound.lean
+@@ -2,0 +3 @@
++import RecoveryMatrix
+--- a/FiniteGridError.lean
++++ b/FiniteGridError.lean
+@@ -1,0 +2,3 @@
++import PrefixRate
++import RecoveryLimit
++import RecoveryMatrix
+--- a/FiniteGridLimit.lean
++++ b/FiniteGridLimit.lean
+@@ -1,0 +2,4 @@
++import FiniteGridBound
++import Lib.Shimura.Uniformisation.LieExponential
++import PrefixRate
++import RecoveryLimit
+--- a/OrbitResidueBox.lean
++++ b/OrbitResidueBox.lean
+@@ -31 +31,2 @@
+-    change Ideal.absNorm (Ideal.span {((3:ℕ) : 𝓞 K)}) = _
++    rw [← Ideal.absNorm_eq_natCard I]
++    unfold I
+--- a/AxisLayerDensity.lean
++++ b/AxisLayerDensity.lean
+@@ -2,0 +3,10 @@
++import FrobeniusConjugacy
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
++import OAI.NumberTheory.Transcendence.Arith.Place.Below
++import OAI.NumberTheory.Transcendence.Arith.Place.Defs
++import OrbitFrobDensity
+--- a/AxisControl.lean
++++ b/AxisControl.lean
+@@ -3,0 +4,7 @@
++import AxisLayer
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Schedule
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Dirichlet
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OrbitFrobChebotarev
+--- a/AxisPricePatch.lean
++++ b/AxisPricePatch.lean
+@@ -35,0 +36,6 @@
++
++private lemma unscale {g u f v t : ℝ} (ht : 0 < t)
++    (h : 0 ≤ g * (t * u) + 2 * f * (t * v)) : 0 ≤ g * u + 2 * f * v := by
++  apply nonneg_of_mul_nonneg_left _ ht
++  convert h using 1
++  ring
+@@ -77 +83 @@
+-    rw [show archEu u V = _ from archEu_tpow u T n, exp_nat_mul]
++    rw [show archEu u V = _ from archEu_tpow u T n, exp_natCast_mul]
+@@ -82,5 +88,6 @@
+-  have est := rate_gap bound hs supp integral full (sub_pos.mpr room) cheap hd arch
+-    (hr.const_mul n) neg
+-  apply nonneg_of_mul_nonneg_left _ (Nat.cast_pos.mpr hn : (0:ℝ) < n)
+-  unfold Price.arch
+-  linarith only [est]
++  have est := rate_gap (X := Fin n → X) (C := C) (L := R) (T := V) (Z := U)
++    (r := fun v => n * r v) (h := n * C.real L T) (g := n * δ - w)
++    (μ := n * ((∑ v : s, v.val.place.weight * a v) + Price.arch T))
++    (ν := n * (∑ v : s, v.val.place.weight * max 0 (-a v)))
++    bound hs supp integral full (sub_pos.mpr room) cheap hd arch (hr.const_mul n) neg
++  exact unscale (Nat.cast_pos.mpr hn : (0:ℝ) < n) est
+--- a/RootedComparison.lean
++++ b/RootedComparison.lean
+@@ -26 +26,72 @@
+-
++import AxisGrowth
++import AxisInterior
++import AxisLayerDensity
++import AxisPriceBound
++import AxisPriceRadius
++import AxisPriceRelay
++import AxisRecurring
++import AxisRestore
++import CylinderCeiling
++import Lib.Cohomology.Etale.TestCohomology
++import Lib.Cohomology.Etale.TestRings
++import Lib.PadicComparison.Descent.ReductionModP
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Cover
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Reduction
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Final
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Statement
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Batch
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Bridge
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Install
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Parameters
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Schedule
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Tents
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sample
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Defs
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Law
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.ProductFormula
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensor.Tent
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Main
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Transfer.Statement
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.DigitCircuit
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.DigitIndex
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.Gain
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Comparison.LowSignal
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.Invariant
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Restriction
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Label.Shares
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Bose.Pricing
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Exchange.Law
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Law
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Theorem
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.ProductFormula
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.Restrict
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Cost
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Price.View.Defs
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Basic
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Defs
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Width
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Read.FiniteRead
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Depth
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Circuit
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Construct.Spec
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Params
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Secant.Spec
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Defs
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Resonance.Sig
++import OAI.NumberTheory.Transcendence.Schanuel.Cube.Geodesic
++import OAI.NumberTheory.Transcendence.Schanuel.Cube.Plane
++import OAI.NumberTheory.Transcendence.Schanuel.TensorPrice.Basic
++import OAI.NumberTheory.Transcendence.Tensor.Flat.Defs
++import OAI.NumberTheory.Transcendence.Tensor.Price
++import OrbitCapacity
++import OrbitLow
++import OrbitPrices
++import OrbitReadout
++import OrbitUnitHigh
+--- a/RecoveryJoint.lean
++++ b/RecoveryJoint.lean
+@@ -2,0 +3 @@
++import CylinderTwelve
+--- a/RecoveryPacket.lean
++++ b/RecoveryPacket.lean
+@@ -2,0 +3,3 @@
++import CylinderTwelve
++import CylinderWire
++import RecoveryMatrix
+--- a/RecoveryChannel.lean
++++ b/RecoveryChannel.lean
+@@ -1,0 +2,15 @@
++import AxisLayer
++import DedekindZetaZeroFree.LFunctions.Dedekind.GaloisCharacterFactorization
++import MinimalCompositumFields
++import MinimalCompositumScore
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
++import OrbitAnalyticTurn
++import PrefixLimit
++import RecoverySeries
++import RelativeLayer
++import RelativeTwoTurns
++import RootedChannel
++import RootedOrders
+--- a/RecoveryTower.lean
++++ b/RecoveryTower.lean
+@@ -1,0 +2,47 @@
++import FormalTargets.ExtendedRiemannHypothesis
++import AxisLayer
++import AxisSparse
++import CylinderCertified
++import CylinderERH
++import DedekindDiscriminant23Field
++import DedekindMixedThetaCompletedRings
++import DedekindMixedThetaSignedRings
++import DedekindSolvableQuotient
++import DedekindZetaZeroFree.LFunctions.Dedekind.GaloisCharacterFactorization
++import DeterminantCopies
++import DeterminantExact
++import DeterminantHeight
++import DeterminantScale
++import DyadicSign
++import FieldTarget
++import FixedDottieCheck
++import FixedDottieCheckedGrid
++import FixedDottieCriterion
++import FixedDottieGrid
++import FixedDottieTwo
++import FixedDottieTwoGrid
++import FixedDottieTwoTest
++import FrobeniusConjugacy
++import MinimalCompositumFields
++import MinimalCompositumScore
++import NonCMFieldDescent
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Rational
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
++import PrefixLimit
++import PrimeHornOrderedPathArithmetic
++import RecoverySeries
++import RelativeDisk
++import RelativeERH
++import RelativeGrid
++import RelativeLayer
++import RelativeTwoTurns
++import RelativeUpperEmbedding
++import RootedChannel
++import RootedOrders
++import SignedPrimePairERH
+--- a/RecoveryPrice.lean
++++ b/RecoveryPrice.lean
+@@ -2,0 +3,5 @@
++import AxisTables
++import CylinderShop
++import CylinderTwelve
++import CylinderWire
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchCrossing
+--- a/RecoveryERH.lean
++++ b/RecoveryERH.lean
+@@ -16,0 +17,15 @@
++import AxisSparse
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Defs
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Excess
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskSpec
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSpec
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Host
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.MesoSpec
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Near
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchCrossing
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchSpec
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Soup
++import OAI.NumberTheory.Transcendence.Tensor.Diagonal.SoupFast
++import RootedPrice
+--- a/FiniteGridERH.lean
++++ b/FiniteGridERH.lean
+@@ -2,0 +3,10 @@
++import AxisSparse
++import FormalTargets.ExtendedRiemannHypothesis
++import OAI.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Continuation
++import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Symmetry
++import PrefixLimit
++import RecoverySeries
++import RecoveryTower
++import RootedChannel
++import SeriesData

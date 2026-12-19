@@ -26,4 +26,4 @@ Prepare `GRID` using [the original sources](openai-math/README.md). For a short 
 
 The output directory contains the sources and objects in `lib` and the logs, input list, module inventory, public theorem names and final hash report in `audit`. The [original replay checker](../../verification/liu-cylinder/ReplayLiu.lean) remains unchanged.
 
-The [archived kernel replay](../../verification/finite-grid-437/README.md) checks historical terms separately. These source groups alone do not re-elaborate the complete finite-grid proof with current Mathlib.
+The [archived kernel replay](../../verification/finite-grid-437/README.md) checks historical terms separately. The [source replay](../../verification/finite-grid-437/source/README.md) combines these dependencies with the remaining modules needed to check the finite-grid theorem against current Mathlib.
