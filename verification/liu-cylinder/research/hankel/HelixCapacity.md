@@ -56,3 +56,5 @@ $$
 The [maximum and limit proof](HelixCapacityPi.lean) allows a different prime cutoff at each $d$. The maximum is attained beyond each cutoff. The two counting experiments use different heights and different objects.
 
 [Lean scope](../../../lean437/scopes/helix-capacity.json) · [Integer check](../prime-lists/helix_census.py)
+
+[From a negative grid to a set of visits](HelixPaintBijection.md) gives the explicit bijection. In the 20-axis example, the literal zero and one exponents distinguish all 924 scalar functions.

@@ -585,6 +585,62 @@ def check_axis_capacity():
     print("All ordered pairs checked for 2 to 10 visits, up to 252 axes.")
 
 
+def check_bar_sets():
+    """Read a label from actual paired counts, then test the unshifted visits."""
+    from itertools import combinations
+
+    def mass(pair):
+        return pair[0]+2*pair[1]
+
+    def labels(d, k):
+        seen = {}
+        for row, a in patterns(2*3**k, d):
+            if a >= 0:
+                continue
+            h = mass(reading((row, a), (0,)*d))
+            assert h == 4*3**k
+            pos = []
+            stars = 0
+            for i in range(d):
+                unit = tuple(int(i == j) for j in range(d))
+                rise = mass(reading((row, a), unit))-h
+                x, r = divmod(h, rise)
+                assert x == row[i] and r == 0
+                while x % 3 == 0:
+                    x //= 3
+                    stars += 1
+                assert x == 1
+                pos.append(i+1+stars)
+            assert tuple(pos) not in seen and a == -2*3**(k-stars)
+            seen[tuple(pos)] = (row, a)
+        assert set(seen) == set(combinations(range(1, d+k+1), d))
+        return seen
+
+    for d, k in product(range(1, 5), range(6)):
+        labels(d, k)
+    layer = labels(3, 3)
+    assert layer[2, 3, 6] == ((3, 1, 9, 2), -2)
+    assert layer[1, 3, 5] == ((1, 3, 3, 6), -6)
+    order = sorted(layer)
+    plan = [tuple(int(i in s) for s in order) for i in range(1, 7)]
+    assert all(sum(q) == 10 for q in plan)
+    x = tuple(3 if s == (2, 3, 6) else 2 if s == (1, 3, 5) else 1 for s in order)
+    assert [reading((x+(1,), 2), q) for q in plan] == [
+        (3072, 3072), (2732, 2730), (2048, 2048),
+        (4096, 4096), (3072, 3072), (2732, 2730)]
+    # The row and signed coefficient identify an entire function.
+    by_answer = {}
+    for row, a in patterns(6, 20):
+        for side, scale in enumerate((2, -1)):
+            signature = tuple(reading((row, a), q)[side] for q in plan)
+            key = row, scale*a
+            assert by_answer.setdefault(signature, key) == key
+    assert len(by_answer) == len(set(by_answer.values())) == 924
+    alphabet = {v for signature in by_answer for v in signature}
+    assert len(alphabet) == 11
+    print("24 bar layers and 924 scalar functions checked with six binary visits.")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -646,5 +702,6 @@ if __name__ == "__main__":
     check_forward()
     check_phase_cost()
     check_axis_capacity()
+    check_bar_sets()
     check_visits()
     check_words()
