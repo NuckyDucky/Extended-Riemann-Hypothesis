@@ -12,6 +12,7 @@ Pages artifact is uploaded.
   full cylinder, signed volumes, quaternion readings, synchronized late windows,
   the field proof and its source notes.
 - /lab/ — site/lab/index.html, a client-side filterable instrument index.
+- /widgets/triple-helix/ — the prime cylinder at 59 and six successive doublings, with wave and triangle views. The integer counts and clockwise rotations are tested in tools/test_widgets.mjs.
 - /widgets/dottie-spire/ — original and hybrid 4K rasters with the directed first-return data. Verification lives in verification/dottie-returns.
 - /widgets/prime-cylinder/ — a rebuilt two-view instrument using the original
   mathematical engine from docs/figures/sextic-cylinder-2026-12-02.html. The

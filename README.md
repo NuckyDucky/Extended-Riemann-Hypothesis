@@ -1,4 +1,12 @@
-# Lean 4.37 revision
+# Extended Riemann Hypothesis
+
+[![Blue, amber and green strands wind through seven measured levels of the prime cylinder.](site/widgets/triple-helix/preview.jpg)](verification/liu-cylinder/research/hankel/FullTurn.md)
+
+**The triple helix.** Start at 59. Three doublings bring the colors back to their starting positions. Each ellipse has gained four points.
+
+[Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
+
+## Lean 4.37 revision
 
 [Run the 4.37 checks](verification/lean437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
 
@@ -34,8 +42,6 @@ For installed commands, run `python -m pip install .` in a virtual environment. 
 Open the [Prime Cylinder notebook](wolfram/Notebooks/PrimeCylinder.nb) in a Wolfram 15 notebook front end. Compare cutoffs **829** and **830** to see the signed area reverse while the ordered triangle stays fixed. The [Wolfram guide](wolfram/README.md) connects the numerical readings to their Lean definitions and explains the scope of each check.
 
 [Browser figure](docs/figures/sextic-cylinder-2026-12-02.html) · [Wolfram source](wolfram/Kernel/PrimeCylinder.wl) · [Exact calculations](wolfram/Kernel/ERH.wl) · [Verification records](wolfram/Verification/README.md)
-
-[![Dottie Spire, reconstructed from ordered returns](site/widgets/dottie-spire/refined-preview.png)](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)
 
 **[Explore the Dottie Spire in 4K](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)** · [Reproduce the image and check the Lean theorems](verification/dottie-returns/README.md)
 

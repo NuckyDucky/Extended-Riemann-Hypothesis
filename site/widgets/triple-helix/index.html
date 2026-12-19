@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Triple helix · Prime cylinder</title>
+<meta name="description" content="Follow the three colors of the prime cylinder from 59. Turn the helix sideways, look down the axis or step between measured points.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#030b18;color:#f0f6ff;font:17px/1.5 system-ui,sans-serif}
+  main{width:min(94%,1200px);margin:auto;padding:clamp(16px,4vw,50px) 0 36px}
+  nav,header,.actions,.levels,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  a{color:#a5defe;text-decoration-thickness:1px;text-underline-offset:.26em}
+  a:focus-visible,button:focus-visible{outline:3px solid #ffd385;outline-offset:4px}
+  nav{font-size:.88rem;color:#adbed5}
+  h1{margin:.27em 0 0;font:normal clamp(2.4rem,5.5vw,4.6rem)/1.1 Georgia,serif;letter-spacing:-.042em}
+  .intro{font-size:clamp(1rem,1.9vw,1.27rem);margin:.55em 0;color:#c7d5e6}
+  figure{position:relative;margin:8px auto;aspect-ratio:8 / 3}
+  img,canvas{display:block;width:100%;height:auto}
+  canvas{position:absolute;inset:0}
+  .group{display:flex;gap:5px;flex-wrap:wrap}
+  [hidden]{display:none}
+  button{appearance:none;padding:9px 16px;min-height:44px;color:#c6d5e7;background:#0b192e;border:1px solid #30465e;border-radius:28px;font:inherit;cursor:pointer}
+  button:hover:not(:disabled):not([aria-pressed=true]){border-color:#94cded;color:white}
+  button[aria-pressed=true],#next{background:#bceaff;color:#082030;border-color:transparent}
+  #next:hover:not(:disabled){color:#030b18;background:#e0f5ff}
+  button:disabled{opacity:.48;cursor:default}
+  .levels{margin-top:18px;border-block:1px solid #213248;padding:16px 0}
+  .reading{margin:0;font-variant-numeric:tabular-nums}
+  strong{font-weight:650;color:#fff}
+  .hint{color:#9fb4cc;margin:0}
+  footer{font-size:.94rem;margin-top:18px;color:#b6c6dd}
+  details{max-width:66ch}
+  summary{cursor:pointer;color:#d2e2f5}
+  details p{margin:10px 0}
+  @media(max-width:750px){
+    main{width:92%}
+    nav{font-size:.82rem}
+    header{gap:8px}
+    .group{width:100%}
+    .group button{flex:1 1 auto;font-size:1rem;padding:7px 10px}
+    .levels,.actions{gap:12px}
+    .levels,footer{align-items:flex-start;flex-direction:column}
+    .levels{font-size:1rem}
+    .hint{font-size:.95rem}
+    figure{width:108%;margin-left:-4%}
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../../lab/">← Interactive lab</a><span>ERH / Prime cylinder</span></nav>
+  <header>
+    <div>
+      <h1>The triple helix</h1>
+      <p class="intro">Double 59 three times. The colors return. Each ellipse gains four points.</p>
+    </div>
+    <div class="group" id="camera" role="group" aria-label="Choose the projection" hidden>
+      <button data-view="helix" aria-pressed="true">Helix</button>
+      <button data-view="side" aria-pressed="false">Waves</button>
+      <button data-view="end" aria-pressed="false">Triangle</button>
+    </div>
+  </header>
+  <figure>
+    <img src="./preview.jpg" width="2048" height="768" alt="Three strands of blue, amber and green wind through seven measured levels. The triangle in the middle marks the first full turn.">
+    <canvas width="1440" height="540" role="img" aria-label="The measured helix" hidden></canvas>
+  </figure>
+  <div class="actions" id="controls" hidden>
+    <p class="hint" id="hint"></p>
+    <div class="group" role="group" aria-label="Move along the cylinder">
+      <button id="reset">Start at 59</button>
+      <button id="back">Halve</button>
+      <button id="next">Double →</button>
+    </div>
+  </div>
+  <div class="levels" aria-live="polite" aria-atomic="true">
+    <p class="reading" id="reading"><strong>472</strong> · 8 points on A and 4 on B</p>
+    <p class="reading" id="story">One full turn from 59</p>
+  </div>
+  <footer>
+    <details>
+      <summary>How the colors work</summary>
+      <p>Count every integer pair on the ellipses x² + xy + 6y² = n and 2x² + xy + 3y² = n. Call those counts A and B. The difference D = A − B has period three under doubling.</p>
+      <p>The three colors start one doubling apart. Their real projections, in units of the original scale, read D(4n), D(n) and D(2n). One step permutes those readings. A quaternion rotation draws the smooth curves between the measured pins.</p>
+    </details>
+    <a href="https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/003f292fa1ea85b58ce647bad86958ebbff3fb20/verification/liu-cylinder/research/hankel/FullTurn.md">Read the proof and see the Lean checks ↗</a>
+  </footer>
+</main>
+<script type="module">
+  import { levels } from './geometry.mjs'
+  import { draw } from './paint.mjs'
+  const $ = s => document.querySelector(s)
+  const canvas = $('canvas')
+  const cameras = [...document.querySelectorAll('[data-view]')]
+  let view = 'helix', step = 3
+  const hints = {
+    helix: 'Follow the bright triangle along the axis.',
+    side: 'Each strand traces the same wave, a third of a turn apart.',
+    end: 'Watch one color move clockwise by 120° each time.'
+  }
+  const captions = [
+    'The starting triangle', 'One third of a turn', 'Two thirds of a turn',
+    'One full turn from 59', 'One and a third turns', 'One and two thirds turns', 'Two full turns from 59'
+  ]
+  function refresh(){
+    const { n, A, B } = levels[step]
+    $('#reading strong').textContent = n.toLocaleString('en-US')
+    $('#reading').lastChild.textContent = ' · '+A+' points on A and '+B+' on B'
+    $('#story').textContent = captions[step]
+    $('#hint').textContent = hints[view]
+    $('#back').disabled = $('#reset').disabled = step === 0
+    $('#next').disabled = step === 6
+    for(const b of cameras) b.setAttribute('aria-pressed', String(b.dataset.view===view))
+    canvas.setAttribute('aria-label', hints[view]+' '+captions[step]+'. Level '+n+'.')
+    if (view==='helix' && step===3) {
+      canvas.hidden=true
+      $('img').style.visibility='visible'
+    } else {
+      draw(canvas,{view,step})
+      canvas.hidden=false
+      $('img').style.visibility='hidden'
+    }
+  }
+  for(const b of cameras) b.onclick = () => {view=b.dataset.view;refresh()}
+  $('#back').onclick=()=>{step=Math.max(0,step-1);refresh()}
+  $('#next').onclick=()=>{step=Math.min(6,step+1);refresh()}
+  $('#reset').onclick=()=>{step=0;refresh()}
+  refresh()
+  $('#controls').hidden=$('#camera').hidden=false
+</script>
+</body>
+</html>
