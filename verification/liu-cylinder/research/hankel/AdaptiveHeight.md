@@ -12,7 +12,7 @@ $$
 Q_n(z)=\sum_{i,j=0}^n z_i z_j a_{i+j}.
 $$
 
-I split $z=u+v$ on disjoint sets of positions and [paint each vertex](OrientedCutoff.lean) with the pure quaternion $P_i=u_i\mathbf i+v_i\mathbf j+z_i\mathbf k$. Its coordinates are exactly those of `Triplet.paint$ at $(u_i,z_i,0)$. This use of quaternions acts on coefficients. The Frobenius action on the original three corners determines a different reading at a prime.
+I split $z=u+v$ on disjoint sets of positions and [paint each vertex](OrientedCutoff.lean) with the pure quaternion $P_i=u_i\mathbf i+v_i\mathbf j+z_i\mathbf k$. Its coordinates are exactly those of `Triplet.paint` at $(u_i,z_i,0)$. This use of quaternions acts on coefficients. The Frobenius action on the original three corners determines a different reading at a prime.
 
 The $\mathbf k$ component of $P_iP_j$ is $u_i v_j-v_i u_j$. Reversing the edge changes its sign while preserving its weight. The raw sum is therefore zero. I reverse the sign on **rows** belonging to $v$ before adding. The result is
 

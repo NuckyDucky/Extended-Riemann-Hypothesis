@@ -19,6 +19,34 @@ Use a fresh output directory. The four sources also run individually with ``lean
 
 The connection with the original integrals, analytic estimates, passage to arbitrary cutoffs and the proofs in the notes are separate written arguments.
 
+## Short windows and integer products
+
+Run the separate group from the repository root with an empty output directory.
+
+```sh
+python verification/lean437/check.py short-windows --plan
+python verification/lean437/check.py short-windows --package-root "$PACKAGES" --out "$SHORT_OUT"
+```
+
+The four modules import Mathlib. The local 4.37 check replayed 32 declarations including 17 public theorems.
+
+| Module | What Lean checks |
+| --- | --- |
+| [ShortWindowCore](ShortWindowCore.lean) | The probe lower bound on the smaller of the two integrated signs, given domination and integrability |
+| [JoinRate](JoinRate.lean) | Transfer of two rate limits to their minimum, cofinality and simultaneous eventual bounds |
+| [FourthGaps](FourthGaps.lean) | Convex hinge inequality, quadratic height bound and the height times log-width budget |
+| [IntegerProduct](IntegerProduct.lean) | The exact logarithmic comparison for a supplied finite set of positive integers, and its two triangle implications |
+
+The [kernel construction and rates](ShortWindows.md), [four twists](RelativeJoins.md) and [long-run theorem](IntegerRuns.md) include written analytic steps outside those modules. Run the following scripts from this directory. The last two require NumPy.
+
+```sh
+python check_short_windows.py
+python check_long_runs.py
+python check_norms.py
+```
+
+The first combines rational checks of the three nontrivial twists with a floating-point check of area signs and clipping. The second and third use integer arithmetic for every inequality decision. They separately establish the continuous triangle comparison through $32{,}000^2$, covering 8,000 integer products. The second tests the cubic and the third uses an independent sieve and norm form before checking equality of the two sets of primes. Decimal output is for display.
+
 ## Integer and rational certificates
 
 From this directory run Python 3 with assertions enabled. Neither of these two scripts needs third-party packages.

@@ -228,7 +228,9 @@ Here are three consequences when $\alpha>0$. All statements hold for **every suf
 2. Some consecutive run of failures inside that interval has length at least $M^{2\alpha-o(1)}$. To avoid boundary gaps use the inner interval $[2M,Y/2]$ in fourth-root coordinates, which changes the log half-width by a bounded amount. If the longest run $R_M$ is at least $M/4$ the assertion follows from $\alpha\le1/2$. Otherwise each point of the inner interval lies between good endpoints at distance at most $R_M+1$ and ratio at most two. The height bound gives area $O((R_M+1)^2\log\log M)$. Compare the lower rate from Section 2.
 3. For a chain of good endpoints from $M$ to $Y$ with adjacent ratios at most two, the sum $\sum (b-a)^3/a$ over its successive gaps is at least $M^{4\alpha-o(1)}$. This estimate only requires the chosen endpoints to be good.
 
-It is consequently enough, for example, to prove **arbitrarily late** intervals $[M,\lfloor M\log M\rfloor]$ with longest failure run $M^{o(1)}$. A different sufficient estimate is at most $M^{1-\varepsilon}$ bad indices on arbitrarily late such intervals, for one fixed $\varepsilon>0$. Neither estimate has been proved here.
+The [long-run argument](IntegerRuns.md#a-long-interval-of-one-sign) sharpens item 2 to $M^{1-o(1)}$ consecutive failures and an equally long run of passes when $\alpha>0$. It uses the growth estimate for $\vartheta$ as well as the lower area rate. In particular, an upper bound $M^{1-\varepsilon}$ on the longest run of failures on arbitrarily late blocks suffices for any one fixed $0<\varepsilon<1$.
+
+Using only the chord estimate it is consequently enough, for example, to prove **arbitrarily late** intervals $[M,\lfloor M\log M\rfloor]$ with longest failure run $M^{o(1)}$. A different sufficient estimate is at most $M^{1-\varepsilon}$ bad indices on arbitrarily late such intervals, for one fixed $\varepsilon>0$. Neither estimate has been proved here.
 
 ## 5. Where this meets the original join
 
