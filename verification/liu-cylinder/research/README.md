@@ -4,6 +4,8 @@ The page numbers below refer to Baiying Liu, *Two alternative proofs of Artin ho
 
 The [pages 1–100 proofs](../early/README.md) share the same corner map. The finite volume comparison there is equivalent to a signed crossing bound in the supplied network. The size of those crossings remains an input.
 
+[A full turn on the prime cylinder](hankel/FullTurn.md) gives two integer ellipse counts at each level. Their signed difference rotates, while their common rise identifies the flat traces. The corrected first ellipse recovers the identity coefficient at every prime power. The last section measures the exact order of the quaternion paint with any number of independent prime multipliers.
+
 The [prime-list calculations](prime-lists/README.md) apply the three readings to the splitting field of the cubic of discriminant −23. The [common cutoff](hankel/CommonCutoff.md) compares the finite polynomial test with Newton moments and recovery area on a fixed field.
 
 The [Abel window](abel/SBP-Field.md) uses ordinary primes between one quarter of an integer square and the square. The [comparison with Gaussian windows](abel/SBP-Windows.md) gives the signed weights for the discriminant −23 example and records the estimate still needed. The [signed block test](abel/SBP-Blocks.md) allows cancellation over a whole block of those windows. The [starting indices can be cubes](abel/SBP-Cubes.md) while the cutoffs within each block stay square. A separate [two-sided interpolation](abel/SBP-Powers.md) permits testing individual cutoffs at cubes or fourth powers.
