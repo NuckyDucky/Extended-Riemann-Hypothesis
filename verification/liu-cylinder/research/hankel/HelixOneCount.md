@@ -69,3 +69,5 @@ For the axes $2,3,29$ the [integer calculation](../prime-lists/helix_census.py) 
 These minima come from enumeration of the [ordered factorizations](HelixSlots.md). The Lean theorem proves existence and the general bound. The optimization here counts steps, giving each axis the same cost.
 
 [Lean scope](../../../lean437/scopes/helix-one-count.json) · [Mixed differences](HelixThreeRise.lean) · [Recovering the height](HelixSample.lean) · [The earlier unrestricted measurement problem](HelixReadings.md)
+
+[Which ellipse gave us the number?](HelixUnlabelled.md) When we lose the ellipse label, moving a single factor of two explains all 25 ties among the 250 labelled readings at height 220.

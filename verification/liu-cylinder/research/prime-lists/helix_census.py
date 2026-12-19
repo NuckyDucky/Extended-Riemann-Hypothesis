@@ -357,6 +357,55 @@ def check_single_count():
     print(f"{tested} offsets tested, {len(winners)} shortest single-count choices")
 
 
+def check_blind():
+    """Compare both ellipse labels at twice the height and test the two return probes."""
+    from helix_colors import shapes
+    from helix_corners import counts
+    from itertools import permutations
+
+    def labels(v):
+        c, b, *x = v
+        return (c, 2*b, *x), (2*c, b, *x)
+
+    tested = 0
+    for d, m in product(range(5), range(1, 121)):
+        if m % 3 == 0:
+            continue
+        k = m % 4
+        slots = list(shapes(m, d+1))
+        lifted = Counter(w for v in slots for w in labels(v))
+        expected = tuples(m//2, d+2) if m % 2 == 0 else 0
+        assert Counter(lifted.values()) == Counter({1: 2*(len(slots)-expected), 2: expected})
+        for v in slots:
+            u, w = labels(v)
+            grids = [slot_state(k, s) for s in (v, u, w)]
+            for j in ((0,)*d, (3,)*d, tuple(range(1, d+1))):
+                (a, b), r, s = (reading(g, j) for g in grids)
+                assert r == (2*a, 2*b) and s == (2*b, a+b)
+            tested += 1
+    # Compare the class of each reading with its lifted slot assignment.
+    grids = {v: slot_state(0, v) for v in shapes(110, 4)}
+    for j in permutations((21, 12, 3)):
+        readings = {}
+        for v, g in grids.items():
+            for key, value in zip(labels(v), reading(g, j), strict=True):
+                assert readings.setdefault(value, key) == key
+        assert len(readings) == len(set(readings.values())) == 225
+
+    def gap(n):
+        return counts(13*n)[0] - counts(59*n)[1]
+
+    for n in range(1, 161):
+        if n % 13 and n % 59:
+            a, b = counts(n)
+            assert (gap(n), gap(13*n), gap(59*n)) == (0, -a, b)
+    assert counts(6*468) == (20, 22) and counts(6*2124) == (24, 20)
+    for factor, left, right in ((1, 12, 12), (13, 18, 24), (59, 24, 18)):
+        assert counts(factor*468) == (left, left) and counts(factor*2124) == (right, right)
+    assert (gap(13*36), gap(59*36)) == (-6, 6)
+    print(f"{tested} grids lifted, 225 unlabelled traces at height 220, both return probes checked")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -413,5 +462,6 @@ if __name__ == "__main__":
     check_slots()
     check_faces()
     check_single_count()
+    check_blind()
     check_visits()
     check_words()
