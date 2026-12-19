@@ -83,4 +83,4 @@ The low digits give all rises. At a nonzero start with positive height the expon
 
 This bound counts exact scalar questions. The offsets and the size of each answer can be enormous. The [area version](HelixArea.lean) chooses a prime-power base above $H$ and reads the same digits from the signed triangle on $1,K,K^2$. Its two later vertices cost two raw heights.
 
-What I want to know next is how the shortest useful change of direction depends on the prime list and the starting height. These are reconstruction statements. The uniform estimate for [signed prime sums](TurnStack.md) remains open.
+[How far must we go to see every color?](HelixColors.md) gives the sharp cutoff for the whole grid and explains the last unresolved pair at height 108. These are reconstruction statements. The uniform estimate for [signed prime sums](TurnStack.md) remains open.
