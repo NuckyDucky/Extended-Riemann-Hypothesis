@@ -49,3 +49,5 @@ In the example, $m=110$ and $b=5$. The first doubling gives $x_2=220/(240-220)=1
 The table shows heights. Any further doubling leaves all three possibilities together.
 
 [Free entries](HelixFreePart.lean) · [Index count](HelixSteps.lean) · [Exact count](HelixFaceCount.lean) · [Lean scope](../../../lean437/scopes/helix-faces-visible.json) · [Finite check](../prime-lists/helix_census.py) of 50,505 restrictions grouped into 20,421 classes.
+
+[Can one ellipse count identify the whole grid?](HelixOneCount.md) With a finite list of candidates we can choose one location before observing the unknown grid.

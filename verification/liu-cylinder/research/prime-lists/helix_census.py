@@ -322,6 +322,41 @@ def check_faces():
     print(f"{samples} face restrictions in {classes} classes")
 
 
+def check_single_count():
+    """Minimal total degree for a single pair at height 220, including nonturn offsets."""
+    from itertools import permutations
+    from helix_colors import shapes
+    states = [slot_state(0, v) for v in shapes(110, 4)]
+    assert len(set(states)) == len(states) == 125
+    opening = {v: reading(v, (0, 0, 0)) for v in states}
+    winners, with_start = set(), set()
+    tested = 0
+    for k in range(37):
+        for i in range(k+1):
+            for j in range(k-i+1):
+                step = (i, j, k-i-j)
+                tested += 1
+                pairs = set()
+                for v in states:
+                    pair = reading(v, step)
+                    if pair in pairs:
+                        break
+                    pairs.add(pair)
+                else:
+                    winners.add(step)
+                    assert all(len({p[t] for p in pairs}) == 125 for t in range(2))
+                if k <= 19 and len({(opening[v], reading(v, step)) for v in states}) == 125:
+                    with_start.add(step)
+    assert tested == comb(39, 3) == 9139
+    assert winners == set(permutations((21, 12, 3)))
+    assert with_start == set(permutations((12, 4, 3)))
+    # At the six winning 36-step offsets, either individual count works.
+    for z in winners:
+        assert all(a-b == opening[v][0]-opening[v][1]
+                   for v in states for a, b in [reading(v, z)])
+    print(f"{tested} offsets tested, {len(winners)} shortest single-count choices")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -377,5 +412,6 @@ if __name__ == "__main__":
     check_margin()
     check_slots()
     check_faces()
+    check_single_count()
     check_visits()
     check_words()
