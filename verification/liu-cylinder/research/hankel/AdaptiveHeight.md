@@ -2,7 +2,7 @@
 
 I can let the largest coefficient grow as slowly as I like. For each requested integer height $H$, I only need **one** stage $n\ge H$ where every integer polynomial of degree at most $n$ and height at most $H$ has prime gap at least $-1$. There is no upper bound on how long I can wait. For a fixed number field $K$ this condition is equivalent to the critical-line statement for $\zeta_K$. See [sparse_box](SparseSuccess.lean).
 
-This gives the [bounded calculation for the cubic splitting field](s3-height/Residual.md) a precise next target. A ceiling of $10^{83}$, valid at every degree, still leaves a gap between one fixed height and every requested height. Height here means the maximum absolute coefficient. For $7-12X+3X^{1000}$ it is $12$.
+I have two ways to measure the gap that remains. The [original cubic-field bound](s3-height/Residual.md) reached $10^{83}$. The [interpolation estimate](s3-height/Variation.md) now covers $H\le\min(n,10^{1200})$ at every stage $n$. A fixed ceiling still leaves the quantifier over every requested height open. The [two-reading criterion](PairGap.md) removes the polynomial search altogether. It asks for a nonincrease of the dyadic prime reading arbitrarily late. The [finite decrement calculation](s3-height/Decrease.md) reaches every step through $2^{66}$. Height here means the maximum absolute coefficient. For $7-12X+3X^{1000}$ it is $12$.
 
 ## Where the quaternion sign goes
 
