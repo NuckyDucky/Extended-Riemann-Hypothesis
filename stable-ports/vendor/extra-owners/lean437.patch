@@ -1,0 +1,125 @@
+--- a/DedekindCyclicZetaProducts.lean
++++ b/DedekindCyclicZetaProducts.lean
+@@ -118 +118 @@
+-      ((continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds (by simp : 1 < (2 : ℂ).re))
++      ((continuous_re.isOpen_preimage (Set.Ioi 1) isOpen_Ioi).mem_nhds (by simp : 1 < (2 : ℂ).re))
+--- a/DedekindDiscriminant23AdaptivePhase.lean
++++ b/DedekindDiscriminant23AdaptivePhase.lean
+@@ -289,0 +290 @@
++set_option maxRecDepth 4096 in
+@@ -294,0 +296 @@
++set_option maxRecDepth 4096 in
+--- a/DedekindDiscriminant23CharacterMoments.lean
++++ b/DedekindDiscriminant23CharacterMoments.lean
+@@ -490,0 +491 @@
++attribute [local irreducible] discriminant23ReadingTaylor in
+@@ -501,0 +503,4 @@
++  have lower {x y : ℝ} (h : |x - y| ≤ 33 / 1000000) (hy : 43 / 1000000 < y) :
++      1 / 100000 < x := by linarith only [(abs_le.mp h).1, hy]
++  have upper {x y : ℝ} (h : |x - y| ≤ 33 / 1000000) (hy : y < -(43 / 1000000)) :
++      x < -(1 / 100000) := by linarith only [(abs_le.mp h).2, hy]
+@@ -507 +512,2 @@
+-    linarith only [(abs_le.mp h).1, hBelow w hr ht]
++    specialize hBelow w hr ht
++    exact lower h hBelow
+@@ -512 +518,2 @@
+-    linarith only [(abs_le.mp h).2, hAbove w hr ht]
++    specialize hAbove w hr ht
++    exact upper h hAbove
+@@ -517 +524,2 @@
+-    linarith only [(abs_le.mp h).1, hSlope w hr ht]
++    specialize hSlope w hr ht
++    exact lower h hSlope
+--- a/DedekindDiscriminant23CharacterPanel.lean
++++ b/DedekindDiscriminant23CharacterPanel.lean
+@@ -29 +29 @@
+-  congr 1
++  refine congrArg (fun x : ℂ => (Complex.exp (w * u) + Complex.exp ((1 - w) * u)) * x) ?_
+--- a/DedekindDiscriminant23GaussQuadrature.lean
++++ b/DedekindDiscriminant23GaussQuadrature.lean
+@@ -150 +150 @@
+-    _ = Real.exp 1 ^ n := Real.exp_nat_mul 1 n
++    _ = Real.exp 1 ^ n := Real.exp_natCast_mul n 1
+--- a/DedekindSolvableQuotient.lean
++++ b/DedekindSolvableQuotient.lean
+@@ -11 +11 @@
+-  let q : Abelianization (L ≃ₐ[K] L) ≃*
++  let q : Group.Abelianization (L ≃ₐ[K] L) ≃*
+@@ -19 +19 @@
+-  exact @mul_comm (Abelianization (L ≃ₐ[K] L)) inferInstance (q.symm σ) (q.symm τ)
++  exact @mul_comm (Group.Abelianization (L ≃ₐ[K] L)) inferInstance (q.symm σ) (q.symm τ)
+@@ -38 +38 @@
+-  | h n ih =>
++  | ind n ih =>
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Moduli/FiniteModulusIdealEncoding.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Moduli/FiniteModulusIdealEncoding.lean
+@@ -81,0 +82 @@
++    simp only [← Ideal.count_normalizedFactors_eq_multiplicity, finiteRayModulusIdeal_count]
+--- a/DedekindZetaZeroFree/Theta/RayClasses/AveragedContinuity.lean
++++ b/DedekindZetaZeroFree/Theta/RayClasses/AveragedContinuity.lean
+@@ -78 +78 @@
+-        (fun th hth => hth.1)
++        (fun th (hth : th ∈ (Set.Ioi 0 ×ˢ closure (RayCoset.rayUnitHalfOpenDomain K D.m D.modulus_ne_bot))) => hth.1)
+--- a/DedekindZetaZeroFree/Theta/RayClasses/ZeroModeTail.lean
++++ b/DedekindZetaZeroFree/Theta/RayClasses/ZeroModeTail.lean
+@@ -114 +114 @@
+-   apply tsum_subtype_eq_of_support_subset
++   apply tsum_subtype_eq_of_support_subset (s := {i | x i ≠ 0}) (f := f)
+--- a/DedekindZetaZeroFree/Theta/Unfolding/ParityThetaMellinIntegral.lean
++++ b/DedekindZetaZeroFree/Theta/Unfolding/ParityThetaMellinIntegral.lean
+@@ -97 +97,2 @@
+-      apply tsum_congr_set_coe
++      apply tsum_congr_set_coe f (s := {α : RayCoset.C D | α.val ≠ 0})
++        (t := {α : RayCoset.C D | α ∉ ({z} : Finset _)})
+--- a/Discriminant23FactorialSplitMask.lean
++++ b/Discriminant23FactorialSplitMask.lean
+@@ -85 +85,2 @@
+-  simpa only [smul_sub, smul_pow', smul_one, smul_zero] using congrArg (σ • ·) hr
++  simpa only [map_sub, map_pow, map_one, map_zero] using!
++    congrArg (MulSemiringAction.toRingHom _ (𝓞 L23) σ) hr
+@@ -175 +176 @@
+-  have hPoly := FiniteField.X_pow_card_sub_X_ne_zero (ZMod p) hp.one_lt
++  have hPoly := Polynomial.X_pow_sub_X_ne_zero (R := ZMod p) hp.one_lt
+@@ -180 +181 @@
+-      FiniteField.X_pow_card_sub_X_natDegree_eq (ZMod p) hp.one_lt]
++      Polynomial.natDegree_X_pow_sub_X hp.one_lt]
+@@ -205,2 +206,2 @@
+-      FiniteField.X_pow_card_sub_X_natDegree_eq (ZMod p) hp.one_lt]
+-  apply hSplit.dvd_of_roots_le_roots (FiniteField.X_pow_card_sub_X_ne_zero _ hp.one_lt)
++      Polynomial.natDegree_X_pow_sub_X hp.one_lt]
++  apply hSplit.dvd_of_roots_le_roots (Polynomial.X_pow_sub_X_ne_zero hp.one_lt)
+--- a/Discriminant23PrimePowerMoebius.lean
++++ b/Discriminant23PrimePowerMoebius.lean
+@@ -51 +51 @@
+-  simpa only [coe_mul_zeta_apply, one_apply] using h
++  simpa only [coe_mul_zeta_apply, ArithmeticFunction.one_apply] using h
+--- a/Gauss23CellSigns.lean
++++ b/Gauss23CellSigns.lean
+@@ -26,4 +26,3 @@
+-theorem gauss23_sign_of_enclosure (margin : ℤ) (slope imaginary positive : Bool) (t : ℝ) {w : ℂ}
+-    (hApprox : ‖(if slope then deriv discriminant23CharacterFold w else discriminant23CharacterFold w) -
+-      gauss23CenteredTaylor slope t 36 w‖ < (margin : ℝ) / (scale : ℝ))
+-    {box : ComplexBox} (hEnclosure : ComplexBox.Contains box (gauss23CenteredTaylor slope t 36 w))
++private theorem gauss23_sign_transfer (margin : ℤ) (imaginary positive : Bool) (F P : ℂ)
++    (hApprox : ‖F - P‖ < (margin : ℝ) / (scale : ℝ))
++    {box : ComplexBox} (hEnclosure : ComplexBox.Contains box P)
+@@ -31,4 +30 @@
+-    let f := if slope then deriv discriminant23CharacterFold w else discriminant23CharacterFold w
+-    if positive then 0 < gauss23Coordinate imaginary f else gauss23Coordinate imaginary f < 0 := by
+-  let P := gauss23CenteredTaylor slope t 36 w
+-  let F := if slope then deriv discriminant23CharacterFold w else discriminant23CharacterFold w
++    if positive then 0 < gauss23Coordinate imaginary F else gauss23Coordinate imaginary F < 0 := by
+@@ -61,0 +58,9 @@
++theorem gauss23_sign_of_enclosure (margin : ℤ) (slope imaginary positive : Bool) (t : ℝ) {w : ℂ}
++    (hApprox : ‖(if slope then deriv discriminant23CharacterFold w else discriminant23CharacterFold w) -
++      gauss23CenteredTaylor slope t 36 w‖ < (margin : ℝ) / (scale : ℝ))
++    {box : ComplexBox} (hEnclosure : ComplexBox.Contains box (gauss23CenteredTaylor slope t 36 w))
++    (hMargin : gauss23BoxClearsMargin margin imaginary positive box) :
++    let f := if slope then deriv discriminant23CharacterFold w else discriminant23CharacterFold w
++    if positive then 0 < gauss23Coordinate imaginary f else gauss23Coordinate imaginary f < 0 := by
++  exact gauss23_sign_transfer margin imaginary positive _ _ hApprox hEnclosure hMargin
++
+--- a/WeightedThetaPaint.lean
++++ b/WeightedThetaPaint.lean
+@@ -64 +63,0 @@
+-    rfl
