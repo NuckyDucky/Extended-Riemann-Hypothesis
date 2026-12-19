@@ -641,6 +641,59 @@ def check_bar_sets():
     print("24 bar layers and 924 scalar functions checked with six binary visits.")
 
 
+def decode_binary(plan, counts):
+    """Recover the factors and signed trace coefficient for valid height-12 counts."""
+    assert plan and len(plan) == len(counts)
+    d = len(plan[0])
+    columns = [tuple(e[i] for e in plan) for i in range(d)]
+    assert len(set(columns)) == d and all(any(c) for c in columns)
+    products = []
+    for e, n in zip(plan, counts):
+        assert len(e) == d and set(e) <= {0, 1} and sum(e) >= 4
+        R = 2**sum(e)
+        bands = ((1, 12), (2, 9), (3, 8), (6, 7), (6, 6))
+        candidates = {p for p, b in bands
+                      if abs(3*n - R*b)*p <= (0 if p == 2 else 24)}
+        assert len(candidates) == 1
+        products.append(candidates.pop())
+    x = [1]*d
+    for p in (2, 3):
+        hits = tuple(int(v % p == 0) for v in products)
+        if any(hits):
+            x[columns.index(hits)] *= p
+    a = 12//prod(x)
+    assert 6 % prod(x) == 0
+    signed = set()
+    for e, n in zip(plan, counts):
+        shifted = prod(t + bit for t, bit in zip(x, e))
+        color = (0, 1, -1)[shifted % 3]
+        residual = 3*n - a*shifted
+        if color:
+            signed.add(color*residual)
+        else:
+            assert residual == 0
+    assert len(signed) == 1
+    return tuple(x) + (6//prod(x),), signed.pop()
+
+
+def check_binary_decoder():
+    """Recover each function directly from counts, without a lookup of traces."""
+    from itertools import combinations
+
+    for visits, expected in ((5, 264), (6, 924), (7, 2664)):
+        labels = list(combinations(range(visits), visits//2))
+        plan = [tuple(int(l in a) for a in labels) for l in range(visits)]
+        recovered = set()
+        for row, c in patterns(6, len(labels)):
+            for side, scale in enumerate((2, -1)):
+                out = tuple(reading((row, c), e)[side] for e in plan)
+                key = decode_binary(plan, out)
+                assert key == (row, scale*c)
+                recovered.add(key)
+        assert len(recovered) == expected
+    print("Binary decoder verified on 10, 20 and 35 axes at height 12.")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -703,5 +756,6 @@ if __name__ == "__main__":
     check_phase_cost()
     check_axis_capacity()
     check_bar_sets()
+    check_binary_decoder()
     check_visits()
     check_words()

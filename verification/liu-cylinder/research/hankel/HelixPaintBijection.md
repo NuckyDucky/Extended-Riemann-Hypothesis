@@ -47,3 +47,5 @@ Choose any two or more distinct negative grids to label the new axes. The [paint
 ## The six visits with no extra turns
 
 For the table, the [integer check](../prime-lists/helix_census.py) uses the bar positions as literal exponents 0 and 1. Across **924** distinct scalar functions, the six readings give **924** distinct answers using only **11** different count values. The check also reconstructs all labels on 24 small layers. The numerical test here uses the exact count formula. The [Lean proof](../../../lean437/scopes/helix-paint-bijection.json) above allows whole turns in general.
+
+[When a single step is enough](HelixBinary.md) proves that the full middle layer needs no extra turns from five visits onward. The six readings above also have an explicit inverse.
