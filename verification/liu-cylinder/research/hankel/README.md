@@ -1,5 +1,10 @@
 # Shifted Hankel minors on Lean 4.37
 
+[How slowly can I increase coefficient height?](AdaptiveHeight.md) gives
+the exact quaternion reading of a coefficient box, two growth rates and
+the joint test with the Newton lists and the Dottie recovery area.
+For each requested height, a single sufficiently late passing box suffices.
+
 [The common cutoff](CommonCutoff.md) gives a finite test with integer
 coefficients for each number field. An off-line zero forces a fixed
 integer polynomial to violate the comparison at every sufficiently late
