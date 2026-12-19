@@ -6,7 +6,7 @@ The [pages 1–100 proofs](../early/README.md) share the same corner map. The fi
 
 The [prime-list calculations](prime-lists/README.md) apply the three readings to the splitting field of the cubic of discriminant −23. The [common cutoff](hankel/CommonCutoff.md) compares the finite polynomial test with Newton moments and recovery area on a fixed field.
 
-The [Abel window](abel/SBP-Field.md) uses ordinary primes between one quarter of an integer square and the square. The [comparison with Gaussian windows](abel/SBP-Windows.md) gives the signed weights for the discriminant −23 example and records the estimate still needed.
+The [Abel window](abel/SBP-Field.md) uses ordinary primes between one quarter of an integer square and the square. The [comparison with Gaussian windows](abel/SBP-Windows.md) gives the signed weights for the discriminant −23 example and records the estimate still needed. The [signed block test](abel/SBP-Blocks.md) allows cancellation over a whole block of those windows. The starting index can itself be a square.
 
 ## What inserting a corner measures
 
