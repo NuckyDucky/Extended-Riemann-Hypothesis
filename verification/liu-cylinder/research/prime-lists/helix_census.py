@@ -288,6 +288,40 @@ def check_slots():
     print(f"{verified} distinct readable grids in {cases} slot comparisons")
 
 
+def check_faces():
+    """Check the size of each fiber from the opening and one height per axis."""
+    from helix_colors import shapes
+    from math import prod
+    classes = samples = 0
+    for d, m in product(range(5), range(1, 61)):
+        if m % 3 == 0:
+            continue
+        k = m % 4
+        states = {v: slot_state(k, v) for v in shapes(m, d+1)}
+        for mask in range(1 << d):
+            axes = [i for i in range(d) if mask >> i & 1]
+            groups = Counter()
+            records = {}
+            offset = tuple((m+i) % 7+1 if i in axes else 0 for i in range(d))
+            for v, state in states.items():
+                start = reading(state, (0,)*d)
+                heights = []
+                for i in axes:
+                    a, b = reading(state, tuple(int(j == i) for j in range(d)))
+                    heights.append(a+2*b)
+                    assert (a+2*b-2*3**k*m)*v[i+2] == 2*3**k*m
+                key = start, tuple(heights)
+                free = m//(v[1]*prod(v[i+2] for i in axes))
+                record = free, reading(state, offset)
+                assert records.setdefault(key, record) == record
+                groups[key] += 1
+                samples += 1
+            assert all(size == tuples(records[key][0], d+1-len(axes))
+                       for key, size in groups.items())
+            classes += len(groups)
+    print(f"{samples} face restrictions in {classes} classes")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -342,5 +376,6 @@ if __name__ == "__main__":
     check_switch()
     check_margin()
     check_slots()
+    check_faces()
     check_visits()
     check_words()

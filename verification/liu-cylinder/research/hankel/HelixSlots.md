@@ -56,3 +56,5 @@ For $m=110=2\cdot5\cdot11$ with three axes, each of the three primes has five po
 For example, fixing $b=5$ leaves independent choices of four places each for 2 and 11. That gives $4^2=16$. Selecting just the first pair collapses all sixteen to the same point.
 
 [Lean scope](../../../lean437/scopes/helix-slots.json) · [Proof of surjectivity](HelixSlotsOnto.lean) · [Finite tests](../prime-lists/helix_census.py) for 17,418 readable grids across 600 dimension and half-height choices.
+
+[Which directions do we need to watch?](HelixVisibleFace.md) A single doubling cuts the sixteen possibilities down to three in this example. Every further doubling keeps those three together.
