@@ -506,6 +506,55 @@ def check_forward():
     print(f"{tested} forward counts checked across eight binary increments")
 
 
+def check_phase_cost():
+    """Count by ordered divisors first, then solve the 27-phase covering problem."""
+    from itertools import combinations
+    from helix_colors import shapes
+
+    def supply(n):
+        k = s = 0
+        p = 2
+        while p*p <= n:
+            while n % p == 0:
+                n //= p
+                k += p == 3
+                s += p % 3 == 2
+            p += 1
+        return k + (n == 3), s + (n % 3 == 2)
+
+    def full(d, k, s):
+        return {u for u in product(range(3), repeat=d)
+                if u.count(0) <= k and u.count(2) <= s}
+
+    def exact(points):
+        rows = []
+        for e in product(range(3), repeat=3):
+            rows.append(sum(1 << i for i, u in enumerate(points)
+                            if all((a+b) % 3 for a, b in zip(u, e, strict=True))))
+        goal = (1 << len(points)) - 1
+        for m in range(1, 6):
+            for group in combinations(rows, m):
+                covered = 0
+                for mask in group:
+                    covered |= mask
+                if covered == goal:
+                    return m
+        raise AssertionError(points)
+
+    table = {}
+    for n in range(1, 1001):
+        k, s = supply(n)
+        for d in (range(1, 6) if n <= 120 else (3,)):
+            pts = {tuple(a % 3 for a in x[:-1]) for x in shapes(n, d)}
+            assert pts == full(d, k, s)
+            key = min(k, 3), min(s, 3)
+            if d == 3 and key not in table:
+                table[key] = exact(sorted(pts))
+    matrix = tuple(tuple(table[k, s] for s in range(4)) for k in range(4))
+    assert matrix == ((1, 1, 1, 1), (1, 3, 3, 4), (1, 3, 5, 5), (1, 4, 5, 5))
+    print("Half-heights 1 to 1000 and all 16 fixed costs checked.")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -565,5 +614,6 @@ if __name__ == "__main__":
     check_blind()
     check_adaptive()
     check_forward()
+    check_phase_cost()
     check_visits()
     check_words()

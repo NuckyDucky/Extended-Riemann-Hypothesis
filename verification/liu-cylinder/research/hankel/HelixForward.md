@@ -33,3 +33,5 @@ Define $\delta_i=1$ where $3\mid x_i+j_i$ and $\delta_i=0$ elsewhere. Then $\del
 The [least-step theorem](HelixForward.lean) applies to any independent axes, any positive starting height and any prescribed first phase. Its minimality concerns distinct traces still tied after the first visit. Where just one trace remains, the first visit already settled the question.
 
 [Lean scope](../../../lean437/scopes/helix-forward.json)
+
+[Why two fixed visits never win](HelixFixedCost.md) gives the exact cost at every three-axis height and the possible residue patterns in every dimension.
