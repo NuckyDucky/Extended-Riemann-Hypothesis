@@ -9,6 +9,11 @@
 +set_option maxRecDepth 4096 in
 @@ -294,0 +296 @@
 +set_option maxRecDepth 4096 in
+--- a/DedekindDiscriminant23AmplitudeData.lean
++++ b/DedekindDiscriminant23AmplitudeData.lean
+@@ -435 +435 @@
+-def discriminant23StoredReadingAmplitudeBox (odd : Bool) (j : ℕ) : Box :=
++noncomputable def discriminant23StoredReadingAmplitudeBox (odd : Bool) (j : ℕ) : Box :=
 --- a/DedekindDiscriminant23CharacterMoments.lean
 +++ b/DedekindDiscriminant23CharacterMoments.lean
 @@ -490,0 +491 @@
@@ -35,11 +40,38 @@
 @@ -29 +29 @@
 -  congr 1
 +  refine congrArg (fun x : ℂ => (Complex.exp (w * u) + Complex.exp ((1 - w) * u)) * x) ?_
+--- a/DedekindDiscriminant23CoefficientData.lean
++++ b/DedekindDiscriminant23CoefficientData.lean
+@@ -13 +13 @@
+-private def activeCoefficientBox (k : ℕ) : Box :=
++private noncomputable def activeCoefficientBox (k : ℕ) : Box :=
+@@ -245 +245 @@
+-private def computedCoefficient (odd : Bool) (k : ℕ) : Box :=
++private noncomputable def computedCoefficient (odd : Bool) (k : ℕ) : Box :=
+@@ -250 +250 @@
+-def discriminant23StoredReadingCoefficientBox (odd : Bool) (k : ℕ) : Box :=
++noncomputable def discriminant23StoredReadingCoefficientBox (odd : Bool) (k : ℕ) : Box :=
+--- a/DedekindDiscriminant23EightError.lean
++++ b/DedekindDiscriminant23EightError.lean
+@@ -29,0 +30 @@
++set_option maxRecDepth 16384 in
+@@ -33 +34 @@
+-  have hD : 0 < D := mul_pos scale_pos (by positivity)
++  have hD : 0 < D := by norm_num [D, scale]
 --- a/DedekindDiscriminant23GaussQuadrature.lean
 +++ b/DedekindDiscriminant23GaussQuadrature.lean
 @@ -150 +150 @@
 -    _ = Real.exp 1 ^ n := Real.exp_nat_mul 1 n
 +    _ = Real.exp 1 ^ n := Real.exp_natCast_mul n 1
+--- a/DedekindDiscriminant23NineteenHalvesCellChecks.lean
++++ b/DedekindDiscriminant23NineteenHalvesCellChecks.lean
+@@ -10 +10 @@
+-def discriminant23NineteenHalvesCell (odd : Bool) (k : ℕ) (l r : ℤ) : ComplexBox :=
++noncomputable def discriminant23NineteenHalvesCell (odd : Bool) (k : ℕ) (l r : ℤ) : ComplexBox :=
+--- a/DedekindDiscriminant23ReadingCover.lean
++++ b/DedekindDiscriminant23ReadingCover.lean
+@@ -79,0 +80 @@
++attribute [local irreducible] discriminant23ReadingTaylor in
 --- a/DedekindSolvableQuotient.lean
 +++ b/DedekindSolvableQuotient.lean
 @@ -11 +11 @@

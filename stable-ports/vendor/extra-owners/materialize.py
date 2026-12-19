@@ -72,7 +72,7 @@ def sources(base_root: Path) -> dict[str, bytes]:
         if hashlib.sha256(patched).hexdigest() != expected:
             raise ValueError(f"Port SHA-256 mismatch for {name}")
         result[name] = patched
-    if len(result) != 216 or set(result) != set(paths) or lines[cursor:] != [""]:
+    if len(result) != 244 or set(result) != set(paths) or lines[cursor:] != [""]:
         raise ValueError("Incorrect module count or unexpected patch content")
     return result
 

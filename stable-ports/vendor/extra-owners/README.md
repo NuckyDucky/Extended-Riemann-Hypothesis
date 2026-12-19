@@ -1,18 +1,26 @@
 # Additional Lean 4.37 source modules
 
-The [50 roots](scope.json) select **1,404 modules** for the Dedekind zeta, discriminant 23, and weighted theta proofs. The selection contains 216 additional modules, 158 other modules already available in the project and the 1,030 modules of the [class field theory port](../class-field-theory/README.md). The [owner map](paths.json) gives the checkout path for each additional module. It includes the project's existing stable copies where the Lean library configuration selects them.
+The [51 roots](scope.json) select **1,434 modules** for the Dedekind zeta, discriminant 23, and weighted theta proofs. The selection contains 244 additional modules, 160 other modules already available in the project and the 1,030 modules of the [class field theory port](../class-field-theory/README.md). The [owner map](paths.json) gives the checkout path for each additional module. It includes the project's existing stable copies where the Lean library configuration selects them.
 
-The [Dedekind zeta vendor note](../../../vendor/dedekind-zeta-zero-free/README.md) identifies the AxiomMath sources at revision `09afbb4ce6570c1615d58509dc197fc9f0956b7d`. The original files and attribution remain in place. The [patch](lean437.patch) contains only the 14 changes needed by this selection. Its zero-context hunks use module paths. The [index](sha256.tsv) binds each module name to its original and resulting SHA-256 digests, using UTF-8 bytes with LF endings. The [closure](closure.json) also pins the final LF digest of every dependency outside the shared Lean and Mathlib packages.
+The [Dedekind zeta vendor note](../../../vendor/dedekind-zeta-zero-free/README.md) identifies the AxiomMath sources at revision `09afbb4ce6570c1615d58509dc197fc9f0956b7d`. The original files and attribution remain in place. The [patch](lean437.patch) contains only the 19 changes needed by this selection. Its zero-context hunks use module paths. The [index](sha256.tsv) binds each module name to its original and resulting SHA-256 digests, using UTF-8 bytes with LF endings. The [closure](closure.json) also pins the final LF digest of every dependency outside the shared Lean and Mathlib packages.
 
 ## Local verification
 
-All 50 roots imported together. The Lean 4.37 kernel replay accepted **36,928 declarations across 1,404 modules**. The import audit recorded 15,168 public theorem names in the replay set and 12,711 modules including the upstream environment. These counts describe the whole import closure. They do not count declarations used by any single theorem.
+The 51 roots imported together. Local verification used two kernel replays with the same pinned compiler and packages.
 
-The local replay used hash-verified objects from the individual source checks, with LF rechecks for five files, and ran with `-j1 -M8500 --tstack=65536 -DmaxHeartbeats=3600000`. The clean-build command below uses the shared builder's settings. It checks the same LF source digests before compiling.
+| Replay | Modules | Declarations | Public theorem entries | Distinct theorem names |
+| --- | ---: | ---: | ---: | ---: |
+| Original selection | 1,404 | 36,928 | 15,168 | 15,052 |
+| [Extension](delta.txt) | 30 | 1,467 | 134 | 134 |
+| Both inventories | 1,434 | 38,395 | 15,302 | 15,186 |
+
+The declaration total sums the two replay counts. The second replay used the original selection as checked dependencies. Before the replay, all 1,404 original source digests and compiled object digests matched the first run. The extension added 28 owner modules and two dependencies, `MellinFixedTaylorTail` and `Gauss23CenteredHorner`. The public theorem inventories contain 15,186 distinct names across 15,302 entries. Lean can emit the same generated lemma name in several modules. These counts cover the import closure and do not measure dependencies of a single proof.
+
+The local replays used hash-verified objects from the individual source checks, with LF rechecks for five files, and ran with `-j1 -M8500 --tstack=65536 -DmaxHeartbeats=3600000`. The clean-build command below uses the shared builder's settings. It checks the same LF source digests before compiling and replays the complete set in one invocation.
 
 ## Reproduce the checks
 
-Run from the checkout root with Python 3.11 or later. The first command checks the 216 source files and their patches. The second resolves all dependencies with the repository's [Lean source planner](../../../verification/lean437/check.py), checks the exact source list and hashes, and prints those digests. These two commands require no Lean build.
+Run from the checkout root with Python 3.11 or later. The first command checks the 244 source files and their patches. The second resolves all dependencies with the repository's [Lean source planner](../../../verification/lean437/check.py), checks the exact source list and hashes, and prints those digests. These two commands require no Lean build.
 
 ```sh
 python -I -B stable-ports/vendor/extra-owners/materialize.py .
