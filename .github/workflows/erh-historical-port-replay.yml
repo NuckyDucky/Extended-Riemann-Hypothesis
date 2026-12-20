@@ -13,6 +13,7 @@ on:
         options:
           - cauchy-435
           - grh-compact
+          - grh-compare
           - combined-437
           - combined-all-437
         default: cauchy-435
@@ -69,8 +70,8 @@ jobs:
           if-no-files-found: warn
 
   compact:
-    if: github.event_name == 'workflow_dispatch' && inputs.group == 'grh-compact'
-    name: Lean 4.37 / GRH compact library
+    if: github.event_name == 'workflow_dispatch' && (inputs.group == 'grh-compact' || inputs.group == 'grh-compare')
+    name: Lean 4.37 / ${{ inputs.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     env:
@@ -92,6 +93,9 @@ jobs:
             /stable-ports/vendor/grh-compact/
       - name: Verify library hashes and import closure
         run: python3 -I -B stable-ports/vendor/check.py grh-compact --plan
+      - name: Verify the original inputs for the comparison
+        if: inputs.group == 'grh-compare'
+        run: python3 -I -B stable-ports/vendor/grh-compact/compare.py --plan
       - name: Install pinned elan
         run: |
           set -euo pipefail
@@ -116,6 +120,14 @@ jobs:
           PY
           python3 -I -B -u stable-ports/vendor/check.py grh-compact \
             --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-grh"
+      - name: Report diagnostics on original sources outside the replay
+        if: inputs.group == 'grh-compare'
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          export ELAN_TOOLCHAIN="$(cat lean-toolchain)"
+          python3 -I -B -u stable-ports/vendor/grh-compact/compare.py \
+            --package-root "$RUNNER_TEMP/erh-packages" --built "$RUNNER_TEMP/erh-grh"
       - name: Keep audit results
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

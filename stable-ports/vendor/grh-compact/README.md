@@ -24,3 +24,9 @@ The [isolated historical workflow](../../../.github/workflows/erh-historical-por
 ## Source record
 
 The originals come from [grh-lean at 72fead1](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib). The [patch](lean437.patch) applies in memory. The [edit index](sha256.tsv) records the before and after hashes for 252 files. The [other index](unchanged.tsv) pins the remaining 195 unchanged files. Both use UTF-8 text with LF line endings. The checker rejects overlapping indices, unlisted imports and an incomplete group. The source [attribution](../../../vendor/grh-compact/ATTRIBUTION.md), [notice](../../../vendor/grh-compact/NOTICE) and [license](../../../vendor/grh-compact/LICENSE) remain alongside the originals.
+
+## Compare the unedited sources
+
+The manual [GitHub workflow](../../../.github/workflows/erh-historical-port-replay.yml) accepts `group=grh-compare`. It first builds and replays the same 447 modules. It then checks [28 original files](compare.tsv) separately against that build. Each file gets one Lean process and a five-minute limit. The comparison writes no new proof objects. Use `python -I -B stable-ports/vendor/grh-compact/compare.py --plan` to verify the hashes and imports without running Lean.
+
+The job summary and `compare/results.json` in the audit distinguish compiler errors, timeouts, interrupted checks, placeholders and successful typechecks. A successful reporting job means the baseline replay passed and the diagnostic report is complete. Only the baseline modules count toward the replay.
