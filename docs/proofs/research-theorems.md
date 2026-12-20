@@ -125,6 +125,35 @@ At the $829$ switch I can calculate with all three corners using exact integer q
 
 The same local coefficient is $(1+\mathrm{sgn}\thinspace g)-t(g)t(g^{-1})=-t(g)$ for the standard character $t$; the identity also applies to unramified powers. In a larger Galois field the regular action supplies its own count of fixed slots: the full group order for the identity and zero otherwise. The tensor identity identifies the weight, while the area estimate concerns its distribution over actual primes. Likewise one can separate the two signs of every partner $p^e q$ from prime marks through $x$ at any finite depth $t$ by choosing a power-of-two modulus at most $2(x^{t+1}+x)$. This separation holds even in the window with a positive join at 829. The estimates still needed for a determinant concern local divisibility and the size of that same nonzero minor. [Tensor weight](../../validation/prime-cylinder/CylinderTensorWeight.lean) · [Finite partner separation](../../validation/prime-cylinder/CylinderPartnerMarks.lean)
 
+### One split-prime tent at every power
+
+For the splitting field $W$ of $x^3-x-1$, I give both of Liu's intervals the identity label. Their heights $1,e^{t/2}$ give energy $2$. I keep only the first powers of completely split primes. With fixed $0<\beta\le1/10$, Liu's tent $H_\beta$ and an admissible cutoff $K\ge23$, my centered reading is
+
+$$
+A(t)=\sum_{p>K,\ p\text{ split}}\frac{\log p}{\sqrt p}H_\beta(t-\log p)
+ -\frac{\beta(1-e^{-\beta})}{6}e^{t/2}.
+$$
+
+I sample at $X=am^q$ for any fixed real $a,q>0$ and any fixed progression $m\equiv r\pmod d$, $d\ge1$. Put
+
+$$
+B_\pm(M)=\sum_{\substack{M\le m\le M(\log M)^{4/q}\\m\equiv r\pmod d}}
+ \frac{(\pm A(\log(am^q)))_+}{m},\qquad J(M)=\min(B_+(M),B_-(M)).
+$$
+
+For each $B=B_+,B_-,J$ I obtain
+
+$$
+\lim_{M\to\infty}\frac{\log(1+B(M))}{\log M}=q\alpha_W,\qquad
+\alpha_W=\sup_{\zeta_W(\rho)=0,\ 0<\Re\rho<1}(\Re\rho-1/2).
+$$
+
+Thus Dedekind RH for $W$ is equivalent to $J(M)\le M^\varepsilon$ for arbitrarily large $M$ for each $\varepsilon>0$. **Proving this bound independently remains open.**
+
+My [written proof](../../verification/liu-cylinder/research/hankel/CylinderPair.md) uses the [short-window argument](../../verification/liu-cylinder/research/prime-lists/ShortWindows.md), a Hölder estimate from Liu's equation (22) (Hexagon 2612.02665v2, p. 45) and the [earlier sampling argument](../../verification/liu-cylinder/research/prime-lists/IntegerRuns.md). Lean 4.37 checks the [energy and finite tent identities](../../verification/liu-cylinder/research/hankel/CylinderPair.lean) and the [ellipse and paint readings](../../verification/liu-cylinder/research/hankel/CylinderPairPaint.lean). I use [Serre's splitting law](../../verification/liu-cylinder/research/hankel/FullTurn.md) and prove the growth limits in writing.
+
+In a [separate direct estimate](../../verification/liu-cylinder/research/hankel/CylinderCell.md), I fit the slope on the overlapping blocks $[2^j,2^{j+2})$. Assuming the ordinary prime number theorem for the chosen weights and a polylogarithmic bound on every sufficiently late fitted loss, point samples suffice through fourth powers. Keeping the [signed cell integral](../../verification/liu-cylinder/research/hankel/TentCellRow.lean) instead extends the written implication through sixth powers. Lean checks [the local cancellation](../../verification/liu-cylinder/research/hankel/TentAverage.lean), given the local bounds. The needed estimate on fitted losses remains open.
+
 ## All number fields
 
 **The weighted-disk criterion.** For a number field $K$, AxiomMath's mixed theta continuation gives a completed reading $F_K$ with the same zeros as $\zeta_K$ in the open strip. A holomorphic weight $W$ can turn nonvanishing into a sign test. For example, with holomorphic reference $B$ nonzero on the disk, use $WF_K/B=WF_K\overline B/|B|^2$; a uniform negative imaginary numerator and an upper bound for $|B|$ give a negative margin for the quotient. Equivalently one can certify a negative boundary directly. At each of the rational sample points $v$ ($m>0$ subdivisions per quarter), it is enough to prove

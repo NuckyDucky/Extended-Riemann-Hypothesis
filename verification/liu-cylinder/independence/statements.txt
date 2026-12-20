@@ -4849,3 +4849,692 @@ FieldTarget.CylinderThesis.Ellipse.Corners.Census.fourVisits_certificate : (List
 'FieldTarget.CylinderThesis.Ellipse.Corners.Census.two_turns_minimum' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.cylinder_reading : ∀ (w : ℕ → ℝ) (X : ℝ) {β : ℝ},
+  0 ≤ β →
+    have s := Finset.Icc 24 ⌊X * Real.exp β⌋₊;
+    have r := Real.exp (-β);
+    FieldTarget.CylinderThesis.TurnPulse.ordinate w β X =
+      FieldTarget.CylinderThesis.TurnPulse.Pair.depth w s (r * X) -
+          (1 + r) * FieldTarget.CylinderThesis.TurnPulse.Pair.depth w s X +
+        r * FieldTarget.CylinderThesis.TurnPulse.Pair.depth w s (X / r)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.cylinder_reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.unit_projection : ∀ (t : ℝ), Real.exp (t / 2) * Real.exp (-t / 2) = 1
+'FieldTarget.CylinderThesis.TurnPulse.Pair.unit_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.energy_two : ∀ (t : ℝ),
+  FieldTarget.CylinderThesis.TurnPulse.Pair.energy t (Real.exp (t / 2)) = 2
+'FieldTarget.CylinderThesis.TurnPulse.Pair.energy_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.visible_energy : ∀ (θ : ℝ),
+  (Real.cos θ - Real.sin θ) ^ 2 + (Real.sin θ + Real.cos θ) ^ 2 = 2
+'FieldTarget.CylinderThesis.TurnPulse.Pair.visible_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.project_back : ∀ (θ : ℝ),
+  have x := Real.cos θ - Real.sin θ;
+  have y := Real.sin θ + Real.cos θ;
+  x * Real.cos θ + y * Real.sin θ = 1 ∧ y * Real.cos θ - x * Real.sin θ = 1
+'FieldTarget.CylinderThesis.TurnPulse.Pair.project_back' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.contact : ∀ (β t u : ℝ),
+  Real.exp (-t / 2) * FieldTarget.CylinderThesis.TurnPulse.tent (Real.exp (-β)) (Real.exp t / Real.exp u) =
+    Real.exp (-u / 2) * FieldTarget.CylinderThesis.TurnPulse.overlap β (t - u)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.two_interval_upper : ∀ {P Q C b t : ℝ},
+  0 ≤ Q →
+    P + Q - b * ((1 + Real.exp (-t / 2)) * (1 + Real.exp (t / 2))) ≤
+        C * FieldTarget.CylinderThesis.TurnPulse.Pair.energy t (Real.exp (t / 2)) →
+      P - b * Real.exp (t / 2) ≤ 2 * C + b * (2 + Real.exp (-t / 2))
+'FieldTarget.CylinderThesis.TurnPulse.Pair.two_interval_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.first_mark : ∀ {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      (FieldTarget.CylinderThesis.Ellipse.byPaint ↑p = S3Windows.e ↔ 0 < FieldTarget.CylinderThesis.Ellipse.diff ↑p)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.first_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.one_channel : ∀ {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      (if 0 < FieldTarget.CylinderThesis.Ellipse.diff ↑p then 4 else 0) =
+          max 0 (FieldTarget.CylinderThesis.Ellipse.diff ↑p) ∧
+        max 0 (FieldTarget.CylinderThesis.Ellipse.diff ↑p) =
+          FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A ↑p
+'FieldTarget.CylinderThesis.TurnPulse.Pair.one_channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.height_and_color : ∀ (n : ℤ),
+  FieldTarget.CylinderThesis.Ellipse.mass n + 2 * FieldTarget.CylinderThesis.Ellipse.diff n =
+    3 * FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A n
+'FieldTarget.CylinderThesis.TurnPulse.Pair.height_and_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.same_first_reading : ∀ {K : ℕ},
+  23 ≤ K → FieldTarget.CylinderThesis.TurnPulse.Pair.fromColor K = FieldTarget.CylinderThesis.TurnPulse.Pair.fromPaint K
+'FieldTarget.CylinderThesis.TurnPulse.Pair.same_first_reading' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.from_helix : ∀ {K : ℕ},
+  23 ≤ K →
+    ∀ (X : ℝ) {β : ℝ},
+      0 ≤ β →
+        have s := Finset.Icc 24 ⌊X * Real.exp β⌋₊;
+        have r := Real.exp (-β);
+        FieldTarget.CylinderThesis.TurnPulse.ordinate (FieldTarget.CylinderThesis.TurnPulse.Pair.fromPaint K) β X =
+          FieldTarget.CylinderThesis.TurnPulse.Pair.depth (FieldTarget.CylinderThesis.TurnPulse.Pair.fromColor K) s
+                (r * X) -
+              (1 + r) *
+                FieldTarget.CylinderThesis.TurnPulse.Pair.depth (FieldTarget.CylinderThesis.TurnPulse.Pair.fromColor K)
+                  s X +
+            r *
+              FieldTarget.CylinderThesis.TurnPulse.Pair.depth (FieldTarget.CylinderThesis.TurnPulse.Pair.fromColor K) s
+                (X / r)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.from_helix' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.pair_loss : ∀ (P c u a b : ℝ),
+  FieldTarget.CylinderThesis.TurnPulse.Pair.excess P c u a b =
+    a * b * FieldTarget.CylinderThesis.TurnPulse.Pair.excess P c u 1 1 - c * (a - b) ^ 2
+'FieldTarget.CylinderThesis.TurnPulse.Pair.pair_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.optimal_pair : ∀ {c a b : ℝ},
+  0 ≤ c →
+    0 ≤ a →
+      0 ≤ b →
+        ∀ (P u : ℝ),
+          2 * max 0 (FieldTarget.CylinderThesis.TurnPulse.Pair.excess P c u a b) ≤
+            (a ^ 2 + b ^ 2) * max 0 (FieldTarget.CylinderThesis.TurnPulse.Pair.excess P c u 1 1)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.optimal_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.cancel_mean : ∀ (U : ℝ → ℝ) (c X : ℝ),
+  FieldTarget.CylinderThesis.TurnPulse.Pair.turn U X =
+    8 * FieldTarget.CylinderThesis.TurnPulse.Pair.atRadius U c X -
+      √8 * FieldTarget.CylinderThesis.TurnPulse.Pair.atRadius U c (8 * X)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.cancel_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Pair.cube : ∀ (U : ℝ → ℝ) (m : ℝ),
+  FieldTarget.CylinderThesis.TurnPulse.Pair.turn U (m ^ 3) = (8 * U (m ^ 3) - U ((2 * m) ^ 3)) / √(m ^ 3)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Pair.helix_turn : ∀ {K : ℕ},
+  23 ≤ K →
+    ∀ (β m c : ℝ),
+      have U := FieldTarget.CylinderThesis.TurnPulse.ordinate (FieldTarget.CylinderThesis.TurnPulse.Pair.fromColor K) β;
+      (8 *
+              FieldTarget.CylinderThesis.TurnPulse.ordinate (FieldTarget.CylinderThesis.TurnPulse.Pair.fromPaint K) β
+                (m ^ 3) -
+            FieldTarget.CylinderThesis.TurnPulse.ordinate (FieldTarget.CylinderThesis.TurnPulse.Pair.fromPaint K) β
+              ((2 * m) ^ 3)) /
+          √(m ^ 3) =
+        8 * FieldTarget.CylinderThesis.TurnPulse.Pair.atRadius U c (m ^ 3) -
+          √8 * FieldTarget.CylinderThesis.TurnPulse.Pair.atRadius U c ((2 * m) ^ 3)
+'FieldTarget.CylinderThesis.TurnPulse.Pair.helix_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.difference : ∀ {K : Type u_1} [inst : Field K] {a b c : K},
+  FieldTarget.CylinderThesis.Differences.vieta a b c → FieldTarget.CylinderThesis.Differences.sextic (a - b) = 0
+'FieldTarget.CylinderThesis.Differences.difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.reconstruct : ∀ {K : Type u_1} [inst : Field K],
+  2 ≠ 0 →
+    3 ≠ 0 →
+      ∀ {t : K},
+        FieldTarget.CylinderThesis.Differences.sextic t = 0 →
+          FieldTarget.CylinderThesis.Differences.vieta (FieldTarget.CylinderThesis.Differences.left t)
+              (FieldTarget.CylinderThesis.Differences.right t) (FieldTarget.CylinderThesis.Differences.third t) ∧
+            FieldTarget.CylinderThesis.Differences.left t - FieldTarget.CylinderThesis.Differences.right t = t
+'FieldTarget.CylinderThesis.Differences.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.recover : ∀ {K : Type u_1} [inst : Field K],
+  2 ≠ 0 →
+    3 ≠ 0 →
+      ∀ {a b c : K},
+        FieldTarget.CylinderThesis.Differences.triple a b c →
+          FieldTarget.CylinderThesis.Differences.left (a - b) = a ∧
+            FieldTarget.CylinderThesis.Differences.right (a - b) = b ∧
+              FieldTarget.CylinderThesis.Differences.third (a - b) = c
+'FieldTarget.CylinderThesis.Differences.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Differences.prime : ∀ (p : ℕ) [inst : Fact (Nat.Prime p)],
+  23 < p →
+    ((∃ t, FieldTarget.CylinderThesis.Differences.sextic t = 0) ↔
+      ∃ a b c, FieldTarget.CylinderThesis.Differences.triple a b c)
+'FieldTarget.CylinderThesis.Differences.prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.three : ∀ {K : Type u_1} [inst : Field K] {a b c : K},
+  FieldTarget.CylinderThesis.Differences.triple a b c →
+    FieldTarget.CylinderThesis.Differences.charge (a - b) = FieldTarget.CylinderThesis.Differences.charge (b - c) ∧
+      FieldTarget.CylinderThesis.Differences.charge (b - c) = FieldTarget.CylinderThesis.Differences.charge (c - a) ∧
+        FieldTarget.CylinderThesis.Differences.charge (a - b) ^ 2 = -23
+'FieldTarget.CylinderThesis.Differences.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.reverse : ∀ {K : Type u_1} [inst : Field K] (t : K),
+  FieldTarget.CylinderThesis.Differences.charge (-t) = -FieldTarget.CylinderThesis.Differences.charge t
+'FieldTarget.CylinderThesis.Differences.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.recover_charge : ∀ {K : Type u_1} [inst : Field K] {t : K},
+  23 ≠ 0 →
+    FieldTarget.CylinderThesis.Differences.sextic t = 0 →
+      FieldTarget.CylinderThesis.Differences.charge t / (t ^ 2 - 3) = t
+'FieldTarget.CylinderThesis.Differences.recover_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.oriented : ∀ {K : Type u_1} [inst : Field K] {a b c : K},
+  FieldTarget.CylinderThesis.Differences.vieta a b c →
+    FieldTarget.CylinderThesis.Differences.charge (a - b) = (a - b) * (b - c) * (c - a)
+'FieldTarget.CylinderThesis.Differences.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.same_mask : ∀ {K : ℕ},
+  23 ≤ K →
+    FieldTarget.CylinderThesis.Differences.mask FieldTarget.CylinderThesis.Differences.isSix K =
+      FieldTarget.CylinderThesis.Differences.mask FieldTarget.CylinderThesis.Differences.isThree K
+'FieldTarget.CylinderThesis.Differences.same_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Differences.same_price : ∀ {K : ℕ},
+  23 ≤ K →
+    ∀ (β : ℝ),
+      FieldTarget.CylinderThesis.Differences.price FieldTarget.CylinderThesis.Differences.isSix K β =
+        FieldTarget.CylinderThesis.Differences.price FieldTarget.CylinderThesis.Differences.isThree K β
+'FieldTarget.CylinderThesis.Differences.same_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Differences.at_six : ∀ (m : ℕ), √(↑m ^ 6) = FieldTarget.CylinderThesis.Differences.abscissa m
+'FieldTarget.CylinderThesis.Differences.at_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Differences.two_turns : ∀ (m : ℕ), (2 * ↑m) ^ 6 = 8 * (8 * ↑m ^ 6)
+'FieldTarget.CylinderThesis.Differences.two_turns' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Differences.sextic_fit : ∀ (Y M : ℝ),
+  0 < Y →
+    ∃ r,
+      M < r ∧
+        0 < r ^ 2 - FieldTarget.Spire.rise r ^ 2 ∧
+          ∀ (K : ℕ),
+            23 ≤ K →
+              ∀ (β : ℝ) (U : Finset ℕ),
+                0 <
+                    FieldTarget.Spire.Block.xx U FieldTarget.CylinderThesis.Differences.massAt
+                      FieldTarget.CylinderThesis.Differences.abscissa →
+                  ∀ (B : ℝ),
+                    0 < B →
+                      have z :=
+                        FieldTarget.Spire.Block.scan U FieldTarget.CylinderThesis.Differences.massAt
+                          FieldTarget.CylinderThesis.Differences.abscissa
+                          (FieldTarget.CylinderThesis.Differences.price FieldTarget.CylinderThesis.Differences.isSix K
+                            β);
+                      have L :=
+                        FieldTarget.Spire.Block.xx U FieldTarget.CylinderThesis.Differences.massAt
+                          FieldTarget.CylinderThesis.Differences.abscissa;
+                      have f :=
+                        FieldTarget.CylinderThesis.Differences.price FieldTarget.CylinderThesis.Differences.isThree K β;
+                      FieldTarget.Spire.Block.slope L z =
+                          FieldTarget.Spire.Block.best U FieldTarget.CylinderThesis.Differences.massAt
+                            FieldTarget.CylinderThesis.Differences.abscissa f ∧
+                        FieldTarget.Spire.Block.remainder L z =
+                            FieldTarget.Spire.Block.variance U FieldTarget.CylinderThesis.Differences.massAt
+                              FieldTarget.CylinderThesis.Differences.abscissa f ∧
+                          ((∃ b,
+                                FieldTarget.Spire.Block.loss U FieldTarget.CylinderThesis.Differences.massAt
+                                    FieldTarget.CylinderThesis.Differences.abscissa f b ≤
+                                  B) ↔
+                              0 ≤ FieldTarget.Spire.Block.surplus L B z) ∧
+                            ∀ (σ : ℝ),
+                              σ ^ 2 = 1 →
+                                (0 ≤ FieldTarget.Spire.Block.surplus L B z ↔
+                                  FieldTarget.Spire.Radial.hit U FieldTarget.CylinderThesis.Differences.massAt
+                                    FieldTarget.CylinderThesis.Differences.abscissa f Y r B
+                                    (FieldTarget.Spire.Block.boundary L B z σ))
+'FieldTarget.CylinderThesis.Differences.sextic_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Differences.nine : FieldTarget.CylinderThesis.Differences.sextic 9 = 0 ∧
+  FieldTarget.CylinderThesis.Differences.left 9 = 13 ∧
+    FieldTarget.CylinderThesis.Differences.right 9 = 4 ∧
+      FieldTarget.CylinderThesis.Differences.third 9 = 42 ∧ FieldTarget.CylinderThesis.Differences.triple 13 4 42
+'FieldTarget.CylinderThesis.Differences.nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.scan_parts : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    (FieldTarget.Spire.Block.scan S w x y).re = FieldTarget.Spire.Block.xx S w x + FieldTarget.Spire.Block.xx S w y ∧
+      (FieldTarget.Spire.Block.scan S w x y).imK / FieldTarget.CylinderThesis.Triad.s =
+        FieldTarget.Spire.Block.xy S w x y
+'FieldTarget.Spire.Block.scan_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.from_ink : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    FieldTarget.Spire.Block.slope (FieldTarget.Spire.Block.xx S w x) (FieldTarget.Spire.Block.scan S w x y) =
+        FieldTarget.Spire.Block.best S w x y ∧
+      FieldTarget.Spire.Block.remainder (FieldTarget.Spire.Block.xx S w x) (FieldTarget.Spire.Block.scan S w x y) =
+        FieldTarget.Spire.Block.variance S w x y
+'FieldTarget.Spire.Block.from_ink' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.close_k : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx S w x →
+      (FieldTarget.Spire.Block.scan S w x
+            (FieldTarget.Spire.Block.err x y
+              (FieldTarget.Spire.Block.slope (FieldTarget.Spire.Block.xx S w x)
+                (FieldTarget.Spire.Block.scan S w x y)))).imK =
+        0
+'FieldTarget.Spire.Block.close_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.can_fit : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx S w x →
+      ∀ (B : ℝ),
+        (∃ b, FieldTarget.Spire.Block.loss S w x y b ≤ B) ↔
+          0 ≤
+            FieldTarget.Spire.Block.surplus (FieldTarget.Spire.Block.xx S w x) B (FieldTarget.Spire.Block.scan S w x y)
+'FieldTarget.Spire.Block.can_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.boundary_loss : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx S w x →
+      ∀ (B σ : ℝ),
+        σ ^ 2 = 1 →
+          0 ≤
+              FieldTarget.Spire.Block.surplus (FieldTarget.Spire.Block.xx S w x) B
+                (FieldTarget.Spire.Block.scan S w x y) →
+            FieldTarget.Spire.Block.loss S w x y
+                (FieldTarget.Spire.Block.boundary (FieldTarget.Spire.Block.xx S w x) B
+                  (FieldTarget.Spire.Block.scan S w x y) σ) =
+              B
+'FieldTarget.Spire.Block.boundary_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.boundary_k : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx S w x →
+      ∀ (B σ : ℝ),
+        have z := FieldTarget.Spire.Block.scan S w x y;
+        have D := FieldTarget.Spire.Block.xx S w x;
+        (FieldTarget.Spire.Block.scan S w x
+                (FieldTarget.Spire.Block.err x y (FieldTarget.Spire.Block.boundary D B z σ))).imK /
+            FieldTarget.CylinderThesis.Triad.s =
+          -σ * √(FieldTarget.Spire.Block.surplus D B z)
+'FieldTarget.Spire.Block.boundary_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.scan_union : ∀ {ι : Type} [inst : DecidableEq ι] (S T : Finset ι) (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    FieldTarget.Spire.Block.scan (S ∪ T) w x y + FieldTarget.Spire.Block.scan (S ∩ T) w x y =
+      FieldTarget.Spire.Block.scan S w x y + FieldTarget.Spire.Block.scan T w x y
+'FieldTarget.Spire.Block.scan_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.refit : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx S w x →
+      ∀ (b : ℝ),
+        FieldTarget.Spire.Block.variance S w x y =
+          FieldTarget.Spire.Block.loss S w x y b -
+            ((FieldTarget.Spire.Block.scan S w x (FieldTarget.Spire.Block.err x y b)).imK /
+                  FieldTarget.CylinderThesis.Triad.s) ^
+                2 /
+              FieldTarget.Spire.Block.xx S w x
+'FieldTarget.Spire.Block.refit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.exact_pool : ∀ {ι : Type} [inst : DecidableEq ι] (S T : Finset ι) (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx (S ∪ T) w x →
+      ∀ (b : ℝ),
+        FieldTarget.Spire.Block.variance (S ∪ T) w x y =
+          FieldTarget.Spire.Block.loss S w x y b + FieldTarget.Spire.Block.loss T w x y b -
+              FieldTarget.Spire.Block.loss (S ∩ T) w x y b -
+            FieldTarget.Spire.Block.commonK S T w x y b ^ 2 / FieldTarget.Spire.Block.xx (S ∪ T) w x
+'FieldTarget.Spire.Block.exact_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.pooled_slope : ∀ {ι : Type} [inst : DecidableEq ι] (S T : Finset ι) (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    0 < FieldTarget.Spire.Block.xx (S ∪ T) w x →
+      ∀ (b : ℝ),
+        FieldTarget.Spire.Block.best (S ∪ T) w x y =
+          b + FieldTarget.Spire.Block.commonK S T w x y b / FieldTarget.Spire.Block.xx (S ∪ T) w x
+'FieldTarget.Spire.Block.pooled_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Radial.residual_size : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    ∀ {D B : ℝ},
+      0 < D →
+        0 < B →
+          ∀ (b : ℝ),
+            FieldTarget.Spire.Radial.size (FieldTarget.Spire.Radial.residual S w x y D B b) =
+              D / B * FieldTarget.Spire.Block.loss S w x y b
+'FieldTarget.Spire.Radial.residual_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.Spire.Radial.quaternion_sphere : ∀ (Y M : ℝ),
+  0 < Y →
+    ∃ r,
+      M < r ∧
+        0 < r ^ 2 - FieldTarget.Spire.rise r ^ 2 ∧
+          ∀ {α : Type} (U : Finset α) (u a f : α → ℝ),
+            (∀ i ∈ U, 0 ≤ u i) →
+              0 < FieldTarget.Spire.Block.xx U u a →
+                ∀ (B : ℝ),
+                  0 < B →
+                    have z := FieldTarget.Spire.Block.scan U u a f;
+                    have L := FieldTarget.Spire.Block.xx U u a;
+                    ((∃ b, FieldTarget.Spire.Block.loss U u a f b ≤ B) ↔ 0 ≤ FieldTarget.Spire.Block.surplus L B z) ∧
+                      ∀ (σ : ℝ),
+                        σ ^ 2 = 1 →
+                          (0 ≤ FieldTarget.Spire.Block.surplus L B z ↔
+                            FieldTarget.Spire.Radial.hit U u a f Y r B (FieldTarget.Spire.Block.boundary L B z σ))
+'FieldTarget.Spire.Radial.quaternion_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Radial.size_error : ∀ {ι : Type} [inst : Fintype ι] (D B : ℝ),
+  0 < D →
+    0 < B →
+      ∀ (w x y : ι → ℝ),
+        (∀ (i : ι), 0 ≤ w i) →
+          ∀ (b h : ℝ),
+            FieldTarget.Spire.Radial.size (FieldTarget.Spire.Radial.addCoordinate D B w x y b h) =
+              h ^ 2 + D / B * FieldTarget.Spire.Block.loss Finset.univ w x y b
+'FieldTarget.Spire.Radial.size_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Radial.fit_on_sphere : ∀ {ι : Type} [inst : Fintype ι] (D B : ℝ),
+  0 < D →
+    0 < B →
+      ∀ (w x y : ι → ℝ),
+        (∀ (i : ι), 0 ≤ w i) →
+          0 < FieldTarget.Spire.Block.xx Finset.univ w x →
+            (FieldTarget.Spire.Block.variance Finset.univ w x y ≤ B ↔
+              ∃ b h, FieldTarget.Spire.Radial.size (FieldTarget.Spire.Radial.addCoordinate D B w x y b h) = D)
+'FieldTarget.Spire.Radial.fit_on_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Radial.any_height_fit : ∀ {ι : Type} [inst : Fintype ι] (Y M : ℝ),
+  0 < Y →
+    ∃ r,
+      M < r ∧
+        0 < r ^ 2 - FieldTarget.Spire.rise r ^ 2 ∧
+          ∀ (w x y : ι → ℝ),
+            (∀ (i : ι), 0 ≤ w i) →
+              0 < FieldTarget.Spire.Block.xx Finset.univ w x →
+                ∀ (B : ℝ),
+                  0 < B →
+                    (FieldTarget.Spire.Block.variance Finset.univ w x y ≤ B ↔
+                      ∃ b h,
+                        FieldTarget.Spire.Radial.accepted Y r
+                          (FieldTarget.Spire.Radial.addCoordinate (r ^ 2 - FieldTarget.Spire.rise r ^ 2) B w x y b h))
+'FieldTarget.Spire.Radial.any_height_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.increasing : ∀ {x y : ℝ}, 0 < x → x ≤ y → Scott.Endpoint.F x ≤ Scott.Endpoint.F y
+'Scott.Endpoint.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.inc : ∀ {G : Type} (a : G → ℕ → ℝ),
+  (∀ (c : G) (p : ℕ), Nat.Prime p → 0 ≤ a c p) →
+    ∀ {m : ℕ},
+      0 < m →
+        ∀ (q : ℕ) (c : G) {v w : ℝ}, 0 < v → v ≤ w → Scott.Endpoint.reading a m q c v ≤ Scott.Endpoint.reading a m q c w
+'Scott.Endpoint.inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.common_endpoint : ∀ {G : Type} (a : G → ℕ → ℝ),
+  (∀ (c : G) (p : ℕ), Nat.Prime p → 0 ≤ a c p) →
+    ∀ {m q : ℕ},
+      6 < m →
+        0 < q →
+          ∀ (R : ℝ),
+            (∀ (c : G),
+                ∃ v ∈ Set.Icc (Scott.Endpoint.lo m q) (Scott.Endpoint.hi m q), Scott.Endpoint.reading a m q c v ≤ R) ↔
+              ∀ (c : G), Scott.Endpoint.reading a m q c (Scott.Endpoint.lo m q) ≤ R
+'Scott.Endpoint.common_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.synchronize : ∀ {G : Type} (a : G → ℕ → ℝ),
+  (∀ (c : G) (p : ℕ), Nat.Prime p → 0 ≤ a c p) →
+    ∀ {m q : ℕ},
+      6 < m →
+        0 < q →
+          ∀ (R : ℝ),
+            (∀ (c : G),
+                ∃ v ∈ Set.Icc (Scott.Endpoint.lo m q) (Scott.Endpoint.hi m q), Scott.Endpoint.reading a m q c v ≤ R) ↔
+              ∃ v ∈ Set.Icc (Scott.Endpoint.lo m q) (Scott.Endpoint.hi m q),
+                ∀ (c : G), Scott.Endpoint.reading a m q c v ≤ R
+'Scott.Endpoint.synchronize' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.ramp_tent : ∀ {r y : ℝ},
+  0 < r →
+    r ≤ 1 →
+      0 < y →
+        FieldTarget.CylinderThesis.TurnPulse.Smooth.ramp (y / r) -
+              (1 + r) * FieldTarget.CylinderThesis.TurnPulse.Smooth.ramp y +
+            r * FieldTarget.CylinderThesis.TurnPulse.Smooth.ramp (r * y) =
+          FieldTarget.CylinderThesis.TurnPulse.tent r y / y
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.ramp_tent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.positive : ∀ {u : ℝ},
+  0 < u → 0 < FieldTarget.CylinderThesis.TurnPulse.Smooth.density u
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.liu_weight : ∀ {y : ℝ},
+  0 < y →
+    Scott.Endpoint.F y =
+      FieldTarget.CylinderThesis.TurnPulse.Smooth.mass y - FieldTarget.CylinderThesis.TurnPulse.Smooth.moment y / y
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.liu_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.unroll : ∀ (a : ℝ) (A u : ℕ → ℝ),
+  (∀ (n : ℕ), A n = u n + a * A (n + 1)) → ∀ (J : ℕ), A 0 = ∑ j ∈ Finset.range J, a ^ j * u j + a ^ J * A J
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.unroll' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.transfer : ∀ {a C : ℝ},
+  0 ≤ a →
+    ∀ (A u : ℕ → ℝ),
+      (∀ (n : ℕ), A n = u n + a * A (n + 1)) →
+        ∀ (J : ℕ), (∀ j < J, u j ≤ C) → A 0 ≤ (∑ j ∈ Finset.range J, a ^ j) * C + a ^ J * A J
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.cont_density : Continuous
+  FieldTarget.CylinderThesis.TurnPulse.Smooth.density
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.cont_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.direct : ∀ (y : ℝ),
+  0 < y → ∫ (u : ℝ) in 0..y, FieldTarget.CylinderThesis.TurnPulse.Smooth.part y u = Scott.Endpoint.F y
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.mixture : ∀ {y R : ℝ},
+  0 < y → y ≤ R → ∫ (u : ℝ) in 0..R, FieldTarget.CylinderThesis.TurnPulse.Smooth.sectionAt y u = Scott.Endpoint.F y
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.reflected_tent : ∀ {y u : ℝ} (r : ℝ),
+  0 < y →
+    0 < u →
+      FieldTarget.CylinderThesis.TurnPulse.tent r (u / y) = u / y * FieldTarget.CylinderThesis.TurnPulse.tent r (y / u)
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.reflected_tent' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.second_difference : ∀ (u : ℝ) {r y : ℝ},
+  0 < r →
+    r ≤ 1 →
+      0 < y →
+        FieldTarget.CylinderThesis.TurnPulse.Smooth.density u * FieldTarget.CylinderThesis.TurnPulse.tent r (u / y) =
+          FieldTarget.CylinderThesis.TurnPulse.Smooth.sectionAt (y / r) u -
+              (1 + r) * FieldTarget.CylinderThesis.TurnPulse.Smooth.sectionAt y u +
+            r * FieldTarget.CylinderThesis.TurnPulse.Smooth.sectionAt (r * y) u
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.second_difference' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.positive_bridge : ∀ {r y R : ℝ},
+  0 < r →
+    r ≤ 1 →
+      0 < y →
+        y / r ≤ R →
+          ∫ (u : ℝ) in 0..R,
+              FieldTarget.CylinderThesis.TurnPulse.Smooth.density u *
+                FieldTarget.CylinderThesis.TurnPulse.tent r (u / y) =
+            Scott.Endpoint.F (y / r) - (1 + r) * Scott.Endpoint.F y + r * Scott.Endpoint.F (r * y)
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.positive_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.reflect_row : ∀ (S : Finset ℕ) (w : ℕ → ℝ),
+  (∀ p ∈ S, 0 < p) →
+    ∀ (r u : ℝ) {X : ℝ},
+      0 < r →
+        0 < X →
+          0 ≤ u →
+            FieldTarget.CylinderThesis.TurnPulse.Smooth.density u * (u / X) *
+                FieldTarget.CylinderThesis.TurnPulse.Smooth.compactRow S w r (X / u) =
+              ∑ p ∈ S,
+                w p / ↑p *
+                  (FieldTarget.CylinderThesis.TurnPulse.Smooth.density u *
+                    FieldTarget.CylinderThesis.TurnPulse.tent r (u / (X / ↑p)))
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.reflect_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.integral_row : ∀ (S : Finset ℕ) (w : ℕ → ℝ),
+  (∀ p ∈ S, 0 < p) →
+    ∀ {r X : ℝ},
+      0 < r →
+        r ≤ 1 →
+          0 < X →
+            ∫ (u : ℝ) in 0..X / r,
+                FieldTarget.CylinderThesis.TurnPulse.Smooth.density u * (u / X) *
+                  FieldTarget.CylinderThesis.TurnPulse.Smooth.compactRow S w r (X / u) =
+              FieldTarget.CylinderThesis.TurnPulse.Smooth.smoothRow S w (X / r) -
+                  (1 + r) * FieldTarget.CylinderThesis.TurnPulse.Smooth.smoothRow S w X +
+                r * FieldTarget.CylinderThesis.TurnPulse.Smooth.smoothRow S w (r * X)
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.integral_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Smooth.commute : ∀ (S : ℝ → ℝ) (b h t : ℝ),
+  FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S h t -
+      Real.exp (-b / 2) * FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S h (t + b) =
+    FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S b t -
+      Real.exp (-h / 2) * FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S b (t + h)
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.single_bound : ∀ {S : ℝ → ℝ} {b h B t : ℝ},
+  0 < b →
+    0 ≤ h →
+      (∀ (x : ℝ), |FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S b x| ≤ B) →
+        Filter.Tendsto
+            (fun n => Real.exp (-b / 2) ^ n * |FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S h (t + ↑n * b)|)
+            Filter.atTop (nhds 0) →
+          |FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S h t| ≤ 2 * B / (1 - Real.exp (-b / 2))
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.single_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Smooth.uniform_bound : ∀ {S : ℝ → ℝ} {b h B : ℝ},
+  0 < b →
+    0 ≤ h →
+      (∀ (t : ℝ), |FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S b t| ≤ B) →
+        (∃ C, ∀ (t : ℝ), |FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S h t| ≤ C) →
+          ∀ (t : ℝ), |FieldTarget.CylinderThesis.TurnPulse.Smooth.jump S h t| ≤ 2 * B / (1 - Real.exp (-b / 2))
+'FieldTarget.CylinderThesis.TurnPulse.Smooth.uniform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.painted_areas : ∀ {ι : Type} (S : Finset ι) (w y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    FieldTarget.Spire.Block.integrate (fun i => √(w i)) (fun i => √(w i) * y i) S.toList =
+      FieldTarget.Spire.Second.jet 1 0
+        (FieldTarget.Spire.Block.ink (∑ i ∈ S, w i * (1 + y i ^ 2))
+          (FieldTarget.Spire.Block.posArea S w y + FieldTarget.Spire.Block.negArea S w y)
+          (FieldTarget.Spire.Block.posArea S w y - FieldTarget.Spire.Block.negArea S w y))
+'FieldTarget.Spire.Block.painted_areas' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.Spire.Block.extract : ∀ (E P N : ℝ),
+  have z := FieldTarget.Spire.Block.ink E (P + N) (P - N);
+  (-z.imJ - |z.imK / FieldTarget.CylinderThesis.Triad.s|) / 2 = min P N
+'FieldTarget.Spire.Block.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.fit_floor : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    (∀ i ∈ S, 0 ≤ x i) →
+      ∀ (c b : ℝ),
+        FieldTarget.Spire.Block.lesser S w (FieldTarget.Spire.Block.err x y c) ^ 2 ≤
+          (∑ i ∈ S, w i) * FieldTarget.Spire.Block.loss S w x y b
+'FieldTarget.Spire.Block.fit_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.completing_square : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  0 < FieldTarget.Spire.Block.xx S w x →
+    ∀ (b : ℝ),
+      FieldTarget.Spire.Block.loss S w x y b =
+        FieldTarget.Spire.Block.variance S w x y +
+          FieldTarget.Spire.Block.xx S w x * (b - FieldTarget.Spire.Block.best S w x y) ^ 2
+'FieldTarget.Spire.Block.completing_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.floor_variance : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    (∀ i ∈ S, 0 ≤ x i) →
+      0 < FieldTarget.Spire.Block.xx S w x →
+        ∀ (c : ℝ),
+          FieldTarget.Spire.Block.lesser S w (FieldTarget.Spire.Block.err x y c) ^ 2 ≤
+            (∑ i ∈ S, w i) * FieldTarget.Spire.Block.variance S w x y
+'FieldTarget.Spire.Block.floor_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.raw_projection : ∀ {ι : Type} (S : Finset ι) (w x y : ι → ℝ),
+  (∀ i ∈ S, 0 ≤ w i) →
+    ∃ z,
+      FieldTarget.Spire.Block.integrate (fun i => √(w i) * x i) (fun i => √(w i) * y i) S.toList =
+          FieldTarget.Spire.Second.jet 1 0 z ∧
+        z.re - FieldTarget.Spire.Block.xx S w x -
+            (z.imK / FieldTarget.CylinderThesis.Triad.s) ^ 2 / FieldTarget.Spire.Block.xx S w x =
+          FieldTarget.Spire.Block.variance S w x y
+'FieldTarget.Spire.Block.raw_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.overlap_slopes : ∀ {ι : Type} [inst : DecidableEq ι] (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    ∀ (S T : Finset ι) (a b : ℝ),
+      FieldTarget.Spire.Block.xx (S ∩ T) w x * (a - b) ^ 2 ≤
+        2 * (FieldTarget.Spire.Block.loss S w x y a + FieldTarget.Spire.Block.loss T w x y b)
+'FieldTarget.Spire.Block.overlap_slopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.pool : ∀ {ι : Type} [inst : DecidableEq ι] (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    ∀ (S T : Finset ι),
+      0 < FieldTarget.Spire.Block.xx S w x →
+        0 < FieldTarget.Spire.Block.xx T w x →
+          0 < FieldTarget.Spire.Block.xx (S ∪ T) w x →
+            0 < FieldTarget.Spire.Block.xx (S ∩ T) w x →
+              FieldTarget.Spire.Block.variance (S ∪ T) w x y ≤
+                (1 + 2 * FieldTarget.Spire.Block.xx T w x / FieldTarget.Spire.Block.xx (S ∩ T) w x) *
+                  (FieldTarget.Spire.Block.variance S w x y + FieldTarget.Spire.Block.variance T w x y)
+'FieldTarget.Spire.Block.pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.plus_normal : ∀ {y : ℝ},
+  0 ≤ y → FieldTarget.Spire.Second.I * FieldTarget.Spire.Block.side y = FieldTarget.Spire.Triangle.v y 0
+'FieldTarget.Spire.Block.plus_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.minus_normal : ∀ {y : ℝ},
+  y ≤ 0 → FieldTarget.Spire.Second.I * FieldTarget.Spire.Block.side y = FieldTarget.Spire.Triangle.w (-y) 0
+'FieldTarget.Spire.Block.minus_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.Spire.Block.tile_eq : ∀ (x y : ℝ),
+  FieldTarget.Spire.Block.tile x y =
+    FieldTarget.Spire.Second.jet 1 0 (FieldTarget.Spire.Block.ink (x ^ 2 + y ^ 2) (x * |y|) (x * y))
+'FieldTarget.Spire.Block.tile_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.ordered : ∀ {ι : Type} (x y : ι → ℝ) (is : List ι),
+  FieldTarget.Spire.Block.integrate x y is =
+    FieldTarget.Spire.Second.jet 1 0
+      (FieldTarget.Spire.Block.ink (List.map (fun i => x i ^ 2 + y i ^ 2) is).sum
+        (List.map (fun i => x i * |y i|) is).sum (List.map (fun i => x i * y i) is).sum)
+'FieldTarget.Spire.Block.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.fin : ∀ {ι : Type} (x y : ι → ℝ) (S : Finset ι),
+  FieldTarget.Spire.Block.integrate x y S.toList =
+    FieldTarget.Spire.Second.jet 1 0
+      (FieldTarget.Spire.Block.ink (∑ i ∈ S, (x i ^ 2 + y i ^ 2)) (∑ i ∈ S, x i * |y i|) (∑ i ∈ S, x i * y i))
+'FieldTarget.Spire.Block.fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.Spire.Block.read : ∀ (E L D : ℝ),
+  (FieldTarget.Spire.Block.ink E L D).re = E ∧
+    -(FieldTarget.Spire.Block.ink E L D).imJ = L ∧
+      (FieldTarget.Spire.Block.ink E L D).imK / FieldTarget.CylinderThesis.Triad.s = D
+'FieldTarget.Spire.Block.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.overlap_step : ∀ {ι : Type} [inst : DecidableEq ι] (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    ∀ (S T : Finset ι),
+      0 < FieldTarget.Spire.Block.xx S w x →
+        0 < FieldTarget.Spire.Block.xx T w x →
+          0 < FieldTarget.Spire.Block.xx (S ∩ T) w x →
+            ∀ {D : ℝ},
+              0 ≤ D →
+                2 * (FieldTarget.Spire.Block.variance S w x y + FieldTarget.Spire.Block.variance T w x y) ≤
+                    FieldTarget.Spire.Block.xx (S ∩ T) w x * D ^ 2 →
+                  |FieldTarget.Spire.Block.best S w x y - FieldTarget.Spire.Block.best T w x y| ≤ D
+'FieldTarget.Spire.Block.overlap_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.drift : ∀ {a R : ℕ → ℝ} {c : ℝ},
+  (∀ (j : ℕ), 0 ≤ R j) →
+    (∀ (j : ℕ), |a j - a (j + 1)| ≤ R j - R (j + 1)) →
+      Filter.Tendsto a Filter.atTop (nhds c) → ∀ (j : ℕ), |a j - c| ≤ R j
+'FieldTarget.Spire.Block.drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.Spire.Block.fixed_center : ∀ {ι : Type} [inst : DecidableEq ι] (w x y : ι → ℝ),
+  (∀ (i : ι), 0 ≤ w i) →
+    ∀ (S : ℕ → Finset ι) (R : ℕ → ℝ),
+      (∀ (j : ℕ), 0 ≤ R j) →
+        (∀ (j : ℕ), R (j + 1) ≤ R j) →
+          (∀ (j : ℕ), 0 < FieldTarget.Spire.Block.xx (S j) w x) →
+            (∀ (j : ℕ), 0 < FieldTarget.Spire.Block.xx (S j ∩ S (j + 1)) w x) →
+              (∀ (j : ℕ),
+                  2 *
+                      (FieldTarget.Spire.Block.variance (S j) w x y +
+                        FieldTarget.Spire.Block.variance (S (j + 1)) w x y) ≤
+                    FieldTarget.Spire.Block.xx (S j ∩ S (j + 1)) w x * (R j - R (j + 1)) ^ 2) →
+                ∀ {c : ℝ},
+                  Filter.Tendsto (fun j => FieldTarget.Spire.Block.best (S j) w x y) Filter.atTop (nhds c) →
+                    ∀ (j : ℕ),
+                      FieldTarget.Spire.Block.loss (S j) w x y c ≤
+                        FieldTarget.Spire.Block.variance (S j) w x y + FieldTarget.Spire.Block.xx (S j) w x * R j ^ 2
+'FieldTarget.Spire.Block.fixed_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Cell.dsqPlus : ∀ (x : ℝ),
+  HasDerivAt FieldTarget.CylinderThesis.TurnPulse.Cell.sqPlus (2 * max 0 x) x
+'FieldTarget.CylinderThesis.TurnPulse.Cell.dsqPlus' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Cell.dgate : ∀ {a b : ℝ},
+  0 ≤ a →
+    0 ≤ b →
+      ∀ (t : ℝ),
+        HasDerivAt (FieldTarget.CylinderThesis.TurnPulse.Cell.gate a b)
+          (max 0 (a ^ 2 * Real.exp t - b ^ 2) / Real.exp (t / 2)) t
+'FieldTarget.CylinderThesis.TurnPulse.Cell.dgate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Cell.dprimitive : ∀ {r p : ℝ},
+  0 < r →
+    r ≤ 1 →
+      0 < p →
+        ∀ (t : ℝ),
+          HasDerivAt (FieldTarget.CylinderThesis.TurnPulse.Cell.primitive r p)
+            (FieldTarget.CylinderThesis.TurnPulse.tent r (Real.exp t / p) / Real.exp (t / 2)) t
+'FieldTarget.CylinderThesis.TurnPulse.Cell.dprimitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Cell.cell_integral : ∀ {r p : ℝ},
+  0 < r →
+    r ≤ 1 →
+      0 < p →
+        ∀ (u v : ℝ),
+          ∫ (t : ℝ) in u..v, FieldTarget.CylinderThesis.TurnPulse.tent r (Real.exp t / p) / Real.exp (t / 2) =
+            FieldTarget.CylinderThesis.TurnPulse.Cell.primitive r p v -
+              FieldTarget.CylinderThesis.TurnPulse.Cell.primitive r p u
+'FieldTarget.CylinderThesis.TurnPulse.Cell.cell_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Cell.full_tent : ∀ {r p u v : ℝ},
+  0 < r →
+    r ≤ 1 →
+      0 < p →
+        √(1 / p) * Real.exp (u / 2) ≤ √r →
+          1 ≤ √r * √(1 / p) * Real.exp (v / 2) →
+            ∫ (t : ℝ) in u..v, FieldTarget.CylinderThesis.TurnPulse.tent r (Real.exp t / p) / Real.exp (t / 2) =
+              4 * (1 - √r) ^ 2 / √p
+'FieldTarget.CylinderThesis.TurnPulse.Cell.full_tent' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Cell.row_integral : ∀ (S : Finset ℕ) (w : ℕ → ℝ),
+  (∀ p ∈ S, 0 < p) →
+    ∀ {r : ℝ},
+      0 < r →
+        r ≤ 1 →
+          ∀ (u v : ℝ),
+            ∫ (t : ℝ) in u..v,
+                FieldTarget.CylinderThesis.TurnPulse.Smooth.compactRow S w r (Real.exp t) / Real.exp (t / 2) =
+              ∑ p ∈ S,
+                w p *
+                  (FieldTarget.CylinderThesis.TurnPulse.Cell.primitive r (↑p) v -
+                    FieldTarget.CylinderThesis.TurnPulse.Cell.primitive r (↑p) u)
+'FieldTarget.CylinderThesis.TurnPulse.Cell.row_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Cell.mean_line : ∀ (a b y d : ℝ),
+  ∫ (t : ℝ) in a..b, FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d t = (b - a) * y
+'FieldTarget.CylinderThesis.TurnPulse.Cell.mean_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.TurnPulse.Cell.adjacent : ∀ (a b e y z : ℝ),
+  a < e →
+    ∃ d,
+      FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d ((a + b) / 2) = y ∧
+        FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d ((b + e) / 2) = z ∧
+          ∫ (t : ℝ) in a..b, FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d t = (b - a) * y ∧
+            ∫ (t : ℝ) in b..e, FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d t = (e - b) * z
+'FieldTarget.CylinderThesis.TurnPulse.Cell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Cell.remove_constant : ∀ {a b c : ℝ} {f k : ℝ → ℝ},
+  Continuous f →
+    Continuous k → ∫ (t : ℝ) in a..b, f t = 0 → ∫ (t : ℝ) in a..b, k t * f t = ∫ (t : ℝ) in a..b, (k t - c) * f t
+'FieldTarget.CylinderThesis.TurnPulse.Cell.remove_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnPulse.Cell.area_error : ∀ {a b c y d K V : ℝ} {f k : ℝ → ℝ},
+  a ≤ b →
+    Continuous f →
+      Continuous k →
+        ∫ (t : ℝ) in a..b, f t = (b - a) * y →
+          (∀ t ∈ Set.Icc a b, |f t - FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d t| ≤ (b - a) * V) →
+            (∀ t ∈ Set.Icc a b, |k t - c| ≤ (b - a) * K) →
+              |∫ (t : ℝ) in a..b, k t * (f t - FieldTarget.CylinderThesis.TurnPulse.Cell.line a b y d t)| ≤
+                (b - a) ^ 3 * K * V
+'FieldTarget.CylinderThesis.TurnPulse.Cell.area_error' depends on axioms: [propext, Classical.choice, Quot.sound]
