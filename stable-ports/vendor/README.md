@@ -9,7 +9,7 @@ These source ports support the [finite-grid comparison](../../verification/finit
 | [OpenAI math](openai-math/README.md) | 798 | 53 | 12,605 | 29,910 |
 | [GRH compact library](grh-compact/README.md) | 300 | 164 | 5,063 | 17,754 |
 
-These counts are from local source compilation, joint root imports and kernel replay on Lean 4.37.0. The first group contains all 1,028 class field theory modules in the historical import list, plus `RayClassSubgroupExistence` and `RayClassFieldReciprocity`. The three local definitions form a separate chain. The GRH compact row covers 300 of the 573 archived library modules. Each row counts an import closure. The final proof term can use a smaller subset.
+These counts are from local source compilation, joint root imports and kernel replay on Lean 4.37.0. The first group contains all 1,028 class field theory modules in the historical import list, plus `RayClassSubgroupExistence` and `RayClassFieldReciprocity`. The three local definitions form a separate chain. The GRH compact row records the previous replay of 300 modules. The [expanded source check](grh-compact/README.md) covers 447 of the 573 archived modules with local per-file checks. Each row counts an import closure. The final proof term can use a smaller subset.
 
 ## Repeat the checks
 

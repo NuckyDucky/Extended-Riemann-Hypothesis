@@ -1,6 +1,8 @@
 # GRH compact library on Lean 4.37
 
-This historical compatibility check covers **300 of 573** modules in the [vendored library](../../../vendor/grh-compact/README.md). The [43 roots](roots.txt) import all 300 selected modules using only the pinned upstream packages. The joint import passed. A separate kernel replay checked 17,754 declarations. The public theorem inventory contains 5,063 names.
+The current source check covers **447 of 573** modules in the [vendored library](../../../vendor/grh-compact/README.md). The [36 roots](roots.txt) include all 447 through their imports. Each module compiled locally against Lean 4.37.0 and the pinned Mathlib. The source check reproduced all 447 hashes from the recorded originals and matched the local build records.
+
+The [previous 300-module snapshot](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/5cb7b9a8bb91a13e5e4c82fb4d6abfc275291cb8/stable-ports/vendor/grh-compact) passed a joint import and separate replay of 17,754 declarations with 5,063 public theorem names. Those replay counts apply only to that snapshot. The larger set requires a new joint import and replay.
 
 ## What the counts mean
 
@@ -17,6 +19,8 @@ python -I -B stable-ports/vendor/check.py grh-compact --package-root "$PACKAGES"
 
 The first command verifies the inputs without compiling any module. The second writes sources and outputs under `grh-437`, compiles the import closure and checks all the roots together before replay.
 
+The [isolated historical workflow](../../../.github/workflows/erh-historical-port-replay.yml) accepts the manual choice `grh-compact`. On a fresh runner it reads the same toolchain and manifest, builds the library and saves the joint import, replay log and source hashes in the `grh-compact-437` artifact. A successful run covers this library alone.
+
 ## Source record
 
-The originals come from [grh-lean at 72fead1](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib). The [patch](lean437.patch) applies in memory. The [edit index](sha256.tsv) records the before and after hashes for 164 files. The [other index](unchanged.tsv) pins the remaining 136 unchanged files. Both use UTF-8 text with LF line endings. The checker rejects overlapping indices, unlisted imports and an incomplete group. The source [attribution](../../../vendor/grh-compact/ATTRIBUTION.md), [notice](../../../vendor/grh-compact/NOTICE) and [license](../../../vendor/grh-compact/LICENSE) remain alongside the originals.
+The originals come from [grh-lean at 72fead1](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib). The [patch](lean437.patch) applies in memory. The [edit index](sha256.tsv) records the before and after hashes for 252 files. The [other index](unchanged.tsv) pins the remaining 195 unchanged files. Both use UTF-8 text with LF line endings. The checker rejects overlapping indices, unlisted imports and an incomplete group. The source [attribution](../../../vendor/grh-compact/ATTRIBUTION.md), [notice](../../../vendor/grh-compact/NOTICE) and [license](../../../vendor/grh-compact/LICENSE) remain alongside the originals.

@@ -36,7 +36,7 @@ def load_sources(group, stage):
         vendor = ROOT / "vendor/grh-compact/src"
         overlay.HERE, overlay.VENDOR = folder, vendor
         edits = overlay.sources()
-        expected = 300
+        expected = 447
         # Pin the unchanged sources too. Every module must appear in exactly one index.
         unchanged = {}
         for row in (folder / "unchanged.tsv").read_text(encoding="utf-8").splitlines():
