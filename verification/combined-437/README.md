@@ -61,6 +61,18 @@ The four signed prime-pair modules together use 1,348 sources. To check this sel
 
 The core and the extension share 1,345 dependencies. Adding the extension uses one former core root as a dependency, so counting the union gives 181 roots. The inventory covers a portion of the original Dedekind proof. It excludes `DedekindZetaZeroFree.Main` and the generated transport candidates.
 
+## Checking the original Dedekind proof
+
+The [provider diagnostic](diagnose.py) follows imports from `DedekindZetaZeroFree.Main`, the original proof used for the $31/32$ input. It uses the same compiler and Mathlib. Its [source and import hashes](dedekind.json) cover **5,500 modules**. Exactly **2,338** already have a checked source in this inventory. The other **3,162** come unchanged from [the pinned AxiomMath checkout](https://github.com/AxiomMath/DedekindZetaZeroFree/tree/09afbb4ce6570c1615d58509dc197fc9f0956b7d). Those files are candidates for the port. They are outside the 5,214-module replay.
+
+```sh
+python3 -I -B verification/combined-437/diagnose.py --plan --dedekind /path/to/DedekindZetaZeroFree
+```
+
+The source check takes the checkout root containing `DedekindZetaZeroFree/` and `vendor/class-field-theory/Lean4/`. It needs no other external checkout. For a fresh compile on a shared machine replace `--plan` with `--out NEW_DIRECTORY --package-root EXISTING_PACKAGES --gate /path/to/gate19.py`. Use the manual workflow group `dedekind-437` to run this check on GitHub.
+
+Read `audit/diagnosis.json` for the separate totals and the status of the final module. The workflow requires the entire shared subset to compile. An error in an original candidate blocks its consumers while independent checks continue. A timeout has its own status. After the time budget, unstarted checks with available dependencies are marked `waiting`. Each blocked item lists its direct blockers. The workflow saves the failures and `audit/progress.jsonl` even if the shared subset fails. A green diagnostic records a completed comparison. A full claim about the theorem requires a successful build of the root, an audit of its statement and axioms, and a separate kernel replay.
+
 ## How the sources fit together
 
 The core uses the [finite-grid inventory](../finite-grid-437/source/sources.tsv), the [126-target inventory](../target-replay-437/sources.tsv), the [compact library](../../stable-ports/vendor/grh-compact/README.md) and [215 additional entries](sources.tsv). Overlapping entries must have the same final SHA-256. The extra entries use the same five columns as the earlier inventories. The [49 additional edits](lean437.patch) apply at exact line positions and every resulting source is hashed again. The inventory digest uses the selected rows sorted by module name, joined by LF with a final LF.
