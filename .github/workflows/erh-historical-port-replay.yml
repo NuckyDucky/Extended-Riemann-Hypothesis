@@ -14,6 +14,7 @@ on:
           - cauchy-435
           - grh-compact
           - combined-437
+          - combined-all-437
         default: cauchy-435
 permissions:
   contents: read
@@ -125,10 +126,10 @@ jobs:
           retention-days: 14
 
   combined:
-    if: github.event_name == 'workflow_dispatch' && inputs.group == 'combined-437'
-    name: Lean 4.37 / combined sources and Dirichlet replay
+    if: github.event_name == 'workflow_dispatch' && (inputs.group == 'combined-437' || inputs.group == 'combined-all-437')
+    name: Lean 4.37 / ${{ inputs.group }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 330
+    timeout-minutes: 350
     env:
       MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
     steps:
@@ -185,11 +186,21 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /lean/OAI/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: AxiomMath/DedekindZetaZeroFree
+          ref: 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+          path: inputs/dedekind
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /DedekindZetaZeroFree/
+            /vendor/class-field-theory/Lean4/
       - name: Verify the complete source graph
         run: |
           python3 -I -B verification/combined-437/build.py --plan \
             --landau inputs/landau/src --grh inputs/grh/grh-compact/src \
-            --tau inputs/tau --openai inputs/openai/lean
+            --tau inputs/tau --openai inputs/openai/lean --dedekind inputs/dedekind
       - name: Install pinned elan
         run: |
           set -euo pipefail
@@ -199,7 +210,9 @@ jobs:
           tar -xzf elan.tar.gz elan-init
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build the shared Dirichlet dependency chain and replay the three proofs
+      - name: Build selected sources, check shared declarations and replay
+        env:
+          SCOPE: ${{ inputs.group }}
         run: |
           set -euo pipefail
           ulimit -Sn "$(ulimit -Hn)"
@@ -212,14 +225,23 @@ jobs:
           import check
           check.packages(Path(sys.argv[1]), True)
           PY
-          python3 -I -B -u verification/combined-437/build.py --dirichlet --replay \
+          options=(--dirichlet)
+          if [[ "$SCOPE" == combined-all-437 ]]; then
+            options=()
+            if (( $(nproc) >= 2 && $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) >= 14000000 )); then
+              options+=(--jobs 2)
+            fi
+          fi
+          df -h "$RUNNER_TEMP"
+          python3 -I -B -u verification/combined-437/build.py "${options[@]}" --replay \
             --landau inputs/landau/src --grh inputs/grh/grh-compact/src \
-            --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-dirichlet"
+            --tau inputs/tau --openai inputs/openai/lean --dedekind inputs/dedekind \
+            --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-combined"
       - name: Keep audit results
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: combined-dirichlet-437
-          path: ${{ runner.temp }}/erh-dirichlet/audit
+          name: ${{ inputs.group }}-audit
+          path: ${{ runner.temp }}/erh-combined/audit
           if-no-files-found: warn
           retention-days: 14

@@ -1,5 +1,8 @@
 """Reconstruct one historical Lean 4.37 source graph. Work offline by default."""
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+import graphlib
+import heapq
 from collections import Counter
 from contextlib import ExitStack, nullcontext
 import importlib.util
@@ -58,6 +61,7 @@ def inventory():
     add("compact", ("\t".join([n, "@compact", "-", digest(t), digest(t)])
                     for n, t in compact.items()))
     add("native", lf(HERE / "sources.tsv").decode().splitlines(), fresh=True)
+    add("extended", lf(HERE / "extended.tsv").decode().splitlines(), fresh=True)
     return rows, compact
 
 
@@ -69,7 +73,8 @@ def signature(rows):
     return dict(compiler=base.COMPILER, mathlib=base.MATHLIB, modules=len(rows),
                 openai=sum(n.startswith("OAI.") for n in rows), inventory=digest(encoded),
                 native=len(native), nativeNames=digest(lines(native)),
-                patch=digest(lf(HERE / "lean437.patch")))
+                patch=digest(lf(HERE / "lean437.patch")),
+                extension=digest(lf(HERE / "extended.patch")))
 
 
 def parse_imports(data):
@@ -85,10 +90,14 @@ def sources(args):
     selected = args.root or (JOIN if args.dirichlet else None)
     if args.native:
         selected = lf(HERE / "native.txt").decode().splitlines()
+    if args.core or args.extended:
+        extra = {r.split("\t")[0] for r in lf(HERE / "extended.tsv").decode().splitlines()}
+        selected = [n for n in rows if (n in extra) == args.extended]
     origins = {"@openai": [args.openai], "@landau": args.landau, "@grh": [args.grh],
-               "@tau": [args.tau]}
+               "@tau": [args.tau], "@dedekind": args.dedekind}
     edits = {k: grid.patches(p) for k, p in {
-        **grid.METHODS, "targets": target.HERE / "lean437.patch", "native": HERE / "lean437.patch"
+        **grid.METHODS, "targets": target.HERE / "lean437.patch", "native": HERE / "lean437.patch",
+        "extended": HERE / "extended.patch",
     }.items()}
     data, graph, visiting = {}, {}, set()
     archive = None
@@ -112,10 +121,16 @@ def sources(args):
         elif origin == "@compact":
             text = compact[name]
         elif origin in origins:
-            paths = (d for d in origins[origin] if d and (d / rel).is_file())
+            # The pinned repository contains its class field library in a subtree.
+            if origin == "@dedekind" and not name.startswith("DedekindZetaZeroFree."):
+                subpath = "vendor/class-field-theory/Lean4/" + rel
+            else:
+                subpath = rel
+            paths = ((d, path) for d in origins[origin] if d
+                     for path in dict.fromkeys((subpath, rel)) if (d / path).is_file())
             path = next(paths, None)
-            check(path, f"Need --{origin[1:]} with {rel}")
-            text = lf(grid.source_path(path, rel))
+            check(path, f"Need --{origin[1:]} with {subpath}")
+            text = lf(grid.source_path(*path))
         else:
             text = lf(grid.source_path(grid.ROOT, origin))
         check(digest(text) == before, f"Wrong original {name}")
@@ -133,13 +148,24 @@ def sources(args):
         for name in selected or rows:
             visit(name)
     if not selected:
-        check(data.keys() == rows.keys() and not edits["native"], "Incomplete combined inventory")
+        check(data.keys() == rows.keys() and not edits["native"] and not edits["extended"],
+              "Incomplete combined inventory")
     roots = sorted(data.keys() - {p for parents in graph.values() for p in parents})
     check(roots, "No roots")
+    if args.extended:
+        check(not edits["extended"] and extra <= data.keys(), "Incomplete extension")
+    if args.core:
+        check(len(data) == 4049 and len(roots) == 78, "Core closure changed")
     if args.dirichlet:
         check(roots == JOIN and len(data) == 214, "Dirichlet closure changed")
     if args.native:
         check(len(roots) == 57 and len(data) == 2819, "Native closure changed")
+    if roots == JOIN:
+        receipt = json.loads(lf(HERE / "dirichlet.json"))
+        order = digest(lines(f"{n}\t{digest(t)}" for n, t in data.items()))
+        check(order == receipt["order"] and roots == receipt["roots"]
+              and receipt["modules"] == len(data) and receipt["compiler"] == base.COMPILER
+              and receipt["mathlib"] == base.MATHLIB, "Dirichlet replay inputs changed")
     print(f"Checked {len(data)} sources and {len(roots)} roots against {pins['inventory']}", flush=True)
     print("Origins", dict(Counter(rows[n][0].split("/")[0] for n in data)), flush=True)
     return roots, data
@@ -158,6 +184,35 @@ def export(out, roots, data):
     (out / "roots.txt").write_bytes(lines(roots))
     (out / "order.tsv").write_bytes(lines(f"{n}\t{digest(t)}" for n, t in data.items()))
     return lib
+
+
+def compile_order(data, jobs, compile_one):
+    """Build each name once. Release its consumers only after Lean has exited successfully."""
+    if jobs == 1:
+        for name in data:
+            compile_one(name)
+        return
+    graph = {n: parse_imports(t) for n, t in data.items()}
+    sorter = graphlib.TopologicalSorter(graph)
+    sorter.prepare()
+    # Favor the longer chains. Keep object and report order independent of completion order.
+    depth = {n: 0 for n in graph}
+    for name in reversed(graph):
+        for source in graph[name]:
+            depth[source] = max(depth[source], depth[name] + 1)
+    pending, ready = {}, []
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        while sorter.is_active():
+            for n in sorter.get_ready():
+                heapq.heappush(ready, (-depth[n], n))
+            while ready and len(pending) < jobs:
+                _, name = heapq.heappop(ready)
+                pending[pool.submit(compile_one, name)] = name
+            check(pending, "No buildable module")
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for task in done:
+                task.result()
+                sorter.done(pending.pop(task))
 
 
 def build(args, roots, data):
@@ -182,14 +237,18 @@ def build(args, roots, data):
             raise RuntimeError(f"Lean failed for {name}, see {log}\n{proc.stdout[-1500:].decode(errors='replace')}")
         return lf(log).decode()
 
-    objects = []
-    for i, (name, text) in enumerate(data.items(), 1):
+    position = {name: i for i, name in enumerate(data, 1)}
+
+    def compile_one(name):
         src = base.module_path(name)
         obj = src.with_suffix(".olean")
-        check((lib / src).read_bytes() == text, f"Source changed for {name}")
+        check((lib / src).read_bytes() == data[name], f"Source changed for {name}")
         run(name, ["-o", obj.as_posix(), src.as_posix()])
-        objects.append((lib / obj).resolve(strict=True).as_posix())
-        print(f"{i}/{len(data)} {name}", flush=True)
+        print(f"{position[name]}/{len(data)} {name}", flush=True)
+
+    compile_order(data, args.jobs, compile_one)
+    objects = [(lib / base.module_path(n).with_suffix(".olean")).resolve(strict=True).as_posix()
+               for n in data]
     check(len(set(objects)) == len(data) and all("\n" not in p for p in objects), "Invalid objects")
     (audit / "names.txt").write_bytes(",".join(data).encode())
     (audit / "objects.txt").write_bytes("\n".join(objects).encode())
@@ -223,6 +282,8 @@ def build(args, roots, data):
                   theoremNames=digest("\n".join(sorted(theorems)).encode()))
     target.verify_names(data, report, name_log)
     target.verify(data, report, audit, audit)
+    if roots == JOIN:
+        check(report == json.loads(lf(HERE / "dirichlet.json")), "Dirichlet replay report changed")
     (audit / "result.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
 
 
@@ -233,7 +294,11 @@ def main():
     p.add_argument("--landau", type=Path, action="append", default=[], help="directory containing Development or Formalism")
     p.add_argument("--grh", type=Path, help="directory containing Statements.lean and New")
     p.add_argument("--tau", type=Path, help="directory containing TauCeti")
+    p.add_argument("--dedekind", type=Path, action="append", default=[],
+                   help="pinned DedekindZetaZeroFree checkout or existing source roots")
     choose = p.add_mutually_exclusive_group()
+    choose.add_argument("--core", action="store_true", help="the first 4,049 modules with 78 roots")
+    choose.add_argument("--extended", action="store_true", help="the port extensions with their dependencies")
     choose.add_argument("--native", action="store_true", help="the 342 native modules with their dependencies")
     choose.add_argument("--dirichlet", action="store_true", help="test the shared Gaussian import")
     choose.add_argument("--root", action="append", help="check the closure of one or more named modules")
@@ -242,9 +307,12 @@ def main():
     mode.add_argument("--export", type=Path, help="write verified Lean sources in import order to a new directory")
     mode.add_argument("--out", type=Path, help="build and import in a new directory")
     p.add_argument("--package-root", type=Path, help="existing pinned Lean 4.37 package directory")
+    p.add_argument("--jobs", type=int, default=1, choices=(1, 2), help="maximum concurrent compilers")
     p.add_argument("--gate", type=Path, help="trusted local worker gate exporting slot")
     p.add_argument("--replay", action="store_true", help="check name collisions and replay the compiled proof objects")
     args = p.parse_args()
+    if args.jobs != 1 and (args.gate or not args.out):
+        p.error("--jobs 2 needs --out and a dedicated build machine without --gate")
     if args.out and not args.package_root:
         p.error("--out needs --package-root")
     if args.replay and not args.out:

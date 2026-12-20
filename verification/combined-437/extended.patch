@@ -1,0 +1,1386 @@
+--- a/ClassFieldTheory/AbstractClassFieldTheory/Degree/ProfiniteIntegerFiniteQuotient.lean
++++ b/ClassFieldTheory/AbstractClassFieldTheory/Degree/ProfiniteIntegerFiniteQuotient.lean
+@@ -46,11 +46,6 @@
+-  obtain ⟨d, hd⟩ := Int.subgroup_cyclic H.toAddSubgroup
+-  have hH : H.toAddSubgroup = AddSubgroup.zmultiples d :=
+-    hd.trans (AddSubgroup.zmultiples_eq_closure d).symm
+-  have hindex : H.toAddSubgroup.index = d.natAbs := by
+-    rw [hH, Int.index_zmultiples]
+-  calc
+-    H.toAddSubgroup = AddSubgroup.zmultiples d := hH
+-    _ = AddSubgroup.zmultiples (d.natAbs : ℤ) :=
+-      (Int.zmultiples_natAbs d).symm
+-    _ = AddSubgroup.zmultiples (H.toAddSubgroup.index : ℤ) := by
+-      rw [hindex]
++  letI : H.toAddSubgroup.FiniteIndex := H.isFiniteIndex'
++  symm
++  apply AddSubgroup.eq_of_index_dvd_index
++  · apply AddSubgroup.zmultiples_le.mpr
++    simpa only [nsmul_eq_mul,mul_one] using H.toAddSubgroup.nsmul_index_mem (1 : ℤ)
++  · simp [Int.index_zmultiples]
+@@ -350 +345 @@
+-    (zHatContinuousAddEquivIntegerProfiniteCompletion.symm :
++    (zHatContinuousAddEquivIntegerProfiniteCompletion.symm.toContinuousAddMonoidHom :
+--- a/ClassFieldTheory/AbstractClassFieldTheory/Reciprocity/NormTopologyCharacterization.lean
++++ b/ClassFieldTheory/AbstractClassFieldTheory/Reciprocity/NormTopologyCharacterization.lean
+@@ -65,2 +65,2 @@
+-  let : Finite (Abelianization L.extensionQuotient) :=
+-    Finite.of_surjective Abelianization.of QuotientGroup.mk_surjective
++  let : Finite (Group.Abelianization L.extensionQuotient) :=
++    Finite.of_surjective Group.Abelianization.of QuotientGroup.mk_surjective
+@@ -69 +69 @@
+-    (Additive (Abelianization L.extensionQuotient))
++    (Additive (Group.Abelianization L.extensionQuotient))
+--- a/ClassFieldTheory/AbstractClassFieldTheory/Reciprocity/ProfiniteAPI.lean
++++ b/ClassFieldTheory/AbstractClassFieldTheory/Reciprocity/ProfiniteAPI.lean
+@@ -67 +67 @@
+-      Additive (Abelianization L.extensionQuotient) :=
++      Additive (Group.Abelianization L.extensionQuotient) :=
+--- a/ClassFieldTheory/Algebra/AbelianGaloisEquiv.lean
++++ b/ClassFieldTheory/Algebra/AbelianGaloisEquiv.lean
+@@ -45,2 +45,2 @@
+-    AlgEquiv.ofRingEquiv
+-      (f := (g.trans σ.toRingEquiv).trans g.symm) (by
++    AlgEquiv.ofCommutes
++      ((g.trans σ.toRingEquiv).trans g.symm) (by
+@@ -56 +56 @@
+-    simp only [transport, AlgEquiv.ofRingEquiv_apply, RingEquiv.trans_apply,
++    simp only [transport, AlgEquiv.ofCommutes_apply, RingEquiv.trans_apply,
+@@ -66 +66 @@
+-      AlgEquiv.ofRingEquiv_apply, RingEquiv.trans_apply,
++      AlgEquiv.ofCommutes_apply, RingEquiv.trans_apply,
+@@ -94,2 +94,2 @@
+-    AlgEquiv.ofRingEquiv
+-      (f := (g.trans σ.toRingEquiv).trans g.symm) (by
++    AlgEquiv.ofCommutes
++      ((g.trans σ.toRingEquiv).trans g.symm) (by
+@@ -103,2 +103,2 @@
+-    AlgEquiv.ofRingEquiv
+-      (f := (g.symm.trans τ.toRingEquiv).trans g) (by
++    AlgEquiv.ofCommutes
++      ((g.symm.trans τ.toRingEquiv).trans g) (by
+@@ -118 +118 @@
+-    simp [forward, backward, AlgEquiv.ofRingEquiv_apply]
++    simp [forward, backward, AlgEquiv.ofCommutes_apply]
+@@ -121 +121 @@
+-    simp [forward, backward, AlgEquiv.ofRingEquiv_apply]
++    simp [forward, backward, AlgEquiv.ofCommutes_apply]
+--- a/ClassFieldTheory/AlgebraicNumberTheory/Completion/UnramifiedComparison/RamificationIndex.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/Completion/UnramifiedComparison/RamificationIndex.lean
+@@ -209,0 +210,13 @@
++private theorem ramificationIdx'_ring_transport
++    {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
++    [Algebra R A] [Algebra R B] [IsLocalRing A] [IsLocalRing B] (p : Ideal R)
++    (e : A ≃+* B) (h : ∀ a : R, e (algebraMap R A a) = algebraMap R B a) :
++    p.ramificationIdx' (IsLocalRing.maximalIdeal A) =
++      p.ramificationIdx' (IsLocalRing.maximalIdeal B) := by
++  let f := AlgEquiv.ofCommutes e h
++  have hf : p.ramificationIdx' (IsLocalRing.maximalIdeal A) =
++      p.ramificationIdx' (Ideal.map e.toRingHom (IsLocalRing.maximalIdeal A)) :=
++    (Ideal.ramificationIdx'_map_eq (E := A ≃ₐ[R] B) p (IsLocalRing.maximalIdeal A) f).symm
++  rw [ValuationTheory.ringEquiv_map_maximalIdeal e] at hf
++  exact hf
++
+@@ -270,2 +283,2 @@
+-  let eAlg : target.valuationSubring ≃ₐ[base.valuationSubring] intrinsic :=
+-    AlgEquiv.ofRingEquiv (f := eTarget) (by
++  have htransport :=
++    ramificationIdx'_ring_transport base.maximalIdeal eTarget (by
+@@ -275,27 +288,2 @@
+-  have htransport :=
+-    Ideal.ramificationIdx'_map_eq
+-      (base.maximalIdeal) (target.maximalIdeal) eAlg
+-  have hMax :
+-      Ideal.map eTarget target.maximalIdeal =
+-        IsLocalRing.maximalIdeal intrinsic :=
+-    ValuationTheory.ringEquiv_map_maximalIdeal eTarget
+-  change
+-    ValuationTheory.DiscreteValuationField.ValuedExtension.ramificationIndex
+-      base.toDVF target.toDVF = _
+-  calc
+-    ValuationTheory.DiscreteValuationField.ValuedExtension.ramificationIndex
+-        base.toDVF target.toDVF =
+-        Ideal.ramificationIdx' base.maximalIdeal target.maximalIdeal := rfl
+-    _ = Ideal.ramificationIdx' base.maximalIdeal
+-          (Ideal.map eTarget target.maximalIdeal) := htransport.symm
+-    _ = Ideal.ramificationIdx' base.maximalIdeal
+-          (IsLocalRing.maximalIdeal intrinsic) := by rw [hMax]
+-    _ = v.asIdeal.ramificationIdx'
+-          (finitePlaceExtensionCentre
+-            (K := K) (L := L) v
+-            (chosenFinitePlaceExtension (L := L) v)).asIdeal := by
+-      change
+-        (𝓂[C] : Ideal 𝒪[C]).ramificationIdx'
+-          (𝓂[E] : Ideal 𝒪[E]) = _
+-      exact chosenFinitePlace_completed_ramificationIdx'_eq_centre
+-        (K := K) (L := L) v
++  exact htransport.trans
++    (chosenFinitePlace_completed_ramificationIdx'_eq_centre (K := K) (L := L) v)
+--- a/ClassFieldTheory/AlgebraicNumberTheory/Galois/MathlibAbsoluteGaloisBaseEquiv.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/Galois/MathlibAbsoluteGaloisBaseEquiv.lean
+@@ -48,3 +48,2 @@
+-    (σ : Gal(Ω/K)) : Gal(Ψ/M) where
+-  toRingEquiv := (E.symm.trans σ.toRingEquiv).trans E
+-  commutes' := by
++    (σ : Gal(Ω/K)) : Gal(Ψ/M) :=
++  AlgEquiv.ofCommutes ((E.symm.trans σ.toRingEquiv).trans E) (by
+@@ -54 +53 @@
+-      e.apply_symm_apply]
++      e.apply_symm_apply])
+--- a/ClassFieldTheory/AlgebraicNumberTheory/Galois/MaximalAbelianSubextension.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/Galois/MaximalAbelianSubextension.lean
+@@ -110,2 +110,2 @@
+-        Abelianization G ⧸
+-          H.map (Abelianization.of : G →* Abelianization G) :=
++        Group.Abelianization G ⧸
++          H.map (Group.Abelianization.of : G →* Group.Abelianization G) :=
+@@ -145 +145 @@
+-    exact Abelianization.commutator_subset_ker
++    exact Group.Abelianization.commutator_le_ker
+--- a/ClassFieldTheory/AlgebraicNumberTheory/Idele/ClassGroup/InfiniteAlgEquiv.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/Idele/ClassGroup/InfiniteAlgEquiv.lean
+@@ -49 +49 @@
+-  exact NumberField.LiesOver.completionMap (v := w) (w := W)
++  exact AbsoluteValue.Completion.map w.1 W.1
+@@ -62,2 +62,2 @@
+-  change Continuous (NumberField.LiesOver.completionMap (v := w) (w := W))
+-  exact NumberField.LiesOver.continuous_completionMap w W
++  change Continuous (AbsoluteValue.Completion.map w.1 W.1)
++  exact AbsoluteValue.Completion.continuous_map w.1 W.1
+@@ -85 +85 @@
+-    NumberField.LiesOver.completionMap (v := w) (w := W)
++    AbsoluteValue.Completion.map w.1 W.1
+@@ -87 +87 @@
+-    NumberField.LiesOver.completionMap (v := W) (w := w)
++    AbsoluteValue.Completion.map W.1 w.1
+@@ -95,2 +95,2 @@
+-          ((NumberField.LiesOver.continuous_completionMap w W).comp
+-            (NumberField.LiesOver.continuous_completionMap W w))
++          ((AbsoluteValue.Completion.continuous_map w.1 W.1).comp
++            (AbsoluteValue.Completion.continuous_map W.1 w.1))
+@@ -100,5 +100,2 @@
+-        rw [NumberField.LiesOver.completionMap_coe
+-            (v := W) (w := w) y,
+-          NumberField.LiesOver.completionMap_coe
+-            (v := w) (w := W)
+-            (algebraMap (WithAbs W.1) (WithAbs w.1) y)]
++        rw [AbsoluteValue.Completion.map_coe W.1 w.1 y,
++          AbsoluteValue.Completion.map_coe w.1 W.1]
+@@ -116,2 +113,2 @@
+-          ((NumberField.LiesOver.continuous_completionMap W w).comp
+-            (NumberField.LiesOver.continuous_completionMap w W))
++          ((AbsoluteValue.Completion.continuous_map W.1 w.1).comp
++            (AbsoluteValue.Completion.continuous_map w.1 W.1))
+@@ -121,5 +118,2 @@
+-        rw [NumberField.LiesOver.completionMap_coe
+-            (v := w) (w := W) y,
+-          NumberField.LiesOver.completionMap_coe
+-            (v := W) (w := w)
+-            (algebraMap (WithAbs w.1) (WithAbs W.1) y)]
++        rw [AbsoluteValue.Completion.map_coe w.1 W.1 y,
++          AbsoluteValue.Completion.map_coe W.1 w.1]
+@@ -147,10 +141,6 @@
+-  change NumberField.LiesOver.completionMap
+-      (v := w) (w := W)
+-      ((WithAbs.toAbs w.1 x : WithAbs w.1) : w.Completion) =
+-    algebraMap M W.Completion (e x)
+-  rw [NumberField.LiesOver.completionMap_coe]
+-  apply InfinitePlace.Completion.ext
+-  rw [InfinitePlace.Completion.algebraMap_toCompletion,
+-    UniformSpace.Completion.algebraMap_def]
+-  simp [WithAbs.algebraMap_left_apply,
+-    WithAbs.algebraMap_right_apply]
++  simp only [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
++    Algebra.algebraMap_self_apply]
++  change AbsoluteValue.Completion.map w.1 W.1
++    ((WithAbs.toAbs w.1 x : WithAbs w.1) : w.Completion) =
++    ((WithAbs.toAbs W.1 (e x) : WithAbs W.1) : W.Completion)
++  rw [AbsoluteValue.Completion.map_coe]
+@@ -216,6 +206,6 @@
+-          NumberField.LiesOver.completionMap
+-              (v := v) (w := W) (b.1 v) =
+-            NumberField.LiesOver.completionMap
+-              (v := w) (w := W)
+-              (NumberField.LiesOver.completionMap
+-                (v := v') (w := w) (b.1 v')) := by
++          AbsoluteValue.Completion.map
++              v.1 W.1 (b.1 v) =
++            AbsoluteValue.Completion.map
++              w.1 W.1
++              (AbsoluteValue.Completion.map
++                v'.1 w.1 (b.1 v')) := by
+--- a/ClassFieldTheory/AlgebraicNumberTheory/NumberField/CompletelySplitFinset.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/NumberField/CompletelySplitFinset.lean
+@@ -40,0 +41,6 @@
++
++private theorem natCast_mem_ideal_map_equiv {R : Type*} [CommRing R]
++    (f : R ≃+* R) {I : Ideal R} {n : ℕ} (h : (n : R) ∈ I) :
++    (n : R) ∈ I.map f := by
++  have ht := Ideal.mem_map_of_mem f.toRingHom h
++  rwa [map_natCast] at ht
+@@ -97,3 +103,2 @@
+-    simpa only [map_natCast] using
+-      Ideal.mem_map_of_mem
+-        (NumberField.RingOfIntegers.mapAlgEquiv σ).toRingEquiv hWq
++    exact natCast_mem_ideal_map_equiv
++      (NumberField.RingOfIntegers.mapAlgEquiv σ).toRingEquiv hWq
+--- a/ClassFieldTheory/AlgebraicNumberTheory/NumberField/CompletelySplitPrimes.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/NumberField/CompletelySplitPrimes.lean
+@@ -40 +40 @@
+-    (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm = _
++    (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm.toRingHom = _
+--- a/ClassFieldTheory/AlgebraicNumberTheory/NumberField/FiniteUnramifiedEtaleBridge.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/NumberField/FiniteUnramifiedEtaleBridge.lean
+@@ -55 +55 @@
+-    AlgEquiv.ofRingEquiv (f := e.toRingEquiv) (fun _ => rfl)
++    AlgEquiv.ofCommutes e.toRingEquiv (fun _ => rfl)
+--- a/ClassFieldTheory/AlgebraicNumberTheory/NumberField/TameDifferentTrace.lean
++++ b/ClassFieldTheory/AlgebraicNumberTheory/NumberField/TameDifferentTrace.lean
+@@ -90,3 +90,3 @@
+-    { __ := (Ideal.quotEquivOfEq hMul.symm).trans
+-        (Ideal.quotientMulEquivQuotientProd R Q hRQ)
+-      commutes' := Quotient.ind fun _ ↦ rfl }
++    AlgEquiv.ofCommutes ((Ideal.quotEquivOfEq hMul.symm).trans
++        (Ideal.quotientMulEquivQuotientProd R Q hRQ))
++      (Quotient.ind fun _ ↦ rfl)
+--- a/ClassFieldTheory/Definitions/HasseArf/LowerRamificationGroup.lean
++++ b/ClassFieldTheory/Definitions/HasseArf/LowerRamificationGroup.lean
+@@ -34,3 +34,6 @@
+-  have hx' : e x ∈ ((IsLocalRing.maximalIdeal A) ^ n).map e :=
+-    Ideal.mem_map_of_mem e hx
+-  rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hx'
++  have preserve : ∀ f : A ≃+* A, f x ∈ (IsLocalRing.maximalIdeal A) ^ n := by
++    intro f
++    have h := Ideal.mem_map_of_mem (f : A →+* A) (I := IsLocalRing.maximalIdeal A ^ n) (x := x) hx
++    rw [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at h
++    exact h
++  exact preserve e
+--- a/ClassFieldTheory/Definitions/HasseArf/RealLowerRamificationGroup.lean
++++ b/ClassFieldTheory/Definitions/HasseArf/RealLowerRamificationGroup.lean
+@@ -44,5 +44 @@
+-  let e : A ≃+* A :=
+-    MulSemiringAction.toRingAut (A.decompositionSubgroup K) A σ
+-  have hx' : e x ∈ ((IsLocalRing.maximalIdeal A) ^ k).map e :=
+-    Ideal.mem_map_of_mem e hx
+-  rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hx'
++  exact smul_mem_maximalIdeal_pow K A k σ hx
+--- a/ClassFieldTheory/GlobalClassFieldTheory/ClassFieldAxiom/MathlibNormInterface.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/ClassFieldAxiom/MathlibNormInterface.lean
+@@ -99 +99,4 @@
+-        (IdeleGroup.infiniteComponent_principalIdele x w).symm
++        by
++          rw [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
++            Algebra.algebraMap_self_apply]
++          exact (IdeleGroup.infiniteComponent_principalIdele x w).symm
+@@ -108 +111,4 @@
+-        IdeleGroup.infiniteComponent_principalIdele x w
++        by
++          rw [AbsoluteValue.Completion.algebraMap_def, WithAbs.algebraMap_right_apply,
++            Algebra.algebraMap_self_apply]
++          exact IdeleGroup.infiniteComponent_principalIdele x w
+--- a/ClassFieldTheory/GlobalClassFieldTheory/GlobalClassFields/NormLimitation.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/GlobalClassFields/NormLimitation.lean
+@@ -58 +58 @@
+-        (Abelianization.of :
++        (Group.Abelianization.of :
+@@ -60 +60 @@
+-            Abelianization Gal(finiteNormalClosure K L / K)) =
++            Group.Abelianization Gal(finiteNormalClosure K L / K)) =
+@@ -62 +62 @@
+-        (Abelianization.of :
++        (Group.Abelianization.of :
+@@ -64 +64 @@
+-            Abelianization Gal(finiteNormalClosure K L / K)) := by
++            Group.Abelianization Gal(finiteNormalClosure K L / K)) := by
+@@ -71,2 +71,2 @@
+-        (Abelianization.of : G →* Abelianization G) =
+-      H.map (Abelianization.of : G →* Abelianization G)
++        (Group.Abelianization.of : G →* Group.Abelianization G) =
++      H.map (Group.Abelianization.of : G →* Group.Abelianization G)
+@@ -77,2 +77,2 @@
+-      (H.map (Abelianization.of : G →* Abelianization G)).comap
+-        (Abelianization.of : G →* Abelianization G)
++      (H.map (Group.Abelianization.of : G →* Group.Abelianization G)).comap
++        (Group.Abelianization.of : G →* Group.Abelianization G)
+@@ -95 +95 @@
+-          (Abelianization.of :
++          (Group.Abelianization.of :
+@@ -97 +97 @@
+-              Abelianization Gal(finiteNormalClosure K L / K))).comap
++              Group.Abelianization Gal(finiteNormalClosure K L / K))).comap
+@@ -105 +105 @@
+-          (Abelianization.of :
++          (Group.Abelianization.of :
+@@ -107 +107 @@
+-              Abelianization Gal(finiteNormalClosure K L / K))).comap
++              Group.Abelianization Gal(finiteNormalClosure K L / K))).comap
+@@ -112 +112 @@
+-            (Abelianization.of :
++            (Group.Abelianization.of :
+@@ -114 +114 @@
+-                Abelianization Gal(finiteNormalClosure K L / K))).comap
++                Group.Abelianization Gal(finiteNormalClosure K L / K))).comap
+--- a/ClassFieldTheory/GlobalClassFieldTheory/GlobalClassFields/PublicIdealNormArtinKernel.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/GlobalClassFields/PublicIdealNormArtinKernel.lean
+@@ -95 +95 @@
+-    simp only [FractionalIdeal.count_maximal, Finsupp.single_apply]
++    simp only [FractionalIdeal.count_maximal, Finsupp.single_apply, eq_comm]
+--- a/ClassFieldTheory/GlobalClassFieldTheory/GlobalClassFields/RationalRayPrimeClass.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/GlobalClassFields/RationalRayPrimeClass.lean
+@@ -126,2 +126,3 @@
+-      rw [Ideal.map_span, Set.image_singleton,
+-        Rat.ringOfIntegersEquiv.apply_symm_apply]
++      rw [Ideal.map_span, Set.image_singleton]
++      exact congrArg (fun z : ℤ => Ideal.span {z})
++        (Rat.ringOfIntegersEquiv.apply_symm_apply (q.1 : ℤ)).symm
+--- a/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/GlobalNormResidueAbelianizationNaturality.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/GlobalNormResidueAbelianizationNaturality.lean
+@@ -185 +185 @@
+-        (Abelianization
++        (Group.Abelianization
+@@ -187 +187 @@
+-      Additive (Abelianization Gal(N / K)) :=
++      Additive (Group.Abelianization Gal(N / K)) :=
+@@ -209 +209 @@
+-      Additive (Abelianization Gal(N / K)) := by
++      Additive (Group.Abelianization Gal(N / K)) := by
+@@ -234 +234 @@
+-        (Abelianization
++        (Group.Abelianization
+@@ -236 +236 @@
+-      (Additive (Abelianization Gal(N / K)))
++      (Additive (Group.Abelianization Gal(N / K)))
+@@ -282 +282 @@
+-    IdeleClassGroup K →* Abelianization Gal(N / K) := by
++    IdeleClassGroup K →* Group.Abelianization Gal(N / K) := by
+@@ -292 +292 @@
+-        Abelianization Gal(N / K) :=
++        Group.Abelianization Gal(N / K) :=
+@@ -565 +565 @@
+-    ∀ z : Abelianization
++    ∀ z : Group.Abelianization
+@@ -578 +578 @@
+-    Abelianization.map
++    Group.Abelianization.map
+@@ -621 +621 @@
+-    Abelianization.map restrictActual
++    Group.Abelianization.map restrictActual
+@@ -623 +623 @@
+-          (Abelianization.of (QuotientGroup.mk sigma))) =
++          (Group.Abelianization.of (QuotientGroup.mk sigma))) =
+@@ -627 +627 @@
+-          (Abelianization.of (QuotientGroup.mk sigma)))
++          (Group.Abelianization.of (QuotientGroup.mk sigma)))
+@@ -630 +630 @@
+-    Abelianization.map_of]
++    Group.Abelianization.map_of]
+@@ -657 +657 @@
+-  exact congrArg Abelianization.of hraw
++  exact congrArg Group.Abelianization.of hraw
+@@ -673 +673 @@
+-    (Abelianization.map
++    (Group.Abelianization.map
+@@ -778 +778 @@
+-    Abelianization.map restrictActual
++    Group.Abelianization.map restrictActual
+@@ -780 +780 @@
+-      Abelianization.map restrictActual
++      Group.Abelianization.map restrictActual
+@@ -848 +848 @@
+-    (Abelianization.map
++    (Group.Abelianization.map
+--- a/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/IntermediateNormAbelianization.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/IntermediateNormAbelianization.lean
+@@ -44,2 +44,2 @@
+-    Abelianization Gal(N / M) →* Abelianization Gal(N / K) :=
+-  Abelianization.map
++    Group.Abelianization Gal(N / M) →* Group.Abelianization Gal(N / K) :=
++  Group.Abelianization.map
+@@ -55 +55 @@
+-        (Abelianization.of : Gal(N / K) →* Abelianization Gal(N / K)) := by
++        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K)) := by
+@@ -66,2 +66,2 @@
+-      Abelianization.of (tau : Gal(N / K)) =
+-        Abelianization.of
++      Group.Abelianization.of (tau : Gal(N / K)) =
++        Group.Abelianization.of
+@@ -73 +73 @@
+-    refine ⟨Abelianization.of sigma, ?_⟩
++    refine ⟨Group.Abelianization.of sigma, ?_⟩
+@@ -75 +75 @@
+-      Abelianization.of
++      Group.Abelianization.of
+@@ -77 +77 @@
+-        Abelianization.of tau
++        Group.Abelianization.of tau
+@@ -88 +88 @@
+-        (Abelianization.of : Gal(N / K) →* Abelianization Gal(N / K)) := by
++        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K)) := by
+@@ -102 +102 @@
+-        (Abelianization.of : Gal(N / K) →* Abelianization Gal(N / K)) :=
++        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K)) :=
+@@ -126 +126 @@
+-        (Abelianization.of : Gal(N / K) →* Abelianization Gal(N / K))).comap
++        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K))).comap
+@@ -143 +143 @@
+-        (Abelianization.of : Gal(N / K) →* Abelianization Gal(N / K))
++        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K))
+@@ -151 +151 @@
+-        (Abelianization.of : Gal(N / K) →* Abelianization Gal(N / K))
++        (Group.Abelianization.of : Gal(N / K) →* Group.Abelianization Gal(N / K))
+--- a/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/PowerResidueReciprocity.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/PowerResidueReciprocity.lean
+@@ -2021,2 +2021,3 @@
+-      rw [Ideal.map_span, Set.image_singleton,
+-        Rat.ringOfIntegersEquiv.apply_symm_apply]
++      rw [Ideal.map_span, Set.image_singleton]
++      exact congrArg (fun t : ℤ => Ideal.span ({t} : Set ℤ))
++        (Rat.ringOfIntegersEquiv.apply_symm_apply (p.1 : ℤ)).symm
+--- a/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/RationalQuadraticPowerResidueReciprocity.lean
++++ b/ClassFieldTheory/GlobalClassFieldTheory/Reciprocity/RationalQuadraticPowerResidueReciprocity.lean
+@@ -32,3 +32,2 @@
+--- Specializing the generic completion construction to `ℚ` must keep the
+--- `Algebra.id` owner fixed.  Otherwise the rational-field algebra path is
+--- underdetermined during instance synthesis.
++-- Match the algebra carried by the absolute-value completion used
++-- throughout the finite-place comparison in Lean 4.37.
+@@ -39 +38 @@
+-  let hWith : Algebra ℚ
++  letI hWith : Algebra ℚ
+@@ -42 +41 @@
+-  let hUniform : UniformContinuousConstSMul ℚ
++  letI hUniform : UniformContinuousConstSMul ℚ
+@@ -45,4 +44 @@
+-  exact
+-    @UniformSpace.Completion.algebra
+-      (WithAbs (HeightOneSpectrum.adicAbv ℚ v)) _ _ _ _
+-      ℚ _ hWith hUniform
++  exact AbsoluteValue.Completion.instAlgebra (HeightOneSpectrum.adicAbv ℚ v)
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/Existence/CyclotomicKummerDescent.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/Existence/CyclotomicKummerDescent.lean
+@@ -175 +175 @@
+-      commutes' := by intro x; ext; rfl }
++      map_smul' := by intro a x; ext; rfl }
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/Existence/LubinTateUniformizerDiagonal.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/Existence/LubinTateUniformizerDiagonal.lean
+@@ -148 +148 @@
+-      commutes' := fun x => by
++      map_smul' := fun x y => by
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/Existence/MaximalKummerNorm.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/Existence/MaximalKummerNorm.lean
+@@ -88 +88 @@
+-      (Abelianization.equivOfComm.symm.trans
++      (Group.Abelianization.equivOfComm.symm.trans
+@@ -113 +113 @@
+-      ∀ a : Abelianization (Gal(E / K)), a ^ (n : ℕ) = 1 := by
++      ∀ a : Group.Abelianization (Gal(E / K)), a ^ (n : ℕ) = 1 := by
+@@ -115,2 +115,2 @@
+-    apply (Abelianization.equivOfComm :
+-      Gal(E/K) ≃* Abelianization (Gal(E/K))).symm.injective
++    apply (Group.Abelianization.equivOfComm :
++      Gal(E/K) ≃* Group.Abelianization (Gal(E/K))).symm.injective
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/ConjugationNaturality.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/ConjugationNaturality.lean
+@@ -42 +42 @@
+-    Abelianization (Gal(L / K)) ≃* Abelianization (Gal(L / K)) :=
++    Group.Abelianization (Gal(L / K)) ≃* Group.Abelianization (Gal(L / K)) :=
+@@ -52 +52 @@
+-      MulEquiv.refl (Abelianization (Gal(L / K))) := by
++      MulEquiv.refl (Group.Abelianization (Gal(L / K))) := by
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldContinuousNaturality.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldContinuousNaturality.lean
+@@ -45 +45 @@
+-    TopologicalSpace (Abelianization G) := by
++    TopologicalSpace (Group.Abelianization G) := by
+@@ -68 +68 @@
+-      Abelianization
++      Group.Abelianization
+@@ -102 +102 @@
+-    Abelianization
++    Group.Abelianization
+@@ -105 +105 @@
+-      Abelianization
++      Group.Abelianization
+@@ -129 +129 @@
+-    Abelianization
++    Group.Abelianization
+@@ -133 +133 @@
+-      Abelianization
++      Group.Abelianization
+@@ -296 +296 @@
+-      Abelianization
++      Group.Abelianization
+@@ -314 +314 @@
+-  letI : DiscreteTopology (Abelianization Gal(E / F)) :=
++  letI : DiscreteTopology (Group.Abelianization Gal(E / F)) :=
+@@ -321 +321 @@
+-    @nhds_discrete (Abelianization Gal(E / F)) _ _, Filter.tendsto_pure]
++    @nhds_discrete (Group.Abelianization Gal(E / F)) _ _, Filter.tendsto_pure]
+@@ -445 +445 @@
+-    Abelianization
++    Group.Abelianization
+@@ -448 +448 @@
+-      Abelianization
++      Group.Abelianization
+@@ -459 +459 @@
+-  letI : DiscreteTopology (Abelianization Gal(E' / F')) :=
++  letI : DiscreteTopology (Group.Abelianization Gal(E' / F')) :=
+@@ -487 +487 @@
+-    Abelianization
++    Group.Abelianization
+@@ -491 +491 @@
+-      Abelianization
++      Group.Abelianization
+@@ -510 +510 @@
+-  letI : DiscreteTopology (Abelianization Gal(E / F)) :=
++  letI : DiscreteTopology (Group.Abelianization Gal(E / F)) :=
+@@ -535 +535 @@
+-      Abelianization
++      Group.Abelianization
+@@ -574 +574 @@
+-      Abelianization
++      Group.Abelianization
+@@ -771 +771 @@
+-      Abelianization
++      Group.Abelianization
+@@ -813 +813 @@
+-      Abelianization
++      Group.Abelianization
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/IntrinsicFrobeniusClosure.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/IntrinsicFrobeniusClosure.lean
+@@ -17,0 +18 @@
++set_option synthInstance.maxHeartbeats 120000
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/IntrinsicFrobeniusFixedField.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/IntrinsicFrobeniusFixedField.lean
+@@ -17,0 +18 @@
++set_option synthInstance.maxHeartbeats 120000
+@@ -787,3 +788,3 @@
+-      _ _ _
+-      (abstractFixedField F (SeparableClosure F) SF).algebra
+-      (abstractRelativeFixedField K (SeparableClosure K) hSHH).algebra := by
++      inferInstance inferInstance inferInstance inferInstance
++      (abstractFixedField F (SeparableClosure F) SF).algebra.toSMul
++      (abstractRelativeFixedField K (SeparableClosure K) hSHH).algebra.toSMul := by
+@@ -836 +837 @@
+-        _ _ _ SFI.algebra (SFI.map e.toAlgHom).algebra :=
++        _ _ _ _ SFI.algebra.toSMul (SFI.map e.toAlgHom).algebra.toSMul :=
+@@ -840 +841 @@
+-        _ _ _ (SFI.map e.toAlgHom).algebra SHI.algebra :=
++        _ _ _ _ (SFI.map e.toAlgHom).algebra.toSMul SHI.algebra.toSMul :=
+@@ -844,7 +845 @@
+-  exact
+-    @AlgEquiv.trans F SFI (SFI.map e.toAlgHom) SHI
+-      _ _ _ _
+-      SFI.algebra
+-      (SFI.map e.toAlgHom).algebra
+-      SHI.algebra
+-      eSF eMap
++  exact eSF.trans eMap
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/IntrinsicFrobeniusQuotientTransport.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/IntrinsicFrobeniusQuotientTransport.lean
+@@ -17,0 +18 @@
++set_option synthInstance.maxHeartbeats 120000
+--- a/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/PrimeComparison.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Finite/LocalReciprocity/FixedFieldIntrinsicReciprocity/PrimeComparison.lean
+@@ -83,0 +84,4 @@
++local instance intrinsicPrimeComparison_separableClosureSMul :
++    SMul F (SeparableClosure F) :=
++  (separableClosure F (AlgebraicClosure F)).algebra.toSMul
++
+@@ -145 +149 @@
+-    Additive Fˣ →+ Additive (Abelianization Gal(E / F)) :=
++    Additive Fˣ →+ Additive (Group.Abelianization Gal(E / F)) :=
+@@ -151 +155 @@
+-    (x : Fˣ) : Abelianization Gal(E / F) :=
++    (x : Fˣ) : Group.Abelianization Gal(E / F) :=
+@@ -159 +163 @@
+-    (x : Fˣ) (z : Abelianization Gal(E / F)) : Prop :=
++    (x : Fˣ) (z : Group.Abelianization Gal(E / F)) : Prop :=
+@@ -165 +169 @@
+-    (x : Fˣ) (z : Abelianization Gal(E / F)) : Prop :=
++    (x : Fˣ) (z : Group.Abelianization Gal(E / F)) : Prop :=
+@@ -178,2 +182,2 @@
+-    Abelianization Gal(E / F) :=
+-  Abelianization.of (qF q)
++    Group.Abelianization Gal(E / F) :=
++  Group.Abelianization.of (qF q)
+@@ -187 +191 @@
+-    Abelianization Gal(E / F) :=
++    Group.Abelianization Gal(E / F) :=
+@@ -189 +193 @@
+-    (Abelianization.of
++    (Group.Abelianization.of
+@@ -196 +200 @@
+-    (z : Abelianization Gal(E / F)) where
++    (z : Group.Abelianization Gal(E / F)) where
+@@ -480,0 +485 @@
++set_option synthInstance.maxHeartbeats 120000 in
+@@ -849 +854 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -858 +863 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -860 +865 @@
+-        (Abelianization.of
++        (Group.Abelianization.of
+@@ -864 +869 @@
+-  let zF : Abelianization (EI).extensionQuotient :=
++  let zF : Group.Abelianization (EI).extensionQuotient :=
+@@ -870 +875 @@
+-        (Abelianization.of
++        (Group.Abelianization.of
+@@ -878 +883 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -887 +892 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -901 +906 @@
+-    (z : Abelianization Gal(E / F)) : Fˣ :=
++    (z : Group.Abelianization Gal(E / F)) : Fˣ :=
+@@ -908 +913 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -1076 +1081 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -1092 +1097 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -1121 +1126 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -1155 +1160 @@
+-          (Abelianization.of qAmbient)) :=
++          (Group.Abelianization.of qAmbient)) :=
+@@ -1161 +1166 @@
+-          ((congrArg Abelianization.of hrestriction).trans
++          ((congrArg Group.Abelianization.of hrestriction).trans
+@@ -1167 +1172 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -1184 +1189 @@
+-    (z : Abelianization Gal(E / F)) :
++    (z : Group.Abelianization Gal(E / F)) :
+@@ -1220 +1225 @@
+-  let z : Abelianization Gal(E / F) :=
++  let z : Group.Abelianization Gal(E / F) :=
+--- a/ClassFieldTheory/LocalClassFieldTheory/Infinite/AbsoluteArtin.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Infinite/AbsoluteArtin.lean
+@@ -42,2 +42 @@
+-  (ContinuousMonoidHom.toContinuousMonoidHom
+-      (absoluteFiniteQuotientEquiv K N).symm).comp
++  (absoluteFiniteQuotientEquiv K N).symm.toContinuousMonoidHom.comp
+@@ -222,2 +221 @@
+-  ((absoluteGaloisAbelianizationLimitEquiv K).symm :
+-      _ →ₜ* localAbsoluteAbelianProfinite K).comp
++  (absoluteGaloisAbelianizationLimitEquiv K).symm.toContinuousMonoidHom.comp
+--- a/ClassFieldTheory/LocalClassFieldTheory/Infinite/FiniteAbelianQuotientKernels.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Infinite/FiniteAbelianQuotientKernels.lean
+@@ -54 +54 @@
+-    Abelianization.commutator_subset_ker r
++    Group.Abelianization.commutator_le_ker r
+--- a/ClassFieldTheory/LocalClassFieldTheory/Infinite/ProfiniteCompletionCriteria.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Infinite/ProfiniteCompletionCriteria.lean
+@@ -93 +93,2 @@
+-      simpa [topologicalProfiniteCompletionLift, e] using he
++      change e (e.symm (topologicalProfiniteCompletionToFiniteQuotientLimit P f x)) = e 1 at he
++      simpa only [ContinuousMulEquiv.apply_symm_apply, map_one] using he
+--- a/ClassFieldTheory/LocalClassFieldTheory/Kummer/CanonicalKummerNorm.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Kummer/CanonicalKummerNorm.lean
+@@ -135 +135 @@
+-    AlgEquiv.ofRingEquiv (f := eRing) (fun _ => rfl)
++    AlgEquiv.ofCommutes eRing (fun _ => rfl)
+@@ -331 +331 @@
+-    AlgEquiv.ofRingEquiv (f := eRing) (fun _ => rfl)
++    AlgEquiv.ofCommutes eRing (fun _ => rfl)
+@@ -366 +366 @@
+-  | h d ih =>
++  | ind d ih =>
+--- a/ClassFieldTheory/LocalClassFieldTheory/Kummer/KummerNormPowerClassDegree.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/Kummer/KummerNormPowerClassDegree.lean
+@@ -206 +206 @@
+-      _ = d := Polynomial.natDegree_X_pow_sub_C
++      _ = d := Polynomial.natDegree_X_pow_sub_C c
+--- a/ClassFieldTheory/LocalClassFieldTheory/LubinTateApplication/LubinTateTransport.lean
++++ b/ClassFieldTheory/LocalClassFieldTheory/LubinTateApplication/LubinTateTransport.lean
+@@ -682,4 +682,3 @@
+-          { σ.toRingEquiv with
+-            commutes' := fun x => by
+-              rw [← he x]
+-              exact σ.commutes (e x) }
++          AlgEquiv.ofCommutes σ.toRingEquiv (fun x => by
++            rw [← he x]
++            exact σ.commutes (e x))
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/CompletedLevel/CompletedFrobeniusBaseEquiv.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/CompletedLevel/CompletedFrobeniusBaseEquiv.lean
+@@ -91 +91 @@
+-  AlgEquiv.ofRingEquiv
++  AlgEquiv.ofCommutes (equalCharacteristicCompletedFrobeniusLiftEquiv F n u⁻¹)
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/FiniteLevel/PrimitiveAction.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/FiniteLevel/PrimitiveAction.lean
+@@ -159 +159 @@
+-  | h i ih =>
++  | ind i ih =>
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/Frobenius/CompletedUnramifiedField.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/Frobenius/CompletedUnramifiedField.lean
+@@ -148 +148 @@
+-      exact FiniteField.X_pow_card_sub_X_ne_zero k Fintype.one_lt_card
++      exact Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/Frobenius/LaurentSeriesFrobenius.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/Frobenius/LaurentSeriesFrobenius.lean
+@@ -284,3 +284 @@
+-  refine
+-    { laurentSeriesCoefficientRingEquiv e.toRingEquiv with
+-      commutes' := ?_ }
++  refine AlgEquiv.ofCommutes (laurentSeriesCoefficientRingEquiv e.toRingEquiv) ?_
+@@ -531,2 +529 @@
+-      (equalCharacteristicFiniteUnramifiedExtensionAlgEquivLaurentSeries
+-        k p n).toLinearEquiv.finrank_eq
++      rfl
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/NormSubgroup/HigherUnitFixedFieldEmbedding.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/NormSubgroup/HigherUnitFixedFieldEmbedding.lean
+@@ -80,2 +80 @@
+-  AlgHom.mk
+-    (equalCharacteristicLubinTateLevelFieldToFixedFieldOfHigherUnitRingHom
++  { toRingHom := (equalCharacteristicLubinTateLevelFieldToFixedFieldOfHigherUnitRingHom
+@@ -83,2 +82,2 @@
+-    (fun b => Subtype.ext
+-      (equalCharacteristicLubinTateLevelFieldToCompletedRingHom_algebraMap F n b))
++    commutes' := fun b => Subtype.ext
++      (equalCharacteristicLubinTateLevelFieldToCompletedRingHom_algebraMap F n b) }
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/NormSubgroup/HigherUnitFixedFieldEquiv.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/NormSubgroup/HigherUnitFixedFieldEquiv.lean
+@@ -59,2 +59,3 @@
+-      (equalCharacteristicLubinTateLevelFieldAlgebra F n)
+-      (equalCharacteristicCompletedFrobeniusFixedFieldAlgebra F a n) :=
++      inferInstance
++      (equalCharacteristicLubinTateLevelFieldAlgebra F n).toSMul
++      (equalCharacteristicCompletedFrobeniusFixedFieldAlgebra F a n).toSMul :=
+--- a/ClassFieldTheory/LubinTate/EqualCharacteristic/Ramification/PrimitivePoint.lean
++++ b/ClassFieldTheory/LubinTate/EqualCharacteristic/Ramification/PrimitivePoint.lean
+@@ -68 +68 @@
+-    (f.map e).IsEisensteinAt (I.map e) := by
++    (f.map e).IsEisensteinAt (I.map e.toRingHom) := by
+@@ -553 +553 @@
+-          (equalCharacteristicPowerSeriesEquivLubinTateBaseValuationSubring F)
++          (equalCharacteristicPowerSeriesEquivLubinTateBaseValuationSubring F).toRingHom
+--- a/ClassFieldTheory/Theorems/ConductorsAndRayClassFields/AbelianConductorFiniteExponentIsLeast.lean
++++ b/ClassFieldTheory/Theorems/ConductorsAndRayClassFields/AbelianConductorFiniteExponentIsLeast.lean
+@@ -49 +49 @@
+-    IsLeast (α := ℕ) (fun n =>
++    IsLeast (α := ℕ) {n |
+@@ -53 +53 @@
+-            (v.adicCompletion K)ˣ).range) (c.finitePart v) := by
++            (v.adicCompletion K)ˣ).range} (c.finitePart v) := by
+--- a/ClassFieldTheory/Theorems/HasseArf/LowerRamificationGroupNormal.lean
++++ b/ClassFieldTheory/Theorems/HasseArf/LowerRamificationGroupNormal.lean
+@@ -28,0 +29,7 @@
++private theorem lowerPower_ringEquiv_mem {R : Type*} [CommRing R] [IsLocalRing R]
++    (e : R ≃+* R) (j : ℕ) (y : R)
++    (hy : y ∈ (IsLocalRing.maximalIdeal R)^j) :
++    e y ∈ (IsLocalRing.maximalIdeal R)^j := by
++  have hm := Ideal.mem_map_of_mem (e : R →+* R) (I := (IsLocalRing.maximalIdeal R)^j) (x := y) hy
++  rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hm
++
+@@ -41,10 +48,3 @@
+-    have hmap :
+-        e (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
+-          ((IsLocalRing.maximalIdeal A) ^ (n + 1)).map e :=
+-      Ideal.mem_map_of_mem e (hσ (γ⁻¹ • x))
+-    have hstable :
+-        γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
+-          (IsLocalRing.maximalIdeal A) ^ (n + 1) := by
+-      change γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
+-        ((IsLocalRing.maximalIdeal A) ^ (n + 1)).map e at hmap
+-      rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hmap
++    have hstable : γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
++        (IsLocalRing.maximalIdeal A) ^ (n + 1) :=
++      lowerPower_ringEquiv_mem e (n+1) (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) (hσ (γ⁻¹ • x))
+--- a/ClassFieldTheory/Theorems/HasseArf/RealLowerRamificationGroupNormal.lean
++++ b/ClassFieldTheory/Theorems/HasseArf/RealLowerRamificationGroupNormal.lean
+@@ -39,12 +39,2 @@
+-    let e : A ≃+* A :=
+-      MulSemiringAction.toRingAut (A.decompositionSubgroup K) A γ
+-    have hmap :
+-        e (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
+-          ((IsLocalRing.maximalIdeal A) ^ (Int.ceil (s + 1)).toNat).map e :=
+-      Ideal.mem_map_of_mem e (hσ (γ⁻¹ • x))
+-    have hstable :
+-        γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
+-          (IsLocalRing.maximalIdeal A) ^ (Int.ceil (s + 1)).toNat := by
+-      change γ • (σ • (γ⁻¹ • x) - (γ⁻¹ • x)) ∈
+-        ((IsLocalRing.maximalIdeal A) ^ (Int.ceil (s + 1)).toNat).map e at hmap
+-      rwa [Ideal.map_pow, IsLocalRing.map_ringEquiv_maximalIdeal] at hmap
++    have hstable := smul_mem_maximalIdeal_pow_real K A
++      (Int.ceil (s + 1)).toNat γ (hσ (γ⁻¹ • x))
+--- a/ClassFieldTheory/Theorems/HilbertSymbols/KummerAlgebraFinrank.lean
++++ b/ClassFieldTheory/Theorems/HilbertSymbols/KummerAlgebraFinrank.lean
+@@ -38 +38 @@
+-  exact Polynomial.natDegree_X_pow_sub_C
++  exact Polynomial.natDegree_X_pow_sub_C (n := (n : ℕ)) (a : K)
+--- a/DedekindZetaZeroFree/Adeles/Approximation/IntegralCompletionCRT.lean
++++ b/DedekindZetaZeroFree/Adeles/Approximation/IntegralCompletionCRT.lean
+@@ -17 +17 @@
+-  Pi.ringHom (fun v => algebraMap (𝓞 F) (v.adicCompletionIntegers F))
++  RingHom.pi (fun v => algebraMap (𝓞 F) (v.adicCompletionIntegers F))
+--- a/DedekindZetaZeroFree/Adeles/Characters/CompactCoordinateAnnihilators.lean
++++ b/DedekindZetaZeroFree/Adeles/Characters/CompactCoordinateAnnihilators.lean
+@@ -24 +24 @@
+-    apply continuous_finset_prod
++    apply continuous_finsetProd
+--- a/DedekindZetaZeroFree/Adeles/Characters/FiniteTraceCharacterContinuity.lean
++++ b/DedekindZetaZeroFree/Adeles/Characters/FiniteTraceCharacterContinuity.lean
+@@ -36 +36 @@
+-  apply continuous_finset_prod
++  apply continuous_finsetProd
+--- a/DedekindZetaZeroFree/Adeles/Characters/SLocalTraceRestriction.lean
++++ b/DedekindZetaZeroFree/Adeles/Characters/SLocalTraceRestriction.lean
+@@ -109 +109 @@
+-  apply continuous_finset_sum
++  apply continuous_finsetSum
+--- a/DedekindZetaZeroFree/Adeles/Characters/TraceCharacter.lean
++++ b/DedekindZetaZeroFree/Adeles/Characters/TraceCharacter.lean
+@@ -44 +44 @@
+-  · apply continuous_finset_prod
++  · apply continuous_finsetProd
+--- a/DedekindZetaZeroFree/Adeles/Lattices/MinkowskiShortRowsAndIwasawaHeight.lean
++++ b/DedekindZetaZeroFree/Adeles/Lattices/MinkowskiShortRowsAndIwasawaHeight.lean
+@@ -94 +94 @@
+-  simp [LinearMap.det_toLin', Matrix.det_transpose, Matrix.SpecialLinearGroup.det_coe]
++  simp only [LinearMap.det_toLin', Matrix.det_transpose, Matrix.SpecialLinearGroup.det_coe, Finset.prod_const_one]
+--- a/DedekindZetaZeroFree/Adeles/Lattices/SIntegerLocalProduct.lean
++++ b/DedekindZetaZeroFree/Adeles/Lattices/SIntegerLocalProduct.lean
+@@ -29 +29 @@
+-  exact InfiniteAdeleRing.algebraMap_apply F t v
++  rfl
+--- a/DedekindZetaZeroFree/Adeles/RestrictedProduct/LocalTopology.lean
++++ b/DedekindZetaZeroFree/Adeles/RestrictedProduct/LocalTopology.lean
+@@ -85 +85 @@
+-  letI : Countable F := Finsupp.Countable.of_moduleFinite (R := ℚ)
++  letI : Countable F := (Module.finBasis ℚ F).equivFun.injective.countable
+--- a/DedekindZetaZeroFree/Algebra/LinearAlgebra/DiagonalEigenspaces.lean
++++ b/DedekindZetaZeroFree/Algebra/LinearAlgebra/DiagonalEigenspaces.lean
+@@ -34,2 +34,2 @@
+-  have key : (Finsupp.lapply i).comp ((b.repr : V →ₗ[K] ι →₀ K).comp f)
+-      = (a i • Finsupp.lapply i).comp (b.repr : V →ₗ[K] ι →₀ K) := by
++  have key : (FunLike.evalLinearMap K (ι →₀ K) i).comp ((b.repr : V →ₗ[K] ι →₀ K).comp f)
++      = (a i • FunLike.evalLinearMap K (ι →₀ K) i).comp (b.repr : V →ₗ[K] ι →₀ K) := by
+--- a/DedekindZetaZeroFree/Algebra/SymmetricPower/BasisAndTrace.lean
++++ b/DedekindZetaZeroFree/Algebra/SymmetricPower/BasisAndTrace.lean
+@@ -78 +78 @@
+-    MultilinearMap R (fun _ : Fin n ↦ M) (Sym κ n →₀ R) :=
++    MultilinearMap (RingHom.id R) (fun _ : Fin n ↦ M) (Sym κ n →₀ R) :=
+--- a/DedekindZetaZeroFree/Algebra/SymmetricPower/Coordinates.lean
++++ b/DedekindZetaZeroFree/Algebra/SymmetricPower/Coordinates.lean
+@@ -54,0 +55,3 @@
++  by_cases he : s = DedekindZetaZeroFree.TauCeti.Sym.ofFn p
++  · simp [he]
++  · simp [he, Ne.symm he]
+--- a/DedekindZetaZeroFree/Algebra/SymmetricPower/UniversalProperty.lean
++++ b/DedekindZetaZeroFree/Algebra/SymmetricPower/UniversalProperty.lean
+@@ -33 +33 @@
+-variable (f : MultilinearMap R (fun _ : ι ↦ M) N)
++variable (f : MultilinearMap (RingHom.id R) (fun _ : ι ↦ M) N)
+--- a/DedekindZetaZeroFree/Algebra/TensorProduct/BasisAndBaseChange.lean
++++ b/DedekindZetaZeroFree/Algebra/TensorProduct/BasisAndBaseChange.lean
+@@ -3,0 +4 @@
++public import Mathlib.LinearAlgebra.TensorProduct.Basis
+--- a/DedekindZetaZeroFree/Analysis/ContourIntegration/SimplePoleResidueSums.lean
++++ b/DedekindZetaZeroFree/Analysis/ContourIntegration/SimplePoleResidueSums.lean
+@@ -165 +165 @@
+-  rw [integral_finset_sum Finset.univ (fun i _ => hf i), Finset.mul_sum]
++  rw [integral_finsetSum Finset.univ (fun i _ => hf i), Finset.mul_sum]
+@@ -210 +210 @@
+-    apply integrable_finset_sum
++    apply integrable_finsetSum
+--- a/DedekindZetaZeroFree/Analysis/FiniteSpectrumLaurentNumerators.lean
++++ b/DedekindZetaZeroFree/Analysis/FiniteSpectrumLaurentNumerators.lean
+@@ -63 +63 @@
+-    Finsupp.sum, AddMonoidAlgebra.coeff_sum, Finsupp.finset_sum_apply,
++    Finsupp.sum, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+@@ -68 +68 @@
+-    simp [hbn]
++    simp [hbn, Ne.symm hbn]
+--- a/DedekindZetaZeroFree/Analysis/LieGroups/SmoothExponentialFrameCriterion.lean
++++ b/DedekindZetaZeroFree/Analysis/LieGroups/SmoothExponentialFrameCriterion.lean
+@@ -237 +237 @@
+-    ContinuousLinearMap.add_apply, ContinuousLinearMap.smulRight_apply,
++    _root_.add_apply, ContinuousLinearMap.smulRight_apply,
+--- a/DedekindZetaZeroFree/Analysis/MultilinearMaps/FiniteDimensionalContinuity.lean
++++ b/DedekindZetaZeroFree/Analysis/MultilinearMaps/FiniteDimensionalContinuity.lean
+@@ -31 +31 @@
+-theorem continuous_of_finiteDimensional (f : MultilinearMap 𝕜 M N) : Continuous f := by
++theorem continuous_of_finiteDimensional (f : MultilinearMap (RingHom.id 𝕜) M N) : Continuous f := by
+--- a/DedekindZetaZeroFree/Arithmetic/Ideals/ExteriorIdealAndRepresentativeCounting.lean
++++ b/DedekindZetaZeroFree/Arithmetic/Ideals/ExteriorIdealAndRepresentativeCounting.lean
+@@ -26 +26 @@
+-    Nat.card_coe_set_eq _
++    Nat.card_coe_set_eq {i : ι | f i ∈ B}
+@@ -309,2 +309,2 @@
+-  have hn := Set.ncard_le_ncard_of_injOn f (fun a ha => ha) hf.injOn
+-    (normBoundedIdeals_finite F T)
++  have hn := Set.ncard_le_ncard_of_injOn (s := {a : ExteriorIdeal cS | idealNorm a.val ≤ T})
++    f (fun _ ha => ha) hf.injOn (normBoundedIdeals_finite F T)
+--- a/DedekindZetaZeroFree/Arithmetic/Ideals/SIntegerLocalization/GeneratorNorm.lean
++++ b/DedekindZetaZeroFree/Arithmetic/Ideals/SIntegerLocalization/GeneratorNorm.lean
+@@ -50 +50 @@
+-    simp only [g, HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count _ hI]
++    simp only [g, HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count v I]
+@@ -64 +64 @@
+-    simp only [g, HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count _ hI]
++    simp only [g, HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count v I]
+@@ -72 +72 @@
+-      HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count _ hI]
++      HeightOneSpectrum.maxPowDividing_eq_pow_multiset_count v I]
+--- a/DedekindZetaZeroFree/Arithmetic/Kummer/CofiniteResiduePowerDetection.lean
++++ b/DedekindZetaZeroFree/Arithmetic/Kummer/CofiniteResiduePowerDetection.lean
+@@ -178,0 +179 @@
++    rw [Ideal.absNorm_eq_natCard]
+--- a/DedekindZetaZeroFree/Arithmetic/Kummer/Sextic/ArtinCharacter.lean
++++ b/DedekindZetaZeroFree/Arithmetic/Kummer/Sextic/ArtinCharacter.lean
+@@ -142 +142 @@
+-    rw [← hover.over] at h
++    rw [← hover.over, ← Ideal.absNorm_eq_natCard] at h
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/BallQuotients.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/BallQuotients.lean
+@@ -247,0 +248 @@
++  rw [Ideal.absNorm_eq_natCard]
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/CompletionTraceDecomposition.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/CompletionTraceDecomposition.lean
+@@ -38 +38 @@
+-    AlgEquiv.ofRingEquiv (R := w.adicCompletion K) (f := eRing) fun a => by
++    AlgEquiv.ofCommutes (R := w.adicCompletion K) eRing fun a => by
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/CubicUnitCharacterExtension.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/CubicUnitCharacterExtension.lean
+@@ -99 +99 @@
+-  letI : DivisibleBy (Additive ℂˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat _
++  letI : DivisibleBy (Additive ℂˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/DifferentDiscriminantNormalization.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/DifferentDiscriminantNormalization.lean
+@@ -51 +51 @@
+-      (lt_trans Nat.zero_lt_one (NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v.val))) _)
++      (lt_trans Nat.zero_lt_one (NumberField.HeightOneSpectrum.one_lt_absNorm v.val))) _)
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/FilteredCubicCharacterCounts.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/FilteredCubicCharacterCounts.lean
+@@ -115 +115 @@
+-    fun χ => Nat.sInf_mem (hex χ)
++    fun χ => Nat.sInf_mem (s := {j | V j ≤ χ.toMonoidHom.ker}) (hex χ)
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/TraceBaseChange/IntegralTensorEquivalence.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/TraceBaseChange/IntegralTensorEquivalence.lean
+@@ -60 +60 @@
+-  Pi.ringHom fun v => algebraMap (𝓞 F) (v.val.adicCompletionIntegers F)
++  RingHom.pi fun v => algebraMap (𝓞 F) (v.val.adicCompletionIntegers F)
+@@ -124 +124 @@
+-      Algebra.ofId_apply, RingHom.toIntAlgHom_apply, integralDiagonalAt, Pi.ringHom_apply,
++      Algebra.ofId_apply, RingHom.toIntAlgHom_apply, integralDiagonalAt, RingHom.pi_apply,
+@@ -173,2 +173 @@
+-      Pi.ringHom_apply]
+-    rfl
++      RingHom.pi_apply]
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/TraceBaseChange/IntegralTraceDual.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/TraceBaseChange/IntegralTraceDual.lean
+@@ -102,2 +102 @@
+-  { fieldTensorEquiv F p with
+-    commutes' := fun a => by
++  AlgEquiv.ofCommutes (fieldTensorEquiv F p) (fun a => by
+@@ -108 +107 @@
+-      rw [fieldTensorEquiv_tmul, map_one, mul_one] }
++      rw [fieldTensorEquiv_tmul, map_one, mul_one])
+@@ -240,2 +239 @@
+-      integralProductInclusion, integralDiagonalAt, productIntegralFieldBasis_apply, integralBasis_apply,
+-      Pi.ringHom_apply]
++      integralProductInclusion, integralDiagonalAt, productIntegralFieldBasis_apply, integralBasis_apply]
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/TraceCharacterConductor.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/TraceCharacterConductor.lean
+@@ -183 +183 @@
+-    have hh := congrArg (Ideal.map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm)
++    have hh := congrArg (Ideal.map ((Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)).symm : ℤ →+* 𝓞 ℚ))
+@@ -186 +186 @@
+-    rw [Ideal.map_symm (I := Ideal.map (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)) w.asIdeal),
++    rw [Ideal.map_symm (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ)),
+--- a/DedekindZetaZeroFree/Arithmetic/LocalFields/TruncatedCubicUnitIndices.lean
++++ b/DedekindZetaZeroFree/Arithmetic/LocalFields/TruncatedCubicUnitIndices.lean
+@@ -139 +139 @@
+-  let w := (valuation K).map (IsNonarchimedeanLocalField.valueGroupWithZeroIsoInt K)
++  let w := (valuation K).map (IsNonarchimedeanLocalField.valueGroupWithZeroIsoInt K).toOrderMonoidWithZeroHom
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Characters/FractionalIdealQuotientCharacters.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Characters/FractionalIdealQuotientCharacters.lean
+@@ -165 +165 @@
+-  rw [eta_map_finprod F 𝔪 η (fun v => v.maxPowDividing I) (Ideal.hasFiniteMulSupport hI0)]
++  rw [eta_map_finprod F 𝔪 η (fun v => v.maxPowDividing I) (Ideal.hasFiniteMulSupport I)]
+@@ -167 +167,2 @@
+-  rw [IsDedekindDomain.HeightOneSpectrum.maxPowDividing]
++  rw [IsDedekindDomain.HeightOneSpectrum.maxPowDividing,
++    ← Ideal.count_associates_factors_eq_multiplicity]
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Characters/IdealIdelesAndLocalFactors.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Characters/IdealIdelesAndLocalFactors.lean
+@@ -72 +72,3 @@
+-    simp [order_eq_count F I hI v, HeightOneSpectrum.maxPowDividing]
++    letI := v.isPrime
++    simp [order_eq_count F I hI v, HeightOneSpectrum.maxPowDividing,
++      Ideal.count_associates_factors_eq_multiplicity]
+@@ -77,2 +79,5 @@
+-      simp [HeightOneSpectrum.maxPowDividing, order_eq_count F I hI v,
+-        Int.natCast_eq_zero.mp (by simpa [order_eq_count F I hI v] using hz)]
++      letI := v.isPrime
++      have hm : multiplicity v.asIdeal I = 0 := by
++        simpa only [order_eq_count F I hI v, Ideal.count_associates_factors_eq_multiplicity,
++          Int.natCast_eq_zero] using hz
++      simp [HeightOneSpectrum.maxPowDividing, hm]
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Characters/IntegralCharacters.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Characters/IntegralCharacters.lean
+@@ -174 +174,3 @@
+-    exact iInf_mono fun v => Ideal.pow_le_pow_right (h v)
++    refine iInf_mono fun v => Ideal.pow_le_pow_right ?_
++    letI := v.isPrime
++    simpa only [Ideal.count_associates_factors_eq_multiplicity] using h v
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Conductors/PrimitiveCharactersByCRT.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Conductors/PrimitiveCharactersByCRT.lean
+@@ -109,4 +109,3 @@
+-  have hc : IsOpen {x : (v.valuation F).Completion | Valued.v (x - (b : v.adicCompletion F).toCompletion) < Valued.v z.toCompletion} := by
+-   simpa only [Valuation.restrict_lt_iff, Set.preimage_setOf_eq, Pi.sub_apply, id_eq] using
+-    (Valued.isOpen_ball ((v.valuation F).Completion) (Valued.v.restrict z.toCompletion)).preimage (continuous_id.sub continuous_const)
+-  exact hc.preimage (HeightOneSpectrum.adicCompletion.continuous_toCompletion F v)
++  simpa only [Valuation.restrict_lt_iff, Set.preimage_setOf_eq, Pi.sub_apply, id_eq] using
++    (Valued.isOpen_ball (v.adicCompletion F) (Valued.v.restrict z)).preimage
++      (continuous_id.sub continuous_const)
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Moduli/IntegralCongruence.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Moduli/IntegralCongruence.lean
+@@ -94 +94,2 @@
+-    exact Ideal.iInf_maxPowDividing_eq h𝔪
++    simpa only [IsDedekindDomain.HeightOneSpectrum.maxPowDividing,
++      Ideal.count_associates_factors_eq_multiplicity] using Ideal.iInf_maxPowDividing_eq h𝔪
+--- a/DedekindZetaZeroFree/Arithmetic/RayClasses/Representatives/AffineRepresentativeCosets.lean
++++ b/DedekindZetaZeroFree/Arithmetic/RayClasses/Representatives/AffineRepresentativeCosets.lean
+@@ -95,2 +95,2 @@
+-      simp [γ, div_eq_mul_inv, FractionalIdeal.spanSingleton_inv,
+-        FractionalIdeal.spanSingleton_mul_spanSingleton]
++      rw [FractionalIdeal.spanSingleton_inv, FractionalIdeal.spanSingleton_mul_spanSingleton]
++      simp [γ, div_eq_mul_inv]
+--- a/DedekindZetaZeroFree/Arithmetic/Units/SArithmeticData.lean
++++ b/DedekindZetaZeroFree/Arithmetic/Units/SArithmeticData.lean
+@@ -69,2 +69,5 @@
+-    simpa [norm, norm_mul, mul_pow, Finset.prod_mul_distrib, mul_mul_mul_comm] using
+-      congrArg₂ (· * ·) hx hy
++    have hm : A.norm (x * y) = A.norm x * A.norm y := by
++      simp only [norm, Prod.fst_mul, Prod.snd_mul, Pi.mul_apply, Units.val_mul,
++        norm_mul, mul_pow, Finset.prod_mul_distrib]
++      exact mul_mul_mul_comm _ _ _ _
++    rw [hm, hx, hy, mul_one]
+@@ -175 +178,2 @@
+-    exact InfinitePlace.Completion.norm_coe w ((WithAbs.equiv w.1).symm x)
++    rw [AbsoluteValue.Completion.algebraMap_def, AbsoluteValue.Completion.norm_coe]
++    rfl
+@@ -197 +201,2 @@
+-    exact InfinitePlace.Completion.norm_coe w ((WithAbs.equiv w.1).symm x)
++    rw [AbsoluteValue.Completion.algebraMap_def, AbsoluteValue.Completion.norm_coe]
++    rfl
+--- a/DedekindZetaZeroFree/Geometry/HyperbolicActionMetricAndVolume.lean
++++ b/DedekindZetaZeroFree/Geometry/HyperbolicActionMetricAndVolume.lean
+@@ -232 +232 @@
+-  exact (action_contDiff (g i)).comp (contDiff_apply ℝ H3 i)
++  exact (action_contDiff (g i)).comp (contDiff_apply ℝ (fun _ : Fin d => H3) i)
+@@ -473 +473 @@
+-    rw [hsum]
++    rw [hsum, invOf_smul_eq_iff, two_smul]
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Fourier/CubicCharacterExpansion.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Fourier/CubicCharacterExpansion.lean
+@@ -269,2 +269,2 @@
+-    exact continuous_const.mul (continuous_finset_sum _ fun i _ =>
+-      continuous_finset_sum _ fun j _ => Units.continuous_val.comp (χ i j).continuous)
++    exact continuous_const.mul (continuous_finsetSum _ fun i _ =>
++      continuous_finsetSum _ fun j _ => Units.continuous_val.comp (χ i j).continuous)
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Fourier/SphericalHarmonics/LegendreBeta.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Fourier/SphericalHarmonics/LegendreBeta.lean
+@@ -6,0 +7 @@
++public import Mathlib.Topology.Algebra.Polynomial
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Haar/ContinuousAveraging.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Haar/ContinuousAveraging.lean
+@@ -86 +86 @@
+-    haarAverage G (𝕜 := 𝕜) (f.comp (Homeomorph.inv G : C(G, G))) =
++    haarAverage G (𝕜 := 𝕜) (f.comp (Homeomorph.inv G).toContinuousMap) =
+@@ -88,2 +88 @@
+-  simp only [haarAverage_apply, ContinuousMap.coe_comp, Function.comp_apply,
+-    ContinuousMap.coe_coe, Homeomorph.coe_inv]
++  rw [haarAverage_apply, haarAverage_apply]
+@@ -102,3 +101,2 @@
+-    haarAverage G (𝕜 := 𝕜) ((L : C(V, W)).comp f) = L (haarAverage G (𝕜 := 𝕜) f) := by
+-  simp only [haarAverage_apply, ContinuousMap.coe_comp, Function.comp_apply,
+-    ContinuousMap.coe_coe]
++    haarAverage G (𝕜 := 𝕜) (L.toContinuousMap.comp f) = L (haarAverage G (𝕜 := 𝕜) f) := by
++  rw [haarAverage_apply, haarAverage_apply]
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Haar/DifferentMassProduct.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Haar/DifferentMassProduct.lean
+@@ -28 +28 @@
+-  exact NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v
++  exact NumberField.HeightOneSpectrum.one_lt_absNorm v
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Haar/PGLAffineCoordinates.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Haar/PGLAffineCoordinates.lean
+@@ -760 +760 @@
+-      (contDiff_apply ℝ ℂ j).comp (contDiff_apply ℝ (Fin 2 → ℂ) i)
++      (contDiff_apply ℝ (fun _ : Fin 2 => ℂ) j).comp (contDiff_apply ℝ (fun _ : Fin 2 => Fin 2 → ℂ) i)
+@@ -780,2 +780,2 @@
+-    ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ ℝ j)).add
+-      ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ ℝ k)).mul contDiff_const))
++    ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : Fin 6 => ℝ) j)).add
++      ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : Fin 6 => ℝ) k)).mul contDiff_const))
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Haar/SIntegers/BallVolumesAndCovolumes.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Haar/SIntegers/BallVolumesAndCovolumes.lean
+@@ -314 +314 @@
+-    have := NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v
++    have := NumberField.HeightOneSpectrum.one_lt_absNorm v
+@@ -353 +353 @@
+-    have := NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v.val
++    have := NumberField.HeightOneSpectrum.one_lt_absNorm v.val
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Mellin/RegularizedCompactRegionBounds.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Mellin/RegularizedCompactRegionBounds.lean
+@@ -185 +185 @@
+-    rw [Real.norm_of_nonneg (by positivity)] at hthis
++    rw [Real.norm_eq_abs] at hthis
+@@ -187 +187 @@
+-    exact le_trans hthis (le_max_left _ _)
++    exact le_trans (le_trans (le_abs_self _) hthis) (le_max_left _ _)
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Poisson/SIntegerTensorCosets.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Poisson/SIntegerTensorCosets.lean
+@@ -100 +100 @@
+-      (NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v))
++      (NumberField.HeightOneSpectrum.one_lt_absNorm v))
+@@ -191 +191 @@
+-  · apply continuous_finset_prod
++  · apply continuous_finsetProd
+@@ -219 +219 @@
+-  rw [integral_finset_sum T hi]
++  rw [integral_finsetSum T hi]
+@@ -645 +645 @@
+-    (lt_trans Nat.zero_lt_one (NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v))
++    (lt_trans Nat.zero_lt_one (NumberField.HeightOneSpectrum.one_lt_absNorm v))
+@@ -687,2 +687,2 @@
+-  have hq : (1 : ℝ) < (v.val.asIdeal.absNorm : ℝ) := by exact_mod_cast
+-    NumberField.RingOfIntegers.HeightOneSpectrum.one_lt_absNorm v.val
++  have hq : (1 : ℝ) < (v.val.asIdeal.absNorm : ℝ) := by
++    exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.val)
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Poisson/SIntegers/DilationAndTranslation.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Poisson/SIntegers/DilationAndTranslation.lean
+@@ -667 +667 @@
+-    ContinuousLinearEquiv.unitsEquivAut_apply, mul_comm]
++    ContinuousLinearEquiv.unitsEquivAut_apply, mul_comm] <;> left <;> rfl'
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Schwartz/FinitePlaces/IdealCosetDecomposition.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Schwartz/FinitePlaces/IdealCosetDecomposition.lean
+@@ -431 +431 @@
+-    exact continuous_finset_prod _ fun v _ =>
++    exact continuous_finsetProd _ fun v _ =>
+--- a/DedekindZetaZeroFree/HarmonicAnalysis/Schwartz/TranslationInvariantDistributions.lean
++++ b/DedekindZetaZeroFree/HarmonicAnalysis/Schwartz/TranslationInvariantDistributions.lean
+@@ -105 +105 @@
+-      (hJ.contDiffAt.isSymmSndFDerivAt (by simp [minSmoothness]) (m 0) v)
++      (hJ.contDiffAt.isSymmSndFDerivAt (by simp) (m 0) v)
+--- a/DedekindZetaZeroFree/LFunctions/Dedekind/IdealNormAbsoluteSummability.lean
++++ b/DedekindZetaZeroFree/LFunctions/Dedekind/IdealNormAbsoluteSummability.lean
+@@ -85 +85 @@
+-        exact summable_of_finite_support (Set.toFinite _)
++        exact (hasSum_fintype _).summable
+--- a/DedekindZetaZeroFree/LFunctions/Tate/AnnularTensorProfiles.lean
++++ b/DedekindZetaZeroFree/LFunctions/Tate/AnnularTensorProfiles.lean
+@@ -255 +255 @@
+-    simp only [Circle.coe_mul, SubmonoidClass.coe_finset_prod, coordinateTensor,
++    simp only [Circle.coe_mul, SubmonoidClass.coe_finsetProd, coordinateTensor,
+@@ -437 +437 @@
+-  exact (Real.finset_prod_rpow Finset.univ (fun v : S => ‖x.2 v‖)
++  exact (Real.finsetProd_rpow Finset.univ (fun v : S => ‖x.2 v‖)
+@@ -533 +533 @@
+-      ← Real.finset_prod_rpow Finset.univ _ (fun _ _ => sq_nonneg _) (s - 1)]
++      ← Real.finsetProd_rpow Finset.univ _ (fun _ _ => sq_nonneg _) (s - 1)]
+--- a/DedekindZetaZeroFree/LFunctions/Tate/ArchimedeanAdditiveHaarScaling.lean
++++ b/DedekindZetaZeroFree/LFunctions/Tate/ArchimedeanAdditiveHaarScaling.lean
+@@ -76 +76 @@
+-    ContinuousLinearEquiv.unitsEquivAut_apply, mul_comm]
++    ContinuousLinearEquiv.unitsEquivAut_apply, mul_comm] <;> exact Or.inl rfl
+--- a/DedekindZetaZeroFree/LFunctions/Tate/Local/AnnularFourierMellin.lean
++++ b/DedekindZetaZeroFree/LFunctions/Tate/Local/AnnularFourierMellin.lean
+@@ -99 +99 @@
+-    exact Set.indicator_of_notMem (fun h => hx h.1) _
++    exact Set.indicator_of_notMem (fun h : x ∈ unitShell F v => hx h.1) _
+--- a/DedekindZetaZeroFree/MeasureTheory/StereographicProjection/ConeVolume.lean
++++ b/DedekindZetaZeroFree/MeasureTheory/StereographicProjection/ConeVolume.lean
+@@ -149 +148,0 @@
+-  apply measure_mono_null (fun x hx => hx.1)
+@@ -157 +156,2 @@
+-  exact Measure.addHaar_submodule volume l.ker hker
++  exact measure_mono_null (t := (l.ker : Set rawAmbient)) (fun _ hx => hx.1)
++    (Measure.addHaar_submodule volume l.ker hker)
+@@ -252 +251,0 @@
+-  apply propext
+--- a/DedekindZetaZeroFree/Metaplectic/Intertwining/RankOne/StandardIntegralAndLevelContinuation.lean
++++ b/DedekindZetaZeroFree/Metaplectic/Intertwining/RankOne/StandardIntegralAndLevelContinuation.lean
+@@ -174 +174 @@
+-    Finsupp.sum, AddMonoidAlgebra.coeff_sum, Finsupp.finset_sum_apply,
++    Finsupp.sum, AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+@@ -179 +179 @@
+-    simp [hbn]
++    simp [hbn, Ne.symm hbn]
+--- a/DedekindZetaZeroFree/Metaplectic/Torus/CubicIdeleQuotientCompactness.lean
++++ b/DedekindZetaZeroFree/Metaplectic/Torus/CubicIdeleQuotientCompactness.lean
+@@ -134 +134,2 @@
+-    (IdeleClassGroup.normOneSubgroup_isCompact.image (continuous_id.pow 3)).isClosed
++    ((IdeleClassGroup.normOneSubgroup_isCompact (K := F)).image
++      (show Continuous (fun c : IdeleClassGroup F => c ^ 3) from continuous_id.pow 3)).isClosed
+--- a/DedekindZetaZeroFree/Moments/Comparison/FarDyadSummability.lean
++++ b/DedekindZetaZeroFree/Moments/Comparison/FarDyadSummability.lean
+@@ -276 +276 @@
+-  rw [integral_finset_sum, integral_finset_sum]
++  rw [integral_finsetSum, integral_finsetSum]
+--- a/DedekindZetaZeroFree/RepresentationTheory/Compact/AveragedIntertwiners.lean
++++ b/DedekindZetaZeroFree/RepresentationTheory/Compact/AveragedIntertwiners.lean
+@@ -76 +76 @@
+-    (conjAction π ρ g : C(V →L[𝕜] W, V →L[𝕜] W)).comp (conjFamily π hπ ρ hρ T)
++    (conjAction π ρ g).toContinuousMap.comp (conjFamily π hπ ρ hρ T)
+@@ -79 +79 @@
+-  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_coe, conjAction_apply,
++  simp only [ContinuousMap.comp_apply, ContinuousLinearMap.coe_toContinuousMap, conjAction_apply,
+@@ -219 +219 @@
+-  have hconst : (traceCLM 𝕜 V : C(V →L[𝕜] V, 𝕜)).comp (conjFamily π hπ π hπ T)
++  have hconst : (traceCLM 𝕜 V).toContinuousMap.comp (conjFamily π hπ π hπ T)
+--- a/DedekindZetaZeroFree/RepresentationTheory/Heisenberg/ContinuousMaximalPolarizations.lean
++++ b/DedekindZetaZeroFree/RepresentationTheory/Heisenberg/ContinuousMaximalPolarizations.lean
+@@ -79 +79 @@
+-  letI : DivisibleBy (Additive ℂˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat _
++  letI : DivisibleBy (Additive ℂˣ) ℤ := AddGroup.divisibleByIntOfDivisibleByNat
+--- a/DedekindZetaZeroFree/RepresentationTheory/Kirillov/NonarchimedeanWhittakerBounds.lean
++++ b/DedekindZetaZeroFree/RepresentationTheory/Kirillov/NonarchimedeanWhittakerBounds.lean
+@@ -444,2 +444 @@
+-    dsimp [l]
+-    positivity
++    exact mul_pos (lt_min (half_pos hr) one_pos) (pow_pos hh _)
+--- a/DedekindZetaZeroFree/RepresentationTheory/PrincipalSeries/ComplexChartsAndSphericalSections.lean
++++ b/DedekindZetaZeroFree/RepresentationTheory/PrincipalSeries/ComplexChartsAndSphericalSections.lean
+@@ -4,0 +5 @@
++public import Mathlib.Topology.Baire.CompleteMetrizable
+@@ -547 +548,2 @@
+-  infer_instance
++  letI : BaireSpace (PrincipalSeries s) := BaireSpace.of_completelyPseudoMetrizable
++  exact BaireSpace.instBarrelledSpace
+@@ -556 +558,2 @@
+-  infer_instance
++  letI : BaireSpace (PrincipalSeries s) := BaireSpace.of_completelyPseudoMetrizable
++  exact BaireSpace.instBarrelledSpace
+--- a/DedekindZetaZeroFree/RepresentationTheory/Smooth/ContinuousWhittakerFunctionals.lean
++++ b/DedekindZetaZeroFree/RepresentationTheory/Smooth/ContinuousWhittakerFunctionals.lean
+@@ -19 +19,2 @@
+-    simp only [ContinuousLinearMap.add_apply, hℓ t v, hm t v, mul_add]
++    change ℓ (ρ (n t) v) + m (ρ (n t) v) = (ψ t : ℂ) * (ℓ v + m v)
++    rw [hℓ t v, hm t v, mul_add]
+@@ -22 +23,2 @@
+-    simp only [ContinuousLinearMap.smul_apply, smul_eq_mul, hℓ t v]
++    change c * ℓ (ρ (n t) v) = (ψ t : ℂ) * (c * ℓ v)
++    rw [hℓ t v]
+--- a/DedekindZetaZeroFree/RepresentationTheory/Smooth/CovariantFunctionsWithCompactRepresentatives.lean
++++ b/DedekindZetaZeroFree/RepresentationTheory/Smooth/CovariantFunctionsWithCompactRepresentatives.lean
+@@ -7 +7 @@
+-open scoped Topology
++open scoped Topology Pointwise
+--- a/DedekindZetaZeroFree/Theta/RayClasses/RegularityAndTailBounds.lean
++++ b/DedekindZetaZeroFree/Theta/RayClasses/RegularityAndTailBounds.lean
+@@ -29 +29 @@
+-  apply continuousOn_finset_sum
++  apply continuousOn_finsetSum
+@@ -45 +45 @@
+-  apply continuousOn_finset_sum
++  apply continuousOn_finsetSum
+--- a/DedekindZetaZeroFree/Theta/Unfolding/RayClasses/DualLatticePacketAverages.lean
++++ b/DedekindZetaZeroFree/Theta/Unfolding/RayClasses/DualLatticePacketAverages.lean
+@@ -84 +84 @@
+-  rw [← integral_finset_sum Finset.univ (fun q _ =>
++  rw [← integral_finsetSum Finset.univ (fun q _ =>
+--- a/DedekindZetaZeroFree/Theta/Unfolding/RayClasses/PrimalResiduePartition.lean
++++ b/DedekindZetaZeroFree/Theta/Unfolding/RayClasses/PrimalResiduePartition.lean
+@@ -187 +187 @@
+-      apply MeasureTheory.integral_finset_sum
++      apply MeasureTheory.integral_finsetSum
+--- a/DedekindZetaZeroFree/Theta/Whittaker/NormalizedFiniteTensorProducts.lean
++++ b/DedekindZetaZeroFree/Theta/Whittaker/NormalizedFiniteTensorProducts.lean
+@@ -20 +20 @@
+-    simp only [ContinuousLinearMap.add_apply, hℓ n x, hm n x, mul_add]
++    simp only [_root_.add_apply, hℓ n x, hm n x, mul_add]
+@@ -23 +23 @@
+-    simp only [ContinuousLinearMap.smul_apply, smul_eq_mul, hℓ n x]
++    simp only [_root_.smul_apply, smul_eq_mul, hℓ n x]
+--- a/GaloisCohomology/GroupTheory/Quotient.lean
++++ b/GaloisCohomology/GroupTheory/Quotient.lean
+@@ -87,2 +87,2 @@
+-    (H.map (Abelianization.of : Gamma →* Abelianization Gamma)).comap
+-        (Abelianization.of : Gamma →* Abelianization Gamma) =
++    (H.map (Group.Abelianization.of : Gamma →* Group.Abelianization Gamma)).comap
++        (Group.Abelianization.of : Gamma →* Group.Abelianization Gamma) =
+@@ -90 +90 @@
+-  rw [Subgroup.comap_map_eq, Abelianization.ker_of]
++  rw [Subgroup.comap_map_eq, Group.Abelianization.ker_of]
+@@ -104,2 +104,2 @@
+-      Abelianization Gamma ⧸
+-        H.map (Abelianization.of : Gamma →* Abelianization Gamma) := by
++      Group.Abelianization Gamma ⧸
++        H.map (Group.Abelianization.of : Gamma →* Group.Abelianization Gamma) := by
+@@ -107,2 +107,2 @@
+-      Abelianization Gamma ⧸
+-        H.map (Abelianization.of : Gamma →* Abelianization Gamma) :=
++      Group.Abelianization Gamma ⧸
++        H.map (Group.Abelianization.of : Gamma →* Group.Abelianization Gamma) :=
+@@ -110,2 +110,2 @@
+-      (H.map (Abelianization.of : Gamma →* Abelianization Gamma))).comp
+-        Abelianization.of
++      (H.map (Group.Abelianization.of : Gamma →* Group.Abelianization Gamma))).comp
++        Group.Abelianization.of
+@@ -128,2 +128,2 @@
+-        (H.map (Abelianization.of : Gamma →* Abelianization Gamma))
+-        (Abelianization.of g) := by
++        (H.map (Group.Abelianization.of : Gamma →* Group.Abelianization Gamma))
++        (Group.Abelianization.of g) := by
+--- a/SignedPrimePairSmallShell.lean
++++ b/SignedPrimePairSmallShell.lean
+@@ -34,2 +34,4 @@
+-  let s := ((table.filter fun v => v.2 != 1).map Prod.fst).toFinset
+-  have hs : s = ({349,397,409,541,577,601,673} : Finset ℕ) := active_primes
++  dsimp only
++  generalize ht : ((table.filter fun v => v.2 != 1).map Prod.fst).toFinset = s
++  have hs : s = ({349,397,409,541,577,601,673} : Finset ℕ) := ht.symm.trans active_primes
++  clear ht
+--- a/ValuedFieldTheory/Ramification/HilbertRamification/FiniteInertiaStructure.lean
++++ b/ValuedFieldTheory/Ramification/HilbertRamification/FiniteInertiaStructure.lean
+@@ -103,2 +103,2 @@
+-  exact (P.is_maximal' (ramificationGroup_isPGroup_of_residueChar K A p)
+-    (pSubgroup_le_ramificationGroup_of_residueChar K A p P P.isPGroup')).symm
++  exact (P.maximal_isPGroup.eq_of_ge (ramificationGroup_isPGroup_of_residueChar K A p)
++    (pSubgroup_le_ramificationGroup_of_residueChar K A p P P.isPGroup)).symm
+--- a/ValuedFieldTheory/Ramification/LocalField/BaseChange.lean
++++ b/ValuedFieldTheory/Ramification/LocalField/BaseChange.lean
+@@ -48,5 +48,3 @@
+-    { σ.toRingEquiv with
+-      commutes' := by
+-        intro k
+-        rw [← e.apply_symm_apply k, he]
+-        exact σ.commutes (e.symm k) }
++    AlgEquiv.ofCommutes σ.toRingEquiv (fun k => by
++      rw [← e.apply_symm_apply k, he]
++      exact σ.commutes (e.symm k))
+@@ -54,5 +52,3 @@
+-    { τ.toRingEquiv with
+-      commutes' := by
+-        intro b
+-        rw [← he b]
+-        exact τ.commutes (e b) }
++    AlgEquiv.ofCommutes τ.toRingEquiv (fun b => by
++      rw [← he b]
++      exact τ.commutes (e b))
+--- a/ValuedFieldTheory/Ramification/LocalField/Core.lean
++++ b/ValuedFieldTheory/Ramification/LocalField/Core.lean
+@@ -658,2 +658,2 @@
+-      commutes' := by
+-        intro x
++      map_smul' := by
++        intro r x
+--- a/ValuedFieldTheory/Valuation/Henselian/StandardEtaleLifting.lean
++++ b/ValuedFieldTheory/Valuation/Henselian/StandardEtaleLifting.lean
+@@ -55 +55 @@
+-      isLocalHom_of_le_jacobson_bot I HenselianRing.jac
++      isLocalHom_of_le_jacobson HenselianRing.jac
