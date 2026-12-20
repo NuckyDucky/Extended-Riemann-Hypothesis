@@ -23,6 +23,8 @@ function checkNamedTargets(html, label) {
 }
 const files = [
   'index.html', 'style.css', 'home.mjs', 'proof/index.html',
+  'widgets/triple-helix/index.html', 'widgets/triple-helix/geometry.mjs',
+  'widgets/triple-helix/paint.mjs', 'widgets/triple-helix/preview.jpg',
   'lab/index.html', 'lab/lab.mjs', 'widgets/widget.css',
   'widgets/prime-cylinder/index.html', 'widgets/prime-cylinder/widget.mjs', 'widgets/prime-cylinder/model.mjs',
   'widgets/stirling-correction/index.html', 'widgets/stirling-correction/widget.mjs', 'widgets/stirling-correction/model.mjs',
@@ -67,7 +69,8 @@ for (const page of [home, graph, map, alias]) {
   assert(!page.includes('quartic-progress/'), 'The retired widget still has a published link');
 }
 const lab = await readFile(join(site,'lab/index.html'),'utf8');
-for (const widget of ['prime-cylinder','stirling-correction']) {
+checkNamedTargets(await readFile(join(site,'widgets/triple-helix/index.html'),'utf8'), 'Triple helix');
+for (const widget of ['triple-helix','dottie-spire','prime-cylinder','stirling-correction']) {
   assert(lab.includes('href="../widgets/'+widget+'/"'), 'Lab does not link to '+widget);
 }
 const stirling=await readFile(join(site,'widgets/stirling-correction/index.html'),'utf8');

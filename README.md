@@ -1,8 +1,24 @@
-# Lean 4.37 revision
+# Extended Riemann Hypothesis
 
-[Run the 4.37 checks](verification/lean437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
+[![Blue, amber and green strands wind through seven measured levels of the prime cylinder.](site/widgets/triple-helix/preview.jpg)](verification/liu-cylinder/research/hankel/FullTurn.md)
 
-This branch ports the prime cylinder, Dottie, spectral and field proofs without the OpenAI Lean modules. The independent estimate `FieldTarget.LiuPrime.Bound` remains open. The results and commands below describe the [archived Lean 4.35 release](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4). Its complete source reconstruction requires that checkout.
+**The triple helix.** Start at 59. Three doublings bring the colors back to their starting positions. Each ellipse has gained four points.
+
+[Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Explore the 18 crossings](verification/liu-cylinder/research/hankel/HelixTorus.md) · [One color remembers π](verification/liu-cylinder/research/hankel/HelixColorPi.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
+
+## Lean 4.37 revision
+
+[Check the project together](verification/combined-437/README.md#all-research-groups-together) · [Share the sources](verification/combined-437/README.md#share-a-small-source-archive) · [Choose one proof group](verification/lean437/README.md) · [Historical proofs](verification/combined-437/README.md#historical-proofs) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
+
+The research groups use [Lean 4.37.0](lean-toolchain) and [one Mathlib revision](lake-manifest.json). Check every registered source and its imports offline from the repository root with Python 3.11 or later.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --plan
+```
+
+The [joint replay](verification/combined-437/README.md#all-research-groups-together) compiles these sources together and checks their proof terms. The [prime-cylinder work](verification/liu-cylinder/research/prime-lists/README.md) has its own source checks. The independent estimate `FieldTarget.LiuPrime.Bound` and the sublinear list bound remain open.
+
+The [historical finite-grid proof](verification/finite-grid-437/source/README.md) passed a separate source replay on 4.37 with its original OpenAI tensor dependencies. The results and commands below describe the [archived Lean 4.35 release](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4). Its complete source reconstruction requires that checkout.
 
 ## Original Lean 4.35 release notes
 
@@ -34,8 +50,6 @@ For installed commands, run `python -m pip install .` in a virtual environment. 
 Open the [Prime Cylinder notebook](wolfram/Notebooks/PrimeCylinder.nb) in a Wolfram 15 notebook front end. Compare cutoffs **829** and **830** to see the signed area reverse while the ordered triangle stays fixed. The [Wolfram guide](wolfram/README.md) connects the numerical readings to their Lean definitions and explains the scope of each check.
 
 [Browser figure](docs/figures/sextic-cylinder-2026-12-02.html) · [Wolfram source](wolfram/Kernel/PrimeCylinder.wl) · [Exact calculations](wolfram/Kernel/ERH.wl) · [Verification records](wolfram/Verification/README.md)
-
-[![Dottie Spire, reconstructed from ordered returns](site/widgets/dottie-spire/refined-preview.png)](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)
 
 **[Explore the Dottie Spire in 4K](https://nuckyducky.github.io/Extended-Riemann-Hypothesis/widgets/dottie-spire/)** · [Reproduce the image and check the Lean theorems](verification/dottie-returns/README.md)
 

@@ -6,6 +6,19 @@ on:
       - 'stable-ports/validation/alpoge-super-zeta/CauchyPanelQuadrature.lean'
       - '.github/workflows/erh-historical-port-replay.yml'
   workflow_dispatch:
+    inputs:
+      group:
+        description: Historical proof group
+        type: choice
+        options:
+          - cauchy-435
+          - grh-compact
+          - grh-compare
+          - combined-437
+          - combined-all-437
+          - dedekind-437
+          - project-437
+        default: cauchy-435
 permissions:
   contents: read
 env:
@@ -13,6 +26,7 @@ env:
   MATHLIB_NO_CACHE_ON_UPDATE: '1'
 jobs:
   cauchy:
+    if: github.event_name != 'workflow_dispatch' || inputs.group == 'cauchy-435'
     name: CauchyPanelQuadrature isolated Lean 4.35 port
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -56,3 +70,236 @@ jobs:
           path: ${{ runner.temp }}/historical-port
           retention-days: 30
           if-no-files-found: warn
+
+  compact:
+    if: github.event_name == 'workflow_dispatch' && (inputs.group == 'grh-compact' || inputs.group == 'grh-compare')
+    name: Lean 4.37 / ${{ inputs.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /lake-manifest.json
+            /lakefile.toml
+            /verification/lean437/
+            /verification/liu-cylinder/ReplayLiu.lean
+            /vendor/grh-compact/
+            /stable-ports/vendor/check.py
+            /stable-ports/vendor/class-field-theory/materialize.py
+            /stable-ports/vendor/grh-compact/
+      - name: Verify library hashes and import closure
+        run: python3 -I -B stable-ports/vendor/check.py grh-compact --plan
+      - name: Verify the original inputs for the comparison
+        if: inputs.group == 'grh-compare'
+        run: python3 -I -B stable-ports/vendor/grh-compact/compare.py --plan
+      - name: Install pinned elan
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz -o elan.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the library and replay the union of its roots
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          export ELAN_TOOLCHAIN="$(cat lean-toolchain)"
+          elan toolchain install "$ELAN_TOOLCHAIN"
+          python3 -I -B - "$RUNNER_TEMP/erh-packages" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("verification/lean437").resolve()))
+          import check
+          check.packages(Path(sys.argv[1]), True)
+          PY
+          python3 -I -B -u stable-ports/vendor/check.py grh-compact \
+            --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-grh"
+      - name: Report diagnostics on original sources outside the replay
+        if: inputs.group == 'grh-compare'
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          export ELAN_TOOLCHAIN="$(cat lean-toolchain)"
+          python3 -I -B -u stable-ports/vendor/grh-compact/compare.py \
+            --package-root "$RUNNER_TEMP/erh-packages" --built "$RUNNER_TEMP/erh-grh"
+      - name: Keep audit results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: grh-compact-437
+          path: ${{ runner.temp }}/erh-grh/audit
+          if-no-files-found: warn
+          retention-days: 14
+
+  combined:
+    if: github.event_name == 'workflow_dispatch' && (inputs.group == 'combined-437' || inputs.group == 'combined-all-437' || inputs.group == 'dedekind-437' || inputs.group == 'project-437')
+    name: Lean 4.37 / ${{ inputs.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /lake-manifest.json
+            /lakefile.toml
+            /standalone/sources.zip
+            /verification/combined-437/
+            /AGENTS.md
+            /standalone/NOTICE.md
+            **/LICENSE
+            /vendor/grh-compact/NOTICE
+            /verification/liu-cylinder/independence/
+            /verification/liu-cylinder/research/hankel/
+            /verification/liu-cylinder/research/prime-lists/ShortWindows.md
+            /verification/liu-cylinder/research/prime-lists/IntegerRuns.md
+            /verification/target-replay-437/
+            /verification/finite-grid-437/source/
+            /verification/lean437/
+            /stable-ports/vendor/
+            **/*.lean
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
+        with:
+          repository: leanprover-community/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/Development/
+            /src/Formalism/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
+        with:
+          repository: lsernau/grh-lean
+          ref: 72fead102f663d5c7a407964a13dc0cf9d977207
+          path: inputs/grh
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /grh-compact/src/Statements.lean
+            /grh-compact/src/New/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
+        with:
+          repository: TauCetiProject/TauCeti
+          ref: 3a7022b946e558072786359e54371dfa1c963326
+          path: inputs/tau
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /TauCeti/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean/OAI/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        if: inputs.group != 'project-437'
+        with:
+          repository: AxiomMath/DedekindZetaZeroFree
+          ref: 09afbb4ce6570c1615d58509dc197fc9f0956b7d
+          path: inputs/dedekind
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /DedekindZetaZeroFree/
+            /vendor/class-field-theory/Lean4/
+      - name: Verify the selected source graph
+        env:
+          SCOPE: ${{ inputs.group }}
+        run: |
+          if [[ "$SCOPE" == project-437 ]]; then
+            python3 -I -B verification/combined-437/build.py --plan --project
+          elif [[ "$SCOPE" == dedekind-437 ]]; then
+            python3 -I -B verification/combined-437/diagnose.py --plan --dedekind inputs/dedekind
+          else
+            python3 -I -B verification/combined-437/build.py --plan \
+              --landau inputs/landau/src --grh inputs/grh/grh-compact/src \
+              --tau inputs/tau --openai inputs/openai/lean --dedekind inputs/dedekind
+          fi
+      - name: Install pinned elan
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz -o elan.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Run the selected replay or provider diagnostic
+        env:
+          SCOPE: ${{ inputs.group }}
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          export ELAN_TOOLCHAIN="$(cat lean-toolchain)"
+          elan toolchain install "$ELAN_TOOLCHAIN"
+          python3 -I -B - "$RUNNER_TEMP/erh-packages" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("verification/lean437").resolve()))
+          import check
+          check.packages(Path(sys.argv[1]), True)
+          PY
+          options=(--dirichlet)
+          if [[ "$SCOPE" != combined-437 ]]; then
+            options=()
+            if (( $(nproc) >= 2 && $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) >= 14000000 )); then
+              options+=(--jobs 2)
+            fi
+          fi
+          df -h "$RUNNER_TEMP"
+          if [[ "$SCOPE" == project-437 ]]; then
+            python3 -I -B -u verification/combined-437/build.py "${options[@]}" --project --replay \
+              --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-combined"
+            python3 -I -B verification/combined-437/share.py --out "$RUNNER_TEMP/ERH-4.37.zip"
+            unzip -q "$RUNNER_TEMP/ERH-4.37.zip" -d "$RUNNER_TEMP/erh-share"
+            cd "$RUNNER_TEMP/erh-share"
+            sha256sum --quiet --check SHA256SUMS
+            python3 -I -B verification/combined-437/build.py --project --audit "$RUNNER_TEMP/erh-combined/audit"
+            python3 -I -B verification/liu-cylinder/independence/verify.py --plan
+          elif [[ "$SCOPE" == dedekind-437 ]]; then
+            python3 -I -B -u verification/combined-437/diagnose.py "${options[@]}" --minutes 315 \
+              --dedekind inputs/dedekind --package-root "$RUNNER_TEMP/erh-packages" \
+              --out "$RUNNER_TEMP/erh-combined"
+          else
+            python3 -I -B -u verification/combined-437/build.py "${options[@]}" --replay \
+              --landau inputs/landau/src --grh inputs/grh/grh-compact/src \
+              --tau inputs/tau --openai inputs/openai/lean --dedekind inputs/dedekind \
+              --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-combined"
+          fi
+      - name: Keep audit results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ inputs.group }}-audit
+          path: ${{ runner.temp }}/erh-combined/audit
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Keep the checked source distribution
+        if: success() && inputs.group == 'project-437'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: erh-lean-4.37-source
+          path: ${{ runner.temp }}/ERH-4.37.zip
+          if-no-files-found: error
+          retention-days: 14

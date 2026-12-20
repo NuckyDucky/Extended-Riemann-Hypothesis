@@ -26,14 +26,16 @@ Use `--plan` to inspect the source selected for each module.
 
 ## Routine checks
 
-Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. The first build populates a fresh package directory. Reuse that directory on subsequent builds by omitting `--prepare`. Use a new output directory for each clean replay.
+Run from the repository root with Python 3.11 or later, Git and the pinned Lean toolchain available. First look for an existing package root with the same pins. Share it across workers and worktrees. Use an empty output directory for each clean replay. The project outputs are separate from the package root.
 
 ```sh
 python3 verification/lean437/check.py --help
 python3 verification/lean437/check.py cylinder --plan
-python3 verification/lean437/check.py cylinder --prepare --package-root .lake/port437 --out .lake/cylinder-1
-python3 verification/lean437/check.py rotor --package-root .lake/port437 --out .lake/rotor-1
+python3 verification/lean437/check.py cylinder --package-root "$ERH_LEAN437_ROOT" --out .lake/cylinder-1
+python3 verification/lean437/check.py rotor --package-root "$ERH_LEAN437_ROOT" --out .lake/rotor-1
 ```
+
+Set `ERH_LEAN437_ROOT` to the directory that contains the prepared `.lake/packages` tree. On the local ERH workstation see [the shared build instructions](../../AGENTS.md). On a new machine with no compatible store, choose a new absolute path outside the worktrees and add `--prepare` to the first build only. A direct import path shares the files without copying them. Any second name created by a hardlink must also be treated as immutable.
 
 The runner resolves the Lake source owners and [standalone proof groups](scopes/). It checks the compiler hash and package revisions, builds into an empty directory and replays the declarations in Lean. It rejects placeholders, project axioms and loaded modules under `OAI` or `OpenAI`. The report lists paths, hashes, timings and dependencies. The logs include the loaded modules and public theorem names.
 
@@ -50,6 +52,10 @@ python3 verification/lean437/check.py core --package-root .lake/port437 --out .l
 The audit exports the dependency closure of the public theorem roots. It requires sandboxed axiom approval and successful results from Lean default, Lean paranoid, lean4lean, nanoda, con-leche and con-ron. Look in the job artifact for `logs/paranoid.json`, `logs/export.json` and `logs/resources.txt`. The last file measures the checker invocation after export. The [first core run](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/49853094697/job/153617688987) is one measurement for that group.
 
 ## Source boundaries
+
+The [joint replay of 126 historical targets](../target-replay-437/README.md) includes a source inventory, pinned port changes and the four independent replays for names with alternate proof bodies. Its [list of excluded targets](../target-replay-437/outside.tsv) distinguishes four entries waiting for the compact Dirichlet proof from 26 entries whose original imports led to generated proofs.
+
+The [isolated Liu replay](../liu-cylinder/replay-437/README.md) covers **14 more complete entry files** by selecting the required declarations from 18 supporting files. All **140 of 156** covered entries loaded together and passed the declaration comparison. The kernel replays cover 126 and 14 separately. The remaining 16 entries comprise the four compact Dirichlet targets and twelve discriminant-23 targets. The historical imports are separate from the [independent cylinder checks](../liu-cylinder/independence/README.md).
 
 * [DottieCoordinates](../../lean-ideal73/DottieCoordinates.lean) gives the factorial phase and the marked height a single set of declarations. The calibration uses the disk center without importing the entire quartic zero calculation.
 * [LiuPhase](../liu-cylinder/LiuPhase.lean) proves the exponent identity with the project's Gaussian transform. [LiuDottieTurns](../liu-cylinder/LiuDottieTurns.lean) uses it for the full turn, half turn, shifted center and mesh estimate.

@@ -1,5 +1,26 @@
 # Shifted Hankel minors on Lean 4.37
 
+[How slowly can I increase coefficient height?](AdaptiveHeight.md) gives
+the exact quaternion reading of a coefficient box, two growth rates and
+the joint test with the Newton lists and the Dottie recovery area.
+For each requested height, a single sufficiently late passing box suffices.
+
+[The common cutoff](CommonCutoff.md) gives a finite test with integer
+coefficients for each number field. An off-line zero forces a fixed
+integer polynomial to violate the comparison at every sufficiently late
+cutoff. The same field then fails both the Newton lists and the recovery
+area test. The prime estimate remains open.
+
+[The nilpotent coefficient](NilpotentCutoff.md) measures exactly how much
+the smaller of two reflected prime gaps falls below their mean. Any split
+of the coefficients gives the same finite test on the full integer box.
+
+[A uniform coefficient bound for the cubic splitting field](s3-height/README.md)
+uses a 33-dimensional positive extension and outward-rounded arithmetic to
+cover all boxes through $n=10^{83}$. For every later cutoff it still covers
+all real rows of height at most $10^{83}$. The numerical certificate runs
+outside Lean. Removing the height ceiling remains open.
+
 [The pole and the zeros](Spectrum.md) relates the local determinant
 comparison to the original zeros in [SquareOriginalZeros](SquareOriginalZeros.lean).
 [SquarePoleExample](SquarePoleExample.lean) gives a separate two-atom model.
@@ -24,8 +45,8 @@ relates the two diagonal readings to the original carry form.
 
 The leading and finite model roots are [SquareSingle](SquareSingle.lean) and [LiuNewtonSquared](LiuNewtonSquared.lean).
 The latter checks a finite squared-node model, including unit minors.
-The group contains 65 Square, 23 CylinderRank and 16 Newton files and the eight motion
-and reversal prerequisites. It uses the existing proof of
+The [scope manifest](../../../lean437/scopes/hankel.json) lists the roots and source files.
+The group uses the existing proof of
 `FieldTarget.PaintBlock.entire_solution` in [LiuEntireField](../LiuEntireField.lean).
 
 [The window comparison](Windows.md) follows the roots [SquareCarryRaw](SquareCarryRaw.lean)

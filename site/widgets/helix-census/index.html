@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>One color remembers π · Prime cylinder</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f7ff;--muted:#b9cada;--rule:#31485c;--pos:#66efd2;--neg:#ff9eca;--zero:#ffce79;--white:#fff;--sel:var(--neg)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 24% 18%,#133451 0,#091b30 38%,#040d1b 76%);color:var(--ink);font:17px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;padding:32px 40px 48px;margin:auto}
+a{color:var(--pos);text-underline-offset:4px}
+nav{display:flex;align-items:center;gap:12px;font-size:14px;flex-wrap:wrap;color:var(--muted)}
+nav svg{width:33px;height:28px}
+nav a{margin-left:auto}
+h1,h2,p{margin:0}
+h1{font:normal clamp(36px,5vw,64px)/1.14 Georgia,serif;letter-spacing:-.025em;margin-top:20px}
+h1 i,.neg{color:var(--neg)}
+.pos{color:var(--pos)}
+.zero{color:var(--zero)}
+.lead{margin:8px 0 18px;color:var(--muted);max-width:64ch;font-size:18px}
+button,input{font:inherit;accent-color:var(--pos)}
+button{background:transparent;border:1px solid var(--rule);border-radius:9px;min-height:44px;padding:7px 13px;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{background:#203c56}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+button[aria-pressed=true]{border-color:currentColor;background:#1f384d;box-shadow:inset 0 -2px currentColor}
+.board{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(375px,1fr);gap:24px;align-items:center}
+.sky{min-width:0}
+#ring{display:block;width:100%;margin:auto;max-width:575px;touch-action:pan-y}
+.mark{cursor:pointer;outline:none}
+.mark .wash{opacity:0}
+.mark .stone{transition:opacity .15s}
+.mark.muted .stone{opacity:.13}
+.mark.active .wash,.mark:focus-visible .wash,.mark:hover .wash{opacity:1}
+.mark:focus-visible .wash{stroke-width:3.4}
+.mark:hover .stone,.mark.active .stone,.mark:focus-visible .stone{opacity:1}
+#reading{display:flex;justify-content:center;gap:5px;margin:0 auto 12px;padding:4px;background:#061625;border-radius:14px;border:1px solid var(--rule);max-width:340px}
+#reading button{flex:1;border:0;line-height:1.15;font-size:16px}
+#reading button[aria-pressed=true]{color:#abedff}
+#switch-note{margin:10px auto 0;min-height:3em;color:#cee1ec;text-align:center;font-size:15px;max-width:48ch}
+#filters{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;font-size:15px}
+#filters button{padding:8px 11px;font-weight:600}
+.inspector{background:linear-gradient(155deg,#132a42e6,#0a1829de);border:1px solid #3b5569;border-radius:20px;padding:24px;box-shadow:0 18px 50px #01061325}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:700;color:var(--muted)}
+.title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.title h2{font-size:clamp(23px,2.5vw,30px);font-weight:550;color:var(--sel);line-height:1.3}
+.pager{display:flex;align-items:center;gap:6px}
+.pager button{font-size:21px;padding:3px;min-width:44px}
+#words{display:flex;gap:6px;margin:13px 0 8px}
+#words span{height:36px;width:32px;font-size:22px;line-height:35px;border-radius:6px;text-align:center;background:#061728}
+#words .star{color:var(--sel)}
+#words .bar{color:#b5cadd}
+#words .end{border-bottom:2px solid var(--sel)}
+.details{color:var(--muted);font-size:15px}
+.chip{display:inline-block;color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:17px;margin:16px 0 12px}
+td,th{padding:6px 5px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;font-weight:500;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;padding-left:1px}
+td:last-child,th:last-child{padding-right:1px}
+tfoot{color:var(--sel)}
+tfoot td{border-bottom:0}
+#why{font-size:16px;min-height:3em}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:15px}
+.jump button{flex:1 1 auto}
+#twin{color:var(--neg)}
+.caption{margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px;max-width:59ch}
+.data{margin-top:32px;border-top:1px solid var(--rule);padding-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+h2{font-size:24px;line-height:1.25;font-weight:580;margin:4px 0 8px}
+.data p,details p{color:var(--muted);margin:10px 0}
+strong{color:var(--ink)}
+.level{display:flex;gap:14px;align-items:center;margin:0 0 10px}
+#dim{min-width:100px;flex:1;height:32px}
+#pi{color:var(--neg);font-size:34px;font-family:Georgia,serif;letter-spacing:.02em}
+.formula{font:22px/1.45 Georgia,serif;color:var(--ink);margin:12px 0}
+.formula sup{font-size:.65em}
+details{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
+summary{cursor:pointer;color:var(--pos);min-height:40px}
+details p{max-width:88ch}
+@media(max-width:940px){main{padding:24px 22px}.board{gap:16px;grid-template-columns:1fr minmax(335px,.9fr)}.inspector{padding:18px}#filters button{padding:6px 8px}.title h2{font-size:23px}}
+@media(max-width:775px){main{max-width:600px;padding:18px 16px 30px}.board,.data{display:block}.inspector,.data>div+div{margin-top:24px}.caption{text-align:left}#ring{max-width:510px}.lead{font-size:17px}nav{font-size:13px}#filters{display:grid;grid-template-columns:1fr 1fr}.data{padding-top:18px}#why{min-height:0}}
+@media(max-width:380px){.inspector{padding:13px}h1{font-size:34px}.title h2{font-size:21px}td,th{padding:6px 3px}nav a{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<nav><svg viewBox="0 0 32 28" aria-hidden="true"><g fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M2 21C14 21 18 6 30 6" stroke="#66efd2"/><path d="M2 6C14 6 18 21 30 21" stroke="#ff9eca"/><path d="M2 14H30" stroke="#ffce79"/></g></svg>Prime cylinder &nbsp; / &nbsp; Height 108<a href="../helix-triangle/index.html">The triangle ↗</a></nav>
+<h1>One color remembers <i>π</i></h1>
+<p class="lead">Each mark stands for a whole grid of lattice counts. Select one to see what happens when the primes 2, 3 and 29 take a turn.</p>
+<div class="board">
+<div class="sky">
+<div id="reading" role="group" aria-label="Choose the reading for every mark">
+<button data-mode="start" aria-pressed="false">At the start</button>
+<button data-mode="residual" aria-pressed="true">Residual</button>
+</div>
+<div id="filters" role="group" aria-label="Highlight a sign">
+<button data-filter="all" aria-pressed="true">All 140</button>
+<button class="pos" data-filter="pos" aria-pressed="false">● 80 positive</button>
+<button class="zero" data-filter="zero" aria-pressed="false">■ 40 neutral</button>
+<button class="neg" data-filter="neg" aria-pressed="false">◆ 20 negative</button>
+</div>
+<svg id="ring" viewBox="-289 -289 578 578" role="group" aria-label="Ten groups of fourteen patterns. Use arrow keys to move through marks.">
+<defs><radialGradient id="glow"><stop stop-color="#143b58"/><stop offset="1" stop-color="#07182a" stop-opacity="0"/></radialGradient></defs>
+<circle r="179" fill="url(#glow)"/>
+<g fill="none" stroke="#46647b"><circle r="115" stroke-dasharray="1 5"/><circle r="181" opacity=".39"/><circle r="236" opacity=".34"/></g>
+<g id="petals"></g>
+<g text-anchor="middle" pointer-events="none"><text id="big" y="10" fill="#f4f7ff" font-family="Georgia,serif" font-size="67">140</text><text id="mid" y="40" fill="#c3d4e3" font-size="16">whole grids</text><text id="small" y="67" fill="#c3d4e3" font-size="14">10 pairs × 14</text></g>
+</svg>
+<p id="switch-note" role="status"></p>
+</div>
+<section class="inspector" aria-label="Selected grid">
+<div class="kicker" id="index"></div>
+<div class="title"><h2 id="color" aria-live="polite"></h2>
+<div class="pager"><button id="left" aria-label="Previous grid">←</button><button id="right" aria-label="Next grid">→</button></div></div>
+<div id="words" role="img"></div>
+<p class="details" id="row"></p>
+<table aria-label="Actual grid readings"><thead><tr><th>Visit</th><th>Count A</th><th>Count B</th><th>A − B</th></tr></thead>
+<tbody id="visits"></tbody><tfoot id="final"></tfoot></table>
+<p id="why"></p>
+<div class="jump"><button id="twin">The tied pair</button><button id="flip">Opposite word</button><button id="reversal">Show a sign flip</button></div>
+</section>
+</div>
+<section class="data"><div>
+<div class="kicker">The count behind <span style="text-transform:none">π</span></div>
+<h2>Keep the residual diamonds</h2>
+<p>With three prime directions there are <strong>20</strong> ways to place three stars among six symbols. With <i>d</i> directions, the negative residuals at height <span style="white-space:nowrap">4 · 3<sup>d</sup></span> number exactly <strong>C(2d, d)</strong>.</p>
+<p>Call that number <i>c</i>. The same balanced weights appear in the original Stirling calculation. The reading below approaches π as <i>d</i> grows.</p>
+</div><div>
+<div class="level"><label for="dim">Directions <strong id="d">3</strong></label><input type="range" min="1" max="1000" value="3" step="1" id="dim"></div>
+<div class="kicker">Approximation from negative residuals</div>
+<div id="pi" aria-live="polite"></div>
+<div class="formula">1 / [ d · ( c / 4<sup>d</sup> )² ]</div>
+<div class="details" id="totals"></div>
+<p class="details">This slider changes the count calculation. The ring stays at three directions.</p>
+</div></section>
+<details><summary>How to read the shapes and the four visits</summary>
+<p>At level <i>n</i>, count every integer solution of <strong>x² + xy + 6y² = n</strong> for A and <strong>2x² + xy + 3y² = n</strong> for B. Height is A + 2B. A grid records the two counts at all levels reached by multiplying the start by powers of 2, 3 and 29. Different starts that give the same entire grid share one mark here.</p>
+<p>The switch changes the reading at every position. A circle is positive, a diamond is negative and a square is zero. At the start, 135 grids give A = B. Of those, 40 stay tied at every visit. The other 95 eventually separate. <strong>Three</strong> of the four negative starts have a positive residual.</p>
+<p>The four entries in a row multiply to 54. The first three entries are the exponents of 2, 3 and 29 in the start, each increased by one. The last is half the height after those prime powers have been stripped away. The difference A − B at that stripped level gives the <strong>residual color</strong>. It can stay hidden through several visits.</p>
+<p>In each of the first three entries, a remainder of 1 after division by 3 keeps the sign, a remainder of 2 flips it, and 0 hides it. Apply the three rules to the residual to get the difference at the start.</p>
+<p>Each spoke pairs a word with its opposite. Its angle is for display. In <strong>residual</strong> mode, read the stars in the four spaces between dividers, including both ends. Each star multiplies its entry by 3, starting from 1. A diamond doubles the last entry and takes the negative of that doubled entry as its color. A circle doubles one of the four entries and takes twice the resulting last entry as its color. When the word ends in a star, the corresponding four squares keep the circle rows and set the color to zero.</p>
+<p>The first table row gives the start for context. The four visits at ×6, ×58, ×87 and ×174 suffice to recognize the entire pattern. They use all three primes once, then leave out each prime in turn. The two original starts 393,588 and 1,786,284 agree everywhere below ×174.</p>
+</details>
+<noscript>Enable JavaScript to explore the grid counts in this page.</noscript>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ns="http://www.w3.org/2000/svg";
+function make(parent,tag,attrs){
+  const el=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+  parent.append(el);
+  return el;
+}
+const paint={pos:"#66efd2",neg:"#ff9eca",zero:"#ffce79"};
+const signed=x=>x<0?"−"+Math.abs(x):x>0?"+"+x:"0";
+const signs=["neg","zero","pos"];
+const visits=[[1,[0,0,0]],[6,[1,1,0]],[58,[1,0,1]],[87,[0,1,1]],[174,[1,1,1]]];
+const chooseColor=c=>signs[Math.sign(c)+1];
+const opposite=w=>[...w].map(c=>c==="1"?"0":"1").join("");
+function bins(w){
+  const v=[1];
+  for(const ch of w)if(ch==="1")v[v.length-1]*=3;else v.push(1);
+  return v;
+}
+const entries=[];
+function half(w,group){
+  const [x,y,z,u]=bins(w), base=[x,y,z,u];
+  function put(row,c,slot){
+    const type=chooseColor(c);
+    entries.push({w,group,row,c,slot,type,i:entries.length});
+  }
+  put([x,y,z,2*u],-2*u,0);
+  for(const silent of w.endsWith("1")?[false,true]:[false]){
+    for(let i=0;i<4;i++){
+      const r=base.slice();r[i]*=2;
+      put(r,silent?0:2*r[3],1+i+(silent?4:0));
+    }
+  }
+}
+let groups=0;
+for(let i=31;i>=0;i--){
+  const w=i.toString(2).padStart(5,"0")+"1";
+  if(w.split("1").length!==4)continue;
+  half(w,groups);half(opposite(w),groups);groups++;
+}
+function read(state,k){
+  const [x,y,z,u]=state.row, v=[x+k[0],y+k[1],z+k[2]];
+  const M=v.reduce((p,t)=>p*t,2*u), D=v.reduce((p,t)=>p*[0,1,-1][t%3],state.c);
+  return [(M+2*D)/3,(M-D)/3,D];
+}
+const pts=[[0,0],[-26,0],[0,-26],[26,0],[0,26],[-24,-24],[24,-24],[24,24],[-24,24]];
+const twins=[-2,4].map(c=>entries.findIndex(a=>a.c===c&&String(a.row)==="3,3,3,2"));
+let filter="all",selected=twins[0],mode="residual";
+function paintMark(a){
+  const start=read(a,[0,0,0])[2],v=mode==="start"?start:a.c;
+  a.type=chooseColor(v);
+  const g=a.node;
+  const caption="Grid "+(a.i+1)+", row "+a.row.join(", ")+", start "+signed(start)+", residual "+signed(a.c);
+  g.setAttribute("aria-label",caption);
+  g.querySelector("title").textContent=caption;
+  g.querySelector(".stone")?.remove();
+  const symbol={class:"stone",fill:paint[a.type],stroke:"#081827","stroke-width":1.3};
+  if(a.type==="neg")make(g,"path",{d:"M0 -10L10 0L0 10L-10 0Z",...symbol});
+  else if(a.type==="zero")make(g,"rect",{x:-6.5,y:-6.5,width:13,height:13,rx:2.3,...symbol});
+  else make(g,"circle",{r:7.5,...symbol});
+}
+function setMode(next){
+  mode=next;
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  for(const a of entries)paintMark(a);
+  const start=mode==="start";
+  for(const [k,symbol,label] of [["zero","■",start?"tied":"neutral"],["neg","◆","negative"],["pos","●","positive"]]){
+    const n=entries.filter(a=>a.type===k).length;
+    document.querySelector('[data-filter="'+k+'"]').textContent=symbol+" "+n+" "+label;
+  }
+  $("switch-note").textContent=start?
+    "135 start tied. Switch to Residual to see which 95 separate on a later visit.":
+    "40 stay tied at every visit. The 100 other grids split into 80 positive and 20 negative residuals.";
+  setFilter("all");pick(selected);
+}
+for(const b of document.querySelectorAll("[data-mode]"))b.onclick=()=>setMode(b.dataset.mode);
+const list=()=>entries.filter(a=>filter==="all"||a.type===filter);
+function nav(step,focus=false){
+  const choices=list(),ix=choices.findIndex(a=>a.i===selected);
+  pick(choices[(ix+step+choices.length)%choices.length].i,focus);
+}
+function key(e){
+  const steps={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1};
+  if(e.key in steps){e.preventDefault();nav(steps[e.key],true)}
+  if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(+e.currentTarget.dataset.i,true)}
+}
+for(let group=0;group<10;group++){
+  const branch=make($("petals"),"g",{transform:"rotate("+36*group+")"});
+  const line={fill:"none",stroke:"#46667e","stroke-width":1.3};
+  make(branch,"path",{d:"M0 -115V-263",...line});
+  for(const center of [158,236]){
+    make(branch,"circle",{cx:0,cy:-center,r:26,...line});
+    make(branch,"path",{d:"M-26 "+(-center)+"h52",...line});
+    if(center===236)make(branch,"path",{d:"M-24 -260L24 -212M24 -260L-24 -212",...line});
+  }
+  for(const a of entries.filter(e=>e.group===group)){
+    const [x,y]=pts[a.slot],center=a.w.endsWith("1")?236:158;
+    const g=make(branch,"g",{class:"mark","data-i":a.i,role:"button",tabindex:-1,
+      transform:"translate("+x+" "+(y-center)+") rotate("+(-36*group)+")"});
+    make(g,"title",{});
+    make(g,"circle",{r:12,fill:"transparent"});
+    make(g,"circle",{class:"wash",r:11.5,fill:"#061728",stroke:"#fff","stroke-width":2});
+    a.node=g;
+    g.addEventListener("click",()=>pick(a.i));
+    g.addEventListener("keydown",key);
+  }
+}
+function setFilter(f){
+  filter=f;
+  document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.filter===filter));
+  const count=list().length;
+  $("big").textContent=count;
+  $("big").setAttribute("fill",paint[f]||"#f4f7ff");
+  const start=mode==="start";
+  $("mid").textContent=({all:"whole grids",pos:"positive",zero:start?"tied":"neutral",neg:"negative"})[f];
+  $("small").textContent=start?({all:"5 differ at first",pos:"A − B = 108",zero:"95 later split",neg:"A − B = −54"})[f]:
+    ({all:"10 pairs × 14",pos:"20 words × 4",zero:"10 words × 4",neg:"6 choose 3"})[f];
+}
+function pick(i,focus=false){
+  const a=entries[i];selected=i;
+  if(filter!=="all"&&a.type!==filter)setFilter("all");
+  for(const b of entries){
+    b.node.classList.toggle("muted",filter!=="all"&&filter!==b.type);
+    b.node.classList.toggle("active",b.i===i);
+    b.node.setAttribute("tabindex",b.i===i?0:-1);
+    b.node.setAttribute("aria-pressed",b.i===i);
+  }
+  document.documentElement.style.setProperty("--sel",paint[a.type]);
+  $("index").textContent="Spoke "+(a.group+1)+" of 10   /   Grid "+(i+1)+" of 140";
+  const initial=read(a,[0,0,0])[2];
+  $("color").textContent=mode==="start"?"Start "+signed(initial):"Residual "+signed(a.c);
+  $("words").replaceChildren();
+  $("words").setAttribute("aria-label",[...a.w].map(v=>v==="1"?"star":"divider").join(", "));
+  [...a.w].forEach((v,j)=>{
+    const s=document.createElement("span");
+    s.className=(v==="1"?"star":"bar")+(j===5?" end":"");
+    s.textContent=v==="1"?"✦":"│";$("words").append(s);
+  });
+  $("row").innerHTML="Row <span class='chip'>("+a.row.join(", ")+")</span> &nbsp; · &nbsp; "+
+    (mode==="start"?"Residual "+signed(a.c):"Start "+signed(initial));
+  $("visits").replaceChildren();$("final").replaceChildren();
+  for(const [m,k] of visits){
+    const [A,B,D]=read(a,k),tr=document.createElement("tr");
+    for(const v of [m===1?"Start":"×"+m,A,B,signed(D)]){
+      const td=document.createElement("td");td.textContent=v;tr.append(td);
+    }
+    (m===174?$("final"):$("visits")).append(tr);
+  }
+  const first=[2,3,29].reduce((p,l,j)=>p*(a.row[j]%3===0?l:1),1);
+  const twin=twins.indexOf(i);
+  $("why").textContent=twin>=0?
+    "Start "+["393,588","1,786,284"][twin]+". It matches its twin at every permitted visit below ×174.":
+    !a.c?"The counts agree everywhere. No combination of these three primes will change that.":
+    initial*a.c<0?"One entry flips the sign. The start reads "+signed(initial)+" and the residual reads "+signed(a.c)+".":
+    first===1?"The counts already differ at the start. A later visit can hide the difference again.":
+    "The first nonzero difference occurs at ×"+first+". Every visit showing a difference is a multiple of "+first+".";
+  $("twin").textContent=twin>=0?"Show "+["1,786,284","393,588"][twin]:"The tied pair";
+  if(focus)a.node.focus({preventScroll:true});
+}
+$("reversal").onclick=()=>{
+  const flips=entries.filter(a=>read(a,[0,0,0])[2]*a.c<0);
+  const next=(flips.findIndex(a=>a.i===selected)+1)%flips.length;
+  pick(flips[next].i);
+};
+$("left").onclick=()=>nav(-1);
+$("right").onclick=()=>nav(1);
+$("twin").onclick=()=>pick(selected===twins[0]?twins[1]:twins[0]);
+$("flip").onclick=()=>{
+  const a=entries[selected];
+  pick(entries.findIndex(b=>b.w===opposite(a.w)&&b.slot===(a.slot>4?a.slot-4:a.slot)));
+};
+for(const b of document.querySelectorAll("[data-filter]")){
+  b.onclick=()=>{setFilter(b.dataset.filter);pick(list().some(a=>a.i===selected)?selected:list()[0].i)};
+}
+function approximate(){
+  const d=Number($("dim").value);
+  let c=1n,ratio=1;
+  for(let i=1;i<=d;i++){
+    c=c*BigInt(2*i-1)*2n/BigInt(i);
+    ratio*=(2*i-1)/(2*i);
+  }
+  const fmt=n=>String(n).length<13?n.toLocaleString("en-US"):String(n).length+" digits";
+  $("d").textContent=d.toLocaleString("en-US");
+  $("pi").textContent=(1/(d*ratio*ratio)).toFixed(9);
+  $("totals").textContent="Negative count "+fmt(c)+"  ·  Total "+fmt(BigInt(3*d+5)*c/2n);
+}
+$("dim").addEventListener("input",approximate);
+setMode(mode);approximate();
+</script>
+</body>
+</html>

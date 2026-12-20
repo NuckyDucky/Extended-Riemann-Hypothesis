@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Two visits · Prime cylinder</title>
+<style>
+:root{color-scheme:dark;--base:#061222;--ink:#f2f7fe;--mid:#b9cfe4;--line:#2f4863;--fill:#0c1d32;--one:#6ee9d7;--two:#ffc875;--three:#dfa6ff;--wire:#8ca9c6;--gap:clamp(15px,3.6vw,36px)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--base:#f7f9fc;--ink:#11253a;--mid:#39546e;--line:#bfd1e3;--fill:#eef4fa;--one:#006e63;--two:#934a00;--three:#7330ab;--wire:#547597}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:17px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:clamp(20px,5vw,60px) var(--gap)}
+header,.chooser,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+header span,.eyebrow{font:600 13px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
+h1{margin:.55em 0 .24em;line-height:1.09;font-size:clamp(34px,5vw,53px);font-weight:660;letter-spacing:-.04em}
+p{margin:0;color:var(--mid)}strong{color:var(--ink)}
+a{color:var(--one);text-underline-offset:.2em}
+button,select{font:inherit;font-weight:550;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:.55em .92em;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--two);outline-offset:4px}
+button:hover,select:hover{border-color:var(--ink)}
+button[aria-pressed=true]{color:var(--c,var(--one));border-color:currentColor;background:color-mix(in srgb,currentColor 10%,var(--base))}
+.group{display:flex;gap:6px;flex-wrap:wrap}
+.chooser{margin:27px 0 8px;align-items:flex-end}
+label,.cap{display:block;font-weight:550;font-size:15px;margin-bottom:7px}
+#answers{max-width:100%;min-width:192px}
+#position{font-size:16px;line-height:1.6}
+.chart{margin:19px 0 18px;background:var(--fill);border-radius:18px;padding:16px clamp(10px,3vw,26px)}
+#branch{display:block;width:100%;overflow:visible}
+.captions{display:flex;justify-content:space-between;align-items:center;color:var(--mid);font-size:15px}
+#status{display:block;text-align:center;font-size:clamp(16px,2vw,20px);font-weight:600;color:var(--ink);padding:8px 0 2px}
+.axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.axes button{display:grid;text-align:left;gap:8px;padding:clamp(10px,2vw,18px);color:var(--ink)}
+.axes button[aria-pressed=true]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--base))}
+.prime{display:flex;align-items:center;justify-content:space-between;color:var(--c);font-size:21px;font-weight:650}
+.step{color:var(--ink);font-size:18px;font-weight:500}
+.state{color:var(--mid);font-weight:400;font-size:15px}
+.tools{margin:18px 0 12px;gap:10px}
+.tools strong{font-size:19px}
+#best{background:var(--one);border-color:var(--one);color:var(--base)}
+footer{margin-top:24px;padding-top:15px;border-top:1px solid var(--line);color:var(--mid);font-size:15px}
+#reason{max-width:76ch}
+@media(max-width:620px){body{font-size:16px}.chooser>div{width:100%}.group button{flex:1;padding:.48em .55em}#answers{width:100%}.axes{gap:7px}.axes button{padding:10px 7px;gap:6px}.prime,.step{font-size:16px}.state{font-size:14px}.tools .group{width:100%}.tools .group button{flex:auto}.captions{font-size:14px}}
+@media(max-width:395px){.axes{grid-template-columns:1fr}.axes button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}.prime{min-width:58px;gap:4px}.state{min-width:64px;text-align:right}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Prime cylinder &nbsp; / &nbsp; Two visits</span><a href="../helix-slots/index.html">The two ellipses</a></header>
+<h1>Where should the helix turn?</h1>
+<p>Read one ellipse and keep its name hidden. The first count tells you which primes to try next.</p>
+<div class="chooser">
+  <div><span id="heightTitle" class="cap">Starting height</span><div class="group" id="heights" role="group" aria-labelledby="heightTitle">
+    <button data-height="220">220</button><button data-height="660">660</button><button data-height="1980">1,980</button>
+  </div></div>
+  <div><label for="answers">First count</label><select id="answers"></select></div>
+</div>
+<p id="position"></p>
+<section class="chart" aria-label="Possible counts from the same first reading">
+  <div class="captions"><span>First visit</span><span id="where">After one step</span></div>
+  <svg id="branch" role="img" aria-label="All possible readings"></svg>
+  <output id="status" aria-live="polite"></output>
+</section>
+<p class="cap">Axis factors &nbsp;·&nbsp; one plus the current exponent</p>
+<div class="axes" id="axes" role="group" aria-label="Prime factors for the second visit"></div>
+<div class="tools">
+  <strong id="multiplier"></strong>
+  <div class="group"><button id="stay">Stay here</button><button id="best">Take the shortest step</button></div>
+</div>
+<p id="reason"></p>
+<footer><span id="totals"></span><a href="../../../verification/liu-cylinder/research/hankel/HelixForward.md">Read the proof</a></footer>
+<noscript>This experiment uses JavaScript to enumerate the two ellipse counts.</noscript>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US");
+const primes=[2,3,29], inks=["var(--one)","var(--two)","var(--three)"];
+const visits={220:[[3,12,21],6980],660:[[12,27,42],44160],1980:[[42,51,57],1144800]};
+const chi=x=>[0,1,-1][x%3], product=xs=>xs.reduce((a,b)=>a*b,1);
+const divs=n=>Array.from({length:n},(_,i)=>i+1).filter(a=>n%a===0);
+function value(s,j) {
+  const y=s.x.map((v,i)=>v+j[i]);
+  const a=(2*s.r*product(y)+s.u*product(y.map(chi)))/3;
+  if(!Number.isSafeInteger(a)) throw Error("Expected an integer count");
+  return a;
+}
+function population(n) {
+  const traces=new Map();
+  for(const x of divs(n)) for(const y of divs(n/x)) for(const z of divs(n/x/y)){
+    const r=n/x/y/z;
+    for(const b of divs(r)) for(const side of [2,-1]) {
+      const u=side*2*b*chi(r/b);
+      traces.set([x,y,z,u].join(","),{x:[x,y,z],r,u});
+    }
+  }
+  return [...traces.values()];
+}
+let height,first,groups,active,bits,shortest,chosen;
+function configure(h) {
+  height=h;
+  const [j,initial]=visits[h];
+  first=j;groups=new Map();
+  const all=population(h/2);
+  for(const s of all){
+    const k=value(s,j);
+    if(!groups.has(k)) groups.set(k,[]);
+    const list=groups.get(k);
+    if(list.length && list[0].x.some((t,i)=>s.x[i]!==t)) throw Error("First visit failed");
+    list.push(s);
+  }
+  for(const b of $("heights").children) b.setAttribute("aria-pressed",Number(b.dataset.height)===h);
+  const options=[...groups.keys()].sort((a,b)=>a-b).map(k=>new Option(fmt(k),String(k)));
+  $("answers").replaceChildren(...options);
+  $("answers").value=String(initial);
+  $("position").textContent="First exponents  ("+j.join(", ")+")  along 2, 3 and 29.";
+  $("totals").textContent=fmt(all.length)+" traces across "+fmt(groups.size)+" different first counts.";
+  select(initial);
+}
+function select(k) {
+  chosen=k;
+  active=groups.get(k);
+  shortest=active[0].x.map((t,i)=>Number((t+first[i])%3===0));
+  bits=shortest.slice();
+  render();
+}
+const svg=(name,props,text)=>{
+  const el=document.createElementNS("http://www.w3.org/2000/svg",name);
+  for(const [k,v] of Object.entries(props)) el.setAttribute(k,v);
+  if(text!==undefined)el.textContent=text;
+  $("branch").appendChild(el);
+};
+function draw() {
+  const W=$("branch").clientWidth;
+  if(!W)return;
+  const pos=first.map((v,i)=>v+bits[i]);
+  const results=[...new Set(active.map(s=>value(s,pos)))].sort((a,b)=>a-b);
+  const H=Math.max(140,results.length*(W<460?31:34)+20);
+  const mid=H/2;
+  const font=Math.min(29,Math.max(15,W/19));
+  $("branch").setAttribute("height",H);
+  $("branch").replaceChildren();
+  const left=fmt(chosen),labels=results.map(fmt);
+  const offset=(s,f)=>s.length*f*0.62+12;
+  const rightFont=Math.min(font,23);
+  const x0=Math.min(W*.415,offset(left,font)),x1=Math.max(W*.585,W-offset(labels.at(-1),rightFont));
+  const t=(x,y,anchor,text,size)=>svg("text",{x,y,"text-anchor":anchor,"font-size":size,
+    fill:"var(--ink)","font-weight":"550","dominant-baseline":"central"},text);
+  t(0,mid,"start",left,font);
+  labels.forEach((v,i)=>{
+    const y=mid+(i-(labels.length-1)/2)*Math.min(46,(H-26)/labels.length);
+    const c=labels.length===1?"var(--wire)":"var(--one)";
+    svg("path",{d:"M"+x0+" "+mid+" C"+(W*.48)+" "+mid+" "+(W*.52)+" "+y+" "+x1+" "+y,
+      fill:"none",stroke:c,"stroke-linecap":"round","stroke-width":2.25});
+    svg("circle",{cx:x1,cy:y,r:3.8,fill:c});
+    t(W,y,"end",v,rightFont);
+  });
+  svg("circle",{cx:x0,cy:mid,r:4.4,fill:"var(--ink)"});
+  $("branch").setAttribute("aria-label",left+" leads to "+labels.join(" or "));
+  const n=active.length,m=results.length;
+  $("status").textContent=n===1?"The first reading already identifies this trace.":
+    m===n?"All "+n+" traces separate on this visit.":n+" traces still give the same count.";
+  $("where").textContent=bits.some(Boolean)?"Next visit":"Same location";
+}
+function render(){
+  const xs=active[0].x;
+  const masks=xs.map((t,i)=>t+first[i]+bits[i]);
+  for(const [i,b] of [...$("axes").children].entries()){
+    b.setAttribute("aria-pressed",bits[i]===1);
+    b.querySelector(".mark").textContent=bits[i]?"✓":"+";
+    b.querySelector(".step").textContent=bits[i]?(masks[i]-1)+" → "+masks[i]:masks[i]+"";
+    b.querySelector(".state").textContent=["Color off","Sign +","Sign −"][masks[i]%3];
+    b.setAttribute("aria-label","Multiply by "+primes[i]+". Axis factor "+masks[i]+(masks[i]%3?". Visible.":". Zero residue."));
+  }
+  const factor=product(primes.filter((_,i)=>bits[i]));
+  $("multiplier").textContent=factor===1?"No further turn":"Multiply by "+factor;
+  const want=primes.filter((_,i)=>shortest[i]);
+  $("reason").textContent=want.length
+    ?"A multiple of three erases the signed color. From the first visit, advance once on "+want.join(" and ")+". Each factor will then have a nonzero residue."
+    :"Each factor at the first visit already has nonzero remainder modulo three. The first count suffices.";
+  draw();
+}
+primes.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.style.setProperty("--c",inks[i]);
+  b.innerHTML='<span class="prime">× '+p+' <span class="mark"></span></span><span class="step"></span><span class="state"></span>';
+  b.onclick=()=>{bits[i]=1-bits[i];render()};
+  $("axes").appendChild(b);
+});
+for(const b of $("heights").children)b.onclick=()=>configure(Number(b.dataset.height));
+$("answers").onchange=e=>select(Number(e.target.value));
+$("stay").onclick=()=>{bits=[0,0,0];render()};
+$("best").onclick=()=>{bits=shortest.slice();render()};
+new ResizeObserver(()=>{if(active)draw()}).observe($("branch"));
+configure(660);
+</script>
+</body>
+</html>

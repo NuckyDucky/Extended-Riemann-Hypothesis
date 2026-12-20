@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { levels, measured, turn } from '../site/widgets/triple-helix/geometry.mjs';
 import { words, match, loops, parity, pairs, presets, totals } from '../site/widgets/cylinder-crossing/model.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -149,5 +150,39 @@ test('all 131072 oriented one-bit products agree with direct matrix multiplicati
       if (same) ++identical;
     }
     assert.deepEqual([tie, sameTotals, identical], [54720,32,0]);
+  }
+});
+
+
+test('triple helix uses the two integer counts at each doubling of 59', () => {
+  // An independent count using the original forms. Both forms are at
+  // least (x²+y²)/2, so this square contains all solutions.
+  for (const { n, A, B, D } of levels) {
+    const limit = Math.floor(Math.sqrt(2*n));
+    let a = 0, b = 0;
+    for (let x = -limit; x <= limit; x++) {
+      for (let y = -limit; y <= limit; y++) {
+        if (x*x + x*y + 6*y*y === n) a++;
+        if (2*x*x + x*y + 3*y*y === n) b++;
+      }
+    }
+    assert.deepEqual([A, B, D], [a, b, a-b]);
+  }
+  assert.equal(measured.length, 7);
+  for (const [k, [x, y]] of measured.entries()) {
+    const { n, A, B, D } = levels[k];
+    assert.equal(n, 59*2**k);
+    assert.equal(D + levels[k+1].D + levels[k+2].D, 0);
+    if (k >= 3) assert.deepEqual([A,B], [levels[k-3].A+4,levels[k-3].B+4]);
+    assert.ok(Math.abs(x*x+y*y-1) < 1e-12);
+    for (let j = 0; j < 3; j++) {
+      const [u,v] = turn(k,j);
+      const [mx,my] = measured[(k+j)%3];
+      assert.ok(Math.hypot(u-mx,v-my) < 1e-12);
+    }
+  }
+  for (let k = 0; k < 6; k++) {
+    const [x,y] = turn(k,0), [u,v] = turn(k+1,0);
+    assert.ok(Math.abs(x*v-y*u + Math.sqrt(3)/2) < 1e-12);
   }
 });

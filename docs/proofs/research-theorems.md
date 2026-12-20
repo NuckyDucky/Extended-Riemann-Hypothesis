@@ -125,6 +125,65 @@ At the $829$ switch I can calculate with all three corners using exact integer q
 
 The same local coefficient is $(1+\mathrm{sgn}\thinspace g)-t(g)t(g^{-1})=-t(g)$ for the standard character $t$; the identity also applies to unramified powers. In a larger Galois field the regular action supplies its own count of fixed slots: the full group order for the identity and zero otherwise. The tensor identity identifies the weight, while the area estimate concerns its distribution over actual primes. Likewise one can separate the two signs of every partner $p^e q$ from prime marks through $x$ at any finite depth $t$ by choosing a power-of-two modulus at most $2(x^{t+1}+x)$. This separation holds even in the window with a positive join at 829. The estimates still needed for a determinant concern local divisibility and the size of that same nonzero minor. [Tensor weight](../../validation/prime-cylinder/CylinderTensorWeight.lean) · [Finite partner separation](../../validation/prime-cylinder/CylinderPartnerMarks.lean)
 
+### One split-prime tent at every power
+
+For the splitting field $W$ of $x^3-x-1$, I give both of Liu's intervals the identity label. Their heights $1,e^{t/2}$ give energy $2$. I keep only the first powers of completely split primes. With fixed $0<\beta\le1/10$, Liu's tent $H_\beta$ and an admissible cutoff $K\ge23$, my centered reading is
+
+$$
+A(t)=\sum_{p>K,\ p\text{ split}}\frac{\log p}{\sqrt p}H_\beta(t-\log p)
+ -\frac{\beta(1-e^{-\beta})}{6}e^{t/2}.
+$$
+
+I sample at $X=am^q$ for any fixed real $a,q>0$ and any fixed progression $m\equiv r\pmod d$, $d\ge1$. Put
+
+$$
+B_\pm(M)=\sum_{\substack{M\le m\le M(\log M)^{4/q}\\m\equiv r\pmod d}}
+ \frac{(\pm A(\log(am^q)))_+}{m},\qquad J(M)=\min(B_+(M),B_-(M)).
+$$
+
+For each $B=B_+,B_-,J$ I obtain
+
+$$
+\lim_{M\to\infty}\frac{\log(1+B(M))}{\log M}=q\alpha_W,\qquad
+\alpha_W=\sup_{\zeta_W(\rho)=0,\ 0<\Re\rho<1}(\Re\rho-1/2).
+$$
+
+Thus Dedekind RH for $W$ is equivalent to $J(M)\le M^\varepsilon$ for arbitrarily large $M$ for each $\varepsilon>0$. **Proving this bound independently remains open.**
+
+My [written proof](../../verification/liu-cylinder/research/hankel/CylinderPair.md) uses the [short-window argument](../../verification/liu-cylinder/research/prime-lists/ShortWindows.md), a Hölder estimate from Liu's equation (22) (Hexagon 2612.02665v2, p. 45) and the [earlier sampling argument](../../verification/liu-cylinder/research/prime-lists/IntegerRuns.md). Lean 4.37 checks the [energy and finite tent identities](../../verification/liu-cylinder/research/hankel/CylinderPair.lean) and the [ellipse and paint readings](../../verification/liu-cylinder/research/hankel/CylinderPairPaint.lean). I use [Serre's splitting law](../../verification/liu-cylinder/research/hankel/FullTurn.md) and prove the growth limits in writing.
+
+In a [separate direct estimate](../../verification/liu-cylinder/research/hankel/CylinderCell.md), I fit the slope on the overlapping blocks $[2^j,2^{j+2})$. Assuming the ordinary prime number theorem for the chosen weights and a polylogarithmic bound on every sufficiently late fitted loss, point samples suffice through fourth powers. Keeping the [signed cell integral](../../verification/liu-cylinder/research/hankel/TentCellRow.lean) instead extends the written implication through sixth powers. Lean checks [the local cancellation](../../verification/liu-cylinder/research/hankel/TentAverage.lean), given the local bounds. The needed estimate on fitted losses remains open.
+
+### Signed prefix areas
+
+For a [second direct test](../../verification/liu-cylinder/research/hankel/CylinderMoments.md) I keep signed integrals over each cell. A prefix records its mass $X_i$ and reading $Y_i$. The index $i$ specifies both the endpoint and the coordinate retained. Lean checks that the smallest possible worst error is
+
+$$
+\min_b\max_i|Y_i-bX_i|=\max_{i,j}\frac{|X_iY_j-Y_iX_j|}{X_i+X_j}.
+$$
+
+A [maximizing pair](../../verification/liu-cylinder/research/hankel/PrefixFit.lean) gives the unique best slope. The numerator is the absolute value of one quaternion coordinate. The pair may depend on the row. The [full real endpoint](../../verification/liu-cylinder/research/hankel/MomentPrefix.lean) gives error within a factor of two in a single pass. Assuming a polylogarithmic bound on the optimum on **every** sufficiently late dyadic row $[M,4M)$ and the ordinary density, the [four projections](../../verification/liu-cylinder/research/hankel/TentQuaternion.lean) and [polynomial error estimates](../../verification/liu-cylinder/research/hankel/MomentProjection.lean) give a written transfer through powers $6,8,10,12$ when retaining one, two, three or four coordinates respectively. The logarithmic exponent stays fixed.
+
+For the split class the earlier two-sign estimate gives the real prefix test alone logarithmic exponent $s\alpha$ on $[M,M(\log M)^{4/s})$. On the shorter dyadic rows I obtain the same **limsup**. These are written results. The arithmetic upper bound for the maximizing area is open.
+
+### A fixed compact window
+
+For $1<\rho\le e^{1/10}$ I use [eight fixed translates](../../verification/liu-cylinder/research/hankel/CylinderSlice.md) of Liu's smooth weight. Only $X<p<\rho^7 X$ contributes. Under convergence and the ordinary limits of individual increments, [Lean checks](../../verification/liu-cylinder/research/hankel/LiuSliceBudget.lean) that a continuous bound for this one sum gives a bound uniform in every dilation, with the same logarithmic power. It also checks the converse and the [fifth-power edge identity](../../verification/liu-cylinder/research/hankel/LiuSliceEdge.lean).
+
+The written sampling proof uses six neighboring readings. The interpolation error comes entirely from primes crossing eight short intervals. This gives the direct comparison on $X=a_0 m^s$ for $0<s\le12$. A separate written argument for the completely split primes gives both signed growth exponents $s\alpha$ on long rows for every fixed $s>0$. The [finite check](../../verification/liu-cylinder/research/hankel/check_slice.py) isolates four crossing primes in a row with 41 split primes. The all-late arithmetic bound is open.
+
+The [folded window](../../verification/liu-cylinder/research/hankel/CylinderSlice.md#folding-the-seven-strips) compares the strips at the same phase. [Lean checks](../../verification/liu-cylinder/research/hankel/LiuSliceConvex.lean) that the six weights are nonnegative and have constant total mass. For $\rho=16/15$ that mass is exactly $22351/729000000$. After normalization a linear profile gives its slope at every phase. Bounding the signed changes of the actual prime measures is a separate arithmetic problem.
+
+### The divisor cut and the two ellipses
+
+One more difference of the compact window gives a profile $J$ with two vanishing moments. [The composite calculation](../../verification/liu-cylinder/research/hankel/CylinderComposite.md) recovers five times the split-prime reading from a sum on integers having at least two distinct prime factors, up to bounded additive error. Every prime factor in that sum is below the left endpoint of the window.
+
+[The logarithmic coefficient](../../verification/liu-cylinder/research/hankel/EllipseLogPaint.lean) uses $w^2=0$. The product of two painted inverse convolutions at coprime integers greater than one vanishes. [The weighted identity](../../verification/liu-cylinder/research/hankel/EllipseComposite.lean) then holds for arbitrary finite weights and any cut below the support. [The principal ellipse](../../verification/liu-cylinder/research/hankel/EllipseSquareWeight.lean) has exactly two additional points at $p^2$ relative to $p$ for every prime except $23$. At $23$ both counts equal two.
+
+Lean checks those finite statements. The plane quadrature and the bounded remainder are written arguments. A uniform upper bound for the remaining signed sum is open.
+
+The [rotation calculation](../../verification/liu-cylinder/research/hankel/Rotation.md) recovers the growth exponent by a finite sum of squares. I can use [ordinary integers and first-power split primes](../../verification/liu-cylinder/research/hankel/IntegerRotation.md) for this statistic. With $T=4R^2$, the [sharper comparison](../../verification/liu-cylinder/research/hankel/RotationMean.md) gives an unconditional vector error $O((\log R)/R^2)$. Counting the forced double occurrences in the standard factor gives $\liminf R^3\mathcal S(4R^2)/\log R\ge5/8$. The matching order of magnitude from above uses the critical line for $W$. These are written proofs with [finite checks](../../verification/liu-cylinder/research/hankel/s3-height/rotation_mean.py).
+
 ## All number fields
 
 **The weighted-disk criterion.** For a number field $K$, AxiomMath's mixed theta continuation gives a completed reading $F_K$ with the same zeros as $\zeta_K$ in the open strip. A holomorphic weight $W$ can turn nonvanishing into a sign test. For example, with holomorphic reference $B$ nonzero on the disk, use $WF_K/B=WF_K\overline B/|B|^2$; a uniform negative imaginary numerator and an upper bound for $|B|$ give a negative margin for the quotient. Equivalently one can certify a negative boundary directly. At each of the rational sample points $v$ ($m>0$ subdivisions per quarter), it is enough to prove

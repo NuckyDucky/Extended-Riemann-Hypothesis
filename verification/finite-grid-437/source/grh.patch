@@ -1,0 +1,578 @@
+--- a/Lib/General/LinearAlgebra/Base.lean
++++ b/Lib/General/LinearAlgebra/Base.lean
+@@ -117 +117,2 @@
+-  fromBlocks 1 0 0 1 = (1 : Matrix (m ⊕ n) (m ⊕ n) R) := by simp [← ext_iff, one_apply]
++  fromBlocks 1 0 0 1 = (1 : Matrix (m ⊕ n) (m ⊕ n) R) := by
++    simpa only [one_classical] using (Matrix.fromBlocks_one (l := m) (m := n) (α := R))
+--- a/Lib/General/Analysis/ZpowSum.lean
++++ b/Lib/General/Analysis/ZpowSum.lean
+@@ -62,0 +63,8 @@
++private theorem continuousSMulRealNormed {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
++    ContinuousSMul ℝ E := inferInstance
++
++section
++local instance {I : Type*} [Fintype I] : ContinuousSMul ℝ (EuclideanSpace ℂ I) :=
++  continuousSMulRealNormed
++
++set_option synthInstance.maxHeartbeats 120000 in
+@@ -81,0 +90,2 @@
++end
++
+@@ -86 +96 @@
+-    : ∃ o : A →ₐ[k] k, J ≤ RingHom.ker o := have ⟨m, _, j⟩ := J.exists_le_maximal n
++    : ∃ o : A →ₐ[k] k, J ≤ RingHom.ker o.toRingHom := have ⟨m, _, j⟩ := J.exists_le_maximal n
+--- a/Lib/General/NumberTheory/Embeddings.lean
++++ b/Lib/General/NumberTheory/Embeddings.lean
+@@ -20 +20,4 @@
+-  (P.map_map ..).rec ((IsAlgClosed.splits _).roots_map _)
++  by
++    have h : conjugate σ = (starRingEnd ℂ).comp σ := RingHom.ext fun x ↦ conjugate_coe_eq σ x
++    rw [h, ← Polynomial.map_map]
++    exact (IsAlgClosed.splits (P.map σ)).roots_map (starRingEnd ℂ)
+--- a/Lib/General/NumberTheory/QuadField.lean
++++ b/Lib/General/NumberTheory/QuadField.lean
+@@ -77 +77 @@
+-  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C
++  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C _
+--- a/Lib/General/Analysis/OstrowskiTaussky.lean
++++ b/Lib/General/Analysis/OstrowskiTaussky.lean
+@@ -34 +34,4 @@
+-  q) := by simp [rootCoeffEval, ← coeff_map, Polynomial.map_multiset_prod, RingHom.eq_intCast']; rfl
++  q) := by
++  unfold rootCoeffEval
++  rw [MvPolynomial.map_aeval, MvPolynomial.aeval_eq_eval₂Hom]
++  simp [← coeff_map, Polynomial.map_multiset_prod, RingHom.eq_intCast']
+@@ -93 +96 @@
+-  simpa using (PiLp.norm_apply_le ..).trans (A.l2_opNorm_mulVec (.single j 1))
++  simpa using (PiLp.norm_apply_le _ i).trans (A.l2_opNorm_mulVec (Pi.single j 1))
+--- a/Lib/General/Groups/ValuationPair.lean
++++ b/Lib/General/Groups/ValuationPair.lean
+@@ -154 +154,9 @@
+-  (by use! fun k ↦ of (⟨_, (mem_intGL.1 k.2).1 · ·⟩) <;> aesop (add simp mul_apply)))
++  (by
++    use! fun k ↦ of (⟨_, (mem_intGL.1 k.2).1 · ·⟩)
++    · apply Matrix.map_injective O.subtype_injective
++      exact (Matrix.map_one O.subtype (map_zero _) (map_one _)).symm
++    · intro x y
++      apply Matrix.map_injective O.subtype_injective
++      exact (Matrix.map_mul (f := O.subtype)
++        (L := of fun i j ↦ ⟨_, (mem_intGL.1 x.2).1 i j⟩)
++        (M := of fun i j ↦ ⟨_, (mem_intGL.1 y.2).1 i j⟩)).symm))
+--- a/Lib/General/LinearAlgebra/ValuedMatrix.lean
++++ b/Lib/General/LinearAlgebra/ValuedMatrix.lean
+@@ -16 +16,2 @@
+-    simp [aeval_def, eval₂_map, eval₂, commutes, starRingEnd_apply, sum]
++    simp [aeval_def, eval₂, commutes, starRingEnd_apply, sum,
++      Polynomial.support_map_of_injective q (f := starRingEnd R) star_injective]
+--- a/Lib/Adelic/Adeles/AdeleTopology.lean
++++ b/Lib/Adelic/Adeles/AdeleTopology.lean
+@@ -37,2 +37,6 @@
+-lemma card_ResField : .card (ResField w) = w.q := card_congr
+-    (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).1 ▸ by rcongr; simp
++lemma card_ResField : .card (ResField w) = w.q := by
++  have h : RingHom.ker (algebraMap (𝓞 E) (ResField w)) = w.1 := by
++    ext x
++    exact algebraMap_ResField_eq_zero
++  rw [FinPlace.q, Ideal.absNorm_eq_natCard, ← h]
++  exact card_congr (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).symm.toEquiv
+@@ -41 +45 @@
+-  finite_of_card_ne_zero (by simp [card_ResField])
++  finite_of_card_ne_zero (by rw [card_ResField]; exact (FinPlace.q_bounds w).2.1)
+@@ -65,0 +70,3 @@
++private lemma coe_Ô_eq : (Ô E : Set (𝔸f E)) = {x | ∀ w : FinPlace E, x w ∈ LocInt w} :=
++  Set.ext fun x ↦ mem_Ô (x := x)
++
+@@ -67,2 +74,5 @@
+-    IsCompact (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr ((range_structureMap ..).subst
+-    (isCompact_range (X := ∀ w, LocInt w) isEmbedding_structureMap.continuous))
++    IsCompact (Ô E : Set (𝔸f E)) := by
++  rw [coe_Ô_eq]
++  exact (range_structureMap (fun w : FinPlace E ↦ LocField w) (fun w ↦ (LocInt w).carrier)
++    (𝓕 := Filter.cofinite)).subst (isCompact_range (X := ∀ w : FinPlace E, LocInt w)
++      isEmbedding_structureMap.continuous)
+@@ -70 +80,3 @@
+-lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr (isOpen_forall_mem out)
++lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := by
++  rw [coe_Ô_eq]
++  exact isOpen_forall_mem out
+--- a/Lib/Adelic/Adeles/AdeleIdempotent.lean
++++ b/Lib/Adelic/Adeles/AdeleIdempotent.lean
+@@ -71,2 +71,3 @@
+-@[simp] lemma q_star : (star w).q = w.q :=
+-  Nat.card_congr (quotientEquiv _ _ _ (comap_symm starRingAut)).1.symm
++@[simp] lemma q_star : (star w).q = w.q := by
++  rw [FinPlace.q, FinPlace.q, Ideal.absNorm_eq_natCard, Ideal.absNorm_eq_natCard]
++  exact Nat.card_congr (quotientEquiv _ _ _ (comap_symm starRingAut)).1.symm
+--- a/Lib/General/Measure/SubgroupIntegral.lean
++++ b/Lib/General/Measure/SubgroupIntegral.lean
+@@ -62 +62,3 @@
+-  split; simp [setIntegral_congr_fun ho.measurableSet ‹_›]; by_contra
++  split
++  · simp [setIntegral_congr_fun ho.measurableSet ‹_›, Set.univ_inter]
++  by_contra
+--- a/Lib/DiscreteSeries/CuspKernel/CircleMean.lean
++++ b/Lib/DiscreteSeries/CuspKernel/CircleMean.lean
+@@ -35 +35 @@
+-  Measurable j := by fun_prop) : IsBoundedMeasurable (F <| j ·) := ⟨by fun_prop, h.2.imp (by tauto)⟩
++  Measurable j := by fun_prop) : IsBoundedMeasurable (F <| j ·) := ⟨by fun_prop, h.2.imp (fun _ b y ↦ b (j y))⟩
+@@ -93,0 +94,28 @@
++private lemma iterate_eq_zero_of_semiconj {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
++    (U S : V →L[ℂ] V) {n : ℕ} (h0 : 0 < n) (w : ‖1 - U‖ ≤ 1 / 2)
++    (hsem : SemiconjBy U S (exp ((↑n)⁻¹ * Real.pi * -I) • S)) (v : V) :
++    S^[n] v = 0 := by
++  have hp (c : ℂ) (k : ℕ) : (c • S) ^ k = c ^ k • (S ^ k) := by
++    induction k with
++    | zero => simp
++    | succ k ih =>
++      rw [pow_succ, ih, pow_succ, pow_succ]
++      ext x
++      change c ^ k • (S ^ k) (c • S x) = (c ^ k * c) • (S ^ k) (S x)
++      rw [map_smul, mul_smul]
++  have hpow : (exp ((↑n)⁻¹ * Real.pi * -I) • S) ^ n = -(S ^ n) := by
++    have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast h0.ne'
++    rw [hp, ← exp_natCast_mul,
++      show (n : ℂ) * ((↑n)⁻¹ * Real.pi * -I) = -(Real.pi * I) by field_simp,
++      exp_neg, exp_pi_mul_I, inv_neg, inv_one, neg_one_smul]
++  have hanti := (hsem.pow_right n).eq
++  rw [hpow] at hanti
++  have key : (1 - U) * S ^ n + S ^ n * (1 - U) = S ^ n + S ^ n := by
++    rw [sub_mul, one_mul, hanti, neg_mul, mul_sub, mul_one]
++    abel
++  have h := norm_add_le_of_le (norm_mul_le_of_le w (refl ‖S ^ n‖)) (norm_mul_le_of_le (refl ‖S ^ n‖) w)
++  rw [key, ← two_smul ℂ (S ^ n), norm_smul, Complex.norm_two] at h
++  have hz : S ^ n = 0 := norm_le_zero_iff.mp (by linarith)
++  exact (pow_apply_eq_iterate S n v).symm.trans (DFunLike.congr_fun hz v)
++
++set_option maxHeartbeats 7200000 in
+@@ -106 +134 @@
+-  Subgroup _) (k : IsIdempotentKernel e) (hℓ : Integrable fun g ↦ ‖e g‖ * ℓ g) (hH : Continuous H)
++  Subgroup (G × ℂˣ)) (k : IsIdempotentKernel e) (hℓ : Integrable fun g ↦ ‖e g‖ * ℓ g) (hH : Continuous H)
+@@ -111 +139 @@
+-  choose hi hd using fun {k} (hk : Integrable k) (f : G →ᵇ ℂ) x ↦
++  choose hi hd using fun {k : G → ℂ} (hk : Integrable k) (f : G →ᵇ ℂ) x ↦
+@@ -117 +145 @@
+-    simp [mul_left_comm]⟩ : _ →ₗ[ℂ] _).mkContinuous _ (norm_le_of_nonempty.2 <| hd he ·)
++    simp [mul_left_comm]⟩ : (G →ᵇ ℂ) →ₗ[ℂ] (G →ᵇ ℂ)).mkContinuous _ (norm_le_of_nonempty.2 <| hd he ·)
+@@ -136,4 +164,6 @@
+-  have := by simpa [((by ext; simp [U, S, T, ← integral_const_mul, *, hP _ ha, add_mul, exp_add, m,
+-    circleMap, mul_left_comm] : SemiconjBy U S (exp ((↑n)⁻¹ * Real.pi * -I) • S)).pow_right
+-    n).eq, mul_sub, smul_pow, ← exp_nat_mul, h0.ne', field, mul_two, SameRay.rfl.norm_add] using
+-    norm_add_le_of_le (norm_mul_le_of_le w (refl ‖S ^ n‖)) (norm_mul_le_of_le le_rfl w)
++  have hsem : SemiconjBy U S (exp ((↑n)⁻¹ * Real.pi * -I) • S) := by
++    ext
++    simp [U, S, T, ← integral_const_mul, *, hP _ ha, add_mul, exp_add, m,
++      circleMap, mul_left_comm]
++  have this (g : G →ᵇ ℂ) (h : g ∈ p) : S^[n] ⟨g, h⟩ = 0 :=
++    iterate_eq_zero_of_semiconj U S h0 w hsem _
+--- a/Lib/Adelic/QuotientMeasure/Packing.lean
++++ b/Lib/Adelic/QuotientMeasure/Packing.lean
+@@ -133,4 +133,7 @@
+-    .elim (by simp [count, integral_sum_measure ‹_›, integrable_count_iff.1 · |>.of_norm]; tauto)
+-    (integral_rpow_neg_le_of_layers A (e := 1) (ν := @count I ⊤) (V := 1) h1 (by
+-    simp_intro .. [count_apply]; grw [encard_le_of_separated hm _ (by tauto) (by grw [hu]; bound)]
+-    gcongr; grind; bound) c nofun)
++    .elim (by simp [count, integral_sum_measure ‹_›, integrable_count_iff.1 · |>.of_norm])
++    (integral_rpow_neg_le_of_layers A (e := 1) (K := 1 + 2 * R / m) (d := finrank ℝ V)
++    (ν := @count I ⊤) (V := 1) h1 (by
++    simp_intro t ht [count_apply]
++    grw [encard_le_of_separated (f := f) (R := R * t) hm (by bound)
++      (fun _ _ _ _ h ↦ hf h) (fun i hi ↦ (hu i).trans (mul_le_mul_of_nonneg_left hi hR))]
++    gcongr; grind) c nofun)
+--- a/Lib/Adelic/QuotientMeasure/Unimodular.lean
++++ b/Lib/Adelic/QuotientMeasure/Unimodular.lean
+@@ -187,0 +188,2 @@
++open scoped Pointwise
++
+@@ -190 +192 @@
+-    congr($(by simp [union_comm]) • _)⟩
++    congr($(by simp [union_comm, inv_inv]) • _)⟩
+@@ -207 +209 @@
+-    simpa [lintegral_mul_right_eq_self, h.inv, mul_comm (μ _)] using
++    simpa [lintegral_mul_right_eq_self, h.inv, mul_comm (μ _), inv_inv, Set.univ_inter] using
+--- a/Lib/General/Analysis/FundamentalDomain.lean
++++ b/Lib/General/Analysis/FundamentalDomain.lean
+@@ -80 +80 @@
+-      ← norm_pos_iff, ← inv_eq_conj]))))).hasSum_repr (toLp 2 _ ℂ ⟨_, hF.continuous_out⟩))) x
++      ← norm_pos_iff, ← inv_eq_conj]))))).hasSum_repr (toLp 2 _ ℂ ⟨_, hF.continuous_out⟩))) (x : B ⧸ B₀)
+--- a/Lib/Adelic/Adeles/RationalPoints.lean
++++ b/Lib/Adelic/Adeles/RationalPoints.lean
+@@ -77 +77 @@
+-  (measurable_one.indicator m)).trans (by aesop))⟩ ⟨C, c, (h · |>.rec (by tauto))⟩
++  (measurable_one.indicator m)).trans (by aesop (add simp Set.univ_inter)))⟩ ⟨C, c, (h · |>.rec (by tauto))⟩
+--- a/Lib/General/Analysis/HolomorphicIntegral.lean
++++ b/Lib/General/Analysis/HolomorphicIntegral.lean
+@@ -26,0 +27,24 @@
++
++private lemma contractIntegral_apply {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [R1Space X]
++    [TopologicalSpace Y] [CompactSpace Y] [R1Space Y] [MeasurableSpace Y] [BorelSpace Y]
++    (ν : Measure Y) [IsFiniteMeasure ν] (u : C(X × Y, ℂ)) (x : X) :
++    contractSndCLM (X := X) (Y := Y) (R := ℂ)
++      (toCLMEquiv.symm (strongIntegral ν (evalCLM ℂ))) u x =
++      ∫ y, u (x, y) ∂ν :=
++  strongIntegral_eval ν (u.curry x)
++
++private lemma cauchy_scalar_integral {c w : ℂ} {r : ℝ} (φ : ℂ → ℂ)
++    (hf : DifferentiableOn ℂ φ (closedBall c r)) (hw : w ∈ ball c r) :
++    (∫ θ in Icc 0 (2 * π), (circleMap c r θ - w)⁻¹ *
++      ((circleMap c r θ - c) * I * φ (circleMap c r θ) / (2 * π * I))) = φ w := by
++  have h := hf.circleIntegral_sub_inv_smul hw
++  rw [circleIntegral_def_Icc] at h
++  calc
++    _ = (∫ θ in Icc 0 (2 * π), deriv (circleMap c r) θ •
++        ((circleMap c r θ - w)⁻¹ • φ (circleMap c r θ))) / (2 * π * I) := by
++      rw [← integral_div]
++      refine setIntegral_congr_fun measurableSet_Icc ?_
++      intro θ _
++      simp only [smul_eq_mul, deriv_circleMap, circleMap_sub_center]
++      ring
++    _ = φ w := by rw [h, smul_eq_mul]; field_simp
+@@ -41,12 +65,53 @@
+-  refine (i (f := fun x q ↦ u (e p).1 q * .I * f (e.symm (q.2, x)) q.1 / (2 * π * .I)) (.mono
+-    (ball_mem_nhds _ o) fun x h k ↦ (s (max_le k.2.2.le h.le) _).imp (by fun_prop) (by fun_prop))
+-    (by simp)).elim fun H ⟨a, g⟩ ↦ ⟨_, ((contractSndCLM (strongIntegral ((volume.restrict (.Icc 0
+-    (2 * π))).map (⟨_, circleMap_mem_sphere _ o.le ·⟩)) (evalCLM ℂ))).analyticAt _).comp (((((
+-    analyticOnNhd_inverse _ (U (by simpa))).comp (by fun_prop)).comp analyticAt_fst).mul (a.comp
+-    analyticAt_snd)).comp (e.analyticAt _)), .mono (e.continuousAt (prod_mem_nhds (ball_mem_nhds _
+-    o) (g.and (ball_mem_nhds _ o)))) fun y ⟨w, g, x⟩ ↦ ?_⟩
+-  ext; erw [strongIntegral_eval, integral_map] <;> try fun_prop
+-  simpa [circleIntegral_def_Icc, g, u, integral_div, mul_left_comm, field, mul_div,
+-    eq_inv_of_mul_eq_one_left congr($(Ring.inverse_mul_cancel _ (U w)) _)] using
+-    DifferentiableOn.circleIntegral_sub_inv_smul (fun z h ↦ (@s (z, _) (max_le h x.le)
+-    _).2.comp_differentiableWithinAt z (by fun_prop)) w
++  let D (x : ULift (Fin n → ℂ)) (q : K × sphere (e p).1 r) :=
++    u (e p).1 q * I * f (e.symm (q.2, x)) q.1 / (2 * π * I)
++  have hd : ∀ᶠ x in nhds (e p).2, ∀ q, ContinuousAt D.uncurry (x, q) ∧
++      DifferentiableAt ℂ (D · q) x := by
++    refine .mono (ball_mem_nhds _ o) ?_
++    intro x hx q
++    obtain ⟨hc, hdiff⟩ := @s (q.2, x) (max_le q.2.2.le hx.le) q.1
++    constructor
++    · let φ (v : ULift (Fin n → ℂ) × (K × sphere (e p).1 r)) :=
++        (e.symm (v.2.2, v.1), v.2.1)
++      have cp : Continuous φ := by unfold φ; fun_prop
++      have c := hc.comp (f := φ) (x := (x, q)) cp.continuousAt
++      have c₀ : ContinuousAt (fun v : ULift (Fin n → ℂ) × (K × sphere (e p).1 r) ↦
++          u (e p).1 v.2 * I) (x, q) :=
++        ((u (e p).1).continuous.comp continuous_snd).continuousAt.mul continuousAt_const
++      exact (c₀.mul c).div_const (2 * π * I)
++    · have dd : DifferentiableAt ℂ (fun a ↦ e.symm (q.2, a)) x := by fun_prop
++      unfold D
++      simp only [div_eq_mul_inv]
++      exact ((hdiff.comp x dd).const_mul (u (e p).1 q * I)).mul_const (2 * π * I)⁻¹
++  obtain ⟨H, a, g⟩ := i (f := D) (p := (e p).2) hd (by simp)
++  let ν : Measure (sphere (e p).1 r) := (volume.restrict (Icc 0 (2 * π))).map
++    (fun θ ↦ ⟨circleMap (e p).1 r θ, circleMap_mem_sphere _ o.le θ⟩)
++  let B : C(K × sphere (e p).1 r, ℂ) →L[ℂ] C(K, ℂ) :=
++    contractSndCLM (X := K) (Y := sphere (e p).1 r) (R := ℂ)
++      (toCLMEquiv.symm (strongIntegral ν (evalCLM ℂ)))
++  have hu : AnalyticAt ℂ u (e p).1 := by unfold u; fun_prop
++  have hi : AnalyticAt ℂ Ring.inverse (u (e p).1) :=
++    analyticOnNhd_inverse (𝕜 := ℂ) (A := C(K × sphere (e p).1 r, ℂ)) _ (U (by simpa))
++  refine ⟨fun y ↦ B (Ring.inverse (u (e y).1) * H (e y).2),
++    (B.analyticAt _).comp ((((hi.comp hu).comp analyticAt_fst).mul
++      (a.comp analyticAt_snd)).comp (e.analyticAt _)), ?_⟩
++  refine .mono (e.continuousAt (prod_mem_nhds (ball_mem_nhds _ o)
++    (g.and (ball_mem_nhds _ o)))) fun y ⟨w, g, x⟩ ↦ ?_
++  funext k
++  dsimp only [B]
++  rw [contractIntegral_apply]
++  unfold ν
++  rw [integral_map] <;> try fun_prop
++  let φ (z : ℂ) := f (e.symm (z, (e y).2)) k
++  have hdφ : DifferentiableOn ℂ φ (closedBall (e p).1 r) := by
++    intro z hz
++    have dd : DifferentiableAt ℂ (fun a ↦ e.symm (a, (e y).2)) z := by fun_prop
++    exact ((@s (z, (e y).2) (max_le hz x.le) k).2.comp z dd).differentiableWithinAt
++  have hinv (q : K × sphere (e p).1 r) :
++      (Ring.inverse (u (e y).1)) q = (u (e y).1 q)⁻¹ :=
++    eq_inv_of_mul_eq_one_left congr($(Ring.inverse_mul_cancel _ (U w)) q)
++  have heval : φ (e y).1 = f y k := by simp [φ]
++  refine Eq.trans ?_ ((cauchy_scalar_integral φ hdφ w).trans heval)
++  refine setIntegral_congr_fun measurableSet_Icc ?_
++  intro θ _
++  simp only [ContinuousMap.mul_apply, hinv, g, D, u, ContinuousMap.sub_apply,
++    ContinuousMap.smul_apply, ContinuousMap.one_apply, ContinuousMap.coe_mk, smul_eq_mul, mul_one, φ]
+@@ -72,2 +137,12 @@
+-  HasFDerivAt (𝕜 := ℂ) (P.eval ·) (∑ i, (P.pderiv i).eval x • .proj i) x := by apply
+-  P.induction_on <;> simp [add_smul, mul_smul, ← smul_sum, apply_ite] <;> fun_prop
++  HasFDerivAt (𝕜 := ℂ) (P.eval ·) (∑ i, (P.pderiv i).eval x • .proj i) x := by
++  apply P.induction_on
++  · intro c
++    convert (hasFDerivAt_const (𝕜 := ℂ) c x) using 1 <;>
++      ext y <;> simp [_root_.sum_apply]
++  · intro p q hp hq
++    convert hp.add hq using 1 <;>
++      ext y <;> simp [_root_.sum_apply, add_mul, Finset.sum_add_distrib]
++  · intro p i hp
++    convert hp.mul (ContinuousLinearMap.proj i : (ι → ℂ) →L[ℂ] ℂ).hasFDerivAt using 1 <;>
++      ext y <;> simp [_root_.sum_apply, apply_ite, ite_mul, add_mul, Finset.sum_add_distrib,
++        Finset.mul_sum, mul_assoc]
+@@ -90,0 +166,9 @@
++
++omit [NormedSpace ℂ F] in
++private lemma aeStronglyMeasurable_of_eval {ι} [Fintype ι] {g : X → ι → F}
++    (h : ∀ i, AEStronglyMeasurable (g · i) μ) : AEStronglyMeasurable g μ := by
++  classical
++  have he : g = ∑ i, Pi.single i ∘ (g · i) := by ext; simp
++  rw [he]
++  exact Finset.aestronglyMeasurable_sum _ fun i _ ↦
++    (Isometry.single i).continuous.comp_aestronglyMeasurable (h i)
+@@ -102,4 +186,3 @@
+-  |>.aestronglyMeasurable_comp_iff.1 (.of_eval fun _ ↦ memLp_zero_iff_aestronglyMeasurable.2
+-  (aestronglyMeasurable_of_tendsto_ae _ (by
+-  fun_prop) (d.mono fun _ d ↦ (d.hasLineDerivAt _).tendsto_slope_zero)) : MemLp _ 0
+-    _).aestronglyMeasurable
++  |>.aestronglyMeasurable_comp_iff.1 (aeStronglyMeasurable_of_eval fun i ↦
++    aestronglyMeasurable_of_tendsto_ae _ (by fun_prop)
++      (d.mono fun _ d ↦ (d.hasLineDerivAt _).tendsto_slope_zero))
+--- a/Lib/Shimura/Uniformisation/LieExponential.lean
++++ b/Lib/Shimura/Uniformisation/LieExponential.lean
+@@ -9,0 +10,2 @@
++
++set_option maxHeartbeats 550000
+@@ -37,0 +40,2 @@
++
++set_option synthInstance.maxHeartbeats 160000
+@@ -62,0 +67,12 @@
++private def riemannBilin (B : RealComplexForm V) : LinearMap.BilinForm ℝ V := by
++  apply mk₂ ℝ fun u v : V ↦ (B u v - B v u).im / (2 * π) <;> simp <;> grind
++
++private lemma riemannBilin_add (B C : RealComplexForm V) :
++    riemannBilin (B + C) = riemannBilin B + riemannBilin C := by
++  apply LinearMap.BilinForm.ext
++  intro u v
++  have add (x y : V) : (B + C) x y = B x y + C x y := rfl
++  rw [LinearMap.BilinForm.add_apply]
++  simp only [riemannBilin, LinearMap.mk₂_apply, add, Complex.sub_im, Complex.add_im]
++  ring
++
+@@ -65,2 +81,4 @@
+-def RealComplexForm.riemannForm : RealComplexForm V →+ LinearMap.BilinForm ℝ V := .mk' (fun B ↦ by
+-  apply mk₂ ℝ fun u v ↦ (B u v - B v u).im / (2 * π) <;> simp <;> grind) (by simp [ext_iff₂]; grind)
++def RealComplexForm.riemannForm : RealComplexForm V →+ LinearMap.BilinForm ℝ V :=
++  AddMonoidHom.mk' (fun B : RealComplexForm V ↦ by
++    apply mk₂ ℝ fun u v : V ↦ (B u v - B v u).im / (2 * π) <;> simp <;> grind)
++    riemannBilin_add
+@@ -156 +174,9 @@
+-  B u v - B v u = 2 * π * I * B.riemannForm u v := by simp_all [Complex.ext_iff, riemannForm]
++  B u v - B v u = 2 * π * I * B.riemannForm u v := by
++    rw [riemannForm_def]
++    apply Complex.ext
++    · simp [hB.re_symm u v]
++    · simp only [Complex.sub_im, Complex.mul_im, Complex.mul_re, Complex.I_re,
++        Complex.I_im, Complex.ofReal_im, Complex.ofReal_re, (show (2 : ℂ).re = 2 by norm_num),
++        (show (2 : ℂ).im = 0 by norm_num)]
++      field_simp
++      ring
+@@ -161,3 +187,25 @@
+-lemma IsAppellHumbert.add : IsAppellHumbert B' χ' → IsAppellHumbert (B + B') (χ * χ') := by aesop
+-
+-lemma IsAppellHumbert.neg : IsAppellHumbert (-B) χ⁻¹ := by aesop
++lemma IsAppellHumbert.add : IsAppellHumbert B' χ' → IsAppellHumbert (B + B') (χ * χ') := by
++  intro h
++  constructor
++  · intro u v
++    simp [hB.re_symm u v, h.re_symm u v]
++  · intro l hl
++    simp [hB.norm_eq_one l hl, h.norm_eq_one l hl]
++  · intro l hl m hm
++    simp only [Pi.mul_apply, hB.semicharacter l hl m hm, h.semicharacter l hl m hm,
++      map_add, LinearMap.add_apply, Complex.ofReal_add, mul_add, exp_add]
++    ring
++
++lemma IsAppellHumbert.neg : IsAppellHumbert (-B) χ⁻¹ := by
++  constructor
++  · intro u v
++    simp [hB.re_symm u v]
++  · intro l hl
++    simp [hB.norm_eq_one l hl]
++  · intro l hl m hm
++    have neg (x y : V) : (-B) x y = -(B x y) := rfl
++    have hn : (-B).riemannForm m l = -B.riemannForm m l := by
++      simp only [riemannForm_def, neg, Complex.sub_im, Complex.neg_im]
++      ring
++    simp only [Pi.inv_apply, hB.semicharacter l hl m hm, hn,
++      Complex.ofReal_neg, mul_neg, exp_neg, mul_inv]
+@@ -235 +283 @@
+-  let T v x := ∃ b : ℕ → _, Tendsto (fun n ↦ @n.cast ℝ _ • b n) (of atTop).1 (𝓝 v) ∧ Tendsto
++  let T (v : V) (x : G) := ∃ b : ℕ → V, Tendsto (fun n ↦ @n.cast ℝ _ • b n) (of atTop).1 (𝓝 v) ∧ Tendsto
+@@ -237 +285 @@
+-  have B {v w x y} : T v x → T w y → T ..
++  have B {v w x y} : T v x → T w y → T (v + w) (x + y)
+@@ -241 +289 @@
+-  have Q {ε} hε : ∀ᶠ v in _, ∀ {x}, T v x → ψ (φ x) = x ∧ ‖φ x - v‖ ≤ ε * ‖v‖
++  have Q {ε : ℝ} (hε : 0 < ε) : ∀ᶠ v in 𝓝 (0 : V), ∀ {x}, T v x → ψ (φ x) = x ∧ ‖φ x - v‖ ≤ ε * ‖v‖
+--- a/Lib/General/Algebra/AdicRingHomExt.lean
++++ b/Lib/General/Algebra/AdicRingHomExt.lean
+@@ -119 +119,3 @@
+-  by simpa [sub_mul] using mem_jacobson_bot.1 (HenselianRing.jac (mem_span_singleton.2 h)) ↑u.unit⁻¹
++  by
++    have hj : x - y ∈ Ring.jacobson R := HenselianRing.jac (mem_span_singleton.2 h)
++    simpa [sub_mul] using Ring.mem_jacobson_iff.mp hj (↑u.unit⁻¹ : R)
+--- a/Lib/General/LinearAlgebra/CommonEigenvectors.lean
++++ b/Lib/General/LinearAlgebra/CommonEigenvectors.lean
+@@ -90 +90,2 @@
+-    ∃ σ, P σ ∧ Antitone (f ∘ σ) := (Set.exists_max_image P (toLex <| f ∘ ·) Subtype.finite h0).imp
++    ∃ σ, P σ ∧ Antitone (f ∘ σ) := (Set.exists_max_image {σ : Equiv.Perm (Fin N) | P σ}
++      (fun σ ↦ toLex (f ∘ σ)) (Set.toFinite _) h0).imp
+--- a/Lib/ClassField/Places/ProfiniteGalois.lean
++++ b/Lib/ClassField/Places/ProfiniteGalois.lean
+@@ -48 +48 @@
+-  ⟨isLocallyConstant_smul x Pᶜ⟩
++  ⟨isLocallyConstant_smul x {y | ¬ P y}⟩
+@@ -77 +77 @@
+-    ⟨_, ext_iff.1 h.symm⟩
++    { toRingHom := j', commutes' := ext_iff.1 h.symm }
+--- a/Lib/PadicHodge/PeriodRings/CpIntegers.lean
++++ b/Lib/PadicHodge/PeriodRings/CpIntegers.lean
+@@ -102,2 +102,5 @@
+-    denseRange_coe (isometry_smul _ · |>.lipschitz) (by
+-  simpa using! (isLocallyConstant_smul · |>.comp coe' |>.continuous))⟩
++    (denseRange_coe (α := PadicAlgCl p)) (isometry_smul _ · |>.lipschitz) (by
++  rintro _ ⟨x, rfl⟩
++  simpa only [smul_coe_Cp] using!
++    ((isLocallyConstant_smul (Γ := Gp p) (K := ℚ_[p]) (Ω := PadicAlgCl p) x).comp
++      (coe' : PadicAlgCl p → ℂ_[p])).continuous)⟩
+@@ -106,2 +109,8 @@
+-  let f g := mapRingHom (MulSemiringAction.toRingHom ..) (continuous_const_smul g)
+-  ⟨(f · |>.map_one), (f · |>.map_mul)⟩
++  ⟨fun g ↦ by
++    simpa only [UniformSpace.Completion.coe_one, map_one] using smul_coe_Cp g 1,
++   fun g x y ↦ by
++    refine UniformSpace.Completion.induction_on₂ x y ?_ ?_
++    · apply isClosed_eq <;> fun_prop
++    · intro a b
++      rw [← UniformSpace.Completion.coe_mul, smul_coe_Cp, smul_coe_Cp, smul_coe_Cp,
++        map_mul, UniformSpace.Completion.coe_mul]⟩
+@@ -109 +118,2 @@
+-@[simp] lemma norm_smul_Cp (g : Gp p) (x : ℂ_[p]) : ‖g • x‖ = ‖x‖ := by simpa using dist_smul g x 0
++@[simp] lemma norm_smul_Cp (g : Gp p) (x : ℂ_[p]) : ‖g • x‖ = ‖x‖ := by
++  simpa only [smul_zero, dist_zero_right] using dist_smul g x (0 : ℂ_[p])
+--- a/Lib/PadicHodge/PeriodRings/Ainf.lean
++++ b/Lib/PadicHodge/PeriodRings/Ainf.lean
+@@ -18 +18,2 @@
+-  _).trans (by simpa using! mk_quotient_le.trans (@mk_set_le (ℕ → ℚ) _)))
++  _).trans (by simpa using! (show #ℚ_[p] ≤ #(ℕ → ℚ) from
++    (mk_quotient_le (α := PadicSeq p) (s := CauSeq.equiv)).trans (mk_set_le (Set.ofPred (IsCauSeq (padicNorm p)))) )))
+@@ -161 +162,2 @@
+-  ⟨fun _ ↦ map_smul (AlgHom.mk _ (wittVector_map_algebraMap _))⟩
++  ⟨fun m ↦ map_smul (show WittVector p R →ₐ[ℤ_[p]] WittVector p R from
++    { WittVector.map (toRingHom M R m) with commutes' := wittVector_map_algebraMap _ })⟩
+@@ -168 +170 @@
+-  .of_algHom ⟨_, wittVector_map_algebraMap _⟩
++  .of_algHom { WittVector.map (p := p) (algebraMap R S) with commutes' := wittVector_map_algebraMap _ }
+--- a/Lib/PadicHodge/PeriodRings/ThetaKernel.lean
++++ b/Lib/PadicHodge/PeriodRings/ThetaKernel.lean
+@@ -19 +19 @@
+-  ⟨map (residue _), wittVector_map_algebraMap _⟩
++  { WittVector.map (p := p) (residue OFlat) with commutes' := wittVector_map_algebraMap _ }
+@@ -104 +104 @@
+-  p k) (h : frobenius a = a) : ∃ c, algebraMap ℤ_[p] _ c = a := .imp' (equiv p ⟨·⟩) (by aesop)
++  p k) (h : frobenius a = a) : ∃ c, algebraMap ℤ_[p] _ c = a := .imp' (fun c ↦ equiv p (WittVector.mk p c)) (by aesop)
+@@ -106 +106 @@
+-  k) (FiniteField.X_pow_card_sub_X_ne_zero _ out) <| by simpa using congr(coeff $h ·)))
++  k) (Polynomial.X_pow_sub_X_ne_zero (Nat.Prime.one_lt (Fact.out : p.Prime))) <| by simpa using congr(coeff $h ·)))
+@@ -224 +224 @@
+-  (@exists_map_sub_mul_map_eq p _ _ _ _ ⟨(bijective_frobenius ..).comp_left⟩ ⟨swap (b · |>.1)⟩ 1
++  (@exists_map_sub_mul_map_eq p _ _ _ _ ⟨(bijective_frobenius ..).comp_left⟩ (WittVector.mk p (swap (b · |>.1))) 1
+--- a/Lib/Cohomology/Etale/Defs.lean
++++ b/Lib/Cohomology/Etale/Defs.lean
+@@ -193 +193,2 @@
+-    m v' := by simpa [(H.comp_left _).extend_apply] using! congr(lift (extend v (of ∘ v') 0) $h)
++    m v' := by simpa [Cancels, FreeAbelianGroup.lift, FreeAbelianGroup.of,
++      (H.comp_left FreeAddCommGroup.of).extend_apply] using! congr(lift (extend v (of ∘ v') 0) $h)
+--- a/Lib/Cohomology/Etale/TestRings.lean
++++ b/Lib/Cohomology/Etale/TestRings.lean
+@@ -26 +26,3 @@
+-  ext; erw [map_sum (evalAddMonoidHom _)]; simp [Set.indicator, ← H]
++  ext x
++  erw [map_sum (FunLike.evalAddMonoidHom (LocallyConstant (PrimeSpectrum A) Λ) x)]
++  simp [Set.indicator, ← H]
+--- a/Lib/Shimura/ThetaModuli/CutOutIdeals.lean
++++ b/Lib/Shimura/ThetaModuli/CutOutIdeals.lean
+@@ -107 +107 @@
+-      (ne_zero_iff.2 ⟨m, by simpa [g, w, Fin.sum_univ_succ, SetCoe.ext_iff, hm] using! ha⟩))
++      (ne_zero_iff.2 ⟨m, by simpa [g, w, Fin.sum_univ_succ, SetCoe.ext_iff, hm, fun x ↦ (hm x).symm] using! ha⟩))
+--- a/Lib/General/Geometry/ProjectiveSpace.lean
++++ b/Lib/General/Geometry/ProjectiveSpace.lean
+@@ -151,0 +152,4 @@
++
++local instance (ι : Type) :
++    IsScalarTower ℤ ↥(homogeneousSubmodule ι ℤ 0) (MvPolynomial ι ℤ) :=
++  AddCommGroup.intIsScalarTower (R := ↥(homogeneousSubmodule ι ℤ 0)) (M := MvPolynomial ι ℤ)
+--- a/Lib/Shimura/AbelianScheme/TangentCoords.lean
++++ b/Lib/Shimura/AbelianScheme/TangentCoords.lean
+@@ -85 +85,2 @@
+-      ⟨ξ.1, K.1 (by simp [*])⟩ ⟨ψ.1, map_eval₂Hom _ _ _⟩ h.1.1 n).1)⟩
++      { ξ.1 with commutes' := K.1 (by simp [*]) }
++      { ψ.1 with commutes' := map_eval₂Hom _ _ _ } h.1.1 n).1)⟩
+@@ -88 +89 @@
+-    exact ext' _ n ⟨ρ'.1, K.1 ⟨a, c⟩⟩
++    exact ext' _ n { ρ'.1 with commutes' := K.1 ⟨a, c⟩ }
+--- a/Lib/Shimura/Uniformisation/HolomorphicFamily.lean
++++ b/Lib/Shimura/Uniformisation/HolomorphicFamily.lean
+@@ -271 +271 @@
+-  have M a v : D (F a v) = m a *ᵥ D v := by simpa [d, mulVec_eq_sum, snd_sum, ← map_smul,
++  have M a v : D (F a v) = m a *ᵥ D v := by simpa [d, mulVec_eq_sum, snd_sum, mul_comm, ← map_smul,
+--- a/Lib/General/Geometry/LocalTerms.lean
++++ b/Lib/General/Geometry/LocalTerms.lean
+@@ -27 +27 @@
+-abbrev CommAlg.homOfRingHom {A T : CommAlg k} f e := (ConcreteCategory.ofHom ⟨f, e⟩ : A ⟶ T)
++abbrev CommAlg.homOfRingHom {A T : CommAlg k} f e := (ConcreteCategory.ofHom { toRingHom := f, commutes' := e } : A ⟶ T)
+--- a/Lib/General/Algebra/MultivariateHensel.lean
++++ b/Lib/General/Algebra/MultivariateHensel.lean
+@@ -20 +20 @@
+-    constantCoeff])) : Away Z.jacobian →ₐ[A] ResidueField A) ⊥)
++    constantCoeff])) : Away Z.jacobian →ₐ[A] ResidueField A).toRingHom ⊥)
+--- a/Lib/PadicComparison/Crystalline/CrystallineTests.lean
++++ b/Lib/PadicComparison/Crystalline/CrystallineTests.lean
+@@ -42,2 +42,8 @@
+-  refine ⟨(.of _ <| ·.1.1 ⧸ _), fun f ↦ ConcreteCategory.ofHom ⟨pdQuotientMap _, (by
+-  simp [algebraMap]; rcases r ·; exact congr($(f.1.1.2 _)))⟩, ?_, ?_⟩ <;> intros <;> ext ⟨⟩ <;> rfl
++  refine ⟨(fun A ↦ CommAlgCat.of k (A.1.1 ⧸ pdIdeal A.1.1)), fun {A D} f ↦ ConcreteCategory.ofHom
++    { pdQuotientMap f.1.1.toRingHom with commutes' := (by
++      intro x
++      change pdQuotientMap f.1.1.toRingHom (pdQuotientMap (algebraMap B A.1) (r x)) =
++        pdQuotientMap (algebraMap B D.1) (r x)
++      obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (r x)
++      rw [← hy]
++      exact congrArg (pdQuotientMk D.1.1) (f.1.1.commutes y)) }, ?_, ?_⟩ <;> intros <;> ext ⟨⟩ <;> rfl
+--- a/Lib/PadicComparison/Descent/ReductionModP.lean
++++ b/Lib/PadicComparison/Descent/ReductionModP.lean
+@@ -119 +119 @@
+-  .mk (⟨_, _, ·.structureMap.comp (MulSemiringAction.toRingHom _ _ g)⟩) (⟨_, ·.2 ∘' _⟩)
++  .mk (⟨_, _, ·.structureMap.comp (MulSemiringAction.toRingHom _ _ g)⟩) (fun f ↦ { f.toRingHom with commutes' := f.commutes ∘' MulSemiringAction.toRingHom _ _ g })
+@@ -130,2 +130,3 @@
+-def tilt : PadicTest ⥤ CommAlg OFlat := ⟨_, fun f ↦ ofHom ⟨_, (f.comp_algebraMap ▸ tiltMap_comp
+-  _ _ · |>.symm)⟩, by intro; ext; apply tiltMap_id, by intros; ext; apply tiltMap_comp⟩
++def tilt : PadicTest ⥤ CommAlg OFlat := ⟨(fun A ↦ CommAlgCat.of OFlat A.TiltRing), fun f ↦
++  CommAlgCat.ofHom { tiltMap f.toRingHom with commutes' := fun x ↦
++    (f.comp_algebraMap ▸ tiltMap_comp _ _ x).symm }, by intro; ext; apply tiltMap_id, by intros; ext; apply tiltMap_comp⟩
+@@ -137,0 +139 @@
++set_option maxHeartbeats 380000 in
+@@ -140 +142,3 @@
+-  refine ⟨_, (ofHom ⟨adicMap (I := span {↑p}) ·.hom.1 (by simp), ?_⟩), ?_, ?_⟩ <;> intros <;>
++  refine ⟨(fun A ↦ CommAlgCat.of S (PadicCompletion A p)),
++    (fun {X Y} f ↦ CommAlg.homOfRingHom (adicMap (I := span {(p : X)}) (J := span {(p : Y)})
++      f.hom.toRingHom (by simp)) ?_), ?_, ?_⟩ <;> intros <;>
+@@ -155 +159,2 @@
+-  ‹Algebra ..›.2).toAlgebra) fun f ↦ by use WittVector.map f.hom; intro; ext; apply f.1.2
++  ‹Algebra ..›.2).toAlgebra) fun f ↦ CommAlg.homOfRingHom (WittVector.map f.hom)
++    (by intro; ext; apply f.1.2)
+@@ -182,2 +187,4 @@
+-  ⟨e.2.1.comp (.codRestrict (.pi ((algebraMap M (Localization _)).comp <| evalRingHom ·.1))
+-  (sectionsSubalgebra ..) fun x ↦ (⟨⟨_, x.2 {x ·.1}⟩, rfl, default, _, 1, (⟨_, congrArg (algebraMap
++  ⟨e.2.1.comp (.codRestrict (.pi fun q : ↥(⊤ : TopologicalSpace.Opens (AlgebraicGeometry.PrimeSpectrum.Top S)) ↦
++    (algebraMap M (Localization.AtPrime q.1.asIdeal)).comp
++      (FunLike.evalRingHom (LocallyConstant (PrimeSpectrum S) M) q.1))
++  (sectionsSubalgebra (R := S) S ⊤) fun x ↦ (⟨⟨_, x.2 {x ·.1}⟩, rfl, default, _, 1, (⟨_, congrArg (algebraMap
+@@ -219,2 +226,2 @@
+-  (@constantCoeff p S _ _) ∧ IsCompleteTorsionFree (WittVector p S) ∧ RingHom.ker (@constantCoeff p
+-  S ..) = span {↑p} ∧ ∀ k x, (∀ i < k, @coeff p S x i = 0) ↔ ∃ y, p ^ k • y = x := by
++  (@constantCoeff p _ S _) ∧ IsCompleteTorsionFree (WittVector p S) ∧ RingHom.ker (@constantCoeff p
++  _ S ..) = span {↑p} ∧ ∀ k x, (∀ i < k, @coeff p _ S _ x i = 0) ↔ ∃ y, p ^ k • y = x := by
+@@ -263,2 +270,2 @@
+-    (t (f₁ := mul S S m) hO.2 hO.1 (e _) q (lTensor _ hN) (by simp))))
+-
++    (t (f₁ := mul S S m) hO.2 hO.1 (e _) q (lTensor _ hN) (l _ (Submodule.injective_subtype _)))))
++
