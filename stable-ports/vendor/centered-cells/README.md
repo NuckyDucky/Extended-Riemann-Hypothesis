@@ -18,6 +18,27 @@ The remaining problem is to supply recurring successes arithmetically. The impli
 
 I checked the 1,449-module source closure with the pinned 4.37 compiler. The local run verified 1,420 reused parent modules against their source and object digests. It compiled the remaining 29, imported the final root and replayed all 270 new declarations in the kernel. The incremental replay listed 121 public theorem entries. Both endpoint theorems reported only `propext`, `Classical.choice` and `Quot.sound`. The import audit found no `Lib`, `OAI` or `OpenAI` module in the environment. The clean-build command below checks the complete closure.
 
+## An optional sixth test
+
+[SixVisits.lean](../../../verification/liu-cylinder/research/hankel/SixVisits.lean) lets a stage pass through the fitted variance of the painted prime row. For a schedule $p$, write $V_j$ for the variance in `PaintSchedule.error` and define
+
+$$
+p.\mathrm{Small}\quad\Longleftrightarrow\quad
+\forall R\in\mathbb N\quad \exists^\infty j\quad
+\frac{\log(1+V_j)}{\log(j+2)}\le\frac1{R+1}.
+$$
+
+The same rate inequality at the current stage is the sixth option. The theorem `six_split` gives the exact equivalence for split scores of a Galois field,
+
+$$
+\mathrm{SixVisits}(K,p,\ldots)\ \Longleftrightarrow\
+\mathrm{DedekindZetaRH}(K)\ \lor\ p.\mathrm{Small}.
+$$
+
+Thus adding an arbitrary schedule changes the statement. For example, choosing an empty row at every stage makes $p.\mathrm{Small}$ automatic. The theorem `six_split_of_transfer` explicitly takes $p.\mathrm{Small}\to\mathrm{DedekindZetaRH}(K)$. The [written long-row argument](../../../verification/liu-cylinder/research/hankel/CylinderPair.md) concerns the specific split field and power schedules described there. That analytic transfer has not been formalized here. The variance of individual samples is also distinct from the [maximum over signed prefixes](../../../verification/liu-cylinder/research/hankel/CylinderMoments.md).
+
+The optional plan adds [66 source digests](six-extra.json) to the base plan. On the local 4.37 run I checked the source and compiled object digests of 1,514 prior inputs, then replayed all 35 declarations of `SixVisits` in the kernel. The six reported theorems, including both equivalences above, use only `propext`, `Classical.choice` and `Quot.sound`. No `Lib`, `OAI` or `OpenAI` module appeared in the import audit. To verify this larger plan append `--six` to either command below. Use a separate fresh output directory for a clean replay.
+
 ## Reproduction
 
 Use the [pinned compiler and shared package workspace](../../../verification/lean437/README.md). Set `LANDAU` to the `src` directory of [this upstream revision](https://github.com/Deicyde/riemann-hypothesis/tree/ba2a065656ec7c638baa601994de3e0245ff6665/src). Only [16 upstream files](external.json) are read. A dotted module name gives its relative path by replacing dots with slashes and appending `.lean`. The verifier checks the LF-normalized input hashes before one compatibility edit to `landauTails`. The edit projects the first conjunct of set difference in an eventual inclusion.

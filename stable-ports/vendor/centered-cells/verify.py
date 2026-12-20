@@ -1,4 +1,4 @@
-"""Resolve the five tests and the centered prime cells against Lean 4.37."""
+"""Resolve the centered prime cells and optional sixth test against Lean 4.37."""
 
 import argparse
 import importlib.util
@@ -11,6 +11,7 @@ ROOT = HERE.parents[2]
 EXTRA = HERE.parent / "extra-owners"
 TESTS = Path("verification/liu-cylinder/research/hankel")
 ROOTS = ["FiveVisits"]
+SIX_ROOTS = ["SixVisits"]
 EXCLUDED = {"Lib", "OAI", "OpenAI"}
 TAILS = "Development.AutomorphicArithmetic.DedekindLFunctions.LandauTheorems.landauTails"
 
@@ -29,11 +30,14 @@ def read_bytes(root, path):
     return src.read_bytes().replace(b"\r\n", b"\n")
 
 
-def source_plan(landau):
+def source_plan(landau, six=False):
     vendor = load("vendor_check", HERE.parent / "check.py")
     base = vendor.base
     owners = base.owners(True)
-    for name in ("FourVisits", "FiveVisits"):
+    manual = ["FourVisits", "FiveVisits"]
+    if six:
+        manual.extend(SIX_ROOTS)
+    for name in manual:
         path = TESTS / base.module_path(name)
         if owners.setdefault(name, path) != path:
             raise ValueError(f"Multiple owners of {name}")
@@ -86,7 +90,7 @@ def source_plan(landau):
         visiting.remove(name)
         order[name] = data
 
-    for root in ROOTS:
+    for root in (SIX_ROOTS if six else ROOTS):
         visit(root)
     if external.keys() - order.keys():
         raise ValueError("Unused external sources")
@@ -97,20 +101,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--landau-root", type=Path, required=True, help="Pinned upstream src directory")
     parser.add_argument("--package-root", type=Path, help="Existing Lean 4.37 package workspace")
+    parser.add_argument("--six", action="store_true", help="Include the conditional painted test")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--plan", action="store_true", help="Check all sources without running Lean")
     mode.add_argument("--out", type=Path, help="Fresh directory for build and replay")
     args = parser.parse_args()
-    vendor, order = source_plan(args.landau_root)
+    vendor, order = source_plan(args.landau_root, args.six)
     hashes = {name: vendor.sha(data) for name, data in order.items()}
-    if hashes != json.loads((HERE / "closure.json").read_bytes()):
+    expected = json.loads((HERE / "closure.json").read_bytes())
+    if args.six:
+        delta = json.loads((HERE / "six-extra.json").read_bytes())
+        if expected.keys() & delta.keys():
+            raise ValueError("Sixth-test sources overlap the base closure")
+        expected.update(delta)
+    if hashes != expected:
         raise ValueError("Source closure differs from the recorded LF hashes")
     if args.plan:
         print(json.dumps(hashes, indent=2))
         return
     if not args.package_root:
         parser.error("--out requires --package-root")
-    vendor.build_group("centered-cells", ROOTS, order, args.package_root, args.out)
+    roots = SIX_ROOTS if args.six else ROOTS
+    vendor.build_group("centered-cells", roots, order, args.package_root, args.out)
     loaded = (args.out / "audit/modules.txt").read_text(encoding="utf-8").splitlines()
     if any(name.split(".", 1)[0] in EXCLUDED for name in loaded):
         raise ValueError("Excluded module in replay environment")
