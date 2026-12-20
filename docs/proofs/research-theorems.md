@@ -154,6 +154,18 @@ My [written proof](../../verification/liu-cylinder/research/hankel/CylinderPair.
 
 In a [separate direct estimate](../../verification/liu-cylinder/research/hankel/CylinderCell.md), I fit the slope on the overlapping blocks $[2^j,2^{j+2})$. Assuming the ordinary prime number theorem for the chosen weights and a polylogarithmic bound on every sufficiently late fitted loss, point samples suffice through fourth powers. Keeping the [signed cell integral](../../verification/liu-cylinder/research/hankel/TentCellRow.lean) instead extends the written implication through sixth powers. Lean checks [the local cancellation](../../verification/liu-cylinder/research/hankel/TentAverage.lean), given the local bounds. The needed estimate on fitted losses remains open.
 
+### Signed prefix areas
+
+For a [second direct test](../../verification/liu-cylinder/research/hankel/CylinderMoments.md) I keep signed integrals over each cell. A prefix records its mass $X_i$ and reading $Y_i$. The index $i$ specifies both the endpoint and the coordinate retained. Lean checks that the smallest possible worst error is
+
+$$
+\min_b\max_i|Y_i-bX_i|=\max_{i,j}\frac{|X_iY_j-Y_iX_j|}{X_i+X_j}.
+$$
+
+A [maximizing pair](../../verification/liu-cylinder/research/hankel/PrefixFit.lean) gives the unique best slope. The numerator is the absolute value of one quaternion coordinate. The pair may depend on the row. The [full real endpoint](../../verification/liu-cylinder/research/hankel/MomentPrefix.lean) gives error within a factor of two in a single pass. Assuming a polylogarithmic bound on the optimum on **every** sufficiently late dyadic row $[M,4M)$ and the ordinary density, the [four projections](../../verification/liu-cylinder/research/hankel/TentQuaternion.lean) and [polynomial error estimates](../../verification/liu-cylinder/research/hankel/MomentProjection.lean) give a written transfer through powers $6,8,10,12$ when retaining one, two, three or four coordinates respectively. The logarithmic exponent stays fixed.
+
+For the split class the earlier two-sign estimate gives the real prefix test alone logarithmic exponent $s\alpha$ on $[M,M(\log M)^{4/s})$. On the shorter dyadic rows I obtain the same **limsup**. These are written results. The arithmetic upper bound for the maximizing area is open.
+
 ## All number fields
 
 **The weighted-disk criterion.** For a number field $K$, AxiomMath's mixed theta continuation gives a completed reading $F_K$ with the same zeros as $\zeta_K$ in the open strip. A holomorphic weight $W$ can turn nonvanishing into a sign test. For example, with holomorphic reference $B$ nonzero on the disk, use $WF_K/B=WF_K\overline B/|B|^2$; a uniform negative imaginary numerator and an upper bound for $|B|$ give a negative margin for the quotient. Equivalently one can certify a negative boundary directly. At each of the rational sample points $v$ ($m>0$ subdivisions per quarter), it is enough to prove
