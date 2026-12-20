@@ -29,7 +29,7 @@ The normalizing factor $\ell^{-s}$ preserves the sign. The exponent $0$ counts p
 | 3,776 | 449 | 2,994 | +74.75 | −58.097989 | 0.9313139 |
 | 30,208 | 2,994 | 20,503 | +431.125 | −313.187669 | 0.9456072 |
 
-Both gap columns divide the second stretch by eight. The displayed balance points are numerical. The [integer check](../prime-lists/turn_balance.py) certifies the log signs at every start from 1 through 30,208. It encloses the logarithms using 20 terms of the series for $2\operatorname{arctanh}$ after reducing the argument to $[0,1/3]$. There are 24,786 strict changes between count and log weight, all in the same direction. The counts tie at 25, 72 and 73. Seven starts have one side empty.
+Both gap columns divide the second stretch by eight. The displayed balance points are numerical. The [integer check](../prime-lists/turn_balance.py) certifies the log signs at every start from 1 through 30,208. It encloses the logarithms using 20 terms of the series for $2\mathrm{arctanh}$ after reducing the argument to $[0,1/3]$. There are 24,786 strict changes between count and log weight, all in the same direction. The counts tie at 25, 72 and 73. Seven starts have one side empty.
 
 ## How far the crossing lies from one
 

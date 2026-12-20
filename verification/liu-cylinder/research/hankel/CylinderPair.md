@@ -44,7 +44,7 @@ The same equivalence holds for each $B_M$. In the cubic schedule $a=1,q=3,d=1$ t
 
 Take two intervals of length $\beta$, starting at $0,t$ with $t>\beta$, both labeled by the identity. The heights $u,v e^{t/2}$ give energy $u^2+v^2$. Use Liu's admissible lists, without invoking the conditional estimate in his Corollary 9.1. Write $Q$ for his centered correlation and $E(t)$ for its value at $u=v=1$.
 
-Only a forward overlap contributes. At $n=p^j$ it requires $\operatorname{Frob}_p^j=e$. With $X=e^t$ its integral at unit normalized heights equals
+Only a forward overlap contributes. At $n=p^j$ it requires $\mathrm{Frob}_p^j=e$. With $X=e^t$ its integral at unit normalized heights equals
 
 $$
 e^{t/2}\int_{[t,t+\beta)\cap[\log n,\log n+\beta)}e^{-w}dw
@@ -57,7 +57,7 @@ Multiply the uncentered sum by $uv$ and subtract $c(u+ve^{-t/2})(u+ve^{t/2})$. T
 
 $$
 E(t)=A(t)+R(t)-c(2+X^{-1/2}),\qquad
-R(t)=\frac1{\sqrt X}\sum_{\substack{p>K,\ j\ge2\\ \operatorname{Frob}_p^j=e}}\log p\,T_r(X/p^j).
+R(t)=\frac1{\sqrt X}\sum_{\substack{p>K,\ j\ge2\\ \mathrm{Frob}_p^j=e}}\log p\,T_r(X/p^j).
 $$
 
 Chebyshev's bound makes the squares cost $O(\sqrt X)$ before normalization and the higher powers together $O(X^{1/3}\log(2X))$. Hence $0\le R(t)\ll1$. At $r=15/16,\ K=23,\ X=6^4$ the split primes are $1231,1319$ and the transposition at $37$ contributes through $37^2$. The split reading loses a finite correction even in this small example. See [energy and tent](CylinderPair.lean).

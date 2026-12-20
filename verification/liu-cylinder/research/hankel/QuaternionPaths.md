@@ -146,7 +146,7 @@ For real strength $t$ let $G(t)=\prod_i \exp(t d_i)$ in traversal order.
 [RotationArea](RotationArea.lean) proves
 
 $$\|G(t)-1\|\le t^2 V,\qquad
-|\operatorname{Im}_{\mathbf i}G(t)-t^2A|\le t^4 L^2V/4.$$
+|\mathrm{Im}_{\mathbf i}G(t)-t^2A|\le t^4 L^2V/4.$$
 
 To measure turns of both signs, form the rotation for each triangle
 $0,p_i,p_{i+1},0$. Conjugate each rotation whose $\mathbf i$ component
@@ -160,7 +160,7 @@ $t=1/(2(1+L))$.
 
 ## Recovering area at integer multiples of a fixed strength
 
-For $t\ne 0$ write $Y(t)=\operatorname{Im}_{\mathbf i}G(t)/t^2$.
+For $t\ne 0$ write $Y(t)=\mathrm{Im}_{\mathbf i}G(t)/t^2$.
 Two measurements give
 
 $$\left|A-\frac{4Y(t)-Y(2t)}{3}\right|\le \frac{V(|t|L)^4}{18}.$$

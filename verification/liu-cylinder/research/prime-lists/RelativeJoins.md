@@ -11,7 +11,7 @@ I give a written proof here. The argument applies to this specific cubic and the
 Let $W$ be the splitting field of $X^3-X-1$, $F=\mathbb Q(\sqrt{-23})$, $L=W(\zeta_{12})$ and $B=F(\zeta_{12})$. For a prime $p\ne23$ the triangle in the quaternion construction reads
 
 $$
-c(g_p)=-\operatorname{tr}\rho(g_p)\in\{-2,0,1\},
+c(g_p)=-\mathrm{tr}\,\rho(g_p)\in\{-2,0,1\},
 $$
 
 where $\rho$ is the standard two-dimensional representation of $S_3$. Write $[w](u)$ for $e^{-u/2}\sum_{e^u/2<p\le e^u} w(p)\log p$, ignoring the finitely many ramified primes for the fields in use. Put $I_D(p)=\mathbf1_{p\ \mathrm{splits\ completely\ in}\ D}$. Then on all sufficiently late windows

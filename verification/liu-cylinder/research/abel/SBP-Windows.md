@@ -86,7 +86,7 @@ It fails the square-root rate. This is a counterexample to inferring the rate fr
 
 For $X^3-X-1$, let $L$ be its [splitting field with group $S_3$](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fcb8fe0a5bb5a09d00a9979af4a7a9ed51f0bea0/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23Field.lean#L94-L119) and $F=\mathbb Q(\sqrt{-23})$ its [quadratic subfield](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fcb8fe0a5bb5a09d00a9979af4a7a9ed51f0bea0/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23Quadratic.lean#L86-L110). The polynomial discriminant is $-23$. The [absolute field discriminant of $L$](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fcb8fe0a5bb5a09d00a9979af4a7a9ed51f0bea0/validation/dottie-score/dedekind-mixed-theta/DedekindDiscriminant23Integers.lean#L197-L209) is $23^3$.
 
-For $p\ne23$ put $g=\operatorname{Frob}_p$ and apply each column to $g^j$. The masses below are in units of $\log p$.
+For $p\ne23$ put $g=\mathrm{Frob}_p$ and apply each column to $g^j$. The masses below are in units of $\log p$.
 
 | Class of $g^j$ | trivial | sign | standard | $\Lambda_L$ | $\Lambda_F$ | $\Lambda_L-\Lambda_F$ |
 |---|---:|---:|---:|---:|---:|---:|

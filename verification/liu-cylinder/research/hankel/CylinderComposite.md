@@ -140,7 +140,7 @@ Here is the error estimate. In one real variable a compactly supported $C^4$ fun
 
 $$
  \left|h\sum_{j\in\mathbb Z} f(hj)-\int f\right|
- \le C h^6\,\operatorname{Var}(f^{(5)}).
+ \le C h^6\,\mathrm{Var}(f^{(5)}).
 $$
 
 Indeed the periodic Bernoulli function of order six divided by $6!$, rescaled by $h^6$, is a bounded sixth primitive of the difference between Lebesgue measure and the weighted lattice comb, up to sign. Integrate against the finite measure $d f^{(5)}$. This includes the jumps of $f^{(5)}$.

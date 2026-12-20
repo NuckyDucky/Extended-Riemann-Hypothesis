@@ -53,7 +53,7 @@ $$
 $$
 For $n=p^j\le4096$ subtract
 $$
- \operatorname{tr}_f(p,j)\log p\,(1-1/(2n))\,n^{-3/2}\cos(t\log n).
+ \mathrm{tr}_f(p,j)\log p\,(1-1/(2n))\,n^{-3/2}\cos(t\log n).
 $$
 The traces of the powered Frobenius in the three factors are $(1,1,2)$ at the identity, $(1,-1,0)$ at a transposition and $(1,1,-1)$ at a three-cycle. At 23 the inertia invariants give $(1,0,1)$. The cubic splitting test and the special prime are described in [the finite calculation](README.md#4-stages-below-10). This is where the three-phase scalar $(-2,0,1)$ enters with a minus sign on the standard character.
 

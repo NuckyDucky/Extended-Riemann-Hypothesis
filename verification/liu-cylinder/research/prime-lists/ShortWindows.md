@@ -23,7 +23,7 @@ S(u)=e^{-u/2}\{\lfloor e^u\rfloor-\lfloor e^u/2\rfloor
         -6[\vartheta(e^u)-\vartheta(e^u/2)]\}.
 $$
 
-These are its [centered split-prime cells](../../../../validation/dottie-score/dedekind-mixed-theta/DedekindCenteredPrimeArea.lean), away from integer cutoffs. I use $X/2<p\le X$ while the archive uses $X/2\le p<X$ on $m<X\le m+1$. The choices agree off those endpoints and give the same area. For an unramified Frobenius element $g_p$ let $c(g_p)$ be my original quaternion scalar, with values $(-2,0,1)$ on identity, swap and turn. Then $1+\operatorname{sgn}(g_p)-2c(g_p)=6\mathbf 1_{\mathcal P}(p)$. This is why the centered reading needs the rational and quadratic channels as well as the moving triangle. The prime $23$ has a repeated root and is absent from $\mathcal P$.
+These are its [centered split-prime cells](../../../../validation/dottie-score/dedekind-mixed-theta/DedekindCenteredPrimeArea.lean), away from integer cutoffs. I use $X/2<p\le X$ while the archive uses $X/2\le p<X$ on $m<X\le m+1$. The choices agree off those endpoints and give the same area. For an unramified Frobenius element $g_p$ let $c(g_p)$ be my original quaternion scalar, with values $(-2,0,1)$ on identity, swap and turn. Then $1+\mathrm{sgn}(g_p)-2c(g_p)=6\mathbf 1_{\mathcal P}(p)$. This is why the centered reading needs the rational and quadratic channels as well as the moving triangle. The prime $23$ has a repeated root and is absent from $\mathcal P$.
 
 The other two continuous readings are
 

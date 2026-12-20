@@ -119,7 +119,7 @@ $$
 
 Convexity of $A$ and the upper bound $1/6$ on the second derivative of $X^2/12-X^{3/2}/6$ give the strict inequality throughout every intervening interval. The scan thus certifies (1) for $n=1,\ldots,8000$. The first six instances are also compared by forming both natural numbers literally.
 
-I use the first 16 terms of $2\operatorname{atanh}(t)$ with $0\le t\le1/3$ and round each step upwards at scale $2^{33}$. If $u$ bounds the scaled next power, the remaining series costs at most $9u/(4\cdot33)$. Products are bounded before using signed 64-bit vector arithmetic, and the large weighted sums use arbitrary-size integers.
+I use the first 16 terms of $2\mathrm{atanh}(t)$ with $0\le t\le1/3$ and round each step upwards at scale $2^{33}$. If $u$ bounds the scaled next power, the remaining series costs at most $9u/(4\cdot33)$. Products are bounded before using signed 64-bit vector arithmetic, and the large weighted sums use arbitrary-size integers.
 
 The [second scan](check_norms.py) uses an odd-only sieve and enumerates the positive coordinates in the ellipse. It bounds each normalized prime by the next point of a mesh of step $2^{-16}$, then uses 32 terms of $-\log(1-t)$ with $t\le1/2$ and an upper tail $2t^{33}/33$. The rounding scale is $10^{12}$. It repeats the chord test with these separate bounds. The final comparison tests membership of every cubic hit in the ellipse set and equality of their cardinalities.
 

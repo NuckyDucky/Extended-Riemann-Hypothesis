@@ -63,7 +63,7 @@ Here $\mathcal A$ is exactly the cylinder's signed [closed area](PaintPath.lean)
 For a real variable $t$ put $F(t)=\prod_l(1+tq_l)$. The [two-sided limit](PaintLimit.lean) satisfies
 $$
  \lim_{t\to0}\frac{F(t)-1}{t^2}=\frac E2+2\mathbf i\,\mathcal A,\qquad
- \lim_{t\to0}\frac{\operatorname{Im}_{\mathbf i}(F(t)-1)}{\operatorname{Re}(F(t)-1)}
+ \lim_{t\to0}\frac{\mathrm{Im}_{\mathbf i}(F(t)-1)}{\mathrm{Re}(F(t)-1)}
  =\frac{4\mathcal A}{E}\quad(E>0).
 $$
 Opposite real approaches have the same limit here. The sign information lies in a coefficient.

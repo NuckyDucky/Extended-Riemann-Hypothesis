@@ -173,7 +173,7 @@ the upper bound in (2) excluding $\mathcal O(X)$ is strictly smaller than $X/12-
 
 ## Finite verification
 
-The [standalone certificate](split_certificate.py) sieves through $50^4$, testing $x^p=x$ modulo the cubic over $\mathbb F_p$ with a discriminant prefilter. The identity holds exactly for three distinct roots. For $p\le1000$ direct enumeration cross-checks the polynomial test. Every log enclosure uses binary scaling and the series $2\operatorname{atanh}((x-1)/(x+1))$ on $1\le x\le2$ with a geometric tail. All sign decisions use integers.
+The [standalone certificate](split_certificate.py) sieves through $50^4$, testing $x^p=x$ modulo the cubic over $\mathbb F_p$ with a discriminant prefilter. The identity holds exactly for three distinct roots. For $p\le1000$ direct enumeration cross-checks the polynomial test. Every log enclosure uses binary scaling and the series $2\mathrm{atanh}((x-1)/(x+1))$ on $1\le x\le2$ with a geometric tail. All sign decisions use integers.
 
 Let $F_*(X)=X^2/12-X^{3/2}/6$. At each $X=k^2$ for $4\le k\le2500$ the certificate proves $F_*(X)-A(X)>(2k+1)^2/48$. Since $A$ is convex and $F_*''\le1/6$, the chord of $F_*$ exceeds $F_*$ by at most $(2k+1)^2/48$ on $[k^2,(k+1)^2]$. This proves the strict comparison throughout those intervals. For $4<X<16$ the sum is zero. [Checks and scope](Checks.md).
 

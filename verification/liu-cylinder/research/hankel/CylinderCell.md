@@ -115,12 +115,12 @@ See [the drift estimate](QuaternionDrift.lean) for the formal implication given 
 
 On $[t_M,t_{2M+1}]$ take a one-sided representative of $f'$. Its total variation is $O(M^{s/2})$. Each contributing tent has at most three corners. Its derivative jumps and the integral of the absolute second derivative off the corners cost $O_{r,s}(M^{-s/2}\log p)$. Sum over $p\le(2M+1)^s/r$ by Chebyshev and include the smooth centering.
 
-For point samples the integral of the absolute linear interpolation error on a cell is at most $\delta_m^2\operatorname{Var}_{I_m}(f')$. The interpolating slope is the average derivative. Both $\Phi(v)$ and $\Phi'(v)$ are $O(e^{-|v|/2})$ by the two pieces above. Weighting by $\Phi(t-w)$ costs $O_s(e^{-|t-t_M|/2})$ across this block.
+For point samples the integral of the absolute linear interpolation error on a cell is at most $\delta_m^2\mathrm{Var}_{I_m}(f')$. The interpolating slope is the average derivative. Both $\Phi(v)$ and $\Phi'(v)$ are $O(e^{-|v|/2})$ by the two pieces above. Weighting by $\Phi(t-w)$ costs $O_s(e^{-|t-t_M|/2})$ across this block.
 
 For cell samples, use on each $I_m$ the line $L_m$ through the two consecutive signed means $y_m-cx_m,y_{m+1}-cx_{m+1}$ at their respective midpoints. Each line integrates exactly on both cells since its mean is its midpoint value. Also
 
 $$
-\sup_{I_m}|f-L_m|\ll\delta_m\operatorname{Var}_{I_m\cup I_{m+1}}(f').
+\sup_{I_m}|f-L_m|\ll\delta_m\mathrm{Var}_{I_m\cup I_{m+1}}(f').
 $$
 
 To see this subtract an affine function agreeing with $f$ at the left endpoint and having a one-sided derivative there as slope. The interpolation reproduces affine functions. The remaining function and its two means are bounded by the combined length times the variation. The interpolating line on the first cell is bounded by three times that quantity, since the two midpoints are half the combined length apart.

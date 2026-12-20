@@ -10,7 +10,7 @@ Let $Y=e^T,\ T\ge9,\ R=\sqrt T/2,\ d=\lfloor R^4\rfloor$ as in [the rotation pro
 $$
  c_m=1-6\mathbf1_{\{m\text{ prime and } X^3-X-1\text{ has three distinct roots modulo }m\}}\log m .
 $$
-Equivalently on unramified primes the weight subtracted after multiplication by $\log m$ is $1+\operatorname{sgn}(g_m)-2c(g_m)$ with my quaternion scalar $c=(-2,0,1)$. At 23 use zero for that weight. The dyadic sum of $c_m$ is exactly the numerator of [the centered cell reading](../prime-lists/ShortWindows.md).
+Equivalently on unramified primes the weight subtracted after multiplication by $\log m$ is $1+\mathrm{sgn}(g_m)-2c(g_m)$ with my quaternion scalar $c=(-2,0,1)$. At 23 use zero for that weight. The dyadic sum of $c_m$ is exactly the numerator of [the centered cell reading](../prime-lists/ShortWindows.md).
 
 For $t\ge0$ put
 $$

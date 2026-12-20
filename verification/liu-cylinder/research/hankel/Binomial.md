@@ -112,14 +112,14 @@ The substitution $z=v(3-v)$ takes the branch at zero to $v=0$. Put $X=1/z$ and $
 $$
 \begin{aligned}
  E_t\big((1-9X/4)(1-2X)^2Q_{j+4}(X)\big)
-   &=\operatorname{Res}_{v=0}e^{tv} W(X)Q_{j+4}(X)\,dv\\
-   &=\frac1{5832}\operatorname{Res}_{v=0}
+   &=\mathrm{Res}_{v=0}\,e^{tv} W(X)Q_{j+4}(X)\,dv\\
+   &=\frac1{5832}\mathrm{Res}_{v=0}
        e^{tv}\big(C(U)U^j+C(1/U)U^{-j}\big)\,dv\\
    &=-P_j(3t)/1944.
 \end{aligned}
 $$
 The first equality uses the coefficient formula with $dz/z$. The second summand inside the second residue is regular. For the first one, direct expansion gives
-$\operatorname{Res}_{v=0}e^{tv}(1-3/v)^m\,dv=-3L_{m-1}^{(1)}(3t)$, also for $m=0$ with the convention above.
+$\mathrm{Res}_{v=0}\,e^{tv}(1-3/v)^m\,dv=-3L_{m-1}^{(1)}(3t)$, also for $m=0$ with the convention above.
 
 Thus the finite prime terms agree individually, including the sign from subtracting the prime sum. If $\ell_T$ denotes the original moments with only the prime part cut at $T$, the full identity gives the correction exactly,
 $$

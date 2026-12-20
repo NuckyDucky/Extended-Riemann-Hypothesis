@@ -57,7 +57,7 @@ Compute first with the opposite exponent, using evenness, and integrate the seri
 For $r=0,1,2$ write $\chi_r$ for the trivial, sign and standard characters, using standard trace $(2,0,-1)$ here. For $p$ unramified, character orthogonality gives
 
 $$
-6a_{p,j}(c)=\sum_r\chi_r(c)\chi_r(\operatorname{Frob}_p^j).
+6a_{p,j}(c)=\sum_r\chi_r(c)\chi_r(\mathrm{Frob}_p^j).
 $$
 
 At the ramified prime use the trace on inertia invariants, since averaging over inertia is projection onto those invariants. This convention yields nonnegative coefficients even there.
