@@ -56,3 +56,5 @@ The argument preserves the ability to determine the function. The actual counts 
 ## Check it
 
 The [Lean scope](../../../lean437/scopes/helix-binary.json) checks the argument. The independent [integer decoder](../prime-lists/helix_census.py) recovers all 264, 924 and 2,664 scalar functions for the full five-, six- and seven-visit layers. It reads the bands from the observed counts without searching the list of functions.
+
+At four visits, six axes require [exactly two complete turns](HelixTwoTurns.md). The colors return to their starting values, but the counts separate all 112 possibilities.

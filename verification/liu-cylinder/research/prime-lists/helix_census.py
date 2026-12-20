@@ -694,6 +694,35 @@ def check_binary_decoder():
     print("Binary decoder verified on 10, 20 and 35 axes at height 12.")
 
 
+def check_two_turns():
+    """Four readings at height 12, six axes and one hidden ellipse."""
+    from itertools import combinations, combinations_with_replacement
+
+    labels = list(combinations(range(4), 2))
+    base = [tuple(int(i in a) for a in labels) for i in range(4)]
+    rules = {}
+    for row, c in patterns(6, 6):
+        for side, scale in enumerate((2, -1)):
+            rules[row, scale*c] = row, c, side
+    assert len(rules) == 112
+
+    @lru_cache(None)
+    def column(e):
+        return tuple(reading((row, c), e)[side] for row, c, side in rules.values())
+
+    def count(cells):
+        plan = [tuple(bit + 3*cells.count(6*i+j) for j, bit in enumerate(e))
+                for i, e in enumerate(base)]
+        return len(set(zip(*(column(e) for e in plan))))
+
+    for turns, best, full in ((0, 100, 0), (1, 108, 0), (2, 112, 60)):
+        scores = [count(cells) for cells in
+                  combinations_with_replacement(range(24), turns)]
+        assert max(scores) == best and scores.count(112) == full
+    assert count((0, 11)) == 112
+    print("Four visits on six axes, maxima 100, 108, 112. 60 optimal additions.")
+
+
 def check_visits():
     for d, k in product(range(5), range(6)):
         # Omission -1 keeps every prime.
@@ -757,5 +786,6 @@ if __name__ == "__main__":
     check_axis_capacity()
     check_bar_sets()
     check_binary_decoder()
+    check_two_turns()
     check_visits()
     check_words()
