@@ -5940,3 +5940,221 @@ Scott.Endpoint.Slice.flow_inv : Scott.Endpoint.Slice.Flow (-1) Scott.Endpoint.Sl
 'Scott.Endpoint.Slice.folded_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 Scott.Endpoint.Slice.ratio_example : Scott.Endpoint.Slice.plateau (16 / 15) = 22351 / 729000000
 'Scott.Endpoint.Slice.ratio_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.ramified : ∀ (c : Bool) (j : ℕ) (m : ℤ),
+  FieldTarget.CylinderThesis.Ellipse.Product.raw c (23 ^ j * m) = FieldTarget.CylinderThesis.Ellipse.Product.raw c m
+'FieldTarget.CylinderThesis.Ellipse.Product.ramified' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.scale : ∀ (c : Bool) {p m : ℕ},
+  Nat.Prime p →
+    ¬p ∣ m →
+      ∀ (j : ℕ),
+        2 * FieldTarget.CylinderThesis.Ellipse.Product.raw c (↑p ^ j * ↑m) =
+          FieldTarget.CylinderThesis.Ellipse.Product.raw c (↑p ^ j) *
+            FieldTarget.CylinderThesis.Ellipse.Product.raw c ↑m
+'FieldTarget.CylinderThesis.Ellipse.Product.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.multiplicative : ∀ (c : Bool),
+  (FieldTarget.CylinderThesis.Ellipse.Product.coeff c).IsMultiplicative
+'FieldTarget.CylinderThesis.Ellipse.Product.multiplicative' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Product.same_forms : ∀ {b k : ℕ},
+  b ≠ 0 →
+    k ≠ 0 →
+      4 *
+          ((FieldTarget.CylinderThesis.Ellipse.Product.coeff false) b *
+              (FieldTarget.CylinderThesis.Ellipse.Product.coeff false) k +
+            2 * (FieldTarget.CylinderThesis.Ellipse.Product.coeff true) b *
+              (FieldTarget.CylinderThesis.Ellipse.Product.coeff true) k) =
+        3 *
+          (↑(FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A ↑b) *
+              ↑(FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A ↑k) +
+            2 * ↑(FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.B ↑b) *
+              ↑(FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.B ↑k))
+'FieldTarget.CylinderThesis.Ellipse.Product.same_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Product.principal : ∀ {p : ℕ},
+  p ≠ 0 →
+    (FieldTarget.CylinderThesis.Ellipse.Product.coeff false) p +
+        2 * (FieldTarget.CylinderThesis.Ellipse.Product.coeff true) p =
+      3 / 2 * ↑(FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A ↑p)
+'FieldTarget.CylinderThesis.Ellipse.Product.principal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Product.at_regular : ∀ {p : ℕ} {g : S3Windows.G},
+  Nat.Prime p →
+    FieldTarget.CylinderThesis.Ellipse.Rule (↑p) g →
+      ∀ (j : ℕ),
+        (FieldTarget.CylinderThesis.Ellipse.Product.coeff false) (p ^ j) =
+            ↑(FieldTarget.CylinderThesis.Ellipse.heightAt g j) ∧
+          (FieldTarget.CylinderThesis.Ellipse.Product.coeff true) (p ^ j) =
+            ↑(FieldTarget.CylinderThesis.Ellipse.traceAt g j)
+'FieldTarget.CylinderThesis.Ellipse.Product.at_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.at_ramified : ∀ (c : Bool) (j : ℕ),
+  (FieldTarget.CylinderThesis.Ellipse.Product.coeff c) (23 ^ j) = 1
+'FieldTarget.CylinderThesis.Ellipse.Product.at_ramified' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.recurrence : ∀ (c : Bool) {p : ℕ},
+  Nat.Prime p →
+    ∀ (j : ℕ),
+      (FieldTarget.CylinderThesis.Ellipse.Product.coeff c) (p ^ (j + 2)) =
+        (FieldTarget.CylinderThesis.Ellipse.Product.coeff c) p *
+            (FieldTarget.CylinderThesis.Ellipse.Product.coeff c) (p ^ (j + 1)) -
+          FieldTarget.CylinderThesis.Ellipse.Product.determinant p *
+            (FieldTarget.CylinderThesis.Ellipse.Product.coeff c) (p ^ j)
+'FieldTarget.CylinderThesis.Ellipse.Product.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.inv_power : ∀ (c : Bool) {p : ℕ},
+  Nat.Prime p →
+    ∀ (j : ℕ),
+      (FieldTarget.CylinderThesis.Ellipse.Product.invCoeff c) (p ^ j) =
+        FieldTarget.CylinderThesis.Ellipse.Product.localInv c p j
+'FieldTarget.CylinderThesis.Ellipse.Product.inv_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.inv_multiplicative : ∀ (c : Bool),
+  (FieldTarget.CylinderThesis.Ellipse.Product.invCoeff c).IsMultiplicative
+'FieldTarget.CylinderThesis.Ellipse.Product.inv_multiplicative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Product.eval_pow : ∀ {p : ℕ},
+  Nat.Prime p →
+    ∀ (j : ℕ) (f g : ArithmeticFunction ℝ), (f * g) (p ^ j) = ∑ i ∈ Finset.range (j + 1), f (p ^ i) * g (p ^ (j - i))
+'FieldTarget.CylinderThesis.Ellipse.Product.eval_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.inverse : ∀ (c : Bool),
+  FieldTarget.CylinderThesis.Ellipse.Product.invCoeff c * FieldTarget.CylinderThesis.Ellipse.Product.coeff c = 1
+'FieldTarget.CylinderThesis.Ellipse.Product.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.EllipseLog.paint_mult : ∀ {f : ArithmeticFunction ℝ},
+  f.IsMultiplicative → ∀ (t : ℝ), (Scott.EllipseLog.paint f t).IsMultiplicative
+'Scott.EllipseLog.paint_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.EllipseLog.project : ∀ (u f : ArithmeticFunction ℝ) (n : ℕ),
+  TrivSqZeroExt.fst ((Scott.EllipseLog.convolution u f) n) = (u * f) n ∧
+    TrivSqZeroExt.snd ((Scott.EllipseLog.convolution u f) n) = Scott.EllipseLog.weighted u f n
+'Scott.EllipseLog.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.EllipseLog.combine : ∀ {u f : ArithmeticFunction ℝ},
+  u.IsMultiplicative →
+    f.IsMultiplicative →
+      ∀ {m n : ℕ},
+        m.Coprime n →
+          Scott.EllipseLog.weighted u f (m * n) =
+            (u * f) m * Scott.EllipseLog.weighted u f n + Scott.EllipseLog.weighted u f m * (u * f) n
+'Scott.EllipseLog.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.EllipseLog.composite_zero : ∀ {u f : ArithmeticFunction ℝ},
+  u.IsMultiplicative →
+    f.IsMultiplicative →
+      u * f = 1 → ∀ {m n : ℕ}, 1 < m → 1 < n → m.Coprime n → Scott.EllipseLog.weighted u f (m * n) = 0
+'Scott.EllipseLog.composite_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.EllipseLog.center : ∀ {u f : ArithmeticFunction ℝ} {n : ℕ},
+  u * f = 1 →
+    n ≠ 1 →
+      ∀ (a : ℝ), ∑ z ∈ n.divisorsAntidiagonal, u z.1 * f z.2 * (Real.log ↑z.2 - a) = Scott.EllipseLog.weighted u f n
+'Scott.EllipseLog.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.full_coprime : ∀ (t : ℝ) {a b : ℕ},
+  1 < a →
+    1 < b →
+      a.Coprime b → ∑ z ∈ (a * b).divisorsAntidiagonal, FieldTarget.CylinderThesis.Ellipse.Product.entry t (a * b) z = 0
+'FieldTarget.CylinderThesis.Ellipse.Product.full_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.away_powers : ∀ (t : ℝ) {n : ℕ},
+  1 < n → ¬IsPrimePow n → ∑ z ∈ n.divisorsAntidiagonal, FieldTarget.CylinderThesis.Ellipse.Product.entry t n z = 0
+'FieldTarget.CylinderThesis.Ellipse.Product.away_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.low_prime : ∀ (t : ℝ) {p L : ℕ},
+  Nat.Prime p →
+    1 ≤ L →
+      L < p →
+        FieldTarget.CylinderThesis.Ellipse.Product.low t L p =
+          6 * t * FieldTarget.CylinderThesis.Ellipse.Product.principalPrime p
+'FieldTarget.CylinderThesis.Ellipse.Product.low_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.balance : ∀ (t : ℝ) {n L : ℕ},
+  1 ≤ L →
+    L < n →
+      FieldTarget.CylinderThesis.Ellipse.Product.mixed t L n + FieldTarget.CylinderThesis.Ellipse.Product.low t L n -
+          FieldTarget.CylinderThesis.Ellipse.Product.higher t L n =
+        6 * t * FieldTarget.CylinderThesis.Ellipse.Product.principalPrime n
+'FieldTarget.CylinderThesis.Ellipse.Product.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Product.window : ∀ (t : ℝ) (w : ℕ → ℝ) (s : Finset ℕ) {L : ℕ},
+  1 ≤ L →
+    (∀ n ∈ s, L < n) →
+      ∑ n ∈ s, w n * FieldTarget.CylinderThesis.Ellipse.Product.mixed t L n +
+            ∑ n ∈ s, w n * FieldTarget.CylinderThesis.Ellipse.Product.low t L n -
+          ∑ n ∈ s, w n * FieldTarget.CylinderThesis.Ellipse.Product.higher t L n =
+        6 * t * ∑ n ∈ s, w n * FieldTarget.CylinderThesis.Ellipse.Product.principalPrime n
+'FieldTarget.CylinderThesis.Ellipse.Product.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Product.proper_prime_below : ∀ {n p X : ℕ},
+  0 < n → n < 2 * X → ¬Nat.Prime n → Nat.Prime p → p ∣ n → p < X
+'FieldTarget.CylinderThesis.Ellipse.Product.proper_prime_below' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Square.signed_shift : ∀ {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      ∀ (k : ℕ),
+        FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A (↑p ^ (k + 2)) -
+            4 *
+              FieldTarget.CylinderThesis.Ellipse.Square.hit
+                (FieldTarget.CylinderThesis.Ellipse.power (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p) (k + 2)) =
+          S3Windows.parity (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p) *
+            FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A (↑p ^ k)
+'FieldTarget.CylinderThesis.Ellipse.Square.signed_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Square.primary : ∀ {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A ↑p =
+        4 * FieldTarget.CylinderThesis.Ellipse.Square.hit (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p)
+'FieldTarget.CylinderThesis.Ellipse.Square.primary' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Square.square_parity : ∀ {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A (↑p ^ 2) -
+          4 *
+            FieldTarget.CylinderThesis.Ellipse.Square.hit
+              (FieldTarget.CylinderThesis.Ellipse.power (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p) 2) =
+        2 * S3Windows.parity (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p)
+'FieldTarget.CylinderThesis.Ellipse.Square.square_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.Ellipse.Square.square_count : ∀ {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A (↑p ^ 2) =
+        FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A ↑p + 2
+'FieldTarget.CylinderThesis.Ellipse.Square.square_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Square.square_23 : FieldTarget.CylinderThesis.Ellipse.reps
+      FieldTarget.CylinderThesis.Ellipse.A (23 ^ 2) =
+    2 ∧
+  FieldTarget.CylinderThesis.Ellipse.reps FieldTarget.CylinderThesis.Ellipse.A 23 = 2
+'FieldTarget.CylinderThesis.Ellipse.Square.square_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Square.signed_square : ∀ (δ : ℝ) {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      FieldTarget.CylinderThesis.Ellipse.Square.weight δ (↑p ^ 2) =
+        FieldTarget.CylinderThesis.Ellipse.Square.classWeight δ
+            (FieldTarget.CylinderThesis.Ellipse.power (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p) 2) -
+          δ * ↑(S3Windows.parity (FieldTarget.CylinderThesis.Ellipse.byCylinder ↑p)) / 2
+'FieldTarget.CylinderThesis.Ellipse.Square.signed_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Square.half_log : ∀ (δ : ℝ) {p : ℕ},
+  Nat.Prime p →
+    p ≠ 23 →
+      1 / 2 * FieldTarget.CylinderThesis.Ellipse.Square.weight δ (↑p ^ 2) * Real.log (↑p ^ 2) =
+        (FieldTarget.CylinderThesis.Ellipse.Square.weight δ ↑p - δ / 2) * Real.log ↑p
+'FieldTarget.CylinderThesis.Ellipse.Square.half_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.Ellipse.Square.average : ∀ (δ : ℝ),
+  (List.map
+        (fun g =>
+          FieldTarget.CylinderThesis.Ellipse.Square.classWeight δ (FieldTarget.CylinderThesis.Ellipse.power g 2) -
+            δ * ↑(S3Windows.parity g) / 2)
+        S3Windows.all).sum =
+    6 * (1 - 2 * δ / 3)
+'FieldTarget.CylinderThesis.Ellipse.Square.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.second_eq : ∀ (q x : ℝ),
+  Scott.Endpoint.Slice.secondWindow q x =
+    Scott.Endpoint.Slice.window q (q ^ 2 * x) - 2 * Scott.Endpoint.Slice.window q (q * x) +
+      Scott.Endpoint.Slice.window q x
+'Scott.Endpoint.Slice.second_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.second_support : ∀ {q X p : ℝ},
+  1 ≤ q → 0 < X → 0 < p → Scott.Endpoint.Slice.secondWindow q (X / p) ≠ 0 → X < p ∧ p < q ^ 8 * X
+'Scott.Endpoint.Slice.second_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.ramp_cancel : ∀ (a b x h : ℝ), a + b * (x + 2 * h) - 2 * (a + b * (x + h)) + (a + b * x) = 0
+'Scott.Endpoint.Slice.ramp_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.local_tails : ∀ {w : ℕ → ℝ} {q c : ℝ} {Z : ℝ → ℝ},
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    w 0 = 0 →
+      1 < q →
+        Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.inc Z c q) →
+          Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.Local q w)
+'Scott.Endpoint.Slice.local_tails' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.second_polylog : ∀ {w : ℕ → ℝ} {q c : ℝ} {Z : ℝ → ℝ} (N : ℕ),
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    w 0 = 0 →
+      1 < q →
+        (∀ (d : ℝ), 1 ≤ d → Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.inc Z c d)) →
+          (Scott.Endpoint.Slice.Bound (Scott.Endpoint.Slice.budget N)
+              (Scott.Endpoint.Slice.step q 1 (Scott.Endpoint.Slice.Local q w)) ↔
+            Scott.Endpoint.Slice.Uniform (Scott.Endpoint.Slice.budget N) Z c)
+'Scott.Endpoint.Slice.second_polylog' depends on axioms: [propext, Classical.choice, Quot.sound]

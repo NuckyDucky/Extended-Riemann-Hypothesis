@@ -8,7 +8,7 @@
 
 ## Lean 4.37 revision
 
-[Check the project together](verification/combined-437/README.md#all-research-groups-together) · [Choose one proof group](verification/lean437/README.md) · [Historical proofs](verification/combined-437/README.md#historical-proofs) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
+[Check the project together](verification/combined-437/README.md#all-research-groups-together) · [Share the sources](verification/combined-437/README.md#share-a-small-source-archive) · [Choose one proof group](verification/lean437/README.md) · [Historical proofs](verification/combined-437/README.md#historical-proofs) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
 
 The research groups use [Lean 4.37.0](lean-toolchain) and [one Mathlib revision](lake-manifest.json). Check every registered source and its imports offline from the repository root with Python 3.11 or later.
 

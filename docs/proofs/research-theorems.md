@@ -174,6 +174,16 @@ The written sampling proof uses six neighboring readings. The interpolation erro
 
 The [folded window](../../verification/liu-cylinder/research/hankel/CylinderSlice.md#folding-the-seven-strips) compares the strips at the same phase. [Lean checks](../../verification/liu-cylinder/research/hankel/LiuSliceConvex.lean) that the six weights are nonnegative and have constant total mass. For $\rho=16/15$ that mass is exactly $22351/729000000$. After normalization a linear profile gives its slope at every phase. Bounding the signed changes of the actual prime measures is a separate arithmetic problem.
 
+### The divisor cut and the two ellipses
+
+One more difference of the compact window gives a profile $J$ with two vanishing moments. [The composite calculation](../../verification/liu-cylinder/research/hankel/CylinderComposite.md) recovers five times the split-prime reading from a sum on integers having at least two distinct prime factors, up to bounded additive error. Every prime factor in that sum is below the left endpoint of the window.
+
+[The logarithmic coefficient](../../verification/liu-cylinder/research/hankel/EllipseLogPaint.lean) uses $w^2=0$. The product of two painted inverse convolutions at coprime integers greater than one vanishes. [The weighted identity](../../verification/liu-cylinder/research/hankel/EllipseComposite.lean) then holds for arbitrary finite weights and any cut below the support. [The principal ellipse](../../verification/liu-cylinder/research/hankel/EllipseSquareWeight.lean) has exactly two additional points at $p^2$ relative to $p$ for every prime except $23$. At $23$ both counts equal two.
+
+Lean checks those finite statements. The plane quadrature and the bounded remainder are written arguments. A uniform upper bound for the remaining signed sum is open.
+
+The [rotation calculation](../../verification/liu-cylinder/research/hankel/Rotation.md) recovers the growth exponent by a finite sum of squares. I can use [ordinary integers and first-power split primes](../../verification/liu-cylinder/research/hankel/IntegerRotation.md) for this statistic. With $T=4R^2$, the [sharper comparison](../../verification/liu-cylinder/research/hankel/RotationMean.md) gives an unconditional vector error $O((\log R)/R^2)$. Counting the forced double occurrences in the standard factor gives $\liminf R^3\mathcal S(4R^2)/\log R\ge5/8$. The matching order of magnitude from above uses the critical line for $W$. These are written proofs with [finite checks](../../verification/liu-cylinder/research/hankel/s3-height/rotation_mean.py).
+
 ## All number fields
 
 **The weighted-disk criterion.** For a number field $K$, AxiomMath's mixed theta continuation gives a completed reading $F_K$ with the same zeros as $\zeta_K$ in the open strip. A holomorphic weight $W$ can turn nonvanishing into a sign test. For example, with holomorphic reference $B$ nonzero on the disk, use $WF_K/B=WF_K\overline B/|B|^2$; a uniform negative imaginary numerator and an upper bound for $|B|$ give a negative margin for the quotient. Equivalently one can certify a negative boundary directly. At each of the rational sample points $v$ ($m>0$ subdivisions per quarter), it is enough to prove

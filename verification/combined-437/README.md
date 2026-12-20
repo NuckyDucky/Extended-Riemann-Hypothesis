@@ -23,6 +23,33 @@ For a successful replay, `audit/result.json` records the compiler, Mathlib, root
 
 To inspect just one part, use the [individual group checker](../lean437/README.md). To reconstruct the older proof with additional upstream sources, use a separate output directory and the historical selections below.
 
+### Share a small source archive
+
+Run this from a Git checkout to create a new ZIP file for a reader.
+
+```sh
+python3 -I -B verification/combined-437/share.py --out ERH-4.37.zip
+```
+
+The [packager](share.py) selects the research source paths, checks them against the current commit, and includes the compiler and package pins, the two verifiers, the cylinder statements, sixteen research notes with seven supporting scripts, attribution files and a checksum list. Links within the selection work offline. References to additional files in the notes point to the corresponding Git revision. The package keeps the historical hash tables for comparison. It omits compiled objects, installed libraries and the historical source archive. The `project-437` job unpacks the ZIP and checks it against the fresh replay before uploading it as `erh-lean-4.37-source`.
+
+The reader can run both offline checks in the extracted directory.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --plan
+python3 -I -B verification/liu-cylinder/independence/verify.py --plan
+```
+
+### Compare an existing report
+
+Use the directory containing `result.json` from a trusted replay. Pass the same source selection and any source directories used in that run.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --audit /path/to/audit
+```
+
+The comparison checks the source hashes in import order, roots, compiler and Mathlib identifiers, module and theorem lists, repeated names, and import and replay log totals. It runs without a compiler. To verify the proof terms yourself, use the replay command above.
+
 ## Historical proofs
 
 [The inventory](snapshot.json) combines **5,214 distinct modules** under Lean 4.37.0 and [Mathlib b19a33db](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a). The compiler commit is `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. The [root lockfile](../../lake-manifest.json) supplies all nine package revisions.

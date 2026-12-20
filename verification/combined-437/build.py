@@ -35,11 +35,32 @@ def lines(values):
     return ("\n".join(values) + "\n").encode()
 
 
-def inventory():
+def compact_index():
+    """Final source hashes for the historical library. Research builds need no copies of it."""
+    folder = grid.VENDOR / "grh-compact"
+    rows = {}
+    for filename, fields in (("sha256.tsv", 3), ("unchanged.tsv", 2)):
+        for line in lf(folder / filename).decode().splitlines():
+            values = line.split("\t")
+            name = values[0]
+            check(len(values) == fields and name not in rows
+                  and all(re.fullmatch("[0-9a-f]{64}", x) for x in values[1:]),
+                  f"Invalid compact record for {name}")
+            rows[name] = values[-1]
+    check(len(rows) == 447, "Incomplete compact index")
+    return rows
+
+
+def inventory(*, index_only=False):
     """Use the grid, then the target and compact lists. Reject ANY source conflict."""
     base.manifest()
     rows = {}
-    compact = vendor.load_sources("grh-compact", None)[1]
+    compact = {} if index_only else vendor.load_sources("grh-compact", None)[1]
+    hashes = compact_index()
+    if not index_only:
+        check({n: digest(t) for n, t in compact.items()} == hashes, "Changed historical library")
+        # Keep the original topological order for historical replay receipts.
+        hashes = {n: hashes[n] for n in compact}
 
     def add(part, seq, fresh=False):
         seen = set()
@@ -58,8 +79,7 @@ def inventory():
 
     add("grid", lf(target.GRID / "sources.tsv").decode().splitlines())
     add("targets", target.inventory())
-    add("compact", ("\t".join([n, "@compact", "-", digest(t), digest(t)])
-                    for n, t in compact.items()))
+    add("compact", ("\t".join([n, "@compact", "-", h, h]) for n, h in hashes.items()))
     add("native", lf(HERE / "sources.tsv").decode().splitlines(), fresh=True)
     add("extended", lf(HERE / "extended.tsv").decode().splitlines(), fresh=True)
     return rows, compact
@@ -102,7 +122,7 @@ def project_sources():
         data[name] = text
     roots = sorted(data.keys() - {p for _, parents in graph.values() for p in parents})
     check(roots and set(roots) <= set(selected), "Unexpected project roots")
-    rows, _ = inventory()
+    rows, _ = inventory(index_only=True)
     check(signature(rows) == json.loads(lf(HERE / "snapshot.json")), "Historical inventory changed")
     common = rows.keys() & data.keys()
     for name in common:
@@ -323,6 +343,29 @@ def build(args, roots, data):
     (audit / "result.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
 
 
+def compare_audit(roots, data, audit, *, project=False):
+    """Check a saved report against these sources. This does not run Lean."""
+    report = json.loads(lf(audit / "result.json"))
+    expected = lines(f"{n}\t{digest(t)}" for n, t in data.items())
+    check(lf(audit / "order.tsv") == expected and report["order"] == digest(expected),
+          "Source hashes or import order do not match the report")
+    check(lf(audit / "roots.txt") == lines(roots) and roots == report["roots"]
+          and len(data) == report["modules"], "Different set of roots or module count")
+    check(report["compiler"] == base.COMPILER and report["mathlib"] == base.MATHLIB,
+          "Report uses different version pins")
+    target.verify_names(data, report, lf(audit / "owners.log").decode())
+    target.verify(data, report, audit, audit)
+    if project:
+        loaded = lf(audit / "loaded.txt").decode().splitlines()
+        check(all(n.split(".")[0] not in {"OAI", "OpenAI"} for n in loaded), "Excluded project import")
+    for name in ("import", "owners", "replay"):
+        log = lf(audit / (name + ".log"))
+        check(b"sorryAx" not in log and b"uses 'sorry'" not in log, "Admission in " + name)
+    if roots == JOIN:
+        check(report == json.loads(lf(HERE / "dirichlet.json")), "Dirichlet replay report changed")
+    print("Saved report matches the selected source graph. No Lean process ran.", flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archive", type=Path, default=grid.ROOT / "standalone/sources.zip")
@@ -341,6 +384,7 @@ def main():
     choose.add_argument("--root", action="append", help="check the closure of one or more named modules")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--plan", action="store_true", help="verify sources without running Lean")
+    mode.add_argument("--audit", type=Path, help="check a saved replay directory against these sources without Lean")
     mode.add_argument("--export", type=Path, help="write verified Lean sources in import order to a new directory")
     mode.add_argument("--out", type=Path, help="build and import in a new directory")
     p.add_argument("--package-root", type=Path, help="existing pinned Lean 4.37 package directory")
@@ -355,6 +399,8 @@ def main():
     if args.replay and not args.out:
         p.error("--replay needs --out")
     roots, data = sources(args)
+    if args.audit:
+        compare_audit(roots, data, args.audit, project=args.project)
     if args.export:
         export(args.export.resolve(), roots, data)
     if args.out:

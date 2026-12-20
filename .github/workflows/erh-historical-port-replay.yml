@@ -157,6 +157,14 @@ jobs:
             /lakefile.toml
             /standalone/sources.zip
             /verification/combined-437/
+            /AGENTS.md
+            /standalone/NOTICE.md
+            **/LICENSE
+            /vendor/grh-compact/NOTICE
+            /verification/liu-cylinder/independence/
+            /verification/liu-cylinder/research/hankel/
+            /verification/liu-cylinder/research/prime-lists/ShortWindows.md
+            /verification/liu-cylinder/research/prime-lists/IntegerRuns.md
             /verification/target-replay-437/
             /verification/finite-grid-437/source/
             /verification/lean437/
@@ -263,6 +271,12 @@ jobs:
           if [[ "$SCOPE" == project-437 ]]; then
             python3 -I -B -u verification/combined-437/build.py "${options[@]}" --project --replay \
               --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-combined"
+            python3 -I -B verification/combined-437/share.py --out "$RUNNER_TEMP/ERH-4.37.zip"
+            unzip -q "$RUNNER_TEMP/ERH-4.37.zip" -d "$RUNNER_TEMP/erh-share"
+            cd "$RUNNER_TEMP/erh-share"
+            sha256sum --quiet --check SHA256SUMS
+            python3 -I -B verification/combined-437/build.py --project --audit "$RUNNER_TEMP/erh-combined/audit"
+            python3 -I -B verification/liu-cylinder/independence/verify.py --plan
           elif [[ "$SCOPE" == dedekind-437 ]]; then
             python3 -I -B -u verification/combined-437/diagnose.py "${options[@]}" --minutes 315 \
               --dedekind inputs/dedekind --package-root "$RUNNER_TEMP/erh-packages" \
@@ -280,4 +294,12 @@ jobs:
           name: ${{ inputs.group }}-audit
           path: ${{ runner.temp }}/erh-combined/audit
           if-no-files-found: warn
+          retention-days: 14
+      - name: Keep the checked source distribution
+        if: success() && inputs.group == 'project-437'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: erh-lean-4.37-source
+          path: ${{ runner.temp }}/ERH-4.37.zip
+          if-no-files-found: error
           retention-days: 14

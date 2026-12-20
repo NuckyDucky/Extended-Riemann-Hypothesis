@@ -1,5 +1,20 @@
 # Check ERH from a fresh clone
 
+## Lean 4.37 research sources
+
+Use [the research branch](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/4.37.0-revision) for the project and the prime-cylinder proofs. An extracted `ERH-4.37.zip` works with the same two commands. They require Python 3.11 or newer and run offline.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --plan
+python3 -I -B verification/liu-cylinder/independence/verify.py --plan
+```
+
+Use [the joint replay](verification/combined-437/README.md#all-research-groups-together) to check the proof terms with Lean 4.37.0 and the pinned Mathlib. The [historical finite-grid source port](verification/finite-grid-437/source/README.md) has its own 4.37 check and includes the tensor proof. The [cylinder review](verification/liu-cylinder/independence/README.md) lists the exact hypotheses of the independent work.
+
+## Archived Lean 4.35 proof export
+
+The `verify.py` launcher below checks the historical kernel export with Lean 4.35.0. The Lean 4.37 research check above has no dependency on that toolchain.
+
 The quickest route uses Python 3.10+ with its standard `lzma` module and the official Lean kernel. It needs no Wolfram license, GitHub account, Mathlib installation or project build. Run these commands in a terminal. Use `python3` if your system calls Python 3 by that name.
 
 ```sh
