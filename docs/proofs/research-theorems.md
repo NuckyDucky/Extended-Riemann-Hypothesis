@@ -172,6 +172,8 @@ For $1<\rho\le e^{1/10}$ I use [eight fixed translates](../../verification/liu-c
 
 The written sampling proof uses six neighboring readings. The interpolation error comes entirely from primes crossing eight short intervals. This gives the direct comparison on $X=a_0 m^s$ for $0<s\le12$. A separate written argument for the completely split primes gives both signed growth exponents $s\alpha$ on long rows for every fixed $s>0$. The [finite check](../../verification/liu-cylinder/research/hankel/check_slice.py) isolates four crossing primes in a row with 41 split primes. The all-late arithmetic bound is open.
 
+The [folded window](../../verification/liu-cylinder/research/hankel/CylinderSlice.md#folding-the-seven-strips) compares the strips at the same phase. [Lean checks](../../verification/liu-cylinder/research/hankel/LiuSliceConvex.lean) that the six weights are nonnegative and have constant total mass. For $\rho=16/15$ that mass is exactly $22351/729000000$. After normalization a linear profile gives its slope at every phase. Bounding the signed changes of the actual prime measures is a separate arithmetic problem.
+
 ## All number fields
 
 **The weighted-disk criterion.** For a number field $K$, AxiomMath's mixed theta continuation gives a completed reading $F_K$ with the same zeros as $\zeta_K$ in the open strip. A holomorphic weight $W$ can turn nonvanishing into a sign test. For example, with holomorphic reference $B$ nonzero on the disk, use $WF_K/B=WF_K\overline B/|B|^2$; a uniform negative imaginary numerator and an upper bound for $|B|$ give a negative margin for the quotient. Equivalently one can certify a negative boundary directly. At each of the rational sample points $v$ ($m>0$ subdivisions per quarter), it is enough to prove

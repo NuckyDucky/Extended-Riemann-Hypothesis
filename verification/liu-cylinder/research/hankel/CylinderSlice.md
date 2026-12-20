@@ -182,6 +182,8 @@ $$
 
 For the first identity, in (6) integrate over the other five variables. The six translates of the $k_0$ factor tile the required range once almost everywhere. Equivalently, telescope the $T-1$ factor between the vanishing low expression and the constant high expression. For the second identity use $H_j=B_{j-1}-B_j$, with $B_{-1}=B_6=0$.
 
+The Lean proof [telescopes the two identities](LiuSlicePhase.lean) and proves nonnegativity using ordinary derivatives. Set $D_a g(x)=xg'(x)-ag(x)$ and $\Delta_a=T-\rho^a$. The [four derivatives](LiuSliceRamp.lean) $D_3,D_2,D_1,D_{-1}$ applied in order to $-F$ give $g_4(x)=24\max(1-1/x,0)$ for $x>0$. Then $\Delta_{-1}g_4$ increases from zero to $24(1-\rho^{-1})$ on $[1/\rho,1]$ and is constant on each side. Thus $\Delta_0\Delta_{-1}g_4\ge0$. Since $D_a$ commutes with each $\Delta_b$ and $D_ag\ge0$ implies $\Delta_ag\ge0$ by [monotonicity of $x^{-a}g(x)$](LiuSliceFlux.lean), working backwards gives [nonnegative weights and bounds between the smallest and largest changes](LiuSliceConvex.lean).
+
 Thus after dividing by $A$ the signed reading at that phase is a convex average of adjacent changes. Constant profiles disappear. The ramp $f_j=a+bj$ gives $b$ exactly. The normalization is independent of the phase and of $a$. At $\rho=16/15$ we have $A=22351/729000000$. For actual primes let $\mu_j$ put mass $a(p)\log p/p$ at $v=\log(p/X)-j\beta$ on the half-open strip $0\le v<\beta$. By linearity,
 
 $$
@@ -240,7 +242,7 @@ $$
 
 The rational factor is $\int\Phi(v)e^{-zv}dv$, obtained by integrating the two pieces. For $0<\Re z<1/2$ the modulus of $e^{(z-1/2)\beta}$ is strictly between $r$ and $1$. Every factor is nonzero. The multipliers stay bounded on the closed half-strip, and termwise convolution is justified by $\int|\Phi(v)|\max(1,e^{-v/2})\,dv<\infty$ and the absolute convergence in [the mode expansion](CylinderPair.md#the-modes). The bounded remainder remains bounded, the half-moment sum stays finite, and the distinct growing exponents are unchanged.
 
-The [positive and isolating kernels](CylinderPair.md#a-positive-kernel-and-an-isolating-kernel) depend on those exponents. Their proof for [both signs on every progression](CylinderPair.md#from-both-signs-to-every-progression) therefore applies with these new coefficients and gives (9), including the bounded case $\alpha=0$. On dyadic half-open rows $[M,2M)$ the corresponding statement is a **limsup**. A smaller limsup would contradict (9) by covering a long row by $O(1+\log\log M)$ dyadic rows.
+The [positive and isolating kernels](CylinderPair.md#a-positive-kernel-and-an-isolating-kernel) depend on those exponents. Their proof for [both signs on every progression](CylinderPair.md#from-both-signs-to-every-progression) therefore applies with these new coefficients and gives (9), including the bounded case $\alpha=0$. For **each fixed sign separately**, on dyadic half-open rows $[M,2M)$ the corresponding statement is a **limsup**. A smaller limsup for that sign would contradict (9) by covering a long row by $O(1+\log\log M)$ dyadic rows. The covering argument allows different short rows for the two signs. The claim about the smaller sign in (9) concerns the long rows.
 
 In this field the [holomorphy argument and Liu's Theorem 12.2](CylinderPair.md#the-test) identify $\alpha=0$ with $C(T)=o(T)$. Hence it suffices to bound the smaller signed statistic in (9) by $M^\varepsilon$ at arbitrarily large starts for each $\varepsilon>0$. The preferred sign may change between starts.
 

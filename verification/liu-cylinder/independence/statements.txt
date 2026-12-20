@@ -5845,3 +5845,98 @@ Scott.Endpoint.Slice.budget_envelope : ∀ (N : ℕ) {q : ℝ},
 @Scott.Endpoint.Slice.gap_near : ∀ {y : ℝ},
   1 / 2 ≤ y → |Scott.Endpoint.low y - Scott.Endpoint.high y| ≤ 4 / 5 * |y - 1| ^ 5
 'Scott.Endpoint.Slice.gap_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.plateau_pos : ∀ {q : ℝ}, 1 < q → 0 < Scott.Endpoint.Slice.plateau q
+'Scott.Endpoint.Slice.plateau_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.as_difference : ∀ (q x : ℝ),
+  Scott.Endpoint.Slice.window q x =
+    Scott.Endpoint.Slice.residual q Scott.Endpoint.F x - Scott.Endpoint.Slice.residual q Scott.Endpoint.F (q * x)
+'Scott.Endpoint.Slice.as_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.folded_mass : ∀ {q x : ℝ},
+  1 ≤ q →
+    0 < x →
+      x ≤ 1 →
+        1 ≤ q * x → ∑ j ∈ Finset.range 6, Scott.Endpoint.Slice.window q (x / q ^ j) = Scott.Endpoint.Slice.plateau q
+'Scott.Endpoint.Slice.folded_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.folded_zero : ∀ {q x : ℝ},
+  1 ≤ q → 0 < x → x ≤ 1 → 1 ≤ q * x → ∑ j ∈ Finset.range 7, Scott.Endpoint.Slice.signed q (x / q ^ j) = 0
+'Scott.Endpoint.Slice.folded_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.folded_difference : ∀ {q x : ℝ},
+  1 ≤ q →
+    0 < x →
+      x ≤ 1 →
+        1 ≤ q * x →
+          ∀ (f : ℕ → ℝ),
+            ∑ j ∈ Finset.range 7, f j * Scott.Endpoint.Slice.signed q (x / q ^ j) =
+              ∑ j ∈ Finset.range 6, (f (j + 1) - f j) * Scott.Endpoint.Slice.window q (x / q ^ j)
+'Scott.Endpoint.Slice.folded_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.folded_affine : ∀ {q x : ℝ},
+  1 ≤ q →
+    0 < x →
+      x ≤ 1 →
+        1 ≤ q * x →
+          ∀ (a b : ℝ),
+            ∑ j ∈ Finset.range 7, (a + b * ↑j) * Scott.Endpoint.Slice.signed q (x / q ^ j) =
+              b * Scott.Endpoint.Slice.plateau q
+'Scott.Endpoint.Slice.folded_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Flow.diff : ∀ {a q : ℝ} {f g : ℝ → ℝ},
+  Scott.Endpoint.Slice.Flow a f g →
+    0 < q → ∀ (b : ℝ), Scott.Endpoint.Slice.Flow a (Scott.Endpoint.Slice.step q b f) (Scott.Endpoint.Slice.step q b g)
+'Scott.Endpoint.Slice.Flow.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Flow.inv_step : ∀ {q : ℝ} {f g : ℝ → ℝ},
+  Scott.Endpoint.Slice.Flow (-1) f g →
+    1 ≤ q → Scott.Endpoint.Slice.Pos g → Scott.Endpoint.Slice.Pos (Scott.Endpoint.Slice.step q q⁻¹ f)
+'Scott.Endpoint.Slice.Flow.inv_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Flow.pow_step : ∀ {q : ℝ} {f g : ℝ → ℝ} {n : ℕ},
+  Scott.Endpoint.Slice.Flow (↑n) f g →
+    1 ≤ q → Scott.Endpoint.Slice.Pos g → Scott.Endpoint.Slice.Pos (Scott.Endpoint.Slice.step q (q ^ n) f)
+'Scott.Endpoint.Slice.Flow.pow_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Flow.glue : ∀ {a : ℝ} {f g u v : ℝ → ℝ},
+  u 1 = v 1 →
+    (∀ (x : ℝ), 0 < x → HasDerivAt u ((f x + a * u x) / x) x) →
+      (∀ (x : ℝ), 0 < x → HasDerivAt v ((g x + a * v x) / x) x) →
+        f 1 = g 1 →
+          Scott.Endpoint.Slice.Flow a (fun x => if x ≤ 1 then u x else v x) fun x => if x ≤ 1 then f x else g x
+'Scott.Endpoint.Slice.Flow.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.cut_flow : ∀ {a b c u v w k : ℝ},
+  a + b + c = u + w →
+    (1 - k) * a + (2 - k) * b + (3 - k) * c = -k * u + v - (1 + k) * w →
+      Scott.Endpoint.Slice.Flow k (Scott.Endpoint.Slice.cut a b c u v w)
+        (Scott.Endpoint.Slice.cut ((1 - k) * a) ((2 - k) * b) ((3 - k) * c) (-k * u) (-(1 + k) * v) (v - (1 + k) * w))
+'Scott.Endpoint.Slice.cut_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.flow_three : Scott.Endpoint.Slice.Flow 3 (fun x => -Scott.Endpoint.F x) Scott.Endpoint.Slice.first
+'Scott.Endpoint.Slice.flow_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.flow_two : Scott.Endpoint.Slice.Flow 2 Scott.Endpoint.Slice.first Scott.Endpoint.Slice.second
+'Scott.Endpoint.Slice.flow_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.flow_one : Scott.Endpoint.Slice.Flow 1 Scott.Endpoint.Slice.second Scott.Endpoint.Slice.third
+'Scott.Endpoint.Slice.flow_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.flow_inv : Scott.Endpoint.Slice.Flow (-1) Scott.Endpoint.Slice.third Scott.Endpoint.Slice.ramp
+'Scott.Endpoint.Slice.flow_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.two_steps : ∀ {q : ℝ},
+  1 ≤ q →
+    Scott.Endpoint.Slice.Pos (Scott.Endpoint.Slice.step q 1 (Scott.Endpoint.Slice.step q q⁻¹ Scott.Endpoint.Slice.ramp))
+'Scott.Endpoint.Slice.two_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.positive_chain : ∀ {a b c d e : ℝ → ℝ} {q : ℝ},
+  1 ≤ q →
+    Scott.Endpoint.Slice.Flow 3 a b →
+      Scott.Endpoint.Slice.Flow 2 b c →
+        Scott.Endpoint.Slice.Flow 1 c d →
+          Scott.Endpoint.Slice.Flow (-1) d e →
+            Scott.Endpoint.Slice.Pos (Scott.Endpoint.Slice.step q 1 (Scott.Endpoint.Slice.step q q⁻¹ e)) →
+              Scott.Endpoint.Slice.Pos (Scott.Endpoint.Slice.op q a)
+'Scott.Endpoint.Slice.positive_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.window_nonneg : ∀ {q x : ℝ}, 1 ≤ q → 0 < x → 0 ≤ Scott.Endpoint.Slice.window q x
+'Scott.Endpoint.Slice.window_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.folded_bounds : ∀ {q x L U : ℝ},
+  1 ≤ q →
+    0 < x →
+      x ≤ 1 →
+        1 ≤ q * x →
+          ∀ (f : ℕ → ℝ),
+            (∀ j ∈ Finset.range 6, L ≤ f (j + 1) - f j ∧ f (j + 1) - f j ≤ U) →
+              L * Scott.Endpoint.Slice.plateau q ≤
+                  ∑ j ∈ Finset.range 7, f j * Scott.Endpoint.Slice.signed q (x / q ^ j) ∧
+                ∑ j ∈ Finset.range 7, f j * Scott.Endpoint.Slice.signed q (x / q ^ j) ≤
+                  U * Scott.Endpoint.Slice.plateau q
+'Scott.Endpoint.Slice.folded_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.ratio_example : Scott.Endpoint.Slice.plateau (16 / 15) = 22351 / 729000000
+'Scott.Endpoint.Slice.ratio_example' depends on axioms: [propext, Classical.choice, Quot.sound]
