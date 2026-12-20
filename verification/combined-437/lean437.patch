@@ -1,0 +1,1310 @@
+--- a/DedekindDiscriminant23SixBand.lean
++++ b/DedekindDiscriminant23SixBand.lean
+@@ -6,2 +6,2 @@
+-commands are omitted. All retained declaration statements and proof bodies
+-are byte-for-byte original. See provenance.json for exact retained ranges.
++commands are omitted. The statement is retained with a separate Lean 4.37 proof adaptation.
++The original source and proof are kept in the archive. See provenance.json for exact retained ranges.
+@@ -87,0 +88,21 @@
++private theorem upper_of_six_box {b : ComplexBox} {z : ℂ}
++    (hb : ComplexBox.Contains b z) (hs : b.re.hi < -discriminant23SixBandMargin) :
++    z.re < -(600 / 1000000) :=
++  upper_of_six_cell (b := b.re) (x := z.re) hb.1 hs
++
++attribute [local irreducible] discriminant23ReadingPartialTaylor discriminant23ReadingCellBox
++  discriminant23SixBandBox discriminant23CharacterFold
++
++set_option maxHeartbeats 200000 in
++private theorem lower_six_via_cell (side : Bool) (j : Fin 16) {w : ℂ}
++    (hcell : ComplexBox.Contains (discriminant23SixBandBox side j)
++        (discriminant23ReadingPartialTaylor false w)) :
++    (discriminant23ReadingPartialTaylor false w).re < -(600 / 1000000) :=
++  @upper_of_six_box (discriminant23SixBandBox side j)
++    (discriminant23ReadingPartialTaylor false w) hcell (discriminant23_six_band_cell_signs side j)
++
++private theorem six_band_linear {u v : ℝ}
++    (h : u - v ≤ 548 / 1000000) (hv : v < -(600 / 1000000)) :
++    u < -(52 / 1000000) := by linarith only [h,hv]
++
++set_option maxHeartbeats 500000 in
+@@ -111 +132,3 @@
+-    exact upper_of_six_cell h.1 (discriminant23_six_band_cell_signs false j)
++    apply lower_six_via_cell false j (w := w)
++    simp only [discriminant23SixBandBox, Bool.false_eq_true, ↓reduceIte]
++    exact h
+@@ -119,2 +142,5 @@
+-    exact upper_of_six_cell h.1 (discriminant23_six_band_cell_signs true j)
+-
++    apply lower_six_via_cell true j (w := w)
++    simp only [discriminant23SixBandBox, Bool.false_eq_true, ↓reduceIte]
++    exact h
++
++set_option maxHeartbeats 200000 in
+@@ -130 +156,3 @@
+-  linarith only [hError, partial_real_negative_in_six_band hre him]
++  exact @six_band_linear (discriminant23CharacterFold w).re
++    (discriminant23ReadingPartialTaylor false w).re hError
++    (partial_real_negative_in_six_band (w := w) hre him)
+--- a/HuDottieRightMatch.lean
++++ b/HuDottieRightMatch.lean
+@@ -33,3 +33,5 @@
+-    refine Filter.eventually_of_mem ?_ (fun z (hz : 1 < z.re) ↦ ?_)
+-    · exact (continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds (by simp : 1 < (2 : ℂ).re)
+-    · exact (hSeries z hz).trans ((mixedThetaContinuation_isDedekind K).2 z hz).symm
++    have hS : {z : ℂ | 1 < z.re} ∈ nhds (2 : ℂ) :=
++      (continuous_re.isOpen_preimage (Set.Ioi (1 : ℝ)) isOpen_Ioi).mem_nhds
++        (x := (2 : ℂ)) (by simp)
++    exact Filter.eventually_of_mem hS fun z hz ↦
++      (hSeries z hz).trans ((mixedThetaContinuation_isDedekind K).2 z hz).symm
+--- a/New/Endgame/PrimeError.lean
++++ b/New/Endgame/PrimeError.lean
+@@ -92,2 +92,4 @@
+-  have e r : (s + r - 1) * ∫ v in _, lambdaSum d M r (rexp v) * (v - s * v).exp = _ := .trans (by
+-    congr 1; convert integral_comp_exp_Ioi _ 0 <;> simp [lambdaSum, field, cpow_add, cpow_neg,
++  have e r : (s + r - 1) * ∫ v in Set.Ioi (0:ℝ), lambdaSum d M r (rexp v) * (v - s * v).exp = _ := .trans (by
++    refine congrArg ((s + r - 1) * ·) ?_
++    convert integral_comp_exp_Ioi (fun t : ℝ => (∑ k ∈ Icc 1 ⌊t⌋₊,
++        (↑(lambdaClass d M k / k * k ^ r) : ℂ)) * (t:ℂ) ^ (-(s + r - 1 + 1))) 0 using 1 <;> simp [lambdaSum, field, cpow_add, cpow_neg,
+@@ -95,2 +97,6 @@
+-    Complex.exp_sub, cpow_def _ s, Complex.log_exp, mul_comm s, pi_pos]) ((@LSeries_eq_mul_integral'
+-    _ (1 + r) (by bound) _ (by simp; bound) (.of_bound 2 (.mono (Ioi_mem_atTop 0) fun n _ ↦ by
++    Complex.exp_sub, cpow_def _ s, Complex.log_exp, mul_comm s, pi_pos]
++    apply setIntegral_congr_fun measurableSet_Ioi
++    intro v _
++    ring) ((@LSeries_eq_mul_integral'
++    (fun k : ℕ => (↑(lambdaClass d M k / k * k ^ r) : ℂ)) (1 + r) (by bound)
++    (s + r - 1) (by simp; bound) (.of_bound 2 (.mono (Ioi_mem_atTop 0) fun n _ ↦ by
+--- a/New/Data/Different.lean
++++ b/New/Data/Different.lean
+@@ -163,2 +163,7 @@
+-  cyclotomic (P.N₁ s) ℂ := by erw [expand_mul, expand_pow_cyclotomic,
+-  expand_pow_cyclotomic] <;> norm_num <;> grind [Parameters, towerDeg]
++  cyclotomic (P.N₁ s) ℂ := by
++  have h₂ : 2 ∣ P.N₀ := dvd_trans (by decide : 2 ∣ 18480) P.dvd_N₀
++  have h₃ : 3 ∣ P.N₀ := dvd_trans (by decide : 3 ∣ 18480) P.dvd_N₀
++  unfold N₁ towerDeg
++  rw [expand_mul, expand_pow_cyclotomic Nat.prime_two h₂,
++    expand_pow_cyclotomic Nat.prime_three (dvd_mul_of_dvd_left h₃ _)]
++  rw [mul_assoc, mul_comm (2^s)]
+@@ -190 +195,4 @@
+-  P.ζ s ^ (P.placeClass dvd_rfl v).1.val := by simp [placeClass, placeMulEquiv, ζ]
++  P.ζ s ^ (P.placeClass dvd_rfl v).1.val := by
++  simp only [placeClass, placeMulEquiv, ζ]
++  simpa [placeClass, placeMulEquiv, ζ] using
++    autEquivPow_spec (P.E s) (P.irreducible_cyclotomic s) (P.galOfPlace s v)
+@@ -231 +239 @@
+-    Φ] using! congr($(@algHom_eq_of_mk_eq P s _ (.comp σ ⟨Φ 1, by simp⟩) (mk_Φ _)) _).symm
++    Φ] using! congr($(@algHom_eq_of_mk_eq P s _ (σ.toAlgHom.comp { toRingHom := Φ 1, commutes' := by simp }) (mk_Φ _)) _).symm
+@@ -339,4 +347,6 @@
+-  rintro _ _ - l - h rfl - _ k _ _
+-  cases (h.of_dvd_right (by grind [Parameters])).odd_of_right
+-  use StablyUnram.exists_i_c₀.choose * k * star (zetaInt ..) ^ ‹ℕ›.succ
+-  repeat simp_all <;> grind [star_zetaInt_pow_mul, pow_mul']
++  · rintro t j hn l h ht hnot k hk he
++    obtain ⟨w,rfl⟩ := (h.of_dvd_right (by grind [Parameters])).odd_of_right
++    use StablyUnram.exists_i_c₀.choose * k * star (zetaInt ..) ^ w.succ
++    simp only [prod_insert hnot]
++    repeat simp_all <;> grind [star_zetaInt_pow_mul, pow_mul']
++  · exact (mem_primitiveRoots (NeZero.pos _)).mpr isPrimitiveRoot_zetaInt
+--- a/New/Data/WeilDataOfE.lean
++++ b/New/Data/WeilDataOfE.lean
+@@ -57,0 +58 @@
++set_option maxHeartbeats 410000 in
+@@ -65 +66 @@
+-    φ ▸ (isPrimitiveRoot_zetaInt.isRoot_cyclotomic one_le).map)).injOn_pow.eq_iff,
++    φ ▸ (isPrimitiveRoot_zetaInt.isRoot_cyclotomic one_le).map φ)).injOn_pow.eq_iff,
+@@ -107,4 +108,23 @@
+-  (by ext (_ | _) <;> simp [*, -Nat.cast_add, @FinPlace.natCast_mem_iff_dvd _ _ _ p])).rec fun g _ ↦
+-  ⟨_, by refine (Φ_eq_or ((Φ 1).comp g.toRingHom)).imp ?_ ?_ <;> intro e <;> ext <;> simp <;>
+-  convert smul_mem_pointwise_smul_iff <;> ext <;> apply (Φ 1).injective <;>
+-  simpa [← phi_mul] using! congr($e _)⟩
++  (by ext (_ | _) <;> simp [*, -Nat.cast_add, @FinPlace.natCast_mem_iff_dvd _ _ _ p])).rec fun g hg ↦ by
++    let ι := Φ (1 : P.Φ s)
++    let u : P.Φ s := .mk (ι.comp g.toRingHom)
++    have key (x : P.E s) : ι (P.galOfPlace s u x) = Φ u x := by
++      unfold ι
++      rw [← phi_mul, one_mul]
++    have move (x y : 𝓞 (P.E s)) (e : Φ u y.val = ι (g x.val)) :
++        galOfPlaceInt u y ∈ w.1 ↔ x ∈ w'.1 := by
++      have ha : galOfPlaceInt u y = g • x :=
++        Subtype.ext (ι.injective ((key y.val).trans e))
++      rw [ha, hg]
++      exact smul_mem_pointwise_smul_iff
++    refine ⟨u, ?_⟩
++    rcases Φ_eq_or (ι.comp g.toRingHom) with e | e
++    · left
++      ext x
++      rw [mem_smul]
++      exact move x x (congrArg (fun f : P.E s →+* ℂ ↦ f x.val) e)
++    · right
++      ext x
++      rw [mem_star_place, mem_smul]
++      exact move x (star x) ((map_star_complex (Φ u) x.val).trans
++        (congrArg (fun f : P.E s →+* ℂ ↦ f x.val) e))
+--- a/New/Seesaw/AdmissibleComb.lean
++++ b/New/Seesaw/AdmissibleComb.lean
+@@ -50 +50 @@
+-    |>.norm_eq_one.le); h.smul (by tauto) fun _ σ ↦ this σ.toRingHom
++    |>.norm_eq_one.le); h.smul (fun _ _ _ ι ↦ this ι) fun _ σ ↦ this σ.toRingHom
+--- a/New/Exchange/BlockPartners.lean
++++ b/New/Exchange/BlockPartners.lean
+@@ -39 +39 @@
+-def matchingPairs := .prod (schwartzBruhat (HasLeftInv ·ᵀ)) (schwartzBruhat HasLeftInv) ⊓
++def matchingPairs := .prod (schwartzBruhat {x | HasLeftInv xᵀ}) (schwartzBruhat {x | HasLeftInv x}) ⊓
+@@ -71 +71 @@
+-  ∀ g : GL a F, ∀ Φ ∈ schwartzBruhat (HasLeftInv ·ᵀ), χ g.1.det • Λ (Φ <| g.1 * ·) = Λ Φ) : ∃ T :
++  ∀ g : GL a F, ∀ Φ ∈ schwartzBruhat {x | HasLeftInv xᵀ}, χ g.1.det • Λ (Φ <| g.1 * ·) = Λ Φ) : ∃ T :
+--- a/New/Exchange/StableSpaces.lean
++++ b/New/Exchange/StableSpaces.lean
+@@ -37,0 +38,5 @@
++    (hg := by
++      have hi : Continuous (fun p : intGL n V.O × Matrix n b F ↦ p.1.1.2) :=
++        Units.continuous_coe_inv.comp (continuous_subtypeVal.comp continuous_fst)
++      have hd : Continuous (fun _ : intGL n V.O × Matrix n b F ↦ d.2) := continuous_const
++      exact (hi.matrix_mul hd).matrix_mul continuous_snd)
+@@ -70 +75 @@
+-    (by simp [*]) _ (fun y ↦ .trans (sum_apply ..) ((sum_filter_ne_zero _).symm.trans
++    (by simp [*]) _ (fun y ↦ (Finset.sum_apply ..).trans ((sum_filter_ne_zero _).symm.trans
+@@ -80 +85 @@
+-  simp_all [matrixFourier, trace, mul_apply, det_apply', η.inv_apply_eq_inv, IsIntMatrix]
++  simp_all [matrixFourier, trace, Matrix.mul_apply, det_apply', η.inv_apply_eq_inv, IsIntMatrix]
+--- a/New/Exchange/TriangleNorms.lean
++++ b/New/Exchange/TriangleNorms.lean
+@@ -60 +60 @@
+-  choose _ k T _ E using H i.succ (by lia); choose β _ e l _ using h.weightedChain_descent i n hi.le
++  choose _ k T _ E using H i.succ (by lia); choose β κ e l _ using h.weightedChain_descent i n hi.le
+@@ -64,3 +64,17 @@
+-  specialize E t (z t x) y; simp [*, field] at E ⊢
+-  grind [(j _).inner_map_map, h.eq_zero_of_weightedChain (t := t) n i.succ, zero_smul,
+-    inner_zero_left]
++  by_cases hb : β t = 0
++  · have hz : z t x = 0 := by
++      apply h.eq_zero_of_weightedChain (t := t) n i.succ (by omega)
++      rw [q, e, hb]
++      simp
++    have hx := p t x hz
++    subst x
++    simp
++  have hx := hS i (by omega) t x ((T t) y)
++  rw [g, ←q, (j _).inner_map_map] at hx
++  specialize E t (z t x) y
++  simp [*, field] at E ⊢
++  rw [← hx]
++  rw [inner_smul_left] at E
++  simp only [map_div₀, map_natCast, starRingEnd_self_apply] at E
++  field_simp at E
++  linear_combination κ t * E
+--- a/New/Seesaw/EdgePair.lean
++++ b/New/Seesaw/EdgePair.lean
+@@ -6,0 +7,3 @@
++
++set_option Elab.async false
++set_option maxHeartbeats 265000
+@@ -26,0 +30 @@
++set_option maxHeartbeats 525000 in
+@@ -33,5 +37,11 @@
+-  use fun f hf ↦ ((D.zeroTerm ∘L V.ω g).1.map_span_le ..).2
+-    (by aesop (add simp [rho_finVec_mem_finitePart, finHeisOp,
+-    ω_ϱ])) ⟨_, omega_mem_finitePart g.2⁻¹ (projReal_of_mem_finitePart hf ▸ hf), by simp [g]⟩,
+-    (V.exists_rho_integrated_eq · · |>.imp' _ fun w e f ↦ by simpa [e, g] using
+-    (V.omega_integrated g⁻¹ w _ ▸ (h.exists_real_zeroTerm D.isMixedLaw_mixedTerm).choose_spec .. :))
++  constructor
++  · exact fun f hf ↦ ((D.zeroTerm ∘L V.ω g).1.map_span_le ..).2
++      (by aesop (add simp [rho_finVec_mem_finitePart, finHeisOp,
++        ω_ϱ])) ⟨_, omega_mem_finitePart g.2⁻¹ (projReal_of_mem_finitePart hf ▸ hf), by simp [g]⟩
++  · intro y v
++    obtain ⟨w, e⟩ := V.exists_rho_integrated_eq y v
++    obtain ⟨A, hA⟩ := h.exists_real_zeroTerm D.isMixedLaw_mixedTerm
++    refine ⟨A (realWeil (blockU (g⁻¹).1) w), fun f ↦ ?_⟩
++    have he := hA (realWeil (blockU (g⁻¹).1) w) (V.ω (g⁻¹).2 (V.finHeisOp (finCoord y) f))
++    rw [← V.omega_integrated] at he
++    simpa [e, g] using he
+@@ -42,0 +53,6 @@
++private lemma zeroTermFin_k_mul b f :
++    zeroTermFin D (V.finHeisOp ((D.kAdelic.map snd) *ᵥ b) f) = zeroTermFin D f := by
++  simpa [-zeroTermFin, finHeisOp.eq_1 V₀] using
++    zeroTermFin_finHeisOp_finFrameVector D b (w := 0) rfl f
++
++set_option maxHeartbeats 435000 in
+@@ -50,4 +66,11 @@
+-  eL⟩ ↦ ⟨_, hL.isInt_conjTranspose.mulVec (mem_stdLattice_iff_psi₀.2 fun x hx ↦ smul_left_injective
+-  ℂ h (by simpa [by simpa using zeroTermFin_finHeisOp_finFrameVector D (t *ᵥ x) (w := 0) rfl,
+-  star_mulVec_dotProduct, m, finHeisOp.eq_1 V₀, ← M.mul_assoc] using congrArg (zeroTermFin D) (hf _
+-  (hK.mulVec hx) ▸ V.finHeisOp_comm y .. :).symm)), mulVec_injective_of_isUnit t.isUnit.star (by
++  eL⟩ ↦ ⟨Lᴴ *ᵥ (t.1ᴴ *ᵥ (D.kAdelic.map snd)ᴴ *ᵥ y), hL.isInt_conjTranspose.mulVec (mem_stdLattice_iff_psi₀.2 fun x hx ↦ smul_left_injective
++  ℂ h (by
++    have he := V.finHeisOp_comm y (M *ᵥ ((M'ᴴ * D.kAdelic.map snd * t.1) *ᵥ x)) f
++    rw [hf _ (hK.mulVec hx)] at he
++    have hM : M *ᵥ ((M'ᴴ * D.kAdelic.map snd * t.1) *ᵥ x) =
++        (D.kAdelic.map snd) *ᵥ (t.1 *ᵥ x) := by
++      rw [mulVec_mulVec, ← M.mul_assoc, ← M.mul_assoc, m, Matrix.one_mul, ← mulVec_mulVec]
++    rw [hM] at he
++    have hz := congrArg (zeroTermFin D) he.symm
++    rw [map_smul, zeroTermFin_k_mul] at hz
++    simpa only [star_mulVec_dotProduct, one_smul] using hz)), mulVec_injective_of_isUnit t.isUnit.star (by
+@@ -73 +96 @@
+-  (exists_eq_smul_omega_vacElem ((zeroTermFin_spec D).1 _ vacElem_mem_finitePart) fun x
++  (exists_eq_smul_omega_vacElem (g := g) ((zeroTermFin_spec D).1 _ vacElem_mem_finitePart) fun x
+@@ -120,3 +143,5 @@
+-  use Z.index.prodMap (.trans .inl Y'.indexEquiv.toEmbedding), ?_, Z.incl ⊗ₖ inclMatrix E
+-    (Y'.indexEquiv ∘ .inl) <;> simp [gram_incl, hom_J, Y'.J_inv_eq_gradedGram] <;> simp [gradedGram,
+-    reindex_equiv Y'.indexEquiv] <;> grind [incl_eq_zero, GradeZeroPart]
++  refine ⟨Z.index.prodMap (.trans .inl Y'.indexEquiv.toEmbedding), ?_, Z.incl ⊗ₖ inclMatrix E
++    (Y'.indexEquiv ∘ .inl), ?_, ?_, ?_⟩
++  all_goals simp [gram_incl, hom_J, Y'.J_inv_eq_gradedGram]
++  all_goals try simp [gradedGram, reindex_equiv Y'.indexEquiv]
++  all_goals grind [incl_eq_zero, GradeZeroPart]
+@@ -175,0 +201 @@
++set_option maxHeartbeats 580000 in
+--- a/New/Heights/Heights.lean
++++ b/New/Heights/Heights.lean
+@@ -61,0 +62 @@
++set_option maxHeartbeats 1100000 in
+@@ -66 +67,3 @@
+-  choose H _ _ d _ f _ g using by simpa [HeightLe] using h
++  obtain ⟨H, α, e, hH, d, f, g⟩ := h
++  simp only [Pi.one_apply, mul_one] at f
++  obtain ⟨m, g⟩ := eventually_atTop.1 g
+@@ -73,5 +76,20 @@
+-    σ.1).choose_spec ⟨H, _⟩ ▸ h _] <;> simp_all [finrank_pos.ne', prod_pos, Subtype.ext_iff]
+-  grw [← g _ le_self_add, ← k rfl d, ← sum_le_sum fun l h ↦ @Padic.eq_padicNorm l .. ▸
+-    @PadicAlgCl.norm_extends .. ▸ k (@mk_complex_eq_mk_padicAlgCl ..)
+-    (f ⟨⟨l, (mem_filter.1 h).2⟩, ·⟩)]
+-  simp [← sum_div, field]; rw [log_product_formula (Nat.le_add_left ..), zero_div]
++    σ.1).choose_spec ⟨H, _⟩ ▸ h _] <;> simp [finrank_pos.ne', prod_pos, Subtype.ext_iff, hH]
++  let q := Algebra.norm ℚ (gen ℚ H)
++  let D : ℝ := finrank ℚ ℚ⟮H⟯
++  have hα : log (q : ℝ) / D ≤ α := by
++    have hh : log ‖algebraMap ℚ ℂ q‖ / D ≤ α := k rfl d
++    rwa [show algebraMap ℚ ℂ q = (q : ℂ) by simp, Complex.norm_ratCast, log_abs] at hh
++  have he (l : ℕ) (hl : Nat.Prime l) : log (padicNorm l q) / D ≤ e l := by
++    letI : Fact l.Prime := ⟨hl⟩
++    have hh : log ‖algebraMap ℚ (PadicAlgCl l) q‖ / D ≤ e l :=
++      k (mk_complex_eq_mk_padicAlgCl (p := l)) (fun ι => f ⟨⟨l,hl⟩,ι⟩)
++    have hc : algebraMap ℚ (PadicAlgCl l) q =
++        algebraMap (Padic l) (PadicAlgCl l) (q : Padic l) := by simp
++    rw [hc] at hh
++    rw [← Padic.eq_padicNorm]
++    exact (show ‖algebraMap (Padic l) (PadicAlgCl l) (q : Padic l)‖ = ‖(q : Padic l)‖
++      from PadicAlgCl.norm_extends l _ ) ▸ hh
++  let N := m + (q.num.natAbs ⊔ q.den + 1)
++  refine le_trans ?_ (g N (Nat.le_add_right ..))
++  refine le_trans ?_ (add_le_add hα (sum_le_sum fun l hl => he l (mem_filter.mp hl).2))
++  rw [← sum_div, ← add_div, log_product_formula (by unfold N;omega), zero_div]
+--- a/New/Filling/EichlerFlag.lean
++++ b/New/Filling/EichlerFlag.lean
+@@ -102,0 +103 @@
++  rename_i i p q ξ hi
+@@ -105,2 +106,3 @@
+-  use .mul_prod (.fintype_prod (by tauto)) (a _ _ _ _ ‹_›), ?_, fun _ _ ↦ .trans ?_
+-    (norm_mul_le_of_le (by grw [← C, ← norm_prod] <;> tauto) (by tauto)) <;> simp +contextual [*,
++  use .mul_prod (.fintype_prod (by tauto)) (a _ _ _ _ ‹_›), ?_, fun _ hξ ↦ .trans ?_
++    (norm_mul_le_of_le (by grw [← C, ← norm_prod] <;> tauto)
++      (c i ((·.2) ∘ p) ((·.2) ∘ q) ξ.2 hi hξ)) <;> simp +contextual [*,
+@@ -149,2 +151,4 @@
+-  (latMiddleGram 𝔰 N) := by use ?_, ⟨latMiddleGram 𝔰 N, latMiddleGram 𝔰 0 + diagonal (Pi.single
+-  (inl 𝔰.k₀) N), ?_, ?_⟩ <;> aesop (add simp [latMiddleGram, mul_apply, diagonal, mem_intGL])
++  (latMiddleGram 𝔰 N) := by
++  use ?_, ⟨latMiddleGram 𝔰 N, latMiddleGram 𝔰 0 + diagonal (Pi.single (inl 𝔰.k₀) N), ?_, ?_⟩
++  all_goals simp [← Matrix.ext_iff, latMiddleGram, Matrix.mul_apply, Matrix.one_apply,
++    diagonal, mem_intGL, Function.swap, h.1, h.2] <;> aesop
+--- a/New/RealPlace/FrameNorm.lean
++++ b/New/RealPlace/FrameNorm.lean
+@@ -16 +16 @@
+-  ext; simp [frameVector, mul_apply, fun i a ↦ by simpa using
++  ext; simp [frameVector, Matrix.mul_apply, fun i a ↦ by simpa using
+@@ -22 +22 @@
+-  simpa [mul_comm (frameMatrix ..), frameVector, mul_apply] using!
++  simpa [mul_comm (frameMatrix ..), frameVector, Matrix.mul_apply] using!
+@@ -26 +26 @@
+-  simpa [↓U.norm_inv, frameVector] using! y⁻¹.1.1.l2_opNorm_mulVec (.single _ 1)
++  simpa [↓U.norm_inv, frameVector] using! y⁻¹.1.1.l2_opNorm_mulVec (PiLp.single 2 (𝔰.besselFrame a) (1 : ℂ))
+@@ -31 +31,2 @@
+-  simp [frameVector, mulVec_sum, ← mul_apply, mulVec_apply_eq_sum]
++  simp only [frameVector, WithLp.ofLp_sum, WithLp.ofLp_smul, Matrix.mulVec_sum, Matrix.mulVec_smul]
++  simp [← Matrix.mul_apply, mulVec_apply_eq_sum]
+@@ -73 +74 @@
+-  simp [↓norm_rankOne, splitGram, middleGram, mul_apply, ← Pi.sub_def, ← Pi.neg_def]
++  simp [↓norm_rankOne, splitGram, middleGram, Matrix.mul_apply, ← Pi.sub_def, ← Pi.neg_def]
+@@ -94,0 +96,2 @@
++set_option Elab.async false in
++set_option maxHeartbeats 1000000 in
+@@ -115,0 +119,13 @@
++  have hv a : ‖v a‖ ≤ M := by
++    unfold v
++    rw [norm_smul, Real.norm_of_nonneg (sq_nonneg _), sq, mul_assoc,
++      inv_mul_cancel₀ (z a).ne', mul_one]
++    exact (inv_le_iff_one_le_mul₀' (z a)).2 (l a)
++  have dual (i j) : ⟪frameVector (u * x) i, v j⟫_ℂ = if i = j then 1 else 0 := by
++    unfold v
++    rw [e, ← Complex.coe_smul, inner_smul_right]
++    by_cases h' : i = j
++    · subst i
++      simp [inner_self_eq_norm_sq_to_K, (z j).ne', inv_pow, inv_mul_cancel₀]
++    · simp [h', show ⟪f i, f j⟫_ℂ = 0 from
++        gramSchmidt_orthogonal ℂ (frameVector x) h']
+@@ -121,3 +137,5 @@
+-    (norm_le_of_mem_frameBox _ (by simp_all [frameBox, frameVector_mul, mem_sup_left,
+-    unipotentOf_mem_besselU0]) hM fun j ↦ .trans (congr(‖toLp 2
+-    ($kᵀ j)‖).trans_le (l2_opNorm_mulVec _ (v _))) (by simp [*, v, norm_smul, field]))
++    (norm_le_of_mem_frameBox _ (by
++      intro j
++      rw [frameVector_mul (Subgroup.mem_sup_left (inv_mem (unipotentOf_mem_besselU0 q))), e]
++      exact d j) hM fun j ↦ .trans (congr(‖toLp 2
++    ($kᵀ j)‖).trans_le (l2_opNorm_mulVec _ (v _))) (by rw [norm_J₁, one_mul]; exact hv _))
+@@ -125 +143 @@
+-  show ⟪frameVector (u * x) _, v _⟫_ℂ = ite ..; aesop (add simp gramSchmidt_orthogonal)
++  exact dual _ _
+@@ -127 +145 @@
+-  simp [inner_eq_zero_symm, v, ← by simpa [e] using realFrameGram_eq_inner 1 (u * x), frameGram]
++  simp [inner_eq_zero_symm, v, inner_smul_right_eq_smul, inner_smul_left_eq_smul, ← by simpa [e] using realFrameGram_eq_inner 1 (u * x), frameGram]
+--- a/New/Filling/Setup.lean
++++ b/New/Filling/Setup.lean
+@@ -115,2 +115,2 @@
+-protected def reduction : S.latStabilizer →* S.GRes := .pi fun _ ↦
+-  .pi (reduceAt · |> intGL.map |>.comp (S.GFin.subtype.subgroupComap _))
++protected def reduction : S.latStabilizer →* S.GRes := .pi fun i ↦
++  .pi fun w : S.chosenPlaces i ↦ (intGL.map (reduceAt w.1)).comp (S.GFin.subtype.subgroupComap _)
+@@ -377 +377 @@
+-  S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, mul_apply, basisScale, ← ofReal_pow]
++  S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, Matrix.mul_apply, basisScale, ← ofReal_pow]
+--- a/New/Filling/LevelBridge.lean
++++ b/New/Filling/LevelBridge.lean
+@@ -30 +30,2 @@
+-  (S.latMiddle _).splitGram := by aesop
++  (S.latMiddle _).splitGram := by
++  aesop <;> ext <;> simp [apply_ite] <;> split <;> simp_all
+@@ -73 +74 @@
+-  simp [-sum_add_distrib, simpleRootSum, snd_sum, adelicToFin, besselLatticeBasis, mul_apply,
++  simp [-sum_add_distrib, simpleRootSum, snd_sum, adelicToFin, besselLatticeBasis, Matrix.mul_apply,
+--- a/New/Filling/LatticeChart.lean
++++ b/New/Filling/LatticeChart.lean
+@@ -21 +21 @@
+-  simp [enorm]; norm_cast; simp [← sq_eq_sq₀, PiLp.nnnorm_eq_of_L2, besselKernel, besselFn,
++  simp only [eNorm_eq_nnNorm]; norm_cast; simp [← sq_eq_sq₀, PiLp.nnNorm_eq_of_L2, besselKernel, besselFn,
+--- a/New/Filling/NearTerms.lean
++++ b/New/Filling/NearTerms.lean
+@@ -122,0 +123 @@
++set_option maxHeartbeats 530000 in
+@@ -127 +128,10 @@
+-  S.principalLevel := by simpa using! Set.exists_mem_image.1 ((closure_inter_open_nonempty_iff
++  S.principalLevel := by
++  have hcont : Continuous S.toLatBasis := by
++    apply Continuous.subtype_mk
++    change Continuous (fun z : S.G (𝔸f E) ↦ S.latBasis⁻¹ * z.1 * S.latBasis)
++    fun_prop
++  have he : (S.ratMiddle E).splitGram.map (algebraMap E (𝔸f E)) =
++      (S.ratMiddle (𝔸f E)).splitGram := map_splitGram_ratMiddle ..
++  have hx' : S.toLatBasis.symm x ∈ besselU := toLatBasis_mem_besselU.1 (by simpa using hx)
++  have hcl := besselU_dense (T := S.ratMiddle E) (T' := S.ratMiddle (𝔸f E)) he hx'
++  simpa using! Set.exists_mem_image.1 ((closure_inter_open_nonempty_iff
+@@ -130,2 +140 @@
+-  (y⁻¹ * x⁻¹ * S.toLatBasis · * y)) (.subtype_mk (by fun_prop) _))).1 ⟨_, besselU_dense
+-  (map_splitGram_ratMiddle ..) (toLatBasis_mem_besselU.1 (S.toLatBasis.1.4 x ▸ hx)), by simp⟩)
++  (y⁻¹ * x⁻¹ * S.toLatBasis · * y)) (by fun_prop))).1 ⟨_, hcl, by simp⟩)
+@@ -243 +252 @@
+-  besselSize_besselS_mul (mem_unitriGroup_of_mem_besselU (hu _).1), frameVector_mul, mem_sup_left]
++  besselSize_besselS_mul (mem_unitriGroup_of_mem_besselU (hu _).1), frameVector_mul, Subgroup.mem_sup_left]
+@@ -282,2 +291,11 @@
+-  rify at h; grw [tailScale, ← rpow_natCast, ← S.pow_le_k,
+-    rpow_le_rpow_left_iff] <;> grind [thousand_le_b]
++  have h4 : 4 * 10 ^ 5 * 𝔰.n ^ 9 ≤ 𝔰.k := by
++    apply le_trans _ S.pow_le_k
++    rw [show 2 * 𝔰.ϱ + 2 = 2 * 𝔰.n by unfold Shape.n; omega, mul_pow, ← mul_assoc]
++    exact Nat.mul_le_mul_right _ (by decide)
++  have he : e * 4 ≤ 𝔰.k * numInfPlaces E := calc
++    _ ≤ (10 ^ 5 * 𝔰.n ^ 9 * numInfPlaces E) * 4 := Nat.mul_le_mul_right _ h
++    _ = 4 * 10 ^ 5 * 𝔰.n ^ 9 * numInfPlaces E := by ac_rfl
++    _ ≤ _ := Nat.mul_le_mul_right _ h4
++  rw [tailScale, ← rpow_natCast]
++  apply Real.rpow_le_rpow_of_exponent_le S.one_le_b
++  exact (le_div_iff₀ (by norm_num : (0:ℝ) < 4)).2 (by exact_mod_cast he)
+--- a/New/Filling/BoxPartition.lean
++++ b/New/Filling/BoxPartition.lean
+@@ -167 +167 @@
+-  obtain rfl : (Q.map (↑))ᴴ = P := by aesop (add simp [mul_apply, star_mul])
++  obtain rfl : (Q.map (↑))ᴴ = P := by aesop (add simp [Matrix.mul_apply, star_mul])
+@@ -295,0 +296,17 @@
++set_option maxHeartbeats 420000 in
++private lemma index_scalar_matrix {B : Type*} [CommRing B] [StarRing B]
++    [TopologicalSpace B] [IsTopologicalRing B] [LocallyCompactSpace B] [PolishSpace B]
++    {D : Subring B} [IsAdelic D] {u : Bˣ} (hu : u.val ∈ D) :
++    submoduleIndex (u • intVectors D ι) (intVectors D ι) = genIndex u.val ^ card ι := by
++  let M : GL ι B := u • 1
++  have hM : M.val = u.val • (1 : Matrix ι ι B) := rfl
++  have hi : IsIntMatrix D M.val := by rw [hM]; exact IsIntMatrix.smul hu .one
++  have he := submoduleIndex_colLattice_intVectors (R := D) (M := M) hi
++  rw [hM, Matrix.det_smul, Matrix.det_one, mul_one, map_pow] at he
++  have hcol : colLattice D (u.val • (1 : Matrix ι ι B)) = u • intVectors D ι := by
++    ext v
++    change (∃ w ∈ intVectors D ι, (u.val • (1 : Matrix ι ι B)) *ᵥ w = v) ↔
++      ∃ w ∈ intVectors D ι, u • w = v
++    simp [Units.smul_def]
++  rwa [hcol] at he
++
+@@ -297,2 +314,2 @@
+-  (intVectors ..) = genIndex c.1 ^ card ι := by simpa [colLattice,
+-  c.smul_def] using! submoduleIndex_colLattice_intVectors (n := ι) (M := c • 1) (.smul hc .one)
++  (intVectors ..) = genIndex c.1 ^ card ι :=
++  index_scalar_matrix (ι := ι) (D := Ô E') (u := c) hc
+@@ -429 +446 @@
+-  ← ext_iff, mul_apply, splitGram, frameGram, forall_fin_succ', neg_eq_iff_add_eq_zero]
++  ← ext_iff, Matrix.mul_apply, splitGram, frameGram, forall_fin_succ', neg_eq_iff_add_eq_zero]
+@@ -537 +554 @@
+-    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (.mul (.inv (K p))
++    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (termsOver.mul (termsOver.inv (K p))
+--- a/New/Core/ClassCountBound.lean
++++ b/New/Core/ClassCountBound.lean
+@@ -29,2 +29,2 @@
+-    g)) <;> simp_all [mul_apply, ← algebraMap_mem_Ô]
+-  obtain ⟨⟨⟩⟩ := k, Inhabited.mk i <;> simp_all [mul_apply, X, G] <;>
++    g)) <;> simp_all [Matrix.mul_apply, ← algebraMap_mem_Ô]
++  obtain ⟨⟨⟩⟩ := k, Inhabited.mk i <;> simp_all [Matrix.mul_apply, X, G] <;>
+--- a/New/Core/ModuleIndex.lean
++++ b/New/Core/ModuleIndex.lean
+@@ -73 +73 @@
+-  toBlocks₁₁, mul_apply, mulVec_eq_sum, neg_add_eq_sub] using (@t (.inl i) <| .inr ·))⟩⟩
++  toBlocks₁₁, Matrix.mul_apply, mulVec_eq_sum, neg_add_eq_sub] using (@t (.inl i) <| .inr ·))⟩⟩
+--- a/New/TwistedHecke/InterlacingCone.lean
++++ b/New/TwistedHecke/InterlacingCone.lean
+@@ -14 +14 @@
+-@[simps!] def permStep (σ : T → Perm (Fin k)) : Module.End ℝ (Fin k × T → ℝ) := .pi fun x ↦
++def permStep (σ : T → Perm (Fin k)) : Module.End ℝ (Fin k × T → ℝ) := .pi fun x ↦
+@@ -15,0 +16,4 @@
++
++@[simp] theorem permStep_apply (σ : T → Perm (Fin k)) (ν : Fin k × T → ℝ) (x : Fin k × T) :
++    permStep v P σ ν x =
++      ite (v x.2) (1 : ℝ) (-1) * (P * ν (x.1, x.2 + 1) - ν (σ x.2 x.1, x.2)) := rfl
+@@ -54,3 +58,16 @@
+-  have z σ : (@permStep k _ _ _ v P σ).det ≠ 0 := (bot_lt_ker_of_det_eq_zero · |>.not_ge fun ν h ↦
+-    norm_le_zero_iff.1 (by nlinarith [(funext fun x ↦ by simpa [ite_eq_iff'] using (mul_eq_zero.1
+-    congr($h (_, _ - 1))) : P • ν = ν ∘ _) ▸ pi_norm_comp_le .., norm_smul P ν, P.le_norm_self]))
++  have z σ : (@permStep k _ _ _ v P σ).det ≠ 0 := by
++    intro hd
++    apply (bot_lt_ker_of_det_eq_zero hd).not_ge
++    intro ν h
++    change permStep v P σ ν = 0 at h
++    let ρ : Fin k × Fin (m + 1) → Fin k × Fin (m + 1) :=
++      fun x ↦ (σ (x.2 - 1) x.1, x.2 - 1)
++    have he : P • ν = ν ∘ ρ := by
++      funext ⟨b,j⟩
++      have hj := congrFun h (b, j - 1)
++      rw [permStep_apply,Pi.zero_apply] at hj
++      have hx := (mul_eq_zero.mp hj).resolve_left (by split <;> norm_num)
++      simpa [ρ] using sub_eq_zero.mp hx
++    have hn := pi_norm_comp_le ν ρ
++    rw [← he, norm_smul, Real.norm_of_nonneg (by linarith : 0 ≤ P)] at hn
++    exact norm_le_zero_iff.mp (by nlinarith [norm_nonneg ν])
+@@ -80 +97,2 @@
+-  · simpa [↓integral_finsetSum, integrable_indicator_iff, fun σ ↦
++  · have he := congr(∫ ν, $(e ν))
++    simp [↓integral_finsetSum, integrable_indicator_iff, fun σ ↦
+@@ -83 +101 @@
+-      (isBounded_inter_slab ..).measure_lt_top), -enorm_mul, Measure.real, hc, field, card_perm,
++      (isBounded_inter_slab ..).measure_lt_top), -eNorm_mul, Measure.real, hc, field, card_perm,
+@@ -87 +105,2 @@
+-      simpa [hc] using z 1, mul_right_comm _ _ (Int.cast _), Nat.cast_comm] using congr(∫ ν, $(e ν))
++      simpa [hc] using z 1, mul_right_comm _ _ (Int.cast _), Nat.cast_comm] at he ⊢
++    simpa only [Set.univ_inter] using he
+--- a/New/TwistedHecke/TwistingData.lean
++++ b/New/TwistedHecke/TwistingData.lean
+@@ -142 +142,3 @@
+-lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by aesop
++lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by
++  simp only [letterRep_apply, ← kroneckerPi_map, ← symPowMatrix_map]
++  rfl
+--- a/New/TwistedHecke/RootLemma.lean
++++ b/New/TwistedHecke/RootLemma.lean
+@@ -100 +100 @@
+-  have _ s t : y s ≠ x t ∧ x s ≠ y t := by grind [rootVar]
++  have hyx s t : y s ≠ x t ∧ x s ≠ y t := by grind [rootVar]
+@@ -151,4 +151,21 @@
+-    use by bound, fun _ : mapDomain .. = _ ∧ weight m β = _ ↦ by
+-      simpa +zetaDelta [*, by
+-        simpa +zetaDelta [*, add_comm, weight_single, T.prime.ne_zero,
+-        -ite_mul] using congr(($(hm α) + $((hm β).symm)).weight m)] using (hm β).symm) (by simp_all)
++    use by bound, fun hβ ↦ by
++      have hd : mapDomain π β = mapDomain π α := hβ.1.symm
++      have hw : weight m β = weight m α := by
++        rw [hβ.2]
++        simp only [weight_apply, Finsupp.sum, smul_eq_mul]
++      have he : β (y i) = α (y i) := by
++        have e := congr(($(hm α) + $((hm β).symm)).weight m)
++        have hmy : m (y i) = 0 := by
++          change (if y i = x i then T.P ^ (i - i).val else 0) * T.q = 0
++          rw [if_neg (hyx i i).1, zero_mul]
++        have hmx : m (x i) = T.q := by
++          change (if x i = x i then T.P ^ (i - i).val else 0) * T.q = T.q
++          simp
++        simp only [map_add, hw, hd, weight_single, hmy, hmx, smul_eq_mul, mul_zero,
++          add_zero] at e
++        have hq : T.q ≠ (0 : ℕ) := by exact_mod_cast (one_pos.trans T.one_lt_q).ne'
++        apply mul_right_cancel₀ hq
++        omega
++      have eβ := hm β
++      rw [hd, he, hm α] at eβ
++      exact add_right_cancel eβ) (by simp_all)
+--- a/New/TwistedHecke/FrobeniusFactors.lean
++++ b/New/TwistedHecke/FrobeniusFactors.lean
+@@ -69,2 +69,12 @@
+-  ⟨·, s⟩) 0 by simpa [linSubst, bind₁_monomial, X, smul_monomial] using
+-  prod_pow_mem_graded _ 0 _ _ fun c _ ↦ sum_mem fun b _ ↦ monomial_mem_gaussFiltration (by
++  ⟨·, s⟩) 0 by
++  simp [linSubst, aeval_monomial, Finsupp.prod, X, smul_monomial]
++  have aux (F : Finset (Fin k)) (g : Fin k → MvPolynomial (Fin k) R) (d : Fin k → ℕ)
++      (hg : ∀ c ∈ F, g c ∈ gaussFiltration G (k * ((ℓ + 2) * u) - x ⟨·, s⟩) 0) :
++      ∏ c ∈ F, g c ^ d c ∈ gaussFiltration G (k * ((ℓ + 2) * u) - x ⟨·, s⟩) 0 := by
++    simpa using prod_pow_mem_graded (gaussFiltration G (k * ((ℓ + 2) * u) - x ⟨·, s⟩))
++      (fun _ : Fin k => (0 : ℝ)) g d (F := F) hg
++  apply aux
++  intro c hc
++  refine sum_mem ?_
++  intro b hb
++  refine monomial_mem_gaussFiltration ?_
+@@ -83 +93 @@
+-    (by grind [zero_mem, updateCol_apply, transpose_apply, one_mem_graded G]))) _)) _)
++    (by grind [zero_mem, updateCol_apply, transpose_apply, one_mem_graded G]))) _) _)
+@@ -131 +141,4 @@
+-  simp_all [↓sum_prod_type, ω, A, ← mul_assoc, ← Finset.sum_mul]; bound
++  change 2 * (c : ℝ) + 1 < ε * (weight (T.excessWeight (i + ℓ) a a') (exponentOf β) -
++    weight (T.indexWeight ℓ a a' ·.1) (ν.curry i)) at g
++  simp_all [↓sum_prod_type, ω, A, ← mul_assoc, ← Finset.sum_mul]
++  linarith only [g]
+--- a/New/TwistedHecke/Counting.lean
++++ b/New/TwistedHecke/Counting.lean
+@@ -45,0 +46 @@
++open scoped Pointwise in
+@@ -62,3 +63,8 @@
+-  set Λ := @Inter.inter ..
+-  obtain ⟨m1, _, _⟩ := NeZero.pos m, hR.finite_right.fintype, ((ZSpan.setFinite_inter _ ?B).subset
+-    (inf_le_inf_left _ (ZSpan.smul _ (NeZero.ne _)).le) : Λ.Finite).fintype
++  let Λ : Set (Fin k × ZMod N → ℝ) :=
++    (T.excessCone a' (h + N * (k + 1)) ∩ slab k fun _ ↦ n + k + 1) ∩
++      (m : ℝ)⁻¹ • (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin k × ZMod N))) :
++        Set (Fin k × ZMod N → ℝ))
++  obtain ⟨m1, _, _⟩ := NeZero.pos m, hR.finite_right.fintype, (show Λ.Finite from by
++    unfold Λ
++    rw [← Submodule.coe_pointwise_smul, ZSpan.smul _ (inv_ne_zero (NeZero.ne _))]
++    exact ZSpan.setFinite_inter _ (isBounded_inter_slab ..)).fintype
+@@ -75,0 +82 @@
++  exact Or.inl rfl
+@@ -81 +88 @@
+-    simp [p, polyOfCoeffs, coeff_sum]
++    simp [p, polyOfCoeffs]
+@@ -83 +90 @@
+-    ext x; simpa [γ, mod_eq_of_lt, -mul_ite] using congr($e x % m))]; simpa [m1.ne']⟩
++    ext x; simpa [γ, mod_eq_of_lt, -mul_ite] using (congr($e x % m)).symm)]; simpa [m1.ne']⟩
+@@ -92 +99 @@
+-    simp [coeff_sum, polyOfCoeffs, univ.sum_mul, ← sum_prod_type'] at hα
++    simp [polyOfCoeffs, univ.sum_mul, ← sum_prod_type'] at hα
+@@ -157 +164 @@
+-    ← ofReal_integral_norm_eq_lintegral_enorm (Continuous.integrableOn_uIoc (by fun_prop))] <;> simp
++    ← ofReal_integral_norm_eq_lintegral_eNorm (Continuous.integrableOn_uIoc (by fun_prop))] <;> simp
+@@ -194 +201 @@
+-    relIndex, card_finsuppAntidiag_nat_eq_choose, mul_pow, mul_div_assoc, -enorm_mul, ← exp_nat_mul,
++    relIndex, card_finsuppAntidiag_nat_eq_choose, mul_pow, mul_div_assoc, -eNorm_mul, ← exp_natCast_mul,
+--- a/New/TwistedHecke/ElementaryDivisors.lean
++++ b/New/TwistedHecke/ElementaryDivisors.lean
+@@ -56 +56 @@
+-    (by simp_all [V.mul_apply, Q.mul_apply, one_apply, by
++    (by simp_all [V.mul_apply, Q.mul_apply, Matrix.one_apply, by
+@@ -69 +69 @@
+-  simpa using (⟨A *ᵥ ·, by simp [-sub_mulVec, A, funext_iff, -Matrix.mul_assoc]; grind⟩)
++  simpa using (⟨A *ᵥ ·, by simp [-sub_mulVec, A, _root_.funext_iff, -Matrix.mul_assoc]; grind⟩)
+@@ -110 +110 @@
+-  gcongr; exact T.card_le_finrank_translatesIn P.2 P.1 (by simp [one_apply]) fun i hi y γ _ β hβ e ↦
++  gcongr; exact T.card_le_finrank_translatesIn P.2 P.1 (by simp [Matrix.one_apply]) fun i hi y γ _ β hβ e ↦
+@@ -143 +143 @@
+-    MultilinearMap R (fun _ : ι ↦ Dual R (MvPolynomial σ R)) (Dual R (MvPolynomial _ R)), ∀ l
++    MultilinearMap (RingHom.id R) (fun _ : ι ↦ Dual R (MvPolynomial σ R)) (Dual R (MvPolynomial _ R)), ∀ l
+@@ -146 +146 @@
+-  simp [aeval_rename, comp_def, ← comp_aeval, -singleAlgHom_apply]; simp [← tprod_prod]⟩
++  simp [aeval_rename, comp_def, ← comp_aeval, -singleAlgHom_apply]; simp [← tprod_prod, MvPolynomial.aeval_X_left_apply]⟩
+@@ -178 +178 @@
+-      mul_apply, mul_assoc, mul_comm (X _)])) · |>.mul_right _)) _) _))
++      Matrix.mul_apply, mul_assoc, mul_comm (X _)])) · |>.mul_right _)) _) _))
+@@ -184 +184 @@
+-    simp [one_apply]
++    simp [Matrix.one_apply]
+@@ -195 +195 @@
+-  simp [↓T.frobOperator_map _ (one_mem _), frobOperator, one_apply,
++  simp [↓T.frobOperator_map _ (one_mem _), frobOperator, Matrix.one_apply,
+@@ -241 +241 @@
+-      ← blockDiagonal_mul, mul_apply, diagonal, blockDiagonal_apply, one_apply, mul_assoc, pow_mul])
++      ← blockDiagonal_mul, Matrix.mul_apply, diagonal, blockDiagonal_apply, Matrix.one_apply, mul_assoc, pow_mul])
+@@ -260 +260 @@
+-    mul_apply, blockDiagonal, diagonal, ← w_sq, mul_pow, ite_and]
++    Matrix.mul_apply, blockDiagonal, diagonal, ← w_sq, mul_pow, ite_and]
+--- a/New/Heights/OneDeterminant.lean
++++ b/New/Heights/OneDeterminant.lean
+@@ -30,2 +30,3 @@
+-  cond b invTransposeGL 1 (π s) • A b *ᵥ v, Θ s ≤ Y) : card k * ∑ s with ((A true)ᵀ *
+-  (π s).1 * A false).det = 0, Θ s ≤ 2 * univ.sum Θ + card k ^ card m * √(card k ^ card n) * Y := by
++  cond b invTransposeGL 1 (π s) • A b *ᵥ v, Θ s ≤ Y) : card k * ∑ s with (HMul.hMul (α := Matrix m n k) (β := Matrix n m k) (γ := Matrix m m k)
++    (HMul.hMul (α := Matrix m n k) (β := Matrix n n k) (γ := Matrix m n k)
++      (A true)ᵀ (π s).1) (A false)).det = 0, Θ s ≤ 2 * univ.sum Θ + card k ^ card m * √(card k ^ card n) * Y := by
+--- a/New/RealPlace/GramSectionBounds.lean
++++ b/New/RealPlace/GramSectionBounds.lean
+@@ -67,2 +67,23 @@
+-lemma isOpen_openCell : IsOpen 𝔰.openCell :=
+-  Set.ext (@mem_openCell_iff 𝔰) ▸ isOpen_Ioi.preimage continuous_gramDiscReal
++lemma isOpen_openCell : IsOpen 𝔰.openCell := by
++  rw [show 𝔰.openCell = gramDiscReal ⁻¹' Set.Ioi 0 from Set.ext fun _ ↦ mem_openCell_iff]
++  exact isOpen_Ioi.preimage continuous_gramDiscReal
++
++private def EntryDiff {X m n : Type} [NormedAddCommGroup X] [NormedSpace ℂ X]
++    (x : X) (A : X → Matrix m n ℂ) :=
++  ∀ i j, DifferentiableAt ℂ (fun z ↦ A z i j) x
++
++section
++variable {X m n p : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] {x : X}
++  {A B : X → Matrix m n ℂ} {D : X → Matrix n p ℂ}
++private lemma EntryDiff.const (M : Matrix m n ℂ) : EntryDiff x (fun _ ↦ M) :=
++  fun _ _ ↦ differentiableAt_const _
++private lemma EntryDiff.add (ha : EntryDiff x A) (hb : EntryDiff x B) :
++    EntryDiff x (fun z ↦ A z + B z) := fun i j ↦ (ha i j).add (hb i j)
++private lemma EntryDiff.sub (ha : EntryDiff x A) (hb : EntryDiff x B) :
++    EntryDiff x (fun z ↦ A z - B z) := fun i j ↦ (ha i j).sub (hb i j)
++private lemma EntryDiff.mul [Fintype n] (ha : EntryDiff x A) (hd : EntryDiff x D) :
++    EntryDiff x (fun z ↦ A z * D z) := by
++  intro i j
++  simp only [Matrix.mul_apply]
++  exact DifferentiableAt.fun_sum fun k _ ↦ (ha i k).mul (hd k j)
++end
+@@ -71,0 +93 @@
++set_option maxHeartbeats 900000 in
+@@ -74,6 +96,46 @@
+-  repeat erw [differentiableAt_pi] <;> intro
+-  have : ∀ i j, Differentiable ℂ (@diagLast 𝔰 · i j) := by simp [diagonal, eq_comm]
+-  have := mul_lt_mul'' h.2 o.2
+-  simp_all only [uncurry, sectionMatrix, sectionFrame, sectionCoeff, invCorner,
+-    nonsing_inv_eq_ringInverse, mul_apply,
+-    Matrix.add_apply, sub_eq_add_neg, Matrix.neg_apply]; fun_prop (disch := simp_all)
++  erw [differentiableAt_pi]
++  intro i
++  erw [differentiableAt_pi]
++  intro j
++  change DifferentiableAt ℂ (fun z : 𝔰.FrameMat × 𝔰.FrameMat ↦
++    sectionMatrix z.1 z.2 (1 - invCorner z.1 * invCorner z.2).sqrt i j) (Z, W)
++  have hd : ∀ i j, Differentiable ℂ (@diagLast 𝔰 · i j) := by simp [diagonal, eq_comm]
++  have hsmall := mul_lt_mul'' h.2 o.2 (norm_nonneg _) (norm_nonneg _)
++  have h1 (a b) : DifferentiableAt ℂ (fun z : 𝔰.FrameMat × 𝔰.FrameMat ↦
++      sectionCoeff z.1 z.2 a b) (Z, W) := by
++    simp only [sectionCoeff, nonsing_inv_eq_ringInverse, Matrix.mul_apply, Matrix.sub_apply]
++    fun_prop (disch := simp_all)
++  have h2 (a b) : DifferentiableAt ℂ (fun z : 𝔰.FrameMat × 𝔰.FrameMat ↦
++      sectionCoeff z.2 z.1 a b) (Z, W) := by
++    simp only [sectionCoeff, nonsing_inv_eq_ringInverse, Matrix.mul_apply, Matrix.sub_apply]
++    fun_prop (disch := simp_all)
++  have hslit : 1 - invCorner Z * invCorner W ∈ slitPlane := by
++    rw [sub_eq_add_neg]
++    apply mem_slitPlane_of_norm_lt_one
++    rw [norm_neg, norm_mul]
++    simpa only [one_mul] using hsmall
++  let s := fun z : 𝔰.FrameMat × 𝔰.FrameMat ↦ (1 - invCorner z.1 * invCorner z.2).sqrt
++  have hs : DifferentiableAt ℂ s (Z, W) := by
++    apply (Complex.differentiableAt_sqrt hslit).comp (Z, W)
++      (f := fun z : 𝔰.FrameMat × 𝔰.FrameMat ↦ 1 - invCorner z.1 * invCorner z.2)
++    simp only [invCorner, nonsing_inv_eq_ringInverse]
++    fun_prop (disch := simp_all)
++  have hi : DifferentiableAt ℂ (fun z ↦ (s z)⁻¹) (Z, W) :=
++    hs.inv (Complex.cpow_ne_zero_iff (y := (2 : ℂ)⁻¹) |>.2 (.inl (slitPlane_ne_zero hslit)))
++  have hd1 : EntryDiff (Z,W) (fun z ↦ @diagLast 𝔰 (s z)) :=
++    fun a b ↦ (hd a b _).comp (Z,W) hs
++  have hd2 : EntryDiff (Z,W) (fun z ↦ @diagLast 𝔰 (s z)⁻¹) :=
++    fun a b ↦ (hd a b _).comp (Z,W) hi
++  have h1' : EntryDiff (Z,W) (fun z ↦ sectionCoeff z.1 z.2) := h1
++  have h2' : EntryDiff (Z,W) (fun z ↦ sectionCoeff z.2 z.1) := h2
++  have hz : EntryDiff (Z,W) (fun z ↦ z.1) := by intro a b; fun_prop
++  have hw : EntryDiff (Z,W) (fun z ↦ z.2⁻¹) := by
++    intro a b
++    simp only [nonsing_inv_eq_ringInverse]
++    fun_prop (disch := simp_all)
++  have hf := EntryDiff.const (x := (Z,W)) 𝔰.frameCols
++  have hp := EntryDiff.const (x := (Z,W)) 𝔰.dualFrameCols
++  have hf' := ((hf.mul h1').add (hp.mul hd1)).mul hz
++  have left := (hf'.sub hf).mul (.const 𝔰.frameColsᴴ)
++  have right := ((((hf.mul hw).sub (hf'.mul h2')).mul hd2).sub hp).mul (.const 𝔰.dualFrameColsᴴ)
++  exact (((EntryDiff.const 1).add left).add right) i j
+--- a/New/RealPlace/CellNeighbourhood.lean
++++ b/New/RealPlace/CellNeighbourhood.lean
+@@ -113 +113 @@
+-    inclMatrix, mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
++    inclMatrix, Matrix.mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
+@@ -145,3 +145,5 @@
+-    grw [norm_le_insert', hZ, ← Y.sub_apply, norm_apply_le_l2_opNorm, ← dist_eq_norm]; nlinarith
+-  have s l := (abs_norm_sub_norm_le ..).trans ((norm_sub_le_of_holomorphic_bdd (f :=
+-    (leadingMinor · l ^ 2)) (fun _ _ ↦ ⟨by simp [leadingMinor, det_apply]; fun_prop, by grw
++    grw [norm_le_insert', hZ, ← Y.sub_apply, _root_.norm_apply_le_l2_opNorm, ← dist_eq_norm]; nlinarith
++  have s l := (abs_norm_sub_norm_le ..).trans ((norm_sub_le_of_holomorphic_bdd (r := 1) (f :=
++    (fun X : 𝔰.FrameMat ↦ leadingMinor X l ^ 2)) (fun X hX ↦ ⟨by
++      simp [leadingMinor, det_apply, Units.smul_def, zsmul_eq_mul]
++      fun_prop, by grw
+@@ -149,2 +151,7 @@
+-    (by tauto), ← sq, Fintype.card_fin, mul_pow, ← pow_mul, ← pow_mul, p, l.is_le, r, p] <;> lia⟩)
+-    _ k).trans (c := M⁻¹ / 4) (by grw [mem_ball_iff_norm.1 h]; field; nlinarith))
++      (A := X.submatrix (Fin.castLE l.is_le) (Fin.castLE l.is_le))
++      (fun i j ↦ z hX _ _), ← sq, Fintype.card_fin, mul_pow, ← pow_mul, ← pow_mul, p, l.is_le, r, p] <;> lia⟩)
++    _ k).trans (c := M⁻¹ / 4) (by
++      have hm : 8 ≤ M := by linarith [Nat.cast_nonneg (α := ℝ) 𝔰.ϱ]
++      grw [mem_ball_iff_norm.1 h]
++      field
++      nlinarith))
+@@ -159,2 +166,3 @@
+-    simp_intro .. [adjugate_fin_succ_eq_det_submatrix']
+-    grw [norm_det_le_norm_pow, l2_opNorm_le_of_apply (by tauto), ← sq, Fintype.card_fin,
++    simp_intro i j [adjugate_fin_succ_eq_det_submatrix']
++    grw [norm_det_le_norm_pow, l2_opNorm_le_of_apply
++      (A := Z'.submatrix j.succAbove i.succAbove) (fun a b ↦ z k _ _), ← sq, Fintype.card_fin,
+@@ -166 +174 @@
+-  ∑ i, ‖u i‖ₑ ^ 2 := by simp [enorm, u.nnnorm_eq, ← ENNReal.coe_pow]
++  ∑ i, ‖u i‖ₑ ^ 2 := by simp [eNorm_eq_nnNorm, u.nnNorm_eq, ← ENNReal.coe_pow]
+--- a/New/Filling/LinkPairing.lean
++++ b/New/Filling/LinkPairing.lean
+@@ -102 +102 @@
+-    (r.surjective.forall.2 (Sum.rec (mem_sup_right <| col_mem_colLattice ·) fun b ↦ mem_sup_left ⟨_,
++    (r.surjective.forall.2 (Sum.rec (Submodule.mem_sup_right <| col_mem_colLattice ·) fun b ↦ Submodule.mem_sup_left ⟨_,
+@@ -110 +110 @@
+-      zero_mem _) col_mem_colLattice)) (colLattice_le (mem_sup_left ⟨_, col_mem_colLattice <|
++      zero_mem _) col_mem_colLattice)) (colLattice_le (Submodule.mem_sup_left ⟨_, col_mem_colLattice <|
+@@ -112 +112 @@
+-    exacts [submoduleIndex_dvd_of_le _ (by tauto) fun x ⟨h, r, e⟩ ↦ mem_sup_left ((hs x (by
++    exacts [submoduleIndex_dvd_of_le _ (by tauto) fun x ⟨h, r, e⟩ ↦ Submodule.mem_sup_left ((hs x (by
+@@ -138 +138 @@
+-  simp +contextual [← e, ← ext_iff, classCoord_eq_fromBlocks, linkMatrix, mul_apply]⟩
++  simp +contextual [← e, ← ext_iff, classCoord_eq_fromBlocks, linkMatrix, Matrix.mul_apply]⟩
+@@ -204,2 +204,6 @@
+-  have ε₁ : colSpan ε ≤ link γ := by simpa [↓range_mulVecLin, span_insert, ε, f] using ⟨γ *ᵥ t, by
+-        simp_all [funext_iff, ↓SetLike.mem_coe]⟩
++  have ε₁ : colSpan ε ≤ link γ := by
++    rw [colSpan, Matrix.range_mulVecLin, Submodule.span_le]
++    rintro _ ⟨(⟨⟩ | ⟨⟩), rfl⟩
++    · exact f
++    · refine ⟨γ *ᵥ t, ?_⟩
++      simp_all [ε, Function.swap, funext_iff, ↓SetLike.mem_coe]
+@@ -208 +212 @@
+-      w by simp [← ext_iff, ε, middleGram, linkMetric, mul_apply] at this ⊢; grind
++      w by simp [← ext_iff, ε, Function.swap, middleGram, linkMetric, Matrix.mul_apply] at this ⊢; grind
+@@ -210 +214 @@
+-    (-diagonal u) 1 := by simpa [← ext_iff, ε, mul_apply, middleGram, add_neg_eq_zero, mul_comm,
++    (-diagonal u) 1 := by simpa [← ext_iff, ε, Function.swap, Matrix.mul_apply, middleGram, add_neg_eq_zero, mul_comm,
+@@ -251 +255 @@
+-    by simp_all [← ext_iff, linkMetric, mul_apply, p, middleGram, add_neg_eq_zero, ← two_mul]
++    by simp_all [← ext_iff, linkMetric, Matrix.mul_apply, p, middleGram, add_neg_eq_zero, ← two_mul]
+@@ -264 +268 @@
+-  specialize e' (finAdeleMat p * a.1) (by clear * - hl; simp_all [← ext_iff, mul_apply, p,
++  specialize e' (finAdeleMat p * a.1) (by clear * - hl; simp_all [← ext_iff, Matrix.mul_apply, p,
+@@ -279,0 +284 @@
++set_option maxHeartbeats 1150000 in
+@@ -295 +300 @@
+-    simp [← ext_iff, Q, linkMetric, mul_apply, diagonal_apply, middleGram]; grind :
++    simp [← ext_iff, Q, linkMetric, Matrix.mul_apply, diagonal_apply, middleGram]; grind :
+@@ -310 +315 @@
+-      (.inv h'))).2.mul l)).neg
++      (termsOver.inv h'))).2.mul l)).neg
+--- a/New/RealPlace/VolumeKernel.lean
++++ b/New/RealPlace/VolumeKernel.lean
+@@ -30 +30 @@
+-    simp [← r, funext_iff, mul_apply, mulVec_eq_sum]⟩
++    simp [← r, funext_iff, Matrix.mul_apply, mulVec_eq_sum]⟩
+@@ -210,0 +211 @@
++  simp only [Matrix.det_mul, Matrix.det_transpose] at n
+@@ -231,2 +232,2 @@
+-    rw [mul_apply, sum_of_injective i] <;> simp [frameVector, field,
+-      i]; grind [frameMatrix_unitriangular, one_apply_ne]]]
++    rw [Matrix.mul_apply, sum_of_injective i] <;> simp [frameVector, field,
++      i]; grind [frameMatrix_unitriangular, Matrix.one_apply_ne]]]
+--- a/New/RealPlace/Size.lean
++++ b/New/RealPlace/Size.lean
+@@ -33 +33 @@
+-  1 := by ext; simp [weylRatio, weylElem, mul_apply, diagonal, weylOn,
++  1 := by ext; simp [weylRatio, weylElem, Matrix.mul_apply, diagonal, weylOn,
+@@ -144,2 +144,2 @@
+-    d ↦ by simp [mul_apply, *]; grind [unitriGroup_dual_row, one_apply_ne]]
+-  simp +contextual [prod_univ_castSucc, prod_range, unitriGroup_dual_row h.1, ha.le, mul_apply, *]
++    d ↦ by simp [Matrix.mul_apply, *]; grind [unitriGroup_dual_row, one_apply_ne]]
++  simp +contextual [prod_univ_castSucc, prod_range, unitriGroup_dual_row h.1, ha.le, Matrix.mul_apply, *]
+--- a/New/RealPlace/LevelGauge.lean
++++ b/New/RealPlace/LevelGauge.lean
+@@ -101 +101,3 @@
+-  any_goals simp [gram_inclMatrix, ← ext_iff]; grind
++  all_goals try apply Matrix.submatrix_one
++  all_goals try rw [gram_inclMatrix]; simp [← Matrix.ext_iff] <;> grind
++  any_goals simp [Injective, eStar] <;> grind
+@@ -224 +226,6 @@
+-  grind [_=_ mconv_assoc, dirac_mconv, map_mul_left_eq_self F.groupMeasure]
++  have e' : F.groupMeasure = ρ ∗ₘ (dirac s ∗ₘ ν) := by
++    calc
++      F.groupMeasure = dirac s ∗ₘ F.groupMeasure := by
++        rw [dirac_mconv, map_mul_left_eq_self F.groupMeasure]
++      _ = ρ ∗ₘ (dirac s ∗ₘ ν) := by rw [e, ← mconv_assoc, c, mconv_assoc]
++  exact (E _ e').symm.trans (E _ e)
+--- a/New/RealPlace/FlatCharts.lean
++++ b/New/RealPlace/FlatCharts.lean
+@@ -66 +66,6 @@
+-  (by fun_prop)).measure_ne_top <| measure_mono_top (image_mono fun _ ↦ (subset_closure ·.1.1)) ·)⟩
++  (show Continuous (fun w : 𝔰.BesselIndex → A ↦ w (eStar a)) by fun_prop)).measure_ne_top <|
++    measure_mono_top (by
++      unfold floorValues
++      apply Set.image_mono
++      intro w hw
++      exact subset_closure hw.1.1) ·)⟩
+@@ -97 +102 @@
+-  have := ((by simp [HasMatSize, floorBasis, mul_apply, -ite_mul, sum_boole_mul, -star_sum,
++  have := ((by simp [HasMatSize, floorBasis, Matrix.mul_apply, -ite_mul, sum_boole_mul, -star_sum,
+--- a/New/RealPlace/FloorKernels.lean
++++ b/New/RealPlace/FloorKernels.lean
+@@ -20,2 +20,7 @@
+-  h ↦ by grind [exists_ne_zero_of_ae (ae_descConv_mem ae_floorMeasure_mem) (ne_bot_of_le_ne_bot h.2
+-  (enorm_integral_le_lintegral_enorm _)), mul_mem, =_ mul_assoc, enorm_zero]
++  h ↦ by
++    obtain ⟨t, ht, hk⟩ := exists_ne_zero_of_ae (ae_descConv_mem ae_floorMeasure_mem)
++      (ne_bot_of_le_ne_bot h.2 (eNorm_integral_le_lintegral_eNorm _))
++    refine ⟨t * σ, mul_mem (floorGroup_anti (Nat.le_succ _) ht) h.1, ?_⟩
++    simp only [mul_assoc]
++    intro hz
++    exact hk (by rw [hz, eNorm_zero])
+@@ -51 +56 @@
+-  hk.upperPairing_eq_integral_succ.2 ▸ enorm_integral_le_lintegral_enorm _
++  hk.upperPairing_eq_integral_succ.2 ▸ eNorm_integral_le_lintegral_eNorm _
+@@ -55 +60 @@
+-  induction' e : 𝔰.ϱ + 2 - l generalizing l s g y
++  induction' e : 𝔰.ϱ + 2 - l with t ih generalizing l s g y
+@@ -57,0 +63,2 @@
++  have ih' {g y s} (hs : s ∈ unitriGroup (l + 1) ⊓ GT j) :=
++    ih (l := l + 1) (g := g) (y := y) (s := s) (by lia) hs (by lia)
+@@ -61 +68 @@
+-    | fun_prop | grind [mul_assoc]⟩ <;> fun_prop
++    | fun_prop | simp +contextual [Subgroup.FixesLeft, mul_assoc, ih']⟩ <;> fun_prop
+@@ -78,2 +85,15 @@
+-  grind [exists_ne_zero_of_ae F.ae_floorMeasure_mem, hk.weightedSquare_invariant_support.2, mono,
+-    add_zero, IsNear.of_floorGroup_mul]
++  rename_i ih
++  intro g hg
++  by_contra hne
++  obtain ⟨σ, hσ, hz⟩ := exists_ne_zero_of_ae F.ae_floorMeasure_mem hne
++  have hw := (hk.weightedSquare_invariant_support (x := x)).2 (σ * g)
++    (fun h ↦ hg (h.of_floorGroup_mul hσ))
++  have hm := hk.mono (Nat.le_succ _)
++  apply hz
++  rw [hw, zero_add]
++  first
++    | apply (ih hm).2
++    | apply (ih σ hm).2
++    | apply ih.2
++    | assumption
++  exact fun h ↦ hg (h.of_floorGroup_mul hσ)
+@@ -90,2 +110,10 @@
+-  repeat first | fun_prop | simp [indicator, subset_def]; grind [isNear_of_upperPairing_ne_zero,
+-    zero_le]
++  all_goals first
++    | fun_prop
++    | intro σ hσ
++      apply hk.isNear_of_upperPairing_ne_zero (y := σ * y)
++      intro hz
++      exact hσ (by simp [Set.indicator, hz])
++    | intro σ
++      by_cases hm : σ ∈ GT l
++      · simpa [Set.indicator, hm] using h σ hm
++      · simp [Set.indicator, hm]
+--- a/New/RealPlace/WeightPlancherel.lean
++++ b/New/RealPlace/WeightPlancherel.lean
+@@ -31 +31,6 @@
+-    grind [orbitPoint_mem_vecsOfSize, hasMatSize_box, indicator, zero_le]
++    intro σ hσ
++    simp only [Set.indicator, Set.mem_preimage, Set.mem_ofPred_eq, mul_assoc]
++    split_ifs with h₁ h₂
++    · exact h σ hσ
++    · exact (h₂ (orbitPoint_mem_vecsOfSize hσ (Γ.hasMatSize_box k) h₁)).elim
++    all_goals exact bot_le
+@@ -51 +56 @@
+-  ⟨1, by simpa [vecsOfSize, measurable_one, ← mem_univ_pi, volume_pi_pi, -mem_pi] using
++  ⟨1, by simpa [vecsOfSize, measurable_one, ← mem_univ_pi, univ_inter, volume_pi_pi, -mem_pi] using
+@@ -126 +131 @@
+-      ((mem_of_indicator_ne_zero n).imp (by grind))]; gcongr
++      ((mem_of_indicator_ne_zero n).imp (fun _ h ↦ ⟨unitriGroup_anti (Nat.le_succ _) h.1, h.2⟩))]; gcongr
+@@ -134 +139 @@
+-      revert i; simp [level]; lia))] <;> simp [mulVec_apply_eq_sum, weylElem, weylOn, level]; lia
++      revert i; simp [level]; lia))] <;> simp [mulVec_apply_eq_sum, weylElem, weylOn, level] <;> grind only
+--- a/New/RealPlace/LocalTheorem.lean
++++ b/New/RealPlace/LocalTheorem.lean
+@@ -113,2 +113,9 @@
+-    [hK.enorm_upperPairing_le, ← mul_assoc, ih (fun τ a n ↦ by grind [mul_mem (by grind : τ ∈ _) s,
+-    floorValues_mul (mem_unitriGroup_of_mem_floorGroup a)]) (by lia)]] <;>
++    [hK.enorm_upperPairing_le, ← mul_assoc, ih (fun τ a n ↦ by
++      obtain ⟨b, hb, hvol⟩ := hc (τ * σ) (mul_mem (floorGroup_anti (Nat.le_succ _) a) s)
++        (by simpa only [mul_assoc] using n)
++      rw [mul_assoc] at hvol
++      refine ⟨b, ?_, hvol⟩
++      by_contra hlt
++      obtain rfl : b = l := Fin.ext (by lia)
++      rw [floorValues_mul (mem_unitriGroup_of_mem_floorGroup a)] at hvol
++      exact e hvol) (by lia)]] <;>
+@@ -129 +136 @@
+-  apply le_add_self.trans (Nat.decreasingInduction' (P := fun l ↦ ∃ ρ, SFinite ρ ∧ l * c + ∫⁻ x in
++  apply le_add_self.trans (@Nat.decreasingInduction' _ _ (fun l ↦ ∃ ρ, SFinite ρ ∧ l * c + ∫⁻ x in
+@@ -146 +153,7 @@
+-      (by simp; grind [→ IsPairingKernel.isNear_of_upperPairing_ne_zero, IsNear]))).trans
++      (by
++        rintro ν ⟨hν, hn⟩
++        have hn' : F.upperPairing (l+1) k g (ν * y) ≠ 0 := by
++          intro hz
++          exact hn (by simp [Set.indicator, hz])
++        obtain ⟨ξ, hξ, hbox⟩ := hK.isNear_of_upperPairing_ne_zero hn'
++        exact ⟨ξ, unitriGroup_anti (Nat.le_succ l) hξ, hbox⟩))).trans
+@@ -161 +174,4 @@
+-  grw [Γ.parseval_heisenbergMeasure_of_box ⟨l, ‹_›⟩ F.g⁻¹ F.g 0 1 (hK.mono (by lia)) g y
++  grw [Γ.parseval_heisenbergMeasure_of_box ⟨l, ‹_›⟩
++    (S := {n | n ∈ floorUnipotent (⟨l, ‹_›⟩ : Fin 𝔰.ϱ) ∧
++      (∃ ν ∈ unipotentBelow l, g⁻¹ * (ν * (n * y)) ∈ Γ.positionsOfSize) ∧ F.IsNear (l+1) g})
++    F.g⁻¹ F.g 0 1 (hK.mono (by lia)) g y
+@@ -168 +184 @@
+-    exact ⟨t, ⟨(mul_mem_cancel_right (unipotentBelow_le_unitriGroup hν)).1 o, ht⟩, _, by grind,
++    exact ⟨t, ⟨(mul_mem_cancel_right (unipotentBelow_le_unitriGroup hν)).1 o, ht⟩, ν, by clear * - hν; grind,
+@@ -174 +190,3 @@
+-    (by simp [FloorMassLe, IsNear, measureH_spec, (by lia : l = 𝔰.ϱ)]),
++    (by
++      simp [FloorMassLe, IsNear, (by lia : l = 𝔰.ϱ)]
++      exact fun g ↦ by simpa only [Set.univ_inter] using F.measureH_spec.2.2 g),
+@@ -247,0 +266 @@
++  rw [inner_smul_left, inner_smul_right]
+@@ -405 +424,3 @@
+-    ← setIntegral_eq_integral_of_ae_compl_eq_zero (e.mono fun _ h ↦ not_imp_comm.1
++    ← setIntegral_eq_integral_of_ae_compl_eq_zero
++    (s := (fun σ ↦ t.1.1 *ᵥ orbitPoint j σ) ⁻¹' Γ.vecsOfSize (60 * 𝔰.n ^ 2 + 6))
++    (e.mono fun _ h ↦ not_imp_comm.1
+@@ -437 +458,4 @@
+-    hj⟩ (-ξ * p i) (p i)⁻¹ 1 (r g) k' g (g * x) (fun s c ↦ by
++    hj⟩ (S := {n | (∃ τ ∈ GT (i+1), Γ.HasMatSize (60 * 𝔰.n ^ 2)
++      (τ * (weylElem (i+1) p * (n * g))).1.1 ∧ Γ.HasMatSize (99 * 𝔰.n ^ 2)
++      (τ * ((weylElem (i+1) p)⁻¹ * (weylElem (i+1) p * (n * g)))).1.1) ∧
++      n ∈ floorUnipotent (⟨i, hj⟩ : Fin 𝔰.ϱ) ∧ (p i).1 ∈ Γ.ofSize (10 * 𝔰.n)}) (-ξ * p i) (p i)⁻¹ 1 (r g) k' g (g * x) (fun s c ↦ by
+@@ -446 +470,2 @@
+-    exact fun _ ⟨⟨τ, t, _, h⟩, a, L⟩ ↦ ⟨τ, by simp; grind, _, a.2, by simpa using h,
++    exact fun _ ⟨⟨τ, t, _, h⟩, a, L⟩ ↦ ⟨τ, ⟨mem_unitriGroup_of_mem_floorGroup t,
++      floorGroup_anti i.le_succ t⟩, _, a.2, by simpa using h,
+@@ -449 +474 @@
+-      simpa [mul_apply, s, t] using (h.mul e.inv).sub .one c (eStar ⟨i, hj⟩))⟩⟩),
++      simpa [Matrix.mul_apply, s, t] using (h.mul e.inv).sub .one c (eStar ⟨i, hj⟩))⟩⟩),
+--- a/New/Seesaw/EqualLinesOrbit.lean
++++ b/New/Seesaw/EqualLinesOrbit.lean
+@@ -58 +58 @@
+-    (mul_assoc ..), Y.2, mul_apply, sum_eq_single (Y.indexEquiv (.inr i))] <;>
++    (mul_assoc ..), Y.2, Matrix.mul_apply, sum_eq_single (Y.indexEquiv (.inr i))] <;>
+@@ -102,2 +102,2 @@
+-  erw [sub_eq_zero, ratCoordMatrix_inr, ← b.mul_inv_cancel_right (V.ratCoordMatrixFin _), mul_apply,
+-    Finset.sum_congr rfl ((reindex_equiv Y.indexEquiv).1.2 _), ← mul_apply, b.mul_inv]
++  erw [sub_eq_zero, ratCoordMatrix_inr, ← b.mul_inv_cancel_right (V.ratCoordMatrixFin _), Matrix.mul_apply,
++    Finset.sum_congr rfl ((reindex_equiv Y.indexEquiv).1.2 _), ← Matrix.mul_apply, b.mul_inv]
+--- a/New/Seesaw/StandardLatticeLevel.lean
++++ b/New/Seesaw/StandardLatticeLevel.lean
+@@ -31 +31 @@
+-    sub_mul, mul_sub], mul_apply, ratCoordMatrixFin_inclXFin, Y.2, gradedGram, ↓inv_eq_left_inv
++    sub_mul, mul_sub], Matrix.mul_apply, ratCoordMatrixFin_inclXFin, Y.2, gradedGram, ↓inv_eq_left_inv
+--- a/New/Lift/ExponentLattices.lean
++++ b/New/Lift/ExponentLattices.lean
+@@ -56,2 +56,3 @@
+-  erw [add_sub_cancel, eval_map_algebraMap, aeval_algHom_apply (AlgHom.mk (toRingHom ..) (fixes
+-    g).1), hg, ← sub_one_mul, ← mul_geom_sum, ← mu, ← he, toRingHom_apply] at hr
++  erw [add_sub_cancel, eval_map_algebraMap, aeval_algHom_apply
++    ({ toRingHom := toRingHom (Gp p) Ainf (toGp g.1), commutes' := (fixes g).1 } :
++      Ainf →ₐ[WittFq k.f] Ainf), hg, ← sub_one_mul, ← mul_geom_sum, ← mu, ← he, toRingHom_apply] at hr
+@@ -61,0 +63 @@
++  rw [Nat.padicValNat_def]
+@@ -105,4 +107,8 @@
+-  mem_stabilizer_set.1 (zpow_mem (mem_stabilizer_set.2 fun _ ↦
+-  .symm ⟨smul_mem _ _, .imp frobE_smul_mem_kisinLocAinf_iff.1 (by
+-  simpa [phiInvToBdR, smul_def'] using
+-    flip div_mem (phiInvToBdR_mem_valueField (k.frobE a)) <| · · ·)⟩) n) x
++  by
++    have h : k.frobEUnit a ∈ stabilizer _ (L.kisinLoc : Set L.Ambient) :=
++      mem_stabilizer_set.2 fun y ↦
++        Iff.symm ⟨L.kisinLoc.smul_mem (k.frobE a),
++          And.imp (frobE_smul_mem_kisinLocAinf_iff (a := a) (x := y)).1 (by
++            simpa [phiInvToBdR, smul_def'] using
++              flip div_mem (phiInvToBdR_mem_valueField (k.frobE a)) <| · · ·)⟩
++    exact mem_stabilizer_set.1 (zpow_mem h n) x
+--- a/New/Selmer/RootsOfUnityPoints.lean
++++ b/New/Selmer/RootsOfUnityPoints.lean
+@@ -14,0 +15,3 @@
++set_option maxHeartbeats 560000
++set_option Elab.async false
++
+@@ -25,4 +28,7 @@
+-  ‖((F k).eval (ζ - 1)).1‖ := (exists_pow_lt_of_lt_one (by simp [ne] : 0 < ‖(ℓ : PadicAlgCl ℓ)‖)
+-  h1).rec fun a ha ↦ ((tendsto_sum_range_one_div_nat_succ_atTop.atTop_mul_const_of_neg (log_neg
+-  h0 h1)).eventually_lt_atBot _).mono fun N J ↦ .mono (.all fun j : range N ↦
+-  eventually_primitiveRoot (ℓ ^ j.1.succ)) fun O η F h ↦ by
++  ‖((F k).eval (ζ - 1)).1‖ := by
++  obtain ⟨a, ha⟩ := exists_pow_lt_of_lt_one (by simp [ne] : 0 < ‖(ℓ : PadicAlgCl ℓ)‖) h1
++  filter_upwards [(tendsto_sum_range_one_div_nat_succ_atTop.atTop_mul_const_of_neg
++    (log_neg h0 h1)).eventually_lt_atBot ((a : ℝ) * log (∏ k, y k))] with N J
++  refine .mono (.all fun j : range N ↦
++    eventually_primitiveRoot (ℓ := ℓ) (ℓ ^ j.1.succ)) ?_
++  intro O η F h
+@@ -30 +36 @@
+-  let ρ j := r ^ (↑(ℓ ^ j) : ℝ)⁻¹
++  let ρ (j : ℕ) : ℝ := r ^ (↑(ℓ ^ j) : ℝ)⁻¹
+@@ -33 +39 @@
+-  let g j := (@gaussNorm_isAbsoluteValue (ρ j) O _ (.comp (NormedField.toAbsoluteValue _)
++  let g (j : ℕ) : AbsoluteValue O.1[X] ℝ := (@gaussNorm_isAbsoluteValue (ρ j) O _ (.comp (NormedField.toAbsoluteValue _)
+@@ -35 +41 @@
+-  have U {j F x} : g j F ≤ x ↔ ∀ i, ‖(F.coeff i).1‖ * _ ≤ x := ⟨swap (F.le_gaussNorm _
++  have U {j : ℕ} {F : O.1[X]} {x : ℝ} : g j F ≤ x ↔ ∀ i, ‖(F.coeff i).1‖ * ρ j ^ i ≤ x := ⟨swap (F.le_gaussNorm _
+@@ -39,3 +45,14 @@
+-  have Z t : 0 < ∏ k, g t (F k) := prod_pos (by grind)
+-  grw [sum_mul, ← sum_le_sum fun j _ ↦ ?_, sum_range_sub' fun j ↦ a * (∏ k, g j (F k)).log, ← G,
+-    U.2 (by bound)] <;> simp [prod_pos, le_of_lt, *]
++  have Z t : 0 < ∏ k, g t (F k) := prod_pos fun k _ ↦ (hy k).trans_le (G k t)
++  have hcut : (a : ℝ) * log (∏ k, y k) ≤ ∑ j ∈ range N,
++      ((a : ℝ) * log (∏ k, g j (F k)) - (a : ℝ) * log (∏ k, g (j + 1) (F k))) := by
++    rw [sum_range_sub' fun t ↦ (a : ℝ) * log (∏ k, g t (F k))]
++    have hy0 : 0 < ∏ k, y k := prod_pos fun k _ ↦ hy k
++    have hy1 : ∏ k, y k ≤ ∏ k, g 0 (F k) :=
++      prod_le_prod₀ (fun k _ ↦ (hy k).le) (fun k _ ↦ G k 0)
++    have hN : ∏ k, g N (F k) ≤ 1 :=
++      prod_le_one₀ (fun k _ ↦ (hy k).le.trans (G k N)) (fun k _ ↦ U.2 (by bound))
++    exact (mul_le_mul_of_nonneg_left (log_le_log hy0 hy1) (Nat.cast_nonneg a)).trans
++      ((le_sub_self_iff _).mpr (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg a)
++        (Real.log_nonpos (Z N).le hN)))
++  rw [sum_mul]
++  refine hcut.trans (sum_le_sum fun j hj ↦ ?_)
+@@ -43 +60,3 @@
+-  choose k u using fun i ↦ J (η ^ i) (by grind [hη.pow_eq_one_iff_dvd, pow_dvd_pow, =_ pow_mul])
++  choose k u using fun (i : ℕ) ↦ J (η ^ i) (by
++    rw [← pow_mul, hη.pow_eq_one_iff_dvd]
++    exact dvd_mul_of_dvd_right (pow_dvd_pow ℓ (mem_range.mp hj)) i)
+@@ -49,0 +69 @@
++  conv_lhs at s => rw [sub_eq_add_neg]
+@@ -57,2 +77,2 @@
+-    have V a b := congr(g t $s) ▸ n.add_eq_right_of_lt (map_neg_eq_map _)
+-      ((n.apply_sum_le_sup a).trans_lt b)
++    have V a b := (congrArg (g t) s).symm.trans (n.add_eq_right_of_lt (map_neg_eq_map _)
++      ((n.apply_sum_le_sup a).trans_lt b))
+@@ -85,2 +105,2 @@
+-    (fun T s ↦ ∃ ζ, (∀ k, ℓ ^ (-B k.1 : ℝ) * r ^ #s ≤ ‖((F k).eval (s.piecewise (ζ · ^ k.2.1) (u
+-    k))).1‖) ∧ ∀ j ∈ s, T ζ j) (_ : _ → Set σ)) ⟨1, by simp [← ellVal_le_iff, *]⟩ fun j s _ ⟨ζ, H,
++    (fun T s ↦ ∃ ζ : σ → ↑O, (∀ k, ℓ ^ (-B k.1 : ℝ) * r ^ #s ≤ ‖((F k).eval (s.piecewise (ζ · ^ k.2.1) (u
++    k))).1‖) ∧ ∀ j ∈ s, T ζ j) (_ : (σ → ↑O) → σ → Prop)) ⟨1, by simp [← ellVal_le_iff, *]⟩ fun j s _ ⟨ζ, H,
+--- a/New/Patching/OnePrime.lean
++++ b/New/Patching/OnePrime.lean
+@@ -29 +29 @@
+-  let a := l.comp (⟨⟨(·.1 0 0), by simp⟩, fun _ h ↦ mul_apply.trans
++  let a := l.comp (⟨⟨(·.1 0 0), by simp⟩, fun _ h ↦ Matrix.mul_apply.trans
+--- a/New/Selmer/RibetCramer.lean
++++ b/New/Selmer/RibetCramer.lean
+@@ -18 +18 @@
+-  { compRingEquiv .. with commutes' _ := (comp_diagonal_diagonal _).trans (diagonal_classical _) }
++  Matrix.compAlgEquiv N σ L R
+@@ -30,4 +30,12 @@
+-  let φ := (blockFlattenAlgEquiv N).toAlgHom.comp ρ.mapMatrix; amitsur_charpoly_mem_of_span φ
+-    (top_unique fun P _ ↦ P.matrix_eq_sum_single ▸ sum_mem fun q _ ↦ subset_span fun k ↦ by
+-    erw [show φ _ = (φ 1).submatrix id (q, ·) * (φ P).submatrix (q, ·) id by
+-      ext ⟨⟩; simp [φ, one_apply, Matrix.sum_apply, Matrix.single, ite_and, -map_sum]
++  by
++    let φ : Matrix N N Λ →ₐ[R] Matrix (N × σ) (N × σ) L :=
++      (blockFlattenAlgEquiv N).toAlgHom.comp ρ.mapMatrix
++    refine amitsur_charpoly_mem_of_span φ ?_ P k
++    refine top_unique fun M _ ↦ ?_
++    rw [M.matrix_eq_sum_single]
++    refine sum_mem fun q _ ↦ subset_span ?_
++    intro l
++    erw [show φ (∑ j : N, Matrix.single q j (M q j)) =
++        HMul.hMul (α := Matrix (N × σ) σ L) (β := Matrix σ (N × σ) L)
++          ((φ 1).submatrix id (q, ·)) ((φ M).submatrix (q, ·) id) by
++      ext ⟨⟩; simp [φ, Matrix.one_apply, Matrix.sum_apply, Matrix.single, ite_and, -map_sum]
+@@ -35 +43 @@
+-    split; apply c (P q q); simp) P k
++    split; apply c (M q q); simp
+@@ -36,0 +45 @@
++set_option synthInstance.maxHeartbeats 160000 in
+@@ -47 +56,2 @@
+-  let ρ := lift S _ G (piRingEquiv.symm.toMonoidHom.comp (.pi ((lift ..).symm ∘
++  classical
++  let ρ : S[G] →ₐ[S] Matrix σ σ (Y → L) := lift S _ G (piRingEquiv.symm.toMonoidHom.comp (.pi ((lift ..).symm ∘
+@@ -49,3 +59,7 @@
+-  have c := amitsur_charpoly_mem_of_span ρ (eq_top_mono (span_mono (Set.range_subset_iff.2 fun g k ↦
+-    ⟨⟨_, h₂ g k⟩, by ext x; simpa [ρ] using! ext_iff.1 (charpoly_map (ρ (.single g 1))
+-    (Pi.evalRingHom _ x)) k⟩)) (basis ..).span_eq)
++  have c := amitsur_charpoly_mem_of_span (B := S) (A := Y → L) (n := σ) (Λ := S[G]) ρ (by
++    apply eq_top_mono _ (MonoidAlgebra.basis G S).span_eq
++    apply span_mono
++    rintro _ ⟨g, rfl⟩ k
++    refine ⟨⟨_, h₂ g k⟩, ?_⟩
++    ext x
++    simpa [ρ] using! Polynomial.ext_iff.1 (charpoly_map (ρ (.single g 1)) (Pi.evalRingHom _ x)) k)
+@@ -56 +70,6 @@
+-  obtain ⟨η, ⟨_, H⟩, ⟨rfl⟩⟩ := exists_adjugate_of_charpoly_mem ρ c (ι (V w))
++  have adj₁ := exists_adjugate_of_charpoly_mem
++    (B := S) (A := Y → L) (Λ := S[G]) (n := σ)
++  have adj₂ := adj₁ ρ
++  have adj₃ := adj₂ c
++  have adj := adj₃ (ι (V w))
++  rcases adj with ⟨η, ⟨_, H⟩, ⟨rfl⟩⟩
+@@ -58,3 +77,12 @@
+-  choose m hm _ using by simpa [Submodule.mem_sup, ← eq_sub_iff_add_eq] using hM
+-  obtain ⟨W, ⟨_, F⟩, rfl, ⟨e⟩⟩ := exists_adjugate_of_charpoly_mem ((blockFlattenAlgEquiv
+-    N).toAlgHom.comp ρ.mapMatrix) (amitsur_charpoly_mem_matrix ρ c) (M.map ι)
++  choose m hm hm' using by simpa [Submodule.mem_sup, ← eq_sub_iff_add_eq] using hM
++  have mc₁ := amitsur_charpoly_mem_matrix (R := S) (L := Y → L) (Λ := S[G]) (N := N) (σ := σ)
++  have mc₂ := mc₁ ρ
++  have hc := mc₂ c
++  have ad₁ := exists_adjugate_of_charpoly_mem
++    (B := S) (A := Y → L) (n := N × σ) (Λ := Matrix N N S[G])
++  let φ : Matrix N N S[G] →ₐ[S] Matrix (N × σ) (N × σ) (Y → L) :=
++    (blockFlattenAlgEquiv (R := S) (σ := σ) (L := Y → L) N).toAlgHom.comp ρ.mapMatrix
++  have ad₂ := ad₁ φ
++  have ad₃ := ad₂ hc
++  have adjM := ad₃ (M.map ι)
++  rcases adjM with ⟨W, ⟨_, F⟩, rfl, ⟨e⟩⟩
+@@ -63,3 +91,14 @@
+-  obtain ⟨⟨⟩, rfl⟩ := trace_eq_neg_charpoly_coeff (ρ _) ▸ neg_mem (c (a * ι h) _)
+-  use ⟨_, ‹_›⟩, by simp! +contextual [a, Matrix.trace, sum_mul, *, map_mul ρ, ← ι.map_mul, -map_mul,
+-    (algebraMap ..).map_mul, S.smul_def]
++  have ht : (ρ (a * ι h)).trace ∈ (algebraMap S (Y → L)).range := by
++    rw [trace_eq_neg_charpoly_coeff]
++    exact neg_mem (c (a * ι h) _)
++  rcases ht with ⟨⟨⟩, rfl⟩
++  have evalφ (i j : N × σ) (x : Y) : φ (M.map ι) i j x =
++      algebraMap O L (u x (M i.1 j.1) i.2 j.2) := he x _ _ _
++  refine ⟨⟨_, ‹(ρ (a * ι h)).trace ∈ S›⟩, ?_, ?_⟩
++  · intro x hx
++    have hz (p : N) (i j : σ) :
++        ∑ k, algebraMap O L (u x (m p) i k) * algebraMap O L (u x h k j) = 0 := by
++      have ht := congrArg (fun T : Matrix σ σ O => algebraMap O L (T i j)) (hx _ (hm' p))
++      simpa only [map_mul, Matrix.mul_apply, map_sum, Matrix.zero_apply, map_zero] using ht
++    simp! +contextual [a, Matrix.trace, sum_mul, *, map_mul ρ, ← ι.map_mul, -map_mul,
++      (algebraMap ..).map_mul, S.smul_def]
+@@ -71,2 +110,3 @@
+-    one_apply, smul_sum, apply_ite, sum_mul, a, mul_sub, -Matrix.mul_apply]
+-    using congr(ρ $((M.map ι).dotProduct_mulVec (_ ᵥ* W) _))
++    Matrix.one_apply, smul_sum, apply_ite, sum_mul, a, mul_sub, -Matrix.mul_apply]
++    using congr(ρ $((M.map ι).dotProduct_mulVec ((ι ∘ w) ᵥ* W)
++      (fun i ↦ ι (V fun j ↦ if i = j then 1 else 0))))
+--- a/New/Selmer/RibetFirstOrder.lean
++++ b/New/Selmer/RibetFirstOrder.lean
+@@ -53,2 +53,2 @@
+-      ((sub_mem_iff_left _ (mem_sup_right (smul_mem_smul (by simp) mem_top))).1 (l' (l (hτ k)))),
+-      fun j k ↦ by simpa using hc (mem_sup_left (hv k))⟩], by
++      ((sub_mem_iff_left _ (Submodule.mem_sup_right (smul_mem_smul (by simp) mem_top))).1 (l' (l (hτ k)))),
++      fun j k ↦ by simpa using hc (Submodule.mem_sup_left (hv k))⟩], by
+@@ -131 +131,5 @@
+-  have hv y m : χ y (V (v m)) = μ (T m y) := by simp [V, v, T, hU, Fintype.linearCombination]
++  have hχ y (a : O) (B : Matrix σ σ Λ) :
++      χ y (MonoidAlgebra.single 1 (algebraMap O Λ a)) * B = a • B := by
++    change χ y (algebraMap Λ Λ[G] (algebraMap O Λ a)) * B = _
++    rw [AlgHom.commutes, ← Algebra.smul_def, algebraMap_smul]
++  have hv y m : χ y (V (v m)) = μ (T m y) := by simp [V, v, T, hU, hχ, Fintype.linearCombination]
+@@ -134,2 +138,2 @@
+-    𝒥} ⊔ .map (.mulRight _ (V (v ω))) (RingHom.ker (η 0)))
+-  have le r (h : ∀ x, χ x (V r) = 0) : r ∈ N := mem_sup_left (subset_span (by
++    𝒥} ⊔ .map (.mulRight _ (V (v ω))) (RingHom.ker (η 0).toRingHom))
++  have le r (h : ∀ x, χ x (V r) = 0) : r ∈ N := Submodule.mem_sup_left (subset_span (by
+@@ -144 +148 @@
+-    mem_sup_left
++    Submodule.mem_sup_left
+@@ -146,2 +150,2 @@
+-  have hω g : (U g - 1) • v ω ∈ N := mem_sup_right ⟨U g - 1, by simp [*]⟩
+-  have hW w : p • w ∈ N := mem_sup_left ((by simp : V w • p • U 1 = V (p • w)) ▸ smul_mem _ _
++  have hω g : (U g - 1) • v ω ∈ N := Submodule.mem_sup_right ⟨U g - 1, by simp [*]⟩
++  have hW w : p • w ∈ N := Submodule.mem_sup_left ((by simp : V w • p • U 1 = V (p • w)) ▸ smul_mem _ _
+@@ -149,0 +154,2 @@
++  have ψO (a : O) : ψ₀ (MonoidAlgebra.single 1 (algebraMap O Λ a)) = algebraMap O (Matrix r r O) a := by
++    exact ψ₀.commutes a
+@@ -155 +161 @@
+-    simpa [show ∀ m, ∑ j, ψ₀ (v m j) • w j = l m by simp [v, l, Fintype.linearCombination],
++    simpa [show ∀ m, ∑ j, ψ₀ (v m j) • w j = l m by simp [v, l, Fintype.linearCombination, ψO, algebraMap_smul],
+@@ -158 +164 @@
+-      Matrix.map_smul'], show ∀ b : r → QuotSpan p₀, p₀ • b = 0 by simp [↓funext_iff,
++      Matrix.map_smul'], show ∀ b : r → QuotSpan p₀, p₀ • b = 0 by simp [↓_root_.funext_iff,
+@@ -164 +170 @@
+-    diagonal, apply_ite κ])
++    diagonal] <;> split <;> simp [*])
+@@ -189 +195 @@
+-  simp [E, funext_iff] at k₁
++  simp [E, _root_.funext_iff] at k₁
+@@ -197 +203 @@
+-    (mem_sup_left ⟨_, hW <| v ·, by simp⟩) (mem_sup_left ⟨_,
++    (Submodule.mem_sup_left ⟨_, hW <| v ·, by simp⟩) (Submodule.mem_sup_left ⟨_,
+@@ -199 +205 @@
+-    mem_sup_left ⟨_, add_mem (hτ k) (hW ((.X _ : Λ) • v (d • z (φ k)))), by
++    Submodule.mem_sup_left ⟨_, add_mem (hτ k) (hW ((.X _ : Λ) • v (d • z (φ k)))), by
+@@ -202 +208 @@
+-    ((mem_filter.1 h).2 ▸ ty.mono hi.le).eq_or_lt.imp (by simp) fun k _ ↦ mem_sup_right
++    ((mem_filter.1 h).2 ▸ ty.mono hi.le).eq_or_lt.imp (by simp) fun k _ ↦ Submodule.mem_sup_right
+@@ -232 +238 @@
+-    simp [(hf · y fun m (k : _ = _) ↦ by simp +contextual [*]), ↓D, (det_classical _).symm.trans
++    simp [(hf · y fun m (k : _ = _) ↦ by change η 0 m = 0 at k; simp +contextual [*]), ↓D, (det_classical _).symm.trans
+--- a/TauCeti/RingTheory/LocalRing/ResidueField/Quotient.lean
++++ b/TauCeti/RingTheory/LocalRing/ResidueField/Quotient.lean
+@@ -101 +101 @@
+-  have hker : maximalIdeal R = RingHom.ker ψ := (ker_eq_maximalIdeal ψ.toRingHom hψ).symm
++  have hker : maximalIdeal R = RingHom.ker ψ.toRingHom := (ker_eq_maximalIdeal ψ.toRingHom hψ).symm
+@@ -106 +106,2 @@
+-  rw [Ideal.quotientEquivAlgOfEq_mk, Ideal.quotientKerAlgEquivOfSurjective_mk]
++  rw [Ideal.quotientEquivAlgOfEq_mk]
++  exact Ideal.quotientKerAlgEquivOfSurjective_mk hψ r
+--- a/TauCeti/Data/ZMod/LocalRing.lean
++++ b/TauCeti/Data/ZMod/LocalRing.lean
+@@ -7,0 +8 @@
++import Mathlib.Algebra.Field.ZMod
+@@ -47,2 +48,2 @@
+-    rw [IsLocalRing.ker_eq_maximalIdeal f (ZMod.ringHom_surjective f),
+-      IsLocalRing.ker_eq_maximalIdeal g (ZMod.ringHom_surjective g)]
++    exact (IsLocalRing.ker_eq_maximalIdeal f (ZMod.ringHom_surjective f)).trans
++      (IsLocalRing.ker_eq_maximalIdeal g (ZMod.ringHom_surjective g)).symm
+@@ -61 +62 @@
+-  (isUnit_map_iff _ x).symm.trans isUnit_iff_ne_zero
++  (isUnit_map_iff (castHom (dvd_pow_self p hk) (ZMod p)) x).symm.trans isUnit_iff_ne_zero
+@@ -71,2 +72,3 @@
+-  rw [← RingHom.sub_mem_ker_iff, ← RingHom.sub_mem_ker_iff, IsLocalRing.ker_residue,
+-    IsLocalRing.ker_eq_maximalIdeal _ (castHom_surjective _)]
++  rw [← RingHom.sub_mem_ker_iff, ← RingHom.sub_mem_ker_iff, IsLocalRing.ker_residue]
++  erw [IsLocalRing.ker_eq_maximalIdeal (castHom (dvd_pow_self p (NeZero.ne k)) (ZMod p))
++    (castHom_surjective _)]
+@@ -81 +83,2 @@
+-  rw [← IsLocalRing.ker_eq_maximalIdeal _ (castHom_surjective (dvd_pow_self p hk))]
++  rw [← IsLocalRing.ker_eq_maximalIdeal (castHom (dvd_pow_self p hk) (ZMod p))
++    (castHom_surjective (dvd_pow_self p hk))]
+@@ -98 +101 @@
+-      (castHom_surjective (dvd_pow_self p (NeZero.ne k)))).toEquiv, Nat.card_zmod]
++      (by exact castHom_surjective (dvd_pow_self p (NeZero.ne k)))).toEquiv, Nat.card_zmod]
+--- a/TauCeti/Analysis/RCLike/Basic.lean
++++ b/TauCeti/Analysis/RCLike/Basic.lean
+@@ -108,2 +108,4 @@
+-  simpa only [Real.ball_eq_Ioo, NNReal.coe_one, one_mul] using
+-    lipschitzWith_re.mapsTo_ball one_ne_zero z₀ δ hz
++  rw [Metric.mem_ball, dist_eq_norm] at hz
++  have h := (abs_re_le_norm (z - z₀)).trans_lt hz
++  rw [map_sub, abs_lt] at h
++  exact ⟨by linarith, by linarith⟩
+--- a/TauCeti/Analysis/Complex/Basic.lean
++++ b/TauCeti/Analysis/Complex/Basic.lean
+@@ -668,4 +668,3 @@
+-  rw [← Real.closedBall_eq_Icc]
+-  simpa only [RCLike.re_to_complex, NNReal.coe_one, one_mul] using
+-    (RCLike.lipschitzWith_re (K := ℂ)).mapsTo_closedBall c ρ
+-      (by rwa [Metric.mem_closedBall, dist_eq])
++  have h' := (Complex.abs_re_le_norm (w - c)).trans h
++  rw [Complex.sub_re, abs_le] at h'
++  exact ⟨by linarith, by linarith⟩
+--- a/AbelianResidues.lean
++++ b/AbelianResidues.lean
+@@ -5,0 +6,9 @@
++
++private theorem frobenius_with_fixing_test (E : Type) [Field E] [NumberField E] [IsGalois ℚ E]
++    (F : IntermediateField ℚ E) [IsGalois ℚ ↥F] {p : ℕ} (hp : p.Prime)
++    (hF : ¬ (p : ℤ) ∣ NumberField.discr ↥F) (hE : ¬ (p : ℤ) ∣ NumberField.discr E)
++    (P : HeightOneSpectrum (𝓞 E)) (hP : P.asIdeal.LiesOver (cutoffRationalPrime hp).asIdeal) :
++    ∃ σ : Gal(E/ℚ), IsArithFrobAt (𝓞 ℚ) σ P.asIdeal ∧
++      (rationalPrimeSplitsCompletely ↥F p ↔ σ ∈ F.fixingSubgroup) :=
++  ⟨arithFrobAt (𝓞 ℚ) Gal(E/ℚ) P.asIdeal, .arithFrobAt (𝓞 ℚ) Gal(E/ℚ) P.asIdeal,
++    MinimalCompositum.split_iff_frobenius_fixes E F hp hF hE P hP⟩
+@@ -48,2 +57 @@
+-  let σ := arithFrobAt (𝓞 ℚ) Gal(E/ℚ) Q.asIdeal
+-  have hσ : IsArithFrobAt (𝓞 ℚ) σ Q.asIdeal := .arithFrobAt (𝓞 ℚ) Gal(E/ℚ) Q.asIdeal
++  obtain ⟨σ,hσ,hfix⟩ := frobenius_with_fixing_test E F hp hF hE Q hQ
+@@ -52,2 +60 @@
+-  rw [MinimalCompositum.split_iff_of_equiv K ↥F e hp hK,
+-    MinimalCompositum.split_iff_frobenius_fixes E F hp hF hE Q hQ]
++  rw [MinimalCompositum.split_iff_of_equiv K ↥F e hp hK, hfix]

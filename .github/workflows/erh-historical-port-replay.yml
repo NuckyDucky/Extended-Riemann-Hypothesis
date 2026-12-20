@@ -13,6 +13,7 @@ on:
         options:
           - cauchy-435
           - grh-compact
+          - combined-437
         default: cauchy-435
 permissions:
   contents: read
@@ -21,7 +22,7 @@ env:
   MATHLIB_NO_CACHE_ON_UPDATE: '1'
 jobs:
   cauchy:
-    if: github.event_name != 'workflow_dispatch' || inputs.group != 'grh-compact'
+    if: github.event_name != 'workflow_dispatch' || inputs.group == 'cauchy-435'
     name: CauchyPanelQuadrature isolated Lean 4.35 port
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -120,5 +121,105 @@ jobs:
         with:
           name: grh-compact-437
           path: ${{ runner.temp }}/erh-grh/audit
+          if-no-files-found: warn
+          retention-days: 14
+
+  combined:
+    if: github.event_name == 'workflow_dispatch' && inputs.group == 'combined-437'
+    name: Lean 4.37 / combined sources and Dirichlet replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean-toolchain
+            /lake-manifest.json
+            /lakefile.toml
+            /standalone/sources.zip
+            /verification/combined-437/
+            /verification/target-replay-437/
+            /verification/finite-grid-437/source/
+            /verification/lean437/
+            /stable-ports/vendor/
+            **/*.lean
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: leanprover-community/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/Development/
+            /src/Formalism/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: lsernau/grh-lean
+          ref: 72fead102f663d5c7a407964a13dc0cf9d977207
+          path: inputs/grh
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /grh-compact/src/Statements.lean
+            /grh-compact/src/New/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: TauCetiProject/TauCeti
+          ref: 3a7022b946e558072786359e54371dfa1c963326
+          path: inputs/tau
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /TauCeti/
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lean/OAI/
+      - name: Verify the complete source graph
+        run: |
+          python3 -I -B verification/combined-437/build.py --plan \
+            --landau inputs/landau/src --grh inputs/grh/grh-compact/src \
+            --tau inputs/tau --openai inputs/openai/lean
+      - name: Install pinned elan
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz -o elan.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the shared Dirichlet dependency chain and replay the three proofs
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          export ELAN_TOOLCHAIN="$(cat lean-toolchain)"
+          elan toolchain install "$ELAN_TOOLCHAIN"
+          python3 -I -B - "$RUNNER_TEMP/erh-packages" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("verification/lean437").resolve()))
+          import check
+          check.packages(Path(sys.argv[1]), True)
+          PY
+          python3 -I -B -u verification/combined-437/build.py --dirichlet --replay \
+            --landau inputs/landau/src --grh inputs/grh/grh-compact/src \
+            --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-dirichlet"
+      - name: Keep audit results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: combined-dirichlet-437
+          path: ${{ runner.temp }}/erh-dirichlet/audit
           if-no-files-found: warn
           retention-days: 14

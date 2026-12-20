@@ -8,7 +8,7 @@
 
 ## Lean 4.37 revision
 
-[Run the 4.37 checks](verification/lean437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
+[Run the 4.37 checks](verification/lean437/README.md) · [Combined historical sources](verification/combined-437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
 
 The [prime-cylinder work](verification/liu-cylinder/research/prime-lists/README.md) has its own source checks. The independent estimate `FieldTarget.LiuPrime.Bound` and the sublinear list bound remain open.
 
