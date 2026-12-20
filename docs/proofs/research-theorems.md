@@ -166,6 +166,12 @@ A [maximizing pair](../../verification/liu-cylinder/research/hankel/PrefixFit.le
 
 For the split class the earlier two-sign estimate gives the real prefix test alone logarithmic exponent $s\alpha$ on $[M,M(\log M)^{4/s})$. On the shorter dyadic rows I obtain the same **limsup**. These are written results. The arithmetic upper bound for the maximizing area is open.
 
+### A fixed compact window
+
+For $1<\rho\le e^{1/10}$ I use [eight fixed translates](../../verification/liu-cylinder/research/hankel/CylinderSlice.md) of Liu's smooth weight. Only $X<p<\rho^7 X$ contributes. Under convergence and the ordinary limits of individual increments, [Lean checks](../../verification/liu-cylinder/research/hankel/LiuSliceBudget.lean) that a continuous bound for this one sum gives a bound uniform in every dilation, with the same logarithmic power. It also checks the converse and the [fifth-power edge identity](../../verification/liu-cylinder/research/hankel/LiuSliceEdge.lean).
+
+The written sampling proof uses six neighboring readings. The interpolation error comes entirely from primes crossing eight short intervals. This gives the direct comparison on $X=a_0 m^s$ for $0<s\le12$. A separate written argument for the completely split primes gives both signed growth exponents $s\alpha$ on long rows for every fixed $s>0$. The [finite check](../../verification/liu-cylinder/research/hankel/check_slice.py) isolates four crossing primes in a row with 41 split primes. The all-late arithmetic bound is open.
+
 ## All number fields
 
 **The weighted-disk criterion.** For a number field $K$, AxiomMath's mixed theta continuation gives a completed reading $F_K$ with the same zeros as $\zeta_K$ in the open strip. A holomorphic weight $W$ can turn nonvanishing into a sign test. For example, with holomorphic reference $B$ nonzero on the disk, use $WF_K/B=WF_K\overline B/|B|^2$; a uniform negative imaginary numerator and an upper bound for $|B|$ give a negative margin for the quotient. Equivalently one can certify a negative boundary directly. At each of the rational sample points $v$ ($m>0$ subdivisions per quarter), it is enough to prove

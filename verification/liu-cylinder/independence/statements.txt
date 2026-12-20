@@ -5704,3 +5704,144 @@ FieldTarget.CylinderThesis.TurnPulse.Cell.Projection.remainder : ∀ (v : ℝ),
             ∀ (B : ℝ),
               (∃ b, ∀ k ∈ S, |Y k - b * X k| ≤ B) ↔ FieldTarget.CylinderThesis.TurnPulse.Cell.Prefix.cost X Y i j ≤ B
 'FieldTarget.CylinderThesis.TurnPulse.Cell.Prefix.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.commute : ∀ (q a b c d e g : ℝ) (f : ℝ → ℝ),
+  Scott.Endpoint.Slice.three q a b c (Scott.Endpoint.Slice.three q d e g f) =
+    Scott.Endpoint.Slice.three q d e g (Scott.Endpoint.Slice.three q a b c f)
+'Scott.Endpoint.Slice.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.vanish_low : ∀ (q x : ℝ), Scott.Endpoint.Slice.three q (q ^ 3) (q ^ 2) q Scott.Endpoint.low x = 0
+'Scott.Endpoint.Slice.vanish_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.vanish_high : ∀ {q x : ℝ},
+  0 < q → 0 < x → Scott.Endpoint.Slice.three q 1 q⁻¹ q⁻¹ Scott.Endpoint.high x = 0
+'Scott.Endpoint.Slice.vanish_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.left_cut : ∀ {q x : ℝ}, 1 ≤ q → 0 < x → q ^ 6 * x ≤ 1 → Scott.Endpoint.Slice.window q x = 0
+'Scott.Endpoint.Slice.left_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.right_cut : ∀ {q x : ℝ}, 1 ≤ q → 1 ≤ x → Scott.Endpoint.Slice.window q x = 0
+'Scott.Endpoint.Slice.right_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.support : ∀ {q x : ℝ}, 1 ≤ q → 0 < x → q ^ 7 * x ≤ 1 ∨ 1 ≤ x → Scott.Endpoint.Slice.signed q x = 0
+'Scott.Endpoint.Slice.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.prime_support : ∀ {q X p : ℝ},
+  1 ≤ q → 0 < X → 0 < p → Scott.Endpoint.Slice.signed q (X / p) ≠ 0 → X < p ∧ p < q ^ 7 * X
+'Scott.Endpoint.Slice.prime_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Series.step_sum : ∀ {q : ℝ} {w : ℕ → ℝ} {G Z : ℝ → ℝ},
+  Scott.Endpoint.Slice.Series w G Z →
+    0 < q → ∀ (a : ℝ), Scott.Endpoint.Slice.Series w (Scott.Endpoint.Slice.step q a G) (Scott.Endpoint.Slice.step q a Z)
+'Scott.Endpoint.Slice.Series.step_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Series.window_sum : ∀ {q : ℝ} {w : ℕ → ℝ} {Z : ℝ → ℝ},
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    0 < q → Scott.Endpoint.Slice.Series w (Scott.Endpoint.Slice.signed q) (Scott.Endpoint.Slice.compact q Z)
+'Scott.Endpoint.Slice.Series.window_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.exact_cut : ∀ {q x : ℝ} {w : ℕ → ℝ} {Z : ℝ → ℝ},
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    w 0 = 0 →
+      1 ≤ q →
+        0 < x →
+          ∀ (N : ℕ),
+            q ^ 7 * x ≤ ↑N →
+              Scott.Endpoint.Slice.compact q Z x =
+                ∑ n ∈ Scott.Endpoint.Slice.shell q x N, w n * Scott.Endpoint.Slice.signed q (x / ↑n)
+'Scott.Endpoint.Slice.exact_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.center_free : ∀ (q b : ℝ) (Z : ℝ → ℝ),
+  (Scott.Endpoint.Slice.op q fun y => Z (q * y) - Z y - b) = Scott.Endpoint.Slice.step q 1 (Scott.Endpoint.Slice.op q Z)
+'Scott.Endpoint.Slice.center_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.compact_eq : ∀ (q b : ℝ) (Z : ℝ → ℝ) (x : ℝ),
+  Scott.Endpoint.Slice.compact q Z x = -Scott.Endpoint.Slice.op q (fun y => Z (q * y) - Z y - b) x
+'Scott.Endpoint.Slice.compact_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Tails.diff : ∀ {q : ℝ} {f : ℝ → ℝ},
+  Scott.Endpoint.Slice.Tails f → 0 < q → ∀ (a : ℝ), Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.step q a f)
+'Scott.Endpoint.Slice.Tails.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.Bound.diff : ∀ {q u v : ℝ} {f V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    Scott.Endpoint.Slice.Bound V f → ∀ (a : ℝ), Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.step q a f)
+'Scott.Endpoint.Slice.Bound.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.recover_forward : ∀ {q u v a B : ℝ} {f V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    Filter.Tendsto f Filter.atTop (nhds 0) →
+      1 ≤ a →
+        0 ≤ B →
+          (∀ (x : ℝ), 0 < x → |Scott.Endpoint.Slice.step q a f x| ≤ B * V x) →
+            ∀ (x : ℝ), 0 < x → |f x| ≤ B / (1 - u) * V x
+'Scott.Endpoint.Slice.recover_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.recover_backward : ∀ {q u v B : ℝ} {f V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    Scott.Endpoint.Slice.Tails f →
+      0 ≤ B → (∀ (x : ℝ), 0 < x → |Scott.Endpoint.Slice.step q q⁻¹ f x| ≤ B * V x) → Scott.Endpoint.Slice.Bound V f
+'Scott.Endpoint.Slice.recover_backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.cancel : ∀ {q u v a : ℝ} {f V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    Scott.Endpoint.Slice.Tails f →
+      a = q⁻¹ ∨ 1 ≤ a →
+        (Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.step q a f) ↔ Scott.Endpoint.Slice.Bound V f)
+'Scott.Endpoint.Slice.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.recover : ∀ {q u v : ℝ} {f V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    Scott.Endpoint.Slice.Tails f →
+      (Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.op q f) ↔ Scott.Endpoint.Slice.Bound V f)
+'Scott.Endpoint.Slice.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.swap : ∀ (Z : ℝ → ℝ) (c q d x : ℝ),
+  Scott.Endpoint.Slice.step q 1 (Scott.Endpoint.Slice.inc Z c d) x =
+    Scott.Endpoint.Slice.inc Z c q (d * x) - Scott.Endpoint.Slice.inc Z c q x
+'Scott.Endpoint.Slice.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.local_eq : ∀ {q x : ℝ} {Z : ℝ → ℝ} {w : ℕ → ℝ},
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    w 0 = 0 → 1 ≤ q → 0 < x → Scott.Endpoint.Slice.Local q w x = Scott.Endpoint.Slice.compact q Z x
+'Scott.Endpoint.Slice.local_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.one_step : ∀ {q u v c : ℝ} {Z V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.inc Z c q) →
+      (Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.compact q Z) ↔
+        Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.inc Z c q))
+'Scott.Endpoint.Slice.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.all_steps : ∀ {q u v c : ℝ} {Z V : ℝ → ℝ},
+  Scott.Endpoint.Slice.Envelope q u v V →
+    (∀ (d : ℝ), 1 ≤ d → ∀ (x : ℝ), 0 < x → V (d * x) ≤ V x) →
+      (∀ (d : ℝ), 1 ≤ d → Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.inc Z c d)) →
+        (Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.inc Z c q) ↔ Scott.Endpoint.Slice.Uniform V Z c)
+'Scott.Endpoint.Slice.all_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.transfer : ∀ {q u v c : ℝ} {Z V : ℝ → ℝ} {w : ℕ → ℝ},
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    w 0 = 0 →
+      Scott.Endpoint.Slice.Envelope q u v V →
+        (∀ (d : ℝ), 1 ≤ d → ∀ (x : ℝ), 0 < x → V (d * x) ≤ V x) →
+          (∀ (d : ℝ), 1 ≤ d → Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.inc Z c d)) →
+            (Scott.Endpoint.Slice.Bound V (Scott.Endpoint.Slice.Local q w) ↔ Scott.Endpoint.Slice.Uniform V Z c)
+'Scott.Endpoint.Slice.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.base_growth : ∀ (N : ℕ) {d x : ℝ},
+  1 ≤ d →
+    0 < x → Scott.Endpoint.Slice.base N (d * x) ^ N ≤ Real.exp (Real.log d / 4) * Scott.Endpoint.Slice.base N x ^ N
+'Scott.Endpoint.Slice.base_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.budget_growth : ∀ (N : ℕ) {d x : ℝ},
+  1 ≤ d → 0 < x → Scott.Endpoint.Slice.budget N (d * x) ≤ Real.exp (-Real.log d / 4) * Scott.Endpoint.Slice.budget N x
+'Scott.Endpoint.Slice.budget_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.budget_back : ∀ (N : ℕ) {q x : ℝ},
+  1 < q → 0 < x → Scott.Endpoint.Slice.budget N (x / q) ≤ Real.exp (Real.log q / 2) * Scott.Endpoint.Slice.budget N x
+'Scott.Endpoint.Slice.budget_back' depends on axioms: [propext, Classical.choice, Quot.sound]
+Scott.Endpoint.Slice.budget_envelope : ∀ (N : ℕ) {q : ℝ},
+  1 < q →
+    Scott.Endpoint.Slice.Envelope q (Real.exp (-Real.log q / 4)) (Real.exp (Real.log q / 2))
+      (Scott.Endpoint.Slice.budget N)
+'Scott.Endpoint.Slice.budget_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.polylog : ∀ {w : ℕ → ℝ} {q c : ℝ} {Z : ℝ → ℝ} (N : ℕ),
+  Scott.Endpoint.Slice.Series w Scott.Endpoint.F Z →
+    w 0 = 0 →
+      1 < q →
+        (∀ (d : ℝ), 1 ≤ d → Scott.Endpoint.Slice.Tails (Scott.Endpoint.Slice.inc Z c d)) →
+          (Scott.Endpoint.Slice.Bound (Scott.Endpoint.Slice.budget N) (Scott.Endpoint.Slice.Local q w) ↔
+            Scott.Endpoint.Slice.Uniform (Scott.Endpoint.Slice.budget N) Z c)
+'Scott.Endpoint.Slice.polylog' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.gap_eq : ∀ {y : ℝ},
+  0 < y → Scott.Endpoint.Slice.gap y = y * (Scott.Endpoint.low y - Scott.Endpoint.high y)
+'Scott.Endpoint.Slice.gap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.gap_deriv : ∀ {y : ℝ}, 0 < y → HasDerivAt Scott.Endpoint.Slice.gap ((y - 1) ^ 4 / y) y
+'Scott.Endpoint.Slice.gap_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.gap_ratio : ∀ {a b : ℝ},
+  0 < a →
+    a < b →
+      a = 1 ∨ b = 1 →
+        ∃ c ∈ Set.Ioo a b, 5 * c * (Scott.Endpoint.Slice.gap b - Scott.Endpoint.Slice.gap a) = (b - 1) ^ 5 - (a - 1) ^ 5
+'Scott.Endpoint.Slice.gap_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.gap_fifth : ∀ {y : ℝ},
+  0 < y → ∃ c ∈ Set.Icc (min 1 y) (max 1 y), 5 * c * y * (Scott.Endpoint.low y - Scott.Endpoint.high y) = (y - 1) ^ 5
+'Scott.Endpoint.Slice.gap_fifth' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Scott.Endpoint.Slice.gap_near : ∀ {y : ℝ},
+  1 / 2 ≤ y → |Scott.Endpoint.low y - Scott.Endpoint.high y| ≤ 4 / 5 * |y - 1| ^ 5
+'Scott.Endpoint.Slice.gap_near' depends on axioms: [propext, Classical.choice, Quot.sound]
