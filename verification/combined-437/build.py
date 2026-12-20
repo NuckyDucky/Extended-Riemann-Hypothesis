@@ -1,4 +1,4 @@
-"""Reconstruct one historical Lean 4.37 source graph. Work offline by default."""
+"""Reconstruct the project or the historical Lean 4.37 graph. Work offline by default."""
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import graphlib
@@ -83,7 +83,40 @@ def parse_imports(data):
                    if d != "all" and d.split(".")[0] not in grid.LIBRARIES})
 
 
+def project_sources():
+    """Resolve every group of the research port with the same source ownership rules."""
+    base.manifest()
+    group_roots = {s: set(ns) for s, ns in base.SCOPES.items()}
+    selected = sorted(set.union(*group_roots.values()))
+    public = sorted({n for s, ns in group_roots.items() if s not in base.VENDOR_SCOPES for n in ns})
+    strict = base.plan(public, vendor=False)
+    graph = base.plan(selected, vendor=True)
+    check(all(graph[n] == row for n, row in strict.items()), "Vendor lookup changed an owner")
+    check("StableResults" in graph and set(selected) <= graph.keys(), "Missing project root")
+    data = {}
+    for name, (path, parents) in graph.items():
+        check(name.split(".")[0] not in {"OpenAI", "OAI"} | grid.LIBRARIES, f"Excluded owner {name}")
+        text = lf(grid.source_path(grid.ROOT, path.as_posix()))
+        check(parse_imports(text) == sorted(set(parents)) and set(parents) <= data.keys(),
+              f"Project import graph changed at {name}")
+        data[name] = text
+    roots = sorted(data.keys() - {p for _, parents in graph.values() for p in parents})
+    check(roots and set(roots) <= set(selected), "Unexpected project roots")
+    rows, _ = inventory()
+    check(signature(rows) == json.loads(lf(HERE / "snapshot.json")), "Historical inventory changed")
+    common = rows.keys() & data.keys()
+    for name in common:
+        check(rows[name][-1] == digest(data[name]), f"Historical source mismatch for {name}")
+    order = digest(lines(f"{n}\t{digest(t)}" for n, t in data.items()))
+    print(f"Project: {len(group_roots)} groups, {len(selected)} requested roots, "
+          f"{len(roots)} outer roots and {len(data)} modules", flush=True)
+    print(f"Same source hash for all {len(common)} shared historical names. Order {order}", flush=True)
+    return roots, data
+
+
 def sources(args):
+    if getattr(args, "project", False):
+        return project_sources()
     rows, compact = inventory()
     pins = signature(rows)
     check(pins == json.loads(lf(HERE / "snapshot.json")), "Changed versions or inventory")
@@ -243,7 +276,8 @@ def build(args, roots, data):
         src = base.module_path(name)
         obj = src.with_suffix(".olean")
         check((lib / src).read_bytes() == data[name], f"Source changed for {name}")
-        run(name, ["-o", obj.as_posix(), src.as_posix()])
+        flags = ["-DautoImplicit=false"] if getattr(args, "project", False) and name.startswith("Liu") else []
+        run(name, [*flags, "-o", obj.as_posix(), src.as_posix()])
         print(f"{position[name]}/{len(data)} {name}", flush=True)
 
     compile_order(data, args.jobs, compile_one)
@@ -262,6 +296,8 @@ def build(args, roots, data):
     check(re.findall(r"^JOINTLY IMPORTED (\d+)$", imported, re.M) == [str(len(loaded))],
           "Missing import confirmation")
     print(f"Jointly imported {len(data)} project modules", flush=True)
+    if getattr(args, "project", False):
+        check(all(m.split(".")[0] not in {"OAI", "OpenAI"} for m in loaded), "Excluded project import")
     if not args.replay:
         return
     name_log = run("owners", ["--stdin"], lf(target.HERE / "CheckNames.lean"))
@@ -297,6 +333,7 @@ def main():
     p.add_argument("--dedekind", type=Path, action="append", default=[],
                    help="pinned DedekindZetaZeroFree checkout or existing source roots")
     choose = p.add_mutually_exclusive_group()
+    choose.add_argument("--project", action="store_true", help="joint check of every Lean 4.37 project group")
     choose.add_argument("--core", action="store_true", help="the first 4,049 modules with 78 roots")
     choose.add_argument("--extended", action="store_true", help="the port extensions with their dependencies")
     choose.add_argument("--native", action="store_true", help="the 342 native modules with their dependencies")

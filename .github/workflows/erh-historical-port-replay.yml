@@ -17,6 +17,7 @@ on:
           - combined-437
           - combined-all-437
           - dedekind-437
+          - project-437
         default: cauchy-435
 permissions:
   contents: read
@@ -139,7 +140,7 @@ jobs:
           retention-days: 14
 
   combined:
-    if: github.event_name == 'workflow_dispatch' && (inputs.group == 'combined-437' || inputs.group == 'combined-all-437' || inputs.group == 'dedekind-437')
+    if: github.event_name == 'workflow_dispatch' && (inputs.group == 'combined-437' || inputs.group == 'combined-all-437' || inputs.group == 'dedekind-437' || inputs.group == 'project-437')
     name: Lean 4.37 / ${{ inputs.group }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -162,7 +163,7 @@ jobs:
             /stable-ports/vendor/
             **/*.lean
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        if: inputs.group != 'dedekind-437'
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
         with:
           repository: leanprover-community/riemann-hypothesis
           ref: ba2a065656ec7c638baa601994de3e0245ff6665
@@ -173,7 +174,7 @@ jobs:
             /src/Development/
             /src/Formalism/
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        if: inputs.group != 'dedekind-437'
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
         with:
           repository: lsernau/grh-lean
           ref: 72fead102f663d5c7a407964a13dc0cf9d977207
@@ -184,7 +185,7 @@ jobs:
             /grh-compact/src/Statements.lean
             /grh-compact/src/New/
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        if: inputs.group != 'dedekind-437'
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
         with:
           repository: TauCetiProject/TauCeti
           ref: 3a7022b946e558072786359e54371dfa1c963326
@@ -194,7 +195,7 @@ jobs:
           sparse-checkout: |
             /TauCeti/
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-        if: inputs.group != 'dedekind-437'
+        if: inputs.group != 'dedekind-437' && inputs.group != 'project-437'
         with:
           repository: openai/math
           ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
@@ -204,6 +205,7 @@ jobs:
           sparse-checkout: |
             /lean/OAI/
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        if: inputs.group != 'project-437'
         with:
           repository: AxiomMath/DedekindZetaZeroFree
           ref: 09afbb4ce6570c1615d58509dc197fc9f0956b7d
@@ -217,7 +219,9 @@ jobs:
         env:
           SCOPE: ${{ inputs.group }}
         run: |
-          if [[ "$SCOPE" == dedekind-437 ]]; then
+          if [[ "$SCOPE" == project-437 ]]; then
+            python3 -I -B verification/combined-437/build.py --plan --project
+          elif [[ "$SCOPE" == dedekind-437 ]]; then
             python3 -I -B verification/combined-437/diagnose.py --plan --dedekind inputs/dedekind
           else
             python3 -I -B verification/combined-437/build.py --plan \
@@ -256,7 +260,10 @@ jobs:
             fi
           fi
           df -h "$RUNNER_TEMP"
-          if [[ "$SCOPE" == dedekind-437 ]]; then
+          if [[ "$SCOPE" == project-437 ]]; then
+            python3 -I -B -u verification/combined-437/build.py "${options[@]}" --project --replay \
+              --package-root "$RUNNER_TEMP/erh-packages" --out "$RUNNER_TEMP/erh-combined"
+          elif [[ "$SCOPE" == dedekind-437 ]]; then
             python3 -I -B -u verification/combined-437/diagnose.py "${options[@]}" --minutes 315 \
               --dedekind inputs/dedekind --package-root "$RUNNER_TEMP/erh-packages" \
               --out "$RUNNER_TEMP/erh-combined"

@@ -1,4 +1,29 @@
-# One Lean 4.37 source inventory for the historical proofs
+# Checking the ERH project on Lean 4.37
+
+## All research groups together
+
+From the repository root, with Python 3.11 or later, run the following command to check the source graph. It works offline with the files in this repository.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --plan
+```
+
+For a fresh build use Lean 4.37.0 on your path and an existing package root matching [the nine pinned revisions](../../lake-manifest.json). Use a new output directory. The checker verifies the compiler and dependency commits before compiling the first proof.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --replay \
+  --package-root "$ERH_LEAN437_ROOT" --out /path/to/new-output
+```
+
+On the shared workstation follow [the local queue instructions](../../AGENTS.md) and pass `--gate /path/to/gate19.py`. For the same test on GitHub, select `project-437` in the [manual workflow](../../.github/workflows/erh-historical-port-replay.yml).
+
+**What this checks.** The [group registry](../lean437/check.py) supplies the requested roots, including [StableResults](../../StableResults.lean). A root imported by another root needs no separate import. The checker compares shared source hashes with the historical inventory, compiles each project file once, imports the outer roots together and checks every repeated declaration name. If two proofs have the same statement and different bodies, the checker replays both owners separately. A final process replays the combined declarations in Lean's kernel. The project selection rejects loaded modules named under `OAI` or `OpenAI`.
+
+For a successful replay, `audit/result.json` records the compiler, Mathlib, root list, declaration counts and hashes. `audit/order.tsv` gives every module and source digest. `audit/loaded.txt` and `audit/modules.txt` let you compare the import and replay processes. The [independent cylinder review](../liu-cylinder/independence/README.md) records the precise hypotheses for the selected arithmetic claims.
+
+To inspect just one part, use the [individual group checker](../lean437/README.md). To reconstruct the older proof with additional upstream sources, use a separate output directory and the historical selections below.
+
+## Historical proofs
 
 [The inventory](snapshot.json) combines **5,214 distinct modules** under Lean 4.37.0 and [Mathlib b19a33db](https://github.com/leanprover-community/mathlib4/tree/b19a33db3379b26e9dd8e640ee93c4f0548fca0a). The compiler commit is `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. The [root lockfile](../../lake-manifest.json) supplies all nine package revisions.
 
@@ -6,7 +31,7 @@
 
 This historical comparison includes **1,369 OpenAI modules**, including tensor arguments. It keeps the hypotheses of each theorem. Use the [separate cylinder audit](../liu-cylinder/independence/README.md) for the independent work on Liu’s estimate. Keep the two build directories and search paths separate.
 
-## Start with the part you need
+### Choose historical sources
 
 Run [build.py](build.py) from the repository root with Python 3.11 or newer. The script works offline. It accepts existing source directories and never updates packages.
 

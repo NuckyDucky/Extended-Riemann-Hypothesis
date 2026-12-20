@@ -8,9 +8,15 @@
 
 ## Lean 4.37 revision
 
-[Run the 4.37 checks](verification/lean437/README.md) · [Combined historical sources](verification/combined-437/README.md) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
+[Check the project together](verification/combined-437/README.md#all-research-groups-together) · [Choose one proof group](verification/lean437/README.md) · [Historical proofs](verification/combined-437/README.md#historical-proofs) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)
 
-The [prime-cylinder work](verification/liu-cylinder/research/prime-lists/README.md) has its own source checks. The independent estimate `FieldTarget.LiuPrime.Bound` and the sublinear list bound remain open.
+The research groups use [Lean 4.37.0](lean-toolchain) and [one Mathlib revision](lake-manifest.json). Check every registered source and its imports offline from the repository root with Python 3.11 or later.
+
+```sh
+python3 -I -B verification/combined-437/build.py --project --plan
+```
+
+The [joint replay](verification/combined-437/README.md#all-research-groups-together) compiles these sources together and checks their proof terms. The [prime-cylinder work](verification/liu-cylinder/research/prime-lists/README.md) has its own source checks. The independent estimate `FieldTarget.LiuPrime.Bound` and the sublinear list bound remain open.
 
 The [historical finite-grid proof](verification/finite-grid-437/source/README.md) passed a separate source replay on 4.37 with its original OpenAI tensor dependencies. The results and commands below describe the [archived Lean 4.35 release](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/6584c1cadce594c7926352edd0c0600e93ffeaf4). Its complete source reconstruction requires that checkout.
 
