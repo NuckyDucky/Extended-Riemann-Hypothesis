@@ -6,7 +6,7 @@ The [pages 1–100 proofs](../early/README.md) share the same corner map. The fi
 
 [A full turn on the prime cylinder](hankel/FullTurn.md) gives two integer ellipse counts at each level. Their signed difference rotates, while their common rise identifies the flat traces. The corrected first ellipse recovers the identity coefficient at every prime power. The last section measures the exact order of the quaternion paint with any number of independent prime multipliers.
 
-[Recovering crossings and measuring area](hankel/QuaternionPaths.md) explains which changes of order the cubic term detects, how the height coordinate recovers the full list of visits, and how to measure the sum of absolute triangle areas when turns have opposite signs.
+[Recovering crossings and measuring area](hankel/QuaternionPaths.md) gives the total signed weight at interior prime powers from two samples chosen in advance. It also gives a four-sample rule for subintervals, identifies a single powered mark from three samples and measures the turns between successive positions. The cubic term distinguishes the two orientations of a crossing loop. A height coordinate recovers every visit in order.
 
 [Counting all grids](hankel/HelixCensus.md) gives one ordinary zeta factor per prime direction. The [20 negative grids](hankel/HelixColorPi.md) at height 108 connect the three colors to the earlier Stirling normalization.
 
