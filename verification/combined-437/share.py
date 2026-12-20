@@ -56,6 +56,10 @@ verification/liu-cylinder/research/hankel/NilpotentCutoff.md
 verification/liu-cylinder/research/prime-lists/ShortWindows.md
 verification/liu-cylinder/research/prime-lists/IntegerRuns.md
 verification/liu-cylinder/research/hankel/CylinderPair.md
+verification/liu-cylinder/research/hankel/check_tent_correction.py
+verification/liu-cylinder/research/hankel/check_planimeter.py
+verification/liu-cylinder/research/hankel/check_packet.py
+verification/liu-cylinder/research/hankel/EarlierWindows.md
 verification/liu-cylinder/research/hankel/CylinderCell.md
 verification/liu-cylinder/research/hankel/CylinderMoments.md
 verification/liu-cylinder/research/hankel/CylinderSlice.md
@@ -185,6 +189,7 @@ include their hypotheses. The independent upper bound for Liu's estimate remains
   uses [a common cutoff](verification/liu-cylinder/research/hankel/CommonCutoff.md).
 * For Liu's example follow [two intervals](verification/liu-cylinder/research/hankel/CylinderPair.md),
   [short windows](verification/liu-cylinder/research/prime-lists/ShortWindows.md) and [integer runs](verification/liu-cylinder/research/prime-lists/IntegerRuns.md).
+  [Earlier windows and signed triangles](verification/liu-cylinder/research/hankel/EarlierWindows.md) give two uses of the planimeter.
   Then read [signed cells](verification/liu-cylinder/research/hankel/CylinderCell.md), [moments](verification/liu-cylinder/research/hankel/CylinderMoments.md)
   and [the compact sum](verification/liu-cylinder/research/hankel/CylinderSlice.md).
 * [The composite calculation](verification/liu-cylinder/research/hankel/CylinderComposite.md) separates the exact
