@@ -277,6 +277,7 @@ jobs:
             sha256sum --quiet --check SHA256SUMS
             python3 -I -B verification/combined-437/build.py --project --audit "$RUNNER_TEMP/erh-combined/audit"
             python3 -I -B verification/liu-cylinder/independence/verify.py --plan
+            python3 -I -B verification/liu-cylinder/independence/test_guard.py
           elif [[ "$SCOPE" == dedekind-437 ]]; then
             python3 -I -B -u verification/combined-437/diagnose.py "${options[@]}" --minutes 315 \
               --dedekind inputs/dedekind --package-root "$RUNNER_TEMP/erh-packages" \

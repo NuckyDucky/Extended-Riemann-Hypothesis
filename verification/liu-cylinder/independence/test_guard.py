@@ -65,6 +65,42 @@ class Checks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Changed zeta dependencies"):
                 self.check(graph)
 
+    def test_graph_checks_changes_invisible_to_counts(self):
+        # Both modules and both dependencies are already reachable. Neither
+        # owner is a known zeta fact, so the old counts and alerts stay equal.
+        a = "FieldTarget.CylinderThesis.Ellipse.Spin.Weave.complete"
+        b = "FieldTarget.CylinderThesis.TurnPulse.sublinear"
+        graph = {
+            a: ("HelixComplete", "theorem", ["helper"]),
+            b: ("TurnLink", "theorem", []),
+            "helper": ("HelixComplete", "definition", [b]),
+        }
+        def baseline(data):
+            return v.walk(data, [a, b], {"HelixComplete", "TurnLink"})
+
+        expected = v.graph_digest(graph)
+        self.assertEqual(v.check_graph(graph, expected), expected)
+        for name, changed in (
+            (a, ("TurnLink", "theorem", ["helper"])),
+            (a, ("HelixComplete", "theorem", ["helper", b])),
+            ("helper", ("HelixComplete", "opaque", [b])),
+        ):
+            with self.subTest(changed=changed):
+                altered = {**graph, name: changed}
+                self.assertEqual(baseline(altered), baseline(graph))
+                with self.assertRaisesRegex(ValueError, "Dependency graph changed"):
+                    v.check_graph(altered, expected)
+
+    def test_order_and_duplicate_edges(self):
+        graph = rows()
+        graph[ROOT][2].append(VALUE)
+        expected = v.graph_digest(graph)
+        graph[ROOT][2].reverse()
+        self.assertEqual(v.check_graph(dict(reversed(graph.items())), expected), expected)
+        graph[ROOT][2].append(VALUE)
+        with self.assertRaisesRegex(ValueError, "Duplicate dependency"):
+            v.check_graph(graph, expected)
+
     def test_actual_no_axioms_message(self):
         log = (v.HERE / "statements.txt").read_text(encoding="utf-8")
         roots = v.lines(v.HERE / "claims.txt")

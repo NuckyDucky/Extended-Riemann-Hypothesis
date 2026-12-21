@@ -75,6 +75,25 @@ def statements(log, roots):
     require(log.split() == saved.split(), "The printed theorem statements or axioms have changed.")
 
 
+def graph_digest(rows):
+    """Hash the complete walk, independent of traversal order and JSON spacing."""
+    h = sha256()
+    for name in sorted(rows):
+        owner, kind, deps = rows[name]
+        require(len(set(deps)) == len(deps), f"Duplicate dependency at {name}")
+        record = [name, owner, kind, sorted(deps)]
+        h.update(json.dumps(record, ensure_ascii=True, separators=(",", ":")).encode("ascii"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+def check_graph(rows, expected):
+    actual = graph_digest(rows)
+    require(actual == expected, "Dependency graph changed. Check owners, kinds and direct edges "
+            "against a fresh trace of the reviewed imports.")
+    return actual
+
+
 def inspect(folder, roots, modules):
     require(lines(folder / "claims.txt") == roots, "Wrong roots in trace")
     require(lines(folder / "imports.txt") == lines(HERE / "imports.txt"), "Wrong imports in trace")
@@ -86,10 +105,15 @@ def inspect(folder, roots, modules):
     rows = {}
     with (folder / "graph.jsonl").open(encoding="utf-8") as f:
         for line in f:
-            m, name, kind, *deps = json.loads(line)
+            row = json.loads(line)
+            require(isinstance(row, list) and len(row) >= 3 and
+                    all(isinstance(x, str) and x for x in row), "Malformed declaration record")
+            m, name, kind, *deps = row
             require(name not in rows and m in loaded, f"Duplicate or unowned declaration {name}")
             rows[name] = (m, kind, deps)
     result = walk(rows, roots, set(modules))
+    expected = json.loads((HERE / "review.json").read_bytes())
+    result["graphSha256"] = check_graph(rows, expected["graphSha256"])
     print(json.dumps(result, indent=2))
     return result
 
