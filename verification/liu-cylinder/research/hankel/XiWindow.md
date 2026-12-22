@@ -57,4 +57,4 @@ Lin Xi, [*Finite Structures and Joint Estimates, From Common Origins to Prime Di
 
 A single change of scale by eight is a positive combination of five translates of the dyadic difference. Iterating the dyadic difference three times on a ramp gives a sign-changing function. The exact distinction is checked by `jump_eight` and `repeated_difference` in [XiSigned](XiSigned.lean).
 
-The [Lean 4.37 scope](../../../lean437/scopes/xi-window.json) has root `XiSigned`. Its conclusions are implications. The code establishes neither the prime estimate nor the converse to the field implication.
+The [Lean 4.37 scope](../../../lean437/scopes/xi-window.json) now uses [XiBridge](XiBridge.lean) as its root and includes the [Green progression and persistence result](XiGreen.md). Its conclusions are implications. The code establishes neither the prime estimate nor the converse to the field implication.

@@ -10,6 +10,8 @@ The [pages 1–100 proofs](../early/README.md) share the same corner map. The fi
 
 [Counting all grids](hankel/HelixCensus.md) gives one ordinary zeta factor per prime direction. The [20 negative grids](hankel/HelixColorPi.md) at height 108 connect the three colors to the earlier Stirling normalization.
 
+The [Green progression and persistent deficits](hankel/XiGreen.md) compare the signed tent and the earlier Green scores on one integer grid. The test now counts only centers where a high deficit persists throughout a neighborhood.
+
 The [one-sided dyadic test](hankel/XiWindow.md) combines Lin Xi’s window argument with the cylinder tent and the finite-prime criterion. A cofinal weighted bound on degree-one prime deficits suffices for every fresh matrix. The arithmetic bound remains open.
 
 The [prime-list calculations](prime-lists/README.md) apply the three readings to the splitting field of the cubic of discriminant −23. The [common cutoff](hankel/CommonCutoff.md) compares the finite polynomial test with Newton moments and recovery area on a fixed field.
