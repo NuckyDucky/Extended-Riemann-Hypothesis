@@ -221,6 +221,36 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      - Bulk numerical rate checks beyond these small sizes.
      - **Scope, again.** This line targets `shifted` in `plane`. It is not NoCrossing.
 
+4i. **Assembly into finite integer crossing arrays: exact** (24 December, later; `numerics/prime_fock/assemble_shifted.py`; idea-informed).
+   - **The arrays.** From the 4h identity we build [i=j][a=b] = Σ_{R₁} f₁(i,a,r) g₁(j,b,r) + Σ_{R₂} f₂(j,a,r) g₂(i,b,r), for Fock states a, b of weight ≤ E.
+     - **Layout 1** (cut {i,a}|{j,b}), bridge r = (m, η₁, η₂, k):
+       - f₁ = Σ_{i′: h(i′)=η₁} B(i,i′) C(N,m)(−1)^{N−m} ⟨a|u_{i′(A+m)}|k⟩;
+       - g₁ = [h(j)=η₂] ⟨k|v_{j(−1−A+N−m)}|b⟩.
+     - **Layout 2** (cut {j,a}|{i,b}) is symmetric.
+     - Here N = η₁ + η₂ − 1, and B = C⁻¹ is integral because C is unimodular (4h).
+     - The weight tags (η₁, η₂) and the binomial index m are the polynomial overhead. They are our analogue of OpenAI's (H+1)³ channel factor.
+   - **Checked exactly**, with every integer entry compared against the target:
+     - K = 1, 4 modes, |X| = 4, |Y| = 10: exact for shifts A = −2, …, 2.
+     - K = 2, 4 modes, |X| = 6, |Y| = 4: exact for A = −1, 0, 1.
+     - The same results with truncation weight 13 as with 11, so truncation is not affecting the check.
+     - max |B| = 14 (K = 1) and 24 (K = 2).
+   - **The shift trades the bridges.** K = 1, |R₁| / |R₂|:
+
+     | A | −2 | −1 | 0 | 1 | 2 |
+     |---|---|---|---|---|---|
+     | \|R₁\| | 36 | 28 | 132 | 274 | 414 |
+     | \|R₂\| | 274 | 132 | 28 | 36 | 26 |
+
+     The largest intermediate weight is exactly E + h_max + A on the growing side: 5.5, 6.5, 7.5 for A = 0, 1, 2, and symmetrically E + h_max − A − 1. This is the energy-additivity structure **E + H ± s** that produces √(t² + u² ± δ) once combined with the √-counts of 4c and 4f.
+     - At these tiny sizes the polynomial overhead exceeds the naive |X||Y|. The exponential gain appears only at scale, where the bridge is poly(H)·#states(E + H ± s) ≈ 2^{√(t²+u²±δ)n}.
+   - **Status of the `shifted` replacement.**
+     - Every *ingredient* (item 5) and their *assembly* now exist in our own code and are verified exactly at small sizes.
+     - Three things remain open:
+       1. a proof (not numerics) of the identity for all labels: Kac's commutator formula, or a direct Wick argument;
+       2. the asymptotic size bound, which combines the 4c/4f counting with the poly(H) overhead;
+       3. a Lean formalization.
+     - `WireGeometry.shifted` stays in the chain until those are done and compared, per the learn-before-replacing rule. NoCrossing is untouched by this line.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
