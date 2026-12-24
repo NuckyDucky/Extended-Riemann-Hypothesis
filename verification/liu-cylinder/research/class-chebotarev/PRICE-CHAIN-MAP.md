@@ -91,6 +91,10 @@ The proof follows Fritz, *Abstract Vergleichsstellensätze I* (arXiv:2003.13835)
 
 ## What would remain OpenAI-dependent after that
 
+*Measured in Lean (24 December), see `CHAIN-ANATOMY.md`.*
+- `plane` reaches 1053 OpenAI theorems. Its tensor input is a construction, the shifted two-cut decomposition built with the fermion books, plus metric geometry. It uses no lower bound besides the non-tree price.
+- OpenAI's NoCrossing (3110 theorems) is planarization, compression and diagonalization, and reaches no spectral module.
+
 0. **The short-test order calculus** (`Composition.lean`, `Duality.lean`, `Tensor.lean`; about 1,780 lines). It is arithmetic and classical in kind, and is the next candidate for the clean-room process.
 1. **`plane`:** the Euclidean (mean-width) arithmetic price. This is the heart of OpenAI's tensor geometry, and the ERH route needs it. Per `LITERATURE-1224.md`, every exponential crossing bound in the recent literature rests on this one input. Bulgaru's "spectral plane book", Zhu–Ren–Liu's spectral points and Chen's ATG are all forms of it.
 2. **NoCrossing**, through `obstruction`, or an independent proof of `RootedPrice.Obstruction`. The cylinder-crossing program has reduced this to dense, high-rank, mixed-shape lists.

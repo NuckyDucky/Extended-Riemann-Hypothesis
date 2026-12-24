@@ -41,7 +41,9 @@ So under **[OpenAI]**'s CAT(0) theorem (or Alpöge's flats), no nontrivial mixtu
 - Eto's Prop. 5.1 (modular minor divisibility) turns a modular low-rank approximation into a rank bound. It is the mechanism behind the odd-determinant steps in Chen and in Alpöge's parity argument (Liu's Lemma 84.1).
 - It is elementary and could be formalized from scratch. Its natural partner is Nick's integer-test framework (`CylinderSeparation`).
 
-**6. One input behind everything.** Every exponential bound found depends on a single theorem: **existence of planar Euclidean spectral prices** over every field.
+**Correction (later the same day, `CHAIN-ANATOMY.md`):** the next paragraph is right about the *sharp* rate √2−1 in these papers, and wrong as a statement about the obstruction itself. A Lean dependency walk shows **[OpenAI]**'s own proof of NoCrossing (75 modules, 3110 theorems, standard axioms) reaches no spectral, Euclidean, price or fermion module: it is planarization, compression and diagonalization. In the compiled chain, planar prices are *derived* from the obstruction, an explicit two-cut decomposition (`WireGeometry.shifted`) and metric geometry.
+
+**6. One input behind everything (as first written).** Every exponential bound found depends on a single theorem: **existence of planar Euclidean spectral prices** over every field.
 - Bulgaru's exact N^√2 (finite N, every field);
 - Zhu–Ren–Liu's two-cut region;
 - Chen's and OpenAI's dyadic obstructions;
