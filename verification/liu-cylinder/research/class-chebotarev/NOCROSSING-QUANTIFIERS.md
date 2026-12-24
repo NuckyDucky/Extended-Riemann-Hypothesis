@@ -34,3 +34,15 @@ The crossing tensor X_w = [x₁=x₃][x₂=x₄] has rank 4^w in the flattenings
   - It bears on the "rank 2^w" conjecture: is the exact four-cycle rank of X_w equal to 2^w?
   - It does not bear on NoCrossing unless a robustness bridge is found, for example a 2-adic lifting argument that controls the carries in item 2.
   - Such a bridge is the precise open question on the lower-bound side.
+
+## Addendum: the two regimes of C relative to A
+
+- **C < A: exact congruence.** Σ_t 2^{e_t}contract_t lies in 2^{−Cw}ℤ. Its distance to X + 2^{Aw}ℤ is at most 2^{−Aw}, which is below that grid's spacing 2^{−Cw}, so the distance is 0. With M = (A+C)w this gives
+  2^{Cw}X ≡ Σ_t (2^{e_t+Cw}t₁)·t₂·t₃·t₄  (mod 2^M),
+  an exact four-cycle decomposition over ℤ/2^M.
+  - **Flattening survives.** Count image sizes over ℤ/2^M; im(A + B) ⊆ im A + im B gives subadditivity.
+    - The {12}|{34} flattening of 2^{Cw}X is 2^{Cw} times a permutation matrix. Its image has 2^{(M−Cw)4^w} elements.
+    - A (u,v) term's flattening factors through (ℤ/2^M)^{4^v}, so its image has at most 2^{M·4^v} elements.
+    - Hence **Σ_t 4^{v_t} ≥ (A/(A+C))·4^w**, and likewise Σ_t 4^{u_t} ≥ (A/(A+C))·4^w.
+  - These are the exact bounds up to a constant factor. As before they are met by two terms, so an exact-regime NoCrossing would need the analogues of lemmas (ii)–(iii) over ℤ/2^M, not just flattenings. That is not attempted.
+- **C ≥ A: genuinely approximate.** The 2^{−Cw} grid is finer than the error, so Σ only has to approximate X modulo 2^{Aw} to within 2^{−Aw}. Equivalently, Σ/2^{Aw} mod 1 approximates the tiny tensor X/2^{Aw} on the torus. This is the regime any proof of NoCrossing must handle, and the one OpenAI's diagonalization handles. **No method of ours reaches it yet.**
