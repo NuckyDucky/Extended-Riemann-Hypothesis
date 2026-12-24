@@ -64,3 +64,38 @@ What this proves: **parity tests that block by the ℓ¹ error estimate are alre
 Mean width (**[OpenAI]**, Bryant–Tupper §6) gives gap √2−1 on this configuration. Whether any other spectral point gives a positive gap is open.
 
 **What this means for the spire.** The Dottie/quaternion geometry readily supplies Euclidean four-point configurations with gap √2−1 (the corners ±i, ±j). What is missing is not the geometry but **spectrality**: monotonicity of the induced diversity under the cylinder's arithmetic order. One direction of that is **[OpenAI]**'s `plane`, the other is the open converse in PRICE-CHAIN-MAP.md.
+
+## 6. Dense lists, computed (24 December)
+
+Data and scripts: `numerics/dense_projection/` (`summary.json`, `results_w1.json`–`results_w5.json`). **Computation, not proof.**
+
+**Lists.** 176 candidates at w = 1–5 (N = 2–32): the Dec 14 replay's generators (all five Dec 14 digests regenerate exactly) and random binary products of mixed shape. Lists passing the unit-bounded `Dense` tests:
+
+| w | Dense / candidates | Dense check |
+|---|---|---|
+| 1 | 3 / 37 | exhaustive |
+| 2 | 18 / 34 | exhaustive |
+| 3 | 18 / 35 | contrasts exhaustive; columns sampled |
+| 4 | 25 / 35 | sampled |
+| 5 | 25 / 35 | sampled |
+
+**`project` with |F| ≤ N^B** (B = 1, 2; 46 Dense lists). No separating F was found. The best joint ranks stayed above N/2:
+
+| w | best rank | N/2 |
+|---|---|---|
+| 1 | 2 | 1 |
+| 2 | 3–4 | 2 |
+| 3 | 5–8 | 4 |
+| 4 | 10–16 | 8 |
+| 5 | 18–32 | 16 |
+
+Exhaustive only at w = 1; heuristic elsewhere.
+
+**Two-sided tests** (`lean/TwoSided.lean`). Every searched Dense list has a two-sided witness with **max|f| = 1**, using F = E₀₀ or E₀₀ − E₀₁ with a small H. The search agent checked all 370 witnesses it found. I re-checked a sample of 20 at w = 2–5, 8 of them on lists marked Dense at w = 4–5, with a separate contraction and pairing (`indep_verify.py`). All passed. At even w, F supported on the diagonal is blocked by the Dec 14 "transpose" product, which reads only [b=d]; F with off-diagonal mass works.
+
+**Original Dec 14 lists.** Cases 1–4 are not Dense: the hash products vanish on odd labels, and one word is a height-1 witness. Case 5 (w = 8, 22 products) is separated by `project` with the unit F = E₀₀ − E₀₁ (joint rank 37 ≤ 128).
+
+**What this does and does not show.**
+- **Shown:** at these widths, two-sided tests separate lists that the unit-bounded `project` tests, and heuristic searches with higher-height F, do not.
+- **Not shown:** anything uniform in w. Small widths are easy in general: the fully general test also found height-1 witnesses (two words with equal readings and different Y) at w = 1–2 and often at w ≥ 3. That `project` fails at any height is shown only at w = 1. Dense labels at w ≥ 3 are sampled.
+- **Next:** test it from the other side. Can an adversary build lists of r ≤ 2^{w/D} products that block every two-sided test of small height? If one can, what does it need?
