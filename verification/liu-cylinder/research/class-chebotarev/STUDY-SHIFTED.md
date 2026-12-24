@@ -82,6 +82,12 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
    - The *exponential* savings needs the composite fields and the energy grading. Nick's cylinder supplies a grading through its prime weights and theta functions; whether that grading can play the role of fermion energy is open.
    - Earlier I wrote that the quaternion quadrature identity was an analogy, not the mechanism (`CHAIN-ANATOMY.md` §5). That still holds for the *rates*. But the *two-ordering* structure is exactly the Clifford anticommutation.
 4. **Connection to Bulgaru's N^√2 upper bound.** His "Neveu–Schwarz real free fermions" are this construction or a close relative: the mode energies are k+½.
+4a. **Lead: the prime cylinder as a fermionic Fock space** (24 December; numerics in `numerics/prime_fock/`).
+   - **The model.** Each prime is one fermion mode, carrying an anticommuting quaternion paint. The states are the squarefree numbers, since each prime is occupied at most once. A state's energy is the sum of its prime factors. Counting these states is counting partitions into distinct primes, which grow like exp(c·√(n/log n)).
+   - **Measured, up to B = 20,000.** The prime-Fock bit counts combine in quadrature: bits(E+H) / √(bits(E)² + bits(H)²) = 0.977–0.989, against 0.69–0.77 for plain addition. The OpenAI (Neveu–Schwarz) grading gives 1.007–1.012. The prime ratio sits slightly *below* 1 because of the log factor, and the shortfall shrinks as the sizes grow.
+   - So **ingredient (b) (square-root state counts with additive energy) holds for prime modes.**
+   - **The grading matters.** The cylinder's Mellin grading uses log p (the primon gas, whose partition function is ζ(β)/ζ(2β) for fermions). That gives *exponential* counts, so bits add linearly and nothing is saved. The saving needs a *linear* energy such as p itself, as in partitions into primes and the product Π(1 + q^p).
+   - **Open: ingredient (a).** OpenAI's exact two-ordering identity relies on the uniform spacing of Neveu–Schwarz energies. That spacing is what makes the contraction kernel a power of (1−X)⁻¹. Primes are irregularly spaced, so a prime-mode identity would need a different kernel. This has not been attempted.
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
