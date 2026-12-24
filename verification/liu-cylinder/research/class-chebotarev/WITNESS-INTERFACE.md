@@ -99,3 +99,19 @@ Exhaustive only at w = 1; heuristic elsewhere.
 - **Shown:** at these widths, two-sided tests separate lists that the unit-bounded `project` tests, and heuristic searches with higher-height F, do not.
 - **Not shown:** anything uniform in w. Small widths are easy in general: the fully general test also found height-1 witnesses (two words with equal readings and different Y) at w = 1–2 and often at w ≥ 3. That `project` fails at any height is shown only at w = 1. Dense labels at w ≥ 3 are sampled.
 - **Next:** test it from the other side. Can an adversary build lists of r ≤ 2^{w/D} products that block every two-sided test of small height? If one can, what does it need?
+
+## 7. Are all tests spanned by two-sided tests? (24 December)
+
+Let V = span_ℚ{T_j} in ℚ^{N⁴} and L = V^⊥, the space of all tests that kill every product. Two-sided tests are exactly the elements of L that have rank one across the (a,c)|(b,d) split. If L is spanned by those elements, then whenever any test separates exactly (Y ∉ V), some two-sided test does too. In that case two-sided tests lose nothing at the exact level, and only height remains.
+
+**Computed** (`numerics/rank_one_span/`, exact mod p = 2³¹−1; agreement with ℚ is generic, not proved). Method: sample F from five families (random unit, E_aa − E_ac, single entries, permutation differences, sparse), take a kernel basis of H ↦ (⟨H, M_j(F)⟩)_j, collect the F⊗H vectors, and compare the rank of the collection with dim L.
+
+| w | lists | dim L | spanned by two-sided tests |
+|---|---|---|---|
+| 1 | 12 | 11–14 | 11 of 12. One list (r = 5) keeps a gap of 1 even with every F ∈ {−2,…,2}^{2×2}. Two-sided tests still separate it |
+| 2 | 12 | 247–251 | 12 of 12 |
+| 3 | 4 Dense | 4086–4090 | 4 of 4 |
+
+With the first, smaller sample (stop at 3·dim L vectors, two F families) several w = 2 lists showed gaps of 1–11. Richer sampling closed all of them. So gaps found by sampling are not evidence on their own.
+
+**Hypothesis H2 (open).** For lists of r ≤ N^{1/D} products, V^⊥ is spanned by its rank-one elements across (a,c)|(b,d). This is a question about codimension-r linear sections of the Segre variety of N²×N² rank-one matrices, with r far below N². Spanning can fail when r ≥ N²: field-like subspaces contain no rank-one matrices at all. H2 plus Y ∉ V (r below the exact rank of Y) would make exact two-sided separation automatic, so the obstruction's difficulty would be purely about height.
