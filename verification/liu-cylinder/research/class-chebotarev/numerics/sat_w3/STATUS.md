@@ -193,6 +193,16 @@ the two H terms together add only m to dim Z_Q, not 2m.
 m (8 - z) = 8 > W = 4 + 3 = 7.
 See `HTERM2-SMALL.md` for what each remaining two-H class would need.
 
+### Limit of the substitution family (24 December)
+
+`degeneracy_m1.py` searches every open class, in both orientations, for a Q that makes lemma (i) fail. At m = 1, Q
+is chosen on intersections of determinantal loci in P^7 (rank conditions on the H block and on each (2,1) term, plus
+restriction B on (1,2) terms). The Porteous classes are positive, so any choice with total codimension <= 7 is
+realizable. **Result: no open class closes.** An optimistic expected-dimension count at m = 2, 3, 4 on G(m,8)
+(positivity not even required) also closes none. So the remaining 19 classes need an invariant beyond
+"substitute a well-chosen Q and count dimensions", for example two flattenings at once, or the two-H kernel
+conjecture.
+
 **Not proved (heuristic only):** `hterm2_probe.py` searched two H terms, V^T = M1 V N1 + M2 V N2, and found
 nothing above dim 36 in 1500 random and structured samples. Four 8-minute bit-flip hill-climbs (`hterm2_climb.py`)
 found at most 25 (the value 36 of a single H term is a local optimum they do not reach). If two H terms also
