@@ -115,3 +115,24 @@ Let V = span_ℚ{T_j} in ℚ^{N⁴} and L = V^⊥, the space of all tests that k
 With the first, smaller sample (stop at 3·dim L vectors, two F families) several w = 2 lists showed gaps of 1–11. Richer sampling closed all of them. So gaps found by sampling are not evidence on their own.
 
 **Hypothesis H2 (open).** For lists of r ≤ N^{1/D} products, V^⊥ is spanned by its rank-one elements across (a,c)|(b,d). This is a question about codimension-r linear sections of the Segre variety of N²×N² rank-one matrices, with r far below N². Spanning can fail when r ≥ N²: field-like subspaces contain no rank-one matrices at all. H2 plus Y ∉ V (r below the exact rank of Y) would make exact two-sided separation automatic, so the obstruction's difficulty would be purely about height.
+
+## 8. H2 is algebraic reflexivity: a structural consequence (24 December)
+
+**Duality (my derivation; not yet in Lean).** View each element Z of V = span{T_j} as an N²×N² matrix across the (a,c)|(b,d) split, Z[(a,c),(b,d)]. Let U = ℚ^{(a,c)} and W = ℚ^{(b,d)}, let 𝒜 = {Zᵀ : Z ∈ V} ⊂ Hom(U, W), and let S be the span of the rank-one elements u⊗w of L = V^⊥.
+- u⊗w ∈ L ⟺ w ⊥ 𝒜u = {Zᵀu : Z ∈ V}.
+- Hence S^⊥ = {Q : Qᵀu ∈ 𝒜u for every u}.
+- S = L ⟺ S^⊥ = V ⟺ **𝒜 is algebraically reflexive**: every map T with Tu ∈ 𝒜u for all u lies in 𝒜. This is the standard definition, as quoted in de Seguins Pazzis, arXiv:1312.7800, §1.1.
+
+So H2 says exactly that the operator space spanned by the products, across the diagonal cut, is algebraically reflexive.
+
+**Published theorem used.** Meshulam–Šemrl, *Locally linearly dependent operators and reflexivity of operator spaces*, Linear Algebra Appl. 383 (2004) 143–150: over a field with more than n elements, a non-reflexive n-dimensional operator space contains a nonzero operator of rank ≤ 2n−2. The cardinality condition was later shown unnecessary (*On the minimal rank in non-reflexive operator spaces over finite fields*, Linear Algebra Appl. 462 (2014)). Statement quoted from arXiv:1312.7800 §1.1; the originals were not read here.
+
+**Consequence (conditional on that theorem).** Suppose some test separates exactly (Y ∉ V) but no two-sided test does. Then Y ∈ S^⊥ ≠ V, so 𝒜 is not reflexive, so **some nonzero combination Σλ_jT_j has rank ≤ 2·dim V − 2 ≤ 2r − 2 across the (a,c)|(b,d) cut.**
+
+**Why it matters.**
+- A single product's matrix across this cut factors through its four bonds (rows (a,c) ↦ A_a(i,y)C_c(k,x), columns (b,d) ↦ B_b(i,x)D_d(k,y)), so its rank can be as large as N². The target Y = vec(I)vec(I)ᵀ has rank 1 there.
+- The bound only bites when 2r − 2 < N². That is our regime, r ≤ N^{1/D}; at w = 1 it is vacuous, which fits the one w = 1 gap in §7.
+- So exact blocking of two-sided tests forces the adversary to build combinations that look target-like (low rank) from the diagonal cut. The Dec 14 "transpose" and blind products are rank-1 examples.
+- This says nothing about heights.
+
+**Next steps.** Formalize the duality in Lean (the theorem itself is cited, not proved). Check, for each list the adversary experiment produces that blocks two-sided tests, the minimal rank across (a,c)|(b,d) of combinations of its products.
