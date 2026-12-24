@@ -136,3 +136,29 @@ So H2 says exactly that the operator space spanned by the products, across the d
 - This says nothing about heights.
 
 **Next steps.** Check, for each list the adversary experiment produces that blocks two-sided tests, the minimal rank across (a,c)|(b,d) of combinations of its products.
+
+## 9. Separator against adversary (24 December)
+
+Data: `numerics/adversary_twosided/` (`summary.json`, `game_w*.json`, `controls_w*.json`). **Computation, not proof.**
+
+**An exact 2^w-term decomposition, entries ±1.** At one bit, [a=c][b=d] = [a=b][c=d] − ε(a,d)ε(b,c), the 2D Levi-Civita identity ε_ad ε_bc = δ_ab δ_cd − δ_ac δ_bd. The w-th tensor power expands into 2^w four-cycle terms of every split (u, w−u), with entries in {−1,0,1}. So the exact four-cycle rank of X_w is ≤ 2^w over every ring; over F₂ the minus sign disappears. Checked to sum to Y at w = 1–4 (`selftest.json`).
+
+**The game.** The separator searches two-sided witnesses on both sides. The adversary adds products that break the witnesses found so far.
+
+| w | adversary | r when the separator first failed | blocking list after pruning |
+|---|---|---|---|
+| 2 | decomposition pieces, blind start | 6 | 4 = one full decomposition |
+| 2 | decomposition pieces, empty start | 7 | 4 = one full decomposition |
+| 2 | greedy | 11 | 4 = one full decomposition |
+| 3 | decomposition pieces, empty start | 8 | 8 = one full decomposition |
+| 3 | greedy | no failure up to r = 16 | — |
+| 4 | runs stopped at r = 6 | no failure | — |
+
+- **Blocking.** Every failure was rational and trivial: Y in the span of a full decomposition. No height-only blocking appeared.
+- **Heights.** Every witness found had height 1.
+- **Controls.**
+  - A full decomposition blocks everything; at w = 2 this was checked over all 21.5M unit F with tr F > 0, both sides, plus an exact re-check.
+  - A decomposition minus any one term is separated at height 1, for every term at w = 2 and 3.
+  - All Dense lists (18 at w = 2, 19 at w = 3) have verified height-1 witnesses.
+
+**Reading.** At these sizes, two-sided tests separate whenever Y is outside the span, with height 1. This is what H2 (§7) predicts. Not shown: that no list of fewer than 2^w products blocks, or anything for w ≥ 4 beyond r = 6. The greedy adversary is weak, and the small-r annealing adversary is uncalibrated.
