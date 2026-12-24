@@ -164,6 +164,20 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      1. Is the invariant form on these V_L unimodular over ℤ for a basis of fixed-weight labels? This needs an integral form, such as Borcherds' ℤ-form. Unchecked.
      2. Do the energy-truncated bridges of V_L have the counts √(t² + u² ± δ)? Rank d = [K:ℚ] gives log #states ~ c√(dE), still square-root, so quadrature should persist. Unchecked beyond K = ℚ.
      3. A formal proof needs the commutator formula for that algebra in Lean. Mathlib has no vertex algebras. OpenAI's files prove the fermion case directly.
+   - **Follow-up on open items 1 and 2 (same day).**
+     - **Item 2: counts (`lattice_voa_counts.py`, doubled weight 6,000).** The V_L state counts for ℚ(√2), ℚ(√5) and ℚ(i) add in quadrature like the rank-1 fermion case. The ratios are 1.007–1.014, falling toward 1. Their bits are √2 times the rank-1 value, matching √(dE). **Item 2 holds numerically.**
+     - **Item 1: pairing (`zform_gram.py`).** On Borcherds' ℤ-form of the Heisenberg sector, the Z-span of the Schur coefficients of exp(Σ α₋ₙzⁿ/n) for α ∈ L, the invariant form has these Gram determinants:
+       - L = ℤ: 1 at weights 1–4. It is **unimodular**, the fermion case OpenAI uses.
+       - A₁ = √2ℤ: 2, 2³, 2⁶, 2¹².
+       - The ℚ(√5) trace lattice: 5, 5⁴, 5¹¹.
+       - The exponent is the total number of parts over all partitions of the weight (rank 1). So **for det L ≠ ±1 the pairing is not unimodular** and removing the scalar needs denominators that are powers of det L.
+     - **What the rule tolerates** (read from `Diagonal/PatchCrossing.lean`). Each term carries a dyadic scalar 2^e with |e| ≤ Cw and integer tables of height ≤ 2^{Cw}. The sum must match the crossing to within 2^{−Aw}, modulo 2^{Aw}ℤ. So a denominator, of any parity, can be absorbed by dyadic approximation **if its bit size is O(w)**. The constraint is size, not parity.
+     - **Sketch of a way through (unverified).**
+       - A Heisenberg label with r parts has inverse-pairing denominators of about det(L)^r.
+       - Restrict the labels to states with at most K√h parts, where h is the label weight. These are still exp(c_K√h) many, with c_K → c as K → ∞, so the rates come arbitrarily close.
+       - Their denominators have O(K√h) = O(w) bits, since h ∝ n² and w ∝ n.
+       - If this works, non-unimodular ray lattices (ℚ(√2), ℚ(√5), ℚ(i)) cost only a constant in C.
+       - **Not checked:** the part-count bound on the inverse Gram entries, and that the truncated label set still pairs to a delta.
    - **The chain is unchanged.** `WireGeometry.shifted` stays. This item names the theorem a replacement would formalize and the cylinder object it would apply to.
 
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
