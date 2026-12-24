@@ -113,6 +113,21 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      - For a general number field K the ray theta is a rank-[K:ℚ] lattice theta (trace form on the ideal lattice). θ/η^{[K:ℚ]} is then the character of a lattice-VOA module, which is free fermions only for special lattices. Whether a two-ordering identity holds there has not been examined.
    - **Status of the chain.** Nothing here replaces `WireGeometry.shifted`. It identifies which part of OpenAI's construction the cylinder supplies (the graded counting) and which part it does not (the CAR identity).
 
+4d. **Dottie, Super Zeta and the ray theta are one U(1) structure seen three ways** (24 December; `numerics/prime_fock/readout_charge.py`).
+   - **Set-up.** Quaternions are 2×2 complex matrices, with i ↦ iσ_z, j ↦ iσ_y, k ↦ iσ_x. One fermion mode is ψ = σ⁻ with N = ψ†ψ. The CAR ψψ† + ψ†ψ = 1 holds (checked).
+   - **Dottie.** Conjugation by e^{iθN} fixes the axis i and rotates (j, k) by θ (checked). So the fermion-number U(1) *is* the group of turns about i, which the Dottie L* = i·e^{−sin d} generates (`erh-four-point-gap-target`).
+   - **Super Zeta.** The readout D(Q) = jQk − kQj (`SuperZetaGauge`) equals exactly **−2i(ψQψ† − ψ†Qψ)**. The coefficients of ψQψ and ψ†Qψ† are 0, with residual 1.5·10⁻¹⁵ over random Q (checked).
+     - So D is a *charge-conserving two-ordering expression*: ψ and ψ† in the two orders around Q.
+     - Its invariance under turns about i (`SuperZetaGauge.readout_turn_iff`) is charge conservation (checked: D(UQU⁻¹) = U D(Q) U⁻¹).
+     - OpenAI's crossing identity has the same shape, Ψ_iΨ_j − (−1)^{|i||j|}Ψ_jΨ_i, with composite fields. At one mode with Q = 1 its sign gives the anticommutator (the CAR); D uses the difference, D(1) = jk − kj = 2i.
+   - **Ray theta.** The class projection onto charge ≡ c (mod k) is the average over the turns e^{2πi r N/k}, r = 0, …, k − 1: the Dottie U(1) restricted to its k-th roots. By 4c, its character is the cylinder's ray-class theta θ_{c mod k}/Π(1 − qⁿ).
+   - **Reading.**
+     - The Dottie turn is the conserved charge of the fermion algebra behind `shifted`.
+     - The Super Zeta readout is that algebra's one-mode two-ordering expression.
+     - The ray-class theta counts the charge-class states whose square-root growth gives the rates.
+     - **This is exact at one mode and at the level of characters.** It is not a proof of the crossing identity. The composite fields (one divided derivative per occupied mode) and the energy-graded pole clearing remain OpenAI's construction, and NoCrossing still has no independent proof.
+   - **Next question this makes precise.** Can the Super Zeta readout be extended from one mode to the composite fields Ψ_i, as a readout on the many-mode Fock space, so that its two-ordering form becomes the crossing identity itself? That would be our own route to ingredient (a). By 4b it must use a rational kernel: residue-class modes, not prime modes.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
