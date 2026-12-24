@@ -128,6 +128,22 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      - **This is exact at one mode and at the level of characters.** It is not a proof of the crossing identity. The composite fields (one divided derivative per occupied mode) and the energy-graded pole clearing remain OpenAI's construction, and NoCrossing still has no independent proof.
    - **Next question this makes precise.** Can the Super Zeta readout be extended from one mode to the composite fields Ψ_i, as a readout on the many-mode Fock space, so that its two-ordering form becomes the crossing identity itself? That would be our own route to ingredient (a). By 4b it must use a rational kernel: residue-class modes, not prime modes.
 
+4e. **The many-mode readout by Wick's theorem alone: exact, but no cheaper than trivial** (24 December; `numerics/prime_fock/wick_two_layout.py`).
+   - **Construction (ours).** Extend the readout of 4d to composite fields Ψ_i = ψ_{i₁}⋯ψ_{i_r} with no energy grading. Wick's theorem gives
+
+     [i=j]·Id = Ψ_iΨ_j† − Σ_{S ⊊ ..., S ⊆ i∩j} c_{i,j,S} Ψ_{j∖S}†Ψ_{i∖S},
+
+     with c_{i,j,S} = s(S,i)·s(S,j)·ε(|S|) = ±1, where s(S,i) = (−1)^{positions of S in i}. Verified exactly on the full Fock space for (M, r) = (6, 2) (225 label pairs) and (7, 3) (1,225 pairs). The signs factor across the cut.
+   - **So it is an exact integer two-layout decomposition of [i=j][a=b].**
+     - Layout 1 is Ψ_iΨ_j† (cut {i,a}|{j,b}). Its bridge is the states of energy ≤ E + H, the quadrature rate √(t²+u²).
+     - Layout 2 is the S-sum (cut {j,a}|{i,b}). Its intermediate index is the pair (S, k).
+   - **Cost.** S must cross the cut along with k, because the j-side needs j∖S. So layout 2 costs about #labels × #states(E), the naive rate t + u. The trivial decomposition already achieves (t + u, 0), so **this one is dominated by the trivial one.**
+   - **What this teaches.**
+     - The whole difficulty of ingredient (a) is the partial contractions: in CFT language, the contact terms in the reversed ordering.
+     - OpenAI's (1−T)^L pole clearing makes them vanish *at the chosen Laurent coefficient*. That leaves a single reversed term Ψ_jΨ_i with no S index, which is why both bridges come out sub-naive at √(t² + u² ± δ).
+     - Any replacement, a many-mode Super Zeta readout included, must remove the S index: the reversed ordering must carry no contact terms at the extracted coefficient.
+     - By 4b, doing this through a polynomial in a shift operator requires a rational kernel, hence residue-class modes.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
