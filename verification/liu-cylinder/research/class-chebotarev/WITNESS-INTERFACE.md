@@ -6,24 +6,29 @@
 
 | Level | Objects | What a strict four-point gap gives |
 |---|---|---|
-| Exact (a field) | Strassen spectral points, Bryant–Tupper spectral diversities | A lower bound r ≥ 2^{w·g} on the exact four-cycle rank (DIVERSITY-NOTES.md). **No bounded integer witness.** |
-| Arithmetic (short tests) | **[OpenAI]** `TensorPrice.Price`: `IsPrice.tx` requires monotonicity under `AsymptoticOrder`, which is defined through `AsymptoticSpan` and `DualBound`, i.e. short integral dual tests | A price with strict gap, which is Liu's E, gives ¬AsymptoticOrder, hence ¬AsymptoticSpan, hence **short witnesses at infinitely many widths**. Unfolding `DualBound` gives entries integral with height ≤ 2^{cn}, and at most 2^{εn} competitor words. |
+| Exact (a field) | Strassen spectral points, Bryant–Tupper spectral diversities | A lower bound r ≥ 2^{w·g} on the exact four-cycle rank (DIVERSITY-NOTES.md). Through the paper's theorems alone, no bounded integer witness. |
+| Arithmetic (short tests) | **[OpenAI]** `TensorPrice.Price`: `IsPrice.tx` requires monotonicity under `AsymptoticOrder`, which is defined through `AsymptoticSpan` and `DualBound` (short integral dual tests) | A price with strict gap gives failure of the span. Whether that failure has the full uniformity the obstruction needs (fixed C, D; infinitely many w; **every** admissible list) must be checked against the upstream quantifiers. *Not yet checked.* |
 
-So an arithmetic price does supply the witnesses, non-constructively, through its definition. An exact spectral point does not. The step from the exact level to the arithmetic level is what **[OpenAI]** `NoCrossing` (the Diagonal assembly) provides. In Nick's cylinder language, it is `RootedPrice.Obstruction`.
+What is already formalized in Nick's repository is `CylinderSeparation.equivalence : Separation ↔ RootedPrice.Obstruction` (with C = 2A + 3 one way and A = C + 5 the other) and `CylinderCore.core_iff : Core ↔ Obstruction`. **[OpenAI]** `NoCrossing` is **one sufficient route** to the obstruction (`RootedPrice.obstruction`). It is not shown to be the only one.
 
-## 2. Why rank arguments stop at the `Dense` lists (Siegel's lemma)
+## 2. The linear-algebra picture (corrected 24 December after review)
 
-Turning exact non-membership into a bounded integer witness is Siegel's lemma. A homogeneous integer system with M equations, n unknowns and entries ≤ B has a nonzero integer solution of height ≤ (nB)^{M/(n−M)}.
+*An earlier version of this section was wrong. It claimed that polynomial-height witnesses require projection rank ≤ N/2, that dense lists need witnesses of height N^{Θ(N)}, and that no diversity-theoretic argument could supply witnesses. Those claims confused an upper bound with a lower bound and misdescribed `Dense`. They are withdrawn.*
 
-- **M ≤ n/2:** the height is ≤ nB, which is polynomial. This is the mechanism in `CylinderCut.kernel` (the pigeonhole), `CylinderContrast`, `CylinderProducts` and `CylinderProjection`. Each finds a projection where the competitors impose at most N/2 equations on N unknowns.
-- **`CylinderCore.Dense`** is defined as the lists where every such projection (signed contrasts, joint tests, every width) has rank above N/2. There Siegel's bound degenerates to N^{Θ(N)}, and the Hadamard / Cramer construction from a full-rank minor gives k^{k/2} with k ~ N. **Neither is polynomial.**
+What is actually true:
+- **Siegel-type bounds are only upper bounds.** With n unknowns, M equations and polynomial entries, Siegel's lemma gives polynomial height whenever M ≤ (1−η)n for a fixed η > 0, not only at n/2. Near full rank the guarantee weakens, but the shortest witness can still be tiny. For example, rank n−1 can still have the unit vector e_n as a separating witness.
+- **A kernel vector need not separate.** Siegel's lemma gives f with Af = 0, not ⟨f,Y⟩ ≠ 0. Nick's `CylinderProjection.ideal` (the projected target is tr(F)·I) and `liftTest` (f̃(a,b,c,d) = [d=q]·f_b·F_ac) are exactly what turn a short projected kernel vector into a short separating witness.
+- **The original system is sparse.** It has at most r ≤ 2^{w/D} equations in N⁴ unknowns. The difficulty is separation, not density of that system.
+- **`CylinderCore.Dense` is narrower than I said.** It requires `Full`, a sum-of-weights condition over **unit-bounded** signed contrasts, and joint rank > N/2 for **unit-bounded** F (|F| ≤ 1). Nick's `dense` proves ¬Separates 24 ⇒ Dense, not the converse. So a dense list may still have short witnesses. `Dense` marks what the current sufficient tests do not eliminate, not certified hardness.
+- **There is room left inside the existing framework.** `CylinderProjection.project` accepts |F| ≤ 2^{Bw} and yields `Separates (7B+24)`. `Dense.columns` only rules out B = 0. A dense list could therefore still have a polynomial-height F with tr F ≠ 0 and joint rank ≤ N/2, which already gives a witness by an existing theorem.
 
-**Consequence.** For dense lists, a polynomial-height witness must use arithmetic structure that rank cannot see. **[OpenAI]**'s route uses parity: two compressions each cost at most 1/4 modulo even integers, and an odd integer cannot be within 1/2 of zero (cylinder-crossing README). No exact spectral diversity, cut, quantum functional or mean width can supply this by itself, because each one only certifies exact (field-level) separation.
+Whether the residual class needs parity, other arithmetic structure, stronger linear algebra or a diversity-theoretic construction is **undetermined**.
 
-## 3. Where diversity theory could still help (open, testable)
+## 3. Concrete leads
 
-1. **Choosing projections.** For a fixed witness height, the classical spectral points form a natural, closed family of local projections. One could ask whether a dense list must still be low-rank under some θ-weighted flattening (the quantum functionals F_θ, Botero et al.) that is not among the contrasts in `CylinderCore`. *Test:* evaluate F_θ on the `experiments/2026-12-14` adversarial lists. *Falsified if* every F_θ stays above the N/2 threshold on them.
-2. **A parity analogue of a diversity.** The compression argument works modulo 2. A set function on the four sites that is monotone under restriction modulo 2^k would be a mod-2^k spectral point. Whether one exists with a strict four-point gap is the arithmetic form of question E. Our exact F₂ ranks (2 and 4 at w = 1 and 2) are the k = 1, exact-match shadow of it.
+1. **Polynomial-height projections on dense lists** (directly usable with `project`). Search the adversarial lists in `experiments/2026-12-14` for F with entries up to N^B (B = 1, 2), tr F ≠ 0, and 2·dim(joint t F) ≤ N. *Success* gives an explicit witness through an existing theorem. *Failure* at small B is evidence only.
+2. **θ-weighted flattenings** (quantum functionals F_θ) as further projection families beyond the unit-bounded contrasts.
+3. **A mod-2^k analogue of a spectral point** with a strict four-point gap, which would be the arithmetic form of question E. Our exact F₂ ranks (2 and 4 at w = 1, 2) are its smallest shadow.
 
 ## 4. Data points the comparison tabulated
 
