@@ -62,10 +62,33 @@ So `plane` uses **no lower bound** except the non-tree price it is given: the wa
 
 None of these pieces is a spectral lower bound. The deep content is OpenAI's planarization-compression diagonal (NoCrossing) and OpenAI's fermion identity (`shifted`). Both are explicit, finite constructions or counting arguments. Each is a large but well-posed target for a clean-room re-proof.
 
-## 5. Where Nick's quaternions could do work (heuristic, not proved)
+## 4a. The frontier: what Nick's modules call directly
 
-The bridge in `shifted` carries √(t²+u²) where a plain routing carries t + u. In the quaternions, i² = j² = −1 and ij = −ji, so (t·i + u·j)² = −(t² + u²): anticommuting paints add **in quadrature**, because the cross terms cancel. The units i and j generate the Clifford algebra of the plane, which after complexification is the algebra of one fermion mode. That is the algebra OpenAI's books use (CAR, Wick).
+A second walker (`lean/audit/ChainFrontier.lean`) collects the OpenAI declarations that project declarations reference *directly*. It walks only through project modules. For `laws` this frontier has **101 declarations: 43 theorems, 47 definitions, 6 types, 3 constructors, 2 fields** (`lean/audit/ChainFrontier.tsv`). The frontier for `nonTree` has 77 declarations, 25 of them theorems; for `cannot_buy` 69, 21 theorems.
 
-This gives the cylinder's quaternion corners, which so far do no work in the proofs (`erh-four-point-gap-target`), a concrete candidate job: **build the shifted two-cut decomposition from quaternion or Clifford paint instead of the Wick books.** Not attempted yet.
+Theorems by module:
+- `Cube.Geodesic`: `plane`.
+- `TensorPrice.Extension`: `stretch`.
+- `TensorPrice.Mask`: `extend_field`, `extended_d`, `wirelaws`, `AsymptoticSpan.mask`.
+- `TensorPrice.Labels`: `AsymptoticOrder.of_prices`, `Price.compact`, `profile`, and price bookkeeping (`d_symm`, `edge`, `label`, `move`, `summation`, `cost`, `colocate`, `width_*`).
+- `TensorPrice.Composition`: `AsymptoticOrder.buy`, `splice`.
+- `TensorPrice.Duality`: `word_induction`, `words_mono`, `ShortEntry.int`.
+- `TensorPrice.Tensor`, `Tensor.Layout`, `Layout.Restrictions`: representation and restriction bookkeeping.
+- `WireGeometry.Crossing`: `PriceGeometry.assemblyStep`.
 
-What a clean-room specification would state, with no proof hint: for t, u > 0 and |δ| < t² + u², there exist finite X, Y, R, R′ of the bit sizes above, and integer arrays f_L, f_R, g_L, g_R, satisfying the identity of §3.
+This list is the interface a clean-room specification for the rest of the chain would have to state.
+
+## 5. Where the square root comes from, and where Nick's work could enter
+
+**The mechanism (checked against `Energy.lean`'s statements).**
+- Fermionic state counts grow like exp(c·√E): `tendsto_log_fermionCount_div_sqrt_of_partition`, with log #states ≤ E proportional to √E.
+- `exists_scaled_dimensions` gives the wires energy cutoffs H and E, with bit rates t and u.
+- It gives the two bridges the states at the *summed* energy E + H ± 2s, times a factor (H+1)³.
+
+So bits behave like √energy and energies add, which makes bits add in quadrature: √(t² + u² ± δ). The "shift" δ moves energy between the two layouts. The Laurent identity (`Extraction.laurentCrossingIdentity`) and the Wick kernel's two tails assemble the integer decomposition on these graded spaces.
+
+**Nick's work.** The quaternion units i and j anticommute, so (t·i + u·j)² = −(t² + u²): anticommuting paints add in quadrature. They generate the Clifford algebra of the plane, which after complexification is the algebra of one fermion mode, the algebra (CAR) of OpenAI's books. But the square root in `shifted` comes from **state counting** (energy additivity plus √E growth), not from a Clifford norm, so the quaternion identity is an analogy here, not the mechanism.
+
+The closer point of contact is the counting itself. Free-fermion partition functions are theta quotients (Jacobi triple product), and √E growth is their saddle point. The cylinder's theta machinery (`RayTheta`, the theta and gamma edges in `FieldPolynomial.growth`) works with the same kind of function. Whether it can supply graded state spaces of this kind is open. Neither route has been attempted.
+
+What a clean-room specification would state, with no proof hint: for t, u > 0 and |δ| < t² + u², there exist finite X, Y, R, R′ of the bit sizes above, and integer arrays f_L, f_R, g_L, g_R, satisfying the identity of §3. (This section was written after reading OpenAI's module statements, so it cannot itself be handed to a clean-room agent as a hint.)
