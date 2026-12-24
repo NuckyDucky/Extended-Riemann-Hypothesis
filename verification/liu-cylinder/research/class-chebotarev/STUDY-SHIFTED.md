@@ -172,13 +172,32 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
        - The ℚ(√5) trace lattice: 5, 5⁴, 5¹¹.
        - The exponent is the total number of parts over all partitions of the weight (rank 1). So **for det L ≠ ±1 the pairing is not unimodular** and removing the scalar needs denominators that are powers of det L.
      - **What the rule tolerates** (read from `Diagonal/PatchCrossing.lean`). Each term carries a dyadic scalar 2^e with |e| ≤ Cw and integer tables of height ≤ 2^{Cw}. The sum must match the crossing to within 2^{−Aw}, modulo 2^{Aw}ℤ. So a denominator, of any parity, can be absorbed by dyadic approximation **if its bit size is O(w)**. The constraint is size, not parity.
-     - **Sketch of a way through (unverified).**
+     - **Sketch of a way through (withdrawn in 4g: truncation reintroduces mode-number factors).**
        - A Heisenberg label with r parts has inverse-pairing denominators of about det(L)^r.
        - Restrict the labels to states with at most K√h parts, where h is the label weight. These are still exp(c_K√h) many, with c_K → c as K → ∞, so the rates come arbitrarily close.
        - Their denominators have O(K√h) = O(w) bits, since h ∝ n² and w ∝ n.
        - If this works, non-unimodular ray lattices (ℚ(√2), ℚ(√5), ℚ(i)) cost only a constant in C.
        - **Not checked:** the part-count bound on the inverse Gram entries, and that the truncated label set still pairs to a delta.
    - **The chain is unchanged.** `WireGeometry.shifted` stays. This item names the theorem a replacement would formalize and the cylinder object it would apply to.
+
+4g. **Unimodularity fails on the trace lattices but holds at Hecke points of the cylinder's theta family** (24 December, later; `numerics/prime_fock/zform_truncation.py`, `zform_smith.py`, `hecke_unimodular_points.py`).
+   - **Truncating labels by part count does not work.** On X_r = (ℤ-form) ∩ (≤ r Heisenberg factors), the pairing determinant picks up the mode numbers and multiplicities: factors 2, 3, 5 even for L = ℤ, where the full space is unimodular. So the 4f sketch is withdrawn.
+   - **The full weight space for det L > 1.**
+     - The largest elementary divisor of the pairing grows linearly in the weight h: 2³, 2⁴, 2⁷, 2⁸, 2¹⁰, 2¹¹ for g = 2 and 5², 5³, 5⁴, 5⁶, 5⁷, 5⁸ for g = 5, at h = 2, …, 7.
+     - Labels of w bits have h ∝ w², so the inverse pairing needs Θ(w²)-bit denominators, beyond `CrossingRule`'s 2^{Cw} heights.
+     - **On the plain trace lattices (det = |d_K| > 1) this scalar removal fails.**
+   - **But the cylinder's theta is a family.**
+     - `RayTheta` integrates over unit directions h, which reweight the places: Σ_v e^{h_v}|σ_v(x)|².
+     - By Hecke's theorem the class of the different 𝔡 is a square in the class group. If 𝔞²𝔡 = (μ) with μ **totally positive**, the form Tr(xy/μ) on 𝔞 is integral, unimodular and positive definite, and it is the member of the family with e^{h_v} ∝ 1/σ_v(μ).
+     - Checked: ℚ(√5) with 𝔞 = O_K and μ = (5+√5)/2; ℚ(√2) with 𝔞 = (1/√2)O_K and μ = 2+√2; ℚ(i) with 𝔞 = (1+i)⁻¹ℤ[i] and Tr(xȳ). All three give Gram determinant 1, so the lattice is ℤ².
+   - **Consequence.**
+     - An odd unimodular positive lattice of rank below 8 is ℤ^d. So at these Hecke points the cylinder's lattice vertex algebra is **d free complex fermions**, with a unimodular ℤ-form pairing (4f: L = ℤ gives determinant 1 at every weight, and tensor products preserve this).
+     - Ingredients (a) and (b) then both hold *in the cylinder's own object*, through the textbook commutator formula and the ray-theta count. The mathematics lands back on free fermions, which explains why OpenAI's fermion construction is the natural one.
+     - **Condition:** 𝔡 must be a square in the *narrow* class group, so that μ can be totally positive. That holds for the three fields checked; in general it is unchecked.
+   - **Scope correction.**
+     - This whole line (4a–4g) concerns `WireGeometry.shifted`, the crossing law inside `plane`, which `laws` and `nonTree` use.
+     - It does not touch **NoCrossing**. `CHAIN-ANATOMY.md` §2 records NoCrossing as OpenAI's separate planarization, compression and diagonalization argument, with no fermion module.
+     - An independent `shifted` would still need two more steps: the energy truncation and shift assembly into integer arrays, and a formal proof.
 
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;

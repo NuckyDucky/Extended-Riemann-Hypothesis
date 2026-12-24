@@ -89,9 +89,10 @@ def zform_det(G, N):
                        for v in basis] for u in basis])
     return len(monos), len(basis), sp.nsimplify(Gram.det())
 
-lattices = {"Z (odd, det 1)": [[1]], "sqrt2 Z = A1 (det 2)": [[2]], "Q(sqrt5) trace (det 5)": [[2, 1], [1, 3]]}
-for name, G in lattices.items():
-    maxN = 4 if len(G) == 1 else 3
-    for N in range(1, maxN + 1):
-        nm, nb, det = zform_det(G, N)
-        print(f"{name:24s} weight {N}: dim {nm}, Z-basis {nb}, det Gram = {det}")
+if __name__ == "__main__":
+    lattices = {"Z (odd, det 1)": [[1]], "sqrt2 Z = A1 (det 2)": [[2]], "Q(sqrt5) trace (det 5)": [[2, 1], [1, 3]]}
+    for name, G in lattices.items():
+        maxN = 4 if len(G) == 1 else 3
+        for N in range(1, maxN + 1):
+            nm, nb, det = zform_det(G, N)
+            print(f"{name:24s} weight {N}: dim {nm}, Z-basis {nb}, det Gram = {det}")
