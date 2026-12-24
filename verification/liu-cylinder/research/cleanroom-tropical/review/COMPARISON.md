@@ -11,7 +11,7 @@ Adversarial review, 24 December 2026. Local only: no network, no git, no Lake.
 | **Clean** (clean-room re-proof) | `~\ERH-Link\cleanroom-tropical-20261224\CleanTropical.lean` | 944 |
 | **Bridge** | `~\ERH-Link\class-chebotarev-20261223\lean\CleanRoomBridge.lean` | 999 |
 | **SPEC**, **NOTES** | `~\ERH-Link\cleanroom-tropical-20261224\SPEC.md`, `NOTES.md` | 72, 138 |
-| **Transcript** | `~\.claude\projects\C--Users-nucky-ERH-Link\6af2ce7c-2fc0-4eaf-87da-52e55f6904b7\subagents\agent-a60aa6aeacb3252ce.jsonl` (the clean-room agent's own session record) | 323 records |
+| **Transcript** | `(clean-room agent's local session transcript, not published)` (the clean-room agent's own session record) | 323 records |
 
 Files I wrote, all in this `review\` folder: `Review_CleanTropical.lean` and `Review_CleanRoomBridge.lean`, which are byte copies, with their `.log` files, and `Review_BridgeDeps.lean` and `.log`, which hold the dependency audit in item 14.
 
