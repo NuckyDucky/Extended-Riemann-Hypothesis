@@ -46,3 +46,8 @@ would close four classes.
 **Easy partial bound.** K lies inside {V : V^T - M1 V N1 in M2 F N2}, so by (ii),
 dim K <= 36 + min(rk M1 * rk N1, rk M2 * rk N2). This closes nothing when all four matrices have high rank. The hard
 case is all four invertible.
+
+## Adversarial search and a failed proof route (24 December, later)
+
+- **Adversarial local search** (`hterm2_adversary.py`). It batch-evaluates every single-bit flip of (M1, N1, M2, N2) and moves to a best neighbour, allowing sideways moves, from optimal, semi-random and random starts (12 restarts × 300 steps). The maximum dim K reached is **exactly** n(n+1)/2 at n = 4, 5, 6 (10, 15, 21). No counterexample was found. Together with the complete n ≤ 3 case split, this supports the conjecture.
+- **Why the single-H proof does not extend directly.** The triangular injection of lemma (ii) generalizes to an induction on n: split off one row and column. The lower-right block of the equation decouples when M_{i,21} = 0 and N_{i,12} = 0 for both terms. In gauge-invariant form this needs nonzero x, y with M₁x, M₂x ∈ span(y) and N₁ᵀy, N₂ᵀy ∈ span(x): a pencil eigenvector of (M₁, M₂) compatible with one of (N₁ᵀ, N₂ᵀ). That is 4(n−1) conditions against 2(n−1) unknowns, so it fails for generic matrices. Upper semicontinuity of dim K does not help either, since it bounds generic points, not special ones. **A proof needs a different idea.**
