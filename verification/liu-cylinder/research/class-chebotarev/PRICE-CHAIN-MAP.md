@@ -65,11 +65,34 @@ This is the tropical form of **Strassen's spectral theorem** (1988) and of **Fri
 - The structures (`SupDistrib`, `Compatible`, `IsPrice`, `IsPowerUnit`, `Constraints`) are OpenAI's definitions.
 - No part of the compiled chain has been rewired to our proofs.
 
-What is true: our files contain adapted proofs of OpenAI's `iterates` and `extend` statements. `le_of_amortized` is an elementary real-number fact, and `extend_image` is a short corollary of `extend`; neither is re-proved yet.
+What was true before the clean-room run: our files contained adapted proofs of OpenAI's `iterates` and `extend` statements only.
+
+**Clean-room re-proof (24 December): all four tropical statements.** `../cleanroom-tropical/CleanTropical.lean` (namespace `CleanRoom.Tropical`, Mathlib only) was written by a fresh agent from `SPEC.md`, which contains the statements and the literature but no proof. The agent could not see OpenAI's file or our adapted re-proof. It proves:
+- Theorem C (comparison; gives `Compatible.iterates`);
+- Theorem E (constrained extension; gives `Compatible.extend`);
+- Theorem I (extension along a join-preserving monoid map; gives `Compatible.extend_image`);
+- Lemma A (amortization; gives `le_of_amortized`).
+
+The proof follows Fritz, *Abstract Vergleichsstellensätze I* (arXiv:2003.13835): an idempotent polynomial identity (Lemma 5.1), one-step extensions with a multiplier (Lemmas 6.3–6.4), Zorn plus totality (Prop. 6.5, Thm. 6.6), and an explicit rate functional (cf. Thm. 4.2).
+
+`lean/CleanRoomBridge.lean` states each of the four OpenAI theorems as `type_of%` of the OpenAI declaration, so Lean itself checks that the statements match. It proves them from the clean-room theorems alone. Checks:
+- Both files check with only `propext`, `Classical.choice` and `Quot.sound`.
+- CI group `cleanroom-tropical` passed (run 51563040830).
+- A dependency walk shows the bridge reaches OpenAI's definitions and structure fields, but no OpenAI proof.
+
+**Provenance review** (`../cleanroom-tropical/review/COMPARISON.md`, 18 findings): **clean-room, with the interface fixed by OpenAI's statements.**
+- 5 shared declaration names, against 14 for the adapted file.
+- 6 verbatim lines out of 589, all generic.
+- None of OpenAI's distinctive choices appears: catalytic closure, `impose`, binomial cancellation, `BadDirected` over all relations, `slope`/`normalize`, the `2m`/`k+1` amortization.
+- The one shared trick, combining violated constraints as (s₁s₂, t₁s₂ ⊔ s₁t₂), is forced by the U-closure hypotheses in the statement.
+- The spec leaked no proof design. It did reveal that an amortization lemma suffices (Lemma A, a mild steer), and it misattributed one paper: "A generalization of Strassen's theorem on preordered semirings" (Order 2022) is by **Péter Vrana** (arXiv:2003.14176), not Fritz. The agent caught this and did not use that paper.
+
+**Still not rewired.** The four statements now have proofs independent of OpenAI's tropical file. But their callers (`Menu.compare_of_unit`, `Extension.lean:129,199`, `Mask.lean:277`) are themselves OpenAI files, so the compiled chain still runs on OpenAI's proofs. Rewiring means replacing those callers. The clean-room result settles the logical question: no step of the price chain needs OpenAI's tropical *proofs*.
 
 ## What would remain OpenAI-dependent after that
 
-1. **`plane`:** the Euclidean (mean-width) arithmetic price. This is the heart of OpenAI's tensor geometry, and the ERH route needs it.
+0. **The short-test order calculus** (`Composition.lean`, `Duality.lean`, `Tensor.lean`; about 1,780 lines). It is arithmetic and classical in kind, and is the next candidate for the clean-room process.
+1. **`plane`:** the Euclidean (mean-width) arithmetic price. This is the heart of OpenAI's tensor geometry, and the ERH route needs it. Per `LITERATURE-1224.md`, every exponential crossing bound in the recent literature rests on this one input. Bulgaru's "spectral plane book", Zhu–Ren–Liu's spectral points and Chen's ATG are all forms of it.
 2. **NoCrossing**, through `obstruction`, or an independent proof of `RootedPrice.Obstruction`. The cylinder-crossing program has reduced this to dense, high-rank, mixed-shape lists.
 
 ### Quantifier check: does a price gap give back the obstruction? (24 December)
