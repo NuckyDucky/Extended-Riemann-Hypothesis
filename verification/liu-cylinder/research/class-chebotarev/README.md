@@ -59,6 +59,21 @@ Nick's existing map of this area:
 
 Connection to step 3: the crossing tensor in TensorRoute §1 is built from the twelve-class dual rows u_a = m_a v_a/24. That is the same character orthogonality that `spire_deuring` proves on the clock. The cylinder already supplies the reader. What the tensor geometry adds is the **price**: a lower bound on how cheaply the crossing can be fitted.
 
+## Status of the price chain, 24 December 2026
+
+Full map: `PRICE-CHAIN-MAP.md`. Witness questions: `WITNESS-INTERFACE.md`. Bryant–Tupper dictionary: `DIVERSITY-NOTES.md`.
+
+| Piece | Status |
+|---|---|
+| Tropical comparison principle (OpenAI `Tropical.Compatible.iterates`, the core of `of_prices` / `nonTree`) | **Replaced.** Our own proof, `lean/TropicalDuality.lean` `compare`; OpenAI's statement derived in `lean/TropicalBridge.lean` `oai_iterates` |
+| Tropical extension theorem (OpenAI `Tropical.Compatible.extend`, used by `Laws.stretch`) | **Replaced.** `extend`; OpenAI's statement derived as `oai_extend` |
+| Short-test order calculus (OpenAI `TensorPrice/Composition.lean`, `Duality.lean`, `Tensor.lean`, ~1,780 lines) | OpenAI. Arithmetic, classical in kind; a multi-day re-proof for Nick's `CylinderRelation.Tests` |
+| Euclidean `plane` price (OpenAI `Cube.Geodesic.plane`), used by the downstream ERH route | OpenAI geometry. No classical replacement is known (Bryant–Tupper §7) |
+| `Obstruction` (≡ `Core` ≡ `Separation`), via OpenAI `NoCrossing` | OpenAI. Our new sufficient test: `lean/TwoSided.lean` (two-sided tests F(a,c)·H(b,d), r conditions instead of N·r). The dense residual class is open |
+| Price gap ⇒ `Obstruction` | Not available by unfolding: the quantifiers differ, and no converse to `cannot_buy` exists |
+
+All new Lean files check with only `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Credits
 
 Built on Nick's prime-cylinder, Dottie and Super Zeta work. External sources used: Yamaguchi CFT, AxiomMath, lsernau grh-lean, TauCeti, OpenAI math, Alpöge.
