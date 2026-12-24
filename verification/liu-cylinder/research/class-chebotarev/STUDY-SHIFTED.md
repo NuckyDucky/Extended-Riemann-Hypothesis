@@ -251,6 +251,36 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
        3. a Lean formalization.
      - `WireGeometry.shifted` stays in the chain until those are done and compared, per the learn-before-replacing rule. NoCrossing is untouched by this line.
 
+4j. **Proof of the identity for all labels, and the right label set** (24 December, later; idea-informed).
+   - **Set-up.**
+     - Charged free fermion fields ψ(z), ψ*(w) with contraction ⟨ψ(z)ψ*(w)⟩ = ι_{z,w}(z−w)⁻¹.
+     - A label u is a monomial: fields ∂^{(aᵢ)}ψ (i ∈ I) and ∂^{(a′ₖ)}ψ* (k ∈ I′), of weight h_u = Σ(aᵢ+½) + Σ(a′ₖ+½). Its field is Y(u,z) = :∏∂^{(·)}φ(z):.
+     - v is a monomial of the same kind.
+   - **Claim.** With N = ⌈h_u + h_v⌉ − 1 and ε = (−1)^{|u||v|},
+     (z−w)^N [Y(u,z)Y(v,w) − ε Y(v,w)Y(u,z)] = c(u,v) · δ(z−w) · Id,
+     where c(u,v) is the full-contraction coefficient (0 when no perfect matching exists).
+   - **Proof.**
+     1. **Wick's theorem** for normally ordered products of free fields. Y(u,z)Y(v,w) is a signed sum over partial matchings M that pair ψ-fields of u with ψ*-fields of v and ψ*-fields of u with ψ-fields of v. Each term is a contraction factor R_M(z,w) = ∏_{(p,q)∈M} ∂_z^{(a_p)}∂_w^{(b_q)}(z−w)⁻¹, expanded by ι_{z,w}, times a normally ordered remainder :rem_M(z,w):.
+     2. **Same terms in both orders.** The reversed product εY(v,w)Y(u,z) has the *same* terms, with R_M expanded by ι_{w,z}. Normal ordering of free fields is supercommutative, and the signs agree up to the global ε.
+     3. **Pole orders.** R_M is a rational function with pole order p_M = Σ_{(p,q)∈M}(1 + a_p + b_q) = Σ over matched fields of (weight). Each unmatched field removes at least ½, so p_M ≤ h_u + h_v − ½ whenever M is not perfect. Hence p_M ≤ N.
+     4. **Partial matchings vanish.** For non-perfect M, (z−w)^N R_M is a polynomial, and ι_{z,w} and ι_{w,z} of a polynomial agree. These terms cancel.
+     5. **Perfect matchings.** These exist only if the ψ-count of u equals the ψ*-count of v and vice versa. Then rem = Id and p_M = h_u + h_v = N + 1, so (z−w)^N R_M = (coefficient)·(z−w)⁻¹. Moreover ι_{z,w}(z−w)⁻¹ − ι_{w,z}(z−w)⁻¹ = δ(z−w).
+     6. **The coefficient.** Summing the perfect matchings with their signs gives a product of two determinants, c(u,v) = det[(−1)^{aᵢ}C(aᵢ+b_j, aᵢ)] · det[(−1)^{a′ₖ}C(a′ₖ+b′_l, a′ₖ)]. ∎
+     7. **The array identity.** The coefficient of z^{−A−1}w^{−B−1} is the identity used in 4h–4i, Σ_m C(N,m)(−1)^{N−m}[u_{(A+m)}v_{(B+N−m)} − ε …] = c(u,v)[A+B = −1]·Id.
+   - **Unimodularity, for all labels.**
+     - Order the labels by sector (|I|, |I′|). Then C = (c(u,v)) is block diagonal. Each block is a tensor product of two compound matrices Λ^K(SP_n), where S = diag((−1)^a) and P_n = L_nL_nᵀ is the Pascal matrix with L_n unitriangular.
+     - By Sylvester–Franke, det Λ^K(M) = det(M)^{C(n−1,K−1)}, so **det C = ±1** and B = C⁻¹ is an integer matrix.
+     - `shifted` constrains only bit *sizes*, not entry heights (`cleanroom-shifted-strict-20261224/SPEC.md`: `Works`, `CutSizes`). So integer B of any height is allowed.
+   - **Correct label set (correcting 4h's choice).**
+     - ψ-only labels count like *half* the Fock space, log #X ≈ π√(H/3), while the bridges run over full two-species states. That would give the rate √(2t² + u²), not √(t² + u²).
+     - The labels must therefore be **all monomials** (both species), paired with their conjugates.
+     - Checked: K = 1 + 1 on 3 modes, 9 labels, det C = 1, exact arrays at A = −1, 0, 1 (`assemble_shifted.py 2 24 1 3 "-1,0,1" 1`).
+     - Pairs in different sectors vanish by step 4. This is not yet run numerically across sectors.
+   - **Sizes (sketch; the remaining analytic step).**
+     - X = monomials of weight ≤ H and Y = Fock states of weight ≤ E. Bridge R₁ ⊆ {(m, η₁, η₂)} × states(weight ≤ E + H + A + O(1)), and R₂ likewise with −A.
+     - So bits(R₁) ≤ O(log H) + log #states(E + H + A). With log #states(E) ~ c√E (two-species count, `progression_counts.py`/4c) and the scaling H = t²n²/c², E = u²n²/c², A = δn²/c², this gives bits(R) ~ √(t² + u² ± δ)·n.
+     - Making this an exact `CutSizes` statement needs the bits to be *equalities* x·n for chosen sequences. That requires padding or choosing sizes, plus the asymptotic count. Not yet written.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
