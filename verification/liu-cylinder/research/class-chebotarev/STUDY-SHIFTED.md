@@ -199,6 +199,28 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      - It does not touch **NoCrossing**. `CHAIN-ANATOMY.md` §2 records NoCrossing as OpenAI's separate planarization, compression and diagonalization argument, with no fermion module.
      - An independent `shifted` would still need two more steps: the energy truncation and shift assembly into integer arrays, and a formal proof.
 
+4h. **The many-mode two-ordering identity, built and checked in our own code** (24 December, later; `numerics/prime_fock/voa_crossing_identity.py`; idea-informed).
+   - **Construction.** The charged Neveu–Schwarz fermion is the d = 1 Hecke point of 4g.
+     - Labels are composite states: u = ψ₋ᵣ₁⋯ψ₋ᵣ_K|0⟩ on the creator side and v = ψ*₋ₛ₁⋯ψ*₋ₛ_K|0⟩ on the annihilator side, over all K-subsets of the first n modes (all weights).
+     - The fields are Y(u,z) = :∏ ∂^{(rᵢ−½)}ψ(z):, with modes computed from the mode expansion and normal ordering. No OpenAI file was used.
+   - **The identity checked** exactly on every state of weight ≤ 1 inside a truncated Fock space:
+     Σ_m C(N,m)(−1)^{N−m} [u_{(A+m)} v_{(B+N−m)} − (−1)^{K²} v_{(B+N−m)} u_{(A+m)}] = c(u,v)·Id,
+     with N = h_u + h_v − 1 and A + B = −1, for all label pairs. The free integer A is the energy shift: it moves weight between the two orderings, like OpenAI's s.
+     - (K, n) = (1, 5): 5 labels.
+     - (K, n) = (2, 3): 3 labels.
+     - (K, n) = (2, 4): 6 labels.
+     - (K, n) = (3, 4): 4 labels.
+     - All hold at A ∈ {−1, 0}; the same-weight h = 2 and h = 4 runs also pass at A ∈ {−3, −1, 0, 2}.
+   - **The pairing c is unimodular**, with det = ±1 in all four cases. For K = 1 it is the signed Pascal matrix [(−1)^i C(i+j, i)]. In general it is the K-th compound of P_n = L_nL_nᵀ, so det = 1 by Cauchy–Binet.
+     - Same-weight label sets are *not* unimodular: the h = 4, K = 2 pairing is [[19, 6], [6, 3]], det 21.
+     - So the label set must span all weights, and the pair's weight tag (log H bits) must cross the bridge so that each pair gets its own N. This is the polynomial overhead.
+   - **What this establishes.** The exact many-mode two-ordering identity, with a free shift and a unimodular integer pairing, holds in the cylinder's d = 1 object. It comes from a textbook commutator formula and is verified in our code. Together with 4c and 4f–4g (ray-theta counts, quadrature, Hecke points), every ingredient listed in item 5 now has a construction of our own.
+   - **Not yet done.**
+     - The assembly: truncating the bridges by energy into the finite integer arrays of `WireGeometry.shifted`'s statement, and checking the sizes √(t² + u² ± δ).
+     - A Lean proof.
+     - Bulk numerical rate checks beyond these small sizes.
+     - **Scope, again.** This line targets `shifted` in `plane`. It is not NoCrossing.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
