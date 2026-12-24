@@ -118,7 +118,7 @@ With the first, smaller sample (stop at 3·dim L vectors, two F families) severa
 
 ## 8. H2 is algebraic reflexivity: a structural consequence (24 December)
 
-**Duality (my derivation; not yet in Lean).** View each element Z of V = span{T_j} as an N²×N² matrix across the (a,c)|(b,d) split, Z[(a,c),(b,d)]. Let U = ℚ^{(a,c)} and W = ℚ^{(b,d)}, let 𝒜 = {Zᵀ : Z ∈ V} ⊂ Hom(U, W), and let S be the span of the rank-one elements u⊗w of L = V^⊥.
+**Duality.** The direction used below is proved in Lean: `lean/TwoSidedReflexive.lean`, `separates_of_reflexive`. If 𝒜 is reflexive and Y ∉ V, some rank-one test kills V and separates Y; any field, standard axioms only. The converse direction is derived on paper only. View each element Z of V = span{T_j} as an N²×N² matrix across the (a,c)|(b,d) split, Z[(a,c),(b,d)]. Let U = ℚ^{(a,c)} and W = ℚ^{(b,d)}, let 𝒜 = {Zᵀ : Z ∈ V} ⊂ Hom(U, W), and let S be the span of the rank-one elements u⊗w of L = V^⊥.
 - u⊗w ∈ L ⟺ w ⊥ 𝒜u = {Zᵀu : Z ∈ V}.
 - Hence S^⊥ = {Q : Qᵀu ∈ 𝒜u for every u}.
 - S = L ⟺ S^⊥ = V ⟺ **𝒜 is algebraically reflexive**: every map T with Tu ∈ 𝒜u for all u lies in 𝒜. This is the standard definition, as quoted in de Seguins Pazzis, arXiv:1312.7800, §1.1.
@@ -135,4 +135,4 @@ So H2 says exactly that the operator space spanned by the products, across the d
 - So exact blocking of two-sided tests forces the adversary to build combinations that look target-like (low rank) from the diagonal cut. The Dec 14 "transpose" and blind products are rank-1 examples.
 - This says nothing about heights.
 
-**Next steps.** Formalize the duality in Lean (the theorem itself is cited, not proved). Check, for each list the adversary experiment produces that blocks two-sided tests, the minimal rank across (a,c)|(b,d) of combinations of its products.
+**Next steps.** Check, for each list the adversary experiment produces that blocks two-sided tests, the minimal rank across (a,c)|(b,d) of combinations of its products.
