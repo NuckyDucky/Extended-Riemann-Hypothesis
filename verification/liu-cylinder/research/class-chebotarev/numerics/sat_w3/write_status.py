@@ -158,6 +158,12 @@ M, M', K(M,M') = {{V : V^T = M V M'}} has dim <= 36. Over F3 the term is V^T - M
 4. Hence **rank_{{14|23}}(X_w - H) >= 2^w (2^w - 1)/2 for every w**, and the exhaustive table above becomes a check
    rather than the proof.
 
+**Kernel-checked** (`lean/HKernelTriangular.lean`, Mathlib only; axioms propext, Classical.choice, Quot.sound):
+- `eq_zero_of_upper_eq_zero`: for upper-triangular N, W^T = WN with vanishing upper triangle implies W = 0;
+- `finrank_solutions_le`: dim{{W : W^T = WN}} <= #{{(i,j) : i <= j}}.
+Steps 1 and 4, the reduction of a general N by triangularizing over the closure plus similarity invariance, are on
+paper only.
+
 Checked: on random upper-triangular N over F2 and F3, n <= 12, the projection onto the upper triangle is
 injective in every trial. Max dim = n(n+1)/2 (10, 36, 78 at n = 4, 8, 12).
 
