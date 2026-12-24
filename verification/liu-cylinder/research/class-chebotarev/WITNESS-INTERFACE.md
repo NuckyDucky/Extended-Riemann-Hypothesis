@@ -193,3 +193,5 @@ Data: `numerics/sat_w3/` (`STATUS.md`, `results/summary_r7_f2.json`, and the enc
 - The substitution count then gives rank ≥ m(8 − m) = 16.
 
 This closes (2,0,2,3) and (2,0,3,2). **15 of 35 classes are now closed and 20 remain open.** The question r(X₃) ≤ 7 is still open. Small-n exhaustion supports the stronger conjecture dim K ≤ n(n+1)/2 for two H terms (`HTERM2-SMALL.md`).
+
+**Lemma (ii) for all w (later the same day).** Triangularize N over the algebraic closure. The equations W_{ji} = (WN)_{ij} for i < j then make every lower entry of W a linear function of the upper triangle, so dim{W : Wᵀ = WN} ≤ n(n+1)/2 for every n and every field. Hence rank_{14|23}(X_w − H) ≥ 2^w(2^w − 1)/2 for all w. The exhaustive enumeration (n ≤ 8) is now a check rather than the proof (`numerics/sat_w3/STATUS.md` §(ii), `hkernel_general_proof_check.py`).

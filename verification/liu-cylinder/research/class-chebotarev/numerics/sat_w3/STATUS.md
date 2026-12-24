@@ -109,7 +109,7 @@ Upper bounds on z and dim W only make the contradiction stronger, so a violation
 **Classes resting on (i) alone:** (2,0,0,5), (2,0,1,4) [restriction B, m=2], (3,0,0,4).
 (i) also covers (1,0,0,6), (1,0,1,5), (1,0,2,4) and (1,0,3,3).
 
-### (ii) H-kernel bound: PROVED (hand reduction + exhaustive finite computation), F2 and F3
+### (ii) H-kernel bound: PROVED, all n and all fields (hand reduction + triangular injection; exhaustive check n <= 8)
 
 **Statement.** For every H term, rank of the {14}|{23} flattening of X - H is >= 28. Equivalently, for all 8x8
 M, M', K(M,M') = {V : V^T = M V M'} has dim <= 36. Over F3 the term is V^T - M V M' = 0.
@@ -135,6 +135,18 @@ M, M', K(M,M') = {V : V^T = M V M'} has dim <= 36. Over F3 the term is V^T - M V
 - Random H terms never exceed 36.
 - At w=1 the bound is tight for the real decomposition. At w=2 (kappa = 10) it gives rank(X_2 - H) >= 6, which
   excludes the hard w=2 class (1,1,1) that z3 needed a rho-split for.
+
+**General proof, for every n and every field** (24 December; check: `hkernel_general_proof_check.py`).
+1. dim K_r(N) is a similarity invariant (step 3). Over the algebraic closure, take N upper triangular.
+2. For i < j the equation reads W_{ji} = (W N)_{ij} = sum_{k <= j} W_{ik} N_{kj}. It expresses the lower entry W_{ji} through
+   row i: its lower entries (k < i) and its upper entries (i <= k <= j).
+3. By induction on the row index, every lower entry is a linear function of the upper triangle, diagonal included.
+   So K_r(N) injects into the upper triangle and **dim K_r(N) <= r(r+1)/2**. Equality holds at N = I.
+4. Hence **rank_{14|23}(X_w - H) >= 2^w (2^w - 1)/2 for every w**, and the exhaustive table above becomes a check
+   rather than the proof.
+
+Checked: on random upper-triangular N over F2 and F3, n <= 12, the projection onto the upper triangle is
+injective in every trial. Max dim = n(n+1)/2 (10, 36, 78 at n = 4, 8, 12).
 
 **Use.** If a class has exactly one H term, the other terms must supply rank >= 28 on this flattening:
 16b + 4c + d >= 28. By the mirror, a class with exactly one V term needs 16c + 4b + a >= 28.
