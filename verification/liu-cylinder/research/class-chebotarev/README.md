@@ -65,8 +65,8 @@ Full map: `PRICE-CHAIN-MAP.md`. Witness questions: `WITNESS-INTERFACE.md`. Bryan
 
 | Piece | Status |
 |---|---|
-| Tropical comparison principle (OpenAI `Tropical.Compatible.iterates`, the core of `of_prices` / `nonTree`) | **Replaced.** Our own proof, `lean/TropicalDuality.lean` `compare`; OpenAI's statement derived in `lean/TropicalBridge.lean` `oai_iterates` |
-| Tropical extension theorem (OpenAI `Tropical.Compatible.extend`, used by `Laws.stretch`) | **Replaced.** `extend`; OpenAI's statement derived as `oai_extend` |
+| Tropical comparison principle (OpenAI `Tropical.Compatible.iterates`, the core of `of_prices` / `nonTree`) | **Re-proved, adapted** from OpenAI's file (not clean-room; attributed): `lean/TropicalDuality.lean` `compare`; OpenAI's statement derived in `lean/TropicalBridge.lean` `oai_iterates`. The compiled chain still uses OpenAI's proof |
+| Tropical extension theorem (OpenAI `Tropical.Compatible.extend`, used by `Laws.stretch`) | **Re-proved, adapted** (same provenance): `extend`; derived as `oai_extend`. `extend_image` and `le_of_amortized` from the same OpenAI file are still used |
 | Short-test order calculus (OpenAI `TensorPrice/Composition.lean`, `Duality.lean`, `Tensor.lean`, ~1,780 lines) | OpenAI. Arithmetic, classical in kind; a multi-day re-proof for Nick's `CylinderRelation.Tests` |
 | Euclidean `plane` price (OpenAI `Cube.Geodesic.plane`), used by the downstream ERH route | OpenAI geometry. No classical replacement is known (Bryant–Tupper §7) |
 | `Obstruction` (≡ `Core` ≡ `Separation`), via OpenAI `NoCrossing` | OpenAI. Our new sufficient test: `lean/TwoSided.lean` (two-sided tests F(a,c)·H(b,d), r conditions instead of N·r). The dense residual class is open |

@@ -2,7 +2,7 @@ import Mathlib
 import OAI.NumberTheory.Transcendence.Tensor.Tropical.Separation
 
 /-!
-# A tropical comparison principle, proved independently
+# A tropical comparison principle and extension theorem, re-proved
 
 Setting: a commutative monoid with a join over which multiplication distributes, and a
 compatible preorder `R` with a power unit `u`. If every tropical price `v` (monotone,
@@ -16,8 +16,22 @@ Vergleichsstellensätze):
 3. read off a real price by Archimedean cuts against the power unit;
 4. separate.
 
-It replaces the role of OpenAI's `Tensor/Tropical/Separation.lean` in the price chain.
-It was written from the classical argument, not from that file.
+**Provenance.** This is a re-proof that follows the architecture of **[OpenAI]**
+`Tensor/Tropical/Separation.lean`. It was written after reading that file's definitions,
+statements and lemma list (project's local copy, ERH-consolidation-20261213 grid31-stage).
+- **Same as OpenAI:** the definitions (`Compat` ~ `Compatible`, `IsPrice`, `PowerUnit`,
+  `Cat`, `Constraints`, `Consistent`), the `Impose` encoding, several lemma names and the
+  amortization and pairing tricks.
+- **Written separately:** the binomial lemma, the Up/Lo cut prices, normalization at `u`
+  followed by rescaling, and the inline Zorn chains.
+
+Adapted from OpenAI math, `Tensor/Tropical/Separation.lean`, Apache-2.0. It is **not**
+clean-room work.
+
+It proves OpenAI's statements `Compatible.iterates` and `Compatible.extend` (see
+`TropicalBridge.lean`). The compiled price chain has not been rewired to use these proofs,
+and the chain also uses `Compatible.extend_image` and `le_of_amortized` from the same
+OpenAI file.
 -/
 
 namespace ClassChebotarev.Tropical

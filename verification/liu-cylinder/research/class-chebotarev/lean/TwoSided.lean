@@ -5,15 +5,20 @@ import Mathlib
 
 The crossing target on ordered words is `Y((a,b),(c,d)) = [a = c ∧ b = d]`. Nick's
 `CylinderProjection.project` lifts a projected vector with one fixed fourth letter:
-`f(a,b,c,d) = [d = q] · g b · F(a,c)`. That needs `g` to kill all `N · r` columns of the
-joint matrix.
+`f(a,b,c,d) = [d = q] · g b · F(a,c)`. That test needs `r` linear conditions on the `N`
+unknowns `g`, with `g q ≠ 0`. (`project`'s hypothesis bounds the rank of all `N · r`
+columns, because `q` is not known in advance.)
 
-The two-sided test `f(a,b,c,d) = F(a,c) · H(b,d)` needs only one linear condition per
-reading, on the `N²` unknowns of `H`. Its pairing with the target is `tr F · tr H`.
-`project` is the case `H(b,d) = g b · [d = q]`.
+The two-sided test `f(a,b,c,d) = F(a,c) · H(b,d)` needs `r` linear conditions on the
+`N²` unknowns of `H`, with `tr H ≠ 0`. Its pairing with the target is `tr F · tr H`.
+`project` is the case `H(b,d) = g b · [d = q]`. In both, the remaining difficulty is the
+same: a short kernel vector must avoid one hyperplane. `two_sided` takes the existence of
+`H` as a hypothesis.
 
-The statement is over any finite alphabet and any integer readings, so it applies to
-Nick's `read (t j)` directly. It uses no OpenAI definitions.
+The statement is over any finite alphabet and any integer readings. Instantiating it as
+Nick's `Separates C t` (with `L := Label w`, `R j := read (t j)` and `M * M' ≤ 2^(C*w)`)
+is a short corollary not yet written in Lean, since no 4.37 build of `CylinderRelation`
+is available to this checker. It uses no OpenAI definitions.
 -/
 
 namespace ClassChebotarev.TwoSided
