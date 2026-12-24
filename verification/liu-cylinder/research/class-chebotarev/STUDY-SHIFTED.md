@@ -144,6 +144,28 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      - Any replacement, a many-mode Super Zeta readout included, must remove the S index: the reversed ordering must carry no contact terms at the extracted coefficient.
      - By 4b, doing this through a polynomial in a shift operator requires a rational kernel, hence residue-class modes.
 
+4f. **Ingredient (a) is the locality of a vertex (super)algebra, a textbook theorem** (24 December, later; `numerics/prime_fock/ideal_lattice_integrality.py`). This item is *idea-informed*: it was written after reading OpenAI's construction.
+   - **The theorem.** In any vertex superalgebra, Kac's commutator formula (Kac, *Vertex Algebras for Beginners*, 1998; Borcherds 1986) reads
+     [Y(u,z), Y(v,w)} = Σ_{j≥0} Y(u_{(j)}v, w) ∂_w^{(j)} δ(z − w).
+     - If u and v have the same weight h, then u_{(j)}v has weight 2h − j − 1, so the terms with j > 2h − 1 vanish.
+     - Since (z−w)^m ∂^{(j)}δ = 0 for m > j, multiplying by (z − w)^{2h−1} kills every j < 2h − 1. Only the vacuum term survives:
+       **(z − w)^{2h−1} [Y(u,z), Y(v,w)} = ⟨u, v⟩ · δ(z − w) · Id**, where ⟨·,·⟩ is the invariant bilinear form.
+   - **This has the shape of the crossing identity** (`laurentCrossingIdentity`).
+     - The j < 2h − 1 terms are the contact terms of 4e. The polynomial (z − w)^{2h−1} plays the role of OpenAI's (1−T)^L.
+     - Its binomial expansion gives the Pascal coefficients and a polynomial bridge overhead. ⟨u, v⟩ is the pairing, and it must be unimodular over ℤ.
+     - Laurent truncation by energy gives the Plus/Minus state bridges.
+     - So **an independent source for ingredient (a) exists in the literature**: locality and the commutator formula for a concrete vertex superalgebra with a unimodular integral invariant form. The free-fermion (Neveu–Schwarz) algebra is OpenAI's instance.
+   - **The cylinder's instance.** By 4c, the ray-class theta is the character of a lattice vertex algebra V_L (for K = ℚ, L = ℤ and V_ℤ is the complex fermion). For a number field, V_L has local vertex operators only when the lattice form is *integral*. Checked:
+     - The trace form is integral on ℚ(√2) (Gram diag(2, 4)) and ℚ(√5) ([[2,1],[1,3]]), both totally real.
+     - Tr(x ȳ) is integral on ℚ(i) (diag(2, 2)), which is CM.
+     - The Minkowski form of ℚ(∛2), with one real and one complex place, is *not* integral (diagonal 3, 4.76, 7.56).
+     - So **for totally real and CM fields the cylinder's ray lattice carries a lattice vertex (super)algebra whose character is the ray theta and whose locality gives the two-ordering identity.** For mixed-signature fields the lattice VOA is non-local (monodromy), and this route needs more.
+   - **Open, with status.**
+     1. Is the invariant form on these V_L unimodular over ℤ for a basis of fixed-weight labels? This needs an integral form, such as Borcherds' ℤ-form. Unchecked.
+     2. Do the energy-truncated bridges of V_L have the counts √(t² + u² ± δ)? Rank d = [K:ℚ] gives log #states ~ c√(dE), still square-root, so quadrature should persist. Unchecked beyond K = ℚ.
+     3. A formal proof needs the commutator formula for that algebra in Lean. Mathlib has no vertex algebras. OpenAI's files prove the fermion case directly.
+   - **The chain is unchanged.** `WireGeometry.shifted` stays. This item names the theorem a replacement would formalize and the cylinder object it would apply to.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
