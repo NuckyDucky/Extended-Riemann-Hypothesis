@@ -37,7 +37,7 @@ Whether the residual class needs parity, other arithmetic structure, stronger li
 
 1. **Polynomial-height projections on dense lists** (directly usable with `project`). Search the adversarial lists in `experiments/2026-12-14` for F with entries up to N^B (B = 1, 2), tr F ≠ 0, and 2·dim(joint t F) ≤ N. *Success* gives an explicit witness through an existing theorem. *Failure* at small B is evidence only.
 2. **θ-weighted flattenings** (quantum functionals F_θ) as further projection families beyond the unit-bounded contrasts.
-3. **A mod-2^k analogue of a spectral point** with a strict four-point gap, which would be the arithmetic form of question E. Our exact F₂ ranks (2 and 4 at w = 1, 2) are its smallest shadow.
+3. **A mod-2^k analogue of a spectral point** with a strict four-point gap, which would be the arithmetic form of question E. **Not new:** Nick's `verification/liu-cylinder/Supplements.md`, Appendix C.1 (Liu pp. 237–243), already describes *modular points* that are monotone for Liu's blocked order on integral representatives (X^n = P + G + E with G ∈ 2^{cn}𝒪_K), together with Liu's trace criterion and Lemmas C.1–C.3. This lead should start from that machinery, not from scratch. Our exact F₂ ranks (2 and 4 at w = 1, 2) are its smallest shadow.
 
 ## 4. Data points the comparison tabulated
 

@@ -190,3 +190,26 @@ See `SYNTHESIS.md`. In short:
 - The Dottie fold parameter L* = i·e^{−sin d} generates that turn (`dottie_turn_readout`).
 - Independent per-prime repainting leaves only class readings, which give no gap (`GaugeTurn`).
 - With Frobenius points, the gap in the recorded plane is a zero statistic.
+
+## 9. Where the spire meets Liu's inequality (24 December)
+
+**What is in Lean.**
+- **Paint ↔ Liu's window sum.** `PaintLiu.net_liu_le` bounds the paint net by Liu's μ-weighted window sum plus an explicit mesh error. So Liu's Input 1.1 bounds the paint net.
+- **Spire clock ↔ residue degree.** `FrobMass.orderOf_frob` and `log_card_residue` give ord Frob = f and log #residue field = f·log p.
+- **Class masses.** `FrobMass.sum_mass` and `sum_primeWeight`.
+
+**Where they meet.** Liu's Input 1.1 and Nick's cylinder cap are both downstream of the same crossing statement:
+- Liu: Thm 91.2 ≡ Nick's `Obstruction` at A = 1106, D = 3 (§5), then the plane, product formula and rank steps, then Input 1.1.
+- Nick: `Obstruction`, then `control_of_matrix`, then the cap, then ERH.
+
+The quantifiers (§4) differ:
+- **Liu averages over dilations against a probability measure μ.** An average bound gives *some* dilation at or below it, so it supplies the cylinder's ∃-dilation cap.
+- **The cap does not give back an average,** and Liu's one-sided average says nothing about the cylinder's ∀-dilation excess side.
+
+So neither inequality is derived from the other in general. What both need is the obstruction.
+
+**What the spire and castle contribute, and what they don't.**
+- **Contribute:** Euclidean four-point configurations with gap √2−1 (the quaternion corners ±i, ±j). The exact readout plane (`SuperZetaGauge.readout_turn_iff`, `dottie_turn_readout`). The fact that the castle's off-slice dynamics have only repellers and no attracting relative cycles (`castle/README.md`).
+- **Missing:** spectrality of the induced diversity, that is, monotonicity under the cylinder's arithmetic order. One direction is **[OpenAI]** `plane`. The other is the open converse in `PRICE-CHAIN-MAP.md`.
+
+So "derive Liu's inequality from the spire dynamics" comes down to the same single statement as everything else: an independent proof of `Obstruction` (≡ `Core`, the dense residual lists). Nothing found today shortens that path. The two-sided tests (`lean/TwoSided.lean`) and the dense-list computations are the current attack.
