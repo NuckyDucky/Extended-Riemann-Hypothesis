@@ -100,6 +100,19 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
    - **Checked** (`numerics/prime_fock/progression_counts.py`, B = 40,000). Mode sets 1 mod 2, 1 and 3 mod 4, and 1 and 2 mod 3 all give quadrature ratios falling toward 1: 1.004–1.006 at E + H = 40,000 and 1.009–1.013 at 10,000.
    - The 4a numerics stand. Prime modes have quadrature *counting*; this item only rules out *this* identity for them.
 
+4c. **The cylinder's ray-class theta is the Fock character of a charge class** (24 December; `numerics/prime_fock/theta_charge_sectors.py`).
+   - **The cylinder object.** `RayTheta.fδ` (`DedekindZetaZeroFree/Theta/Profiles/RayThetaKernelsAndZeroModes.lean`) is Hecke's theta for a ray coset: a unit-averaged Gaussian sum over the shifted ideal lattice, with a parity factor g_δ. For K = ℚ, δ = ∅ and modulus k it reduces to the residue-class theta θ_{c mod k}(q) = Σ_{m ≡ c (k)} q^{m²/2}, up to the normalization in `fδ`.
+   - **The identity** (boson–fermion correspondence, a classical theorem). Restrict the Neveu–Schwarz Fock space (particles and holes in modes of energy n + ½) to charge ≡ c (mod k). Its character is θ_{c mod k}(q) / Π_{n≥1}(1 − qⁿ).
+   - **Checked** coefficient by coefficient through doubled energy 240, for every class with k = 2, 3, 4, 5. A negative control (charge 0 mod 3 against θ_{1 mod 3}) fails as it should.
+   - **What this gives the crossing.**
+     - OpenAI's identity holds within a charge sector: it needs |i| = |j|, and the CAR conserves charge.
+     - The cylinder's ray-class theta is that sector's character, with the boson factor 1/Π(1−qⁿ) carrying the √E state growth (the partition asymptotic exp(π√(2n/3))).
+     - So **the cylinder already contains ingredient (b), sector by sector, in the per-class form the Chebotarev side uses.** Restricting to one class out of k costs only a constant factor in the state count, so the rates √(t² + u² ± δ) are unchanged.
+   - **Still open.**
+     - Ingredient (a), the exact two-ordering identity, still comes from the CAR. The theta function is its character, not its proof.
+     - For a general number field K the ray theta is a rank-[K:ℚ] lattice theta (trace form on the ideal lattice). θ/η^{[K:ℚ]} is then the character of a lattice-VOA module, which is free fermions only for special lattices. Whether a two-ordering identity holds there has not been examined.
+   - **Status of the chain.** Nothing here replaces `WireGeometry.shifted`. It identifies which part of OpenAI's construction the cylinder supplies (the graded counting) and which part it does not (the CAR identity).
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
