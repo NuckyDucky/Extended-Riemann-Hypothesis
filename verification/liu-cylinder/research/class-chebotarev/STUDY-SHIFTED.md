@@ -88,6 +88,18 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
    - So **ingredient (b) (square-root state counts with additive energy) holds for prime modes.**
    - **The grading matters.** The cylinder's Mellin grading uses log p (the primon gas, whose partition function is ζ(β)/ζ(2β) for fermions). That gives *exponential* counts, so bits add linearly and nothing is saved. The saving needs a *linear* energy such as p itself, as in partitions into primes and the product Π(1 + q^p).
    - **Open: ingredient (a).** OpenAI's exact two-ordering identity relies on the uniform spacing of Neveu–Schwarz energies. That spacing is what makes the contraction kernel a power of (1−X)⁻¹. Primes are irregularly spaced, so a prime-mode identity would need a different kernel. This has not been attempted.
+4b. **Which mode spectra the two-ordering mechanism can use** (24 December, later).
+   - **The mechanism.** Ingredient (a) works because the one-contraction kernel K(X) = Σ_{n∈S} X^n is cleared by a polynomial: (1−X)^L·(partial contractions) is a polynomial and the full contraction leaves a delta. The two tails of the expansion (at 0 and at ∞) exist and agree only because K is a *rational* function. Whatever polynomial Q is used, Q·K polynomial forces K rational.
+   - **Pólya–Carlson.** A power series with integer coefficients and radius of convergence 1 is either rational or has the unit circle as its natural boundary. For a 0/1 series, rational means the mode set S is eventually periodic: a bounded integer sequence satisfying a linear recurrence is eventually periodic.
+   - **Consequence (a theorem about this mechanism only).**
+     - **Primes.** The pole-clearing route works for a mode set S exactly when S is a finite union of arithmetic progressions, up to finitely many exceptions. For prime modes, P(X) = Σ_p X^p has the unit circle as natural boundary. So **the radial-ordering identity cannot be moved to prime modes as it stands.** A prime-mode two-ordering identity would need a different mechanism.
+     - **Residue classes.** Residue-class mode sets {n ≡ a mod q} *are* admissible: K = X^a/(1−X^q). Counting distinct partitions into parts ≡ a (mod q) still grows like exp(c√(E/q)), so ingredient (b) holds as well. Neveu–Schwarz is the case 1 mod 2.
+   - **Where the primes can still enter.** Not as modes, but through the *character*. The Neveu–Schwarz Fock character is a Jacobi theta product, Π(1 + zq^{n+½})(1 + z⁻¹q^{n+½}), which is the boson–fermion correspondence. Its charge sectors z^m are the |i| = |j| condition of the crossing identity. Two questions are open, and the theta route is the remaining contact point:
+     - whether the cylinder's theta functions (`RayTheta`) can serve as this character;
+     - whether its per-class (residue-class) structure can index the admissible mode sets.
+   - **Checked** (`numerics/prime_fock/progression_counts.py`, B = 40,000). Mode sets 1 mod 2, 1 and 3 mod 4, and 1 and 2 mod 3 all give quadrature ratios falling toward 1: 1.004–1.006 at E + H = 40,000 and 1.009–1.013 at 10,000.
+   - The 4a numerics stand. Prime modes have quadrature *counting*; this item only rules out *this* identity for them.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
