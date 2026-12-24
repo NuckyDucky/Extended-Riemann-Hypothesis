@@ -38,11 +38,34 @@ The proof is the classical one:
 
 This is the tropical form of **Strassen's spectral theorem** (1988) and of **Fritz's abstract Vergleichsstellensätze**. It contains no tensor geometry. My index search of Nick's repositories found no independent version.
 
-**So the next concrete replacement is a clean-room Lean proof of this duality.** It would be written from the classical argument, not copied. That removes `compare` / `of_prices` from the OpenAI dependencies of the price chain.
+**Done (24 December): `lean/TropicalDuality.lean`.** This is our own proof, written from the classical argument and not from OpenAI's file:
+- `binomial`: the tropical binomial inequality;
+- `Compat.cat`, `cat_cancel`: the catalytic preorder;
+- `Compat.impose`, `of_both`, `exists_total`: imposing one comparison, then Zorn;
+- `cut_eq`, `cut_isPrice`: Archimedean cut prices, normalized so v(u) = 1;
+- `cat_amortize`, `compare`.
+
+`compare` has the same hypotheses and the same conclusion as **[OpenAI]** `Tropical.Compatible.iterates`. `lean/TropicalBridge.lean` derives OpenAI's exact statement, `oai_iterates`, from ours. Both files check with only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Consequence.** The tropical core of `of_prices`, and therefore of `nonTree`, is no longer an OpenAI theorem. What `nonTree` still takes from OpenAI is facts about OpenAI's arithmetic order: `Menu.compatible`, `coin_unit`, `coin_ne`, `Price.of_tropical` and `AsymptoticOrder.of_iterates`.
+
+**Second tropical theorem in the chain.** **[OpenAI]** `Tropical.Compatible.extend`, a tropical extension theorem of Hahn–Banach type (a price meeting prescribed values and upper bounds), is used at `TensorPrice/Extension.lean:199`, on the `extend_field` → `plane` route. It is also classical in type and is the next candidate. It does not affect `nonTree`.
 
 ## What would remain OpenAI-dependent after that
 
 1. **`plane`:** the Euclidean (mean-width) arithmetic price. This is the heart of OpenAI's tensor geometry, and the ERH route needs it.
 2. **NoCrossing**, through `obstruction`, or an independent proof of `RootedPrice.Obstruction`. The cylinder-crossing program has reduced this to dense, high-rank, mixed-shape lists.
+
+### Quantifier check: does a price gap give back the obstruction? (24 December)
+
+`IsPrice.tx` says: if `AsymptoticOrder {x} V` holds, then p x ≤ p y for some y in V. A price with p(cross) above every planar pairing therefore gives ¬AsymptoticOrder({cross}, stock). Unfolded, that is ¬AsymptoticSpan for **some** restricted, spectator-extended configuration z. In that form:
+- **¬AsymptoticSpan:** some c and ε > 0 such that **for every finite alphabet**, DualBound fails **at infinitely many n**. The bad n may depend on the alphabet.
+- **`Obstruction`:** **one** pair (A, D) such that **at infinitely many widths, every** admissible list fails to fit.
+
+Nick's `direct` / `cannot_buy` prove Obstruction ⇒ ¬AsymptoticSpan(cross 1, stock). **No converse is proved anywhere in the repository** (searched: every `↔ RootedPrice.Obstruction` theorem has a counting, collision or separation form, not a price form). A converse would need two things:
+1. reduce the restricted, spectator configuration z back to cross 1;
+2. swap "for every alphabet, infinitely often" into "infinitely often, for every list".
+
+So E ⇒ Obstruction is **not available** by unfolding definitions. That doesn't make it false; it is open.
 
 In diversity language, the ERH route needs an arithmetic spectral diversity whose induced metric is Euclidean on the points it uses. Whether the route could get by with a **finite** Euclidean configuration, for example the 4 corners or our S₄ class-address points, rather than the whole plane is the question to check next in `AxisPriceField` and `AxisPriceRadius`. *Not yet checked.*
