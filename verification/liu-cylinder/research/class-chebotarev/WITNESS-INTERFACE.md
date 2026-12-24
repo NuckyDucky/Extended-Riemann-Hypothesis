@@ -59,7 +59,7 @@ What this proves: **parity tests that block by the ℓ¹ error estimate are alre
 - **Quantum and support functionals:** F^θ ≤ N on every tensor with four sites of dimension N, and F^θ(Y) = N. So they give r ≥ 1.
 - **The two edge cuts.** A term with bonds 2^u (edges 12, 34) and 2^v (edges 23, 41) has rank ≤ 4^v across {12}|{34} and ≤ 4^u across {14}|{23}, so **rank₁·rank₂ ≤ 4^{u+v} ≤ N²**. Y has rank N² across both. Each single cut does tell the diagonal pairing from the edge pairings (Y has rank 1 across {13}|{24}). Each fails alone because one-sided terms can reach N² across it. The joint constraint gives r ≥ 2.
 - **The open classical candidate** is the mixture δ_θ = θ·δ_{12|34} + (1−θ)·δ_{14|23}. It is a diversity, with d₁₃ = d₂₄ = 1, d₁₂ = d₃₄ = 1−θ, d₂₃ = d₄₁ = θ and δ(X) = 1, so its normalized gap is **1 − |2θ−1|, equal to 1 at θ = ½**. If δ_{1/2} were spectral, DIVERSITY-NOTES would give r ≥ 2^w, matching the exact F₂ ranks 2 and 4 at w = 1, 2. **Update (24 December, LITERATURE-1224.md): not spectral, by comparison with OpenAI's theorem.** Realizable spectral pseudometrics satisfy Ptolemy's inequality (OpenAI's CAT(0) embedding, as cited by Wang–Cao–Li–Gao, Prop. 3). δ_θ needs 1 ≤ θ² + (1−θ)², which fails for every 0 < θ < 1. Alpöge's quadrilateral inequality gives the same verdict. So the edge-cut mixtures are not spectral; this is a comparison result, not ours. (Earlier text: the obvious realizer √(rank₁·rank₂) is ⊕-superadditive, so it is not itself a spectral point; spectrality only needs some spectral point that agrees on padded GHZ tensors.)
-- **The w = 3 SAT run** is now data on exact F₂ rank, not a spectrality test. (Original proposal: a decomposition of X₃ into 7 four-cycle terms, over F₂, F₃ or as a real border decomposition, would show δ_{1/2} is not spectral and cap the rate at log₂7/3 ≈ 0.936. Real least squares is **not** reliable at w = 3: it fails the known 8-term positive control (`review-1224/cycle_rank_w3_control.json`). Use SAT with the gauge normal form.)
+- **The w = 3 SAT run** is now data on exact F₂ rank, not a spectrality test. **Outcome (24 December): undecided; see §10.** (Original proposal: a decomposition of X₃ into 7 four-cycle terms, over F₂, F₃ or as a real border decomposition, would show δ_{1/2} is not spectral and cap the rate at log₂7/3 ≈ 0.936. Real least squares is **not** reliable at w = 3: it fails the known 8-term positive control (`review-1224/cycle_rank_w3_control.json`). Use SAT with the gauge normal form.)
 
 Mean width (**[OpenAI]**, Bryant–Tupper §6) gives gap √2−1 on this configuration. Whether any other spectral point gives a positive gap is open.
 
@@ -162,3 +162,28 @@ Data: `numerics/adversary_twosided/` (`summary.json`, `game_w*.json`, `controls_
   - All Dense lists (18 at w = 2, 19 at w = 3) have verified height-1 witnesses.
 
 **Reading.** At these sizes, two-sided tests separate whenever Y is outside the span, with height 1. This is what H2 (§7) predicts. Not shown: that no list of fewer than 2^w products blocks, or anything for w ≥ 4 beyond r = 6. The greedy adversary is weak, and the small-r annealing adversary is uncalibrated.
+
+## 10. Is X₃ a sum of 7 four-cycle terms? (24 December)
+
+Data: `numerics/sat_w3/` (`STATUS.md`, `results/summary_r7_f2.json`, and the encoder, runners and lemma scripts). **Not decided.**
+
+**Context.** X_w has an exact 2^w-term decomposition with ±1 entries (§9, the tensor-powered Levi-Civita identity), so r(X₃) ≤ 8 over every field. The run asked whether 7 terms suffice over F₂.
+
+**Result.** The 7-term candidates split into 35 classes by term type: how many terms of each split (3,0), (2,1), (1,2), (0,3), up to the mirror symmetry. Each class passes the two edge-cut rank tests.
+- **13 are closed** by sound arguments. Two of them are also closed by solver UNSAT on the exact encoding: (1,0,0,6) and (2,0,0,5).
+- **22 are open.**
+- **No 7-term decomposition was found.**
+- **Solver timeouts carry no evidence.** As a positive control, the solvers failed to rediscover the known 8-term decomposition from scratch within 1500 s. At w = 2 the same encoding settles everything in seconds (r = 4 SAT, r = 3 UNSAT).
+
+**The two exclusion arguments.** Both use the {14}|{23} flattening, on which X acts as V ↦ Vᵀ.
+- **(i) Substitution lemma (any field).** For a subspace Q of dimension m, m·(8 − dim Z_Q) ≤ dim W_Q. Here Z_Q spans the output rows of the (3,0) and (2,1) terms on inputs with rows in Q, and W_Q is the image of the (1,2) and (0,3) terms. The coordinator checked the proof by hand: the images fill the 8m-dimensional space Q⊗F⁸, which meets F⁸⊗Z_Q in Q⊗Z_Q. The per-term bounds and the restrictions (A) and (B) follow from the bond dimensions.
+- **(ii) H-kernel bound (F₂ and F₃).** For any (3,0) term H = M(a,b)M′(c,d), rank(X − H) ≥ 28 on this flattening. The proof has two parts:
+  - **Reduction.** Gauge M to I_r ⊕ 0, then reduce to K_r(N) = {W : Wᵀ = WN} with N = M′₁₁. The coordinator checked this by hand.
+  - **Enumeration.** max_N dim K_r(N) = r(r+1)/2 ≤ 36 for r ≤ 8. The coordinator re-derived this independently (`coordinator_check_hkernel.py`), building every similarity class from elementary divisors:
+    - F₂: 2, 6, 14, 34, 74, 166, 350, 746 classes;
+    - F₃: 3, 12, …, 11,514 classes.
+    - In both fields the maximum is r(r+1)/2, attained only by the identity class.
+
+**What would close more.** A two-H-term version of (ii) would close seven more classes: (2,0,2,3), (2,0,3,2), (2,1,0,4), (2,1,1,3), (2,1,2,2), (0,5,0,2) and (1,4,0,2). Random and hill-climb searches found at most dimension 25 for two H terms, but this is **unproved** and nothing relies on it.
+
+**Reading.** Whether r(X₃) ≤ 7 over F₂ remains open. A decomposition with fewer terms pads with zero terms to 7, so this one question covers every r ≤ 7. Only r(X₃) ≤ 8 is known; this run gives no lower bound beyond excluding the 13 closed classes. The sub-2^w question at w = 3 is therefore not settled by computation. The positive-control failure says a stronger encoding or a proof is needed, not more solver time.
