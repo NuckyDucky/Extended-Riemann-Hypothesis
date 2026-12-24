@@ -29,7 +29,7 @@ def lemma_txt(r):
         if x['reason'] == 'substitution lemma':
             parts.append(f"subst ({x['orientation']}, restrict={x['restrict']}, m={x['m']}: {x['lhs']} > {x['dimW_bound']})")
         elif x['reason'].startswith('pencil lemma'):
-            parts.append(f"pencil lemma, two H ({x['orient']}, m={x['m']}: {x['lhs']} > {x['W']})")
+            parts.append(f"{x['reason']} ({x['orient']}, m={x['m']}: {x['lhs']} > {x['W']})")
         else:
             parts.append(f"{x['reason']} ({x['have']} < 28)")
     return '; '.join(parts)
@@ -200,6 +200,10 @@ the two H terms together add only m to dim Z_Q, not 2m.
 - The general bound n^2 - floor(n^2/4) is consistent with the exhaustive n = 2, 3 maxima (3 <= 3, 6 <= 7).
 
 **Classes it closes:** (2,0,2,3) (rank budget 8 + 3 = 11 < 16) and (2,0,3,2) (12 + 2 = 14 < 16).
+
+**With h >= 3 H terms.** Two of them share the pencil-adapted Q and together add <= m to z; each further H term adds
+<= m. So z <= (h - 1) m plus the (2,1) contributions. This closes **(3,0,1,3)**: at m = 2, z <= 4 and
+m (8 - z) = 8 > W = 4 + 3 = 7.
 See `HTERM2-SMALL.md` for what each remaining two-H class would need.
 
 **Not proved (heuristic only):** `hterm2_probe.py` searched two H terms, V^T = M1 V N1 + M2 V N2, and found

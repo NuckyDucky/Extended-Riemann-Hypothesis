@@ -51,13 +51,14 @@ for mix in enumerate_7():
     # (N1^T, N2^T) over the algebraic closure, so the two H terms add <= m to z jointly. (2,1) terms add
     # <= 2 min(4, 2m); (1,2) terms add <= 4 and V terms <= 1 to W.  Excluded iff m (8 - z) > W for some m.
     for orient, (h, x21, x12, v) in (('as-is', (a, b, c, d)), ('mirror', (d, c, b, a))):
-        if h != 2:
+        if h < 2:
             continue
+        # two of the H terms share a pencil-adapted Q (together <= m); each further H term adds <= m
         for m in range(1, 9):
-            z = min(8, m + x21 * 2 * min(4, 2 * m))
+            z = min(8, (h - 1) * m + x21 * 2 * min(4, 2 * m))
             W = 4 * x12 + v
             if m * (8 - z) > W:
-                why.append(dict(reason='pencil lemma (two H)', orient=orient, m=m, lhs=m * (8 - z), W=W))
+                why.append(dict(reason='pencil lemma (two H)' if h == 2 else f'pencil lemma ({h} H)', orient=orient, m=m, lhs=m * (8 - z), W=W))
                 break
     res[str(mix)] = why
 excl = [k for k, v in res.items() if v]
