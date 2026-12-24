@@ -212,6 +212,6 @@ rests on the symmetry breaking alone**.
 ## Files
 
 - **Encoder and runners:** `enc.py`, `run.py`, `pool*.py`, `reaper.py`.
-- **Results:** `logs/*.log`, `results/*.json`, `results/summary_r7_f2.{json,tsv}`.
+- **Results:** `results/*.json`, `results/summary_r7_f2.{json,tsv}`. (The solver logs `logs/*.log` are kept locally and not published.)
 - **Lemmas:** `subst_lemma.py`, `subst_lemma_check.py`, `hterm_kernel*.py`, `exclusions.py`, with their results JSONs.
 - **Controls and tests:** `tensor_power_control.py`, `pin_control.py`, `unit_gadgets.py`, `ansatz.py`, `hfix/`.

@@ -1,6 +1,6 @@
 # Anatomy of the rooted price chain, measured in Lean (24 December 2026)
 
-**[OpenAI]** marks OpenAI's work. Everything below was measured with a dependency walker. Starting from a declaration, the walker follows every constant used in types and proofs through project and OpenAI modules, but not into Mathlib or core, and counts what it reaches. Audit files, not formalization: `lean/audit/ChainDeps.lean` and `lean/audit/NoCrossingDeps.lean`, with logs in the same folder. The walker pattern comes from the clean-room reviewer's `#oai_deps`.
+**[OpenAI]** marks OpenAI's work. Everything below was measured with a dependency walker. Starting from a declaration, the walker follows every constant used in types and proofs through project and OpenAI modules, but not into Mathlib or core, and counts what it reaches. Audit files, not formalization: `lean/audit/ChainDeps.lean` and `lean/audit/NoCrossingDeps.lean` (their logs are kept locally, not published; rerun the files to reproduce them). The walker pattern comes from the clean-room reviewer's `#oai_deps`.
 
 ## 1. OpenAI theorems reached by each step of `RootedPrice`
 
