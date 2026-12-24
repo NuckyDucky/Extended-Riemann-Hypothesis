@@ -1,0 +1,89 @@
+# Study note: how OpenAI's shifted crossing decomposition works (24 December 2026)
+
+**[OpenAI]** material, studied for understanding and comparison. Nothing here is used in our formalization. Clean-room agents are barred from this folder. This note is my reading of the statements, definitions and docstrings in `Shared/SpectralBooks/{Fermion,Wick,Kernel,Energy,Extraction}.lean` and `Tensor/WireGeometry/Crossing.lean` (local 4.35 stage). I did not reproduce the proofs line by line.
+
+## 1. What is being built
+
+The crossing tensor of two wires is [i=j]·[α=β], where i, j range over X (wire 1) and α, β over Y (wire 2). Each piece of the decomposition is cheap across one of the two edge cuts:
+
+[i=j][α=β] = Σ_{k∈R} f_L(i,α,k) f_R(j,β,k) + Σ_{k′∈R′} g_L(i,β,k′) g_R(j,α,k′).
+
+- The first piece factors across {i,α}|{j,β} through R.
+- The second factors across {i,β}|{j,α} through R′.
+- The trivial way puts everything through one cut, at a cost of |X||Y|.
+
+OpenAI's construction gets |R| ≈ 2^{√(t²+u²+δ)n} and |R′| ≈ 2^{√(t²+u²−δ)n}, where |X| ≈ 2^{tn} and |Y| ≈ 2^{un}. This identity, `WireGeometry.shifted`, is the single tensor input to the crossing law `WireLaws.crossing`, and through it to `plane` (`CHAIN-ANATOMY.md` §3).
+
+## 2. The idea in one line
+
+**The canonical anticommutation relation of free fermions, read as a tensor decomposition.** For fermion operators, ψ_i ψ_j† + ψ_j† ψ_i = δ_ij. In matrix elements over Fock states α, β:
+
+Σ_k (ψ_i)_{αk} (ψ_j†)_{kβ} + Σ_k (ψ_j†)_{αk} (ψ_i)_{kβ} = δ_ij δ_αβ.
+
+The left side is a sum of two pieces:
+- The first depends on (i,α) and (j,β) through k: a factorization across {i,α}|{j,β}.
+- The second depends on (j,α) and (i,β) through k: a factorization across the *other* edge cut.
+
+**The two operator orderings are the two layouts.** The intermediate index k is a Fock state.
+
+## 3. Making the savings exponential: composite fields and energy
+
+With single modes the savings are only polynomial. OpenAI scales the idea up as follows.
+
+- **States and energy** (`Fermion.lean`).
+  - A state is a finite set S ⊂ ℕ of occupied modes, with doubled energy weight(S) = Σ_{i∈S}(2i+1). Each mode k has energy k+½, as for Neveu–Schwarz fermions.
+  - Wire 1 is X = `Label H`, the nonempty states of doubled energy ≤ H.
+  - Wire 2 is Y = `states E`.
+- **Composite fields** (`Extraction.lean`, `fieldMatrix`).
+  - For each label state i there is a field Ψ_i: a normal-ordered product of fermion fields, one divided derivative for each occupied mode.
+  - It is represented as a matrix on Fock states with Laurent-polynomial entries; the Laurent degree tracks energy transfer.
+  - The two wires use the two Boolean "sides" (creator-type and annihilator-type blocks).
+- **Wick expansion** (`Wick.lean`). The product of two normal-ordered words expands as a signed sum over partial matchings (contractions) between them, `normal_mul_normal`. Exchanging the two blocks reverses the matchings with controlled signs. This is the abstract CAR calculus.
+- **The kernel and its two tails** (`Kernel.lean`).
+  - After setting z = 1 and w = X, a single contraction is a power of (1−X)⁻¹.
+  - The forward ordering expands it at 0 and the reversed ordering at ∞.
+  - Multiplying by (1−X) is a backward difference of coefficient sequences.
+  - **Clearing all poles makes the two expansions agree** (`kernel_partial_cancellation`). **Leaving exactly one pole makes their difference the formal delta**, with every coefficient 1 (`kernel_full_delta`).
+  - This is the radial-ordering mechanism of conformal field theory: the two orderings differ only by contact terms.
+- **The crossing identity** (`Extraction.laurentCrossingIdentity`). For states with |i| = |j| and equal-weight a, b:
+
+  coeff_s [ (1−T)^L · ( Ψ_i Ψ_j − (−1)^{|i||j|} Ψ_j Ψ_i )_{ab} ] = pairing(i,j) · [a=b],
+
+  with L = order(weight i, weight j).
+  - Multiplying by (1−T)^L clears every *partial* contraction, whose pole orders are at most L.
+  - The *full* contractions keep one extra pole and yield the delta, times a determinant: the signed Pascal minor `pairing(i,j)` (Cauchy–Binet, `pascal_gram_entry`).
+  - The result is the identity in (a, b), with a scalar depending on (i, j).
+- **Truncation and the shift** (`truncatedIdentity_of_laurent`, `CoefficientIdentity`). Energy is conserved, so at a fixed Laurent coefficient the intermediate states k are confined. Choosing which coefficients to pair introduces the free integer **shift s**:
+  - The Ψ_iΨ_j ordering passes through states of doubled energy ≤ E + H + 2s (`PlusStates`).
+  - The Ψ_jΨ_i ordering passes through states of doubled energy ≤ E + H − 2s (`MinusStates`).
+  - **That is the "shift": it moves energy from one layout to the other.**
+- **Removing the scalar** (`exists_integral_factors`). The matrix C(i,j) = pairing(i,j) is unimodular on labels, with an integer inverse B. Multiplying the first leg by B turns C(i,j)·[α=β] into [i=j]·[α=β] and keeps all factors integral.
+  - The middle index is `Channel H K` = (cardinality and energy tag of the second block) × (multiplier index a) × (intermediate state k), so |R| = (H+1)³ · #PlusStates.
+  - The cubic factor is polynomial and invisible at exponential rates.
+
+## 4. Why the rates add in quadrature
+
+`Energy.lean` counts fermionic states with a partition-function bound: log #states(doubled energy ≤ B) grows like c√B (`tendsto_log_fermionCount_div_sqrt_of_partition`). This is the Hardy–Ramanujan growth of partitions into distinct parts.
+
+Choose energies proportional to n²: H ∝ t²n², E ∝ u²n² and s ∝ δn² (`exists_scaled_dimensions`). Then:
+- |X| ≈ 2^{tn} and |Y| ≈ 2^{un};
+- |R| ≈ 2^{√(t²+u²+δ)·n}, because the plus bridge sits at energy E + H + 2s;
+- |R′| ≈ 2^{√(t²+u²−δ)·n}.
+
+Bits behave like √energy and energies add, so the bridge pays √(t²+u²) where routing the two wires separately pays t + u. **Euclidean geometry enters the tensor prices here**, from the square-root growth of free-fermion state counts together with energy conservation in the anticommutator.
+
+## 5. What we learn, and what it suggests
+
+1. **The construction is entirely explicit and integral.** It is a CAR identity plus counting. No spectral theory or lower bound is involved. A clean-room version (`cleanroom-shifted-20261224`, running) has to find its own construction; the spec contains none of this.
+2. **The "two layouts" are the two operator orders.** This is a clean conceptual statement: a crossing becomes cheap when the two wires anticommute, because the identity splits into the two orderings.
+3. **Contact with Nick's quaternions.**
+   - The Clifford algebra of the plane is generated by i and j, with ij = −ji. After complexification it is the algebra of one fermion mode, M₂(ℂ) ≅ ℍ ⊗ ℂ.
+   - The single-mode CAR, ψψ† + ψ†ψ = 1, is the quaternion relation in disguise.
+   - The *exponential* savings needs the composite fields and the energy grading. Nick's cylinder supplies a grading through its prime weights and theta functions; whether that grading can play the role of fermion energy is open.
+   - Earlier I wrote that the quaternion quadrature identity was an analogy, not the mechanism (`CHAIN-ANATOMY.md` §5). That still holds for the *rates*. But the *two-ordering* structure is exactly the Clifford anticommutation.
+4. **Connection to Bulgaru's N^√2 upper bound.** His "Neveu–Schwarz real free fermions" are this construction or a close relative: the mode energies are k+½.
+5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
+   - (a) an exact two-ordering identity;
+   - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
+
+   Following the rule to keep OpenAI pieces until we understand the replacement fully, `WireGeometry.shifted` stays in the chain. A clean-room proof will be compared against this note before anything is swapped.
