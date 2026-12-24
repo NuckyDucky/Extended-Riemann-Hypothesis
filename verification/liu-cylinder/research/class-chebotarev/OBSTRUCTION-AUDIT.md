@@ -43,6 +43,14 @@ Taking A and D huge is allowed. The bridge then gives (M) at L = 4D. **(M) is th
 
 ## 4. Our own results, classified against NoCrossing
 
+> **Correction (2026-12-24).** §4 overlooked Nick's independent `verification/cylinder-crossing/` program:
+> - exact equivalent forms of `Obstruction` (`BalancedCounts`, `Collisions`, `Separation`, …);
+> - the cut bound in the real modulo-ℤ regime (`CylinderCut.one_cut`) and the linear bound 2w+1 < 6r (`CylinderScale.linear`);
+> - exponential bounds for low-rank faces, block-factorized lists and nonnegative sums.
+>
+> No existing result covers dense, unrestricted lists, so the conclusion that NoCrossing is not proved independently stands. See PRICE-CHAIN-MAP.md.
+
+
 | Candidate | Exact | After elementary conversion | Conditional on an extra estimate | Incompatible |
 |---|---|---|---|---|
 | `AxisResidue.simultaneous`/`dyadic`, `AxisFejer`, `AxisTables` | | | | **Incompatible in direction.** They *construct* fits from a price comparison (the `direct` theorem, price ⇒ fit). They are upper-bound machinery, used in the contrapositive that a tree-like price would give fits |
