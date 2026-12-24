@@ -281,6 +281,39 @@ Bits behave like √energy and energies add, so the bridge pays √(t²+u²) whe
      - So bits(R₁) ≤ O(log H) + log #states(E + H + A). With log #states(E) ~ c√E (two-species count, `progression_counts.py`/4c) and the scaling H = t²n²/c², E = u²n²/c², A = δn²/c², this gives bits(R) ~ √(t² + u² ± δ)·n.
      - Making this an exact `CutSizes` statement needs the bits to be *equalities* x·n for chosen sequences. That requires padding or choosing sizes, plus the asymptotic count. Not yet written.
 
+4k. **The size argument for Theorem S** (24 December, later; idea-informed; analytic, with one classical input).
+   - **Data.**
+     - X = nonempty two-species Fock monomials of weight ≤ H, and Y = Fock states of weight ≤ E.
+     - The integer shift is A = s ≥ 0; the case s < 0 is symmetric, swapping the layouts.
+     - Bridges, from 4i–4j:
+       - R₁ = {(m, η₁, η₂, k)} with 0 ≤ m ≤ N = η₁ + η₂ − 1, η₁, η₂ ∈ ½ℤ ∩ [0, H], and k a Fock state;
+       - R₂ likewise.
+   - **Weight bounds** (exact, from v_{(p)} shifting weight by h_v − p − 1):
+     - Layout 1: k = v_{j(−1−s+N−m)}|b⟩ has weight wt(b) + h_j + s − N + m ≤ **E + H + s**.
+     - Layout 2: k = u_{i′(s+m)}|b⟩ has weight wt(b) + h_{i′} − s − m − 1 ≤ **E + H − s − 1**.
+     - These match the measured maxima in 4i (E + h_max + A).
+   - **Counting.**
+     - |R₁| ≤ (2H+1)(2H+1)²·S(E + H + s) and |R₂| ≤ (2H+1)³·S(E + H − s − 1), where S(W) is the number of Fock states of weight ≤ W.
+     - **Classical input:** log S(W) = c√W + O(log W), with c = π√(2/3). This is the two-species Neveu–Schwarz generating function ∏(1 + q^{n+½})², by Meinardus' theorem or a direct saddle-point estimate, the same kind of input as OpenAI's `tendsto_log_fermionCount_div_sqrt_of_partition`.
+     - Numerically the quadrature behaviour is already visible: `progression_counts.py` for 1 mod 2, and `lattice_voa_counts.py`.
+     - Direct check of the constant: log S(W)/√W = 2.467, 2.510, 2.528 at W = 1,000, 4,000, 10,000. It rises toward c = 2.565 as the O(log W) term predicts.
+   - **Scaling.** Put κ = ln 2 / c, with H = ⌊(κtn)²⌋, E = ⌊(κun)²⌋ and s = ⌊δ(κn)²⌋, for 0 < t, u and |δ| < 2tu (outside that range Theorem S is trivial, by routing through one side). Then:
+     - bits X = log₂(S(H) − 1) = tn + O(log n);
+     - bits Y = un + O(log n);
+     - bits R₁ ≤ log₂((2H+1)³) + c√(E+H+s)/ln 2 + O(log n) = n√(t² + u² + δ) + O(log n);
+     - bits R₂ ≤ n√(t² + u² − δ) + O(log n). This needs t² + u² − δ > 0, which holds since |δ| < 2tu ≤ t² + u².
+   - **Exact `CutSizes`.**
+     - Set x(n) = bits X/n → t and y(n) = bits Y/n → u.
+     - Pad R₁ and R₂ with dummy indices whose tables are 0, up to 2^{⌈n·r*⌉} with r* = √(t² + u² ± δ) + 1/√n. Padding does not change the contracted sums, so `Works` still holds, and r(n) = bits R/n → r*.
+     - The upper bounds above guarantee that the padding is never negative for large n.
+     - **So Theorem S follows from:** (i) the identity of 4j, which is proved; (ii) the unimodular pairing of 4j, which is proved; (iii) the classical count log S(W) ~ c√W.
+   - **What this is and is not.**
+     - This is a complete *paper* route to `WireGeometry.shifted` in our own derivation. It goes through the cylinder's d = 1 Hecke-point object (4g), with Kac/Wick locality supplying the two-ordering identity.
+     - **It is idea-informed:** written after studying OpenAI's construction, so it is not a clean-room proof.
+     - It is **not formalized**. A Lean version needs Wick's theorem for these finite truncations (or a direct combinatorial proof of the array identity), Sylvester–Franke for compounds, and the partition asymptotic.
+     - It does not touch NoCrossing.
+     - Per the learn-before-replacing rule, OpenAI's `shifted` stays in the chain.
+
 5. **What our replacement must cover.** Any replacement of `shifted` must deliver both pieces:
    - (a) an exact two-ordering identity;
    - (b) intermediate spaces whose log-size grows like the square root of an additive "energy".
