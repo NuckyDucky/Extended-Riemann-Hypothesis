@@ -532,9 +532,229 @@ theorem compare (hR : Compat R) (hu : PowerUnit R u) {x y : A}
 
 end Main
 
+/-! ### Tropical extension with prescribed values and upper bounds -/
+
+theorem nat_ratio_btwn {α β : ℝ} (h0 : 0 ≤ α) (h : α < β) :
+    ∃ n m : ℕ, 0 < m ∧ α < (n : ℝ) / m ∧ (n : ℝ) / m < β := by
+  obtain ⟨r, h1, h2⟩ := exists_rat_btwn h
+  have rpos : (0 : ℚ) < r := by exact_mod_cast lt_of_le_of_lt h0 h1
+  refine ⟨r.num.toNat, r.den, r.den_pos, ?_, ?_⟩ <;> rw [← positive_rat r rpos] <;> assumption
+
+section Extend
+variable [SupMul A] {R : A → A → Prop} {u : A} {L U : A → ℝ → Prop}
+
+/-- Prescribed values `L` and upper bounds `U`, closed under the operations. -/
+structure Constraints (L U : A → ℝ → Prop) : Prop where
+  one : L 1 0
+  upper : ∀ {x : A} {p : ℝ}, L x p → U x p
+  mul : ∀ {x y : A} {p q : ℝ}, L x p → L y q → L (x * y) (p + q)
+  mul_upper : ∀ {x y : A} {p q : ℝ}, U x p → U y q → U (x * y) (p + q)
+  sup : ∀ {x y : A} {p q : ℝ}, U x p → U y q → U (x ⊔ y) (max p q)
+
+def Consistent (R : A → A → Prop) (L U : A → ℝ → Prop) : Prop :=
+  ∀ ⦃x y : A⦄ ⦃p q : ℝ⦄, L x p → U y q → R x y → p ≤ q
+
+theorem Constraints.lpow (hC : Constraints L U) {x : A} {p : ℝ} (h : L x p) (n : ℕ) :
+    L (x ^ n) (n * p) := by
+  induction n with
+  | zero => simpa using hC.one
+  | succ n ih =>
+    rw [pow_succ]
+    convert hC.mul ih h using 1
+    push_cast; ring
+
+theorem Constraints.upow (hC : Constraints L U) {x : A} {p : ℝ} (h : U x p) (n : ℕ) :
+    U (x ^ n) (n * p) := by
+  induction n with
+  | zero => simpa using hC.upper hC.one
+  | succ n ih =>
+    rw [pow_succ]
+    convert hC.mul_upper ih h using 1
+    push_cast; ring
+
+theorem consistent_cat (hR : Compat R) (hu : PowerUnit R u) {c : ℝ} (hc : U u c)
+    (hC : Constraints L U) (h : Consistent R L U) : Consistent (Cat R) L U := by
+  intro x y p q hx hy hxy
+  by_contra hlt
+  rw [not_le] at hlt
+  obtain ⟨k, hk⟩ := cat_amortize hR hu hxy
+  have hpq : 0 < p - q := by linarith
+  obtain ⟨n, hn⟩ := exists_nat_gt (k * c / (p - q))
+  rw [div_lt_iff₀ hpq] at hn
+  have key := h (hC.lpow hx n) (hC.mul_upper (hC.upow hy n) (hC.upow hc k)) (hk n)
+  nlinarith
+
+/-- Imposing `a ≤ b` and imposing `b ≤ a` cannot both break consistency. -/
+theorem not_both_bad {M : A → A → Prop} (hM : Compat M) (hMc : Cancel M)
+    (hC : Constraints L U) (h : Consistent M L U) (a b : A)
+    (h1 : ¬ Consistent (Impose M a b) L U) (h2 : ¬ Consistent (Impose M b a) L U) : False := by
+  simp only [Consistent, not_forall, not_le] at h1 h2
+  obtain ⟨x, y, p, q, hx, hy, ⟨n, g1⟩, hpq⟩ := h1
+  obtain ⟨x', y', p', q', hx', hy', ⟨m, g2⟩, hpq'⟩ := h2
+  have k1 := impose_up hM g1 m
+  have k2 := impose_up hM g2 n
+  rw [add_comm m n, sup_comm b a] at k2
+  have e1 : M (x * x' * b ^ (n + m)) ((y * x' ⊔ x * y') * (a ⊔ b) ^ (n + m)) := by
+    have t := hM.mul x' k1
+    rw [show x * b ^ (n + m) * x' = x * x' * b ^ (n + m) by ac_rfl,
+      show y * (a ⊔ b) ^ (n + m) * x' = y * x' * (a ⊔ b) ^ (n + m) by ac_rfl] at t
+    exact hM.trans t (hM.of_le (mul_le_mul_of_le _ le_sup_left))
+  have e2 : M (x * x' * a ^ (n + m)) ((y * x' ⊔ x * y') * (a ⊔ b) ^ (n + m)) := by
+    have t := hM.mul x k2
+    rw [show x' * a ^ (n + m) * x = x * x' * a ^ (n + m) by ac_rfl,
+      show y' * (a ⊔ b) ^ (n + m) * x = x * y' * (a ⊔ b) ^ (n + m) by ac_rfl] at t
+    exact hM.trans t (hM.of_le (mul_le_mul_of_le _ le_sup_right))
+  have e3 := hM.sup e2 e1
+  rw [← mul_sup'] at e3
+  have e4 := hM.mul ((a ⊔ b) ^ (n + m)) e3
+  rw [mul_assoc (x * x'), mul_assoc (y * x' ⊔ x * y'), ← pow_add] at e4
+  have e5 : x * x' * (a ⊔ b) ^ (n + m + (n + m)) ≤
+      x * x' * ((a ^ (n + m) ⊔ b ^ (n + m)) * (a ⊔ b) ^ (n + m)) :=
+    mul_le_mul_left_of_le _ (binomial_double a b (n + m))
+  have e6 := hMc _ (hM.trans (hM.of_le e5) e4)
+  have := h (hC.mul hx hx')
+    (hC.sup (hC.mul_upper hy (hC.upper hx')) (hC.mul_upper (hC.upper hx) hy')) e6
+  rcases le_max_iff.mp this with g | g <;> linarith
+
+/-- **Zorn step.** A total, cancellative, consistent compatible preorder containing `R`. -/
+theorem exists_good (hR : Compat R) (hu : PowerUnit R u) {c : ℝ} (hc : U u c)
+    (hC : Constraints L U) (h : Consistent R L U) :
+    ∃ M : A → A → Prop, Compat M ∧ Cancel M ∧ Consistent M L U ∧ (∀ p q, R p q → M p q) ∧
+      ∀ a b, M a b ∨ M b a := by
+  let G : Set (A → A → Prop) := {S | Compat S ∧ Cancel S ∧ Consistent S L U}
+  have base : Cat R ∈ G := ⟨hR.cat, cat_cancel, consistent_cat hR hu hc hC h⟩
+  obtain ⟨M, hRM, ⟨hM, hMc, hMcon⟩, hmax⟩ := zorn_le_nonempty₀ G (by
+    intro ch hch hchain t ht
+    let V : A → A → Prop := fun p q => ∃ s ∈ ch, s p q
+    have pick : ∀ {s₁ s₂}, s₁ ∈ ch → s₂ ∈ ch → ∃ s ∈ ch, s₁ ≤ s ∧ s₂ ≤ s := by
+      intro s₁ s₂ h₁ h₂
+      rcases hchain.total h₁ h₂ with g | g
+      · exact ⟨s₂, h₂, g, le_rfl⟩
+      · exact ⟨s₁, h₁, le_rfl, g⟩
+    refine ⟨V, ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩, fun s hs p q g => ⟨s, hs, g⟩⟩
+    · intro p q g; exact ⟨t, ht, (hch ht).1.of_le g⟩
+    · rintro p q r ⟨s₁, h₁, g₁⟩ ⟨s₂, h₂, g₂⟩
+      obtain ⟨s, hs, l₁, l₂⟩ := pick h₁ h₂
+      exact ⟨s, hs, (hch hs).1.trans (l₁ _ _ g₁) (l₂ _ _ g₂)⟩
+    · rintro p q z ⟨s, hs, g⟩; exact ⟨s, hs, (hch hs).1.mul z g⟩
+    · rintro p q r ⟨s₁, h₁, g₁⟩ ⟨s₂, h₂, g₂⟩
+      obtain ⟨s, hs, l₁, l₂⟩ := pick h₁ h₂
+      exact ⟨s, hs, (hch hs).1.sup (l₁ _ _ g₁) (l₂ _ _ g₂)⟩
+    · intro q; exact ⟨t, ht, (hch ht).1.one q⟩
+    · rintro p q z ⟨s, hs, g⟩; exact ⟨s, hs, (hch hs).2.1 z g⟩
+    · intro x y p q hx hy hxy
+      obtain ⟨s, hs, g⟩ := hxy
+      exact (hch hs).2.2 hx hy g) (Cat R) base
+  refine ⟨M, hM, hMc, hMcon, fun p q g => hRM _ _ (le_cat g), ?_⟩
+  intro a b
+  by_contra hne
+  rw [not_or] at hne
+  have bad : ∀ a b, ¬ M a b → ¬ Consistent (Impose M a b) L U := by
+    intro a b hab hcon
+    have hin : Impose M a b ∈ G := ⟨hM.impose a b, impose_cancel hMc a b, hcon⟩
+    exact hab (hmax hin (fun p q g => le_impose g) _ _ (impose_self hM a b))
+  exact not_both_bad hM hMc hC hMcon a b (bad a b hne.1) (bad b a hne.2)
+
+/-- **Tropical extension.** Under the constraint closure and consistency conditions there is
+a tropical price with the prescribed values on `L` and below the bounds on `U`. -/
+theorem extend (hR : Compat R) (hu : PowerUnit R u) {c : ℝ} (hc : U u c)
+    (hC : Constraints L U) (h : Consistent R L U) :
+    ∃ v : A → ℝ, IsPrice R v ∧ (∀ x p, L x p → v x = p) ∧ (∀ x p, U x p → v x ≤ p) := by
+  by_cases hex : ∃ w d, L w d ∧ 0 < d
+  swap
+  · refine ⟨fun _ => 0, ⟨fun _ => le_rfl, fun _ _ => by ring, fun _ _ => by simp⟩, ?_, ?_⟩
+    · intro x p hx
+      show (0 : ℝ) = p
+      have h0 := h hC.one (hC.upper hx) (hR.one x)
+      by_contra hne
+      exact hex ⟨x, p, hx, lt_of_le_of_ne h0 hne⟩
+    · intro x p hx
+      show (0 : ℝ) ≤ p
+      exact h hC.one hx (hR.one x)
+  obtain ⟨w, d, hw, hd⟩ := hex
+  obtain ⟨M, hM, hMc, hMcon, hRM, htot⟩ := exists_good hR hu hc hC h
+  have huM : PowerUnit M u := fun z => let ⟨n, hn⟩ := hu z; ⟨n, hRM _ _ hn⟩
+  have hu1 : ¬ M u 1 := by
+    intro h1
+    obtain ⟨n, hn⟩ := huM w
+    have hpow : M (u ^ n) 1 := by simpa using hM.pow h1 n
+    have := hMcon hw (hC.upper hC.one) (hM.trans hn hpow)
+    linarith
+  obtain ⟨hv, hvu⟩ := cut_isPrice hM hMc huM hu1 htot
+  have vnn : ∀ z, 0 ≤ cutPrice M u z := fun z => by
+    have := hv.mono (hM.one z); rwa [price_one hv] at this
+  have hc0 : 0 ≤ c := h hC.one hc (hR.one u)
+  have vw : 0 < cutPrice M u w := by
+    by_contra hle
+    have hv0 : cutPrice M u w = 0 := le_antisymm (not_lt.mp hle) (vnn w)
+    have hlt : sInf (Up M u w) < d / (c + 1) := by
+      have e : sInf (Up M u w) = cutPrice M u w := rfl
+      rw [e, hv0]; positivity
+    obtain ⟨r, ⟨m, n, hm, rfl, hmn⟩, hr⟩ := exists_lt_of_csInf_lt (up_nonempty huM w) hlt
+    have key := hMcon (hC.lpow hw m) (hC.upow hc n) hmn
+    rw [div_lt_div_iff₀ (by exact_mod_cast hm) (by linarith)] at hr
+    have n0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    nlinarith
+  have upper : ∀ y q, U y q → cutPrice M u y * d ≤ q * cutPrice M u w := by
+    intro y q hy
+    by_contra hlt
+    rw [not_le] at hlt
+    have q0 : 0 ≤ q := h hC.one hy (hR.one y)
+    have hab : q / d < cutPrice M u y / cutPrice M u w := by
+      rw [div_lt_div_iff₀ hd vw]; exact hlt
+    obtain ⟨n, m, hm, h1, h2⟩ := nat_ratio_btwn (div_nonneg q0 hd.le) hab
+    have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+    rw [div_lt_div_iff₀ hd hm'] at h1
+    rw [div_lt_div_iff₀ hm' vw] at h2
+    rcases htot (y ^ m) (w ^ n) with g | g
+    · have := hv.mono g
+      rw [price_pow hv, price_pow hv] at this
+      nlinarith
+    · have := hMcon (hC.lpow hw n) (hC.upow hy m) g
+      nlinarith
+  have lower : ∀ x p, L x p → p * cutPrice M u w ≤ cutPrice M u x * d := by
+    intro x p hx
+    by_contra hlt
+    rw [not_le] at hlt
+    have hab : cutPrice M u x / cutPrice M u w < p / d := by
+      rw [div_lt_div_iff₀ vw hd]; exact hlt
+    obtain ⟨n, m, hm, h1, h2⟩ := nat_ratio_btwn (div_nonneg (vnn x) vw.le) hab
+    have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+    rw [div_lt_div_iff₀ vw hm'] at h1
+    rw [div_lt_div_iff₀ hm' hd] at h2
+    rcases htot (x ^ m) (w ^ n) with g | g
+    · have := hMcon (hC.lpow hx m) (hC.upow (hC.upper hw) n) g
+      nlinarith
+    · have := hv.mono g
+      rw [price_pow hv, price_pow hv] at this
+      nlinarith
+  have lam : 0 ≤ d / cutPrice M u w := div_nonneg hd.le vw.le
+  refine ⟨fun z => d / cutPrice M u w * cutPrice M u z, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro x y g
+    exact mul_le_mul_of_nonneg_left (hv.mono (hRM _ _ g)) lam
+  · intro x y
+    beta_reduce
+    rw [hv.mul]; ring
+  · intro x y
+    beta_reduce
+    rw [hv.sup, mul_max_of_nonneg _ _ lam]
+  · intro x p hx
+    have h1 := upper x p (hC.upper hx)
+    have h2 := lower x p hx
+    beta_reduce
+    rw [div_mul_eq_mul_div, div_eq_iff vw.ne']
+    apply le_antisymm <;> nlinarith
+  · intro y q hy
+    have h1 := upper y q hy
+    beta_reduce
+    rw [div_mul_eq_mul_div, div_le_iff₀ vw]
+    nlinarith
+
+end Extend
+
 end ClassChebotarev.Tropical
 
 #print axioms ClassChebotarev.Tropical.compare
 #print axioms ClassChebotarev.Tropical.exists_total
 #print axioms ClassChebotarev.Tropical.cut_isPrice
-
+#print axioms ClassChebotarev.Tropical.extend

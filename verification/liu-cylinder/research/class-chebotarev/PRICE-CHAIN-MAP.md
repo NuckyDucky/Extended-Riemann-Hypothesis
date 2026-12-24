@@ -51,7 +51,15 @@ This is the tropical form of **Strassen's spectral theorem** (1988) and of **Fri
 
 **What `nonTree` still takes from OpenAI, measured.** The arithmetic-order facts all live in **[OpenAI]** `TensorPrice/Composition.lean` (605 lines: `Dominated.tx`, `AsymptoticOrder.of_sub`, `trans`, `mul_right`, `union`, `of_iterates`). That file builds on `Duality.lean`, `Tensor.lean`, `Tensor.Price`, `WireGeometry.Defs` and `Flat.Profile`. Together they are the splicing calculus for short dual tests. Re-proving them for Nick's own short-test order (`CylinderRelation.Tests`) is a real project, not a lemma. It is arithmetic, not Euclidean geometry, so it is classical in kind.
 
-**Second tropical theorem in the chain.** **[OpenAI]** `Tropical.Compatible.extend`, a tropical extension theorem of Hahn–Banach type (a price meeting prescribed values and upper bounds), is used at `TensorPrice/Extension.lean:199`, on the `extend_field` → `plane` route. It is also classical in type and is the next candidate. It does not affect `nonTree`.
+**Second tropical theorem, also replaced (24 December).** **[OpenAI]** `Tropical.Compatible.extend` is used at `TensorPrice/Extension.lean:199`, in `stretch_finite` → `stretch` (the `Laws.stretch` field). It is a tropical extension theorem: a price with prescribed values on L and upper bounds on U. Our own proof is `ClassChebotarev.Tropical.extend` in `lean/TropicalDuality.lean`:
+- `consistent_cat`: the catalytic start is consistent, by amortizing against the power unit.
+- `not_both_bad`: imposing a ≤ b and imposing b ≤ a cannot both break consistency (binomial inequality).
+- `exists_good`: Zorn over consistent cancellative preorders gives a total one.
+- The cut price, rescaled so the positive constraint has its value, gives v = p on L and v ≤ q on U by rational squeezing (`nat_ratio_btwn`).
+
+`lean/TropicalBridge.lean` now derives **both** OpenAI statements, `oai_iterates` and `oai_extend`. Every OpenAI name is fully qualified, and `#check` confirms the propositions match OpenAI's up to the order of implicit arguments. (The first version of the bridge, commit 735ba341, wrote `Tropical.IsPrice` unqualified; that name exists in both namespaces. This version removes the ambiguity.) Standard axioms only.
+
+**So no theorem from OpenAI's `Tropical/Separation.lean` is needed any more anywhere in the price chain.**
 
 ## What would remain OpenAI-dependent after that
 
