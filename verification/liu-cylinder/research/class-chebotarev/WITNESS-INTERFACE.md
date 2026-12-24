@@ -33,3 +33,23 @@ Whether the residual class needs parity, other arithmetic structure, stronger li
 ## 4. Data points the comparison tabulated
 
 The nonnegative optimum from `support-leakage` is N for even w and 2N for odd w: 4, 4, 16, 16 at w = 1–4. The exact F₂ rank, which allows cancellation, is 2 at w = 1 and 4 at w = 2. At w = 2 the two coincide, so cancellation over F₂ buys nothing there. At w = 1 it halves the count. Whether F₂ cancellation helps at w ≥ 3 is open. A w = 3 search, with 8⁴ = 4096 entries, would need more symmetry reduction than the z3 runs used here.
+
+## 5. Two checks made on 24 December
+
+**(a) Parity tests reduce to exact separation under `Fit`'s normalization.** `RootedPrice.Fit` uses one common denominator 2^E with E = (A+9)w, integer coefficients |cᵢ| ≤ 2^{(2A+9)w}, Binary terms, modulus 2^{Aw} and error 2^{−Aw}. Clearing the denominator gives
+
+  |2^E·Y − Σ cᵢTᵢ − 2^{E+Aw}z| ≤ 2^{9w},
+
+so the integer error is up to 2^{9w}, not below 1. Take a mod-2^K test: ⟨f,Tᵢ⟩ ≡ 0 (mod 2^K) and ⟨f,Y⟩ odd.
+- If K ≤ E, the test says nothing about Y.
+- If K ≥ E+1, it blocks the fit once ‖f‖₁·2^{9w} < 2^E, i.e. ‖f‖₁ < 2^{Aw}. But then |⟨f,Tᵢ⟩| ≤ 2^{Aw+2w} < 2^{E+1}, so the congruence forces ⟨f,Tᵢ⟩ = 0 exactly.
+
+So under this normalization, parity tests give nothing beyond Nick's `Separation` (exact integer separators). In particular a lower bound on the exact F₂ four-cycle rank (2 and 4 at w = 1, 2) does **not** by itself give the obstruction. This is a statement about this normalization and this kind of test only. Any parity argument that works must use more structure than "f annihilates each Tᵢ modulo 2^K".
+
+**(b) The classical spectral points have no gap here.** A sum Σ Tⱼ is a restriction of the direct sum ⊕ Tⱼ, so every spectral point gives φ(Y) ≤ r·maxⱼ φ(Tⱼ).
+- **Quantum and support functionals:** F^θ(T) ≤ 2^{Σθₖ log dim Vₖ} = N for every tensor on four sites of dimension N, and F^θ(Y) = N because all four marginals of the crossing are maximally mixed. So they give r ≥ 1.
+- **Flattening ranks across a single cut:** the terms can reach N² across either cut. So they also give r ≥ 1, and the pair of cuts gives r ≥ 2.
+
+Hence a positive four-point gap needs a spectral point that tells the diagonal pairing from the edge pairings beyond local dimension. The only one known on this configuration is mean width, which is **[OpenAI]**'s Euclidean price theorem (Bryant–Tupper §6). This is scoped to the known families; Bryant–Tupper §7 leaves the general characterization open.
+
+**What this means for the spire.** The Dottie/quaternion geometry readily supplies Euclidean four-point configurations with gap √2−1 (the corners ±i, ±j). What is missing is not the geometry but **spectrality**: monotonicity of the induced diversity under the cylinder's arithmetic order. One direction of that is **[OpenAI]**'s `plane`, the other is the open converse in PRICE-CHAIN-MAP.md.

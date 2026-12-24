@@ -49,6 +49,8 @@ This is the tropical form of **Strassen's spectral theorem** (1988) and of **Fri
 
 **Consequence.** The tropical core of `of_prices`, and therefore of `nonTree`, is no longer an OpenAI theorem. What `nonTree` still takes from OpenAI is facts about OpenAI's arithmetic order: `Menu.compatible`, `coin_unit`, `coin_ne`, `Price.of_tropical` and `AsymptoticOrder.of_iterates`.
 
+**What `nonTree` still takes from OpenAI, measured.** The arithmetic-order facts all live in **[OpenAI]** `TensorPrice/Composition.lean` (605 lines: `Dominated.tx`, `AsymptoticOrder.of_sub`, `trans`, `mul_right`, `union`, `of_iterates`). That file builds on `Duality.lean`, `Tensor.lean`, `Tensor.Price`, `WireGeometry.Defs` and `Flat.Profile`. Together they are the splicing calculus for short dual tests. Re-proving them for Nick's own short-test order (`CylinderRelation.Tests`) is a real project, not a lemma. It is arithmetic, not Euclidean geometry, so it is classical in kind.
+
 **Second tropical theorem in the chain.** **[OpenAI]** `Tropical.Compatible.extend`, a tropical extension theorem of Hahn–Banach type (a price meeting prescribed values and upper bounds), is used at `TensorPrice/Extension.lean:199`, on the `extend_field` → `plane` route. It is also classical in type and is the next candidate. It does not affect `nonTree`.
 
 ## What would remain OpenAI-dependent after that
