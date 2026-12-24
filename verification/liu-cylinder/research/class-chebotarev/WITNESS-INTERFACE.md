@@ -26,6 +26,15 @@ Whether the residual class needs parity, other arithmetic structure, stronger li
 
 ## 3. Concrete leads
 
+0. **Two-sided tests** (`lean/TwoSided.lean`, standard axioms only). The test f(a,b,c,d) = F(a,c)·H(b,d) separates whenever:
+   - F and H are bounded;
+   - tr F ≠ 0 and tr H ≠ 0;
+   - Σ_{b,d} H(b,d)·M_j(F)(b,d) = 0 for every product j, where M_j(F) = Σ_{a,c} F(a,c)·T_j(a,·,c,·).
+
+   Its pairing with the target is tr F · tr H (`target_pairing`), and its height is max|F|·max|H| (`two_sided`). Nick's `project` lift is the rank-one case H(b,d) = g(b)·[d=q] (`lift_is_two_sided`). `project` needs g to kill all N·r columns of `joint`. The two-sided test needs only **r** linear conditions on N² unknowns.
+
+   The obstacle that remains is *avoidance*: a small H in that kernel must have nonzero trace. Generic Siegel-type arguments give heights like N^{O(r)}. Blocking needs readings whose integer structure hides the identity (for example, the blind product blocks every F supported on the diagonal). So the question becomes whether four-cycle products can build such blocking lattices for every F.
+
 1. **Polynomial-height projections on dense lists** (directly usable with `project`). Search the adversarial lists in `experiments/2026-12-14` for F with entries up to N^B (B = 1, 2), tr F ≠ 0, and 2·dim(joint t F) ≤ N. *Success* gives an explicit witness through an existing theorem. *Failure* at small B is evidence only.
 2. **θ-weighted flattenings** (quantum functionals F_θ) as further projection families beyond the unit-bounded contrasts.
 3. **A mod-2^k analogue of a spectral point** with a strict four-point gap, which would be the arithmetic form of question E. Our exact F₂ ranks (2 and 4 at w = 1, 2) are its smallest shadow.
