@@ -1,0 +1,48 @@
+# Two-H-term kernel bound: small-n evidence and what each open class actually needs (24 December)
+
+**Question.** Let K(M1,N1,M2,N2) = {V : V^T = M1 V N1 + M2 V N2}, over F2, with n x n matrices.
+Is dim K <= n(n+1)/2? At n = 8 that is dim K <= 36, the two-term analogue of lemma (ii).
+
+## Exhaustive and random checks (`hterm2_small.py`)
+
+Reductions used:
+- **Gauge.** V = A W B maps M to B^{-T} M A and N to B N A^{-T}.
+- **Term swap.**
+- **Symmetry.** (M,N) -> (N^T, M^T), since U = V^T satisfies an equation of the same form.
+
+So WLOG M1 = I_r (+) 0, and r is the maximal rank among the four matrices. At r = n the stabiliser acts on N1 by
+similarity.
+
+| n | coverage | max dim K | n(n+1)/2 |
+|---|---|---|---|
+| 2 | all 65,536 tuples | 3 | 3 |
+| 3 | r = 3: N1 over all 14 similarity classes, M2 and N2 free (3.7M) | 6 | 6 |
+| 3 | r = 2: all others of rank <= 2 (40.7M) | 4 | 6 |
+| 3 | r = 1 (125K) | 2 | 6 |
+| 4 | 40K random, uniform and low-rank-biased | 10 | 10 |
+
+**Result.** The conjecture holds for all n <= 3 over F2 (complete case split) and is attained at n = 4. It stays
+**unproved at n = 8**.
+
+## Sharpening: the open classes need much less than 36
+
+A class with exactly two H terms is excluded once rank_{14|23}(X - H1 - H2) > R. Here R is the {14}|{23} rank
+budget of the other terms: 16 per (2,1), 4 per (1,2) and 1 per V. Equivalently, it is excluded once
+dim K < 64 - R. A class with two V terms is handled through its mirror.
+
+| class | via | R | dim K bound that closes it |
+|---|---|---|---|
+| (2,0,2,3) | as is | 11 | <= 52 |
+| (2,0,3,2) | as is | 14 | <= 49 |
+| (1,4,0,2) | mirror (2,0,4,1) | 17 | <= 46 |
+| (2,1,0,4) | as is | 20 | <= 43 |
+| (0,5,0,2) | mirror (2,0,5,0) | 20 | <= 43 |
+| (2,1,1,3) | as is | 23 | <= 40 |
+| (2,1,2,2) | as is | 26 | <= 37 |
+
+So the full 36 is needed nowhere. A proof of dim K <= 52 for two H terms would already close (2,0,2,3); <= 43
+would close four classes.
+
+**Easy partial bound.** K lies inside {V : V^T - M1 V N1 in M2 F N2}, so by (ii),
+dim K <= 36 + min(rk M1 * rk N1, rk M2 * rk N2). This closes nothing when all four matrices have high rank. The hard
+case is all four invertible.

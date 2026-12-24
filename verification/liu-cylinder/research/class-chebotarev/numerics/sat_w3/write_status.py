@@ -28,6 +28,8 @@ def lemma_txt(r):
     for x in r['lemma']:
         if x['reason'] == 'substitution lemma':
             parts.append(f"subst ({x['orientation']}, restrict={x['restrict']}, m={x['m']}: {x['lhs']} > {x['dimW_bound']})")
+        elif x['reason'].startswith('pencil lemma'):
+            parts.append(f"pencil lemma, two H ({x['orient']}, m={x['m']}: {x['lhs']} > {x['W']})")
         else:
             parts.append(f"{x['reason']} ({x['have']} < 28)")
     return '; '.join(parts)
@@ -153,12 +155,42 @@ M, M', K(M,M') = {{V : V^T = M V M'}} has dim <= 36. Over F3 the term is V^T - M
 
 **Classes resting on (ii) alone:** (0,6,0,1) [mirror], (1,0,4,2), (1,0,5,1), (1,1,0,5), (1,1,1,4), (1,1,2,3).
 
+### (iii) Pencil lemma for two H terms: PROVED, any field (24 December)
+
+**Statement.** For any two H terms, rank_{{14|23}}(X - H1 - H2) >= 16; equivalently
+dim{{V : V^T = M1 V N1 + M2 V N2}} <= 48. More generally, in the setting of (i) with exactly two H terms in group A,
+the two H terms together add only m to dim Z_Q, not 2m.
+
+**Proof.**
+1. Ranks do not change under field extension, so work over the algebraic closure.
+2. The two H terms put their rows in Z = N1^T Q + N2^T Q (proof of (i), step 2). The claim is that for every m
+   some m-dim Q has dim(A Q + B Q) <= m, where (A, B) = (N1^T, N2^T). Take the Kronecker canonical form of the
+   pencil.
+   - On a regular Jordan block (A = I, B = J, or A = N nilpotent, B = I), a prefix of the chain is invariant, so
+     z = m there.
+   - On an L_eps block, a prefix of length j <= eps has z = j, and the full block has z = eps = m - 1.
+   - On an L_eta^T block, a prefix has z = m + 1.
+   - Since the pencil is square, #L = #L^T. Take whole L blocks first, then regular flags, then prefixes of the
+     L^T blocks (at most one prefix per L^T block). Each surplus +1 is paid for by a whole L block's -1. So every
+     m from 0 to 8 is reached with z <= m.
+3. Apply (i), step 4: rank >= m(8 - z) >= m(8 - m) = 16 at m = 4. With (2,1) terms also in group A, use
+   z <= m + 2 min(4, 2m) per (2,1) term.
+
+**Checks.**
+- `hterm2_small.py`: the two-term kernel never exceeds n(n+1)/2 for n <= 3 (exhaustive case split) or in random
+  n = 4, 5, 6 tests. At n = 8, 40,000 random and low-rank tuples give max dim 36 <= 48.
+- The general bound n^2 - floor(n^2/4) is consistent with the exhaustive n = 2, 3 maxima (3 <= 3, 6 <= 7).
+
+**Classes it closes:** (2,0,2,3) (rank budget 8 + 3 = 11 < 16) and (2,0,3,2) (12 + 2 = 14 < 16).
+See `HTERM2-SMALL.md` for what each remaining two-H class would need.
+
 **Not proved (heuristic only):** `hterm2_probe.py` searched two H terms, V^T = M1 V N1 + M2 V N2, and found
 nothing above dim 36 in 1500 random and structured samples. Four 8-minute bit-flip hill-climbs (`hterm2_climb.py`)
 found at most {climb} (the value 36 of a single H term is a local optimum they do not reach). If two H terms also
 satisfied dim <= 36,
-(2,0,2,3), (2,0,3,2), (2,1,0,4), (2,1,1,3), (2,1,2,2), (0,5,0,2) and (1,4,0,2) would close. **This is unproved and
-nothing here relies on it.**
+(2,1,0,4), (2,1,1,3), (2,1,2,2), (0,5,0,2) and (1,4,0,2) would close. ((2,0,2,3) and (2,0,3,2), once on this list, are
+now closed by (iii).) Weaker bounds suffice class by class; see `HTERM2-SMALL.md`. **This is unproved and nothing
+here relies on it.**
 
 ## Solver settings
 

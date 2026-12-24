@@ -18,3 +18,9 @@ From `PRICE-CHAIN-MAP.md` and the chain walks:
   - SPEC points to the clean-room tropical file (Theorems C, E, I, A) as the tool for max-plus duality. `of_prices` (prices ⇒ order) is a spectral-theorem statement, so a Strassen–Fritz duality is the natural route regardless. The tropical file is our own clean-room work.
   - The literature list is the standard one for asymptotic spectra.
 - **Interface import.** The implementer imports `Schanuel.TensorPrice.Mask`, which also brings OpenAI's theorems into scope. Independence is enforced by rules (no OAI theorem references, `simp only`, no library search) and by a dependency audit afterwards. In the audit, only definitions, structures, constructors, projections, equation lemmas and the 34 embedded proofs are allowed.
+
+## Implementer's provenance report (status 3, 24 December about 09:45)
+
+- **Outside context seen.** Copies of Nick's recent chat messages (at spawn and later) and the auto-memory index lines. They carried no proof content for these targets, and the implementer used none of them.
+- **Folders listed.** It listed folder names in `L37` once, to find the checker. It also listed the `cleanroom-tropical` folder and opened only `CleanTropical.lean` and its NOTES.md, as allowed.
+- **Progress.** 22 of 23 targets proved. The coordinator independently audited a snapshot: 54 OpenAI references, all definitions, fields or embedded proofs, and no OpenAI theorem.

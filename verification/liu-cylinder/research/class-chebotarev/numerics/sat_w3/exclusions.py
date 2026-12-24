@@ -47,6 +47,18 @@ for mix in enumerate_7():
         why.append(dict(reason='H-kernel bound', need=28, have=16 * b + 4 * c + d))
     if d == 1 and 16 * c + 4 * b + a < 28:
         why.append(dict(reason='H-kernel bound (mirror, V term)', need=28, have=16 * c + 4 * b + a))
+    # (iii) pencil lemma: exactly two H terms (or two V terms, via the mirror). Q is adapted to the pencil
+    # (N1^T, N2^T) over the algebraic closure, so the two H terms add <= m to z jointly. (2,1) terms add
+    # <= 2 min(4, 2m); (1,2) terms add <= 4 and V terms <= 1 to W.  Excluded iff m (8 - z) > W for some m.
+    for orient, (h, x21, x12, v) in (('as-is', (a, b, c, d)), ('mirror', (d, c, b, a))):
+        if h != 2:
+            continue
+        for m in range(1, 9):
+            z = min(8, m + x21 * 2 * min(4, 2 * m))
+            W = 4 * x12 + v
+            if m * (8 - z) > W:
+                why.append(dict(reason='pencil lemma (two H)', orient=orient, m=m, lhs=m * (8 - z), W=W))
+                break
     res[str(mix)] = why
 excl = [k for k, v in res.items() if v]
 print(len(excl), 'excluded:', excl)

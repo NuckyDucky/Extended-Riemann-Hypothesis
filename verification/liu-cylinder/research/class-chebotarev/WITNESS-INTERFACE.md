@@ -187,3 +187,9 @@ Data: `numerics/sat_w3/` (`STATUS.md`, `results/summary_r7_f2.json`, and the enc
 **What would close more.** A two-H-term version of (ii) would close seven more classes: (2,0,2,3), (2,0,3,2), (2,1,0,4), (2,1,1,3), (2,1,2,2), (0,5,0,2) and (1,4,0,2). Random and hill-climb searches found at most dimension 25 for two H terms, but this is **unproved** and nothing relies on it.
 
 **Reading.** Whether r(X₃) ≤ 7 over F₂ remains open. A decomposition with fewer terms pads with zero terms to 7, so this one question covers every r ≤ 7. Only r(X₃) ≤ 8 is known; this run gives no lower bound beyond excluding the 13 closed classes. The sub-2^w question at w = 3 is therefore not settled by computation. The positive-control failure says a stronger encoding or a proof is needed, not more solver time.
+
+**Later the same day: a third lemma (pencil lemma for two H terms; `numerics/sat_w3/STATUS.md` §(iii)).** For any two H terms, rank_{14|23}(X₃ − H₁ − H₂) ≥ 16. The proof works over the algebraic closure:
+- Take the Kronecker form of the pencil (N₁ᵀ, N₂ᵀ). It gives, for every m, an m-dimensional Q with dim(N₁ᵀQ + N₂ᵀQ) ≤ m.
+- The substitution count then gives rank ≥ m(8 − m) = 16.
+
+This closes (2,0,2,3) and (2,0,3,2). **15 of 35 classes are now closed and 20 remain open.** The question r(X₃) ≤ 7 is still open. Small-n exhaustion supports the stronger conjecture dim K ≤ n(n+1)/2 for two H terms (`HTERM2-SMALL.md`).
