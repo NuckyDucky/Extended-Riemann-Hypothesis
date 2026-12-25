@@ -26,6 +26,7 @@ For a Galois field K, the fixed-J margin guard sits between two zero-free strips
 | ZF ⇒ class bound, identity class and ℚ | ζ_K ≠ 0 on Re s > β ⇒ θ_1(x) = x/d + O(x^t), every t > β | VERIFIED: `classBound_one` with the project's `GreenGrid.mass_bound` and `FieldPolynomial.growth` |
 | ZF ⇒ class bound, g ≠ 1 | the same for every Frobenius class | WRITTEN (classical: Deuring + explicit formula), not formalized |
 | class bounds ⇒ guard (Theorem R) | ClassBound K g⁻¹ β for each tested g, with β < reverseCut J = 1/2 + 25/(J+49) ⇒ `MarginGuard K J use` | VERIFIED: `LadderReverse.margin_of_class_bounds` |
+| class bounds ⇒ Route B input (25 Dec) | ∀ε>0, ∀g ∈ G′∖{1}: ClassBound K g⁻¹ (1/2+ε) ⇒ `NoDerivedExcess K` (verbatim copy of `CommutatorComparison.NoDerivedExcess`), with q = 2. Uses that `fails_late` is eventual in s.b and `Scale.large = comap b atTop`; identity class not needed | VERIFIED: `LadderReverse.noDerivedExcess_of_classBounds` (`LadderRouteB.lean`; trace `LadderRouteBTrace.lean` → `LadderRouteB-names.txt`: 169 project constants, OAI modules only Primes.{Band,Dirichlet,Excess,Frob,Scale} and Place definitions, 0 forbidden names, Mathlib `RiemannHypothesis` not reached) |
 | guard pair ⇒ ZF | `MarginGuard ℚ J (·=1)` ∧ `MarginGuard K J (·≠1)` ⇒ ζ_K ≠ 0 on Re s > cutoff J = 1/2 + 51/(2J+100) | VERIFIED: `LadderLink.margin_clear` |
 
 At J = 100000 the two thresholds are 0.500249878 and 0.500254873. The gap is under 1/(2J) (`gap`, VERIFIED).
