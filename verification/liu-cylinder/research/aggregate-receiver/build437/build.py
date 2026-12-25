@@ -23,7 +23,9 @@ for m in order:
     s = status[m]; rel = Path(*m.split('.'))
     obj = LIB/rel.with_suffix('.olean')
     if obj.is_file(): print('skip (built)', m, flush=True); continue
-    if s['kind'] == 'oai': data = Path(s['path']).read_bytes()
+    patch = HERE/'patches'/(m + '.lean')
+    if patch.is_file(): data = patch.read_bytes()
+    elif s['kind'] == 'oai': data = Path(s['path']).read_bytes()
     else: data = subprocess.run(['git','-C',str(REPO),'show','HEAD:'+s['path']],capture_output=True).stdout
     src = LIB/rel.with_suffix('.lean'); src.parent.mkdir(parents=True, exist_ok=True); src.write_bytes(data)
     t = time.monotonic()
@@ -35,5 +37,5 @@ for m in order:
     print(f"{'FAILED' if bad else 'ok'} {m} {time.monotonic()-t:.0f}s sha={hashlib.sha256(data).hexdigest()[:12]}", flush=True)
     if bad:
         for f in obj.parent.glob(obj.name + '*'): f.unlink()
-        print(out[-2500:], flush=True); sys.exit(1)
+        sys.stdout.buffer.write(out[-2500:].encode('utf-8')); sys.exit(1)
 print('all built', flush=True)

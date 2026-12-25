@@ -1,0 +1,19 @@
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Log.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Log.lean
+@@ -4,6 +4,7 @@
+ public import OAI.NumberTheory.Transcendence.Arith.Place.Padic
+ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Exp
+ import Mathlib.NumberTheory.Padics.RingHoms
++import Mathlib.Data.Nat.PadicValNat
+ 
+ /-!
+ # Logarithms at finite places
+@@ -365,7 +366,7 @@
+   have he : (nsmulAddMonoidHom n).range = f.ker := by
+     have hd : (n : ℤ_[p]).valuation = m := by
+       rw [← Int.ofNat_inj, ← PadicInt.valuation_coe, PadicInt.coe_natCast,
+-        Padic.valuation_natCast]
++        Padic.valuation_natCast, show m = multiplicity p n from Nat.padicValNat_def]
+     ext x
+     change _ ↔ x ∈ RingHom.ker (PadicInt.toZModPow m)
+     rw [PadicInt.ker_toZModPow, Ideal.mem_span_singleton]

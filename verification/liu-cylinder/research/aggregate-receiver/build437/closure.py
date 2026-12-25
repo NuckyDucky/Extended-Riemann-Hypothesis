@@ -4,7 +4,7 @@ from pathlib import Path
 H = Path.home()
 REPO = H/'ERH-Local/L37/revision-work'
 OAI_SRC = H/'ERH-Local/RESULTS/erh-verification-20261212/external-comparison/original/lean'
-LIBS = [H/'ERH-Local/L37/port-source/work', H/'ERH-Local/L37/day19/unified20/lib']
+LIBS = [Path(__file__).resolve().parent/'lib', H/'ERH-Local/L37/port-source/work', H/'ERH-Local/L37/day19/unified20/lib']
 PKG = H/'ERH-Local/L37/stable/.lake/packages'
 HASH437 = b'8ace68f13a4e75a6379035dc8cb6366221ca8c1d'
 files = subprocess.run(['git','-C',str(REPO),'ls-tree','-r','HEAD','--name-only'],capture_output=True,text=True).stdout.split()

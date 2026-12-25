@@ -29,7 +29,7 @@ Check: Lean 4.37.0 with the shared Mathlib and `unified20/lib`. Standard axioms 
 | `orderIdentity_of_baseRH` | `BaseRH K ⇒ OrderIdentity K`: `sum_eq_order` re-proved with RH for the abelian base `K^{[G,G]}` as an explicit hypothesis, in place of the pinned `alpoge_base_rh` | VERIFIED |
 | `zero_free_of_aggregate_base` | `FrobAnalytic K ∧ BaseRH K ∧ AggregateNoExcess K ⇒` no zero of ζ_K with 1/2 < Re z < 1 | VERIFIED |
 
-`BaseRH K` is `DedekindZetaRH (base K)` with `IsDedekindZeta` unfolded, so the pin's `alpoge_base_rh` inhabits it unchanged. Two hypotheses remain: `FrobAnalytic K` (OpenAI's `frobAnalytic`; its class field theory closure of 48 modules is not built for 4.37), and `BaseRH K` (the abelian layer).
+`BaseRH K` is `DedekindZetaRH (base K)` with `IsDedekindZeta` unfolded, so the pin's `alpoge_base_rh` inhabits it unchanged. `FrobAnalytic K` is discharged by `FrobDischarge.lean` (below). One hypothesis remains: `BaseRH K`, the abelian layer.
 
 The modules this needed had no Lean 4.37 objects and were built here. Sources, hashes and the build method are in `BUILD437.md` and `build437/`. The OpenAI sources compiled with no edits.
 
@@ -42,3 +42,16 @@ Trace (`AggregateReceiverTrace.lean` writes `AggregateReceiver-names.txt`):
 - `aggregate_excess`: 63 project constants. OpenAI modules Primes.{Band, Dirichlet, DirichletAPI, Round.Statement, Scale}.
 - `zero_free_of_aggregate`: 150 project constants. Adds DedekindZeta, Primes.Frob and the Place definitions.
 - Both: 0 forbidden names, and Mathlib `RiemannHypothesis` is not reached.
+
+## `FrobAnalytic` discharged (`FrobDischarge.lean`)
+
+| Result | Statement | Status |
+|---|---|---|
+| `zero_free_of_aggregate_galois` | For a Galois `K : IntermediateField ℚ ℂ`: `BaseRH K ∧ AggregateNoExcess K ⇒` no zero of ζ_K with 1/2 < Re z < 1 | VERIFIED |
+
+OpenAI's `frobAnalytic` needed 48 further modules (class field theory, Hecke characters, Chebotarev). They were built here for Lean 4.37. Eight OpenAI files needed local proof repairs for current Mathlib, with no statement changed; each is published as a diff in `build437/patch-diffs/` and summarized in `BUILD437.md`. Its class field theory input `CFT.Reciprocity` comes from OpenAI's proved `classFieldTheory`, not from an axiom.
+
+Trace (`FrobDischargeTrace.lean` writes `FrobDischarge-names.txt`):
+- 3,632 project constants in 156 modules, of which 147 are OpenAI modules.
+- 0 forbidden names, and Mathlib `RiemannHypothesis` is not reached.
+- Standard axioms only.

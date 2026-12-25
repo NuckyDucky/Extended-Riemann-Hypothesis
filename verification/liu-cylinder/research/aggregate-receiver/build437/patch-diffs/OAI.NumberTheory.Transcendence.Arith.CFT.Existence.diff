@@ -1,0 +1,28 @@
+--- a/OAI/NumberTheory/Transcendence/Arith/CFT/Existence.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/CFT/Existence.lean
+@@ -12,6 +12,7 @@
+ import OAI.NumberTheory.Transcendence.Arith.Place.BaseField
+ import OAI.NumberTheory.Transcendence.Arith.Place.Log
+ import OAI.NumberTheory.Transcendence.Arith.SUnitDirichlet
++import Mathlib.Data.Nat.PadicValNat
+ 
+ /-!
+ # Existence theorem via the Kummer case
+@@ -74,7 +75,7 @@
+   have : Fact v.resPrime.val.Prime := ⟨v.resPrime.property⟩
+   have he := (show PPlace K v.resPrime.val from ⟨v,rfl⟩).abv_ratCast (n : ℚ)
+   rw [Rat.cast_natCast, Rat.cast_natCast, Padic.norm_eq_zpow_neg_valuation
+-    (Nat.cast_ne_zero.mpr (NeZero.ne n)), Padic.valuation_natCast,
++    (Nat.cast_ne_zero.mpr (NeZero.ne n)), Padic.valuation_natCast, ← Nat.padicValNat_def,
+     zpow_neg, zpow_natCast] at he
+   exact he
+ 
+@@ -110,7 +111,7 @@
+   rcases v with v | v
+   · exact (hv (inf_mem_places _)).elim
+   have : ¬ v.resPrime.val ∣ n := fun h => hv ((fin_mem_places v).mpr (hn h))
+-  rw [fin_abv, padicValNat.eq_zero_of_not_dvd this, pow_zero, inv_one, one_pow]
++  rw [fin_abv, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd this, pow_zero, inv_one, one_pow]
+ 
+ variable (K s) in
+ abbrev Locals := (v : places K s) → v.val.Completionˣ
