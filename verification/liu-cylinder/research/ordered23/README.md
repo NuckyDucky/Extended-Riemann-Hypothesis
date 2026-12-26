@@ -2,6 +2,8 @@
 
 Nick proposed keeping a family of imaginary structures and moving a third factor with the ordered pair. Carl (OpenAI Codex) developed and checked the following specialization with Nick. The arithmetic test uses Lean 4.37.0 and the repository's pinned Mathlib. It has no dependency on OpenAI's ERH proof.
 
+See the [orientation and price map](HiddenMap.md) for the exact single-output gain, successive readings, the binary limitation and a sufficient mirror comparison. The new supplement has 11 additional local Lean files including its audit driver. The independent arithmetic scope now includes 14 modules.
+
 ## What the test measures
 
 For the roots of $X^3-X-1$, the ordered quaternion products on the two cyclic shifts have real parts $-9$ and $9$. The frame, the normal and both readings appear in [OrderedRead](OrderedRead.lean). [Family](Family.lean) checks that simultaneous movement preserves multiplication. Squaring removes the orientation. The integer coordinate $B_n$ starts at $(0,0,1)$, while the Perrin trace $P_n$ starts at $(3,0,2)$. Both satisfy $s_{n+3}=s_{n+1}+s_n$. Use
