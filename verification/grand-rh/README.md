@@ -19,6 +19,8 @@ The input is the full von Mangoldt series, absolutely convergent near zero. The 
 
 [Energy.lean](Energy.lean) proves the finite prefix identity. [Tower.lean](Tower.lean) expands the character kernel and preserves positivity of quadratic forms. [DottieMajorant.lean](DottieMajorant.lean) gives elementary central-binomial estimates.
 
+[Nesting.lean](Nesting.lean) shows how each segment carries the incoming complex prefix sum forward and expresses stopped energy as a sum over pairs with weight $w(\max(n,m))-w(X)$. For nonnegative energies $U_k$ sampled at doubling depths $2^k$, the stack $\sum_k 4^{-k} U_k$ converges exactly when its partial sums share a bound at arbitrarily large depths. Lean does not establish an analytic implication from this stack to RH.
+
 For the cylinder criterion, the analytic estimates and the arbitrarily late score bound remain inputs to the RH implication. These files claim no proof of RH, a zero-free region or automorphy.
 
 See the [Lean 4.37 guide](../lean437/README.md) and the [grand-rh scope](../lean437/scopes/grand-rh.json).
