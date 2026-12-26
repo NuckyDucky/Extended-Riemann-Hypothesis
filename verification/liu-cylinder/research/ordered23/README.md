@@ -31,6 +31,8 @@ The code uses $t_p=k(p)+1$. Each denominator after removing $p^2$ is a monic qua
 
 [collision](TurnBasket.lean) gives a kernel-checked warning at $S=\{13,29\}$. With $t_{13}=1$, changing $t_{29}$ from 1 to 2 changes the exponent of 13 in the reduced numerator from 1 to 0. The theorem gives a choice, not a guarantee for arbitrary shifts. [increasing](TurnBasket.lean) makes each shifted denominator strictly larger than its positive numerator. This construction guarantees preservation only. A lower bound for residual mass and a price comparison remain separate tasks.
 
+The [local specialization](levels/README.md) covers the original tent levels at every center and threshold for $h\le 1/10$, with a separate proof for 2.
+
 The [comparison supplement](comparison/README.md) documents the local Lean results on admissibility and normalized gain. Its upstream dependencies are outside the arithmetic CI scope.
 
 ## Replay and tests
@@ -42,4 +44,4 @@ python3 verification/lean437/check.py ordered23 --plan
 python3 verification/lean437/check.py ordered23 --package-root "$ERH_LEAN437_ROOT" --out .lake/ordered23-fresh
 ```
 
-[TurnCases](TurnCases.lean) includes the kernel proof at 13 and a separate executable regression. The latter scans 1,228 unramified primes through 10,000. It compares the two recurrences with a direct root search, then checks five shift depths per prime. It finds 408 no-root primes and one extra valuation at 13. The numerical checks contribute no axioms to the proofs. The local clean replay checked 220 declarations across eleven modules including 108 public theorems. See [the replay code](../../ReplayLiu.lean). A distribution estimate, product-formula price and ERH remain outside this scope.
+[TurnCases](TurnCases.lean) includes the kernel proof at 13 and a separate executable regression. The latter scans 1,228 unramified primes through 10,000. It compares the two recurrences with a direct root search, then checks five shift depths per prime. It finds 408 no-root primes and one extra valuation at 13. The numerical checks contribute no axioms to the proofs. [TurnSweep](TurnSweep.lean) tests every nonempty subset of $\{13,29,31,41,47,71,73,127\}$ meeting the size condition. It tries positive shifts in order, multiplies the raw fractions and checks the actual reduced numerator and denominator against the residual product. The expected counts are 247 products and 967 row choices. Of those choices, 114 pass over the first candidate. There are 178 pairs of a product and a selected prime dividing its reduced numerator. These are repeated subsets of eight primes and carry no statistical inference. See [the replay code](../../ReplayLiu.lean). A distribution estimate, product-formula price and ERH remain outside this scope.
