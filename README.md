@@ -6,6 +6,12 @@
 
 [Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Explore the 18 crossings](verification/liu-cylinder/research/hankel/HelixTorus.md) · [One color remembers π](verification/liu-cylinder/research/hankel/HelixColorPi.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
 
+## Grand Riemann Hypothesis
+
+[Prime cylinders for automorphic L-functions, 34-page preprint](docs/preprints/2026-12-26/PrimeCylinder.pdf) · [Source and review](docs/preprints/2026-12-26/README.md) · [Proofs and calculations](verification/grand-rh/README.md)
+
+I recover the coefficients from prime powers at every finite cutoff and compare the prices of preserving a late prime reading. The critical-line equivalences leave the arithmetic bounds open.
+
 ## Lean 4.37 revision
 
 [Check the project together](verification/combined-437/README.md#all-research-groups-together) · [Share the sources](verification/combined-437/README.md#share-a-small-source-archive) · [Choose one proof group](verification/lean437/README.md) · [Historical proofs](verification/combined-437/README.md#historical-proofs) · [GitHub Actions](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/lean-437.yml?query=branch%3A4.37.0-revision)

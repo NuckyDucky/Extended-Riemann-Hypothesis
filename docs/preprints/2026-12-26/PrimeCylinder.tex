@@ -1,0 +1,2199 @@
+% Nick Scott, 26 December 2026. Run pdflatex twice with shell escape disabled.
+\documentclass[11pt,twoside,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tgpagella}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,graphicx,xcolor}
+\usepackage[letterpaper,textwidth=437pt,textheight=650pt,centering,headheight=15pt,
+ headsep=14pt,footskip=27pt]{geometry}
+\usepackage{microtype,fancyhdr,enumitem}
+\usepackage[bookmarksnumbered,colorlinks=true,pdfencoding=auto]{hyperref}
+\definecolor{ink}{HTML}{132E42}
+\definecolor{sea}{HTML}{00665F}
+\definecolor{rust}{HTML}{98400D}
+\hypersetup{pdftitle={Prime cylinders for automorphic L-functions},
+ pdfauthor={Nick Scott},pdfsubject={Prime-power coordinates and critical-line criteria},
+ linkcolor=sea,urlcolor=sea,citecolor=rust}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\sffamily\bfseries\color{ink}\thepage}
+\fancyhead[LO]{\small\sffamily\color{ink}\nouppercase{\leftmark}}
+\fancyhead[RE]{\small\sffamily\color{ink}Nick Scott\quad / \quad Prime cylinders for automorphic \(L\)-functions}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad#1}{}}
+\renewcommand{\headrulewidth}{0.35pt}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{1.7pt plus .75pt minus .45pt}
+\setlength{\emergencystretch}{1.9em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\allowdisplaybreaks[2]
+\newtheoremstyle{result}{7pt}{5pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\D}{\mathbb D}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\om}{\omega}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\half}{\tfrac12}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ord}{\operatorname{ord}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\impl}[1]{\par\smallskip\noindent{\small\color{sea}\sffamily #1}\par\smallskip}
+\newcommand{\repo}{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis}
+\newcommand{\files}{\repo/blob/Grand-Riemann-Hypothesis/verification/grand-rh}
+\newcommand{\lean}[1]{\href{\files/#1.lean}{\texttt{#1.lean}}}
+\newcommand{\note}[1]{\href{\files/notes/#1.md}{\texttt{#1.md}}}
+\newcommand{\checkfile}[1]{\href{\files/checks/#1}{\texttt{#1}}}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{sea}ANALYTIC NUMBER THEORY\hfill RESEARCH PREPRINT\quad 26 DECEMBER 2026}
+\par\smallskip\hrule height .7pt\relax
+\vspace{18pt}
+\noindent{\fontsize{26}{30}\selectfont\bfseries\color{ink}
+Prime cylinders for automorphic\\[2pt] \(L\)-functions\par}
+\vspace{7pt}
+\noindent{\large\color{sea}Reversible coefficients and the cost of a late window\par}
+\vspace{12pt}
+\noindent{\large Nick Scott\par}
+\vspace{15pt}
+\noindent\textbf{Abstract.}
+I put a complex number at each address \((p,r)\), where \(p\) is a rational prime
+and \(r\ge1\). The entry is the coefficient of the formal negative logarithmic
+derivative at \(p^r\). I prove that this gives a bijection between normalized
+multiplicative functions and unrestricted arrays. It preserves exactly the
+information available at every finite cutoff. This makes it possible to change
+the function while keeping the same addresses, the same reconstruction rule
+and the same analytic test.
+
+I give two critical-line criteria. The first reads a Taylor series at \(s=2\).
+The second uses a finite block of Laguerre sums and permits unknown boundary
+poles. Its exponential growth rate measures the distance of the nearest
+right-hand strip zero in disk coordinates. A separate energy calculation
+identifies the maximum horizontal displacement under explicit-formula
+hypotheses. These reductions leave the arithmetic upper bounds open.
+
+For the cubic of discriminant \(-23\) and the symmetric powers of Ramanujan's
+\(\Delta\), I examine what is lost by reading only primes, only scalar traces,
+or only isolated intervals. A signed word can cost almost three times as much
+as another word and less than three tenths of one percent as much after
+self-convolution. I separate this saving from the cost of preserving an actual
+prime sum. I also give the optimal price for a recursive family of filters and
+bounds for a single subset of primes subject to two costs at once.
+
+\medskip
+\noindent\textbf{Scope of verification.}
+Lean checks the coordinate correspondence, classical disk equivalences,
+a conditional catalogue equivalence and specified finite identities.
+The finite-block and asymptotic arguments are written proofs. Reproducible
+integer enclosures cover the stated finite experiments. I do not prove RH,
+automorphy of a supplied catalogue or a uniform late-window bound.
+
+\vfill
+\noindent\textcolor{sea}{\rule{\linewidth}{.65pt}}\par
+\noindent{\small\sffamily\href{\repo/tree/Grand-Riemann-Hypothesis/verification/grand-rh}{Formal sources and numerical checks}
+\hfill\href{\repo/tree/Grand-Riemann-Hypothesis/docs/preprints/2026-12-26}{Manuscript and review record}}
+\clearpage
+\tableofcontents
+\medskip
+\noindent\textbf{How to read the prices.}
+The disk test prices absolute Taylor coefficients.
+The prime energy prices a running, complex sum.
+The matching cost prices the distance a signed count travels.
+The dictionary counts instructions. Each comparison below names the
+quantity it keeps fixed. A saving for one of these quantities transfers to
+another only through an inequality that connects the two.
+\clearpage
+
+\section{One set of addresses}\label{intro}
+
+At the address \((3,2)\) I read \(\log 3\) for both zeta and the nonprincipal
+character modulo four. At \((3,1)\) the two readings have opposite signs.
+At every address above 2 the character gives zero. Here is the complete
+comparison through 12, with each column divided by \(\log p\).
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\(p^r\)&2&3&4&5&7&8&9&11\\
+\midrule
+\(\zeta\)&1&1&1&1&1&1&1&1\\
+\(L(s,\chi_4)\)&0&\(-1\)&0&1&\(-1\)&0&1&\(-1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+There is no column for 12. Nevertheless I recover \(a(12)=a(4)a(3)\)
+in either row. For the first row the answer is 1. For the second it is 0.
+In Section~\ref{coordinates} I prove the same recovery statement at every
+cutoff, even when the prime powers do not follow from the first column at
+each prime.
+
+I call the array a \emph{prime cylinder}. Its base is the set \(\PP\) of
+rational primes, its height is the exponent \(r\), and its natural horizontal
+coordinate for analysis is \(y=r\log p\). A cutoff \(X\) retains exactly
+\(y\le\log X\). Several functions can occupy the same addresses, as different
+coordinates of a vector. The array retains labels. Sorting all the values
+by size would destroy the divisor information in this example.
+
+The critical-line question in this paper is pointwise. For a completed
+function \(\Lambda_F\) in unitary normalization, write
+\begin{equation}\label{line}
+ \mathrm{CL}(F)\quad\Longleftrightarrow\quad
+ 0<\Re s<1,\quad \Lambda_F(s)=0\quad\Longrightarrow\quad \Re s=\half .
+\end{equation}
+For the classical zeta and Dirichlet functions I can equivalently read the
+uncompleted function in the strip. For a general member I keep the completion
+in the definition. A gamma pole can cancel a zero of the finite part.
+For a form of weight \(k\) the finite part is evaluated in the classical
+variable \(s+(k-1)/2\). Thus \(\Delta\) has classical center \(6\).
+
+\subsection{Which part of a price can be shared?}
+For each fixed member \(F\) and each \(0<r<1\), the disk test asks for
+a constant \(C(F,r)\) bounding a nondecreasing sequence of finite sums.
+This is one formula for all ranks. An assertion with the single constant
+\(C(r)\) for every member would be stronger. Even when a family is
+countable, passing from one to the other requires bounds on the dependence
+on \(F\). The conductor, degree, local parameters and polar terms reappear
+when one tries to prove those bounds.
+
+A useful example already occurs without increasing the kind of local data.
+The product \(\zeta(s)^d\) has \(d\) identical local parameters at each
+prime. With the pole removed, its logarithmic derivative is exactly \(d\)
+times the one for \(\zeta\). Every positive absolute coefficient sum scales
+by \(d\), and every squared norm of the same reading scales by \(d^2\).
+This example concerns finite products. I do not count the product as a
+primitive cuspidal representation of rank \(d\).
+
+\subsection{The three questions I will keep separate}
+First I ask which functions determine a reversible array. This is a question
+about coefficients and finite products. Next I ask which infinite bounds
+are equivalent to a critical-line assertion. This step uses analytic
+continuation. Finally I ask what a projection costs when the original
+arithmetic reading is held fixed. The last restriction matters even in
+a one-dimensional example. Multiplying every coefficient by a small
+constant reduces a quadratic norm and changes the quantity being measured.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Input & Data or cylinder reading & Additional issue at the strip\\
+\midrule
+Zeta and Dirichlet & \(\log p\) and \(\chi(p)^r\log p\) &
+Bound the absolute Taylor sums.\\[3pt]
+Dedekind & Counts of ideals grouped by norm &
+Supply the continuation and analytic estimates for the chosen criterion.\\[3pt]
+Hecke & Coefficients stabilized from finite Euler products &
+Match the analytic normalization, including possible norm twists.\\[3pt]
+A newform or a symmetric power & Power sums from its local factors &
+Identify the factors, completion and analytic input for that member.\\[3pt]
+A standard catalogue & Any normalized multiplicative row of degree
+\(n[K:\Q]\) & Specify the catalogue and verify the hypotheses member by member.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the first line I prove equivalences with the corresponding Mathlib
+statements. In the remaining lines the distinction between a coefficient
+map and a theorem about zeros will be explicit.
+\section{Reversible prime-power coordinates}\label{coordinates}
+
+I can recover the entire coefficient sequence from the cylinder, including
+the composite indices, without using a convergence theorem. The statement
+uses the normalization \(a(1)=1\). Dropping that normalization would lose
+a scalar under logarithmic differentiation.
+
+For functions on the positive integers write
+\[
+ (a*b)(n)=\sum_{d\mid n} a(n/d)b(d),\qquad
+ Da(n)=a(n)\log n,\qquad e(n)=\one_{n=1}.
+\]
+Here \(D(a*b)=Da*b+a*Db\). The normalized functions are units for
+Dirichlet convolution, by the triangular recursion for an inverse.
+For such an \(a\) let
+\begin{equation}\label{cdef}
+ c=a^{-1}*Da,\qquad
+ c(n)=a(n)\log n-\!\!\sum_{\substack{d\mid n\\d<n}}a(n/d)c(d).
+\end{equation}
+In particular \(c(1)=0\). I reserve \(a^{-1}\) here for convolution
+inverse. The formal relation with analytic differentiation has a minus
+sign because \((n^{-s})'=-(\log n)n^{-s}\).
+
+\begin{theorem}[Recovery at a fixed cutoff]\label{bijection}
+The rule \(a\mapsto (c(p^r))_{p\in\PP,\,r\ge1}\) is a bijection from
+normalized complex multiplicative functions onto
+\(\C^{\PP\times\Z_{\ge1}}\). For any two such functions and any
+\(X\ge1\),
+\[
+  a(n)=b(n)\ \ (n\le X)
+ \quad\Longleftrightarrow\quad
+  c_a(p^r)=c_b(p^r)\ \ (p^r\le X).
+\]
+More generally a normalized function is multiplicative if and only if
+its \(c\) in \eqref{cdef} is supported on prime powers.
+\end{theorem}
+
+\begin{proof}
+Start with an arbitrary array and put \(c(n)=0\) at every missing
+index. There is just one normalized solution of \(a*c=Da\). For \(n>1\)
+compute
+\begin{equation}\label{decode}
+ a(n)=\frac1{\log n}\sum_{\substack{d\mid n\\d<n}}a(d)c(n/d).
+\end{equation}
+To check multiplicativity, take coprime \(u,v>1\) and induct on \(uv\).
+Every prime power dividing \(uv\) divides exactly one of the two factors.
+The terms with \(p^r\mid u\) in \(Da(uv)\) therefore sum to
+\[
+ \sum_{p^r\mid u} a(u/p^r)a(v)c(p^r)=a(v)Da(u).
+\]
+The induction step applies to \(uv/p^r<uv\). The other terms give
+\(a(u)Da(v)\), so division by \(\log(uv)\) proves the claim. If one
+factor equals 1 the claim is the normalization.
+
+Conversely, suppose \(a\) is multiplicative. Restrict its actual
+\(c\) to prime powers, zero out the other values and solve
+\eqref{decode} for \(b\). At \(p^r\) the recursion uses just 1 and
+powers of \(p\), so \(b(p^r)=a(p^r)\) by induction on \(r\).
+Both functions are multiplicative. Thus \(b=a\), and uniqueness of
+the convolution solution forces all omitted values of \(c\) to vanish.
+This also proves both inverse identities. Finally, each of
+\eqref{cdef} and \eqref{decode} uses only divisors of its current index.
+Induction proves the asserted cutoff equivalence in both directions.
+\end{proof}
+\impl{Formal proofs in \lean{PrimeSupport}, \lean{EulerWords} and
+\lean{CatalogueMap}. The Lean address \((p,k)\) means \(p^{k+1}\).
+Arithmetic functions in Lean have an extra value zero at index zero.}
+
+\subsection{What an Euler factor writes}
+Let \(A_p(x)=\sum_{r\ge0}a(p^r)x^r\) and write \(x\) as a formal
+variable. At the prime \(p\), \eqref{cdef} says
+\begin{equation}\label{localderiv}
+ \sum_{r\ge1} c(p^r)x^r=(\log p)\,\frac{xA_p'(x)}{A_p(x)}.
+\end{equation}
+When \(A_p(x)\prod_{i=1}^{d_p}(1-\alpha_{p,i}x)=1\),
+formal differentiation and the geometric series give
+\begin{equation}\label{powers}
+ c(p^r)=\log p\sum_{i=1}^{d_p}\alpha_{p,i}^{\,r}.
+\end{equation}
+This computation is valid with repetitions, for an empty local list,
+or for a factor of smaller degree at a ramified prime. There is no
+bound on \(\lvert\alpha_{p,i}\rvert\) in the calculation.
+\lean{GenericPower} proves the local identity given the indicated
+factorization.
+
+At degree two write \(t=\alpha+\beta\), \(d=\alpha\beta\).
+Then \(a(p^2)=t^2-d\), whereas \(c(p^2)/\log p=t^2-2d\).
+The distinction costs one determinant at the second level.
+In fact \(v_r=c(p^r)/\log p\) is given by \(v_0=2,\ v_1=t\)
+and \(v_{r+2}=t v_{r+1}-d v_r\). The pair \((t,d)\) determines
+every local power sum. If \(d\) is already known, introducing two
+ordered eigenvalue labels gives no extra scalar power-sum information.
+
+\begin{proposition}[Products and quotients]\label{products}
+For normalized \(a,b\),
+\(c_{a*b}=c_a+c_b\) and \(c_{a^{-1}}=-c_a\).
+At every cutoff these identities are finite identities.
+\end{proposition}
+\begin{proof}
+Apply the product rule for \(D\) and multiply by the convolution
+inverse of the product. Apply the result to \(a*a^{-1}=e\).
+\end{proof}
+A finite product of functions holomorphic in the strip has the union
+of their zero sets. A quotient can cancel zeros. The sign change in
+Proposition~\ref{products} records the corresponding danger if a signed
+combination of channels is used to test a whole family.
+
+\section{From fields and forms to one cylinder}\label{examples}
+
+A prime ideal of norm \(p^f\) begins at height \(f\). This simple
+indexing rule lets different number fields share the same base. It
+also explains why ignoring all higher levels of a rational prime
+can remove an entire prime ideal.
+
+\subsection{Characters and ideal counts}
+For a completely multiplicative \(b\) with \(b(1)=1\) let
+\(\Lambda_{\rm ar}\) denote the von Mangoldt function. Then
+\[
+ (b*(b\Lambda_{\rm ar}))(n)
+   =b(n)\sum_{d\mid n}\Lambda_{\rm ar}(d)=b(n)\log n.
+\]
+Consequently \(c(n)=b(n)\Lambda_{\rm ar}(n)\). This includes zeros
+of the character at primes dividing the modulus. The constant function
+1 and every Dirichlet character are covered by \lean{FamilyInputs}.
+
+Let \(K\) be a number field with ring of integers \(\mathcal O_K\).
+For a multiplicative ideal weight \(\psi\) induced by a monoid
+homomorphism on nonzero integral ideals, put
+\[
+ a_{K,\psi}(n)=\sum_{N\mathfrak a=n}\psi(\mathfrak a).
+\]
+The norm fibers are finite. If \((u,v)=1\), multiplication is a
+bijection between the product of the two norm fibers and the fiber
+over \(uv\). Indeed, in an ideal of norm \(uv\), collect the prime
+ideal factors above the rational primes dividing \(u\). Their product
+has norm \(u\) by uniqueness of rational factorization. The complementary
+product has norm \(v\). This is the unique possible inverse. Multiplying
+the weights proves multiplicativity and the unit ideal gives the
+normalization.
+
+In particular \(\psi=1\) gives the coefficients of \(\zeta_K\).
+Equality of ideal counts through \(X\) for two fields is equivalent to
+equality of their arrays through \(X\). I am comparing the counts, so
+this test carries no implication that the two fields are isomorphic.
+\lean{FieldInputs} proves the norm-fiber construction and recovery of
+the Dedekind series in Mathlib, using the coprime norm lemma cited in
+the source manifest. In this formalization the weight is defined on all
+ideals. A weight on nonzero ideals can be extended by zero at the zero ideal.
+
+\subsection{The contribution of a finite place}
+For a place \(v\mid p\), put \(q_v=p^{f_v}\). A local factor
+\(\prod_i(1-\alpha_{v,i}q_v^{-s})^{-1}\) gives a formal factor
+\(\prod_i(1-\alpha_{v,i}x^{f_v})^{-1}\) at \(x=p^{-s}\).
+Equation~\eqref{localderiv} now gives
+\begin{equation}\label{group}
+ c(p^k)=\log p\sum_{\substack{v\mid p\\ f_v\mid k}}
+                 f_v\sum_i\alpha_{v,i}^{\,k/f_v}.
+\end{equation}
+The factor \(f_v\) comes from differentiating \(x^{f_v}\).
+For the Dedekind factor there is one parameter 1 at every prime
+ideal. An inert prime in a cubic contributes \(0,0,3\log p\) at its
+first three levels. A completely split prime contributes \(3\log p\)
+at every level. Equality at the third level does not imply equality
+at the first.
+
+For a Hecke character I also have a direct route through the formal
+Euler product in Mathlib. The cardinality of the residue field of the
+completed local integer ring equals the ideal norm. It is a prime
+power. A local series with constant coefficient 1 supported at the
+powers of this norm gives a multiplicative arithmetic function. For
+fixed \(X\) only finitely many places have \(q_v\le X\). All other
+factors agree with the convolution unit through \(X\). Thus some
+finite set \(S_X\) suffices for the whole prefix, and \emph{every}
+finite enlargement of \(S_X\) gives that same prefix. Applying
+Theorem~\ref{bijection} gives the identical stabilization for the
+cylinder entries.
+
+\impl{\lean{HeckeInputs} proves multiplicativity, finite stabilization
+and recovery of the Hecke series. It works directly with that formal
+product. The ideal-weight formula above is a separate construction.}
+The statement that recovered series agree is a coefficient statement.
+Existence of a continuation still enters the Dedekind and Hecke
+critical-line goals. The possible pole of a unitary norm twist can
+move vertically on \(\Re s=1\).
+
+\subsection{Ramanujan's discriminant and every positive symmetric degree}
+Define \(\tau(n)\) by
+\[
+ \Delta(q)=q\prod_{n\ge1}(1-q^n)^{24}=\sum_{n\ge1}\tau(n)q^n.
+\]
+I use \(\alpha_p+\alpha_p^{-1}=t_p=\tau(p)p^{-11/2}\) and
+\(\lvert\alpha_p\rvert=1\). The modulus assertion is the holomorphic
+Ramanujan bound \cite{deligne}. Put
+\(g_0=1,\ g_1(t)=t,\ g_{j+2}(t)=t g_{j+1}(t)-g_j(t)\).
+A telescoping product gives
+\[
+ g_j(u+u^{-1})=\sum_{\ell=0}^{j}u^{j-2\ell}.
+\]
+The formula holds at \(u=\pm1\) as well. For \(j\ge1\) the local
+symmetric-power reading is therefore
+\begin{equation}\label{delta}
+ c_j(p^r)=\log p\ g_j(\alpha_p^r+\alpha_p^{-r}).
+\end{equation}
+Interchanging the two eigenvalue labels leaves it unchanged. At \(p=2\),
+\(\tau(2)=-24\), so \(t_2^2=9/32\). In units of \(\log2\)
+the first level for \(j=2\) is \(-23/32\) and the second level for
+\(j=1\) is \(-55/32\). Raising a prime power and raising the symmetric
+degree are different operations.
+
+The analytic theory of the genuine symmetric powers uses external
+theorems \cite{nt,thorner}. In Lean, \lean{Goals} specifies the
+Fourier trace, local pair, Euler products, entire positive powers and
+first member of a supplied tower. \lean{Cylinder} proves the character
+reading. \lean{FamilyInputs} identifies it with a cylinder entry given
+the corresponding local series factorization. These hypotheses state
+precisely where the analytic and representation-theoretic inputs enter.
+
+\section{The common disk test}\label{disk}
+
+Once the right boundary is accounted for, every member uses the same
+conformal map and the same quantifiers. An infinite prime series is
+a legitimate input. Only its values in a neighborhood of \(s=2\)
+are needed to define the Taylor coefficients.
+
+\subsection{A logarithmic derivative on a disk}
+Let \(\D=\{z\in\C:|z|<1\}\), and put
+\[
+ \phi(z)=\frac{2+z}{1-z},\qquad
+ \phi^{-1}(s)=\frac{s-2}{s+1},\qquad
+ \phi'(z)=\frac{3}{(1-z)^2}.
+\]
+Then \(\Re\phi(z)-1/2=3(1-|z|^2)/(2|1-z|^2)\). For an analytic germ
+\(G(z)=\sum g_k z^k\) at zero define
+\begin{equation}\label{bounded}
+ \mathcal B(G)\quad\Longleftrightarrow\quad
+ \forall r\in(0,1)\ \exists C<\infty\ \forall K_0\
+ \exists K\ge K_0:\quad \sum_{k<K}|g_k|r^k\le C.
+\end{equation}
+The price is nondecreasing in \(K\), so the same \(C\) bounds all
+partial sums. The constant may depend on both \(G\) and \(r\).
+
+\begin{lemma}[Disk criterion]\label{logdisk}
+Let \(u\) be holomorphic on \(\D\) and nonzero at 0. If \(G\) agrees
+with \(u'/u\) in a neighborhood of 0, then \(\mathcal B(G)\) holds
+exactly when \(u\) has no zero in \(\D\).
+\end{lemma}
+\begin{proof}
+If \(u\) never vanishes, \(u'/u\) is holomorphic on \(\D\).
+Cauchy's estimate on any circle of radius \(R\in(r,1)\) bounds
+the sum in \eqref{bounded} by \(\max_{|z|=R}|u'/u|/(1-r/R)\).
+In the other direction the series of \(G\) converges absolutely on
+every smaller disk. Its sum \(V\) is holomorphic on \(\D\).
+The identity \(u'=Vu\) extends from a neighborhood of zero by the
+identity theorem. At a zero of order \(m\ge1\) the left side has
+order \(m-1\), while the right side has order at least \(m\).
+The function cannot be identically zero since \(u(0)\ne0\).
+\end{proof}
+
+\subsection{The classical cases}
+For zeta and a primitive nonprincipal Dirichlet character set
+\begin{align}
+ G_\zeta(z)&=\phi'(z)\left\{\frac1{\phi(z)-1}-
+         \sum_{n\ge2}\frac{\Lambda_{\rm ar}(n)}{n^{\phi(z)}}\right\},
+       \label{zetagerm}\\
+ G_\chi(z)&=-\phi'(z)\sum_{n\ge2}
+         \frac{\chi(n)\Lambda_{\rm ar}(n)}{n^{\phi(z)}}.
+       \label{chigerm}
+\end{align}
+Both series converge absolutely near \(z=0\). The factor
+\((s-1)\zeta(s)\) extends to the value 1 at \(s=1\).
+This gives the positive correction in \eqref{zetagerm}. The nonprincipal
+case needs none. In either case take the indicated holomorphic function
+of \(s\) composed with \(\phi\) for \(u\) in Lemma~\ref{logdisk}.
+
+\begin{theorem}[Zeta and Dirichlet]\label{classical}
+Mathlib's Riemann hypothesis is equivalent to \(\mathcal B(G_\zeta)\).
+The critical-line assertion for all Dirichlet characters of all positive
+moduli is equivalent to
+\[
+ \mathcal B(G_\zeta)\quad\text{and}\quad
+ \mathcal B(G_\chi)\quad\text{for every primitive nonprincipal \(\chi\)}.
+\]
+\end{theorem}
+\begin{proof}
+The disk covers precisely the half-plane to the right of the central
+line. Classical nonvanishing on \(\Re s\ge1\), the disk criterion and
+reflection give the assertions for primitive members, including the
+character of conductor one. Passing to an induced character multiplies
+the primitive function by finitely many factors \(1-\chi(p)p^{-s}\).
+Each is nonzero for \(\Re s>0\) because \(|\chi(p)|\le1\). This proves
+the assertion at all levels.
+\end{proof}
+\impl{\lean{Disk} and \lean{Characters} prove the equivalences in Lean.
+\lean{FamilyInputs} rewrites both tests directly on the cylinder.
+The bounds on the right sides remain to be proved.}
+
+\subsection{Degrees and the right boundary}
+The standard data I use for degree \(d\) are an absolutely convergent
+Dirichlet series \(L(s)=\sum a(n)n^{-s}\) on \(\Re s>1\) with \(a(1)=1\),
+a positive integer \(Q\), shifts \(\Re\mu_i>-1/2\) and the factor
+\[
+ A(s)=Q^{s/2}\prod_{i=1}^d\Gamma_{\R}(s+\mu_i),\qquad
+ \Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2).
+\]
+The completion \(\Lambda_F\) equals \(AL\) on \(\Re s>1\), is
+meromorphic on \(\C\), holomorphic on \(0<\Re s<1\), and there satisfies
+\[
+ \Lambda_F(s)=\eps_F\overline{\Lambda_F(1-\bar s)},\qquad
+ |\eps_F|=1.
+\]
+The shift bound suffices for the conductor and gamma factors to be units
+on \(\Re s>1/2\). The functional equation alone reduces
+\eqref{line} to nonvanishing on \(1/2<\Re s<1\).
+
+For the one-center test I supply the following extra data, called
+\texttt{Edge} in \lean{StandardMap}. An entire function \(P\) is
+nonzero for \(\Re s>1/2\) away from \(\Re s=1\). A holomorphic function
+\(R\) on \(\Re s>1/2\) agrees there off that boundary with
+\(P\Lambda_F\), and \(R\) has no zero on \(\Re s\ge1\).
+This last condition is substantive. The data allow a removed pole to
+have a filled-in value.
+
+\begin{theorem}[One price for a supplied catalogue]\label{catalogue}
+Given these data and multiplicativity of \(a\), reconstruct \(a\)
+from its cylinder \(x\) using \eqref{decode}. Form the germ
+\begin{equation}\label{ratio}
+ G_{P,x}(z)=\phi'(z)
+ \left(\frac{P'}P(\phi(z))-
+ \frac{\sum_{n\ge1}(\log n)a(n)n^{-\phi(z)}}
+      {\sum_{n\ge1}a(n)n^{-\phi(z)}}\right).
+\end{equation}
+Then \(\mathrm{CL}(F)\) is equivalent to \(\mathcal B(G_{P,x})\).
+For a supplied catalogue of standard functions indexed by number
+fields \(K\) and positive ranks \(n\), the same equivalence holds
+after quantifying over all members of degree \(n[K:\Q]\).
+\end{theorem}
+\begin{proof}
+Take \(u=(R/A)\circ\phi\). It is holomorphic on the disk and is
+nonzero at zero by the boundary data. In a neighborhood of \(s=2\)
+the quotient \(R/A\) equals \(PL\). Absolute convergence of the
+ordinary series slightly to the left justifies differentiation there.
+Its logarithmic derivative after composition is \eqref{ratio}. In
+the right half of the open strip the zeros of \(R/A\) coincide with
+those of \(\Lambda_F\), and all remaining zeros in the disk have
+been excluded by hypothesis. Apply Lemma~\ref{logdisk} and reflection.
+The family assertion applies the equivalence to each member.
+\end{proof}
+
+If additionally \(\sum c(n)n^{-s}\) converges absolutely on
+\(\Re s>3/2\), the convolution equation gives the simpler reading
+\[
+ G_{P,x}(z)=\phi'(z)\left(\frac{P'}P(\phi(z))-
+                 \sum_{p\in\PP}\sum_{r\ge1} x(p,r)\,p^{-r\phi(z)}\right).
+\]
+In \eqref{ratio} the ordinary Dirichlet series suffice even without
+this additional summability assumption. The reconstruction theorem
+is what makes that possible.
+
+\impl{\lean{StandardMap} proves the ratio and summable-channel tests.
+\lean{CatalogueMap}, theorem \texttt{Standard.all\_ranks}, proves
+the quantified statement. Supplying the members of the catalogue,
+their multiplicativity and their boundary data is part of its input.}
+
+\subsection{What the boundary assumption buys}
+There is a useful extra consequence in ordinary analysis. Under the
+boundary hypotheses, multiplicativity and absolute convergence of \(L\)
+on \(\Re s>1\) imply absolute convergence of its formal logarithmic
+derivative there. Fix \(\sigma>1\). Each \(A_p(x)\) is analytic for
+\(|x|<1/p\). A zero \(x\ne0\) there could be written \(p^{-s}\) with
+\(\Re s>1\), and absolute convergence of the Euler product would force
+\(L(s)=0\). This contradicts the hypotheses. The numbers
+\(t_p=\sum_{j\ge1}|a(p^j)|p^{-j\sigma}\) have finite sum. At \(t_p<1/2\)
+the coefficient norm of \(1/A_p\), weighted at \(p^{-\sigma}\), is
+at most \(1/(1-t_p)\le1+2t_p\). The finitely many other inverses
+converge on a larger circle. Multiplying gives absolute convergence of
+the convolution inverse. Convolving with \(Da\) proves the claim.
+This paragraph is a written argument in addition to the Lean statements.
+
+To see why a boundary check matters, let \(b\) be a prime,
+\(v\ge1/2\) real, and consider degree zero with conductor \(b^2\),
+\[
+ L(s)=(1-b^{v-s})(1-b^{1-v-s}),\quad
+ \Lambda_F(s)=b^s+b^{1-s}-b^v-b^{1-v}.
+\]
+These data satisfy the displayed functional equation with sign \(+1\).
+For \(v=1\) the open strip is free of zeros, but the uncorrected logarithmic
+derivative detects zeros on its edge. Taking \(v=2\) places a zero at
+the proposed center 2 itself. These examples test the abstract analytic
+hypotheses. I make no claim of cuspidal origin for them.
+
+\section{A finite block with unknown boundary poles}\label{finite}
+
+I can also avoid specifying a pole correction altogether. The price is a
+finite optimization at each stage. I remove possible contributions from
+\(\Re s\ge1\) while protecting a zero strictly inside the right half of
+the strip. The growth rate below involves the ordinate of a zero as well
+as its real part. The energy in Section~\ref{energy} measures a different
+distance.
+
+\subsection{A center determined by the input}
+Retain the standard analytic data of Section~\ref{disk}, with neither
+the boundary hypotheses nor a multiplicativity assumption. Define
+\(c\) by \eqref{cdef}. For \(m\ge3\) take \(T=T_m\) to be the first
+integer \(3\le t\le m\) with
+\[
+  \sum_{2\le n\le m}|a(n)|n^{1-t}\le\half,
+\]
+and take \(m\) if none qualifies. Eventually this is the least integer
+\(t\ge3\) passing the infinite test. Such an integer exists by dominated
+convergence using absolute convergence at 2. Every smaller failing
+integer eventually fails by a fixed finite witness. The same proof
+works with nonnegative lower approximations to \(|a(n)|\) of error at
+most \(2^{-m}\). In particular exact equality at the threshold causes
+no difficulty. Use the stabilized \(T\) in all limits.
+
+Set \(\alpha=2T-1\) and
+\[
+ \Phi_T(z)=T+\alpha\frac z{1-z},\qquad
+ z_T(s)=\frac{s-T}{s+T-1},\qquad
+ D_T=\left\{z:\left|z-\frac1{2T}\right|\le1-\frac1{2T}\right\}.
+\]
+The unit disk maps to \(\Re s>1/2\), and \(D_T\cap\D\) corresponds
+to \(\Re s\ge1\), since the latter condition reads
+\(T|z|^2-\Re z\le T-1\). Let
+\begin{equation}\label{rho}
+ \rho=\inf\left(\{1\}\cup
+ \{|z_T(s)|:1/2<\Re s<1,\ \Lambda_F(s)=0\}\right).
+\end{equation}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{DiskGeometry.pdf}
+\caption{The \(z\)-plane for \(T=3\). The orange point illustrates a
+possible location. It does not represent a known zero.}
+\label{figdisk}
+\end{figure}
+The meromorphic germ \(L=\Lambda_F/A\) has \(L(T)\ne0\).
+The logarithmic derivative \(G=(L\circ\Phi_T)'/(L\circ\Phi_T)\)
+therefore has a Taylor series at zero. Its poles in \(\D\) are simple
+with nonzero integral residues, positive at zeros and negative at poles
+of \(L\circ\Phi_T\). Those outside \(D_T\) are exactly the images of the
+zeros in \eqref{rho}. Thus \(\rho>0\), and if \(\rho<1\) the infimum
+is attained by local finiteness.
+
+\subsection{Late arithmetic input}
+Take \(K=m^2,\ H=K+m,\ X=(8T)^{2H}\), and define, for
+\(K-m\le k<H\),
+\begin{equation}\label{laguerre}
+ A_{m,k}=-\alpha\sum_{2^m\le n\le X}c(n)n^{-T}
+   L_k^{(1)}(\alpha\log n),\qquad
+ L_k^{(1)}(x)=\sum_{\ell=0}^k\binom{k+1}{\ell+1}
+                       \frac{(-x)^\ell}{\ell!}.
+\end{equation}
+For multiplicative data the reading uses just prime powers in this
+interval. The preliminary center test and the computation of \(c(n)\)
+from ordinary coefficients can still use earlier indices.
+
+Let \(\mathcal Q_m\) be the monic degree \(m\) polynomials with all
+roots in \(D_T\), allowing repetitions. For \(Q=\sum q_jz^j\) put
+\begin{equation}\label{block}
+ B_m=\min_{Q\in\mathcal Q_m}
+      \max_{K\le k<H}\left|\sum_{j=0}^m q_j A_{m,k-j}\right|.
+\end{equation}
+For a finite root set one may use 0 and the points
+\[
+ \frac1{2T}+\left(1-\frac1{2T}\right)\frac{u+\ii v}{J},
+ \qquad u,v\in\Z,\quad u^2+v^2\le J^2,\qquad J=2^{m^3}.
+\]
+Rounding each scaled coordinate toward zero gives a \(\sqrt2/J\)-net.
+
+\begin{theorem}[Growth of a receding block]\label{blockthm}
+For either root set,
+\[
+ \lim_{m\to\infty}\frac{\log(1+B_m)}{m^2}=-\log\rho .
+\]
+Consequently \(\mathrm{CL}(F)\) holds precisely when, for each
+\(\eta>0\), arbitrarily large \(m\) admit a single allowed \(Q\) with
+all \(m\) residuals in \eqref{block} bounded by \(e^{\eta m^2}\).
+\end{theorem}
+
+\begin{proof}
+I first replace \(A_{m,k}\) by \(g_k=[z^k]G\) and write the resulting
+residual as \([z^k](QG)\). There are two estimates to prove.
+
+\emph{Upper estimate.} Fix \(0<R<\rho\) avoiding poles on its circle.
+Each pole in \(|z|\le R\) lies in \(D_T\). Multiply together the
+finitely many factors \(z-\xi\) for the distinct poles \(\xi\)
+there, then pad with a power of \(z\) to degree \(m\). The product
+\(QG\) is regular on the closed disk, with a bound independent of large
+\(m\) on the circle. Cauchy's formula gives \(O_R(R^{-H})\) for the
+block. For the mesh version, moving the roots by at most \(\sqrt2/J\)
+changes the coefficient \(\ell^1\) norm of the difference by at most
+\(m2^{m-1}\sqrt2/J\), by telescoping the factors. The coefficients of
+\(G\) through \(H\) are \(O(R_0^{-H})\) on some fixed small circle
+\(0<R_0<1\) of regularity. Thus the mesh costs \(o(1)\).
+
+\emph{Lower estimate.} If \(\rho<1\) choose a pole \(\xi_*\notin D_T\)
+of modulus \(\rho\) and let \(\delta=\dist(\xi_*,D_T)>0\).
+Choose \(\rho<R<1\) with no pole on the circle. Include \emph{all}
+distinct poles \(\xi_1,\ldots,\xi_h\) inside it, with residues
+\(\nu_i\), including closer ones in \(D_T\). For every allowed \(Q\)
+the residue theorem gives
+\begin{equation}\label{residueblock}
+ [z^k](QG)=-\sum_{i=1}^h\nu_i Q(\xi_i)\xi_i^{-k-1}
+                  +O_R(2^m R^{-k}).
+\end{equation}
+The bound follows from \(|Q|\le2^m\) on the circle. Take
+\(k=K,\ldots,K+h-1\), all in the block for large \(m\).
+The main terms use the fixed Vandermonde matrix
+\((\xi_i^{-j})_{0\le j<h,\,1\le i\le h}\). Its inverse has finite
+norm. Hence at least one row has absolute value at least
+\[
+ c_R\delta^m\rho^{-K-1}-C_R2^m R^{-K-h},
+\]
+because \(|Q(\xi_*)|\ge\delta^m\). The first term dominates at the
+\(m^2\) scale uniformly in \(Q\). The inequality survives minimizing.
+When \(\rho=1\), nonnegativity of \(\log(1+B_m)\) suffices for
+the lower estimate.
+
+\emph{Arithmetic truncation.} Write \(\sigma=T-1\). In the weighted
+convolution norm \(\|b\|_\sigma=\sum|b(n)|n^{-\sigma}\) we have
+\(\|a-e\|_\sigma\le1/2\). The geometric series gives
+\(\|a^{-1}\|_\sigma\le2\), while \(\|Da\|_\sigma<\infty\) by
+convergence slightly farther left. Thus \(C_\sigma=\|c\|_\sigma\)
+is finite. Near \(T\) we have \(L'/L=-\sum c(n)n^{-s}\). Expand
+\[
+ (1-z)^{-2}\exp\!\left(-x\frac{z}{1-z}\right)
+       =\sum_{k\ge0}L_k^{(1)}(x)z^k
+\]
+by first expanding the exponential and then each binomial series.
+This proves that the unrestricted form of \eqref{laguerre} equals
+\(g_k\), including the derivative factor and the sign.
+
+On \(|z|=1/(4T)\) the real part of \(\Phi_T\) exceeds \(T-1/2\).
+The factor \(X^{-1/2}\) from the upper tail absorbs the Cauchy factor
+\((4T)^k\), leaving an error \(O_T(C_\sigma2^{-H})\).
+For the omitted initial segment use \(|z|=k/(k+1)\) for \(k\ge1\).
+There \(\Re\Phi_T>1/2\), \(|\Phi_T'|\le\alpha(k+1)^2\) and the Cauchy
+factor is at most \(e\). The coefficient error is bounded by
+\[
+ e\alpha(k+1)^2 C_\sigma\, 2^{m(\sigma-1/2)} .
+\]
+The sum of absolute coefficients of \(Q\) is at most \(2^m\). Both errors together
+cost \(e^{o(K)}\) uniformly after multiplication. Such an error preserves
+the zero upper rate and every strictly positive rate above. Letting
+\(R\uparrow\rho\) in the upper estimate proves the limit. Reflection
+proves the last assertion.
+\end{proof}
+
+\subsection{Replacing the root search by linear inequalities}
+Here is a smaller finite search with the same exponential rate. Keep the
+center, \(K,H,X\) and \eqref{laguerre}. Take \(d=\lfloor\log_2 m\rfloor\),
+\(\ell=1+\lfloor\log_2 d\rfloor\) and probe the rational points
+\[
+ W_m=\{w\in d^{-5}(\Z+\ii\Z): |w|<1,\ \dist(w,D_T)\ge1/\ell\}.
+\]
+For \(w\in W_m\) minimize \(h\ge0\) over \(Q(z)=\sum_{j=0}^d q_jz^j\)
+with \(Q(w)=1\), \(|\Re q_j|,|\Im q_j|\le d\), requiring both real
+and imaginary parts of each residual \(\sum_j q_j A_{m,k-j}\)
+to have absolute value at most \(h\), for \(K\le k<K+d\).
+Take \(S_m\) to be the \emph{largest} of these minima, zero for an
+empty mesh. Each minimum exists since \(Q=1\) is allowed and the
+coefficient box is compact. These are real linear programs. One may
+round every complex \(A_{m,k}\) to a rational complex value within
+\(2^{-K}\) when certified approximations of the inputs are available.
+
+\begin{proposition}\label{lp}
+The limit in Theorem~\ref{blockthm} holds with \(S_m\) in place of
+\(B_m\), including with the indicated rounding.
+\end{proposition}
+\begin{proof}
+The truncation argument applies with coefficient sum at most
+\(\sqrt2\,d(d+1)\), which also bounds the multiplier on rounding error.
+For the upper estimate use
+\(
+ Q(z)=\prod_{|\xi|\le R}(z-\xi)/(w-\xi)
+\)
+over the \(h_R\) distinct poles in the smaller disk. Its coefficient
+sum is at most \((2\ell)^{h_R}\le d\) eventually since \(h_R\) is fixed.
+This is uniform over the probes. For the lower estimate a mesh point
+within \(2d^{-5}\) of \(\xi_*\) exists eventually because both boundary
+margins are positive. At that probe every feasible \(Q\) satisfies
+\(|Q(\xi_*)-1|\le2d^{-5}\sup_{\D}|Q'|=O(d^{-2})\).
+Use \eqref{residueblock} with the new coefficient sum bound and \(d\)
+rows, eventually more than the fixed pole count. Taking the larger
+component loses a factor of at most \(\sqrt2\). The maximum over probes
+retains this lower bound.
+\end{proof}
+There are \(O(d^{10})\) programs with \(O(d)\) variables and constraints
+each. The input cutoff is still exponential in \(m^2\). Neither proof
+bounds the stage at which the Vandermonde estimate becomes effective
+as the function varies. These are written equivalences with a finite
+arithmetic problem at every stage.
+
+\section{What the running energy measures}\label{energy}
+
+I now measure a signed prefix before I sum over intervals. The resulting
+energy is nonnegative, allows cancellation between primes and has a
+precise exponential rate. The proof in this section uses stronger
+analytic information than the disk criterion.
+
+\subsection{Window, poles and terminal value}
+Fix \(0<a<1\). Let \(w_N\) be the density of the sum of \(N\) independent
+uniform variables on \([1-a,1+a]\). Its bilateral Laplace transform is
+\(H(z)^N\), where
+\[
+ H(z)=\frac{1}{2a}\int_{1-a}^{1+a}e^{zu}\dd u
+     =e^z\frac{\sinh(az)}{az},\qquad H(0)=1 .
+\]
+For the numerical work \(a=1/2\). Then \(w_N\) is supported on
+\([N/2,3N/2]\) and, for \(N\ge2\), equals
+\begin{equation}\label{spline}
+ w_N(y)=\frac1{(N-1)!}\sum_{j=0}^N(-1)^j\binom Nj(y-N/2-j)_+^{N-1}.
+\end{equation}
+Indeed, subtract \(1/2\) from each coordinate, take the volume of
+the simplex with given upper bound on the sum, exclude coordinates
+above 1 by inclusion and exclusion, and differentiate.
+
+Suppose \(-L'/L=\sum_{n\ge2}c(n)n^{-s}\) sufficiently far to the
+right. Write \(\beta\) for a pole of the completion of order \(r_\beta\).
+Set
+\begin{align}
+ \dd\nu_N(y)&=w_N(y)\left(
+     \sum_{n\ge2}\frac{c(n)}{\sqrt n}\,\delta_{\log n}(\dd y)
+     -\sum_\beta r_\beta e^{(\beta-1/2)y}\dd y\right),\label{correct}\\
+ D_N(t)&=\int e^{-\ii ty}\dd\nu_N(y),\qquad
+ E_N=\|D_N\|_C^2
+       =\int_\R\frac{|D_N(t)|^2}{\pi(1+t^2)}\dd t .\label{energydef}
+\end{align}
+For the meromorphic completion of zeta both 0 and 1 enter the exact
+formula. A pole at zero alone contributes at most \(H(-1/2)^N\)
+in norm. The measure is compactly supported at every \(N\).
+
+\begin{lemma}[The prefix identity]\label{prefix}
+For any compactly supported finite complex measure \(\nu\), define
+\(P_\nu(s)=\int_{y\le s}e^{y-s}\dd\nu(y)\). Then
+\begin{equation}\label{pidentity}
+ \|\widehat\nu\|_C^2
+  =\iint e^{-|y-z|}\dd\nu(y)\dd\bar\nu(z)
+  =2\int_\R |P_\nu(s)|^2\dd s .
+\end{equation}
+For \eqref{correct} with no polar terms put
+\(A_N(j)=\sum_{n\le j}\sqrt n\,c(n)w_N(\log n)\).
+For every integer \(J\ge e^{(1+a)N}\) we have
+\begin{equation}\label{terminal}
+ E_N=\sum_{j=1}^{J-1}\big(j^{-2}-(j+1)^{-2}\big)|A_N(j)|^2
+                                      +J^{-2}|A_N(J)|^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The Fourier transform of \(1/(\pi(1+t^2))\) is \(e^{-|h|}\), by
+residues at \(\pm\ii\). For the second equality integrate
+\(2e^{y+z-2s}\) from \(\max(y,z)\) to infinity. Total variation
+bounds justify the exchanges. In the atomic case integrate separately
+over \(\log j\le s<\log(j+1)\) and then from \(\log J\) to infinity.
+\end{proof}
+The last term in \eqref{terminal} remains even when the support ends
+well before \(J\). Between successive atoms \(A_N\) is constant,
+so the weights telescope across every empty gap. The finite real
+identity is in \lean{Energy}. Summing it for real and imaginary
+components gives the complex case.
+
+\subsection{Analytic hypotheses and the rate}
+I assume the stated gamma factors and shifts, a global functional
+equation, absolute convergence of the logarithmic derivative series for
+the finite part and its dual sufficiently far right, and order at most
+one for the completion after clearing finitely many poles. I assume
+the poles are paired by reflection and that the nonempty zero multiset
+of the completion lies in \(0\le\Re s\le1\). I write
+\(\rho=1/2+x+\ii\gamma\) and \(b=\sup_\rho |x|\). In this section
+\(\rho\) denotes a zero, independently of the radius in \eqref{rho}.
+When identifying \(b=0\) with the \emph{open}-strip goal I additionally
+exclude zeros on the two boundary lines.
+
+\begin{theorem}[Growth and multiplicity]\label{rate}
+Under these hypotheses,
+\[
+ \lim_{N\to\infty}\frac{\log(1+\sqrt{E_N})}{N}=\log H(b).
+\]
+If \(b=0\), with \(m_\gamma\) the multiplicity at each distinct ordinate,
+\begin{equation}\label{multlimit}
+ \lim_{N\to\infty}\sqrt N\,E_N
+       =\frac{\sqrt{3/\pi}}{a}\sum_\gamma\frac{m_\gamma^2}{1+\gamma^2}.
+\end{equation}
+Thus a single fixed positive threshold reached from below for arbitrarily
+large \(N\) suffices to force \(b=0\).
+\end{theorem}
+
+\begin{proof}
+I give the contour details because the poles, multiplicities and sign in
+the prime-only calculation all depend on them.
+
+\emph{Local counting.} Clear the poles by the polynomial with those
+zeros and orders, and factor out any central zero of the resulting
+entire function. Its Hadamard factorization centered at \(1/2\) has
+purely imaginary linear logarithmic coefficient there by reflection.
+The real parts of the convergence terms \(1/(\rho-1/2)\) cancel
+in reflected pairs. They are absolutely summable in real part by order
+one and bounded horizontal displacement. Thus on a fixed far right line
+\[
+ \Re\frac{\Lambda_F'}{\Lambda_F}(s)
+    =\sum_\rho\Re\frac1{s-\rho}
+       -\sum_\beta r_\beta\Re\frac1{s-\beta}.
+\]
+The central factor is included in the first sum. The gamma derivatives
+and the absolutely convergent Euler terms bound the left side by
+\(O(\log(3+|\Im s|))\). Each zero within unit height contributes at least
+a positive constant on the right. Hence the number in each unit interval
+at height \(v\), with multiplicity, is \(O(\log(3+|v|))\).
+
+\emph{Contour.} Integrate
+\(H(s-1/2-\ii t)^N\Lambda_F'(s)/\Lambda_F(s)\) on that line and
+move to the reflected line, with the usual factor \(1/(2\pi\ii)\).
+One can choose horizontal heights in successive unit intervals at
+distance \(\gg1/\log(3+|v|)\) from zero ordinates. In the Hadamard
+expansion subtract the value at the same height on the right line.
+The nearby terms cost \(O(\log^2(3+|v|))\). The distant differences
+are bounded by summing inverse squares over the unit intervals.
+Since \(H\) decays inversely in height on a fixed strip, the
+horizontal integrals vanish for sufficiently large \(N\).
+
+Inversion gives the negative of the atomic sum on the right. After
+reflection the dual Dirichlet terms evaluate at \(-\log n\), outside
+the support. The conductor term vanishes at the origin for the same
+reason. Move each gamma integral so the transform has real argument
+\(-\eta\) in its own integration variable. For the direct factor this
+uses \(\Re s=1/2-\eta\), and for the reflected factor it uses the
+dual line \(1/2+\eta\). Choose \(\eta>0\) smaller than all the
+relevant \(1/2+\Re\mu_i\). No gamma pole is crossed. Retain two
+powers for height decay and bound the rest by \(H(-\eta)^{N-2}\).
+Integration against the logarithmic derivative of gamma now gives
+\begin{equation}\label{ef}
+ D_N(t)=-\sum_\rho H\big(x+\ii(\gamma-t)\big)^N
+              +O(e^{-cN}\log(3+|t|)),\quad c>0.
+\end{equation}
+The residues of the completion poles have produced precisely the
+subtraction in \eqref{correct}.
+
+\emph{Exponential scale.} For \(|x|\le1/2\),
+\[
+ |H(x+\ii v)|\le H(x),\qquad |H(x+\ii v)|\ll_a(1+|v|)^{-1}.
+\]
+The first inequality is strict away from \(v=0\) by interval support.
+Also \(H\) is strictly increasing on the real axis. Leave two powers
+for summation in \eqref{ef} and use the local count. This gives
+\(O(H(b)^{N-2}\log(3+|t|))\) for the zero sum and proves the upper rate.
+
+If \(b>0\), fix \(1<B<H(b)\). By reflection there is a zero for which
+\(H(x)>B\). In a compact interval near its ordinate only finitely many
+profiles \(|H(x+\ii(\gamma-t))|\) can exceed \(B\), and only finitely
+many can even approach it. The squares are real analytic. Two distinct
+zeros give distinct profiles, since the unique maximizing ordinate and
+the value at it determine the zero. Avoiding the finitely many pairwise
+tie sets on a smaller compact interval produces a subinterval of positive
+length on which one profile exceeds \(B\) and dominates the others by
+a fixed ratio. Repeated copies contribute its full multiplicity. Summing
+the rest with two powers reserved again proves
+\(|D_N(t)|\gg B^N\) there for every sufficiently large \(N\). The
+interval has positive Cauchy measure. Let \(B\uparrow H(b)\). If
+\(b=0\), nonnegativity gives the lower rate directly.
+
+\emph{On the line.} For a single ordinate the squared modulus of the
+profile is \(|\operatorname{sinc}(av)|^{2N}\), with \(v=\gamma-t\)
+and \(\operatorname{sinc}(u)=\sin(u)/u\) extended at zero. Its logarithm
+near zero is \(-Na^2v^2/3+O(Nv^4)\). Substitution \(v=u/\sqrt N\)
+and Gaussian domination give the summand in \eqref{multlimit} for one
+copy. Distinct fixed ordinates have product of profile moduli bounded
+strictly below 1. Their cross terms vanish after scaling. Equal copies
+add before squaring.
+
+For the infinite tail use Cauchy--Schwarz over zeros with repetitions.
+The factor \(\sum_\rho(1+|\gamma-t|)^{-2}\) is \(O(\log(3+|t|))\).
+Since \((1+\gamma^2)/(1+t^2)\le2(1+|\gamma-t|)^2\), the scaled
+squared norm of the tail above height \(Y\) in absolute value is at most
+\[
+ C_{a,F} \sum_{|\gamma|>Y}\frac{m_\gamma\log(3+|\gamma|)}{1+\gamma^2}.
+\]
+Indeed \(\int(1+|v|)^4\log(3+|v|)|\operatorname{sinc}(av)|^{2N}\dd v
+\ll_a N^{-1/2}\), by the same Gaussian estimate near zero and
+geometric decay after reserving integrable powers elsewhere. The
+displayed sum tends to zero by local counting. Apply the triangle
+inequality to the norm scaled by \(N^{1/4}\) and then send \(Y\)
+to infinity. This proves \eqref{multlimit} without a spacing assumption.
+\end{proof}
+The same proof works for a fixed product when orders are counted after
+cancellation. For the separate critical-line assertions a pole of one
+member canceling a zero of another must be ruled out. The supporting
+note \note{Energy} gives the paired prime calculation.
+
+\section{Nesting windows and combining families}\label{nested}
+
+If I put one cylinder in front of another, the second inherits the
+running sum from the first. This gives an exact rule for joining them.
+For a countable list of functions there is a second choice, namely whether
+to keep one prefix per member or to combine them into a single complex
+prefix. I give bounds for both.
+
+\subsection{A seam with a nonzero incoming value}
+Take an unsmoothed prefix
+\[
+ A(x)=\sum_{n\le x}\sqrt n\,c(n)
+  -\delta\int_1^x u^{1/2+\ii\tau}\dd u,\qquad
+ U(X)=2\int_1^X|A(x)|^2\frac{\dd x}{x^3},
+\]
+where \(\delta=1\) for a simple pole at \(1+\ii\tau\) and zero for an
+entire member. Here I use only the right pole. This convention is for
+the one-sided Laplace transform below. The left companion gives an
+exponentially decreasing density in log coordinates.
+
+For a segment \(a<x\le b\) set \(B_a(x)=A(x)-A(a)\),
+\(d=A(b)-A(a)\), \(m=a^{-2}-b^{-2}\),
+\(h=2\int_a^b B_a(x)x^{-3}\dd x\) and
+\(e=2\int_a^b |B_a(x)|^2x^{-3}\dd x\).
+For incoming value \(v\) the output is \(v+d\) and the charge is
+\begin{equation}\label{seam}
+ m|v|^2+2\Re(\bar v h)+e .
+\end{equation}
+The cross term is the exact reason that isolated pieces can be expensive.
+For two segments in order, the combined data are
+\[
+ \begin{split}
+ d&=d_1+d_2,\qquad m=m_1+m_2,\qquad h=h_1+h_2+m_2d_1,\\
+ e&=e_1+e_2+2\Re(\bar d_1h_2)+m_2|d_1|^2.
+ \end{split}
+\]
+These formulas follow by substituting \(v+d_1\) into the second
+charge. The rule is associative since it is composition of the affine
+updates and addition of their costs. Future cancellation can lower a
+later charge. It cannot subtract from the integral already recorded.
+
+\subsection{An infinite test made from finite cutoffs}
+For \(P(y)=e^{-y}A(e^y)\), put
+\[
+ X_k=2^{2^k},\qquad
+ \mathcal S=\sum_{k\ge0}4^{-k}U(X_k),\qquad
+ U(X)=2\int_0^{\log X}|P(y)|^2\dd y .
+\]
+The first five cutoffs are \(2,4,16,256,65536\). In the pole-free
+case the factor in the double sum for a stopped prefix is
+\(\max(m,n)^{-2}-X^{-2}\) for \(m,n\le X\). The atom at \(X\)
+itself has zero duration. Formula~\eqref{terminal} includes the additional
+terminal contribution because it measures to infinity.
+
+\begin{proposition}[Stopped prefixes]\label{stack}
+Assume the analytic data of Section~\ref{energy}, with an entire completion
+or the simple reflected pole pair \(1+\ii\tau,\ii\tau\).
+In \(A\) subtract only the right pole. If \(\mathcal S<\infty\), then
+\(\mathrm{CL}(F)\) holds. In the other direction it suffices that on the line
+\(\int_m^{m+1}|P(y)|^2\dd y\ll_F1\) for every integer \(m\ge0\).
+\end{proposition}
+\begin{proof}
+The local estimate gives \(U(X)\ll_F1+\log X\), which makes the
+series converge. Conversely, if it converges, take the first \(k\)
+with \(X_k\ge X\). Monotonicity yields
+\(U(X)\le4^k\mathcal S\ll(1+\log X)^2\mathcal S\). Consequently
+the following Laplace integral is holomorphic on \(\Re w>0\), by
+Cauchy--Schwarz on successive unit intervals. Initially far to the right,
+integration term by term gives
+\begin{equation}\label{laplace}
+ (1+w)\int_0^\infty e^{-wy}P(y)\dd y
+    =-\frac{L'}L(1/2+w)-\frac{\delta}{w-1/2-\ii\tau}.
+\end{equation}
+Meromorphic uniqueness now excludes zeros to the right of the line
+because their logarithmic derivatives have nonzero residues. Reflection
+finishes the proof.
+\end{proof}
+\lean{Nesting} verifies the finite prefix rules and the nonnegative
+series criterion. The argument using \eqref{laplace} is analytic.
+The estimate in \note{Nested} gives the local bound for the specific
+standard inputs listed there. I state the estimate as an explicit
+hypothesis in the family argument to make its uniformity visible.
+
+\subsection{One price and different normalizations}
+For a nonempty finite or countable list indexed by \(j\ge1\), let
+\(\nu_j\) denote the measure in \eqref{correct} before multiplication
+by \(w_N\), restricted to \(y\ge0\). For this paragraph include both
+poles, and put \(P_j=P_{\nu_j}\), defined locally. A useful size scale is
+\[
+ M_j=\log Q_j+\sum_{\ell=1}^{D_j}\log(10+|\mu_{j,\ell}|)+40D_j,
+ \qquad D_j=\operatorname{rank}_j [K_j:\Q]\ge1 .
+\]
+Write \(b_j\) for the displacement and \(B=\sup_j b_j\). The
+hypothesis I need, with one constant for the list, is
+\begin{equation}\label{uniformlocal}
+ \sup_{m\ge0,\ m\in\Z}\int_m^{m+1}|e^{-b_j y}P_j(y)|^2\dd y
+      \le C M_j^2 .
+\end{equation}
+Adding the left companion of a simple pole to the preceding stopped
+convention changes the normalized prefix by a function bounded by 2.
+For this and the rest of the paper I take \(a=1/2\) in \(w_N,H\).
+
+\begin{lemma}[Uniform smoothing]\label{smoothing}
+Assume \eqref{uniformlocal}. Then
+\(Z_{j,N}=\widehat{w_N\nu_j}/M_j\) satisfies
+\[
+ \|Z_{j,N}\|_C\ll N^{-1/4}H(b_j)^N
+\]
+uniformly in \(j\) and all sufficiently large \(N\).
+\end{lemma}
+\begin{proof}
+Fix \(b=b_j\). Put \(g=e^{by}w_N/H(b)^N\). This is the \(N\)-fold
+convolution of the tilted probability density \(e^{by}w_1/H(b)\).
+For \(0\le b\le1/2\) the one-step variance is bounded below. Its
+Fourier transform is bounded in modulus by \(e^{-cu^2}\) near zero,
+by a constant strictly below 1 on compact annuli, and by \(C/|u|\)
+at infinity by bounded variation. Fourier inversion gives
+\(\|g\|_\infty\ll N^{-1/2}\). Place one derivative on each of two
+separate factors as finite signed measures to get
+\(\|g'\|_1+\|g''\|_1\ll1\), \(\|g'\|_\infty\ll N^{-1/2}\).
+
+For \(h=g,g'\) the sum over unit intervals of \(\sup|h|^2\) is at
+most \(\|h\|_\infty(\|h\|_1+\|h'\|_1)\). With \(Y=e^{-by}P_j\)
+equation~\eqref{uniformlocal} gives \(\|hY\|_2\ll M_jN^{-1/4}\).
+Extend by zero to negative \(y\) and write \(K(y)=e^{-y}\one_{y\ge0}\).
+Since \(\dd\nu_j=\dd P_j+P_j\dd y\), integration by parts gives
+\[
+ H(b)^{-N}P_{w_N\nu_j}=gY-K*((g'-bg)Y),
+\]
+where the star is ordinary integral convolution. Now \(\|K\|_1=1\).
+Apply Lemma~\ref{prefix}.
+\end{proof}
+
+\begin{theorem}[Combining the functions]\label{family}
+Fix finite sets \(F_N\) of distinct indices before choosing any mixing
+coefficients. Require each index to belong at every sufficiently late stage. Assume \eqref{uniformlocal} and the individual
+growth theorem. The two quantities
+\[
+ S_N=\max_{j\in F_N}\|Z_{j,N}\|_C,\qquad
+ V_N=\left(\sum_{j\in F_N}4^{-j}\|Z_{j,N}\|_C^2\right)^{1/2}
+\]
+both have \(\lim N^{-1}\log(1+\text{quantity})=\log H(B)\).
+There also exists a single sequence \(u_j\in[1,2]\) such that
+\[
+ R_N=\left\|\sum_{j\in F_N}2^{-j}u_jZ_{j,N}\right\|_C
+\]
+has that rate. Empty stages have value zero. If all members are on
+the line, with no boundary zeros, all three quantities are \(O(N^{-1/4})\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{smoothing} gives the uniform upper bounds. A fixed \(j\)
+eventually enters the first two scores with a fixed positive multiplier.
+Take its lower rate and then the supremum in \(j\). For the last
+score choose independent uniform real \(u_j\) in \([1,2]\).
+Fix \(N\ge2\) with \(F_N\ne\varnothing\) and a maximizing index in
+\(A_N=\max_{j\in F_N}2^{-j}\|Z_{j,N}\|_C\). If \(A_N>0\),
+condition on all other coefficients. Two values giving
+\(R_N<\epsilon_N A_N\) differ by at most \(2\epsilon_N\), by the
+triangle inequality. With \(\epsilon_N=1/(32N^2)\) the sum of these
+failure probabilities is below 1. Thus a fixed choice works for all
+\(N\ge2\). The loss is polynomial and preserves every positive lower
+rate. This proves the claim.
+\end{proof}
+The coefficients depend on the catalogue and schedule. The argument
+does not prescribe a universal seed. The construction by successive
+conditional averages in \note{JointFamily} gives a deterministic version
+and specifies the additional accuracy needed for computation. The
+countable-list hypothesis also matters. With no chosen exhaustion, the
+pointwise test in Theorem~\ref{catalogue} remains available.
+
+\section{One finite sum for all positive powers of Delta}\label{tower}
+
+For \(\Delta\) I can sum the entire symmetric-power family without
+listing its members at each stage. The arithmetic input is the single
+normalized trace \(t_p\) at each prime. The distinction between keeping
+and discarding the higher prime powers still has to be paid for.
+
+\subsection{The rational character kernel}
+Let \(b_p=\sqrt p\log p\,w_N(\log p)\). With ordered pairs including
+the diagonal define
+\begin{equation}\label{tn}
+ T_N=\sum_{p,q}\frac{b_pb_q}{\max(p,q)^2}
+ \left\{\frac{12}{9-10t_pt_q+4(t_p^2+t_q^2)}-1\right\}.
+\end{equation}
+Only primes between \(e^{N/2}\) and \(e^{3N/2}\) contribute. In this
+level-one calculation the prime 23 is an ordinary prime.
+
+\begin{lemma}\label{kernel}
+For \(t,u\in[-2,2]\) the factor in braces at \(t,u\) equals
+\(\sum_{j\ge1}2^{-j}g_j(t)g_j(u)\). Consequently
+\[
+ T_N=\sum_{j\ge1}2^{-j}E_{N,j}\ge0 ,
+\]
+where \(E_{N,j}\) is the energy of the measure supported on primes alone
+with coefficients \(g_j(t_p)\log p\) in \eqref{correct}.
+\end{lemma}
+\begin{proof}
+Put \(D=1+(4-t^2)+(4-u^2)+5(t-u)^2\), which is at least 1 and
+expands to the denominator in \eqref{tn}. Let \(a,b\) and \(c,d\)
+be consecutive character values at \(t,u\), starting at \(1,0\) in
+each pair. For
+\[
+ F(a,b,c,d)=12ac+(4u-8t)ad+(4t-8u)bc+6bd
+\]
+direct expansion gives \(F=Dac+\tfrac12 F(ta-b,a,uc-d,c)\).
+Iterate and use \(|g_j|\le j+1\) from the Laurent sum to discard the
+remainder. Subtract degree zero. Apply the finite double-sum identity
+in Lemma~\ref{prefix} to each \(j\), using absolute convergence to
+interchange the finite prime sum and infinite degree sum.
+\end{proof}
+\lean{Tower} verifies the kernel and its action on quadratic forms.
+The nonnegative terms are the degree energies. Entries of the kernel
+may have either sign. Squaring a single linear combination of characters
+would introduce additional cross terms between the degrees.
+
+\subsection{Removing the upper prime powers}
+Write \(n=j+1\), \(L_j=L(s,\Sym^j\Delta)\) and \(b_j\) for the
+displacement of its zeros. Here I use the level-one symmetric power
+theorem of Newton and Thorne \cite{nt} and the normalization and
+analytic inputs in \cite{thorner}. In particular the positive powers
+are cuspidal, with order-one entire completions, conductor one,
+tempered finite parameters and real gamma shifts in
+\([0,11j/2+1]\) after splitting complex factors. Nonvanishing on
+the right boundary is used in identifying the open-strip assertion.
+
+On \(2+\ii v\) the Euler logarithmic derivative is \(O(n)\), and
+the gamma logarithmic derivatives together cost \(O(n\log(3+n+|v|))\).
+The local zero count in the proof of Theorem~\ref{rate} therefore has
+that bound with one absolute constant. The gamma shift \(\eta=1/4\)
+works for all \(j\). Consequently the full squared norm is
+\(\ll n^2\log^2(3+n)H(b_j)^{2N}\). When \(b_j=0\), the weighted
+Cauchy--Schwarz calculation in the same proof bounds it by
+\(O(n^2\log^2(3+n)/\sqrt N)\), with a common starting scale.
+One factor \(n\log(3+n+|t|)\) comes from the count at \(t\), the
+other from summing over unit intervals of ordinates after integration.
+
+For powers \(p^r\) with \(r\ge3\), extract
+\((p^r)^{-1/12}\le e^{-N/24}\) from the support. The remaining
+sum \(\sum_{p\in\PP}\sum_{r\ge3}(\log p)p^{-5r/12}\) converges, with \(p\)
+running over all primes. Their norm is \(O(ne^{-N/24})\).
+For squares use the positive majorant
+\[
+ \mu=n\sum_p\frac{\log p}{p}w_N(2\log p)\delta_{2\log p}.
+\]
+Chebyshev's estimate \(\sum_{p\le x}\log p\ll x\) bounds its mass
+on each unit interval by \(O(n\|w_N\|_\infty)=O(n/\sqrt N)\).
+Its total mass is \(O(n)\) by summing the suprema of \(w_N\) over
+unit intervals, since \(\|w_N\|_1=1\) and \(\|w_N'\|_1\le2\).
+Summing the kernel \(e^{-|y-z|}\) first in \(z\) over unit intervals
+and then in \(y\) bounds the square contribution in squared norm by
+\(O(n^2/\sqrt N)\).
+
+Thus the preceding full estimates hold also for \(E_{N,j}\).
+For fixed \(j\) with \(b_j>0\), the omitted terms have subexponential
+norm and the positive exponential rate persists. Let \(B=\sup_{j\ge1}b_j\).
+
+\begin{theorem}[The tower criterion]\label{towercrit}
+Under the stated analytic inputs,
+\[
+ \lim_{N\to\infty}N^{-1}\log(1+\sqrt{T_N})=\log H(B).
+\]
+The simultaneous critical-line assertion for all positive symmetric
+powers of \(\Delta\) is equivalent both to \(T_N\to0\) and to
+\(T_N\le1\) for arbitrarily large integers \(N\).
+\end{theorem}
+\begin{proof}
+The upper bounds sum since \(\sum_{j\ge1}2^{-j}(j+1)^2\log^2(j+4)\)
+converges. If \(B=0\) this even gives \(T_N\ll N^{-1/2}\).
+Otherwise a fixed positive degree with \(b_j>0\) supplies the lower
+rate \(\log H(b_j)\) by Lemma~\ref{kernel}. Take the supremum in
+\(j\). Every positive rate forces the energy above any fixed threshold
+at every sufficiently late stage.
+\end{proof}
+
+\subsection{A prime-square correction visible at the center}
+At fixed \(j\) one can identify the leading square term. With
+\(\chi_j(z)=g_j(z+z^{-1})\), cancellation of Laurent coefficients gives
+\(\chi_j(z^2)=\sum_{\ell=0}^j(-1)^\ell\chi_{2j-2\ell}(z)\).
+Only the trivial character contributes to the prime mean, which is
+\((-1)^j\), using the fixed-degree prime estimates of \cite{thorner}.
+The substitution \(y=2\log p\) supplies a factor \(1/2\).
+Up to \(o_j(N^{-1/4})\) in Cauchy norm, the resulting central term
+in the prime-only transform is
+\[
+ -\big(m_{j,0}+(-1)^j/2\big)\,H(-\ii t)^N .
+\]
+For example, adding the degree 1 and degree 3 prime coefficients
+\emph{before} taking energy gives \(g_1(t)+g_3(t)=t^3-t\).
+Both square means are \(-1\), so the new central multiplicity in
+\eqref{multlimit} is replaced by \(m_0-1\), with \(m_0\) the central
+order of the product. Higher powers do not give a constant of this
+size. The partial summation justification and the treatment of shared
+ordinates are in \note{Energy} and \note{Tower}.
+
+\subsection{What the current upper estimate saves}\label{upper}
+The written estimate in \note{DottieBound} uses
+\(A=H(1/2)=2(e^{3/4}-e^{1/4})\). It gives
+\begin{equation}\label{dottiebound}
+ T_N\ll \frac{A^{2N}}{\sqrt N}\exp(-N^{1/3}/4).
+\end{equation}
+I give the main inequalities since the linear dependence on degree
+in one of them is consequential.
+
+Let \(B_k=4^{-k}\binom{2k}k\), \(x=\cos^2\theta\), \(M=n^2\)
+and \(V=(3/2)\sum_{k<M}B_kx^k\). The first \(M\) coefficients
+of the square of the unscaled sum are 1, by the binomial series.
+Writing \(G=1+x+\cdots+x^{M-1}\), we have
+\[
+ |\chi_j(e^{\ii\theta})|^2
+ \le Mx^M+G\le2G\le V^2.
+\]
+Here \((1-x)|\chi_j|^2\le1\), including the endpoints.
+The recurrence \(2(k+1)B_{k+1}=(2k+1)B_k\) yields
+\(\sum_{k<M}B_k=2M B_M\), \((3M+1)B_M^2\le1\), and \(V(1)\le2n\).
+
+For \(j>8\) put \(W=x^4/B_4\). Expand \(WV=\sum a_\ell\chi_\ell\)
+and \(W\chi_j=\sum c_\ell\chi_\ell\). The coefficients are
+nonnegative by the character product formula
+\(\chi_r\chi_s=\sum_{k=0}^{\min(r,s)}\chi_{r+s-2k}\).
+The first expansion dominates the absolute value of the second.
+The even indices of \(W\) range through 8 and its character coefficients
+sum to one by the constant Laurent term. Hence \(c_0=0,\ c_j=1\).
+The trivial-character coefficient of \(x^m\) is \(B_m/(m+1)\),
+the difference of the Laurent coefficients at 0 and 2. The recurrence
+above proves by subtraction at consecutive \(M\) that
+\[
+ (2k+1)\sum_{r<M}\frac{B_rB_{r+k}}{r+k+1}=4M B_MB_{M+k}.
+\]
+At \(k=4\) this gives \(a_0\le256/315<5/6\). The total weighted
+dimension \(\sum(a_\ell+c_\ell)(\ell+1)\) is \((V(1)+n)/B_4<12n\).
+For \(1\le j\le8\) use instead the constant and cosine parts of
+\(\lvert1+\chi_h+e^{\ii\varphi}\chi_j\rvert^2/4\), with \(h=2\)
+except \(h=4\) for \(j=2\). The same product formula gives
+\(a_0=3/4,\ c_0=0,\ c_j=1\), and dimension at most \(12n\).
+
+For a zero \(\beta+\ii\gamma\) of \(L_j\), apply the nonnegative
+combination at \(\theta=r\theta_p,\ \varphi=r\gamma\log p\)
+for every \(p^r\). Sum the Euler logarithmic derivatives on
+\(1+\eta\), \(0<\eta\le1\), using the shifted line for the cosine
+part. All other zero terms in the real-part formula have favorable
+sign. With \(h_*=\log(32(n+|\gamma|))\) the gamma bound per factor
+is at most \(h_*\) by the digamma integral \cite{digamma} and the
+maximum auxiliary degree \(2n^2+6\). The unshifted pole costs at most
+\(5/(6\eta)\) plus a bounded term. Thus with \(X=13nh_*\),
+\[
+ \frac1{\eta+1-\beta}\le\frac5{6\eta}+X,\qquad
+ \eta=\frac1{12X}\quad\Longrightarrow\quad
+ 1-\beta\ge\frac1{1872nh_*}.
+\]
+No shifted pole occurs even for a real zero. Retain the height in the
+Cauchy--Schwarz estimate of Theorem~\ref{rate}, using the normalized
+profile \(H(x+\ii v)/H(x)\) and the uniform Fourier bounds of
+Lemma~\ref{smoothing}. Up to a common \(1/\sqrt N\), the zero terms
+are bounded by
+\[
+ Cn\sum_{\rho_j}\frac{\log(3+n+|\gamma|)}{1+\gamma^2}
+         H(\beta-1/2)^{2N}.
+\]
+The gamma and omitted powers together cost \(O(n^2\log^2(3+n)/\sqrt N)\)
+in squared norm. Since \(H(\beta-1/2)/A\le e^{-(1-\beta)}\),
+the three positive costs in the remaining exponential are
+\[
+ \frac{15n\log2}{16}+\frac{15h_*}{16}+\frac{N}{936nh_*}
+ \ \ge\ 3\left(\frac{(15/16)^2\log2}{936}\right)^{1/3}N^{1/3}
+ \ >\ \frac14N^{1/3}.
+\]
+The leftover weight \(2^{-n/16}e^{15h_*/16}/(1+\gamma^2)\)
+is summable even with the indicated dimension and logarithmic factors,
+by the unit-interval zero count. This proves \eqref{dottiebound}
+under the specified analytic inputs. \lean{DottieMajorant} verifies
+the elementary binomial estimates. \lean{Cylinder} takes its analytic
+upper and detection estimates as explicit hypotheses.
+
+The saving in \eqref{dottiebound} beats every power of \(N^{-1}\)
+relative to \(A^{2N}/\sqrt N\). Since \(A>1\), its right side
+still grows exponentially. The arithmetic bound needed in
+Theorem~\ref{towercrit} remains open.
+
+\section{What an ordered word remembers}\label{ordered}
+
+The discriminant \(-23\) example brought me to a question about
+invariance. If I require each imaginary unit to be fixed by every
+symmetry, I lose the rotations I wanted to use. I can instead preserve
+the family of imaginary units and move the frame along with the word.
+The resulting scalar can still distinguish two orders of multiplication.
+
+\subsection{A moving frame}
+In real-first Hamilton coordinates take
+\[
+ R(t,x,y,z)=(t,z,x,y),\qquad C(t,x,y,z)=(t,-y,-x,-z).
+\]
+Both imaginary matrices are rotations, so they preserve dot and cross
+products and hence quaternion multiplication. Direct substitution gives
+\(R^3=C^2=1,\ CRC=R^2\). They preserve the entire sphere
+\(\{q:q^2=-1\}\). The only imaginary vectors fixed by \(R\) lie on
+the diagonal line, which \(C\) negates. No member of the sphere is
+fixed by both.
+
+The map \(C\) is an automorphism, whereas Hamilton conjugation reverses
+products. Applying one automorphism to every input preserves the real
+part of the ordered product. Actually reversing the factors can change
+it, as \(\Re(\mathbf i\mathbf j\mathbf k)=-1\) and
+\(\Re(\mathbf k\mathbf j\mathbf i)=1\) show. For two inputs alone
+\(\Re(uv)=\Re(vu)\), so I need another factor for this reading.
+
+Let \(z,\bar z\) be a chosen pair, \(t=z+\bar z,\ d=z\bar z\), and
+\(c=e^{-\ii\pi/3}\). Pack two complex coordinates as \(a+b\mathbf j\)
+using \(\mathbf j a=\bar a\mathbf j\). Define
+\[
+ A=cz+c\bar z\,\mathbf j,\qquad F=c\bar z+cz\,\mathbf j,\qquad
+ N_0=AF-FA.
+\]
+Using
+\((a+b\mathbf j)(u+v\mathbf j)=(au-b\bar v)+(av+b\bar u)\mathbf j\)
+gives
+\[
+ \Re(AFN_0)=-\Re(FAN_0)=t^2(t^2-4d)=:\mathcal T .
+\]
+Equivalently the commutator is twice the cross product of the two
+imaginary vectors, and its squared length is \(-2\mathcal T\).
+Reversing the first two factors with \(N_0\) held fixed changes the
+sign. Relabeling both inputs and rebuilding \(N_0\) changes the sign
+twice. This construction uses no common eigenbasis for unrelated primes.
+\lean{Frame} and \lean{Signs} check the indicated coordinate identities.
+
+\subsection{The old cubic reading inside the new one}
+In this paragraph \(t=\tau(p)\) and \(d=p^{11}\) are the raw trace
+and determinant. For \(p\ne23\), Serre's calculation for \(X^3-X-1\)
+identifies their reductions with the standard trace and determinant
+of the cubic Frobenius class \cite[Section 3.4(b)]{serre}.
+The trace is the number of roots modulo \(p\) minus one.
+I use the negative of that trace for the balance. Put
+\[
+ M=\Re(F^2A+A^2F)=-t(d+t^2)/2,\qquad
+ U=-\mathcal T/3,\qquad V=(U-M)/5
+\]
+in \(\mathbf F_{23}\). Substitution gives two indicators, to be lifted
+as ordinary integers before assigning the balance \(U-2V\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}llcrrrr@{}}
+\toprule
+Class & Letter & \((t,d)\bmod23\)& \(U\)&\(V\)& Balance & Count to \(2^{20}\)\\
+\midrule
+Three-cycle & C & \((-1,1)\)&1&0& \(+1\)&27,316\\
+Transposition & T & \((0,-1)\)&0&0&0&41,090\\
+Split & S & \((2,1)\)&0&1&\(-2\)&13,618\\
+\bottomrule
+\end{tabular}
+\end{center}
+The counts total 82,024 unramified primes. The check in
+\checkfile{delta/Transport.py} compares against the recurrence
+\(B_0=B_1=0,\ B_2=1,\ B_{n+3}=B_{n+1}+B_n\).
+At \(p\) its test compares \(-23B_p^2\bmod p\) first with \(9\bmod p\),
+then with 0. At \(p=3\) those residues coincide, so the first decision
+must take precedence. The three classes in the table are a finite
+quotient of the \(\Delta\) data. Many distinct integral traces can have
+the same reduction.
+
+To see the cost of early reduction, put
+\(Q_m=(cz)^m+(c\bar z)^m\mathbf j\). Let \(B'_m\) be the sum over the
+two coherent labellings of \(\Re(Q_1Q_2Q_m-Q_mQ_2Q_1)\). Expanding
+the scalar triple product, as checked in \lean{Words}, gives
+\[
+ B'_3=\tfrac32 d(t^2-4d)(t^2-d),\qquad B'_4=tB'_3 .
+\]
+For raw \(\Delta\), neither \(p^{11}\) nor \(4p^{11}\) is a square,
+so \(B'_3\ne0\) and \(B'_4/B'_3=\tau(p)\). Reducing first would
+give \(B'_4=0\) modulo 23 in all three rows, and \(B'_3=0\) in two
+of them. The quotient is taken before reduction. See \note{Ordered}
+for the dependence on left multiplication by the phase and for the
+higher-power identities.
+
+\subsection{Binary signs and the scalar dictionary}
+For this calculation \(|z|=1\), \(t=z+z^{-1}\). The matrix model of
+the two first-level quaternion letters is
+\[
+ D=\begin{pmatrix}c&c\\-\bar c&\bar c\end{pmatrix},\qquad
+ Q_s=D\,\operatorname{diag}(z^s,z^{-s}),\quad s\in\{-1,1\}.
+\]
+For a length \(n\) word \(w=(s_1,\ldots,s_n)\) take the ordered product
+\(W_w=Q_{s_1}\cdots Q_{s_n}\) and the paired scalar
+\(E_w=-\Tr W_w-\Tr W_{-w}\). The letter \(Q_s\) here denotes a sign
+choice at one level. The two coherent label choices are paired only
+after the product has been formed.
+
+The full matrix as a Laurent polynomial determines the word. Its
+determinant is \(2^n\), and the highest Laurent coefficient is
+\[
+ [z^n]W_w=\left(\prod_{j=1}^{n-1}D_{s_j,s_{j+1}}\right)
+                  D e_{s_1} e_{s_n}^{\,T}.
+\]
+Only one column is occupied, which identifies the last letter.
+Right cancellation recovers the preceding matrix and induction
+recovers the word. This statement as a polynomial identity should
+be distinguished from evaluation at a special value of \(z\).
+
+Cyclic shift, reversal and simultaneous sign flip preserve \(E_w\).
+For reversal, reflect the imaginary components in a plane containing
+the two generator vectors. The reflection fixes the generators and,
+since it reverses the cross product, reverses multiplication.
+For the explicit polynomial, let \(u\) range over sign strings, let
+\(k(u)\) count cyclic transitions from minus to plus, and put
+\(K(u)=\sum u_i\). Expanding a matrix trace by columns gives
+\begin{equation}\label{hcoeff}
+ h_r=[z^{n-2r}]E_w
+ =\sum_{d_H(w,u)=r}(-1)^{k(u)}
+       \{-2\cos(\pi K(u)/3)\}.
+\end{equation}
+Indeed the exponent is \(\sum s_i u_i=n-2d_H(w,u)\), the transition
+sign comes from the lower left entry, and the flipped word contributes
+the conjugate phase. Complementing \(u\) gives \(h_r=h_{n-r}\).
+Thus with \(h_{-1}=0\),
+\[
+ E_w(t)=\sum_{r=0}^{\lfloor n/2\rfloor}(h_r-h_{r-1})g_{n-2r}(t).
+\]
+For example
+\[
+ E_{--+}=3g_1+g_3,\qquad E_{+++}=g_1+2g_3,\qquad
+ E_{+-+-}=14-2g_2-2g_4.
+\]
+The first two recover the prime reading used in Section~\ref{tower},
+since \((E_{--+}+2E_{+++})/5=g_1+g_3\).
+The third contains a constant contribution, which must be removed
+before assigning it to just the positive powers.
+
+\begin{theorem}[One representative per minority count]\label{basis}
+At every positive length \(n\), choose any one word for each value
+\(j=\min(\# +,\# -)\) between 0 and \(\lfloor n/2\rfloor\).
+The resulting paired polynomials form a rational basis for the
+polynomials spanned by \(t^n,t^{n-2},\ldots\).
+\end{theorem}
+\begin{proof}
+Reduce the Laurent matrices modulo 2. The matrix \(D\) becomes the
+outer product \((c,\bar c)^T(1,1)\). The trace of a product of
+these rank-one factors equals the product of the traces. If \(a,b\)
+are the two traces, \(a+b=t,\ ab=t^2-3\). Therefore
+\[
+ E_w\bmod2=(1+t^2)^j(a^{n-2j}+b^{n-2j}).
+\]
+At \(t=1\) the two reduced roots are 0 and 1. For \(n>2j\) the
+order at 1 is exactly \(2j\). Distinct orders give independence
+by taking the least order in any putative dependence.
+
+If \(n=2q\) the balanced row has even coefficients. Divide that row
+by 2 before reduction. At \(t=0\) the two generators are negatives of
+each other, so the divided value is
+\((-1)^{q+1}\Tr((Q_+^2)^q)\). Here \(\Tr(Q_+^2)=-1\) and
+\(\det(Q_+^2)=4\). The trace recurrence starts at \(2,-1\) and
+continues by negating the preceding term and subtracting four times
+the one before it. It remains odd at positive indices.
+All unbalanced rows vanish at 0 modulo 2 because \(a=b\) there.
+This separates the last row. The row count equals the dimension,
+so independence modulo 2 after this division proves the assertion
+over \(\Q\).
+\end{proof}
+In the exact enumeration through length 20 there are \(2{,}097{,}150\)
+nonempty strings, \(29{,}399\) orbits under the three symmetries and
+\(29{,}314\) paired polynomials. The first polynomial equality between
+different orbits occurs at length 15. Minority count therefore gives
+enough representatives for a basis without classifying all equalities.
+The recurrence in \note{SignClasses} and the integer calculation in
+\checkfile{SignAtlas.py} give the finite counts and the further
+specialization test at a common prime and positive exponent for
+lengths 1 through 20 when \(\tau(p)\ne0\).
+
+\section{How many instructions cross a seam?}\label{alphabet}
+
+There are three prime classes in the cubic, yet I need five flat
+instructions for unrestricted changes between two positive seam
+heights with zero endpoints. This apparent mismatch disappears when
+one instruction can itself be a word.
+
+\subsection{State counts and the square-root construction}
+Fix \(m\ge1\) distinct positive integer heights and include 0 for
+the two ends. Let \(L\) be the number of successive cylinders. Require
+the freedom to prescribe every one of the \(L-1\) interior heights
+independently. A flat instruction adds a fixed integer to the current
+height.
+
+\begin{proposition}\label{alphabetthm}
+For \(L\ge3\) the number of paths is \(m^{L-1}\) and the minimum
+possible number of distinct flat instructions, optimizing the height
+set, is \(2m+1\). If one instruction is read from two ordered digits
+of a common alphabet with an unrestricted decoder, the minimum number
+of digits is \(\lceil\sqrt{2m+1}\rceil\).
+\end{proposition}
+\begin{proof}
+Starting at 0, the sequence of differences determines each successive
+height by addition. This proves the path count. The entry and exit
+moves require the \(m\) positive heights and their negatives. A repeated
+interior height requires zero. The consecutive heights \(1,\ldots,m\)
+use only these \(2m+1\) differences. Finally \(q\) digits yield at most
+\(q^2\) ordered pairs, and the rule \(qa+b-m\) for \(0\le a,b<q\)
+covers all differences when \(q^2\ge2m+1\).
+\end{proof}
+For \(L=2\) there is no internal transition forcing the zero
+instruction. For a prescribed, nonconsecutive set of heights extra
+differences may be necessary. The sharp count in \lean{Alphabet} has
+the two-interior-site hypothesis.
+
+A direct Hamilton realization uses \(Q_a=1+a\mathbf i+\mathbf j\).
+In real-first coordinates,
+\[
+ Q_aQ_b=(-ab,a+b,2,a-b).
+\]
+The sum and difference recover both digits. The scalar
+\(-\Re(Q_aQ_b(0,q+1,-m,q-1))/2\) reads \(qa+b-m\).
+Thus for \(m=12\) five digits in two ordered slots suffice where a
+flat decoder needs 25. This reduces the size of the stored alphabet.
+The ordered pair still carries the information of the instruction.
+
+\subsection{The collision at four letters and its repair}
+The two-slot formula does not prove unique decoding for arbitrary
+products. In fact \(Q_0Q_1\) and \(Q_1Q_0\) are pure with squared
+norm 6, so both \(0101\) and \(1010\) evaluate to \(-6\).
+
+Choose a positive even \(r\) with \(M=1+r^2\ge q\), put
+\(D=1+r\mathbf j\) and \(X_a=D(1+a\mathbf i)\).
+Now \(D^2=2D-M\) and \(D\mathbf iD=M\mathbf i\). It follows that
+\(X_aD\equiv2D\pmod M\) coordinatewise. Inductively every nonempty
+word satisfies
+\[
+ X_{a_1}\cdots X_{a_s}\equiv2^{s-1}X_{a_s}\pmod M .
+\]
+Since \(M\) is odd and the first two coordinates of \(X_a\) are
+\(1,a\), the ratio of the imaginary \(\mathbf i\)-coordinate to the
+real coordinate modulo \(M\) recovers the last digit. Cancel the
+factor on the right by its conjugate divided by \(M(1+a_s^2)\).
+A nonempty product has squared norm greater than one. The procedure
+thus recovers any finite word, including its stopping point. It
+uses integral coordinates in a specified frame and growing precision.
+The corresponding unrestricted word result is in \lean{LongWords}
+and \note{OrderedLong}.
+
+\subsection{Two actual pieces from the cubic alphabet}
+There is a stricter model. Each library entry is a fixed nonempty
+string in \(C=1,T=0,S=-2\). Use two entries with a strictly positive
+height at every interior letter including the join. Require every
+\(x\to y\) for \(0\le x,y\le m\) except \(0\to0\).
+Order affects legality, but the weight of the concatenation is the sum.
+A library of \(s\) pieces must satisfy \(\binom{s+1}2\ge2m+1\).
+
+For \(m\ge5\), put \(H=\lceil m/2\rceil\), \(a=\lceil\sqrt H\rceil\),
+\(b=\lceil H/a\rceil\). Use the weights
+\[
+ \{0,\pm a,\ldots,\pm(b-1)a,\pm H\}\ \cup\
+ \{\pm(H-i):0\le i<a\}.
+\]
+The first grid has gaps at most \(a\). Adding the top interval of
+length \(a\) covers the integers from 0 to \(2H\), and symmetry
+covers the negatives. Spell a positive weight \(u\) as \(C^u\),
+zero as \(T\), a negative even weight \(-2k\) as \(S^k\) and
+\(-(2k+1)\) as \(S^kCS\). The chosen weights exclude \(-1\).
+All pieces fit width \(H\), which the move \(0\to m\) forces.
+
+For mixed signs \(+u,-v\) do the negative move first if \(x>v\).
+Otherwise do the positive move first, with peak at most \(u+v\le2H\).
+Exceeding \(m\) would require \(u=v=H\), and zero difference is
+handled by \(T,T\) at positive height. Each negative spelling used here stays between its endpoints
+because \(k\ge1\) whenever \(CS\) occurs. For two pieces of the
+same sign this suffices, with a zero piece placed on the positive side. This gives at most \(2a+2b-1\) entries with
+peak \(m\) and optimal width. It is a construction of order \(\sqrt m\).
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{Alphabet.pdf}
+\caption{Number of different entries in three models as the allowed
+positive heights increase. The orange line minimizes the tested piece
+library at width \(\lceil m/2\rceil\) and peak \(\max(m,3)\), except
+peak 2 at \(m=1\). The teal line counts ordered-code digits.}
+\label{figalphabet}
+\end{figure}
+
+At \(m=12\) the eight entries
+\(T,C,C^3,C^5,C^6,SS,SSCS,SSSCS\) cover all \(13^2-1=168\)
+moves. The reduction to shortest feasible spellings and the separate
+peak checks are given in \note{FixedPieces}. The actual 168 scripts
+are in \checkfile{BudgetTest.json}. These are possible words over the
+alphabet. Arithmetic determines which words occur in a fixed interval
+of primes.
+
+\subsection{A first return in the actual prime list}
+Remove the zero steps between 481207 and 481379. The six remaining
+primes, in order, are
+\[
+ 481207,\quad481231,\quad481301,\quad481307,\quad481373,\quad481379 .
+\]
+They spell \(S,C,S,C,C,C\). The balances are
+\(-2,-1,-3,-2,-1,0\). Reading \(S\mid C\mid SC\mid C\mid C\)
+gives five individually unbalanced pieces. The joined count first
+returns at the final prime. The weighted prefix
+\(\sum\sigma_p\sqrt p\log p\), however, ends near \(+2.97876953\).
+
+Here I allow either sign of the interior balance. Let \(\sigma_p\)
+be the cubic balance at each selected prime, zero elsewhere,
+separately for each comparison. On \([100,10^6]\) let \(V(x)\)
+be the signed count through \(x\) of just the chosen letters and put
+\[
+ W=\int_{100}^{10^6}|V(x)|x^{-3/2}\dd x,\qquad
+ E=2\int_0^\infty\left|\sum_{p\le x}\sigma_p\sqrt p\log p\right|^2
+                                      x^{-3}\dd x .
+\]
+Here the zero count before the first prime has over half the matching
+measure, so zero is a weighted median. I cut after every interior active
+rank not divisible by 3. Every isolated piece is charged on the whole
+interval for \(W\) and with the frozen terminal term for \(E\).
+I report \(100(1-\text{joined}/\text{sum of isolated})\) percent.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Active prime range & Letters & Pieces & Peak \(|V|\)& \(W\) saved & \(E\) saved\\
+\midrule
+481207--481379&6&5&3&99.9845&99.9746\\
+995573--996631&48&33&14&96.0013&99.8451\\
+972533--994337&768&513&42&95.8423&98.0286\\
+633497--777137&5,280&3,521&102&99.4044&88.0960\\
+168269--484361&12,471&8,315&137&99.2759&59.6344\\
+\bottomrule
+\end{tabular}
+\end{center}
+All five interval enclosures in \checkfile{Seams.json} exclude zero
+for the weighted residual. The program \checkfile{Seams.py} uses
+polynomial gcds modulo each prime, integer square roots and outward
+rounding. The rows are selected examples. They do not estimate the
+frequency of such returns or prove a saving uniform in the starting prime.
+
+\section{A higher initial cost that wins after squaring}\label{reversal}
+
+I now test a change in the projection. I fix the dyadic addresses \(2^j\)
+and the number of signs, convolve the entire word with itself, and charge
+the resulting coefficients at the product addresses. This is one model
+in which choosing the cheapest first word gives an expensive later word.
+
+Let \(P(z)=\sum a_jz^j\), let \(\dd\mu\) denote probability arc length on
+the unit circle and fix \(q=1/2\). Define
+\begin{equation}\label{dyadic}
+ \EE(P)=\sum_{i,j}a_i\bar a_jq^{|i-j|}
+   =\int |P(z)|^2\frac{1-q^2}{|1-qz|^2}\dd\mu(z).
+\end{equation}
+This is the kernel in \eqref{pidentity} at \(y_j=j\log2\).
+The integral follows by summing two geometric series. Its weight is
+between \(1/3\) and 3. Address multiplication makes \(P^s\) the word
+containing all ordered \(s\)-fold products collected at each exponent.
+
+\begin{theorem}[Persistent reversal]\label{reverse}
+Let \(N=2^n\ge8\), \(B=\sum_{j=0}^{N-1}(-z)^j\) and
+\[
+ P_0=Q_0=1,\qquad
+ P_k=P_{k-1}+z^{2^{k-1}}Q_{k-1},\qquad
+ Q_k=P_{k-1}-z^{2^{k-1}}Q_{k-1}.
+\]
+Choose \(A\) to be the member of \(P_n,Q_n\) of larger initial
+energy. Then \(\EE(A)>\EE(B)\) but
+\(\EE(A^s)<\EE(B^s)\) for every integer \(s\ge2\). For odd \(n\ge3\)
+one may take \(A=Q_n\), with exactly as many signs of each kind as
+in \(B\).
+\end{theorem}
+\begin{proof}
+First, \(B\) minimizes the initial energy of a sign word of length \(N\),
+uniquely up to global sign. Indeed
+\[
+ q^{|i-j|}=(1-q)^2\sum_{L>|i-j|}(L-|i-j|)q^{L-1}.
+\]
+The multiplicity counts integer intervals of length \(L\) containing
+both positions. Extend the word by zeros. The energy is a positive
+weighted sum of squared interval totals. Alternation minimizes the
+absolute value of each total by parity, and equality at every interior
+interval of length two forces alternation.
+
+The Rudin--Shapiro recursion above gives
+\(|P_n|^2+|Q_n|^2=2N\) on the circle. Put
+\(F_n=z^{N/2}P_{n-1}(1/z)Q_{n-1}(z)\).
+Its exponents start at 1 and the coefficient at \(j\) has absolute
+value at most \(j\) by counting the available pairs. Thus
+\(|F_n(q)|\le q/(1-q)^2=2\). The cross terms of the two energies
+are \(\pm2F_n(q)\), by the geometric expansion of the kernel. Hence
+\[
+ N\le\EE(A)\le N+4,\qquad
+ \EE(B)=N/3+\tfrac49\big(1-(-1/2)^N\big).
+\]
+The latter equality sums the \(N-k\) pairs at each lag \(k>0\) in
+both orders. At odd \(n\ge3\), the leading coefficient of \(P_{n-1}\)
+is negative, so \(P_{n-1}(2)<0\), while \(Q_{n-1}(1/2)>0\).
+Then \(F_n(q)<0\), and \(Q_n(1)=0\) follows from the recursion.
+
+The coefficients of \(B^2\) have triangular magnitudes. Parseval
+and the lower kernel bound give
+\(\EE(B^2)\ge(2N^3+N)/9\). Also \(\|A\|_\infty^2\le2N\).
+For \(R_s=\EE(A^s)/\EE(B^s)\), Cauchy--Schwarz gives log convexity
+of the moments of \(|B|^2\). Consequently
+\[
+ R_2\le\frac{18(N+4)}{2N^2+1},\qquad
+ \frac{R_{s+1}}{R_s}\le
+ \|A\|_\infty^2\frac{\EE(B)}{\EE(B^2)}
+ \le\frac{2(3N+4)}{2N^2+1}<1,\qquad s\ge1 .
+\]
+The first bound suffices for \(N\ge16\). At \(N=8\) the word
+\(A=(1,1,1,-1,-1,-1,1,-1)\) has energy \(523/64\) against
+\(199/64\) for \(B\). After squaring, the energies are
+\(755321/8192\) and \(951473/8192\) respectively. This proves the
+remaining case.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{WordCost.pdf}
+\caption{The open words \(1+zQ_n\) and \(1+zB\) for odd \(n\).
+Each plotted value divides the first energy by the second at the
+same power. Horizontal positions list the tested lengths in order.
+The length-nine comparison remains above one after squaring.}
+\label{figcost}
+\end{figure}
+
+For odd \(n\), prepending a \(+1\) to both \(Q_n\) and \(B\) gives
+an unfinished balance of one.
+This changes the cross terms. At length \(2{,}049\) the ratio changes
+from \(2.9969409766\) to \(0.0029460384\), whereas at length 9 the
+second ratio is \(1.65442756\). These comparisons use exact rational
+arithmetic in \checkfile{BudgetTest.py}. The smaller ratio compares two
+squared words. It does not say that the winner's absolute energy fell
+by that factor. Nor can I prescribe the signs at successive primes in
+\eqref{tn}. The higher-power and ternary calculations in
+\note{SquareLong} retain this distinction.
+
+\section{Recursive prices and a finite lifetime bill}\label{recursion}
+
+For a normalized filter \(U(1)=1\), the two-letter word \(SC\)
+has polynomial \(G=z-2\). The dyadic kernel cancels its squared
+modulus exactly,
+\begin{equation}\label{white}
+ \EE(GU)=3\int|U|^2\dd\mu=3\sum_\ell|u_\ell|^2,\qquad
+ U(z)=\sum_\ell u_\ell z^\ell.
+\end{equation}
+The initial price is 3. I can keep the endpoint \(GU(1)=-1\) at
+every step. What the entire calculation costs depends on whether I
+charge the retained word, a completed block or only the change made
+at a step.
+
+\subsection{An arbitrary branching schedule}
+Start at \(U_0=1,L_0=1\). At level \(j\) choose a positive integer
+\(b_j\) and real weights \(w_{ja}\) with \(\sum_{a=0}^{b_j-1}w_{ja}=1\).
+Write
+\begin{equation}\label{rec}
+ U_{j+1}=U_j\sum_{a=0}^{b_j-1} w_{ja}z^{aL_j},\qquad
+ L_{j+1}=b_jL_j,\qquad \rho_j=\sum_a w_{ja}^2 .
+\end{equation}
+The coefficients before step \(j\) are supported in \([0,L_j-1]\).
+Thus the blocks in \eqref{rec} occupy disjoint addresses.
+
+\begin{proposition}[Optimal full-level budget]\label{levels}
+For nonnegative tariffs \(\omega_j\) and fixed branching numbers, the
+least total price for all retained levels is
+\[
+ \inf_{w}\sum_{j\ge0}\omega_j\EE(GU_j)
+    =3\sum_{j\ge0}\frac{\omega_j}{L_j},
+ \qquad \EE(GU_j)=3\prod_{i<j}\rho_i.
+\]
+The equality allows either side to be infinite.
+\end{proposition}
+\begin{proof}
+Disjointness multiplies the squared coefficient sum by \(\rho_j\).
+Cauchy--Schwarz gives \(\rho_j\ge1/b_j\), with equality at uniform
+weights. The same choice attains every finite minimum and hence the
+infinite minimum by monotonicity.
+\end{proof}
+For example constant branching \(b>1\) at unit tariff gives
+\(3b/(b-1)\) including the initial level. A fixed cap on \emph{total}
+available addresses instead forces a positive floor by
+\eqref{white}. There is no finite full-level bill under that cap
+at unit tariff.
+
+\subsection{Keeping a prescribed fraction}
+I now take unit tariffs. Suppose \(w_{j0}=\rho_j\). Then the scalar product of the old
+coefficient vector (padded with zeros) with the new one equals
+the new squared norm, since only the first block overlaps. Consequently
+\[
+ \EE(G(U_j-U_{j+1}))=\EE(GU_j)-\EE(GU_{j+1}).
+\]
+For any \(b\ge3\) and \(1/b\le r\le1\) one can realize
+\(w_0=\sum w_a^2=r\). Put
+\[
+ a=\frac{1-r}{b-1},\qquad h^2=\frac{(1-r)(br-1)}{2(b-1)},\qquad
+ w=(r,a+h,a-h,a,\ldots,a).
+\]
+The sum is 1 and the sum of squares is
+\(r^2+(b-1)a^2+2h^2=r\). These are real weights, which can
+include a negative entry.
+
+For \(0\le\theta\le1\), take
+\(\alpha=\theta+\ii\sqrt{\theta(1-\theta)}\). The two complex
+numbers \(\alpha,1-\alpha\) are orthogonal as real vectors, with
+squared lengths \(\theta,1-\theta\). Since the coefficients of
+\(U_j\) are real, \(V_j=\alpha+(1-\alpha)U_j\) satisfies
+\begin{equation}\label{retained}
+ \EE(GV_j)=3\left(\theta+(1-\theta)\prod_{i<j}\rho_i\right).
+\end{equation}
+If the product tends to zero, the limiting price is \(3\theta\).
+When each \(w_{j0}=\rho_j\) and the product has limit \(\ell\),
+the sum of the prices of all successive changes is
+\(3(1-\theta)(1-\ell)\) by telescoping. In particular the bill is
+\(3(1-\theta)\) if \(\ell=0\). The sum of the retained
+prices at every level diverges for \(\theta>0\).
+\lean{RecursiveBudget} proves the coefficient identities, capacity
+bound, real-weight realization and the telescoping and geometric sums.
+
+\subsection{Eight branches and two percent}
+Two separate scales of eight addresses give \(64\) positions.
+For \(0\le a,b<8\) take
+\[
+ v=(2,2,2,9,9,9,9,8)/50,\qquad
+ w_{a+8(7-b)}=v_b/8 .
+\]
+Direct summation gives \(\sum w=1,\ \sum w^2=w_0=1/50\).
+With \(\theta=1/50\), the retained price at level \(j\) is
+\(3(1/50+(49/50)50^{-j})\). The first three values are
+\(3,\,297/2500,\,7647/125000\) and the limit is \(3/50\).
+The removed fraction of the initial energy tends to \(98\%\).
+
+Literal conjugation at the same eight addresses has a different
+minimum. With \(F(1)=1\) and at most \(n\ge2\) distinct exponents
+in \(F\), put \(F^*(z)=\overline{F(1/\bar z)}\).
+The constant coefficient of \(FF^*\) is \(s=\sum|f_i|^2\ge1/n\).
+At most \(n(n-1)\) remaining positions have total coefficient \(1-s\).
+Hence
+\[
+ \int|FF^*|^2\dd\mu
+    \ge s^2+\frac{(1-s)^2}{n(n-1)}
+    \ge\frac{2n-1}{n^3}.
+\]
+Uniform coefficients at exponents \(2^i-1\), \(0\le i<n\),
+attain this because the nonzero ordered differences are all distinct.
+At \(n=8\) the minimum is \(15/512>1/50\). The two-percent construction
+uses the dilated, reversed second address. The distinction is also
+visible in the cost of the intermediate half-step, analyzed in
+\note{EightLimits}.
+
+\subsection{Two nonpolynomial filters}
+There is another way to pay a finite sum starting at 3. Let
+\(w=\sqrt{1-z}\) be the analytic branch with value 1 at zero. Set
+\[
+ K=1-w,\qquad H_\lambda=e^{-\lambda w},\qquad \lambda>0 .
+\]
+The binomial expansion gives positive coefficients for \(K\) in
+positive degrees. Their sum is 1 by the radial limit. Since
+\(H_\lambda=e^{-\lambda}\sum_{m\ge0}\lambda^m K^m/m!\), it also
+has nonnegative coefficients of sum one. Both have infinite mean
+exponent by the radial derivative at 1.
+
+Write \(z=e^{\ii t}\), \(v=\sin(|t|/2)\) and
+\(u=\Re w=\sqrt{v+v^2}\) on \(-\pi\le t\le\pi\).
+Then \(1-|K|^2=2(u-v)\). Using \eqref{white} and monotone convergence,
+\[
+ \sum_{s\ge0}\EE(GK^s)
+ =\frac32\int\left(1+\sqrt{1+1/v}\right)\dd\mu=\frac92 .
+\]
+Indeed the second average is
+\((2/\pi)\int_0^1[v(1-v)]^{-1/2}\dd v=2\).
+For the exponential the post-initial charge is
+\[
+ \sum_{s\ge1}\EE(GH_\lambda^s)=
+ \frac3\pi\int_0^\pi\frac{\dd t}{e^{2\lambda u}-1}
+ \le\frac{\pi}{2\lambda^2}.
+\]
+To see the bound, \(\sin x+\sin^2x\ge x\) on \([0,\pi/2]\) since
+the difference has nonnegative endpoint values and its derivative
+changes sign once from positive to negative in the interior.
+Thus \(u\ge\sqrt{t/2}\). Extend the majorant to infinity, substitute
+\(v=\lambda\sqrt{2t}\) and integrate the geometric series using
+\(\sum_{n\ge1}n^{-2}=\pi^2/6\). At \(\lambda=8\) the total is less
+than \(3.025\). The growing support and the single preserved value
+at \(z=1\) are essential qualifications. \note{InfiniteFilter} treats
+finite approximations and the cost of counting the intermediate factors.
+
+\section{Pricing a late window of actual primes}\label{late}
+
+I return to the original arithmetic restriction. An endpoint-preserving
+filter can be cheap while changing the desired prime sum. To test a
+saving on the cylinder itself I specify exactly what the replacement
+must keep. Here it is one complex value in each window. The replacement
+can depend on that value, and I do not charge for computing it or for
+storing the selected indices.
+
+\subsection{Free complex weights}
+Fix positions \(y_1<\cdots<y_n\), with gaps \(h_i=y_{i+1}-y_i\),
+and allow complex weights \(v_i\). Impose
+\(\sum_i v_i e^{-\ii t y_i}=d\). For \(K_{ij}=e^{-|y_i-y_j|}\)
+the minimum of \(v^*Kv\) is
+\begin{equation}\label{capacity}
+ \frac{|d|^2}{1+\displaystyle\sum_{i=1}^{n-1}
+           \frac{\cosh h_i-\cos(th_i)}{\sinh h_i}} .
+\end{equation}
+Indeed, set \(u_i=e^{\ii t y_i}\), \(r_i=e^{-h_i}\).
+Apply the triangular change of coordinates with first output \(x_1\)
+and successive outputs \((x_{i+1}-r_i x_i)/\sqrt{1-r_i^2}\).
+Its matrix \(B\) satisfies \(BKB^*=I\) by direct substitution, since
+\(K_{i+1,j}=r_iK_{ij}\) for \(j\le i\). Hence
+\(u^*K^{-1}u=\|Bu\|^2\), the denominator above. Cauchy--Schwarz
+gives the minimum, attained by \(dK^{-1}u/(u^*K^{-1}u)\).
+Every summand in the denominator is at most \((1+t^2)h_i/2\)
+by \(\tanh(h/2)\le h/2\), \(1-\cos(th)\le t^2h^2/2\) and
+\(\sinh h\ge h\). In a fixed interval, adding positions alone
+therefore has a finite benefit.
+
+For \(M=2^k\), \(M\le N<2M\), write
+\(u_N=(N-M+1/2)/M\) and \(t_N=\log(u_N/(1-u_N))\).
+The supporting argument in \note{Capacity} applies \eqref{capacity}
+to the full readings \(D_N(t_N)\) of Section~\ref{energy}. Under the
+stated fixed-function hypotheses and its critical-line assertion,
+one position per window and \(K\) additional positions shared across
+the block give optimal total order
+\[
+ Q_M(K)\asymp\frac{M}{K+\sqrt M}+\frac1{\sqrt M}.
+\]
+For instance \(K=Mk^p\) rounded up makes the dyadic total finite
+precisely for \(p>1\) on the line. This calculation permits arbitrary
+complex weights, a freedom absent from the next problem.
+
+\subsection{The same subset pays both prices}
+Return to \(\sigma_p=1-\#\{\text{roots of }X^3-X-1\bmod p\}\),
+\(p\ne23\), and set \(y_p=\log p\), \(g(y)=y w_N(y)\),
+\(I=[N/2,3N/2]\), \(b=|1/2+\ii t|\).
+For a subset \(J\) of distinct eligible primes with \(y_p\in I\) set
+\[
+ V(y)=\sum_{\substack{p\in J\\y_p\le y}}\sigma_p,\qquad
+ \mu_J=\sum_{p\in J}\sigma_p g(y_p)e^{-y_p/2}\delta_{y_p},\qquad
+ d=\widehat\mu_{\rm all}(t),\quad c=|d|.
+\]
+The allowed error is \(\epsilon=N^{-3}\) or \(e^{-N/3}\).
+Charge the two prices
+\[
+ W(J)=\min_{s\in\R}\int_I|V(y)-s|e^{-y/2}\dd y,\qquad
+ E(J)=\|\widehat\mu_J\|_C^2.
+\]
+Primes may be reused in different windows. The matching price uses one
+centering constant on the original window and the energy includes the
+terminal tail.
+
+\begin{theorem}[Two costs for one reading]\label{twoprices}
+Assume the critical-line assertion for the standard two-dimensional
+Artin function of this cubic and the analytic inputs in
+\note{MatchingBudget}. For fixed \(\kappa>0\),
+\(\kappa/N\le|t|\le\sqrt N,\ c\ge2\epsilon\), and \(A\) above
+a sufficiently large fixed constant, the order at late stages is
+\[
+ \min_{\substack{|\widehat\mu_J(t)-d|\le\epsilon\\
+              W(J)\le Ac/(\sqrt N b)}} E(J)
+ \ \asymp\ \frac{c^2}{b^2\sqrt N\sqrt{1+\min(N,\log A)}} .
+\]
+The lower bound does not require the critical-line assumption.
+\end{theorem}
+\begin{proof}[Lower bound and construction]
+For any compactly supported smooth complex test \(\psi\),
+Lemma~\ref{prefix} and integration by parts give
+\[
+ \left|\int\psi\dd\mu_J\right|^2
+ \le\frac{E(J)}2\int (|\psi|^2+|\psi'|^2)\dd y.
+\]
+Indeed the pairing equals \(\int(\psi-\psi')P_{\mu_J}\dd y\).
+Cut the probe \(e^{-\ii ty}\) off smoothly outside twice the radius
+\(R=\min(N,C\sqrt{N(1+\log A)})\) about \(N\), leaving it intact
+inside \(R\). Exponential tilting of the uniform density gives
+\(|g|+|g'|\ll\sqrt N e^{-c_1(y-N)^2/N}\). Summation by parts
+against \(V-s\) makes the discarded reading
+\(O(Wb\sqrt N e^{-c_1R^2/N})\), or zero when \(R=N\).
+Taking \(C\) large leaves a reading of modulus at least \(c/4\).
+The test integral is \(O(b^2R)\), proving the lower estimate.
+
+For the upper bound, tile a sufficiently small constant multiple of
+this central interval with cells of length comparable to \(N^{-3}\).
+Use triples with two C primes at one end and one S prime at the other,
+in both orientations. Fixed-field prime counts \cite{tz} supply
+disjoint triples. Each triple closes the integer count inside its cell.
+The scaled collection of their complex readings spans a disk about
+zero in the fractional selection problem. A linear dependence among
+any three strictly fractional variables permits a perturbation fixing
+the reading until one variable reaches an endpoint. Thus at most two
+fractional triples need be discarded. Each is exponentially smaller
+than the tolerance. The full estimates for the spline, the disk
+inclusion even for small \(t\), the rounding error and the two prices
+are in \note{JointPrice}, Sections 1--4. The finite rounding and dual
+steps are in \lean{BoxRounding} and \lean{JointPrice}.
+\end{proof}
+
+\subsection{What recursion can change}
+Use the same midpoint \(u_N\), now with \(t_N\) the quantile at \(u_N\)
+of the distribution
+\[
+ F_k(t)=\frac{q_k}{1+e^{-t}}+
+ (1-q_k)\min\left(1,\max\left(0,\frac12+\frac{t}{2\sqrt M}\right)\right),
+ \qquad 0\le q_k\le1 .
+\]
+The cubic standard function is attached to the weight-one form
+\(\eta(z)\eta(23z)\) \cite[Example 3.5.6]{ng}. Its central value is
+nonzero by positivity of the Mellin integral on the imaginary axis.
+The standard character at squared group elements has mean
+\((2+3\cdot2-2)/6=1\). Since the prime balance uses the negative
+standard trace, removing squares leaves a positive half at frequency
+zero. This gives a real cost even without a central zero.
+
+Under the analytic inputs of \note{JointPrice}, Sections 5--6, there
+exist selections preserving each specified reading to tolerance with
+\(\sum_N W(J_N)\) and \(\sum_N E(J_N)\) both finite precisely when
+the cubic critical-line assertion holds and \(\sum_k q_k<\infty\).
+In brief, on the line the central probes force a matching bill
+\(\gg q_k+M^{-1/2}\). Summing the two-price construction over unit
+frequency intervals costs \(O(q_k+k^2/\sqrt M)\) for both prices.
+An off-line zero forces exponential readings on a fixed interval
+hit by each sufficiently late block, by the strict maximum argument
+of Theorem~\ref{rate}. The derivative and energy inequalities then
+force an exponential bill.
+
+Choosing \(q_k=\prod_{i<k}\rho_i\) links this schedule to
+Section~\ref{recursion}. For \(\rho_i=((i+1)/(i+2))^p\), \(p>0\),
+the product is \((k+1)^{-p}\), summable exactly for \(p>1\).
+This choice changes the frequencies observed. It supplies no proof
+that the prime bills converge for the resulting schedule.
+
+\section{Verification and the remaining inequality}\label{verification}
+
+The finite tower enclosure at \(N=9\) uses 58,718 primes, ending at
+729413. At scale \(10^{18}\), \checkfile{delta/TowerTest.py} gives
+\[
+ 428108160241006191\ \le\ 10^{18}T_9\
+                  \le\ 428108322539757712 .
+\]
+For the paired degree 1 and 3 prime coefficients taken before squaring,
+\checkfile{delta/Dip.py} gives \(0.98752379356<3E_9<0.98752379375\).
+These are different energies. The tower calculation retains degrees
+through \(J=80\) and bounds the rest using
+\(\sum_{j>J}2^{-j}(j+1)^2=2^{-J}(J^2+6J+11)\).
+The logs, spline evaluations, prefix arithmetic and terminal contribution
+are enclosed by integer bounds. The floating-point comparisons in the
+same directory serve as numerical checks only.
+
+The formal sources are fixed at
+\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/commit/b46c4ccfc988830fe1e0b81f54c12b18d4f33611}{revision \texttt{b46c4ccf}}.
+The Lean 4.37 checker compiled 48 modules and replayed 1,553 declarations,
+then imported the 44 roots together.
+The \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/runs/52006279322}{corresponding GitHub run}
+passed. The verification directory lists each source, the analytic
+supplements and the command \texttt{python -B checks/Verify.py --full}
+for the numerical evidence. Internal review checked the algebra,
+hypotheses and finite examples. The analytic sections remain written
+arguments subject to further mathematical review.
+
+The most direct remaining question for the tower is the quantifier
+in Theorem~\ref{towercrit},
+\[
+ \boxed{\quad\forall N_0\quad\exists N\ge N_0\quad T_N\le1.\quad}
+\]
+The enclosure at 9 supplies one witness for \(N_0\le9\). Neither
+that witness nor the growing majorant supplies witnesses beyond every
+cutoff. The reversible map tells me precisely which arithmetic data
+must survive any proposed improvement.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{deligne}
+P. Deligne, \href{https://www.numdam.org/item/PMIHES_1974__43__273_0/}{La conjecture de Weil I},
+\emph{Publ. Math. IHÉS} \textbf{43} (1974), 273--307.
+\bibitem{digamma}
+NIST Digital Library of Mathematical Functions,
+\href{https://dlmf.nist.gov/5.9.E13}{Equation 5.9.13}, integral for the digamma function.
+\bibitem{nt}
+J. Newton and J. A. Thorne,
+\href{https://arxiv.org/abs/1912.11261}{Symmetric power functoriality for holomorphic modular forms},
+Theorem A, arXiv:1912.11261.
+\bibitem{ng}
+N. C. Ng, \href{https://www.cs.uleth.ca/~nathanng/RESEARCH/phd.thesis.pdf}{Limiting distributions and zeros of Artin \(L\)-functions},
+Ph.D. thesis, University of British Columbia, Example 3.5.6.
+\bibitem{serre}
+J.-P. Serre,
+\href{https://www.college-de-france.fr/sites/default/files/media/document/2023-11/Jean-Pierre\%20Serre_Une\%20interpr\%C3\%A9tation\%20des\%20congruences.pdf}{Une interprétation des congruences relatives à la fonction \(\tau\) de Ramanujan},
+Section 3.4(b).
+\bibitem{thorner}
+J. Thorner, \href{https://arxiv.org/abs/2002.10450}{Effective forms of the Sato--Tate conjecture},
+Proposition 2.1 and Sections 3 and 6, arXiv:2002.10450.
+\bibitem{tz}
+J. Thorner and A. Zaman,
+\href{https://arxiv.org/abs/1803.02823}{A unified and improved Chebotarev density theorem},
+Corollary 1.3, arXiv:1803.02823.
+\end{thebibliography}
+
+\end{document}
