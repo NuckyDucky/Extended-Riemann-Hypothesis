@@ -16,13 +16,30 @@ $$D(x,y),\quad m^2,\quad m(2x-y),\quad m(2y-x).$$
 
 Thus deeper shifts test the residual powers without a factorization. At 13 the original determinant has valuation three. The gcd has valuation two at shift 13 and three at shift 169. This is a **local** result. The four shifts change the object, so their gcd cannot simply be credited to a reduced product of ratios.
 
+## Preserving residual powers through a whole product
+
+For each prime $p$ of a finite set $S$ assume $p\ne23$, no cubic root modulo $p$, and $2|S|<p$. Write $x_p=p u_p,\ y_p=p v_p$. The divisibility follows from [detect and per_zero](TurnCriterion.lean). The residual integer is $R_p=D(u_p,v_p)$. Choose one positive integer $t_p\le2|S|+1$ per row and form
+
+$$Q=\prod_{p\in S}\frac{D(x_p,y_p)}{D(x_p-pt_p,y_p)}.$$
+
+[protect_all](TurnBasket.lean) proves that the choices can be made so that for every $\ell\in S$ the reduced denominator is prime to $\ell$, and for **every** $e\ge0$
+
+$$\ell^e\mid\operatorname{num}(Q)\quad\Longleftrightarrow\quad
+\ell^e\mid\prod_{p\in S}R_p.$$
+
+The code uses $t_p=k(p)+1$. Each denominator after removing $p^2$ is a monic quadratic in the shift. Each selected prime forbids at most two indices in the candidate list, since the list has distinct residues at that prime. [avoid](TurnAvoid.lean) counts their union. [reduced](TurnAvoid.lean) uses cross multiplication and coprimality to check cancellation after multiplication. This extends the earlier linear shift and reduction arguments in the local research files Pair23.avoid, Pair23.many, Pair23.cross and Residual23.unit_den. The proofs here include every arithmetic dependency.
+
+[collision](TurnBasket.lean) gives a kernel-checked warning at $S=\{13,29\}$. With $t_{13}=1$, changing $t_{29}$ from 1 to 2 changes the exponent of 13 in the reduced numerator from 1 to 0. The theorem gives a choice, not a guarantee for arbitrary shifts. [increasing](TurnBasket.lean) makes each shifted denominator strictly larger than its positive numerator. This construction guarantees preservation only. A lower bound for residual mass and a price comparison remain separate tasks.
+
+The [comparison supplement](comparison/README.md) documents the local Lean results on admissibility and normalized gain. Its upstream dependencies are outside the arithmetic CI scope.
+
 ## Replay and tests
 
-The [ordered23 scope](../../../lean437/scopes/ordered23.json) is selected by [Lean 4.37 migration](../../../../.github/workflows/lean-437.yml) on changes to these files. From the repository root follow the [shared toolchain instructions](../../../lean437/README.md) and run
+The [ordered23 scope](../../../lean437/scopes/ordered23.json) is selected by [Lean 4.37 migration](../../../../.github/workflows/lean-437.yml) on changes to its listed arithmetic files. From the repository root follow the [shared toolchain instructions](../../../lean437/README.md) and run
 
 ```sh
 python3 verification/lean437/check.py ordered23 --plan
 python3 verification/lean437/check.py ordered23 --package-root "$ERH_LEAN437_ROOT" --out .lake/ordered23-fresh
 ```
 
-[TurnCases](TurnCases.lean) includes the kernel proof at 13 and a separate executable regression. The latter scans 1,228 unramified primes through 10,000. It compares the two recurrences with a direct root search, then checks five shift depths per prime. It finds 408 no-root primes and one extra valuation at 13. The numerical checks contribute no axioms to the proofs. The local clean replay checked 202 declarations across nine modules including 99 public theorems. See [the replay code](../../ReplayLiu.lean). A distribution estimate, product-formula price and ERH remain outside this scope.
+[TurnCases](TurnCases.lean) includes the kernel proof at 13 and a separate executable regression. The latter scans 1,228 unramified primes through 10,000. It compares the two recurrences with a direct root search, then checks five shift depths per prime. It finds 408 no-root primes and one extra valuation at 13. The numerical checks contribute no axioms to the proofs. The local clean replay checked 220 declarations across eleven modules including 108 public theorems. See [the replay code](../../ReplayLiu.lean). A distribution estimate, product-formula price and ERH remain outside this scope.
