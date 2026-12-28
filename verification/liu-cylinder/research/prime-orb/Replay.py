@@ -162,7 +162,8 @@ def build(args, order):
     libs = [*packages, shared_dir, old_dir, new_dir]
     def run(label, cwd, argv, paths):
         env = dict(os.environ, LEAN_NUM_THREADS='1', LEAN_PATH=os.pathsep.join(map(str, paths)))
-        cmd = gate + [str(compiler), '-j1', '-M4600', '--tstack=65536', *argv]
+        memory = '-M4600' if os.name == 'nt' else ('-M13500' if '-o' in argv else '-M22000')
+        cmd = gate + [str(compiler), '-j1', memory, '--tstack=65536', *argv]
         p = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         log = logs / f'{label}.log'
         log.write_bytes(p.stdout)

@@ -78,7 +78,7 @@ def main():
     ap.add_argument('--openai', type=Path, required=True)
     ap.add_argument('--landau', type=Path, required=True)
     ap.add_argument('--work', type=Path, required=True)
-    ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--workers', type=int, default=2)
     args = ap.parse_args()
     work = args.work.resolve()
     out = work / 'build'
