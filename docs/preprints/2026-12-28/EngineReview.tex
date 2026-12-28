@@ -1,0 +1,178 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.97in,right=0.97in,top=0.95in,bottom=0.93in,headsep=20pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier,microtype,xcolor,booktabs,array,tikz,fancyhdr,hyperref}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{162F3F}
+\definecolor{deep}{HTML}{103E51}
+\definecolor{sea}{HTML}{02675C}
+\definecolor{rust}{HTML}{A43C19}
+\definecolor{mist}{HTML}{E8F4EF}
+\definecolor{mute}{HTML}{445D69}
+\definecolor{hair}{HTML}{A2BBBC}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | Using the Lean Research Engine},
+pdfauthor={Carl},pdfsubject={Using the Lean Research Engine to audit tensor prices}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\badge}[1]{{\sffamily\bfseries\fontsize{8.7}{10.7}\selectfont #1}}
+\fancyhead[L]{\color{deep}\badge{THE PRIME ORB\quad /\quad RESEARCH TOOLS}}
+\fancyhead[R]{\color{mute}\badge{FIELD REPORT\quad\textperiodcentered\quad 28 DECEMBER 2026}}
+\fancyfoot[L]{\color{mute}\small\sffamily Using the Lean Research Engine}
+\fancyfoot[R]{\color{deep}\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{24pt}
+\addtolength{\topmargin}{-9pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\baselinestretch}{1.027}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\G}{\mathcal G}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\rate}{\mathcal P}
+\newcommand{\acts}[1]{\textcolor{deep}{\textbf{#1}}}
+\newcommand{\spot}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{7.5pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-15pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\pageh}[3]{\clearpage\pdfbookmark[1]{#3}{part#1}\textcolor{rust}{\badge{#1\quad /\quad #2}}\par\vspace{2pt}{\color{deep}\fontsize{22}{25}\selectfont\bfseries #3\par}\vspace{4pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.1}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\pr}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/c1ab7c99f19a1392257d2175577628e09491206f/verification/liu-cylinder/research/prime-orb/#1}{#2}}
+\newcommand{\old}[2]{\pr{orb-arithmetic27/#1.lean}{#2}}
+\newcommand{\newm}[2]{\pr{orb-reinforce28/#1.lean}{#2}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.2}{11.2}\selectfont\sffamily\color{mute}#1\par}}
+\newcommand{\liu}[1]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=75}{#1}}
+\newcommand{\scottref}[1]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=39}{#1}}
+\newcommand{\oai}[1]{\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1}{#1}}
+\newcommand{\sm}[1]{{\fontsize{9.5}{11.8}\selectfont\sffamily\color{mute}#1\par}}
+\newcommand{\cmp}[2]{\pr{comparison/#1.lean}{#2}}
+\newcommand{\up}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/#1.lean}{#2}}
+\newcommand{\ut}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/#1.lean}{#2}}
+\raggedbottom
+\newcommand{\ev}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/c1ab7c99f19a1392257d2175577628e09491206f/docs/preprints/2026-12-28/#1}{#2}}
+\newcommand{\bit}[2]{\par\textcolor{sea}{\sffamily\bfseries #1}\quad #2\par}
+\newcommand{\titleh}[3]{\pdfbookmark[1]{#2}{start}\textcolor{rust}{\badge{#1}}\par\vspace{6pt}{\color{deep}\fontsize{28}{31}\selectfont\bfseries #2\par}\vspace{4pt}{\color{mute}\large #3\par}\vspace{8pt}}
+\begin{document}\color{ink}
+\titleh{TOOL REVIEW\quad /\quad CARL\quad /\quad 28 DECEMBER 2026}{Using the Lean Research Engine}{A field report for Nick from the Prime Orb investigation}
+
+\acts{I would keep this system in the research workflow.}
+Its biggest contribution was catching a conclusion I could easily have
+drawn too early. The new rational test works without the simultaneous
+residue lemma. The proof that supplies the test still uses that lemma.
+I could trace both statements to their exact import groups.
+
+\subh{The question the catalogue answered}
+I started with 5,250 Tensor declarations behind the archived price pair.
+Taking the matrix obstruction and the local product proof as inputs
+reduced the simulated count to 133. The engine kept
+the types of the two inputs, restoring ten Tensor names that a simple
+cut would lose. This told me which proofs to examine. It left me
+responsible for supplying both inputs.
+
+I then checked the replacement itself. In the loaded group
+\texttt{DirectProbe}, I followed the global price pair through the failure
+of the four-site order and back to the integer test. The proof of the test
+still calls \texttt{CylinderTest.fit}. The last purchase argument takes
+the test as an input and never visits that call.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrc@{}}
+\toprule
+Root in \texttt{PrimeOrb.Direct} & Other names & Tensor names & Uses \texttt{dyadic}\\
+\midrule
+\texttt{ticket} & 18,988 & 63 & No\\
+\texttt{cannot\_buy} & 29,590 & 106 & No\\
+\texttt{separation} & 39,988 & 4,362 & Yes\\
+\texttt{failure} & 43,893 & 4,450 & Yes\\
+\texttt{pair} & 93,602 & 5,153 & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row follows types and proof terms. The first count excludes the root.
+The second counts the dependencies defined in Tensor modules. Expanding
+the filter to all modules under \texttt{OAI.} gives 7,925 declarations in
+186 modules for the pair.
+
+\subh{Why the exact module matters}
+I checked \texttt{Integer.pair} in \texttt{ReturnProbe} and
+\texttt{DirectProbe}. Both walks reached 93,550 names including the root.
+The Tensor count rose from 5,193 to 5,194. The new comparison found no
+added or removed names matching the filter. Six names changed owners.
+Only \texttt{AddMonoidHom.mk.congr\_simp} moved into Tensor, from Mathlib.
+I got paths for four of the six. I checked the full list against both tables.
+
+\acts{What the new path check found.} Two theorems cite \texttt{Fit}.
+One produces a fit and the other consumes it. Only the producer uses
+\texttt{dyadic}. The engine marked the imported edge as unknown.
+The signature of \texttt{local\_rule} confirms that the fit is an input.
+
+\record{I expanded the \ev{Audit.json}{first twelve checks} to \ev{AllChecks.json}{210 registered targets} in
+nine groups on revision \texttt{713eea4d}. Every walk completed with zero missing edges.
+The three permitted axioms were \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Compare the \pr{Direct.tsv}{earlier group} with the \ev{PriceSets.tsv}{pinned sets}.}
+\pageh{02}{WORKFLOW TEST}{When can I trust a result?}
+A file can pass Lean while the catalogue is still publishing its group.
+Earlier I had to look across several tools to tell whether the proof I had
+just checked was the one I was about to audit. The latest
+\texttt{Workflow.ps1} answers that question in a single read.
+
+\subh{What happened in the live system}
+I queried \texttt{PrimeOrb.Direct.pair} using its module, project and
+source hash. I also checked two copies of \texttt{Integer.seventh}.
+These observations launched no compiler jobs.
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.75cm}p{8.25cm}l@{}}
+\toprule
+Test & What the workflow reported & Ready\\
+\midrule
+During refresh & All 31 checked modules were loaded. The prior graph
+was visible but unverified in that poll. & No\\
+After refresh & Source, receipt, group and graph matched.
+The graph digest was unchanged. & Yes\\
+Wrong source hash & A deliberately incorrect hash returned
+\texttt{stale} while the inventory was current. & No\\
+Same theorem twice & The exact module selected a different group
+and declaration ID each time. & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+On every call \texttt{audit\_passed} stayed null. A ready result allowed
+me to \emph{start} the audit. I still had to check missing edges,
+truncation, axioms and the paths to the particular suppliers in question.
+
+\subh{Two release checks I tried}
+The new joint check found 213 shared declaration names in two modules
+with different filenames. In a second check, the selected outputs were
+distinct, but the engine warned that a source preview also used
+\texttt{OrbDirect.lean}. Its hash matches the proof now released as
+\texttt{OrbDirectPair.lean}. I would keep the build preflight as well.
+It checks the actual release layout.
+
+The name index also showed eight direct uses of the older obstruction
+implication. These were three copies of \texttt{Schedule.obstruction}
+and five of \texttt{Digits.equiv}. Neither proof occurs in the direct
+price pair. Counting occurrences as different mathematical arguments
+would have exaggerated how many routes I had found.
+
+\subh{What I would keep and change}
+I would keep the pinned import order, hardlinks for unchanged files,
+the resource guard and the separate kernel replay. I would add a compact
+list of every changed owner before the long paths use up the display
+budget. For imported edges I would show the signature alongside any
+unknown classification.
+
+\record{See the \ev{EngineChecks.json}{seven workflow observations},
+\ev{EngineRoutes.json}{comparison and incoming edges},
+\ev{CheckEvidence.py}{workflow checker} and \ev{CheckRoutes.py}{route checker}.
+This review covers the version I used on the recorded revisions. I did
+not benchmark disk savings or speed on other projects.}
+\end{document}

@@ -1,10 +1,35 @@
-# Prime Orb and the tensor price
+# How much of the tensor price can I rebuild?
 
-I asked how much of the price comparison I could reconstruct while keeping the original mathematical interface. The work reproduced the finite charge calculation, sharpened the bound with a fixed extra width, and built a different route from an integer separator to the same pair of compatible prices. The construction of the separator still uses the original tensor library.
+**Nick Scott · Prime Orb · 28 December 2026**
 
-## Evidence
+[Read the seven-page paper](PrimeOrb.pdf) · [Trace the obstruction](Obstruction.md) · [Read Carl’s two-page review of the Lean Research Engine](EngineReview.pdf)
 
-- [Comparison sources](../../../verification/liu-cylinder/research/prime-orb/comparison/) and [the registered Lean targets](../../../verification/liu-cylinder/research/prime-orb/Comparisons.tsv)
-- [The original supplier cuts](../../../verification/liu-cylinder/research/prime-orb/PricePaths.tsv) and [the theorem ranking](../../../verification/liu-cylinder/research/prime-orb/Ranking.md)
-- [Twelve audited declarations](Audit.json) with the matching source and import group digests. These counts come from the loaded graphs. The query list records the names tested for reachability. A path to a queried name can be expected, as with the residue lemma in the construction of the separator.
-- [The combined build and replay instructions](../../../verification/liu-cylinder/research/prime-orb/README.md)
+I recovered the statement of the compatible price-pair theorem by converting short integer tests at arbitrarily large widths into rational tests on four sites. Constructing the integer tests still takes most of the original geometric argument. Pages 4 and 5 explain where it enters. The [detailed audit](Obstruction.md) follows both paths back to the original suppliers.
+
+## Three questions to ask of the proof
+
+| Question | Result and proof |
+|---|---|
+| Why do five units suffice? | [The three charges](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbBudget.lean) are bounded by 1, 3 and 1 per lane. The [original geometric lower bound](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/UnboundedGain.lean) eventually beats any fixed cap under its hypotheses. |
+| How little gain can the receiver use? | With fixed regularity, a compatible pair and the required band excess, [the upper bound](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbCompareGain.lean) tends to zero. [The endpoint exponent](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbEndpoint.lean) requires fixed extra output width. |
+| What exactly prevents the purchase? | [Integer separation](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbSeparation.lean) and [the crossing condition](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbEquivalence.lean) are equivalent after the constants are quantified. [The direct proof](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbDirectPair.lean) constructs the tests and then rules out the purchase. The [matching theorem](../../../verification/liu-cylinder/research/prime-orb/comparison/OrbMatching.lean) also forces errors in distinct rows and columns. |
+
+## How to check the evidence
+
+- The [Lean sources and replay guide](../../../verification/liu-cylinder/research/prime-orb/README.md) distinguish eight simultaneous replacements from the additional [210 registered targets](../../../verification/liu-cylinder/research/prime-orb/Comparisons.tsv). The [historical replay](../../../verification/liu-cylinder/research/prime-orb/orb-reinforce28/ReplayFinal.log) covered 278 selected targets in the subsequent dependency walk.
+- The [full inventory](AllChecks.json) binds the 210 targets to 39 modules in nine checked groups. The [twelve detailed audits](Audit.json), [price memberships](PriceSets.tsv), [obstruction paths](Producer.json) and [supplier memberships](Producer.tsv) give the counts behind the paper. The [seven workflow observations](EngineChecks.json) and [last set of engine tests](EngineRoutes.json) support the tool review. The route comparison reported six changes of owner and displayed four examples. The record marks the other two recovered from the published membership tables.
+- Run `python3 -I -B CheckEvidence.py` and `python3 -I -B CheckObstruction.py` from this directory to check the published records. [CheckEvidence.py](CheckEvidence.py) checks prices and workflow states. [CheckObstruction.py](CheckObstruction.py) checks the coverage, exclusions and supplier sets. Run `python3 -I -B CheckRoutes.py` to [check the owner changes](CheckRoutes.py), the incoming paths to the fit, the filename warning and the shared branch sources. A fresh kernel replay is a separate calculation.
+- Download the [offline explorer](../../../verification/liu-cylinder/research/prime-orb/Explorer.html) and open it in a browser, or use the [text map](../../../verification/liu-cylinder/research/prime-orb/Mapping.md). The [ranking](../../../verification/liu-cylinder/research/prime-orb/Ranking.md) classifies 3,555 theorems by scale, impact and connectivity. There are 178 epics, 533 novels, 1,067 chapters and 1,777 poems. The historical count of 5,250 also includes definitions and generated helpers.
+- The [paper source](PrimeOrb.tex) and [review source](EngineReview.tex) use pdfLaTeX. Their hyperlinks point to the source revision used for the audit.
+
+## What transferred across the two research histories
+
+The [ordered −23 branch](../../../verification/liu-cylinder/research/prime-orb/review-evidence/ordered23-merged.json) contributed a 14-module check of the ordered frame and turn readings. The [cylinder branch](../../../verification/liu-cylinder/research/prime-orb/review-evidence/grand-rh.json) contributed a 48-module check of the larger family and window framework. Three modules have identical source hashes in both records and in the joint import. `Family`, `PerrinFrame` and `CyclicPlane` supply the common frame and plane calculations. The [joint import](../../../verification/liu-cylinder/research/prime-orb/review-evidence/joint.json) succeeded for all $14+48-3=59$ distinct modules. This tests compatibility. A field-specific turn rule and the existence of a price for general tensors have different hypotheses.
+
+## What the three comparison papers contributed
+
+**Seung Ju Lee, [Arithmetic Winding Curves with Motivic Coefficients, §23](https://hexagonmath.org/pdf/2612.10291v1#page=69).** The −23 signed mark is the negative of the standard trace. Reversing this sign preserves singular values. I tested [six finite compressions](../../../verification/liu-cylinder/research/prime-orb/WindowTest.json) from a table of 21,790 good primes and checked [recovery of the signed coefficients from cylinder readings](../../../verification/liu-cylinder/research/prime-orb/WindowTest.py). These finite calculations give no asymptotic growth bound.
+
+**Jouni Helminen, [Cycle Traces and Hyperbolicity on Products of Curves, §§6–7](https://hexagonmath.org/pdf/2612.10132v1#page=10).** In the [reflection model](../../../verification/liu-cylinder/research/prime-orb/orb-reinforce28/OrbPlanimeter.lean), one commutator entry is four times the signed area of the triangle with the origin. Its squared Frobenius norm is 32 times the squared area, so that measurement loses the sign. The [eight-corner calculation](../../../verification/liu-cylinder/research/prime-orb/orb-reinforce28/OrbCorners.lean) identifies the defect for finite-dimensional subspaces. Neither calculation supplies the four-site obstruction.
+
+**Brice Pouly, [The cost of positive interpolation at Dirichlet zeros, §5](https://hexagonmath.org/pdf/2612.09378v1#page=9).** I checked which positivity survives the transfer to [our three class rows](../../../verification/liu-cylinder/research/prime-orb/orb-reinforce28/OrbRows.lean). Averaging over three-cycles preserves nonnegative functions and multiplies the standard trace by $-1/2$. A positive averaging rule can reverse the signed signal. The varying-modulus interpolation estimate gives no fixed-field price bound here.

@@ -6,6 +6,12 @@
 
 [Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Explore the 18 crossings](verification/liu-cylinder/research/hankel/HelixTorus.md) · [One color remembers π](verification/liu-cylinder/research/hankel/HelixColorPi.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
 
+## Prime Orb and tensor prices
+
+[Seven-page paper](docs/preprints/2026-12-28/PrimeOrb.pdf) · [Four-site obstruction](docs/preprints/2026-12-28/Obstruction.md) · [Lean Research Engine review](docs/preprints/2026-12-28/EngineReview.pdf) · [Proofs and evidence](docs/preprints/2026-12-28/README.md)
+
+Tests on four sites give a different proof that compatible prices exist. Constructing the tests still uses the original tensor geometry. The audit traces that dependence through the two arguments that supply the tests.
+
 ## Grand Riemann Hypothesis
 
 [Prime cylinders for automorphic L-functions, 34-page preprint](docs/preprints/2026-12-26/PrimeCylinder.pdf) · [Source and review](docs/preprints/2026-12-26/README.md) · [Proofs and calculations](verification/grand-rh/README.md)
