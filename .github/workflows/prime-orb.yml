@@ -143,6 +143,7 @@ jobs:
           ./elan-init -y --no-modify-path --default-toolchain none
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.37.0" >> "$GITHUB_ENV"
       - if: steps.findfirst.outputs.cache-hit != 'true'
         name: Resolve the locked packages on the temporary runner
         run: bash "$RUNNER_TEMP/orb.sh" packages
@@ -245,6 +246,7 @@ jobs:
           ./elan-init -y --no-modify-path --default-toolchain none
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.37.0" >> "$GITHUB_ENV"
       - if: steps.findshared.outputs.cache-hit != 'true'
         name: Resolve the locked packages on the temporary runner
         run: bash "$RUNNER_TEMP/orb.sh" packages
@@ -347,6 +349,7 @@ jobs:
           ./elan-init -y --no-modify-path --default-toolchain none
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.37.0" >> "$GITHUB_ENV"
       - if: steps.findlocal.outputs.cache-hit != 'true'
         name: Resolve the locked packages on the temporary runner
         run: bash "$RUNNER_TEMP/orb.sh" packages
@@ -447,6 +450,7 @@ jobs:
           ./elan-init -y --no-modify-path --default-toolchain none
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.37.0" >> "$GITHUB_ENV"
       - name: Resolve the locked packages on the temporary runner
         run: bash "$RUNNER_TEMP/orb.sh" packages
       - name: Run extras
@@ -539,6 +543,7 @@ jobs:
           ./elan-init -y --no-modify-path --default-toolchain none
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.37.0" >> "$GITHUB_ENV"
       - name: Resolve the locked packages on the temporary runner
         run: bash "$RUNNER_TEMP/orb.sh" packages
       - name: Run check
