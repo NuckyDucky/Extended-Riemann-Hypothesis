@@ -4,6 +4,8 @@
 
 [All 210 audits](AllChecks.json) · [Paths into the obstruction](Producer.json) · [Names by supplier](Producer.tsv) · [Check the comparisons](CheckObstruction.py)
 
+**Scope of the counts below.** They belong to the loaded groups. The later [joined replay](Replay.md) checks all four price constructions under one counting rule. The same 112 Tensor declarations disappear from the matrix construction under both conventions. See [why each leaves](Exit.md) and [what the four-site width condition costs](Width.md). The [energy argument](Energy.md) strengthens the failed-patch step while preserving the theorem statement.
+
 ## 1. Three formulations of the obstruction
 
 Put $N=2^w$ and $R_D(w)=2^{\lfloor w/D\rfloor}$ for positive integer width $w$ and $D>0$. A column is a contraction of four tables around the square with the two internal bit widths summing to at most $w$. A signed column has table entries in $\{-1,0,1\}$. It can itself have magnitude up to $N^2$. The target $X$ is the identity on the $N^2$ row and column labels. The code numbers the sites from zero. The paper numbers them from one.
