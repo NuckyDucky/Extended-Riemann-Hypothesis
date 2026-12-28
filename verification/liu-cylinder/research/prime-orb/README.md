@@ -23,6 +23,12 @@ This directory records a supported proof, a removal experiment and eight replace
 * [Combined replay](orb-reinforce28/ReplayFinal.log) and the [sealed summary](orb-reinforce28/clients-Final/sealed.json) cover 80 additional modules with all eight replacements in force. Lean replayed 79,897 eligible declarations including 29 already present upstream. The [project walk](orb-reinforce28/WalkFinal.log) and [external walk](orb-reinforce28/LibraryFinal.log) from 278 selected targets cover 179,691 names with no missing dependency. The only recorded axioms are propext, Classical.choice and Quot.sound.
 * [The comparison extension](comparison/) has 210 registered targets across 39 modules. The [input order](CheckGroups.json) records the exact groups used for local compiler checks. It sits outside the sealed 278-target record. The [action runs](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/actions/workflows/prime-orb.yml?query=branch%3Aresearch%2Fprime-orb) distinguish source compilation from fresh kernel replay.
 
+## The width budget
+
+The [width supplement](width/PrimeOrbWidthBudget29.lean) keeps the 210-target inventory intact. It adds seven targets to the joined Actions replay, for 495 with the earlier 278. The [separate check](width/WidthAudit.lean) follows types and values from the new price pair. [WidthCase.py](WidthCase.py) checks its source against the original local file after accounting for the published import name and the split between proof and audit.
+
+For any natural inner widths $u,v$, a fixed entry of the four-table contraction has absolute value at most $2^{2(u+v)}$ if each integer entry has magnitude at most one. All-one tables realize the bound. The uniform estimate $2^{2w}$ for the unrestricted tables is therefore equivalent to $u+v\le w$. The proof of `PrimeOrb.Direct.pair_by_budget` obtains this inequality from the original structure by elimination. Removing the projection name leaves the mathematical condition in force. The auxiliary count $2^{4(u+v)}$ refers to the full set of states before imposing link constraints.
+
 ## Verification
 
 Run these commands here with Python 3.11 or later. The first verifies archived evidence, signatures, source bindings and reachability. The second redoes the finite checks and uses NumPy. The third resolves a small scope that uses Mathlib without project suppliers.
