@@ -19,8 +19,13 @@ def verify_groups(registry):
     groups = defaultdict(dict)
     for row in csv.DictReader(r.read(HERE/'Comparisons.tsv').splitlines(),delimiter='\t'):
         groups[row['check_group']][row['module']] = row['check_source_sha256']
+    order = r.json_data(HERE/'CheckGroups.json')
+    r.check(set(order)==set(groups),'Unlisted local check group')
     for name, members in groups.items():
-        sources = [r.read(HERE/'comparison'/(m+'.lean')) for m in members]
+        seq = order[name]
+        r.check(seq and len(seq)==len(set(seq)) and set(members) <= set(seq) <= set(registry),
+                f'Invalid input list {name}')
+        sources = [r.read(HERE/'comparison'/(m+'.lean')) for m in seq]
         check_sums = set(members.values())
         r.check(len(check_sums)==1, name)
         if len(sources) == 1:
@@ -31,7 +36,7 @@ def verify_groups(registry):
             for source in sources:
                 lines = source.splitlines()
                 for line in lines:
-                    if line.startswith('import ') and line.split()[-1] not in members and line not in headers:
+                    if line.startswith('import ') and line.split()[-1] not in seq and line not in headers:
                         headers.append(line)
                 bodies.append('\n'.join(line for line in lines if not line.startswith('import ')))
             material = '\n'.join(headers)+'\n\n'+'\n\n'.join(bodies)+'\n'
