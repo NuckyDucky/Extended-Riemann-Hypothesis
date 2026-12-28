@@ -1,0 +1,133 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.91in,right=0.91in,top=0.85in,bottom=0.9in,headsep=19pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{microtype,xcolor,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D38}
+\definecolor{deep}{HTML}{0C4954}
+\definecolor{sea}{HTML}{087061}
+\definecolor{rust}{HTML}{AE4825}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{pale}{HTML}{FCF0E7}
+\definecolor{mute}{HTML}{4D646E}
+\definecolor{hair}{HTML}{A9C2C2}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | Eighteen signed readings},
+pdfauthor={Prime Orb research notes},pdfsubject={Exact worst-case recovery after the ordinary observation and the single missing pair}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont #1}}
+\fancyhead[L]{\textcolor{deep}{\captext{THE PRIME ORB\quad /\quad SIGNED READINGS}}}
+\fancyhead[R]{\textcolor{mute}{\captext{RESEARCH NOTES\quad 28 DEC 2026}}}
+\fancyfoot[L]{\textcolor{mute}{\footnotesize\sffamily Eighteen signed readings}}
+\fancyfoot[R]{\textcolor{deep}{\sffamily\bfseries\thepage}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.4pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\baselinestretch}{1.025}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{K/\mathbb Q}
+\newcommand{\G}{\mathcal G}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\markeq}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-16pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\hdr}[3]{\pdfbookmark[1]{#3}{pg#1}{\captext{\textcolor{rust}{#1\quad /\quad #2}}}\par\vspace{1pt}{\color{deep}\fontsize{24}{27}\selectfont\bfseries #3\par}\vspace{2pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.4}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\byline}[1]{\par{\color{mute}\sffamily\small #1\par}}
+\newcommand{\file}[1]{{\color{sea}\ttfamily\small #1}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.4}{11.5}\selectfont\sffamily\raggedright\color{mute}#1\par}}
+\newcommand{\pill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{mist}{\color{sea}\captext{#1}}\endgroup}}
+\newcommand{\warnpill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{pale}{\color{rust}\captext{#1}}\endgroup}}
+\newcommand{\refliu}[2]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=#1}{#2}}
+\newcommand{\refscott}[2]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=#1}{#2}}
+\newcommand{\reflong}[2]{\href{https://hexagonmath.org/pdf/2612.04369v1\#page=#1}{#2}}
+\newcommand{\refdia}[2]{\href{https://hexagonmath.org/pdf/2612.03769v1\#page=#1}{#2}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\mass}{\mathcal M}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\ee}{\mathcal E}
+\newcommand{\pr}{\mathbf P}
+\newcommand{\expect}{\mathbf E}
+\newcommand{\fS}{\mathcal S}
+\newcommand{\im}{\mathop{\rm im}}
+\newcommand{\group}{G}
+\newcommand{\ft}{\mathcal F}
+\newcommand{\core}{L^\circ}
+\newcommand{\Real}{\mathbb R}
+\raggedbottom
+\begin{document}\color{ink}
+
+\hdr{01}{THE OPTIMUM AFTER 277}{Eighteen signed readings suffice}
+\textbf{Nick's question was whether an unfinished measurement can tell us what to ask next.} For the 81 signs on the arithmetic cylinders, allowing earlier answers to choose later positions reduces the worst case from 27 more ternary readings to exactly 18. We can ask the 18 in three batches.
+
+\subh{What is already known}
+Number the positions from 0 to 80. Write $w=(x,y,z)$ in three groups of 27 signs. Triple $j$ occupies positions $j,j+27,j+54$. After normalization, the 277 and 139 totals in $\mathbb F_3$ have the form $Y=Uw$ and $Z=U(-x,y,z)$. Write $U=[B\ C]$ with $B$ the first 27 columns. Since $-2=1$ in this field,
+\markeq{Z_i-Y_i=(Bx)_i.}
+The first 54 coordinates of $Y$ determine all of $Y$. Once $x$ is known, subtract $Bx$ and solve for the other 54 signs using the first 54 rows of $C$. Their determinant is nonzero.
+
+\subh{Why 17 cannot work}
+Take $y_0=-x_0$, $z_0=-1$, and $y_j=z_j=x_j$ elsewhere. \emph{Every} choice of $x$ gives the same $Y$. Thus there are $2^{27}$ words to distinguish, even with all of $Y$ in hand. Any procedure asking at most 17 ternary questions has too few possible endings.
+\[
+  3^{17}=129{,}140{,}163 \;<\; 2^{27}=134{,}217{,}728 \;<\; 3^{18}=387{,}420{,}489 .
+\]
+If we must choose all the positions before seeing any signed answer, a nonzero kernel vector for fewer than 27 rows is the difference of two sign vectors. The last 27 rows of $B$ are invertible, so the fixed optimum is 27.
+
+\subh{How to attain 18}
+Read $Z_i$ at the following 14 positions and subtract the corresponding $Y_i$.
+\begin{center}
+{\ttfamily\color{deep}29\ \ 53\ \ 28\ \ 7\ \ 71\ \ 33\ \ 49\ \ 48\ \ 35\ \ 12\ \ 57\ \ 42\ \ 50\ \ 34}
+\end{center}
+All $3^{14}$ strings occur. They leave between 7 and 58 choices of $x$ before using any further restrictions from $Y$. Choose two unused positions so that each resulting group admits a separating pair of unused positions. Ask that last pair only if needed. The exhaustive check found such a choice for every string and tested every completed transcript.
+\markeq{54\text{ ordinary} + 14 + 2 + 2 \;=\;72\text{ ternary coordinates at most}.}
+
+\record{The optimum concerns additional readings with $Y$ known. Arbitrary interleaving could have a different optimum. The question counts coordinates of normalized totals. Tensor price and computing time are separate quantities.\\
+\file{WidthBatches.cpp} checks the three batches. \file{WidthAdaptive.cpp} verifies a second decision tree.}
+\clearpage
+\hdr{02}{WHICH QUESTION COMES NEXT}{Two words choose different positions}
+Here are two inputs from the family on page one. We number the 27 first signs by an integer whose bit $j$ is 1 exactly when $x_j=+1$. Both inputs give the same $Y$. In both cases the first fourteen differences read \file{11100112012210}. That still leaves 27 candidates.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth, every node/.style={align=center}]
+\fill[rounded corners=3pt,mist] (3.8,2.55) rectangle (10.2,3.47);
+\node[deep] at (7,3.01) {\sffamily\bfseries Ask positions 80 and 79};
+\draw[deep,->,thick] (6.2,2.55) -- (3.55,1.55);
+\draw[deep,->,thick] (7.8,2.55) -- (10.45,1.55);
+\node[sea,fill=white,inner sep=3pt] at (4.55,2) {$(0,1)$};
+\node[sea,fill=white,inner sep=3pt] at (9.45,2) {$(0,2)$};
+\foreach \a/\b/\c/\d/\e in {0/5/62/2/0,7.25/3/77/1/15268714}{
+ \fill[rounded corners=3pt,pale] (\a,0) rectangle (\a+6.75,1.48);
+ \node[deep,font=\small\sffamily] at (\a+3.375,1.17) {\b\ candidates remain};
+ \node[rust,font=\sffamily\bfseries] at (\a+3.375,.77) {Ask positions 78 and \c};
+ \node[deep,font=\small] at (\a+3.375,.33) {$(\d,0)$ selects word \texttt{\e}};
+}
+\end{tikzpicture}
+\end{center}
+\byline{The labels on the branches are differences modulo three. These two paths show how the answers choose the last pair while the input is still unknown.}
+
+\subh{The original single tie reappears}
+A separate experiment fixes 53 ordinary and 27 signed coordinates. This produces exactly $2^{81}-1$ reports from $2^{81}$ sign words. The sole unresolved report is eighty zeros. It can mean only
+\[
+             v=(+,-,-,\ldots,-) \qquad\text{or}\qquad -v=(-,+,+,\ldots,+).
+\]
+The selected matrix kills $v$. Appending ordinary coordinate 1 gives determinant 2 modulo 3, so the original kernel is the line spanned by $v$. Every entry of $v$ is nonzero. At each position there is just one ordered pair of signs realizing a prescribed nonzero difference. Hence these two words are the only tie. Ordinary coordinate 1 returns \textbf{2 on $v$} and \textbf{1 on $-v$}.
+
+\subh{How often do we need to keep asking?}
+For uniformly chosen input signs, $Y$ and the first 14 signed positions already determine the whole word more than \textbf{99.983\%} of the time. Two exact counts give $409293273108997838992$ ordered pairs of different words with the same result. Dividing by $2^{81}$ bounds the probability of having any competitor. This frequency claim uses uniform inputs. The 18-reading guarantee covers every input.
+
+\record{Evidence in the companion archive\quad \file{WidthProtocol.py} runs the decoder. \file{WidthTie.json} lists the 80 positions and the inverse after completion. \file{WidthCollision.py} checks both counts.\\
+The arithmetic identification is Lean's \file{Cylinders.formula} in \file{OrbCylinders.lean}. The finite certificates and exhaustive searches use Python and C++20.}
+\end{document}

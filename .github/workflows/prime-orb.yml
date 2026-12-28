@@ -1,0 +1,547 @@
+name: Prime Orb
+on:
+  push:
+    branches: ['research/prime-orb']
+    paths:
+      - '.github/workflows/prime-orb.yml'
+      - 'verification/liu-cylinder/research/prime-orb/**'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: prime-orb-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  ORB: verification/liu-cylinder/research/prime-orb
+  MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+  LEAN_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+
+jobs:
+  records:
+    name: Records and finite computations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Pinned historical OpenAI sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Pinned Landau sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Check all source hashes and resolve the dependency order
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          cat > "$RUNNER_TEMP/orb.sh" <<'SH'
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          cd "$GITHUB_WORKSPACE"
+          python3 -I -B -u "$ORB/Actions.py" "$@" --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/orb"
+          SH
+          bash "$RUNNER_TEMP/orb.sh" keys
+          df -h "$RUNNER_TEMP"
+      - name: Validate the archive and removal ledgers
+        run: python3 -I -B -u "$ORB/Verify.py"
+      - name: Check the finite readings
+        run: |
+          python3 -m venv "$RUNNER_TEMP/evidence"
+          "$RUNNER_TEMP/evidence/bin/pip" install --only-binary=:all: numpy==2.2.6
+          "$RUNNER_TEMP/evidence/bin/python" -I -B "$ORB/WindowTest.py"
+
+  build_first:
+    name: First 1200 upstream modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Pinned historical OpenAI sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Pinned Landau sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Check all source hashes and resolve the dependency order
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          cat > "$RUNNER_TEMP/orb.sh" <<'SH'
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          cd "$GITHUB_WORKSPACE"
+          python3 -I -B -u "$ORB/Actions.py" "$@" --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/orb"
+          SH
+          bash "$RUNNER_TEMP/orb.sh" keys
+          df -h "$RUNNER_TEMP"
+      - name: Find first proof objects
+        id: findfirst
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          lookup-only: true
+          key: ${{ steps.plan.outputs.first }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/first.json
+      - if: steps.findfirst.outputs.cache-hit != 'true'
+        name: Install Lean 4.37.0
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - if: steps.findfirst.outputs.cache-hit != 'true'
+        name: Resolve the locked packages on the temporary runner
+        run: bash "$RUNNER_TEMP/orb.sh" packages
+      - name: Compile first modules
+        if: steps.findfirst.outputs.cache-hit != 'true'
+        run: bash "$RUNNER_TEMP/orb.sh" first
+      - name: Save first proof objects
+        if: steps.findfirst.outputs.cache-hit != 'true'
+        id: savefirst
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          key: ${{ steps.plan.outputs.first }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/first.json
+      - name: Retain small reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orb-first-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/orb/build/*.tsv
+            ${{ runner.temp }}/orb/build/logs/*.log
+            ${{ runner.temp }}/orb/build/rows/*.json
+
+  build_shared:
+    name: Complete all 2411 upstream modules
+    needs: build_first
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Pinned historical OpenAI sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Pinned Landau sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Check all source hashes and resolve the dependency order
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          cat > "$RUNNER_TEMP/orb.sh" <<'SH'
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          cd "$GITHUB_WORKSPACE"
+          python3 -I -B -u "$ORB/Actions.py" "$@" --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/orb"
+          SH
+          bash "$RUNNER_TEMP/orb.sh" keys
+          df -h "$RUNNER_TEMP"
+      - name: Find shared proof objects
+        id: findshared
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          lookup-only: true
+          key: ${{ steps.plan.outputs.shared }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/shared.json
+      - name: Load first proof objects
+        if: steps.findshared.outputs.cache-hit != 'true'
+        id: loadfirst
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          fail-on-cache-miss: true
+          key: ${{ steps.plan.outputs.first }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/first.json
+      - if: steps.findshared.outputs.cache-hit != 'true'
+        name: Install Lean 4.37.0
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - if: steps.findshared.outputs.cache-hit != 'true'
+        name: Resolve the locked packages on the temporary runner
+        run: bash "$RUNNER_TEMP/orb.sh" packages
+      - name: Compile shared modules
+        if: steps.findshared.outputs.cache-hit != 'true'
+        run: bash "$RUNNER_TEMP/orb.sh" shared
+      - name: Save shared proof objects
+        if: steps.findshared.outputs.cache-hit != 'true'
+        id: saveshared
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          key: ${{ steps.plan.outputs.shared }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/shared.json
+      - name: Retain small reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orb-shared-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/orb/build/*.tsv
+            ${{ runner.temp }}/orb/build/logs/*.log
+            ${{ runner.temp }}/orb/build/rows/*.json
+
+  build_local:
+    name: Build the 544 original and 92 additional sources
+    needs: build_shared
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Pinned historical OpenAI sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Pinned Landau sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Check all source hashes and resolve the dependency order
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          cat > "$RUNNER_TEMP/orb.sh" <<'SH'
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          cd "$GITHUB_WORKSPACE"
+          python3 -I -B -u "$ORB/Actions.py" "$@" --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/orb"
+          SH
+          bash "$RUNNER_TEMP/orb.sh" keys
+          df -h "$RUNNER_TEMP"
+      - name: Find local proof objects
+        id: findlocal
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          lookup-only: true
+          key: ${{ steps.plan.outputs.local }}
+          path: |
+            ${{ runner.temp }}/orb/build/work
+            ${{ runner.temp }}/orb/build/rows/local.json
+      - name: Load shared proof objects
+        if: steps.findlocal.outputs.cache-hit != 'true'
+        id: loadshared
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          fail-on-cache-miss: true
+          key: ${{ steps.plan.outputs.shared }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/shared.json
+      - if: steps.findlocal.outputs.cache-hit != 'true'
+        name: Install Lean 4.37.0
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - if: steps.findlocal.outputs.cache-hit != 'true'
+        name: Resolve the locked packages on the temporary runner
+        run: bash "$RUNNER_TEMP/orb.sh" packages
+      - name: Compile local modules
+        if: steps.findlocal.outputs.cache-hit != 'true'
+        run: bash "$RUNNER_TEMP/orb.sh" local
+      - name: Save local proof objects
+        if: steps.findlocal.outputs.cache-hit != 'true'
+        id: savelocal
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          key: ${{ steps.plan.outputs.local }}
+          path: |
+            ${{ runner.temp }}/orb/build/work
+            ${{ runner.temp }}/orb/build/rows/local.json
+      - name: Retain small reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orb-local-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/orb/build/*.tsv
+            ${{ runner.temp }}/orb/build/logs/*.log
+            ${{ runner.temp }}/orb/build/rows/*.json
+
+  extras:
+    name: New comparison theorems
+    needs: build_local
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Pinned historical OpenAI sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Pinned Landau sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Check all source hashes and resolve the dependency order
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          cat > "$RUNNER_TEMP/orb.sh" <<'SH'
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          cd "$GITHUB_WORKSPACE"
+          python3 -I -B -u "$ORB/Actions.py" "$@" --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/orb"
+          SH
+          bash "$RUNNER_TEMP/orb.sh" keys
+          df -h "$RUNNER_TEMP"
+      - name: Load shared proof objects
+        id: loadshared
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          fail-on-cache-miss: true
+          key: ${{ steps.plan.outputs.shared }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/shared.json
+      - name: Load local proof objects
+        id: loadlocal
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          fail-on-cache-miss: true
+          key: ${{ steps.plan.outputs.local }}
+          path: |
+            ${{ runner.temp }}/orb/build/work
+            ${{ runner.temp }}/orb/build/rows/local.json
+      - name: Install Lean 4.37.0
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve the locked packages on the temporary runner
+        run: bash "$RUNNER_TEMP/orb.sh" packages
+      - name: Run extras
+        run: bash "$RUNNER_TEMP/orb.sh" extras
+      - name: Retain small reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orb-extras-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/orb/build/*.tsv
+            ${{ runner.temp }}/orb/build/logs/*.log
+            ${{ runner.temp }}/orb/build/rows/*.json
+
+  check:
+    name: Fresh kernel baseline, replacements and transitive audit
+    needs: build_local
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Pinned historical OpenAI sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Pinned Landau sources
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Check all source hashes and resolve the dependency order
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          cat > "$RUNNER_TEMP/orb.sh" <<'SH'
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          cd "$GITHUB_WORKSPACE"
+          python3 -I -B -u "$ORB/Actions.py" "$@" --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/orb"
+          SH
+          bash "$RUNNER_TEMP/orb.sh" keys
+          df -h "$RUNNER_TEMP"
+      - name: Load shared proof objects
+        id: loadshared
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          fail-on-cache-miss: true
+          key: ${{ steps.plan.outputs.shared }}
+          path: |
+            ${{ runner.temp }}/orb/build/L37/day19/unified20/lib
+            ${{ runner.temp }}/orb/build/rows/shared.json
+      - name: Load local proof objects
+        id: loadlocal
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          fail-on-cache-miss: true
+          key: ${{ steps.plan.outputs.local }}
+          path: |
+            ${{ runner.temp }}/orb/build/work
+            ${{ runner.temp }}/orb/build/rows/local.json
+      - name: Install Lean 4.37.0
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve the locked packages on the temporary runner
+        run: bash "$RUNNER_TEMP/orb.sh" packages
+      - name: Run check
+        run: bash "$RUNNER_TEMP/orb.sh" check
+      - name: Retain small reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orb-check-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/orb/build/*.tsv
+            ${{ runner.temp }}/orb/build/logs/*.log
+            ${{ runner.temp }}/orb/build/rows/*.json

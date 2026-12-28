@@ -1,0 +1,536 @@
+{
+  "lean": "leanprover/lean4:v4.37.0",
+  "mathlib": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+  "scope": "grand-rh",
+  "counts": {
+    "passed": 48
+  },
+  "modules": {
+    "Goals": {
+      "path": "verification/grand-rh/Goals.lean",
+      "dependencies": [],
+      "sha256": "ebb44c7a83cde7f2462e145b3fde61ad916a1f4405b76b436900a4ced1520080",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.98,
+      "warnings": 0
+    },
+    "Energy": {
+      "path": "verification/grand-rh/Energy.lean",
+      "dependencies": [],
+      "sha256": "257690fde8336116caf3c1afc69e1b227b86635a511475b7160cc031f7e62706",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.47,
+      "warnings": 0
+    },
+    "Tower": {
+      "path": "verification/grand-rh/Tower.lean",
+      "dependencies": [],
+      "sha256": "7e0bd2b8d44801892d44a62cd931278bc15da04935068d06f5406bfc6234d050",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.81,
+      "warnings": 0
+    },
+    "DottieMajorant": {
+      "path": "verification/grand-rh/DottieMajorant.lean",
+      "dependencies": [],
+      "sha256": "dea0a29595259625317abc880b65167878f90835648036036465352a7ea9e9c7",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.17,
+      "warnings": 0
+    },
+    "Cylinder": {
+      "path": "verification/grand-rh/Cylinder.lean",
+      "dependencies": [
+        "Goals",
+        "Energy",
+        "Tower",
+        "DottieMajorant"
+      ],
+      "sha256": "af1456472364045b6d57931cfb3fbd5955a8c90978a4b33536d60888a3bb2d9e",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.92,
+      "warnings": 0
+    },
+    "Disk": {
+      "path": "verification/grand-rh/Disk.lean",
+      "dependencies": [],
+      "sha256": "8d7c764243b8db56d1073427ea15e1929d317bf97d7fbfbee68d835b1f6b4e4c",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.61,
+      "warnings": 0
+    },
+    "Characters": {
+      "path": "verification/grand-rh/Characters.lean",
+      "dependencies": [
+        "Goals",
+        "Disk"
+      ],
+      "sha256": "aad42d8132cbbd8a19c829ac56ca8366552397d9e627c53616840d265fdb0647",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.92,
+      "warnings": 0
+    },
+    "Nesting": {
+      "path": "verification/grand-rh/Nesting.lean",
+      "dependencies": [
+        "Energy"
+      ],
+      "sha256": "93d8a2e4570b55bd5909a5b905423489ff1005d572839fbc8c736834c1713b06",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.97,
+      "warnings": 0
+    },
+    "StandardMap": {
+      "path": "verification/grand-rh/StandardMap.lean",
+      "dependencies": [
+        "Goals",
+        "Disk"
+      ],
+      "sha256": "138e3a812fcfb25d05d43c8b808a65a775fb9f38f9a42b8826adfed96da6de62",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.0,
+      "warnings": 0
+    },
+    "PrimeSupport": {
+      "path": "verification/grand-rh/PrimeSupport.lean",
+      "dependencies": [],
+      "sha256": "010cb2fbd4adacc4d5ad6e1df58a39f6ec5208fe0e72172be01b053ec2a55ecc",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.94,
+      "warnings": 0
+    },
+    "EulerWords": {
+      "path": "verification/grand-rh/EulerWords.lean",
+      "dependencies": [
+        "PrimeSupport"
+      ],
+      "sha256": "640f972e77ae196378f0faa7cb6117aa5766912f29ca97183ddab8f6582d5860",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.83,
+      "warnings": 0
+    },
+    "CatalogueMap": {
+      "path": "verification/grand-rh/CatalogueMap.lean",
+      "dependencies": [
+        "EulerWords",
+        "StandardMap"
+      ],
+      "sha256": "31fc445e32c06b0d20987583b3e590b0d9acadb59da48b5dafd87d1452209030",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 8.66,
+      "warnings": 0
+    },
+    "GenericPower": {
+      "path": "verification/grand-rh/GenericPower.lean",
+      "dependencies": [
+        "CatalogueMap"
+      ],
+      "sha256": "08e75654dba592fe5a53ada089f504ca56951af87d8746e218c57c043c07dcf9",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.89,
+      "warnings": 0
+    },
+    "IdealNormCoprime": {
+      "path": "stable-ports/lean-ideal73/IdealNormCoprime.lean",
+      "dependencies": [],
+      "sha256": "e3fc2496f39c09405d6294e2f0bf23ebbcdccc2933cfde3c3e75260446232bc8",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 2.72,
+      "warnings": 0
+    },
+    "FieldInputs": {
+      "path": "verification/grand-rh/FieldInputs.lean",
+      "dependencies": [
+        "CatalogueMap",
+        "IdealNormCoprime"
+      ],
+      "sha256": "4a2ebc14d5645578810d717ec3b981fa816ef4c07d997aa29189ab555d8cc15a",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.12,
+      "warnings": 0
+    },
+    "HeckeInputs": {
+      "path": "verification/grand-rh/HeckeInputs.lean",
+      "dependencies": [
+        "CatalogueMap"
+      ],
+      "sha256": "e9b79ac4dc93c303a24fa7f0f1b682d713c8ab07e0bffeb477a8f6567f496523",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.12,
+      "warnings": 0
+    },
+    "FamilyInputs": {
+      "path": "verification/grand-rh/FamilyInputs.lean",
+      "dependencies": [
+        "GenericPower",
+        "Characters",
+        "Cylinder"
+      ],
+      "sha256": "c9b675995a57b8aa95f0461358c35c0f489e3cc0a48273d8f2f06a3b803364d5",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.86,
+      "warnings": 0
+    },
+    "Family": {
+      "path": "verification/liu-cylinder/research/ordered23/Family.lean",
+      "dependencies": [],
+      "sha256": "80bb395edf6e4603a9701100aee7b2b93d97b582658f9bf64da20b9b28125160",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.75,
+      "warnings": 0
+    },
+    "PerrinFrame": {
+      "path": "verification/liu-cylinder/research/ordered23/PerrinFrame.lean",
+      "dependencies": [
+        "Family"
+      ],
+      "sha256": "7dfd00289d427f8f63e3016537b0f81680d78b9e51b818e1b890217260e1c2ab",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.77,
+      "warnings": 0
+    },
+    "CyclicPlane": {
+      "path": "verification/liu-cylinder/research/ordered23/CyclicPlane.lean",
+      "dependencies": [
+        "PerrinFrame"
+      ],
+      "sha256": "b94381be2f8b239124076e48d2a947ce969b1ecd3ebf9385034847c1f8ff1a12",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.52,
+      "warnings": 0
+    },
+    "Frame": {
+      "path": "verification/grand-rh/Frame.lean",
+      "dependencies": [
+        "CyclicPlane"
+      ],
+      "sha256": "1fe3ca4210b75308f33cbc698c89279fe01a09b12102285bfd133ad21e7a2544",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.78,
+      "warnings": 0
+    },
+    "Words": {
+      "path": "verification/grand-rh/Words.lean",
+      "dependencies": [
+        "Family"
+      ],
+      "sha256": "7802cc04d195fecf552fcc0f98e09ad9077648a012d50b7c280f9f49dfd01d39",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 13.33,
+      "warnings": 0
+    },
+    "Signs": {
+      "path": "verification/grand-rh/Signs.lean",
+      "dependencies": [
+        "Words"
+      ],
+      "sha256": "d86e8c52fc82978038949b454bbc31ae5428c1b0408edd401e172ff0d651f3d7",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 42.92,
+      "warnings": 0
+    },
+    "Compact": {
+      "path": "verification/grand-rh/Compact.lean",
+      "dependencies": [],
+      "sha256": "c1a7f7b57ecb9c832edb6d3906ea9b4acc059c60df90c3b75540569138270d79",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.59,
+      "warnings": 0
+    },
+    "Ellipse": {
+      "path": "verification/grand-rh/Ellipse.lean",
+      "dependencies": [],
+      "sha256": "276e9377774a51a211eb59226584ffc30b30a6bf9a170fad135da47acbc05186",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 8.08,
+      "warnings": 0
+    },
+    "Gaussian": {
+      "path": "verification/grand-rh/Gaussian.lean",
+      "dependencies": [],
+      "sha256": "4797cf32d29eba15d35a74d161272ef4f033908c472923a0e166cc7dfe40e1bb",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.86,
+      "warnings": 0
+    },
+    "Lift": {
+      "path": "verification/grand-rh/Lift.lean",
+      "dependencies": [],
+      "sha256": "046d7658f6914eed5d47f26679f17b1148751e4c70fb871d718a26818b4c92f5",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.91,
+      "warnings": 0
+    },
+    "Product": {
+      "path": "verification/grand-rh/Product.lean",
+      "dependencies": [],
+      "sha256": "7b1ad17d96a3e3da705ca09ec36987d76abf3076cf1387b54778014ba0bbc699",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.2,
+      "warnings": 0
+    },
+    "Strip": {
+      "path": "verification/grand-rh/Strip.lean",
+      "dependencies": [],
+      "sha256": "e1ff7cb83b73f95eed6e197896dfc337af3ed61a1c55a5ae9c5ff9c56dfa75bc",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.44,
+      "warnings": 0
+    },
+    "Three": {
+      "path": "verification/grand-rh/Three.lean",
+      "dependencies": [],
+      "sha256": "1fed56551b8d441bdfe34fb903e6d8c6dc22ced900e8ba3f24159f9b2dc99ea5",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.86,
+      "warnings": 0
+    },
+    "Uniform": {
+      "path": "verification/grand-rh/Uniform.lean",
+      "dependencies": [],
+      "sha256": "e26ba09a464ad561ed6a60e429aa49d0acbd31f51d1ac94c06b19c0722fe39f5",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.97,
+      "warnings": 0
+    },
+    "Alphabet": {
+      "path": "verification/grand-rh/Alphabet.lean",
+      "dependencies": [],
+      "sha256": "afe8f2faf2a4756d80145cde9a1e0ac5e56dd56e517f19ead07eb2dbf2e0a09e",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.81,
+      "warnings": 0
+    },
+    "BalanceSteps": {
+      "path": "verification/grand-rh/BalanceSteps.lean",
+      "dependencies": [],
+      "sha256": "8fd1f27dec2ab757e54647fb0315d26737d52b60023e1dc90209e7ac20e437ee",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.81,
+      "warnings": 0
+    },
+    "BoxRounding": {
+      "path": "verification/grand-rh/BoxRounding.lean",
+      "dependencies": [],
+      "sha256": "ccfaf9c21acdb90e81ad2664aae5e0c93d719979d8123d46f5f6309fdb842019",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.47,
+      "warnings": 0
+    },
+    "Capacity": {
+      "path": "verification/grand-rh/Capacity.lean",
+      "dependencies": [],
+      "sha256": "16add98b07f9612abf985b572de7fee354df6020fa8719f3a7bba6c8f1c81c67",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.58,
+      "warnings": 0
+    },
+    "EndLetters": {
+      "path": "verification/grand-rh/EndLetters.lean",
+      "dependencies": [],
+      "sha256": "c3f7f8994265ca074821fb39cabfb9c6b3b8b77c2e93e4a4652fc8692c4f6e6b",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.0,
+      "warnings": 0
+    },
+    "JointPrice": {
+      "path": "verification/grand-rh/JointPrice.lean",
+      "dependencies": [],
+      "sha256": "72dd2e1ad3d189bc750c9dc6fe7d0d0ad982ffbc62d4c2807744720b18b5e448",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.38,
+      "warnings": 0
+    },
+    "LongWords": {
+      "path": "verification/grand-rh/LongWords.lean",
+      "dependencies": [],
+      "sha256": "25609ca9bc5f39fd7559f1e176e13573467ae07a23d8da8e0359ddd665b3c3a1",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.7,
+      "warnings": 0
+    },
+    "MatchingBudget": {
+      "path": "verification/grand-rh/MatchingBudget.lean",
+      "dependencies": [],
+      "sha256": "2814efa77de92116bfc51111c74debea74f18c21e26197a57249dbfe6cb19c3c",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.7,
+      "warnings": 0
+    },
+    "OnlineBudget": {
+      "path": "verification/grand-rh/OnlineBudget.lean",
+      "dependencies": [],
+      "sha256": "eb4c1dc2bc6f1a6661c08e688858b401f9944456996820ccecbe196496f1f023",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.91,
+      "warnings": 0
+    },
+    "PairRead": {
+      "path": "verification/grand-rh/PairRead.lean",
+      "dependencies": [],
+      "sha256": "336fad5f351f93e3814b022e1ae36ef73b78fa3b35d3b1b27beae9c2b3f9531d",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.03,
+      "warnings": 0
+    },
+    "CrossingPhase": {
+      "path": "verification/grand-rh/CrossingPhase.lean",
+      "dependencies": [],
+      "sha256": "ac025bac03cc3189f11070e995e6d6f8b78f6c84b268980fc981a4571686ffca",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.55,
+      "warnings": 0
+    },
+    "PrimeWords": {
+      "path": "verification/grand-rh/PrimeWords.lean",
+      "dependencies": [],
+      "sha256": "35fbdb2e79c6b356349dd7d97fe0556f2014d421b64293a96aa696cf8c2bea67",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.83,
+      "warnings": 0
+    },
+    "QWords": {
+      "path": "verification/grand-rh/QWords.lean",
+      "dependencies": [],
+      "sha256": "7fb82de6f3862b05806705817832ff755ec114089aa719ed192709ac64def736",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.59,
+      "warnings": 0
+    },
+    "RecursiveBudget": {
+      "path": "verification/grand-rh/RecursiveBudget.lean",
+      "dependencies": [],
+      "sha256": "8f41257b5f67d63edee055e6e9808f10f898dc7ffc200dac009e02c4f1007cc6",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 7.2,
+      "warnings": 0
+    },
+    "SeamWords": {
+      "path": "verification/grand-rh/SeamWords.lean",
+      "dependencies": [],
+      "sha256": "ad0ce3ac7b16737d1f51483356400bfec199470e2a646c5c82148e273adbba5d",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.98,
+      "warnings": 0
+    },
+    "Stitch": {
+      "path": "verification/grand-rh/Stitch.lean",
+      "dependencies": [],
+      "sha256": "d4487fab9e2ef0595e5a288603e0bb10dea9541ae1c930e547c2b476c0b92a13",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.78,
+      "warnings": 0
+    },
+    "TwoModes": {
+      "path": "verification/grand-rh/TwoModes.lean",
+      "dependencies": [],
+      "sha256": "69490a9e9abd179e2151ee9749a2d605fc97cd324aca535bf138a2c91fd80a17",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 6.62,
+      "warnings": 0
+    }
+  },
+  "replay": {
+    "modules": 48,
+    "declarations": 1553
+  },
+  "loaded_modules": 11355,
+  "public_theorems": 778,
+  "joint_import": {
+    "roots": [
+      "Goals",
+      "Energy",
+      "Tower",
+      "DottieMajorant",
+      "Cylinder",
+      "Disk",
+      "Characters",
+      "Nesting",
+      "StandardMap",
+      "PrimeSupport",
+      "EulerWords",
+      "CatalogueMap",
+      "GenericPower",
+      "FieldInputs",
+      "HeckeInputs",
+      "FamilyInputs",
+      "Frame",
+      "Words",
+      "Signs",
+      "Compact",
+      "Ellipse",
+      "Gaussian",
+      "Lift",
+      "Product",
+      "Strip",
+      "Three",
+      "Uniform",
+      "Alphabet",
+      "BalanceSteps",
+      "BoxRounding",
+      "Capacity",
+      "EndLetters",
+      "JointPrice",
+      "LongWords",
+      "MatchingBudget",
+      "OnlineBudget",
+      "PairRead",
+      "CrossingPhase",
+      "PrimeWords",
+      "QWords",
+      "RecursiveBudget",
+      "SeamWords",
+      "Stitch",
+      "TwoModes"
+    ],
+    "returncode": 0
+  }
+}

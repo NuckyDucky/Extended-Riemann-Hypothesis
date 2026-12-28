@@ -1,0 +1,148 @@
+"""Validate local proof evidence. Optional --live also rechecks compiled objects.
+Replay.lean writes the project graph with implicit zero-based integer row ids.
+Each row records module, declaration, theorem flag, skip flag and outgoing ids.
+With --trace X, print the sorted closure for X (short or qualified name)."""
+from pathlib import Path
+import argparse,hashlib,sys,json,re,collections
+from functools import lru_cache
+D=Path(__file__).resolve().parent
+E=D/'evidence'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--live',action='store_true')
+parser.add_argument('--trace')
+parser.add_argument('--prepare',action='store_true',help='Preflight while the replay is running. Does not certify the replay.')
+args=parser.parse_args()
+def check(ok,*context):
+    if not ok: raise ValueError('Verification failed: '+' '.join(map(str,context)))
+def read(p): return p.read_text(encoding='utf-8-sig')
+def rows(name): return [s.split('\t') for s in read(E/(name+'.tsv')).splitlines() if s.strip()]
+def sha(f): return hashlib.sha256(f.read_bytes()).hexdigest().upper()
+mods=rows('modules')
+local={m for m,own,n in mods if own=='true'}
+shared={m for m,own,n in mods if own=='false'}
+graph=rows('graph')
+index={n:k for k,(m,n,*_) in enumerate(graph)}
+def qualify(root): return root if root in index else 'OrbArithmetic.'+root
+@lru_cache(None)
+def reachable(root):
+    todo=[index[qualify(root)]]
+    seen=set()
+    while todo:
+        k=todo.pop()
+        if k in seen: continue
+        seen.add(k)
+        todo.extend(int(z) for z in graph[k][4].split(',') if z)
+    return {graph[k][1]:graph[k][0] for k in seen}
+if args.trace:
+    for n,m in sorted(reachable(args.trace).items(),key=lambda p:(p[1],p[0])):
+        print(m,n,sep='\t')
+    sys.exit(0)
+check(len(index)==len(graph),'duplicate graph id')
+check({f.stem for f in D.glob('*.lean') if f.stem.startswith(('Orb','Arc'))}==local,'local import inventory')
+check(len(mods)==len(shared|local),'module inventory')
+check(not local.intersection(shared),'shadowed module')
+rep=rows('repeats')
+check(all(eq=='true' and th=='true' for m,m2,n,eq,same,th in rep),'conflicting duplicate type or non-theorem')
+check(sum(int(n) for m,l,n in mods)==len(graph)+len(rep),'total declaration count')
+check(all(m in shared|local for m,n,*_ in graph),'module missing')
+forbiddenModules={'RootedComparison','RootedERH','AxisBarrier',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Final',
+    'OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.Amplify'}
+check(not shared.intersection(forbiddenModules),'forbidden modules',shared.intersection(forbiddenModules))
+allowed={'propext','Classical.choice','Quot.sound'}
+receipts=(D/'.obj') if args.live else (E/'receipts')
+check(receipts.is_dir(),'no receipts. Use --live when verifying local builds.')
+def receipt(m):return json.loads(read(receipts/(m+'.json')))
+axioms=[]
+for m in sorted(local):
+    path=D/(m+'.lean')
+    lines=read(path)
+    log=D/(m+'.log')
+    r=receipt(m)
+    imports=[dep for dep in re.findall(r'^import (\w+)$',lines,re.M) if dep in local]
+    expect=[sha(path)]+[receipt(dep)['output'] for dep in imports]
+    check(','.join(expect)==r['inputs'],m,'source / direct inputs')
+    check(sha(log)==r['log'],m,'log')
+    if args.live: check(sha(receipts/(m+'.olean'))==r['output'],m,'object')
+    # Ignore a single-line module heading, such as "Type and axiom inventory".
+    # Headings cannot close a comment early or place any code after it.
+    code=re.sub(r'^/-! ## [^/\n-]* -/\s*$', '',lines,flags=re.M)
+    check(not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe)\b',code),m,'disallowed source token')
+    lg=read(log)
+    check(not re.search(r'error:|warning:|sorryAx|failed to|uncaught exception',lg),m,'diagnostics')
+    num=len(axioms)
+    for decl,ax in re.findall(r"'([^']+)' (?:depends on axioms: \[([^]]*)\]|does not depend on any axioms)",lg):
+        check(set(filter(None,ax.split(', ')))<=allowed,decl,ax)
+        check(decl in index,m,decl,'absent from graph')
+        axioms.append((m,decl,ax))
+    check(len(axioms)>num,m,'missing axiom report')
+print('Local source, log and receipt checks',len(local),'modules,',len(axioms),'axiom reports')
+print('All axiom reports within',sorted(allowed))
+print('Imported project modules',len(shared),'plus',len(local),'local')
+print('Repeated theorem entries',len(rep),'all with matching types,',sum(same=='false' for _,_,_,_,same,_ in rep),'differ in declaration data')
+pin=rows('upstream')
+check({m for m,br,k,p,h in pin if k=='source'}==shared,'upstream snapshot')
+check(all(len(h)==64 for *_,h in pin),'incomplete digest')
+print('Upstream evidence',len(pin),'digests')
+unsafe={n for m,n,th,skip,edges in graph if skip=='true'}
+print('Graph',len(index),'unique declarations,',len(unsafe),'partial or unsafe compiler entries skipped by Lean.replay')
+print('Local entries',sum(1 for m,*_ in graph if m in local),'unique,',sum(1 for m,n,*_ in graph if m in local and n not in unsafe),'safe')
+if not args.prepare:
+    start=read(D/'Replay.log')
+    rr=receipt('Replay')
+    check(rr['inputs']==sha(D/'Replay.lean') and rr['log']==sha(D/'Replay.log'),'replay receipt')
+    if args.live:check(sha(receipts/'Replay.olean')==rr['output'],'replay object')
+    check(f'KERNEL_REPLAY {len(mods)} modules, {len(index)-len(unsafe)} safe declarations' in start,'kernel result')
+    check(not re.search('error:|sorryAx|uncaught exception',start),'kernel log')
+    print(start.strip())
+else: print('PRELIMINARY, kernel result not checked')
+roots=['jet_read','Receiver.query','from_excess','supply_blocked','core','actual','actual_joint',
+    'actual_sketch_cap','actual_partial','actual_signed','signed_floor','no_excess','no_excess_for_field',
+    'Thin.fixed_expensive','Level.variable_peak','Windows.signed_block','Windows.signed_core',
+    'Windows.scattered_install','Windows.near','Windows.direct','Windows.direct_joint','Windows.rare',
+    'Windows.uniform_exceptions','Windows.signed_no_excess','Downstream.field','Downstream.statement',
+    'Cylinders.formula','Cylinders.access','Cylinders.identifies','Cylinders.at_least','Cylinders.paid',
+    'Cylinders.one_cap','Cylinders.pair_cap','Cylinders.only277','Cylinders.both277139',
+    'Cylinders.control','Cylinders.field','Cylinders.statement',
+    'Points.center_gain','Points.center_cost','Points.point_install','Points.mass_install',
+    'Points.full_install','Points.simultaneous','Points.prime_budget','Points.trim_volume',
+    'Points.correction','Points.full','Varying.fixed_expensive','Varying.uniform',
+    'Varying.bands','Varying.intervals']
+lines=['root\tmodules\tdeclarations\tlocal declarations']
+for root in roots:
+    deps=reachable(root)
+    check(not unsafe.intersection(deps),'unsafe reachable from',root)
+    check(not any('auxPrime' in n for n in deps),'auxiliary selector',root)
+    lines.append('\t'.join(map(str,[qualify(root),len(set(deps.values())),len(deps),sum(m in local for m in deps.values())])))
+def need(root,*targets):
+    for n in targets:check(qualify(n) in reachable(root),root,'missing',n)
+def avoid(root,*targets):
+    for n in targets:check(qualify(n) not in reachable(root),root,'unexpected use of',n)
+for root in ['Windows.direct','Windows.uniform_exceptions','Cylinders.paid','Cylinders.only277','Cylinders.both277139','Cylinders.statement']:
+    need(root,'jet_read','Windows.scattered_install','Windows.signed_block','Thin.fixed_expensive','Level.variable_peak','Receiver.query')
+    avoid(root,'no_excess','no_excess_for_field','actual','core','actual_signed','signed_exclusion',
+          'actual_sketch_cap','supply_blocked','Windows.signed_no_excess','Downstream.statement')
+for root in ['Windows.scattered_install','Windows.signed_core','Windows.direct','Cylinders.paid','Cylinders.one_cap','Cylinders.pair_cap']:
+    avoid(root,'FieldTarget.WordTrial.no_excess_of_partial','Windows.rare','Windows.uniform_exceptions',
+          'Cylinders.only277','Cylinders.both277139','Cylinders.control','FieldTarget.Recovery.strip')
+avoid('Windows.scattered_install','Windows.signed_core','Windows.signed_block','Thin.fixed_expensive','price_pair')
+need('Cylinders.paid','Cylinders.formula','Cylinders.access','Cylinders.identifies','Windows.direct_joint')
+need('Cylinders.only277','Cylinders.one_cap','Cylinders.first_fiber','Cylinders.two_thirds')
+need('Cylinders.both277139','Cylinders.pair_cap','Cylinders.identifies','OrbDelay.Cyclic.auto139')
+need('Cylinders.statement','Cylinders.control','Cylinders.both277139','FieldTarget.Recovery.conclusion','FieldTarget.Recovery.line')
+need('Windows.uniform_exceptions','Windows.rare')
+for root in ['Points.full_install','Points.full','Varying.uniform','Varying.intervals']:
+    need(root,'Points.center_gain','Points.point_install','Points.packing_volume','Points.prime_budget',
+        'Points.trim_volume','Points.correction','Points.mass_install','Windows.signed_core','Level.variable_peak')
+    avoid(root,'FieldTarget.WordTrial.no_excess_of_partial','Windows.rare','Windows.uniform_exceptions',
+          'Cylinders.only277','Cylinders.both277139','Cylinders.control','FieldTarget.Recovery.strip',
+          'Downstream.statement','Windows.signed_no_excess','Cylinders.statement','Windows.direct')
+need('Varying.intervals','Varying.uniform','Varying.bands','Varying.fixed_expensive',
+     'Varying.primeInterval_eq','Receiver.joint','jet_read')
+avoid('Points.full_install','Varying.uniform','Points.full','Points.TestAt.bound')
+if not args.prepare:
+    (E/'closures.tsv').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    (E/'axioms.tsv').write_text(''.join('\t'.join(row)+'\n' for row in axioms),encoding='utf-8')
+print('Dependency checks passed for',len(roots),'roots')
+print('Verified live objects' if args.live else 'Verified archived receipts. No local object replay in this check.')
+print('PREFLIGHT ONLY' if args.prepare else 'PASS')

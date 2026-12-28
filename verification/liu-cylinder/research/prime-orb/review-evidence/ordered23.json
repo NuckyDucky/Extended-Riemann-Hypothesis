@@ -1,0 +1,177 @@
+{
+  "lean": "leanprover/lean4:v4.37.0",
+  "mathlib": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+  "scope": "ordered23",
+  "counts": {
+    "passed": 14
+  },
+  "modules": {
+    "Family": {
+      "path": "verification/liu-cylinder/research/ordered23/Family.lean",
+      "dependencies": [],
+      "sha256": "394cacd5ad1b138fe4b0e16473480f08cc1ccdebde4eb84a60d659891e9df49a",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 4.58,
+      "warnings": 0
+    },
+    "PerrinFrame": {
+      "path": "verification/liu-cylinder/research/ordered23/PerrinFrame.lean",
+      "dependencies": [
+        "Family"
+      ],
+      "sha256": "ccfe6589b79085e77a9c5bc268d2e29315665c9bfdab8a75de8f3b0745b7af80",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.77,
+      "warnings": 0
+    },
+    "CyclicPlane": {
+      "path": "verification/liu-cylinder/research/ordered23/CyclicPlane.lean",
+      "dependencies": [
+        "PerrinFrame"
+      ],
+      "sha256": "237906f19703827389629d9f4b7d97f61aa325da8969eb9ea97b9cd78965cd49",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 4.45,
+      "warnings": 0
+    },
+    "OrderedRead": {
+      "path": "verification/liu-cylinder/research/ordered23/OrderedRead.lean",
+      "dependencies": [
+        "CyclicPlane"
+      ],
+      "sha256": "d5c8bad2925d8b1a7a29798cd492d71faa8d10aa4cd4c22b0b69224340a3fecb",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 4.12,
+      "warnings": 0
+    },
+    "TurnContent": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnContent.lean",
+      "dependencies": [
+        "OrderedRead"
+      ],
+      "sha256": "a1c0ebb50e746ad7ca9a5ed658990c4c3518a09a96f77ff615dd56193fe75b1d",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.75,
+      "warnings": 0
+    },
+    "Cycle": {
+      "path": "verification/liu-cylinder/research/ordered23/Cycle.lean",
+      "dependencies": [
+        "PerrinFrame"
+      ],
+      "sha256": "5c5aa1a9c5fc5b66c47270e97111af02b88b0bce7d31281947e916901c2f70b3",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 4.72,
+      "warnings": 0
+    },
+    "TurnCriterion": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnCriterion.lean",
+      "dependencies": [
+        "TurnContent",
+        "Cycle"
+      ],
+      "sha256": "f33893a7104f59f508e01b86ffd93721316f8296f01f1350669f81eae5817cf8",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 4.92,
+      "warnings": 0
+    },
+    "TurnDepth": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnDepth.lean",
+      "dependencies": [
+        "TurnCriterion"
+      ],
+      "sha256": "309813f4dcd36a100487fde96b23e94051aa18cd5ffbf61ae986e62defbb8c39",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.5,
+      "warnings": 0
+    },
+    "TurnCases": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnCases.lean",
+      "dependencies": [
+        "TurnDepth"
+      ],
+      "sha256": "6528f29d3d38d6c98339a08655a01b57d47029b25e6bed4b70a020c98d6a1185",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 5.33,
+      "warnings": 0
+    },
+    "TurnAvoid": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnAvoid.lean",
+      "dependencies": [
+        "TurnDepth"
+      ],
+      "sha256": "bf9ec630f06b6debf55471b854f4bc56e399e38b18e3cba78721f5dd8daba4d9",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.72,
+      "warnings": 0
+    },
+    "TurnBasket": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnBasket.lean",
+      "dependencies": [
+        "TurnAvoid"
+      ],
+      "sha256": "ab481dc5d198700a7cfa05b560a2468560bc689427e48b185d6def58132a2a95",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.7,
+      "warnings": 0
+    },
+    "TurnSweep": {
+      "path": "verification/liu-cylinder/research/ordered23/TurnSweep.lean",
+      "dependencies": [
+        "TurnBasket"
+      ],
+      "sha256": "bd9377ac2f54fd497cb939fc54cb23a0fdb2f29cbd5dbfa30c24e47ede5020e6",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.69,
+      "warnings": 0
+    },
+    "Oriented23": {
+      "path": "verification/liu-cylinder/research/ordered23/Oriented23.lean",
+      "dependencies": [
+        "TurnContent"
+      ],
+      "sha256": "104724f36b65fbbd6b482e69726fdc109a3b8e641f0eba27089ea5455aba999f",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.62,
+      "warnings": 0
+    },
+    "HiddenRange": {
+      "path": "verification/liu-cylinder/research/ordered23/HiddenRange.lean",
+      "dependencies": [
+        "Oriented23"
+      ],
+      "sha256": "54ce5f4c5811ed3066da1af3c4811bb15e47077db38453e5f637ae12bd8824af",
+      "status": "passed",
+      "returncode": 0,
+      "seconds": 3.55,
+      "warnings": 0
+    }
+  },
+  "replay": {
+    "modules": 14,
+    "declarations": 242
+  },
+  "loaded_modules": 11321,
+  "public_theorems": 119,
+  "joint_import": {
+    "roots": [
+      "TurnCases",
+      "TurnSweep",
+      "HiddenRange"
+    ],
+    "returncode": 0
+  }
+}

@@ -1,0 +1,232 @@
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.Excess : {K : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → {q : ℕ} → {P : Primes.ScaleParams} → Primes.Scale q P → Gal(K/ℚ) → Prop :=
+fun {K} [Field K] [NumberField K] {q} {P} s h =>
+  Primes.BandExcess s.b s.m q s.H s.core (Module.finrank ℚ K) (Primes.primeWeight h⁻¹)
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.BandExcess : ℕ →
+  ℕ → ℕ → Primes.Band → Primes.Band → ℕ → (Nat.Primes → ℝ) → Prop :=
+fun b m q H core d w => ∀ s ∈ H.carrier, Real.log ↑q / ↑d + ↑b / ↑m ≤ core.weight (s / Primes.Xval b m) w
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → Gal(K/ℚ) → Nat.Primes → ℝ :=
+fun {K} [Field K] [NumberField K] g p => Primes.mass g p * Primes.dLog p
+def OrbArithmetic.jointGain : {K L ι : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      {Q : DigitPrime K} →
+        [Finite L] →
+          [Fintype ι] →
+            {β : Type} →
+              ColdPrice K →
+                ColdPrice (ZMod Q.q) →
+                  View OAI.NumberTheory.Transcendence.Tensor.Plane L → (ι → Low Q L) → ℕ → (L → β) → ℝ :=
+fun {K L ι} [Field K] [NumberField K] {Q} [Finite L] [Fintype ι] {β} G J V lows n f =>
+  (J.center (V.withLows lows ⊔ View.copy finalSite f) - G.center V - charge lows) / ↑n
+structure OrbArithmetic.Receiver {K L A ι : Type} [Field K] [NumberField K] [Field A] {n : ℕ} [Finite L] [Fintype ι]
+  (Q : DigitPrime K) (H : ColdPrice A) (i : K →+* A) (V : View OAI.NumberTheory.Transcendence.Tensor.Plane L)
+  (lows : ι → Low Q L) (y : Fin n → L → NumberField.RingOfIntegers K) (g : Gal(K/ℚ)) (h τ budgetPerLane : ℝ) : Type 1
+number of parameters: 20
+fields:
+  OrbArithmetic.Receiver.T : Activation.Sensors (NumberField.RingOfIntegers K) L
+  OrbArithmetic.Receiver.a : ℝ
+  OrbArithmetic.Receiver.b : ℝ
+  OrbArithmetic.Receiver.ha : 0 < self.a
+  OrbArithmetic.Receiver.hb : 0 < self.b
+  OrbArithmetic.Receiver.size : nodes K h * self.a ≤ Real.exp (-τ) * self.b
+  OrbArithmetic.Receiver.low : ∀ (j : ι), self.T.Covers (lows j).x Q.q (lows j).v
+  OrbArithmetic.Receiver.high : ∀ (j : Fin n), self.T.Has (g • y j) (broad ⋯ ⋯)
+  OrbArithmetic.Receiver.width : ∀ (j : Fin n) (l : L), WidthLE ((g • y j) l) h
+  OrbArithmetic.Receiver.paid : self.T.bar V (H.global i) ≤ H.center V + charge lows + budgetPerLane * ↑n
+constructor:
+  OrbArithmetic.Receiver.mk {K L A ι : Type} [Field K] [NumberField K] [Field A] {n : ℕ} [Finite L] [Fintype ι]
+    {Q : DigitPrime K} {H : ColdPrice A} {i : K →+* A} {V : View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+    {lows : ι → Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K} {g : Gal(K/ℚ)} {h τ budgetPerLane : ℝ}
+    (T : Activation.Sensors (NumberField.RingOfIntegers K) L) (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
+    (size : nodes K h * a ≤ Real.exp (-τ) * b) (low : ∀ (j : ι), T.Covers (lows j).x Q.q (lows j).v)
+    (high : ∀ (j : Fin n), T.Has (g • y j) (broad ha hb)) (width : ∀ (j : Fin n) (l : L), WidthLE ((g • y j) l) h)
+    (paid : T.bar V (H.global i) ≤ H.center V + charge lows + budgetPerLane * ↑n) :
+    Receiver Q H i V lows y g h τ budgetPerLane
+OrbArithmetic.Windows.scattered_install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (sa : Primes.ScaleParams) (C j : ℕ) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      FieldTarget.AxisGrowth.Base s (Module.finrank ℚ K) (Primes.primeWeight g⁻¹) →
+        ∀ (E τ : ℝ),
+          0 ≤ E →
+            0 ≤ τ →
+              Windows.Scattered s (Module.finrank ℚ K) (Primes.primeWeight g⁻¹)
+                  (E + Windows.reserve (Windows.need sa (Module.finrank ℚ K) E τ) τ)
+                  (Windows.need sa (Module.finrank ℚ K) E τ) →
+                ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A),
+                  H.ProductFormulaAt i →
+                    ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+                      {V : View OAI.NumberTheory.Transcendence.Tensor.Plane L} {lows : ι → Low Q L}
+                      {y : Fin n → L → NumberField.RingOfIntegers K},
+                      Admissible Q s C V lows y →
+                        (∀ (j : Fin n) (l : L), WidthLE (y j l) (↑s.m * Q.c + E)) →
+                          ∀ (t : ℝ),
+                            1 ≤ t →
+                              Nonempty
+                                (Receiver Q H i V lows y g (Activation.High.height s (Module.finrank ℚ K) ↑C) t
+                                  (Windows.priceBound s j τ t))
+OrbArithmetic.Windows.near {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K) (hq : 1000000 ≤ Q.q)
+  (sa : Primes.ScaleParams) (C : ℕ) {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      Windows.highOnBand s g C η →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : View OAI.NumberTheory.Transcendence.Tensor.Plane L} {lows : ι → Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              Admissible Q s C V lows y →
+                ∃ B,
+                  B + 1 / 50 * Real.exp (-↑s.m) ≤ ε ∧
+                    Nonempty (Receiver Q H i V lows y g (Activation.High.height s (Module.finrank ℚ K) ↑C) (↑s.m) B)
+OrbArithmetic.Windows.direct {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K) (hq : 1000000 ≤ Q.q)
+  (sa : Primes.ScaleParams) (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : View OAI.NumberTheory.Transcendence.Tensor.Plane L} {lows : ι → Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              Admissible Q s C V lows y →
+                ∃ B,
+                  B + 1 / 50 * Real.exp (-↑s.m) ≤ ε ∧
+                    Nonempty (Receiver Q H i V lows y g (Activation.High.height s (Module.finrank ℚ K) ↑C) (↑s.m) B)
+OrbArithmetic.Windows.direct_joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) (sa : Primes.ScaleParams) (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : View OAI.NumberTheory.Transcendence.Tensor.Plane L} {lows : ι → Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              Admissible Q s C V lows y →
+                ∀ (J : ColdPrice (ZMod Q.q)),
+                  Activation.Extraction.IsReduction (H.global i) Q.res J →
+                    ∀ {β : Type} (f : L → β),
+                      (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                        jointGain (H.restrict i) J V lows n f ≤ ε
+OrbArithmetic.Cylinders.paid {K A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A] {Q : DigitPrime K}
+  {H : ColdPrice A} {i : K →+* A} {J : ColdPrice (ZMod Q.q)} [IsGalois ℚ K] (hq : 1000000 ≤ Q.q)
+  (hPF : H.ProductFormulaAt i) (hred : Activation.Extraction.IsReduction (H.global i) Q.res J) (sa : Primes.ScaleParams)
+  (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {E : Type} [inst : Finite E] [Nonempty E] {ι : Type} [inst_2 : Fintype ι] {n : ℕ} [NeZero n]
+          {V : View OAI.NumberTheory.Transcendence.Tensor.Plane E} {a : ι → Low Q E}
+          {y : Fin n → E → NumberField.RingOfIntegers K},
+          Admissible Q s C V a y →
+            ∀ (P R : Type) [inst_4 : Field P] [inst_5 : Field R] [IsAlgClosed P] [IsAlgClosed R] [CharP P 277]
+              [CharP R 139] (d : ℕ) (e : Signed.Packing d (DigitSum.extra s.m))
+              (t : Cylinders.Choices d (DigitSum.extra s.m) n),
+              have G := H.restrict i;
+              FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) =
+                  gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) =
+                    gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                  FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) ≤ ε ∧
+                    FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) ≤ ε ∧
+                      FieldTarget.WordTrial.observedGain G J V a y (Cylinders.first P R e t) ≤ ε
+OrbArithmetic.Cylinders.at_least {K : Type} [Field K] [NumberField K] {Q : DigitPrime K} {J : ColdPrice (ZMod Q.q)}
+  (P R : Type) [Field P] [Field R] [IsAlgClosed P] [IsAlgClosed R] [CharP P 277] [CharP R 139] {G : ColdPrice K}
+  {m n : ℕ} [NeZero n] {E ι : Type} [Finite E] [Nonempty E] [Fintype ι]
+  {V : View OAI.NumberTheory.Transcendence.Tensor.Plane E} {a : ι → Low Q E}
+  {y : Fin n → E → NumberField.RingOfIntegers K} {r : ReadFrame} {B : ℝ}
+  (hx : ∀ (j : Fin n), ∀ u ∈ r.anchors, V.center.Has u (y j))
+  (hg :
+    FieldTarget.WordTrial.rate r * ↑(DigitSum.extra m) * Real.log 2 - B ≤
+      gain G J V a (FieldTarget.WordTrial.visible Q m y))
+  {d : ℕ} (e : Signed.Packing d (DigitSum.extra m)) (t : Cylinders.Choices d (DigitSum.extra m) n) :
+  FieldTarget.WordTrial.rate r * (↑(DigitSum.extra m) - ↑(Cylinders.missed d (DigitSum.extra m))) * Real.log 2 - B ≤
+    FieldTarget.WordTrial.observedGain G J V a y (Cylinders.first P R e t)
+OrbArithmetic.Cylinders.only277 {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) (sa : Primes.ScaleParams) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa, ∀ (g : Gal(K/ℚ)), ¬s.Excess g
+OrbArithmetic.Cylinders.both277139 {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) (sa : Primes.ScaleParams) :
+  ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa, ∀ (g : Gal(K/ℚ)), ¬s.Excess g
+OrbArithmetic.Cylinders.field (F : Type) [Field F] [NumberField F] : ArtinPrimitiveRootsConjecture.DedekindZetaRH F
+OrbArithmetic.Cylinders.statement : ExtendedRiemannHypothesis.Statement
+def OrbArithmetic.Points.ordinary : {K : Type} →
+  [inst : Field K] → [inst_1 : NumberField K] → Gal(K/ℚ) → Nat.Primes → ℝ :=
+fun {K} [Field K] [NumberField K] g p => Primes.mass g p * (Real.log ↑↑p / ↑↑p)
+def OrbArithmetic.Points.domain : {q : ℕ} → {P : Primes.ScaleParams} → Primes.Scale q P → ℝ → Set ℝ :=
+fun {q} {P} s U => {z | ↑s.b / U ≤ Real.exp z ∧ Real.exp z ≤ ↑s.b / s.X}
+def OrbArithmetic.Points.spike : {sa : Primes.ScaleParams} →
+  {q : ℕ} → Primes.Scale q sa → ℕ → (Nat.Primes → ℝ) → ℝ → Set ℝ :=
+fun {sa} {q} s d w F => {z | Points.HighPoint s d w F z}
+def OrbArithmetic.Points.highFull : {K : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → {sa : Primes.ScaleParams} → {q : ℕ} → Primes.Scale q sa → Gal(K/ℚ) → ℝ → Set ℝ :=
+fun {K} [Field K] [NumberField K] {sa} {q} s g F =>
+  {z |
+    z ∈ Points.domain s (Real.exp (↑s.m ^ 2)) ∧
+      Real.log ↑q / ↑(Module.finrank ℚ K) + F / ↑s.m ≤ s.L.weight (Real.exp z) (Points.ordinary g)}
+OrbArithmetic.Points.full_install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {sa : Primes.ScaleParams}
+  (Q : DigitPrime K) (hq : 1000000 ≤ Q.q) {s : Primes.Scale Q.q sa} {C j : ℕ} (ok : Points.Ready Q (C + j) s)
+  (g : Gal(K/ℚ)) {E τ F : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (hf : Points.offset (Module.finrank ℚ K) E τ + 2 * Points.depth (C + j) ↑s.m + 2 ≤ F)
+  (high :
+    ENNReal.ofReal (4 * Points.lengthNeeded (Module.finrank ℚ K) E τ + 2) <
+      MeasureTheory.volume (Points.highFull s g⁻¹ F))
+  {A : Type} [Field A] [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A) (hPF : H.ProductFormulaAt i) {L ι : Type}
+  [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n] {V : View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K} (adm : Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), WidthLE (y j l) (↑s.m * Q.c + E)) (t : ℝ) (ht' : 1 ≤ t) :
+  Nonempty (Receiver Q H i V lows y g (Activation.High.height s (Module.finrank ℚ K) ↑C) t (Windows.priceBound s j τ t))
+OrbArithmetic.Points.full {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K) (hq : 1000000 ≤ Q.q)
+  (sa : Primes.ScaleParams) :
+  ∃ A B,
+    0 < A ∧
+      0 < B ∧
+        ∀ᶠ (s : Primes.Scale Q.q sa) in Primes.Scale.large Q.q sa,
+          MeasureTheory.volume (Points.fullSet K s (A * Real.log ↑s.m)) ≤ ENNReal.ofReal B
+def OrbArithmetic.Varying.FullControl : (K : Type) → [inst : Field K] → [NumberField K] → ℕ → ℕ → ℕ → ℝ → ℝ → Prop :=
+fun K [Field K] [NumberField K] q D B A W =>
+  ∀ {sa : Primes.ScaleParams} (s : Primes.Scale q sa),
+    B ≤ s.b →
+      Real.log ↑s.m ^ D ≤ ↑s.b → MeasureTheory.volume (Points.fullSet K s (A * Real.log ↑s.m)) ≤ ENNReal.ofReal W
+OrbArithmetic.Varying.uniform {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) : ∃ D B A W, 0 < D ∧ 0 < A ∧ 0 < W ∧ Varying.FullControl K Q.q D B A W
+OrbArithmetic.Varying.bands {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) :
+  ∃ D A W,
+    0 < D ∧
+      0 < A ∧
+        0 < W ∧
+          ∀ᶠ (T : ℝ) in Filter.atTop,
+            ∀ (L : Primes.Band),
+              L.Fundamental ↑Q.q →
+                L.carrier ⊆ Set.Icc (1 / T ^ D) (T ^ D) →
+                  ↑L.card ≤ Real.exp (30 * T) →
+                    MeasureTheory.volume (Varying.excessSet K Q.q L T (A * T ^ (D * 51 + 1) / Real.exp (T / 2))) ≤
+                      ENNReal.ofReal W
+def OrbArithmetic.Varying.primeInterval : {K : Type} →
+  [inst : Field K] → [inst_1 : NumberField K] → ℕ → ℝ → Gal(K/ℚ) → ℝ :=
+fun {K} [Field K] [NumberField K] q y g =>
+  ∑ p ∈ Finset.subtype Nat.Prime (Finset.range (⌊↑q * y⌋₊ + 1)) with y ≤ ↑↑p, Points.ordinary g p
+OrbArithmetic.Varying.intervals {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) :
+  ∃ N A W,
+    0 < A ∧
+      0 < W ∧
+        ∀ᶠ (Y : ℝ) in Filter.atTop,
+          MeasureTheory.volume
+              {t |
+                t ∈ Set.Icc (Real.log Y) (2 * Real.log Y) ∧
+                  ∃ g,
+                    Real.log ↑Q.q / ↑(Module.finrank ℚ K) + A * Real.log Y ^ N / √Y ≤
+                      Varying.primeInterval Q.q (Real.exp t) g} ≤
+            ENNReal.ofReal W
+'OrbArithmetic.Windows.direct_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Cylinders.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Cylinders.statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Points.full_install' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Varying.intervals' depends on axioms: [propext, Classical.choice, Quot.sound]

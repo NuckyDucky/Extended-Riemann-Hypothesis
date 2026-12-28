@@ -1,0 +1,461 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.91in,right=0.91in,top=0.85in,bottom=0.9in,headsep=19pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{microtype,xcolor,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D38}
+\definecolor{deep}{HTML}{0C4954}
+\definecolor{sea}{HTML}{087061}
+\definecolor{rust}{HTML}{AE4825}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{pale}{HTML}{FCF0E7}
+\definecolor{mute}{HTML}{4D646E}
+\definecolor{hair}{HTML}{A9C2C2}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | How prime excess pays for the receiver},
+pdfauthor={Prime Orb research notes},pdfsubject={Arithmetic comparison and Frobenius weights}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont #1}}
+\fancyhead[L]{\textcolor{deep}{\captext{THE PRIME ORB\quad /\quad ARITHMETIC}}}
+\fancyhead[R]{\textcolor{mute}{\captext{RESEARCH NOTES\quad 28 DEC 2026}}}
+\fancyfoot[L]{\textcolor{mute}{\footnotesize\sffamily Prime excess and the two cylinders}}
+\fancyfoot[R]{\textcolor{deep}{\sffamily\bfseries\thepage}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.4pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\baselinestretch}{1.045}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{K/\mathbb Q}
+\newcommand{\G}{\mathcal G}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\markeq}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-16pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\hdr}[3]{\pdfbookmark[1]{#3}{pg#1}{\captext{\textcolor{rust}{#1\quad /\quad #2}}}\par\vspace{1pt}{\color{deep}\fontsize{24}{27}\selectfont\bfseries #3\par}\vspace{2pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.4}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\byline}[1]{\par{\color{mute}\sffamily\small #1\par}}
+\newcommand{\file}[1]{{\color{sea}\ttfamily\small #1}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.4}{11.5}\selectfont\sffamily\color{mute}#1\par}}
+\newcommand{\pill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{mist}{\color{sea}\captext{#1}}\endgroup}}
+\newcommand{\warnpill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{pale}{\color{rust}\captext{#1}}\endgroup}}
+\newcommand{\refliu}[2]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=#1}{#2}}
+\newcommand{\refscott}[2]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=#1}{#2}}
+\newcommand{\reflong}[2]{\href{https://hexagonmath.org/pdf/2612.04369v1\#page=#1}{#2}}
+\newcommand{\refdia}[2]{\href{https://hexagonmath.org/pdf/2612.03769v1\#page=#1}{#2}}
+\raggedbottom
+\begin{document}\color{ink}
+\pdfbookmark[1]{Result}{result}
+{\sffamily\bfseries\color{rust}\small NICK SCOTT'S PRIME ORB\quad /\quad THE RECEIVER}\par
+\vspace{5pt}
+{\fontsize{32}{35}\selectfont\bfseries\color{deep}The prime excess pays\\[1pt]for the Prime Orb\par}
+\vspace{3pt}
+{\fontsize{14}{18}\selectfont The individual contributions can be read before the cylinders add them. One installation serves every deterministic question about the admissible lane tuple at the same final site.\par}
+
+\begin{center}
+\begin{tikzpicture}[x=.94cm,y=.86cm,>=Stealth,font=\sffamily\small]
+\fill[mist,rounded corners=4pt] (0,0) rectangle (17,3.35);
+\foreach \x/\h in {.7/.5,1/.85,1.3/.4,1.6/1.3,1.9/.45,2.2/1.1,2.5/.6,2.8/1.5,3.1/.7}
+ {\draw[sea,line width=1.8pt] (\x,1) -- +(0,\h);}
+\draw[deep] (.55,1) -- (3.28,1);
+\node[deep] at (1.9,.47) {Prime weights};
+\draw[deep,->] (3.55,1.72)--(4.25,1.72);
+\draw[deep,line width=1.1pt] (4.58,1)--(7.9,1);
+\draw[sea,line width=1.35pt] (4.73,1)--(6.23,2.64)--(7.76,1);
+\draw[rust,dashed,line width=.9pt] (4.6,1.55)--(8,1.55);
+\node[deep] at (6.23,.47) {Paid sensor};
+\draw[deep,->] (8.2,1.72)--(8.92,1.72);
+\foreach \i in {0,1,2}{
+ \draw[deep,line width=.95pt] (9.45+.86*\i,1.7) circle (.31cm);
+ \node[deep] at (9.45+.86*\i,1.7) {\ifnum\i=0 $a$\else\ifnum\i=1 $b$\else $c$\fi\fi};
+}
+\node[deep] at (10.30,.47) {Before summing};
+\draw[deep,->] (11.8,1.7)--(12.22,1.7)--(12.22,2.51)--(12.77,2.51);
+\draw[deep,->] (11.8,1.7)--(12.22,1.7)--(12.22,.92)--(12.77,.92);
+\node[anchor=west,deep] at (12.87,2.51) {\textbf{277}\quad $D(x)$};
+\node[anchor=west,rust] at (12.87,.92) {\textbf{139}\quad $D(\iota x)$};
+\end{tikzpicture}
+\end{center}
+\byline{Here $D$ is the full display, and $\iota$ reverses the first sign in each triple $(a,b,c)$. A single triple is shown inside the block. The address order stays fixed.}
+
+\subh{What is now proved}
+Fix the field, digit prime, scale parameters and admissibility constant. For every $\varepsilon>0$, sufficiently late scales satisfying the original prime excess give a receiver with normalized additional price at most $\varepsilon$. The scale threshold is uniform in the direction, lane count and admissible data.
+\markeq{\text{price per lane}\ \le\
+m^{-j}+b^{-39}+\tfrac32e^{-\tau}+
+\left(5+\tfrac1{50}\right)e^{-t}.}
+
+On a complete 81-bit block, the first report retains the lower bound for 54 bits. The signed pair and the array of separate contributions each retain the full 81-bit gain. These are statements about the historical tensor price. They set no bound on time, polynomial degree or memory.
+
+\subh{Why interpolation works}
+The original question was whether all the distinguishable values would cost too much. A narrower intercept pays for the number of nodes. A sequence of additional intervals pays for the resulting length. The construction chooses both before the final question is known.
+
+\pill{LEAN 4.37.0\ \ / \ \ RECEIVER AND PRIME BANDS}\quad
+\warnpill{WRITTEN EXTENSION\ \ / \ \ SHARP CUTS}
+
+\record{Read pp.\ 2--6 for the construction and the two cylinders, pp.\ 7--8 for the interval theorem, and pp.\ 9--11 for the argument beyond the Lean result. The final page describes the checks and sources.}
+\clearpage
+\hdr{01}{THE HYPOTHESIS}{What the arithmetic must buy}
+Fix a finite Galois extension $\K$ of degree $d$, a project digit prime $Q$ with rational prime $q\ge10^6$, and regular scale parameters. Write
+\[
+  m=b^J=q^v,\qquad X=m^2 b^{100},\qquad h=\log q .
+\]
+The fundamental band $L$ has logarithmic length $h$, and its dilates by powers of $q$ cover the positive axis. Its buffered core $L^\circ$ loses at most $m^{-3}$ in logarithmic length. The dilation band $H$ contains at least $c\log m$ components, each of logarithmic length at least $c>0$.
+
+\subh{The direction and the weight}
+Let $a_g(p)$ be the sum of normalized weights of the places above $p$ satisfying the project's Frobenius predicate for $g$. Put
+\[
+ w_g(p)=a_g(p)\frac{(p-1)\log p}{p^2},
+ \qquad W_g(x)=\sum_{p:\,xp\in L^\circ}w_g(p).
+\]
+The original hypothesis \file{Scale.Excess} for direction $g$ is exactly
+\markeq{\forall u\in H,\qquad W_{g^{-1}}(u/X)\ \ge\ \frac{h}{d}+\frac bm .}
+The inverse is essential. The sensor for $g\cdot y$ receives the prime tag at $g^{-1}$. A separate supply of split primes enters at the identity direction.
+
+\subh{The price and the order of choices}
+Let $V$ be the input view, $a$ the low readings and $y_i(e)$ the algebraic integer in lane $i$ at state $e$. There are $n>0$ lanes. Use the compatible characteristic-zero and reduction prices $G$ and $J_q$ of the project. For a final answer $f$ define
+\[
+ \G(f)=\frac{J_q.\mathrm{center}\big(V.\mathrm{withLows}(a)\vee
+      \mathrm{copy}_{\rm final}(f)\big)-G.\mathrm{center}(V)-\mathrm{charge}(a)}{n}.
+\]
+The final view retains the lows. Their allowance is subtracted once.
+
+For every fixed admissibility constant $C$ and $\varepsilon>0$, the threshold for a sufficiently late scale comes before the direction, compatible prices, number of lanes, state set and admissible data. Given these and the excess, install one family of sensors. Then every $f$ constant on equal lane tuples has $\G(f)\le\varepsilon$.
+
+This includes an adaptive transcript determined by the tuple and charged as one answer at that site. A request for information outside the tuple, or a separate charge at many sites, would require another argument.
+
+\record{Lean entry points\quad \file{OrbDirect.lean}\quad \file{Windows.direct}\quad \file{Windows.direct\_joint}\\
+The exact quantifiers and receiver fields are printed in \file{ArcIndex.log}.}
+\clearpage
+\hdr{02}{THE EXACT ANSWER}{Why the size of the box cancels}
+\refliu{75}{Liu's Lemma 10.5} uses interpolation in characteristic zero. The useful move here is to group the nodes by the answer to the question. Several exact values may have the same answer.
+
+\subh{Recover one coefficient}
+Let $S$ be the set of exact values at a tap, $M=|S|$, and $L_x$ the Lagrange basis polynomial for $x\in S$. For an answer label $\ell$ and order $k$ define
+\[
+ P_{\ell,k}(U)=\sum_{\substack{x\in S\\ f(x)=\ell}}
+              (x-U)^k L_x(U)^{k+1}.
+\]
+For every $z\in S$ and $0\le r\le k$ we have
+\markeq{[Y^r]P_{\ell,k}(z-Y)=\ind_{\{r=k,\ f(z)=\ell\}},
+ \qquad \deg P_{\ell,k}\le M(k+1).}
+When $x=z$, the first factor is $Y^k$ and the second has constant term one. Every other node contributes a multiple of $Y^{k+1}$. Taking the graded part of weight $r-k=0$ leaves only the desired coefficient. This preserves the independent variable at the matching order.
+
+\subh{Pay for every node}
+Let $N$ be the number of algebraic integers in the allowed width box. This upper bound on $M$ is available before selecting a question. Take $t\ge1$, $\beta>0$, and
+\[
+ \alpha=\frac{\beta e^{-t}}{N},\qquad
+ W(x)=\min\{x/100-\alpha,\ \beta-x/100\}.
+\]
+\begin{center}
+\begin{tikzpicture}[x=.93cm,y=.87cm,>=Stealth,font=\sffamily\small]
+\fill[mist] (1,1) rectangle (15.8,1.44);
+\draw[deep,line width=1.1pt,|-|] (1,1.22)--(15.8,1.22);
+\draw[sea,thick,|-|] (1,.35)--(6.2,.35);
+\node[sea,below] at (3.6,.3) {$\log N$};
+\draw[rust,thick,|-|] (6.2,.35)--(10,.35);
+\node[rust,below] at (8.1,.3) {$t$};
+\foreach \x/\lab in {1/\alpha,6.2/N\alpha,10/\beta,15.8/{200\beta}}
+ {\draw[deep] (\x,1)--(\x,1.65);\node[deep,above] at (\x,1.67) {$\lab$};}
+\node[mute,below] at (12.9,.3) {$\log 200$};
+\draw[hair,thick,|-|] (10,.35)--(15.8,.35);
+\end{tikzpicture}
+\end{center}
+\byline{The full required interval on a logarithmic axis. The widths are schematic. The first two segments show exactly where the factors $N$ and $e^t$ enter.}
+
+Interpolation multiplies $\alpha$ by at most $M$, so $M\alpha\le e^{-t}\beta$. Fix the finite input first. The residual $M\alpha/T$ disappears as the pressure parameter $T$ tends to infinity. The distance between the two sites is $1/50$, leaving a readout cost at most $e^{-t}/50$ per lane.
+
+\record{Lean files\quad \file{OrbJet}\quad \file{OrbFace}\quad \file{OrbWire}\quad \file{OrbRatio}\quad \file{OrbRead}\quad \file{OrbAnswer}\\
+For the distinction between exact values and fixed residues see \reflong{23}{Liu's reconstruction, PDF p.\ 23}.}
+\clearpage
+\hdr{03}{THE INTERVAL COST}{How the first windows pay for length}
+The sensor needs support on \emph{all} of $[\alpha,200\beta]$. Write $H_0=m\log(q)/d+C\sqrt{\log m}$ for the admissible width. The construction requires a reserve of $H_0+2(\log N+2t)$. Here is how the initial excess can finance any such finite requirement.
+
+\subh{First, use separated centers}
+Let $E\ge0$ bound the actual width above $m\log(q)/d$. Set $R=\min(1/4,c/4)$, $\rho=R/1000$, $\tau\ge0$ and
+\[
+ D=\frac{d(E+8d+22+2\tau)}{\rho},\qquad
+ r=1+\tau+\log(8(D+1)).
+\]
+It suffices to have $\lceil D\rceil$ centers $z_i$ separated by at least $2\rho$. Across each $|\log x-z_i|\le R$ require $x\le b/X$ and surplus $(E+r)/m$. The tag at depth $m$ produces the width plus the reserve $r$. The windows may be arbitrarily far apart.
+
+Each sensor has its own peak bound $p_i=e^{z_i}$ and left endpoint $a_i\ge p_i/2$. Lower the active sensors together and stop counting each one when its peak is exhausted. Telescoping between consecutive levels bounds the price increment by
+\markeq{U\max_i p_i +4e^{1-r}\sum_i p_i/a_i .}
+Here $U$ is the previous charge. In the lane construction the first term is at most $n/b^{39}$. The second costs at most $8n\lceil D\rceil e^{1-r}\le ne^{-\tau}$. The individual ratios remove the dependence on the distance between centers.
+
+\subh{Then extend the support}
+The inner windows supply logarithmic length $\rho\lceil D\rceil$. Each additional strip contributes $4d$ of length. At step $j$, the required allowance is $8d+20+4j+2\tau$. The available length divided by $d$ and the requirement both grow by four. The slopes $1/8+e^{-j}/8$ stay positive. The total cost of these additional strips is at most $ne^{-\tau}/2$.
+
+Once all earlier charges $U$ are fixed, take $\beta$ small enough for split-prime density to apply throughout the terminal interval and for $\beta U\le ne^{-t}$. The installation costs at most $5ne^{-t}$. The interval can therefore be as long as the exact width box requires.
+
+\subh{In the original hypothesis}
+Use $E=C\sqrt{\log m}$, $\tau=\eta\sqrt{\log m}/2$ with fixed $\eta>0$, $t=m$ and low precision index $1$. The $c\log m$ available midpoints eventually suffice. Already $(C+\eta)\sqrt{\log m}/m$ is enough, and all four charges on page 1 tend to zero.
+
+\record{Lean files\quad \file{OrbVariablePeak}\quad \file{OrbScattered}\quad \file{OrbExtend}\quad \file{OrbTerminal}\\
+The exact budget is assembled in \file{OrbAnySpan}. The asymptotic substitution is in \file{OrbMargin}.}
+\clearpage
+\hdr{04}{THE STARTING ESTIMATE}{How the construction gets started}
+The strips need a lower bound for the fixed core. There is an order issue. The first comparison that proves this lower bound cannot assume that the strips are already available.
+
+\subh{A fixed expensive display}
+Use the historical resonance mechanism with a variable precision in the high digits. At remaining depth $k$ take precision $(k+A)^{-2}$ and pulse size $(k+A)^4$. The loss is bounded by a constant times $(k+A)^{-4}$. The resulting series converges. The logarithmic terms in the width are absorbed by the available linear width and a fixed overhead.
+
+Consequently, for a prescribed price such as 10, a \emph{fixed number} of complete 81-bit blocks supplies a signed display with gain at least 10 at every sufficiently late scale. This number may be large. The proof does not require one block to cost 10.
+
+\subh{Run a comparison on a different scale}
+Suppose that on one fixed regular core the prime weight in a direction repeatedly exceeds its baseline by a fixed positive amount at arbitrarily small arguments. Thicken that core on a later regular scale. Each occurrence then supplies a usable window. Collect enough first windows directly to pay the full terminal length. This first use of the receiver requires no lower estimate for a single direction on the original core.
+
+At low precision index $j=0$, $\tau=0$, $t=1$, the upper price is strictly below 10. The very same signed display has lower price 10. Thus for each $\xi>0$ every direction has weight at most $\log(q)/d+\xi$ eventually on the fixed core.
+
+\subh{Subtract all the other directions}
+The rational aggregate supplies the lower bound $\log q-m^{-3}-\xi$ through the historical analytic input. There are $d-1$ other directions to subtract. With $\xi=(m^{-1}-m^{-3})/d$ this gives
+\markeq{\forall g,\qquad W_g(x)\ \ge\ \frac{\log q}d-\frac1m
+     \quad\text{for every sufficiently small }x>0.}
+The cutoff can depend on the whole fixed scale. The split-prime input in the identity direction is still required for the installation.
+
+This proves the starting inequality needed on page 4. The proof uses the historical price and digit machinery. Its dependency check excludes the earlier final no-excess theorem from the construction.
+
+\record{Lean files\quad \file{OrbPrecision}\quad \file{OrbPulse}\quad \file{OrbUniformWord}\quad \file{OrbFixedSource}\\
+The recurrence argument and subtraction are in \file{OrbCore}, \file{OrbSignedCore} and \file{OrbRecovery}.}
+\clearpage
+\hdr{05}{THE ACTUAL CYLINDERS}{The gains belong to the same word}
+For a complete block of $3^{s+1}$ signs, keep the addresses fixed. Normalize the delayed fixed-point counts on the 277 side at layer $s+1$ by $3^{s+2}$. On the 139 side use layer $s+2$ and divide by $3^{s+3}$. Divide in the integers before reducing modulo three. Each terminal choice must be congruent to $1$ modulo three and may depend on the whole word, lane and block.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.76cm,font=\sffamily\small]
+\foreach \j/\txt in {0/{$i$},1/{$i+3^s$},2/{$i+2\cdot3^s$}}{
+ \node[mute] at (6.3+\j*3.65,2.7) {\txt};
+ \fill[mist,rounded corners=2pt] (4.66+\j*3.65,1.33) rectangle (7.94+\j*3.65,2.17);
+ \fill[mist,rounded corners=2pt] (4.66+\j*3.65,.22) rectangle (7.94+\j*3.65,1.06);}
+\fill[pale,rounded corners=2pt] (4.66,.22) rectangle (7.94,1.06);
+\node[anchor=west,mute] at (.1,2.7) {Fixed address};
+\node[anchor=west,deep] at (.1,1.75) {\textbf{277}\quad input sign};
+\node[anchor=west,deep] at (.1,.64) {\textbf{139}\quad input sign};
+\foreach \j/\s in {0/a_i,1/b_i,2/c_i}
+ {\node[deep] at (6.3+\j*3.65,1.75) {$\s$};}
+\node[rust] at (6.3,.64) {$-a_i$};
+\node[deep] at (9.95,.64) {$b_i$};
+\node[deep] at (13.60,.64) {$c_i$};
+\end{tikzpicture}
+\end{center}
+\byline{For $0\le i<3^s$ these are the three addresses of a logical triple. A zero final mask triggers the sign reversal. At $s=3$ the affected addresses are precisely the first 27.}
+
+\subh{Before and after the sum}
+Let $D$ denote the full first display, $\iota$ the sign change above and $P_k$ the pair of transformed contributions at address $k$. Lean checks
+\[
+ \sum_k P_k(x)=\big(D(x),D(\iota x)\big).
+\]
+The pair identifies the block even when the two inputs being compared use different admissible terminal choices. So the pre-sum array is also injective. Copy the short tail literally. Both versions have the full word's gain, and the receiver can answer either query.
+
+\subh{What one reading retains}
+For $r$ bits per lane write $u=\lfloor r/81\rfloor$, $v=r\bmod 81$. In the table, the middle column bounds the logarithm base two of maximum ambiguity per lane. Multiply the last column by $\lambda\log 2$, then subtract the same historical error to obtain a gain lower bound.
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Reading} & \textbf{Ambiguity} & \textbf{Coefficient}\\
+\midrule
+277, omit the tail & $27u+v$ & $54u$\\
+277, keep the tail & $27u$ & $r-27u\ge 2r/3$\\
+Both totals or all parts, keep the tail & $0$ & $r$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For the original partial-price criterion the pairs $(B,\delta)=(1,2/3)$ and $(1,1)$ suffice. The coefficient 54 is a gain guarantee. It does not prescribe 54 specific bit positions.
+
+\record{Lean files\quad \file{OrbCylinders}\quad \file{OrbAccess}\quad \file{Orb81}\quad \file{OrbApplication}\\
+The price equalities and the upper bound appear together in \file{Cylinders.paid}.}
+\clearpage
+\hdr{06}{INDIVIDUAL HIGH POINTS}{Freeze the primes at the peak}
+For a persistent surplus the first comparison is especially strong. At late scales only a bounded number of separated windows can stay above a fixed surplus $F/m$. Outside a common bounded exceptional set of component midpoints, each direction dips below the threshold somewhere in its window. The locations of the dips can differ.
+
+A single high point may disappear under even a tiny move of the window. To count these points, freeze the set of prime places at the original location. Their tags remain valid nearby.
+
+\subh{How far the reading survives}
+Use the low precision index $j$ from page 1. Set
+\[
+ H_*=3(C+j)+1,\quad \eta=m^{-H_*},\quad r=\eta^2,\quad \rho=r/1000.
+\]
+The resolution costs $\eta(m^{C+j})^3=1/m$. Each selected tag gives a lower bound $3y/4$ throughout $|\log y-\log x_0|\le r$ at the original point $x_0$. The sensor and its required slack fit under that bound. The primes counted at the new point need not be the same.
+
+\subh{Pack enough points}
+Let $E$ bound the actual extra width and choose $\tau\ge0$. Put
+\[
+ k=d(E+8d+22+2\tau),\qquad
+ F_0=E+1+\tau+\log(8000(k+1))+2H_*\log m .
+\]
+On $0<x\le b/X$, a set of log length at least $4k$ where $W_{g^{-1}}(x)$ reaches the baseline plus $F_0/m$ yields at least $\lceil k/\rho\rceil$ points separated by $2\rho$. Otherwise a maximal separated set would cover the high set with intervals of total length strictly less than $4k$.
+
+Each point supplies length $\rho$, cancelling the inverse radius in the count. The logarithm of that count remains in the price. This accounts for the term $2H_*\log m$.
+
+\subh{Restore the ordinary prime sum}
+Each discarded edge costs a translate of the same missing logarithmic set. Up to prime cutoff $U$, integrating the lost weight and using the threshold $1/m$ costs at most
+\[
+  m\,m^{-3}\sum_{p\le U}\frac{\log p}{p}\le \frac{2\log U}{m^2}.
+\]
+The bound follows by comparing prime exponents in $\lfloor U\rfloor!$. Take $U=e^{m^2}$. This costs two units of length. On $b/U\le x\le b/X$ the pointwise correction to $a_g(p)\log p/p$ costs at most $2bx\log(b/x)\le1/m$. Thus surplus $(F_0+2)/m$ on length strictly greater than $4k+2$ suffices on the whole band.
+
+\record{Lean files\quad \file{ArcCenter}\quad \file{ArcCover}\quad \file{ArcMass}\quad \file{ArcFactor}\quad \file{ArcTrigger}\\
+The full-band installation is \file{Points.full\_install}. Its readiness and width conditions are explicit.}
+\clearpage
+\hdr{07}{ORDINARY PRIME INTERVALS}{A bounded exceptional length}
+\pill{LEAN CHECKED}\quad Fix $K$ and $Q$ as on page 2. There exist constants $A,W>0$ and an integer $N$ such that for every sufficiently large real $Y$ the following exceptional set has Lebesgue measure at most $W$:
+\[
+ \left\{t\in[\log Y,2\log Y]:
+  \exists g,\quad \sum_{e^t\le p\le q e^t}a_g(p)\frac{\log p}p
+  \ \ge\ \frac{\log q}{d}+A\frac{(\log Y)^N}{\sqrt Y}\right\}.
+\]
+Both endpoints are included. All directions have a common exceptional set. Its proportion is at most $W/\log Y$. The denominator $\sqrt Y$ is fixed over the range, including its far end at $Y^2$.
+
+\subh{The stronger form that makes sharp cuts possible}
+Write $T=\log Y$ and $\mu_g=\sum_p a_g(p)(\log p)/p\,\delta_{\log p}$. For some exponent $D>0$ the estimate holds for every fundamental band $L\subset[T^{-D},T^D]$ having at most $e^{30T}$ closed pieces. The constants are uniform. For each such band,
+\markeq{\left|\left\{t\in[T,2T]:\exists g,\ 
+   \mu_g(t+\log L)\ge h/d+A T^{51D+1}e^{-T/2}\right\}\right|\le W.}
+Different bands can have different exceptional sets. The theorem does not bound the union over all bands.
+
+\subh{The scale is chosen after fixing the constants}
+The varying-scale proof first finds $B,D$ so that $b\ge B$ and $(\log m)^D\le b$ suffice, uniformly in the regular parameters. Take
+\[
+ b=q^{\lceil\log(T^D)/\log q\rceil},\qquad
+ J=\left\lfloor\frac{T-99\log b}{2\log b}\right\rfloor,\qquad m=b^J .
+\]
+Eventually $J\ge100000$ and $T^D\le b\le qT^D$. The grid gives
+\[
+ 2\log m+99\log b\le T<2\log m+101\log b\le3\log m.
+\]
+One may take $H=[1,b]$ and $c=1/\log m$. Discard very thin components of $L$, then trim. The length lost is bounded by $8b\,\#L/m^{100}\le m^{-3}$ since $\#L\le e^{30T}\le m^{95}$. The range on page 7 contains every $e^{-t}$ for $T\le t\le2T$.
+
+Finally, $\log m/m\le q^{51}T^{51D+1}e^{-T/2}$. Reflect the sign of the logarithmic coordinate and take $L=[1,q]$ for the initial display.
+
+\record{Lean files\quad \file{ArcUniform}\quad \file{ArcGrid}\quad \file{ArcRegular}\quad \file{ArcBands}\quad \file{ArcPrime}\\
+See \file{Varying.intervals} for the closed sharp window with exceptions. The exponent is existential.}
+\clearpage
+\hdr{08}{A WRITTEN EXTENSION}{Use a different lift for each cell}
+\warnpill{WRITTEN ARGUMENT}\quad Here is one path to remove the exceptional set. It uses the full band theorem on page 8. The file \file{Sharp.md} gives a proof by random lifting. This page describes the alternative using deterministic rounding.
+
+\subh{From bands to weighted tests}
+Increase $D$ to at least 40 in the uniform scale estimate before choosing the grid. Put $P=51D+1$, $e_T=T^Pe^{-T/2}$ and fix $R=10000(dW+h+1)$. For a test $F$ write
+\[
+ S_g(z;F)=\int F(x-z)\,d\mu_g(x),\qquad z=T+r,\quad |r|\le R.
+\]
+Suppose $F\ge0$, $\sum_{j\in\mathbb Z} F(v+jh)=1$ everywhere, its support lies in $[-14\log T,14\log T]$, and it is 1-Lipschitz away from at most $T^2e^{T/2}$ breakpoints on the line. The Lipschitz condition is required within each continuity interval. Then for some fixed $C$,
+\markeq{\left|\{r\in[-R,R]:\exists g,\ S_g(T+r;F)>h/d+C e_T\}\right|
+    \le dW.}
+
+\subh{One lift per cell works at every shift}
+Divide $[0,h)$ into $N=\lceil e^T T^{24}\rceil$ equal half-open cells. At each left endpoint $v_i$ assign option $j$ the weight $F(v_i+jh)$ for $|jh|\le16\log T$. Choose one lift per cell. Closing the selected intervals and exponentiating gives a fundamental band for $T_0=T-R$.
+
+Fix $g$. The relevant primes satisfy $|\log p-T|\le20\log T$. Each individual lifted cell contains at most one such prime by integer spacing, so each score lies in $[0,M]$, $M=T^{22}e^{-T}$. Membership changes only at translated cell boundaries. Each shift has the same memberships as the next endpoint, including the rightmost test. There are at most $e^{4T}$ tests eventually.
+
+Take $\theta=e^{T/2}$ and $\epsilon=T^{100}/\theta$. Then $\theta M\le1$ and $\theta\epsilon-N(\theta M)^2\ge4T$. The project's deterministic \file{Round.choose\_options} inequality gives one selection whose score is at least the weighted score minus $\epsilon$ at every shift.
+
+Sampling at the cell edge costs at most $4T/(e^TT^{22})$ away from the jumps. Each jump costs at most $M$ by spacing. These errors are $o(e_T)$. The selected closed band dominates this reading up to the stated errors. Apply page 8 to one band per direction and take a finite union.
+
+\record{The finite choices are made before the shift. Each test $F$ may still have its own exceptional set. The next two pages use that quantifier order.}
+\clearpage
+\hdr{09}{A WRITTEN EXTENSION}{An average that fixes the total}
+Let $I=\ind_{[0,h)}$, $D_g(x)=S_g(x;I)-h/d$. Use \refliu{177}{Liu's parity kernel}
+\[
+ k(v)=\frac{\ind_{\{v\ge0\}}e^{-v}}{\log 2}
+       \left(\lfloor e^v\rfloor-2\lfloor e^v/2\rfloor\right).
+\]
+It is nonnegative with integral one. For $u=e^x$, convolving it against the von Mangoldt weights $\Lambda(n)/n$ at $\log n$ gives
+\[
+ \frac{\log(\lfloor u\rfloor!)-2\log(\lfloor u/2\rfloor!)}{u\log 2}
+       =1+O((1+x)e^{-x}).
+\]
+Prime powers of exponent at least two have base at most $\sqrt u$. Outside finitely many primes $\sum_g a_g(p)=1$. Remove the higher powers and integrate over $[x,x+h)$ to get
+\markeq{(k*\textstyle\sum_g D_g)(x)=O((1+x)^2 e^{-x/2}).}
+
+\subh{Control the cost of truncation}
+Put $E(x)=(1+\max(x,0))^{P+2}e^{-x/2}$ and $Z(T)=\sup_{g,x\le T}|D_g(x)|/E(x)$. This supremum is finite for each $T$. Truncate $k$ at $10\log T$, normalize and convolve with the uniform density on $[-4R,4R]$. Call the result $\lambda$ and put
+\[
+ B(v)=\int \lambda(u)I(v+u)\,du,\qquad
+ \Delta_T=e_T+Z(T)E(T)T^{-5}.
+\]
+Then $B$ periodizes to one, is $1/(8R)$-Lipschitz and has a fixed positive lower bound on $[-2R,2R]$. The total of $S_g(T+r;B)-h/d$ across directions is $O_R(\Delta_T)$. Indeed the removed tail only involves arguments at most $T$ and costs a multiple of
+$Z(T)E(T)\int_{10\log T}^{\infty}e^{-v/2}\,dv$.
+
+\subh{Use the upper estimate twice}
+For small fixed $c>0$ apply page 9 to $B,I,(1+c)B-cI$. Subtract the other directions' upper estimates from the aggregate to control both signs for $B$. The third test now bounds $I$ from below. Thus $|D_g(T+r)|\ll\Delta_T$ outside length $3dW$.
+
+For $z=T+r$ put $\nu_z(A)=\mu_g(z+A)-\mu_g(z+h+A)$. For each step function $|f|\le1$ supported in $[-R,R+h)$ with at most $T e^{T/2}$ jumps, use $B(v)\pm c(f(v)-f(v-h))$. The perturbation periodizes to zero. Outside total exceptional length $5dW$,
+\[
+ \left|\int f\,d\nu_z\right|\le C_2\Delta_T.
+\]
+\record{Compare \refliu{178}{Liu, Theorem 21.7}. The window $I$ here stays sharp. On page 11 the test will probe all dyadic scales at once.}
+\clearpage
+\hdr{10}{A WRITTEN EXTENSION}{Move the good shift back to the cut}
+Use all the dyadic cells of $[-R,R+h)$ from level zero to $n=\lceil T/(2\log 2)\rceil$. Choose independent uniform signs $\sigma_C$ and test
+\[
+ f=(n+1)^{-1}\sum_C\sigma_C\ind_C.
+\]
+This is bounded by one and has $O(2^n)$ jumps. For fixed $r$ write $V=\sum_C\nu_z(C)^2$ and $X=\sum_C\sigma_C\nu_z(C)$. The second moment of $X$ is $V$ and the fourth is at most $3V^2$. Cauchy--Schwarz gives probability at least $1/12$ of $|X|\ge\sqrt{V/2}$ when $V>0$.
+
+\subh{One shift works for every cut}
+Averaging over signs shows that $V>2(n+1)^2 C_2^2\Delta_T^2$ can hold on length at most $60dW$. Since $63dW<2R$, some shift has both the squared bound and the sharp $h$-window bound on page 10.
+
+Every subinterval of the box uses at most $2(n+1)$ complete dyadic cells and two endpoint fragments of length $O_R(e^{-T/2})$. Each fragment costs $O_R(Te^{-T/2})$ by counting integers. Cauchy--Schwarz on the complete cells gives $|\nu_z(J)|\ll_R T^{3/2}\Delta_T$ simultaneously for every half-open interval $J$.
+
+Use the interval between $-r$ and $0$ to transport $D_g(z)$ to $D_g(T)$, and $[-r,-r+a)$ for each $0\le a\le h$. The resulting bound is
+\[
+ |D_g(T)|+\sup_{0\le a\le h}
+ |\mu_g([T,T+a))-\mu_g([T+h,T+h+a))|\ll_R T^{3/2}\Delta_T .
+\]
+Divide by $E(T)$. The coefficient of $Z(T)$ is $O_R(T^{-7/2})$. Taking the supremum after this coefficient drops below $1/2$ proves $Z(T)$ stays bounded.
+
+\subh{One more period}
+The functions $\mu_g([jh,jh+a))-a/d$ converge uniformly on $[0,h]$ by the summable translate bound. Extend the left-continuous limit $F$ periodically. Any fixed bounded length has discrepancy $F(t+a)-F(t)+O(E(t))$. For another digit prime $q'$, a positive increment at $a=\log q'$ would recur on a positive length every period, violating page 8. Therefore $F(t+\log q')\le F(t)$. Density of this irrational rotation and left continuity force $F$ constant.
+
+\markeq{\sup_{g,\ 0\le a\le H}\left|\sum_{e^t\le p<e^{t+a}}a_g(p)\frac{\log p}p-\frac ad\right|
+   \ll_{K,H}(1+t)^{P+2}e^{-t/2}.}
+\record{Written conclusion for each fixed $H$. It inherits the original tensor input. The dependence on the chosen digit data is suppressed. See \file{Sharp.md} for endpoint and partial summation details.}
+\clearpage
+\hdr{11}{VERIFICATION}{What the replay certifies}
+\pill{COMBINED REPLAY PASSED}\quad The receiver, original criterion, downstream application and ordinary-prime band estimates were checked together in Lean 4.37.0. The counts below refer to this baseline replay. The verification guide records any subsequent checks separately.
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+\textbf{Baseline evidence} & \textbf{Count}\\
+\midrule
+Local source modules / imported project modules & 99 / 2,388\\
+Safe declarations in the combined project check & 72,462\\
+Local safe declarations & 2,070\\
+Named axiom reports, including repeated checks & 349\\
+Selected dependency closures checked & 52\\
+Shared source and compiled file digests matched & 12,572\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The kernel replay used the shared Lean and Mathlib environment. Of the safe declarations, 28 were already present there. All 304 repeated theorem entries had matching types. Four differed in declaration data. Lean skips 150 partial or unsafe compiler entries. None is reachable from the 52 selected roots. The reported axioms lie within \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
+
+\subh{Scope of the result}
+The receiver does not call the earlier no-excess conclusion or the downstream ERH result. It uses the historical tensor prices, low readings, digit and transfer results, resonance mechanism and analytic inputs. The final readout removes the need to choose a growing auxiliary prime. Split-prime density and the original digit prime remain.
+
+The two-cylinder application also supplies the project's existing arithmetic control interface. The separate historical analytic implication leads to the project's statement on the zeros of the entire extension of $(s-1)\zeta_F(s)$ for all number fields. The work makes no claim of an independent elementary proof or of priority.
+
+\subh{HexagonMath and the local archive}
+\refliu{75}{Baiying Liu, alternative proof, Lemma 10.5}
+\quad\refliu{155}{Theorem 20.1}\quad\refliu{174}{Proposition 21.3}\\
+\refliu{177}{Liu, factorial identity and two-sided argument, pp.\ 177--181}\\
+\reflong{23}{Liu, written reconstruction, PDF p.\ 23}\quad
+\refscott{39}{Nick Scott, Super Zeta, section 7.5.2}\\
+\refdia{138}{Adrian Diaconu, common-parameter interpolation, PDF p.\ 138}
+
+\record{Package guide\quad \file{README.md}\quad \file{Sources.md}\quad \file{ArcIndex.log}\quad \file{Audit.log}\\
+The accompanying Lean code keeps the receiver, the expensive display and their applications separately inspectable.}
+\end{document}
