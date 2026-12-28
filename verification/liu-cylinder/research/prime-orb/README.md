@@ -2,6 +2,13 @@
 
 This directory records a supported proof, a removal experiment and eight replacement stages in Lean 4.37.0. All stages keep the mathematical clients in view. The working comparison still uses the OpenAI tensor machinery. The graph of a proof is a way to locate its assumptions and suppliers. A graph cut alone does not prove the missing assertion.
 
+## Locate a proof
+
+* The [offline explorer](Explorer.html) covers the 3,555 Tensor theorems and 8,455 project declarations reached from the historical price pair. Download the HTML and open it in a browser. The [ranking](Ranking.md) separates broad reuse from the effect of replacing a single proof. The [proof guide](Mapping.md) and [comparison table](PricePaths.tsv) give a text alternative.
+* [Two finite schedules](comparison/OrbTight.lean) and [fixed-width descent](comparison/OrbDescent.lean) yield [integer separation](comparison/OrbInteger.lean). One fixed pair of rates works on every sufficiently late interval with lower endpoint $Y$ and upper endpoint $Y^{38/7}$. [The return to prices](comparison/OrbReturn.lean) includes twelve distinct widths in that interval.
+* The [local comparison registry](Comparisons.tsv) records grouped source hashes and axiom reports. The [direct import audit](Direct.json) and [membership table](Direct.tsv) use the same pinned import group. At the common arithmetic conclusion, the supported four-site, scheduled and integer routes reach 5,268, 5,218 and 5,197 Tensor declarations. Their continued use of the historical suppliers matters. Compare them within this group. The archived 5,250 uses a different root and the eight substitutions.
+* [Comparison.py](Comparison.py) extends the sealed drivers with the comparison clients and [PricePaths.py](PricePaths.py) checks the graph from that new replay. See the run for the exact commit before relying on any hosted outcome.
+
 ## What to read
 
 * Start with the [arithmetic receiver](orb-arithmetic27/Report.md) and the [sharp estimates](orb-arithmetic27/READ-SHARP.md).

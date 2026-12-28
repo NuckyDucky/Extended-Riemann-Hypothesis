@@ -14,6 +14,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import Replay as r
+from Comparison import ledger, registered, replay
 
 check = r.check
 stages = ['first', 'shared', 'local']
@@ -92,6 +93,7 @@ def main():
     if args.task == 'packages':
         r.base.packages(args.package_root, True)
         return
+    registry = ledger(args.openai)
     plan = r.prepare(args)
     if args.task == 'keys':
         for stage in stages:
@@ -125,14 +127,11 @@ def main():
     graph = {n: sorted(r.imports(d) - existing) for n, d in roots.items()}
     order = list(r.TopologicalSorter(graph).static_order())
     check(set(order) == set(roots), 'Unknown comparison inputs')
-    r.build(args, [(n, roots[n], 'comparison') for n in order])
+    env = r.build(args, [(n, roots[n], 'comparison') for n in order])
     for n in order:
-        report = r.read(out/'logs'/(n+'.log'))
-        found = re.findall(r"'([^'\n]+)' depends on axioms: \[([^\]]+)\]", report)
-        check(found, f'No axiom report for {n}')
-        for target, deps in found:
-            check(set(deps.split(', ')) <= {'Classical.choice','propext','Quot.sound'}, target)
-            print(target, deps)
+        registered(registry, r.read(out/'logs'/(n+'.log')), n)
+        print(n, len(registry[n]), 'axiom reports matched',flush=True)
+    replay(args, order, registry, *env)
 
 
 if __name__ == '__main__':

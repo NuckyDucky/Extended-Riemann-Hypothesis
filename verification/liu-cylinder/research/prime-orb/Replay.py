@@ -222,7 +222,7 @@ def build(args, order):
                 print(f'{len(records)}/{len(order)}  {n}  {elapsed:.1f}s', flush=True)
     (out / 'build.tsv').write_bytes(''.join(sorted(records)).encode())
     if getattr(args, 'compile_only', False):
-        return
+        return run, libs, packages
     if args.pure:
         print(f'Checked {len(order)} modules from source against the pinned Lean libraries')
         return

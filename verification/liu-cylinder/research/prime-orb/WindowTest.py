@@ -85,7 +85,7 @@ def class_checks():
     conductor = (np.eye(3)-M)/2
     require(np.all((conductor-np.diag(np.diag(conductor))) <= 0), "off-diagonal")
     check((ramified@std)[0], 1., "inertia on standard")
-    check((ramified@np.array([0., 0., .5]))[0], 0., "inertia on turn")
+    check((ramified @ np.array([0., 0., .5]))[0], 0., "inertia on turn")
     return matrices
 
 
@@ -156,8 +156,11 @@ def kernel_checks():
             check(C[0, 1], 4*E, "commutator sign")
             check((C*C).sum(), 32*E*E, "commutator norm")
             check(C, -bracket(b, a), "orientation")
+            unit = np.array([[0, 1], [-1, 0]])
+            check(det(unit@a,unit@b)/2, E, "cube-root probe area")
+            check(bracket(unit@a,unit@b), C, "cube-root probe commutator")
     root = np.array([[-.5, -sqrt(3)/2], [sqrt(3)/2, -.5]])
-    check(bracket(root@(1., 0.), root@(0., 1.)), bracket((1., 0.), (0., 1.)), "cube")
+    check(bracket(root@(1., 0.), root@(0., 1.)), bracket((1., 0.), (0., 1.)), "extra 120-degree rotation")
 
 
 def data(bound):

@@ -67,6 +67,12 @@ jobs:
           df -h "$RUNNER_TEMP"
       - name: Validate the archive and removal ledgers
         run: python3 -I -B -u "$ORB/Verify.py"
+      - name: Reconstruct the price dependencies and all individual theorem cuts
+        run: |
+          python3 -I -B "$ORB/Mapping.py"
+          python3 -I -B "$ORB/PricePaths.py"
+          python3 -I -B "$ORB/Ranking.py" --all-cuts
+          python3 -I -B "$ORB/Explorer.py"
       - name: Check the finite readings
         run: |
           python3 -m venv "$RUNNER_TEMP/evidence"
@@ -369,7 +375,7 @@ jobs:
             ${{ runner.temp }}/orb/build/rows/*.json
 
   extras:
-    name: New comparison theorems
+    name: Joined client replay and dependency comparison
     needs: build_local
     runs-on: ubuntu-24.04
     timeout-minutes: 345
@@ -453,6 +459,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
           path: |
+            ${{ runner.temp }}/orb/build/Comparison.json
+            ${{ runner.temp }}/orb/build/comparison-*.gz
+            ${{ runner.temp }}/orb/build/work/orb-reinforce28/*Comparison.lean
             ${{ runner.temp }}/orb/build/*.tsv
             ${{ runner.temp }}/orb/build/logs/*.log
             ${{ runner.temp }}/orb/build/rows/*.json
