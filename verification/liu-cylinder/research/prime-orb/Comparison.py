@@ -41,20 +41,24 @@ def verify_groups(registry):
                 bodies.append('\n'.join(line for line in lines if not line.startswith('import ')))
             material = '\n'.join(headers)+'\n\n'+'\n\n'.join(bodies)+'\n'
         r.check(sha256(material.encode()).hexdigest() in check_sums, f'Group identity differs {name}')
-    m = r.json_data(HERE/'Direct.json')
-    r.check(set(groups[m['module']].values()) == {m['source_sha256']},'Direct group hash')
-    table = list(csv.DictReader(r.read(HERE/'Direct.tsv').splitlines(),delimiter='\t'))
-    r.check(len(table) == len({s['declaration'] for s in table}) and
-            all(s['owner'].startswith('OAI.NumberTheory.Transcendence.Tensor.') for s in table),
-            'Bad direct owner matrix')
-    for name, obj in m['results'].items():
-        subset = [s for s in table if s[name]=='1']
-        r.check(len(subset)==obj['tensor'] and len({s['owner'] for s in subset}) == obj['owners'],
-                f'Wrong direct graph counts {name}')
-        r.check(obj['graph_complete'] and not obj['missing_count'] and not obj['truncated']
-                and set(obj['graph_axioms'])==ALLOWED, f'Incomplete stored walk {name}')
-    r.check(all(name in set(t for mod in registry.values() for t in mod) for name in m['results']),
-            'Unregistered direct probe')
+    for prefix in ('Direct','Current'):
+        m = r.json_data(HERE/(prefix+'.json'))
+        r.check(set(groups[m['module']].values()) == {m['source_sha256']},'Direct group hash')
+        table = list(csv.DictReader(r.read(HERE/(prefix+'.tsv')).splitlines(),delimiter='\t'))
+        r.check(len(table) == len({s['declaration'] for s in table}) and
+                all(s['owner'].startswith('OAI.NumberTheory.Transcendence.Tensor.') for s in table),
+                'Bad direct owner matrix')
+        for name, obj in m['results'].items():
+            r.check(all(s[name] in ('0','1') for s in table), f'Invalid membership {name}')
+            r.check(obj['graph_axiom_policy']=='pass' and 'sorryAx' not in obj['forbidden_paths'],
+                    f'Failed stored audit {name}')
+            subset = [s for s in table if s[name]=='1']
+            r.check(len(subset)==obj['tensor'] and len({s['owner'] for s in subset}) == obj['owners'],
+                    f'Wrong direct graph counts {name}')
+            r.check(obj['graph_complete'] and not obj['missing_count'] and not obj['truncated']
+                    and set(obj['graph_axioms'])==ALLOWED, f'Incomplete stored walk {name}')
+        r.check(all(name in set(t for mod in registry.values() for t in mod) for name in m['results']),
+                'Unregistered direct probe')
 
 
 def ledger(openai):

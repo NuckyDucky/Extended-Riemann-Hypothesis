@@ -162,7 +162,7 @@ def compare(folder, targets, out):
                                   'sixth','failure','no_crossing','of_order_failure','rational'}:
             item['paths'] = g.paths(n, goals)
         report['roots'][n] = item
-        if n.startswith(('PrimeOrb.Integer.', 'PrimeOrb.Descent.', 'PrimeOrb.Tight.')):
+        if n.startswith(('PrimeOrb.Integer.', 'PrimeOrb.Descent.', 'PrimeOrb.Tight.', 'PrimeOrb.Direct.')):
             excluded = [A, B, ROOT, CHOOSE, *old[:5]]
             check(not set(excluded).intersection(g.names(reached)), f'Old supplier leaked into {n}')
         if n in {'PrimeOrb.Four.statement','PrimeOrb.Four.pair','PrimeOrb.Four.split',
@@ -171,6 +171,21 @@ def compare(folder, targets, out):
         if n == 'PrimeOrb.Integer.statement':
             check(set([*old[5:], 'PrimeOrb.Descent.failed_patch', 'PrimeOrb.Tight.windows',
                        'FieldTarget.AxisResidue.dyadic']).issubset(g.names(reached)), 'Missing joined inputs')
+    prices = [ROOT, 'PrimeOrb.Schedule.pair', 'PrimeOrb.Integer.pair',
+              'PrimeOrb.Direct.pair', 'PrimeOrb.Four.pair']
+    for n in prices:
+        reached = g.visit([n])
+        names = g.names(reached & g.tensor)
+        print('PAIR_LEDGER', n, 'project/tensor/owners', g.counts(reached),
+              'shared',len(names & historical),'omitted',len(historical-names),
+              'added',len(names-historical),flush=True)
+    for n in ['PrimeOrb.Direct.cannot_buy','PrimeOrb.Direct.pair']:
+        closure = g.names(g.visit([n]))
+        check('FieldTarget.RootedPrice.direct' not in closure and
+              'FieldTarget.RootedPrice.cannot_buy' not in closure, f'Reused rational route {n}')
+        check(('FieldTarget.AxisResidue.dyadic' in closure)==n.endswith('.pair'),
+              f'Unexpected residue dependency {n}')
+    print('GRAPH_DIGEST',report['graph_sha256'],flush=True)
     for name in ['graph.tsv','resident.txt','project.txt','outside.txt','modules.tsv','imports.tsv']:
         (out/('comparison-'+name+'.gz')).write_bytes(gzip.compress((folder/name).read_bytes(),mtime=0))
     (out/'Comparison.json').write_text(json.dumps(report,sort_keys=True,indent=1)+'\n')
