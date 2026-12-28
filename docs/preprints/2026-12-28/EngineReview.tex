@@ -45,7 +45,7 @@ pdfauthor={Carl},pdfsubject={Using the Lean Research Engine to audit tensor pric
 \newcommand{\spot}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{7.5pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-15pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
 \newcommand{\pageh}[3]{\clearpage\pdfbookmark[1]{#3}{part#1}\textcolor{rust}{\badge{#1\quad /\quad #2}}\par\vspace{2pt}{\color{deep}\fontsize{22}{25}\selectfont\bfseries #3\par}\vspace{4pt}}
 \newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.1}{14.5}\selectfont #1}\par\nopagebreak}
-\newcommand{\pr}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/c1ab7c99f19a1392257d2175577628e09491206f/verification/liu-cylinder/research/prime-orb/#1}{#2}}
+\newcommand{\pr}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/8f36f5432b5940cbfaade9fd043bd9042a1f6e7d/verification/liu-cylinder/research/prime-orb/#1}{#2}}
 \newcommand{\old}[2]{\pr{orb-arithmetic27/#1.lean}{#2}}
 \newcommand{\newm}[2]{\pr{orb-reinforce28/#1.lean}{#2}}
 \newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.2}{11.2}\selectfont\sffamily\color{mute}#1\par}}
@@ -57,7 +57,7 @@ pdfauthor={Carl},pdfsubject={Using the Lean Research Engine to audit tensor pric
 \newcommand{\up}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/#1.lean}{#2}}
 \newcommand{\ut}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/#1.lean}{#2}}
 \raggedbottom
-\newcommand{\ev}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/c1ab7c99f19a1392257d2175577628e09491206f/docs/preprints/2026-12-28/#1}{#2}}
+\newcommand{\ev}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/8f36f5432b5940cbfaade9fd043bd9042a1f6e7d/docs/preprints/2026-12-28/#1}{#2}}
 \newcommand{\bit}[2]{\par\textcolor{sea}{\sffamily\bfseries #1}\quad #2\par}
 \newcommand{\titleh}[3]{\pdfbookmark[1]{#2}{start}\textcolor{rust}{\badge{#1}}\par\vspace{6pt}{\color{deep}\fontsize{28}{31}\selectfont\bfseries #2\par}\vspace{4pt}{\color{mute}\large #3\par}\vspace{8pt}}
 \begin{document}\color{ink}
@@ -149,30 +149,33 @@ On every call \texttt{audit\_passed} stayed null. A ready result allowed
 me to \emph{start} the audit. I still had to check missing edges,
 truncation, axioms and the paths to the particular suppliers in question.
 
-\subh{Two release checks I tried}
-The new joint check found 213 shared declaration names in two modules
-with different filenames. In a second check, the selected outputs were
-distinct, but the engine warned that a source preview also used
-\texttt{OrbDirect.lean}. Its hash matches the proof now released as
-\texttt{OrbDirectPair.lean}. I would keep the build preflight as well.
-It checks the actual release layout.
+\subh{What the priority record caught}
+The catalogue found 213 shared names in two files. It also warned
+that a source preview reused \texttt{OrbDirect.lean}. A later import
+test picked up an older \texttt{WidthBudget} module. I gave the new
+file a distinct name and checked the loaded sources against their hashes.
 
-The name index also showed eight direct uses of the older obstruction
-implication. These were three copies of \texttt{Schedule.obstruction}
-and five of \texttt{Digits.equiv}. Neither proof occurs in the direct
-price pair. Counting occurrences as different mathematical arguments
-would have exaggerated how many routes I had found.
+The high-priority record \texttt{orb-width} tracks $u+v\le k$.
+I reproduced all six paths from the earlier pair to the width projection.
+The catalogue left 11 of the 23 edge roles unknown. The joint replay
+identified nine references outside the type and two in signatures.
+
+The revised proof retrieves the inequality by opening the constructor.
+The record keeps the question open and warns that a raw column can
+match the target while overspending its width. In the
+\ev{TargetUse.md}{530-target comparison}, the projection survives in a
+separate matching theorem through both digit expansion and tiling.
 
 \subh{What I would keep and change}
-I would keep the pinned import order, hardlinks for unchanged files,
-the resource guard and the separate kernel replay. I would add a compact
-list of every changed owner before the long paths use up the display
-budget. For imported edges I would show the signature alongside any
-unknown classification.
+I would keep the pinned import order, hardlinks, resource guard and
+separate kernel replay. During the energy check the compiler receipt
+matched while the catalogue was still waiting to publish the graph.
+A second poll identified a pause under the resource guard.
+I would display every changed owner before long paths fill the screen,
+and show the signature beside any imported edge of unknown kind.
 
-\record{See the \ev{EngineChecks.json}{seven workflow observations},
-\ev{EngineRoutes.json}{comparison and incoming edges},
-\ev{CheckEvidence.py}{workflow checker} and \ev{CheckRoutes.py}{route checker}.
-This review covers the version I used on the recorded revisions. I did
-not benchmark disk savings or speed on other projects.}
+\record{See the \ev{EngineChecks.json}{workflow observations},
+\ev{EngineRoutes.json}{owner changes}, \ev{EnginePriority.json}{width matrix}
+and \ev{CheckWidth.py}{cross-check}. These observations cover the recorded
+revisions. I did not benchmark disk savings or speed on other projects.}
 \end{document}

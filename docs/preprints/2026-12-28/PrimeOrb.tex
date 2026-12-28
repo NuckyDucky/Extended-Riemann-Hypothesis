@@ -45,7 +45,7 @@ pdfauthor={Nick Scott},pdfsubject={The compatible price pair, finite comparison 
 \newcommand{\spot}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{7.5pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-15pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
 \newcommand{\pageh}[3]{\clearpage\pdfbookmark[1]{#3}{part#1}\textcolor{rust}{\badge{#1\quad /\quad #2}}\par\vspace{2pt}{\color{deep}\fontsize{22}{25}\selectfont\bfseries #3\par}\vspace{4pt}}
 \newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.1}{14.5}\selectfont #1}\par\nopagebreak}
-\newcommand{\pr}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/8a6e1ecf40103b36bdb36e8ea4de0b95f1492686/verification/liu-cylinder/research/prime-orb/#1}{#2}}
+\newcommand{\pr}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/8f36f5432b5940cbfaade9fd043bd9042a1f6e7d/verification/liu-cylinder/research/prime-orb/#1}{#2}}
 \newcommand{\old}[2]{\pr{orb-arithmetic27/#1.lean}{#2}}
 \newcommand{\newm}[2]{\pr{orb-reinforce28/#1.lean}{#2}}
 \newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.2}{11.2}\selectfont\sffamily\color{mute}#1\par}}
@@ -57,17 +57,18 @@ pdfauthor={Nick Scott},pdfsubject={The compatible price pair, finite comparison 
 \newcommand{\up}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/#1.lean}{#2}}
 \newcommand{\ut}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/#1.lean}{#2}}
 \raggedbottom
-\newcommand{\ev}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/8a6e1ecf40103b36bdb36e8ea4de0b95f1492686/docs/preprints/2026-12-28/#1}{#2}}
+\newcommand{\ev}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/8f36f5432b5940cbfaade9fd043bd9042a1f6e7d/docs/preprints/2026-12-28/#1}{#2}}
 \newcommand{\bit}[2]{\par\textcolor{sea}{\sffamily\bfseries #1}\quad #2\par}
 \newcommand{\titleh}[3]{\pdfbookmark[1]{#2}{start}\textcolor{rust}{\badge{#1}}\par\vspace{6pt}{\color{deep}\fontsize{28}{31}\selectfont\bfseries #2\par}\vspace{4pt}{\color{mute}\large #3\par}\vspace{8pt}}
 \begin{document}\color{ink}
 \titleh{RESEARCH NOTE\quad /\quad NICK SCOTT\quad /\quad 28 DECEMBER 2026}{How much of the tensor price\texorpdfstring{\\}{ }can I rebuild?}{A Prime Orb comparison with the OpenAI math library}
 
-\acts{I proved the same existence statement for two compatible prices
-by a different argument.} My proof still uses the original tensor construction to produce
-a family of integer tests. Those tests express exactly the same obstruction
-as the earlier modular condition. Once I have them, a swap of two
-coordinates gives a direct witness against a purchase on four sites.
+\acts{I proved the same price-pair existence theorem with a shorter
+induction.} A four-site calculation doubles the guaranteed energy drop.
+Counting the load at each site lowers the initial energy bound. Both changes
+reach the final price theorem. I still use much of the original tensor
+construction to obtain integer tests. Once I have them, exchanging two
+coordinates gives a direct witness against a purchase.
 
 \subh{The precise contract}
 For a number field $K$ and digit data at a prime $q$, I need a price $H$
@@ -110,10 +111,10 @@ I withheld eight providers and replayed their callers with replacements.
 Seven deal with centered prices, sums on views and layouts, sampling,
 scaling, residues and geometric generation. The eighth supplies a
 numerical separator estimate. All eight replacements worked together.
-The host, compression and price extension proofs still do substantial work.
+The final proof retains 5,113 of the original 5,250 Tensor declarations.
 
 \record{Read \old{OrbInput}{the original price contract},
-\cmp{OrbDirectPair}{the reconstructed pair}, \pr{PricePaths.tsv}{the archived counts}
+\pr{width/PrimeOrbEnergy29.lean}{the shorter proof}, \pr{PricePaths.tsv}{the archived counts}
 and \newm{OrbCentered}{one replacement}.
 The \pr{orb-reinforce28/ReplayFinal.log}{combined kernel record} identifies all eight.
 See \up{Activation/Extraction/Reduction}{the reduction inequality} in
@@ -242,7 +243,7 @@ restrictions and extra systems carried along with the transaction.
 \node[left] at (C) {\small $3$};\node[below] at (D) {\small $4$};
 \node[anchor=west,text width=9.3cm,align=left] at (-2.7,0)
 {\small Put the sites at $(1,0),(0,1),(-1,0),(0,-1)$.
-The two \textcolor{rust}{diagonals} cost $4$ together. Either available
+The \mbox{\textcolor{rust}{diagonals}} cost $4$ together. Either available
 pair of \textcolor{sea}{sides} costs $2\sqrt2$. The full order at this price
 would require $4\le2\sqrt2$.};
 \end{tikzpicture}
@@ -263,7 +264,7 @@ on pairs. A legal column contracts four tables around the square,
 The $i,j$ alphabets have size $2^u$ and $s,t$ have size $2^v$, with
 $u+v\le w$. A signed column has all table entries in $\{-1,0,1\}$.
 For integers $C\ge0$ and $D>0$, write $T(C,D,w)$ if every list of at
-most $2^{\lfloor w/D\rfloor}$ signed columns admits an integer function $f$ with
+most $2^{\lfloor w/D\rfloor}$ signed legal columns admits an integer test $f$ with
 \spot{\|f\|_\infty\le N^C,\qquad \langle f,L_j\rangle=0
           \quad\text{for all }j,\qquad \langle f,X\rangle\ne0.}
 Full order implies the single purchase by choosing the identity map, one
@@ -285,11 +286,11 @@ times $w^{1+1/100}$.
 \cmp{OrbDense}{example100 and near\_linear}.}
 \pageh{05}{THE OBSTRUCTION}{What survived the replacement?}
 Write $S$ for the assertion that some fixed $C,D$ with $D>0$ give
-$T(C,D,w)$ at arbitrarily large widths. Let $F(A,D,w)$ mean that a
-short list of signed columns fits the crossed target modulo $N^A$
-within $N^{-A}$ at every entry, using the permitted dyadic coefficients
-and an injective encoding. The old obstruction $O$ says that for some
-fixed $A,D$ with $D>0$ the fit fails at arbitrarily large widths.
+$T(C,D,w)$ at arbitrarily large widths. A fit $F(A,D,w)$ uses an injective encoding
+and at most $2^{\lfloor w/D\rfloor}$ signed legal columns. Their coefficients
+are $c_j/N^{A+9}$ for integers $|c_j|\le N^{2A+9}$. The sum must match
+every target entry to within $N^{-A}$ modulo $N^A$. The obstruction $O$
+says the fit fails at arbitrarily large widths for some fixed $A,D$ with $D>0$.
 
 \spot{S\quad\Longleftrightarrow\quad O\quad\Longleftrightarrow\quad
         \texttt{NoCrossing}.}
@@ -330,6 +331,12 @@ theorems to get local prices, then use global descent. One global $H$
 works before I choose the field, digit data or embedding. Only then
 do I choose the residue price $J$. I have no reverse construction here
 that extracts the short tests from the price pair.}
+
+\subh{Where most of the work remains}
+The new proof of $S$ reaches 4,325 Tensor declarations. Finding the missing
+interval already reaches 3,849 of them. The energy descent adds 476.
+The argument that uses $S$ to reject the purchase reaches just 106 on
+its own. The main cost lies in constructing the tests.
 
 \record{See \cmp{OrbSeparation}{fit and equivalence},
 \cmp{OrbParity}{blocks\_four}, \cmp{OrbEquivalence}{equiv},
@@ -380,58 +387,134 @@ dummy columns turns the cover bound into the asserted matching.
 disjoint errors when $2r(Bw+1)^4\le R$. When $2k$ divides $N$, doubling $k$ doubles
 the lower bound and halves the real upper bound on $r$.
 
+\subh{Why the width limit matters}
+One column of widths $2w,w$ with zero-one tables equals $X$ everywhere.
+Any single integer column equal to $X$ needs $u,v\ge w$. The $12|34$
+and $14|32$ groupings factor the $N^2$-dimensional identity through
+$2^{2v}$ and $2^{2u}$ labels. At $w>0$ this violates $u+v\le w$. The rank
+argument needs no entry bound but covers only one exact column.
+
 \record{Lean proofs appear in \cmp{OrbParity}{sharp}, \cmp{OrbDigits}{lift},
 \cmp{OrbTile}{rectangle}, \cmp{OrbRowCover}{many} and \cmp{OrbMatching}{matching}.
-The conclusion depends on the integer test. It is a count of positions,
-with no assertion of a positive limiting proportion.}
-\pageh{07}{THE DEPENDENCY CHECK}{What is still doing the work?}
-\subh{If I assume the two inputs}
-In the archived graph, treating the matrix obstruction and local product
-as hypotheses leaves 133 Tensor declarations in eight modules. Their
-types still matter. Ignoring dependencies in those types would hide ten
-additional Tensor names. Neither supplier is proved by this calculation.
-
-\subh{If I build the price pair}
-In one loaded import group I checked three proofs of the same
-price-pair type. I counted distinct names by defining module, following
-both statements and proof terms.
+The matching proof \ev{TargetUse.md}{uses the width certificate twice}. The
+\pr{width/PrimeOrbRawWitness29.lean}{exact example} and
+\pr{width/PrimeOrbRawRank29.lean}{rank proof} use Mathlib directly.}
+\pageh{07}{THE DEPENDENCY CHECK}{Why 112 declarations disappear}
+I traced four proofs of the same price-pair statement in one kernel
+replay with the eight replacements installed. I counted distinct
+declarations by defining module, following types and proof terms.
+The last two columns compare each Tensor set with the original one.
 \begin{center}\small
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Construction or input & Tensor names & Modules\\
+Proof & Obstruction & Full pair & Omitted & Added\\
 \midrule
-Scheduled compression & 5,215 & 94\\
-Integer test through the cylinder fit & 5,194 & 94\\
-Direct rational test & \textbf{5,153} & \textbf{94}\\
-\midrule
-Pair given a four-site non-tree price & 807 & 22\\
-Purchase excluded given integer separation & 106 & 7\\
-Proof supplying integer separation & 4,362 & 74\\
-Failure of the four-site order, with its proof & 4,450 & 79\\
+Original Prime Orb & 4,460 & 5,250 & 0 & 0\\
+Scheduled compression & 4,410 & 5,200 & 54 & 4\\
+Integer separation & 4,389 & 5,179 & 72 & 1\\
+Direct rational test & \textbf{4,348} & \textbf{5,138} & \textbf{112} & \textbf{0}\\
 \bottomrule
 \end{tabular}
 \end{center}
-The top three sets are nested. Moving from the schedule to integer
-tests removes 21 names. Going directly to the rational test removes 41
-more. The last four rows have different conclusions or hypotheses.
 
-I also checked the union. Proving failure of the order uses 4,450 names.
-Building the pair from a given non-tree price uses 807. They share
-104, and their union is exactly the direct pair's set.
-\spot{4{,}450+807-104=5{,}153.}
-These counts include dependencies already present in the base library.
-The archived 5,250 follows a different counting rule.
+\acts{All 112 leave on the obstruction side.} Each full pair still
+reaches all 822 Tensor names used by the old local product proof.
+The same 32 names overlap in every row. The direct proof skips the
+old local product theorem. Its actual branches are failure of the
+four-site order and the passage from a non-tree price to the pair.
+\spot{4{,}348+822-32=5{,}138=4{,}436+805-103.}
 
-\subh{What I rebuilt}
-The direct route skips the last modular approximation. An earlier
-one remains in the proof of separation. The missing-patch argument
-uses 3,864 Tensor names and the descent uses 599. They share 101.
-Their union is the full set of 4,362 names in the proof of separation.
-This is where most of the original machinery is still used.
+\subh{Three changes in the proof}
+Two scheduled runs replace a general compression guarantee, dropping
+54 original names. Descent from failed patches and a tighter recut
+drop 18 more. Flexible widths and a new row bound drop the last 40.
+Four temporary names enter along the way and all four leave.
+Only one of the 94 Tensor modules disappears entirely,
+\texttt{Diagonal.Final}. Across the whole project the direct proof
+uses 8,549 names, up from 8,455. Some arguments moved into local proofs.
 
-\record{See the \ev{Audit.json}{loaded audit}, \ev{PriceSets.tsv}{name sets}, \pr{PricePaths.tsv}{archived cuts},
-\ev{Producer.tsv}{branch sets} and \ev{CheckObstruction.py}{checks}.
-The \pr{Ranking.md}{ranking} covers 3,555 theorems within the 5,250 names.
-Declaration counts measure dependence. They do not measure authorship,
-runtime or a percentage of mathematical work completed.}
+\subh{One bit decides the uniform bound}
+The last two rows differ by 41 names. All 41 are already gone when
+I compare the two proofs of separation. Applying a test by swapping
+coordinates saves one name locally, \texttt{Term.width}, but the
+construction of the test still reaches it along six paths.
+
+In the 495-target replay I rebuilt the pair without that projection.
+Opening the crossing term still gives its third field, $u+v\le w$.
+To see why this matters,
+allow arbitrary inner widths in the signed sum on page 4. There are
+$2^{2(u+v)}$ summands. All-one tables attain the bound. Consequently
+\spot{\bigl(\,|L|\le 2^{2w}\ \text{for every choice of signed tables}\,\bigr)
+       \quad\Longleftrightarrow\quad u+v\le w.}
+One extra bit quadruples the worst case. The rewrite drops 11 Tensor names.
+Only \texttt{Term.width} was shared with the local product, leaving 821 of 822.
+Two new names, \texttt{Term.casesOn} and \texttt{Term.rec}, show how the proof
+retrieves that field. The new total is $5{,}138-11+2=5{,}129$.
+
+\record{See the \ev{Replay.md}{joint replay}, \ev{Exit.md}{proof comparison},
+\ev{ExitInterviews.md}{112 individual records} and \ev{Width.md}{width proof}.
+The \ev{Obstruction.md}{earlier audit} records 5,153 under different imports.
+The \pr{Ranking.md}{ranking} covers 3,555 theorems in the original 5,250 declarations.
+Counts measure dependencies, including definitions and generated proofs.}
+\pageh{08}{THE ENERGY ESTIMATE}{How much depth does the proof need?}
+Choose four sites on a polygon with $N$ sites and give the crossing
+width $k$. A strand of span $t$ costs $t(N-t)$ per bit. This is the
+integer energy in the recursion. The real tensor price on page 4
+measures a different quantity.
+
+\subh{One placement detects every excess bit}
+Let the four clockwise gaps be $a,b,c,d>0$, with sum $N$. Write $X$
+for the sum of the two diagonal costs per bit, and $H,V$ for the two
+opposite-side sums. Expanding the quadratic costs gives
+\[
+ X-H=2bd,\qquad X-V=2ac,\qquad H+V-X=(a+c)(b+d).
+\]
+The old contribution is $kX$. The replacement costs $uH+vV$.
+Since both side pairs save at least two per bit,
+\spot{u+v\le k\quad\Longrightarrow\quad uH+vV+2k\le kX.}
+On the four-site square $X=8$ and $H=V=6$. Equality holds at full
+width. The original proof uses only a drop of $k$.
+
+A square by itself can miss an overspend. At $k=6$, seven bits on one
+pair of sides still save six. Choose the gaps $1,1,L,L$ with
+$L=2k+1$. Then $H=V=L^2+4L+1>2kL$ and $X=H+2L$. At $u+v=k+1$
+energy rises by $5L+1$, or 66 at $k=6$. Requiring nonincrease for every
+signed column in the list at this designated placement recovers exactly
+the legal width condition.
+
+\subh{Count the load once at each end}
+For outer width $w$, each site carries at most $32w$ bits. Summing counts
+each strand twice, including loops. The total strand width is therefore
+at most $16Nw$. Since $t(N-t)\le\lfloor N^2/4\rfloor$, initial energy
+is at most $Mw$, with $M=16N\lfloor N^2/4\rfloor$. The original bound
+used $M_0=32N^4$.
+
+In the induction, fix $J=N^2+1$ and put $k=\lfloor w/J\rfloor$.
+The ceiling $Mw$ fits strictly below $2\ell\lfloor w/J\rfloor$ at all
+sufficiently large widths exactly when $MJ<2\ell$. The least depth
+for this comparison is $\lfloor MJ/2\rfloor+1$.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Induction budget & Formula & $N=4,\ J=17$\\
+\midrule
+Original & $2M_0 J+1$ & 278,529\\
+Doubled drop and tighter division & $\lfloor M_0 J/2\rfloor+1$ & 69,633\\
+Sum site loads as well & $\lfloor MJ/2\rfloor+1$ & \textbf{2,177}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The price construction uses $N=4K$ and keeps the separate precision
+factor $2J$. The table counts induction levels. Lean checked the same
+price theorem at the end of the shorter proof. \acts{The 530-target replay}
+shows 14 further Tensor departures, leaving 5,115 names in 93 modules.
+Of these, 5,113 occur in the original proof.
+
+\record{See \pr{width/PrimeOrbPatchGap29.lean}{the gap identities},
+\pr{width/PrimeOrbPatchTransfer29.lean}{the list equivalence},
+\pr{width/PrimeOrbPatchChild29.lean}{the child}, and
+\pr{width/PrimeOrbEnergy29.lean}{the complete descent}.
+See the \ev{Energy.md}{audit} and \ev{Retained.md}{remaining dependencies}.
+The original costs are in \ut{Diagonal/PatchPolygon}{PatchPolygon}
+and \ut{Diagonal/PatchUncross}{PatchUncross}.}
 \end{document}

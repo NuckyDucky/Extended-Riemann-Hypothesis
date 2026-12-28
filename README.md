@@ -8,9 +8,9 @@
 
 ## Prime Orb and tensor prices
 
-[Seven-page paper](docs/preprints/2026-12-28/PrimeOrb.pdf) · [Four-site obstruction](docs/preprints/2026-12-28/Obstruction.md) · [Lean Research Engine review](docs/preprints/2026-12-28/EngineReview.pdf) · [Proofs and evidence](docs/preprints/2026-12-28/README.md)
+[Eight-page paper](docs/preprints/2026-12-28/PrimeOrb.pdf) · [Four-site obstruction](docs/preprints/2026-12-28/Obstruction.md) · [Interactive width map](docs/preprints/2026-12-28/WidthMap.html) · [Lean Research Engine review](docs/preprints/2026-12-28/EngineReview.pdf) · [Proofs and evidence](docs/preprints/2026-12-28/README.md)
 
-Tests on four sites give a different proof that compatible prices exist. Constructing the tests still uses the original tensor geometry. The audit traces that dependence through the two arguments that supply the tests.
+Tests on four sites give a different proof that compatible prices exist. Constructing the tests still uses the original tensor geometry. The [energy proof](docs/preprints/2026-12-28/Energy.md) doubles the guaranteed decrease at a crossing and lowers the initial energy bound. The [dependency audit](docs/preprints/2026-12-28/Retained.md) shows which parts of the construction survive.
 
 ## Grand Riemann Hypothesis
 
