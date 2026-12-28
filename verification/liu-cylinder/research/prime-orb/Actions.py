@@ -60,7 +60,7 @@ def snapshot(order, out, stage, writing):
         if p.is_dir():
             continue
         rel = p.relative_to(folder).as_posix()
-        match = re.fullmatch(r'(.+?)\.(lean|olean(?:\.private|\.server|\.ir)?|ir|ilean)', rel)
+        match = re.fullmatch(r'(.+?)\.(lean|olean(?:\.private|\.server|\.ir)?|ir(?:\.sig)?|ilean)', rel)
         check(p.is_file() and match and match.group(1) in known, f'Unexpected cached output {rel}')
         records[rel] = digest(p)
     manifest = {'key': cache_key(order, stage), 'files': records}
