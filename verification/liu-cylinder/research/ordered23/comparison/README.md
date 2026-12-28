@@ -2,6 +2,8 @@
 
 Nick's ordered quaternion experiment, developed with Carl (OpenAI Codex). These are local Lean 4.37.0 comparison proofs for the splitting field of $X^3-X-1$. The [arithmetic suite](../README.md) has a separate Mathlib-only replay. **The independent positive margin remains open.**
 
+See the [orientation and price map](../HiddenMap.md) for the exact single-output gain, successive readings, the binary limitation and a sufficient mirror comparison. The new supplement has 11 additional local Lean files including its audit driver. The independent arithmetic scope now includes 14 modules.
+
 ## What a positive witness must pay
 
 In [Above](Margin.lean), $H$ denotes the restricted global price, $J$ the compatible residue price, $V$ the initial view, $L$ the low signals, and $n>0$ the number of original outputs. Write $H(V)$ and $J(V)$ for centered costs. The normalized gain is
