@@ -95,6 +95,13 @@ def main():
         return
     registry = ledger(args.openai)
     plan = r.prepare(args)
+    roots = {p.stem: p.read_bytes() for p in (HERE/'comparison').glob('*.lean')}
+    existing = {n for n, _, _ in plan}
+    overlap = sorted(roots.keys() & existing)
+    check(roots and not overlap, f'Conflicting comparison module names {overlap}')
+    graph = {n: sorted(r.imports(d) - existing) for n, d in roots.items()}
+    order = list(r.TopologicalSorter(graph).static_order())
+    check(set(order) == set(roots), f'Unknown comparison inputs {sorted(set(order)-set(roots))}')
     if args.task == 'keys':
         for stage in stages:
             key = cache_key(plan, stage)
@@ -121,12 +128,6 @@ def main():
         args.compile_only = False
         r.build(args, [])
         return
-    roots = {p.stem: p.read_bytes() for p in (HERE/'comparison').glob('*.lean')}
-    existing = {n for n, _, _ in plan}
-    check(roots and not roots.keys() & existing, 'Invalid comparison selection')
-    graph = {n: sorted(r.imports(d) - existing) for n, d in roots.items()}
-    order = list(r.TopologicalSorter(graph).static_order())
-    check(set(order) == set(roots), 'Unknown comparison inputs')
     env = r.build(args, [(n, roots[n], 'comparison') for n in order])
     for n in order:
         registered(registry, r.read(out/'logs'/(n+'.log')), n)
