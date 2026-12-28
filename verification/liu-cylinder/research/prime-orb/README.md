@@ -29,6 +29,12 @@ The [width supplement](width/PrimeOrbWidthBudget29.lean) keeps the 210-target in
 
 For any natural inner widths $u,v$, a fixed entry of the four-table contraction has absolute value at most $2^{2(u+v)}$ if each integer entry has magnitude at most one. All-one tables realize the bound. The uniform estimate $2^{2w}$ for the unrestricted tables is therefore equivalent to $u+v\le w$. The proof of `PrimeOrb.Direct.pair_by_budget` obtains this inequality from the original structure by elimination. Removing the projection name leaves the mathematical condition in force. The auxiliary count $2^{4(u+v)}$ refers to the full set of states before imposing link constraints.
 
+## Energy and site load
+
+The [energy proof](width/PrimeOrbEnergy29.lean) uses a smaller starting energy bound and a sharp doubled drop at each local crossing. It reaches the same price-pair type. The [local evidence](width/Energy.json) covers six sources and 35 additional targets, bringing the joint list to 530. [EnergyCase.py](EnergyCase.py) checks the import change and the line ending recorded there. [EnergyAudit.lean](width/EnergyAudit.lean) tests 46 exclusions and 18 required declarations on the full price proof.
+
+The [raw example](width/PrimeOrbRawWitness29.lean) and [rank bound](width/PrimeOrbRawRank29.lean) use Mathlib. The [energy identities](width/PrimeOrbPatchGap29.lean) use the original polygon definitions. [Test transport](width/PrimeOrbPatchTransfer29.lean) identifies a single placement that detects excess width for any signed list. [The child proof](width/PrimeOrbPatchChild29.lean) applies the drop to the polygon while preserving its evaluation formula.
+
 ## Verification
 
 Run these commands here with Python 3.11 or later. The first verifies archived evidence, signatures, source bindings and reachability. The second redoes the finite checks and uses NumPy. The third resolves a small scope that uses Mathlib without project suppliers.

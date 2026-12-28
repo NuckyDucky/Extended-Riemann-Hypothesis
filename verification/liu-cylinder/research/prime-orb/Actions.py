@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import Replay as r
 import WidthCase
+import EnergyCase
 from Comparison import ledger, registered, replay
 
 check = r.check
@@ -98,6 +99,7 @@ def main():
     plan = r.prepare(args)
     roots = {p.stem: p.read_bytes() for p in (HERE/'comparison').glob('*.lean')}
     WidthCase.attach(roots, registry)
+    EnergyCase.attach(roots, registry)
     existing = {n for n, _, _ in plan}
     overlap = sorted(roots.keys() & existing)
     check(roots and not overlap, f'Conflicting comparison module names {overlap}')
@@ -135,8 +137,10 @@ def main():
         registered(registry, r.read(out/'logs'/(n+'.log')), n)
         print(n, len(registry[n]), 'axiom reports matched',flush=True)
     WidthCase.walk(*env[:2])
+    EnergyCase.walk(*env[:2])
     replay(args, order, registry, *env)
     WidthCase.check_export(out)
+    EnergyCase.check_export(out)
 
 
 if __name__ == '__main__':

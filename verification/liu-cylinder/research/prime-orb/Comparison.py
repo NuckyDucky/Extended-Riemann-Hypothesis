@@ -87,7 +87,10 @@ def ledger(openai):
 def registered(data, report, module):
     found = re.findall(r"'([^'\n]+)' depends on axioms: \[([^\]]+)\]", report)
     actual = {name:{p.strip() for p in deps.split(',')} for name,deps in found}
-    r.check(actual == data[module] and len(actual) == len(found), f'Axiom check for {module}')
+    empty = re.findall(r"^'([^'\n]+)' does not depend on any axioms$", report, re.M)
+    actual.update({name: set() for name in empty})
+    r.check(actual == data[module] and len(actual) == len(found) + len(empty),
+            f'Axiom check for {module}')
 
 
 def lines(log, name):
