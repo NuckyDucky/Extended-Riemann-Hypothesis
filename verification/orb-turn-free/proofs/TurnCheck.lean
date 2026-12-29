@@ -2,6 +2,9 @@ import TurnMoving
 import TurnFront
 import TurnLocal
 import TurnRaw
+import TurnPair
+import TurnFlat
+import TurnPacking
 import TurnPaint
 import TurnCells
 import TurnBounded

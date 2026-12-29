@@ -174,7 +174,19 @@ def replayTurn : IO Unit := do
       `PrimeOrb.Volume.kernel_integral,
       `PrimeOrb.TurnLocal.aggregate_iff,
       `PrimeOrb.TurnLocal.signed_iff,
-      `PrimeOrb.TurnRaw.improved_dip] do
+      `PrimeOrb.TurnRaw.improved_dip,
+      `PrimeOrb.TurnRays.upper_dip,
+      `PrimeOrb.TurnExact.exact_dip,
+      `PrimeOrb.TurnShift.shifted_iff,
+      `PrimeOrb.TurnShift.shifted_eventually_iff,
+      `PrimeOrb.TurnPair.adjacent,
+      `PrimeOrb.TurnPair.aggregate_iff,
+      `PrimeOrb.TurnFlat.core_gap,
+      `PrimeOrb.TurnFlat.dip,
+      `PrimeOrb.TurnFlat.two,
+      `PrimeOrb.TurnPacking.sparse_iff,
+      `PrimeOrb.TurnPacking.aggregate_iff,
+      `PrimeOrb.TurnPacking.almost_all_iff] do
     let some c := rebuilt.find? n | throw <| IO.userError s!"missing endpoint {n}"
     unless c.isTheorem && seen.contains n do throw <| IO.userError s!"expected theorem {n}"
     IO.println s!"THEOREM {n}"
