@@ -59,7 +59,7 @@ def replayTurn : IO Unit := do
   let mut imports : Array Import := #[]
   let mut fresh : Std.HashMap Name ConstantInfo := {}
   let mut owner : Std.HashMap Name Name := {}
-  let mut names := #[`TurnCheck]
+  let mut names := #[`TurnCheck, `TurnSlack]
   let mut repeats := #[]
   let mut idx := 0
   let mut privateCount := 0
@@ -186,7 +186,15 @@ def replayTurn : IO Unit := do
       `PrimeOrb.TurnFlat.two,
       `PrimeOrb.TurnPacking.sparse_iff,
       `PrimeOrb.TurnPacking.aggregate_iff,
-      `PrimeOrb.TurnPacking.almost_all_iff] do
+      `PrimeOrb.TurnPacking.almost_all_iff,
+      `PrimeOrb.TurnSlack.fixed_width,
+      `PrimeOrb.TurnSlack.all_bases,
+      `PrimeOrb.TurnSlack.all_windows,
+      `PrimeOrb.TurnSlack.simultaneous,
+      `PrimeOrb.TurnSlack.adaptive,
+      `PrimeOrb.TurnSlack.adaptive_square,
+      `PrimeOrb.TurnSlack.every_window,
+      `PrimeOrb.TurnSlack.aggregate_of_unit] do
     let some c := rebuilt.find? n | throw <| IO.userError s!"missing endpoint {n}"
     unless c.isTheorem && seen.contains n do throw <| IO.userError s!"expected theorem {n}"
     IO.println s!"THEOREM {n}"

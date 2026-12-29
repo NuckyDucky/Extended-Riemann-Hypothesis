@@ -1,4 +1,4 @@
-"""Reconstruct the exact TurnCheck closure and replay it in Lean 4.37.0.
+"""Reconstruct the exact TurnCheck and TurnSlack closure and replay it in Lean 4.37.0.
 
 The repository supplies the port reader, compiler wrapper and baseline pins.
 Run with -I -B, and pass a fresh output directory for a source build.
@@ -64,7 +64,7 @@ def sources(args):
             check(not any(blocked(x) for x in graph[name]), f"Forbidden import from {name}")
     order = list(TopologicalSorter(graph).static_order())
     check(data.keys() == set(order), f"Unknown sources {set(order) - data.keys()}")
-    needed = {"TurnCheck"}
+    needed = {"TurnCheck", "TurnSlack"}
     for name in reversed(order):
         if name in needed:
             needed.update(graph[name])

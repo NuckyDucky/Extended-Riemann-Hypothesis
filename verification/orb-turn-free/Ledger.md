@@ -12,7 +12,7 @@ These proofs are part of Nick Scott's Prime Orb research. The reconstruction sta
 | original | 11 | Modules from orb-arithmetic27 |
 | new | 6 | Modules from orb-reinforce28 |
 | extra | 13 | Other repository modules listed individually in the ledger |
-| proof | 33 | The sources in this directory, including the import check |
+| proof | 34 | The sources in this directory, including the import check |
 
 Of these, 77 modules belong to the OAI namespace. The workflow checks for OAI module names containing Tensor or Price in the plan and in the actual imports. The driver also excludes selected historical price, separation and matrix declarations in the proof traversal. These tests concern the stated roots. They do not determine the origin of a method or establish the independence of different results.
 
@@ -36,6 +36,7 @@ The historical files cited below are in [orb-arithmetic27](../liu-cylinder/resea
 | TurnRays, TurnExact, TurnFlat | Reciprocal estimates, strictness in the weighted square and the logarithmic measure of the core. The buffer gives a quantitative loss of length |
 | TurnShift, TurnPair | Shifted positive squares and signed tests, including the exact comparison of two adjacent shifts |
 | TurnPacking | Minimum lengths and arbitrary bands, after RateLength and the band restriction in ArcRegular. Equivalence with the count of intervals on which excess persists |
-| TurnCheck | Imports all selected results and checks the module exclusions |
+| TurnCheck | Checks the main import list for excluded modules |
+| TurnSlack | Summation on successive unit intervals, thresholds for the first interval and arbitrary windows, and the conditional sextic comparison. This second root imports TurnFront and TurnFlat |
 
 [Queries.json](Queries.json) gives the axiom requests in source order. The explicit endpoint list and exclusions appear in [ReplayTurn.lean](ReplayTurn.lean). The dependency traversal follows the declarations named in the actual axiom reports.
