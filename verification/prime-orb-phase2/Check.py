@@ -59,6 +59,73 @@ def sources():
     print('Source records', len(rows), 'overlapping evidence',dict(flags))
     print('Files with selected local axiom outputs',len(reports))
 
+
+def cylinder():
+    """Check the unchanged public Actions artifacts without extracting files."""
+    from zipfile import ZipFile
+    import re
+
+    snapshots = {
+        '52448391753': ('dbc76338d1ebd8ddf040eb0bc9c9541e60d08182',
+                        'f4b48822cf62281f6f600140c6b50001d933122f6a06d5824d5ce9e0def7828a'),
+        '52451259566': ('e8e8421a339522eddff219697e01157344981134',
+                        'b8e856319b29852f8954b71660155077ff91fac3655bb50c8e7d81d786a5d0ed'),
+    }
+    plan = json.loads((ROOT.parent/'orb-cylinder/Proofs.json').read_bytes())
+    query = re.compile(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)")
+    for run, (commit, digest) in snapshots.items():
+        folder = ROOT/'work/orb-phase2-29/host/results'/run
+        summary = json.loads((folder/'checked.json').read_bytes())
+        archive = folder/'cylinder-evidence.zip'
+        assert sha(archive) == digest and summary['digest'] == 'sha256:' + digest
+        with ZipFile(archive) as z:
+            assert len(z.namelist()) == len(set(z.namelist())) and z.testzip() is None
+            evidence = json.loads(z.read('evidence.json'))
+            report = json.loads(z.read('report.json'))
+            selected = json.loads(z.read('Proofs.json'))
+            assert hashlib.sha256(z.read('Proofs.json')).hexdigest() == evidence['plan']
+            assert evidence['commit'] == summary['commit'] == commit
+            assert evidence['run'] == summary['run'] == run and not evidence['errors']
+            assert evidence['compiler'] == '8ace68f13a4e75a6379035dc8cb6366221ca8c1d'
+            assert report['lean'] == 'leanprover/lean4:v4.37.0'
+            assert evidence['mathlib'] == report['mathlib'] == 'b19a33db3379b26e9dd8e640ee93c4f0548fca0a'
+            batch = selected['sources']
+            assert batch == {n: plan['sources'][n] for n in batch}
+            if run == '52451259566':
+                assert selected == plan
+            assert selected['batches'] == summary['batches']
+            roots = list(dict.fromkeys(n for group in selected['batches'].values() for n in group))
+            assert report['joint_import']['roots'] == roots and len(roots) == summary['roots']
+            assert report['joint_import']['returncode'] == 0
+            assert set(report['modules']) == set(batch)
+            assert report['counts'] == {'passed': len(batch)}
+            assert report['replay'] == summary['replay'] and report['replay']['modules'] == len(batch)
+            assert len(z.read('logs/modules.txt').splitlines()) == report['loaded_modules'] == summary['loaded']
+            assert len(z.read('logs/theorems.txt').splitlines()) == report['public_theorems'] == summary['public_theorems']
+            marker = f"KERNEL_REPLAY {len(batch)} modules, {report['replay']['declarations']} declarations"
+            assert marker in z.read('logs/replay.log').decode('utf8').splitlines()
+            proofs = {n for n, d in batch.items() if d['path'].startswith('verification/orb-cylinder/proofs/')}
+            assert set(evidence['reports']) == set(summary['names']) == proofs
+            assert len(proofs) == summary['files']
+            assert sum(map(len, summary['names'].values())) == summary['queries']
+            for n, d in batch.items():
+                item = report['modules'][n]
+                assert item['status'] == 'passed' and item['returncode'] == 0
+                assert set(item['dependencies']) <= batch.keys()
+                assert item['sha256'] == d['sha256'] and item['path'] == d['path']
+                raw = z.read('logs/' + n + '.log')
+                assert b'sorryAx' not in raw and b'declaration uses ' + bytes([96]) + b'sorry' not in raw
+                rows = query.findall(raw.decode('utf8'))
+                assert {a.strip() for _, ax in rows for a in ax.split(',') if a.strip()} <= ALLOWED
+                if n in proofs:
+                    rec = evidence['reports'][n]
+                    assert rec['source'] == d['sha256'] and not rec['extra_axioms']
+                    assert rec['log'] == hashlib.sha256(raw).hexdigest()
+                    assert [name for name, _ in rows] == rec['names'] == summary['names'][n]
+                    assert len(rows) == d['queries']
+                    assert item['warnings'] == summary['warnings'].get(n, 0)
+        print('Verified Actions run', run, 'modules', len(batch), 'reports', summary['queries'])
+
 def graph():
     spec=spec_from_file_location('graph_reader',WEB/'WebIndependent.py')
     reader=module_from_spec(spec)
@@ -129,4 +196,5 @@ def graph():
 
 if __name__=='__main__':
     sources()
+    cylinder()
     graph()
