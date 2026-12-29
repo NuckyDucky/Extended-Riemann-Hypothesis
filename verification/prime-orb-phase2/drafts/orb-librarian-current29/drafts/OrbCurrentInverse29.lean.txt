@@ -1,0 +1,55 @@
+import OrbCurrent29
+
+namespace PrimeOrb.Current29
+
+def signed (n : ℕ) (s : Bool) : ℤ := if s then (n:ℤ) else -(n:ℤ)
+
+theorem signed_abs (n : ℕ) (s : Bool) : (signed n s).natAbs = n := by
+  cases s <;> simp [signed]
+
+theorem signed_decide (n : ℕ) (s : Bool) (h : n = 0 → s = true) :
+    decide (0 ≤ signed n s) = s := by
+  cases s with
+  | false =>
+    have hn : n ≠ 0 := fun e => Bool.false_ne_true (h e)
+    apply decide_eq_false
+    change ¬ 0 ≤ -(n:ℤ)
+    omega
+  | true => exact decide_eq_true (by simp [signed])
+
+/-- The two inverse numerators are even, with halves already in the grid.
+Writing each half as slack plus selected widths avoids truncated subtraction. -/
+theorem inverse_sites (w m n r : ℕ) (h : m+n+2*r = w) (a b : Bool) :
+    ∃ x y : Site w,
+      2*(x.val:ℤ) = (w:ℤ) + signed m a + signed n b ∧
+      2*(y.val:ℤ) = (w:ℤ) - signed m a + signed n b := by
+  let i := r + (if a then m else 0) + (if b then n else 0)
+  let j := r + (if a then 0 else m) + (if b then n else 0)
+  have hi : i < w+1 := by unfold i; cases a <;> cases b <;> simp <;> omega
+  have hj : j < w+1 := by unfold j; cases a <;> cases b <;> simp <;> omega
+  refine ⟨⟨i,hi⟩,⟨j,hj⟩,?_⟩
+  dsimp only [i,j,signed]
+  cases a <;> cases b <;> simp <;> omega
+
+theorem key_exists (w j r : ℕ) (hj : j ≤ w) (hr : r ≤ min j (w-j))
+    (a b : Bool) (ha : j-r = 0 → a = true) (hb : w-j-r = 0 → b = true) :
+    ∃ p : Grid w, key p = (j,r,a,b) := by
+  have h : j-r + (w-j-r) + 2*r = w := by omega
+  obtain ⟨x,y,hx,hy⟩ := inverse_sites w (j-r) (w-j-r) r h a b
+  have hA : A x y = signed (j-r) a := by unfold A; omega
+  have hB : B x y = signed (w-j-r) b := by unfold B; omega
+  have hu : u x y = j-r := by rw [u, hA, signed_abs]
+  have hv : v x y = w-j-r := by rw [v, hB, signed_abs]
+  have ht : t x y = r := by
+    have hs := slack_eq x y
+    rw [hu,hv] at hs
+    omega
+  have hU : U x y = j := by rw [U,hu,ht]; omega
+  refine ⟨(x,y),?_⟩
+  simp only [key, signs, hU, ht, hA, hB, signed_decide _ _ ha, signed_decide _ _ hb]
+
+#print axioms signed_abs
+#print axioms signed_decide
+#print axioms inverse_sites
+#print axioms key_exists
+end PrimeOrb.Current29

@@ -1,0 +1,97 @@
+import PrimeOrbToom29
+
+/-!
+# Closing a polynomial reduction at bounded bit size
+
+Use the checked signed-digit construction at a fixed leaf size.
+The rearrangement of the sum follows PrimeOrbDigitBudget29, allowing
+arbitrary bit sizes and ignoring the unused external exponent.
+-/
+noncomputable section
+namespace PrimeOrb.Toom
+open Finset FieldTarget FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+open DigitBudget
+open scoped Classical
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 6000
+variable {w B s m C D : ℕ}
+
+theorem expand (t : Term w) (ht : Fits t B) (x : Quad w) :
+    CylinderTest.read t x = ∑ s : Indices (B+1), scalar s * CylinderTest.read (piece t s) x := by
+  let L := Label t.u × Label t.u × Label t.v × Label t.v
+  let W (s : Indices (B+1)) (p : L) := scalar s *
+    (digit s.1 (t.t₁ x.1.1 p.1 p.2.2.2) *
+     digit s.2.1 (t.t₂ x.1.2 p.1 p.2.2.1) *
+     digit s.2.2.1 (t.t₃ x.2.1 p.2.1 p.2.2.1) *
+     digit s.2.2.2 (t.t₄ x.2.2 p.2.1 p.2.2.2))
+  calc
+    _ = ∑ p, ∑ s, W s p := by
+      unfold CylinderTest.read Term.contract
+      rw [Fintype.sum_prod_type]
+      refine sum_congr rfl fun i _ => ?_
+      rw [Fintype.sum_prod_type]
+      refine sum_congr rfl fun k _ => ?_
+      rw [Fintype.sum_prod_type]
+      refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
+      have lt : (2:ℤ)^(B) < 2^(B+1) := pow_lt_pow_right₀ (by norm_num) (by omega)
+      exact four ((ht.1 _ _ _).trans_lt lt) ((ht.2.1 _ _ _).trans_lt lt)
+        ((ht.2.2.1 _ _ _).trans_lt lt) ((ht.2.2.2 _ _ _).trans_lt lt)
+    _ = ∑ s, ∑ p, W s p := sum_comm
+    _ = _ := by
+      refine sum_congr rfl fun s _ => ?_
+      simp only [CylinderTest.read,Term.contract,L,Fintype.sum_prod_type,mul_sum,W,face,piece]
+      rfl
+
+theorem recover (t : Term w) (ht : Fits t B) (f : Quad w → ℤ)
+    (h : ∀ s : Indices (B+1), ∑ x, f x * CylinderTest.read (piece t s) x = 0) :
+    ∑ x, f x * CylinderTest.read t x = 0 := by
+  simp_rw [expand t ht, mul_sum]
+  rw [sum_comm]
+  refine sum_eq_zero fun s _ => ?_
+  simp_rw [mul_left_comm (f _) (scalar s)]
+  rw [← mul_sum,h,mul_zero]
+
+theorem initial (s : ℕ) : Plan s ((s+1)^4) := by
+  intro w t ht
+  let σ := (Fintype.equivFinOfCardEq (α := Indices (s+1)) (n := (s+1)^4)
+    (by simp only [Indices,Fintype.card_prod,Fintype.card_fin]; ring)).symm
+  refine ⟨fun i => piece t (σ i),fun i => binary _ _,fun i => ⟨rfl,rfl,rfl⟩,?_⟩
+  intro f h
+  refine recover t ht f (fun j => ?_)
+  obtain ⟨i,rfl⟩ := σ.surjective j
+  exact h i
+
+theorem reduce {I : Type} [Fintype I] (tests : Tests C D w) (t : I → Term w)
+    (bits cost : I → ℕ) (plans : ∀ i, Plan (bits i) (cost i))
+    (ht : ∀ i, Fits (t i) (bits i)) (bound : ∑ i, cost i ≤ 2^(w/D)) :
+    ∃ f : Quad w → ℤ, (∀ x, |f x| ≤ 2^(C*w)) ∧
+      (∀ i, ∑ x, f x * CylinderTest.read (t i) x = 0) ∧ ∑ x, f x * target x ≠ 0 := by
+  choose R hb _dims go using fun i => plans i (t i) (ht i)
+  let J := Σ i, Fin (cost i)
+  let σ := (Fintype.equivFin J).symm
+  have cap : Fintype.card J ≤ 2^(w/D) := by
+    simpa only [J,Fintype.card_sigma,Fintype.card_fin] using bound
+  obtain ⟨f,box,z,ne⟩ := tests _ (fun j => R (σ j).1 (σ j).2)
+    cap (fun j => hb _ _)
+  refine ⟨f,box,fun i => go i f fun l => ?_,ne⟩
+  obtain ⟨j,hj⟩ := σ.surjective ⟨i,l⟩
+  have e := z j
+  dsimp only at e
+  rw [hj] at e
+  exact e
+
+theorem lift_plan {I : Type} [Fintype I] (tests : Tests C D w) (t : I → Term w)
+    (ht : ∀ i, (t i).Small B) (p : Plan s m) (hs : B*w ≤ s)
+    (bound : Fintype.card I * m ≤ 2^(w/D)) :
+    ∃ f : Quad w → ℤ, (∀ x, |f x| ≤ 2^(C*w)) ∧
+      (∀ i, ∑ x, f x * CylinderTest.read (t i) x = 0) ∧ ∑ x, f x * target x ≠ 0 :=
+  reduce tests t (fun _ => s) (fun _ => m) (fun _ => p)
+    (fun i => (fits (ht i)).mono hs) (by simpa using bound)
+
+end PrimeOrb.Toom
+end
+
+#print axioms PrimeOrb.Toom.initial
+#print axioms PrimeOrb.Toom.reduce
+#print axioms PrimeOrb.Toom.lift_plan

@@ -1,0 +1,105 @@
+import PrimeOrbSquareDegree29
+import PrimeOrbOpposite29
+
+/-!
+# A signed obstruction visible after a single opposite contraction
+
+This criterion may be applied after changing the coefficient field.
+Only one opposite contraction is assumed to be supported on a graph.
+Its weights need no sign or size condition.
+-/
+noncomputable section
+namespace PrimeOrb.Monomial
+open PrimeOrb.RawWitness PrimeOrb.Opposite PrimeOrb.SquareDegree
+open Finset
+open scoped Classical
+set_option maxRecDepth 5000
+set_option maxHeartbeats 1600000
+variable {I L F : Type} [Fintype I] [Fintype L] [Field F]
+
+theorem reverse [DecidableEq I] (K B : Matrix I I F) (σ : I ≃ I)
+    (inv : K * B = 1) (onGraph : ∀ i j, K i j ≠ 0 ↔ σ i = j) :
+    ∀ i j, B i j ≠ 0 ↔ σ j = i := by
+  have single (i j : I) : K i (σ i) * B (σ i) j = if i = j then 1 else 0 := by
+    have eq := congrArg (fun M : Matrix I I F => M i j) inv
+    change (K * B) i j = (1 : Matrix I I F) i j at eq
+    rw [Matrix.mul_apply, Matrix.one_apply, sum_eq_single (σ i)] at eq
+    · exact eq
+    · intro l _ ne
+      have h : K i l = 0 := by
+        by_contra h
+        exact ne ((onGraph _ _).mp h).symm
+      rw [h,zero_mul]
+    · simp
+  intro t j
+  obtain ⟨i,rfl⟩ := σ.surjective t
+  have key := single i j
+  rw [σ.injective.eq_iff]
+  by_cases e : i = j
+  · subst j
+    rw [if_pos rfl] at key
+    refine iff_of_true (fun h => ?_) rfl
+    rw [h,mul_zero] at key
+    exact zero_ne_one key
+  · rw [if_neg e] at key
+    have z := (mul_eq_zero.mp key).resolve_left ((onGraph _ _).mpr rfl)
+    simp [z,Ne.symm e]
+
+/-- Low ranks in the two different pairings force the square
+of every (input first, output first) fibre size to equal the alphabet. -/
+theorem fibres [DecidableEq L] (K B : Matrix (L × L) (L × L) F) (σ : (L × L) ≃ (L × L))
+    (inv : K * B = 1) (onGraph : ∀ i j, K i j ≠ 0 ↔ σ i = j)
+    (low : (left K).rank ≤ Fintype.card L) (low' : (right B).rank ≤ Fintype.card L) :
+    ∀ x, (Fans.degree Prod.fst (fun z => (σ z).1) x)^2 = Fintype.card L := by
+  have rev := reverse K B σ inv onGraph
+  refine square (p := Prod.fst) (q := Prod.snd)
+    (r := fun z => (σ z).1) (s := fun z => (σ z).2)
+    (show joint Prod.fst Prod.snd from Function.bijective_id)
+    (show joint _ _ from σ.bijective) (left K) (right B) ?_ ?_ low low'
+  · rintro ⟨i,t⟩ ⟨j,s⟩
+    change K (i,j) (t,s) ≠ 0 ↔ _
+    rw [onGraph]
+    constructor
+    · intro h
+      exact ⟨(i,j),by simp [h],by simp [h]⟩
+    · rintro ⟨⟨p,q⟩,h,h'⟩
+      cases Prod.mk.inj h with
+      | intro e f =>
+        cases Prod.mk.inj h' with
+        | intro e' f' =>
+          change p = i at e
+          change q = j at e'
+          subst p q
+          exact Prod.ext f f'
+  · rintro ⟨i,s⟩ ⟨j,t⟩
+    change B (t,s) (i,j) ≠ 0 ↔ _
+    rw [rev]
+    constructor
+    · intro h
+      exact ⟨(i,j),by simp [h],by simp [h]⟩
+    · rintro ⟨⟨p,q⟩,h,h'⟩
+      have e := (Prod.mk.inj h).1
+      have e' := (Prod.mk.inj h').1
+      change p = i at e
+      change q = j at e'
+      subst p q
+      exact Prod.ext (Prod.mk.inj h').2 (Prod.mk.inj h).2
+
+theorem even (F : Type) [Field F] {k : ℕ} (t : Raw k) (hu : t.u = k) (hv : t.v = k)
+    (h : ∀ q, read t q = target q) (σ : Pair k ≃ Pair k)
+    (onGraph : ∀ i j, K F t hu hv i j ≠ 0 ↔ σ i = j) : ∃ n, k = n+n := by
+  obtain ⟨inv,_,l,r⟩ := matrices F t hu hv h
+  let z : Label k := ⟨0,Nat.two_pow_pos _⟩
+  let m := Fans.degree Prod.fst (fun a => (σ a).1) (z,z)
+  have sqr : m^2 = 2^k := (fibres _ _ σ inv onGraph l r (z,z)).trans (Fintype.card_fin _)
+  rw [sq] at sqr
+  obtain ⟨n,_,hn⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (show m ∣ 2^k from ⟨m,sqr.symm⟩)
+  rw [hn,← pow_add] at sqr
+  exact ⟨n,Nat.pow_right_injective (by decide : 1 < 2) sqr.symm⟩
+
+end PrimeOrb.Monomial
+end
+
+#print axioms PrimeOrb.Monomial.reverse
+#print axioms PrimeOrb.Monomial.fibres
+#print axioms PrimeOrb.Monomial.even

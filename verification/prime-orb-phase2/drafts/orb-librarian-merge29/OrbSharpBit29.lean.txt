@@ -1,0 +1,112 @@
+import OrbSix29
+
+/-! One occupied diagonal and no perimeter bits require two terms.
+The exponent field is ignored by the raw integer contraction. -/
+noncomputable section
+namespace PrimeOrb.SharpBit29
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+open PrimeOrb.Six29 Finset
+open scoped Classical
+
+def delta (a c : Label 1) : ℤ := if a = c then 1 else 0
+
+theorem delta_bound (a c : Label 1) : |delta a c| ≤ 1 := by
+  unfold delta
+  split <;> simp
+
+def face : Faces 1 0 0 0 0 1 0 :=
+  ⟨fun a _ _ r => delta a r, fun _ _ _ _ => 1,
+   fun c _ _ r => delta c r, fun _ _ _ _ => 1⟩
+
+theorem bounded : face.Bounded 1 :=
+  ⟨fun a _ _ r => delta_bound a r, by simp [face],
+   fun c _ _ r => delta_bound c r, by simp [face]⟩
+
+def bit (r : Label 1) : Term 1 :=
+  ⟨0,0,by decide,fun a _ _ => delta a r,fun _ _ _ => 1,
+    fun c _ _ => delta c r,fun _ _ _ => 1,0⟩
+
+theorem height (r : Label 1) : Height (bit r) 1 :=
+  ⟨rfl,fun a _ _ => delta_bound a r,by simp [bit],
+    fun c _ _ => delta_bound c r,by simp [bit]⟩
+
+theorem eval_bit (r a b c g : Label 1) :
+    (bit r).contract a b c g = delta a r * delta c r := by
+  change (∑ _k1 : Fin 1, ∑ _k2 : Fin 1, ∑ _k3 : Fin 1, ∑ _k4 : Fin 1,
+    delta a r * 1 * delta c r * 1) = _
+  simp [Fin.sum_univ_one]
+
+theorem two (a b c g : Label 1) :
+    (∑ r, ∑ s, face.slice r s a b c g) =
+      ∑ r : Fin 2, (bit r).contract a b c g := by
+  apply sum_congr rfl
+  intro r _
+  rw [eval_bit]
+  change (∑ _k5 : Fin 1, ∑ _k6 : Fin 1, ∑ _k7 : Fin 1, ∑ _k8 : Fin 1, ∑ _k9 : Fin 1,
+    delta a r * 1 * delta c r * 1) = _
+  simp [Fin.sum_univ_one]
+
+theorem eval_face (a b c g : Label 1) :
+    (∑ r, ∑ s, face.slice r s a b c g) = delta a c := by
+  rw [two]
+  simp_rw [eval_bit]
+  rw [sum_eq_single_of_mem a (mem_univ _)]
+  · simp [delta, eq_comm]
+  · intro r _ hr
+    simp [delta, Ne.symm hr]
+
+theorem exponent_irrelevant {w : ℕ} (T : Term w) :
+    ∀ e, ({ T with e := e } : Term w).contract = T.contract := fun _ => rfl
+
+/-- No height, exponent or sign restrictions on the proposed single term. -/
+theorem split_slice (T : Term 1) (b g : Label 1) :
+    ∃ f h : Label 1 → ℤ, ∀ a c, T.contract a b c g = f a * h c := by
+  obtain ⟨u,v,hw,A,B,C,D,e⟩ := T
+  rcases (show u = 0 ∨ v = 0 by omega) with hu | hv
+  · subst u
+    refine ⟨fun a => ∑ l, A a 0 l * D g 0 l, fun c => ∑ j, B b 0 j * C c 0 j, ?_⟩
+    intro a c
+    change (∑ i : Fin 1, ∑ m : Fin 1, ∑ j, ∑ l,
+      A a i l * B b i j * C c m j * D g m l) = _
+    simp only [Fin.sum_univ_one]
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro j _
+    rw [sum_mul]
+    apply sum_congr rfl
+    intro l _
+    ac_rfl
+  · subst v
+    refine ⟨fun a => ∑ i, A a i 0 * B b i 0, fun c => ∑ m, C c m 0 * D g m 0, ?_⟩
+    intro a c
+    change (∑ i, ∑ m, ∑ j : Fin 1, ∑ l : Fin 1,
+      A a i l * B b i j * C c m j * D g m l) = _
+    simp only [Fin.sum_univ_one]
+    rw [sum_mul]
+    apply sum_congr rfl
+    intro i _
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro m _
+    ac_rfl
+
+theorem no_single (T : Term 1) (b g : Label 1) :
+    ¬ ∀ a c, T.contract a b c g = ∑ r, ∑ s, face.slice r s a b c g := by
+  intro he
+  obtain ⟨f,h,hf⟩ := split_slice T b g
+  have eq (a c : Label 1) : f a * h c = delta a c :=
+    (hf a c).symm.trans ((he a c).trans (eval_face a b c g))
+  have bad : delta 0 0 * delta 1 1 = delta 0 1 * delta 1 0 := by
+    simp only [← eq]
+    ac_rfl
+  exact (by decide : delta 0 0 * delta 1 1 ≠ delta 0 1 * delta 1 0) bad
+
+#print axioms bounded
+#print axioms height
+#print axioms two
+#print axioms eval_face
+#print axioms exponent_irrelevant
+#print axioms split_slice
+#print axioms no_single
+end PrimeOrb.SharpBit29
+end

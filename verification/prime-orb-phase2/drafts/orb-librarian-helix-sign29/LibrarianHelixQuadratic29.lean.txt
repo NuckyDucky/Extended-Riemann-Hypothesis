@@ -1,0 +1,21 @@
+import LibrarianHelixResidue29
+import Discriminant23QuadraticResidue
+import Discriminant23ContourWindow
+
+noncomputable section
+namespace FieldTarget.CylinderThesis.Ellipse.HelixSign29
+open SuperZetaResearch.Discriminant23SplitMass
+open private split_iff_inertiaDegIn from Discriminant23ContourWindow
+open private discriminant23_not_dvd_discr from Discriminant23CubicRootTrace
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+
+/-- The quadratic branch for all good primes, including two. -/
+theorem split_iff_nonquiet {p : ℕ} (hp : p.Prime) (h23 : p ≠ 23) :
+    rationalPrimeSplitsCompletely F23 p ↔ ¬ quiet p := by
+  letI : Algebra.IsQuadraticExtension ℚ F23 := ⟨discriminant23QuadraticSubfield_finrank⟩
+  exact (split_iff_inertiaDegIn F23 hp (discriminant23_not_dvd_discr hp h23).1).symm.trans
+    ((quadratic_inertiaDegIn_eq_one_iff_residue_root hp).trans (residue_iff_nonquiet hp h23))
+
+#print axioms split_iff_nonquiet
+end FieldTarget.CylinderThesis.Ellipse.HelixSign29
+end

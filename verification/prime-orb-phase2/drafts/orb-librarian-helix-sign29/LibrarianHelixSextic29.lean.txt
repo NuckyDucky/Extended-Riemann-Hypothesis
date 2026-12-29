@@ -1,0 +1,73 @@
+import LibrarianHelixIdeal29
+import Discriminant23ContourWindow
+
+noncomputable section
+namespace FieldTarget.CylinderThesis.Ellipse.HelixSign29
+open NumberField IsDedekindDomain ClassFieldTheory S3Windows
+open SuperZetaResearch.Discriminant23SplitMass
+open scoped NumberField
+open private split_iff_inertiaDegIn from Discriminant23ContourWindow
+open private discriminant23_not_dvd_discr from Discriminant23CubicRootTrace
+
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+local notation "L23" => Discriminant23GaloisField
+
+theorem split_at_lower {p : ℕ} (hp : p.Prime) (h23 : p ≠ 23)
+    (v : HeightOneSpectrum (𝓞 F23))
+    (hv : v.asIdeal.LiesOver (cutoffRationalPrime hp).asIdeal) :
+    rationalPrimeSplitsCompletely L23 p ↔ v.asIdeal.absNorm = p ∧
+      ClassGroup.mk F23 (finitePrimeFractionalIdeal v) = 1 := by
+  let J := cutoffRationalPrime hp
+  let : J.asIdeal.IsMaximal := J.isMaximal
+  let : v.asIdeal.IsPrime := v.isPrime
+  let : v.asIdeal.LiesOver J.asIdeal := hv
+  obtain ⟨R⟩ := (inferInstance : Nonempty (v.asIdeal.primesOver (𝓞 L23)))
+  let P : HeightOneSpectrum (𝓞 L23) :=
+    ⟨R.val,R.property.1,Ideal.ne_bot_of_mem_primesOver v.ne_bot R.property⟩
+  let hP : P.asIdeal.LiesOver v.asIdeal := R.property.2
+  let : P.asIdeal.IsPrime := P.isPrime
+  let : P.asIdeal.LiesOver J.asIdeal := Ideal.LiesOver.trans _ v.asIdeal _
+  have hL : (Ideal.span {(p : 𝓞 ℚ)}).inertiaDegIn (𝓞 L23) =
+      P.asIdeal.inertiaDeg (𝓞 ℚ) :=
+    Ideal.inertiaDegIn_eq_inertiaDeg J.asIdeal P.asIdeal Gal(L23/ℚ)
+  have hN := Ideal.absNorm_pow_inertiaDeg J.asIdeal v.asIdeal
+  have hn : J.asIdeal.absNorm = p := cutoffRationalSpan_absNorm p
+  rw [hn] at hN
+  have base : v.asIdeal.inertiaDeg (𝓞 ℚ) = 1 ↔ v.asIdeal.absNorm = p := by
+    constructor
+    · intro h
+      simpa only [h,pow_one] using hN.symm
+    · intro h
+      exact Nat.pow_right_injective hp.one_lt (hN.trans (h.trans (pow_one p).symm))
+  have one (a b : ℕ) : a*b = 1 ↔ a = 1 ∧ b = 1 := by
+    constructor
+    · exact fun h => ⟨Nat.eq_one_of_mul_eq_one_right h,Nat.eq_one_of_mul_eq_one_left h⟩
+    · rintro ⟨rfl,rfl⟩; rfl
+  rw [← split_iff_inertiaDegIn L23 hp (discriminant23_not_dvd_discr hp h23).2,
+    hL,Ideal.inertiaDeg_tower (R := 𝓞 ℚ) v.asIdeal P.asIdeal,
+    discriminant23_relative_residue_degree_eq_class_order v P hP,
+    one,base,orderOf_eq_one_iff]
+
+theorem sextic_split_iff_paint {p : ℕ} (hp : p.Prime) (h23 : p ≠ 23) :
+    rationalPrimeSplitsCompletely L23 p ↔ byPaint p = e := by
+  rw [paint_ideal hp h23]
+  let J := cutoffRationalPrime hp
+  constructor
+  · intro h
+    obtain ⟨Q⟩ := (inferInstance : Nonempty (J.asIdeal.primesOver (𝓞 F23)))
+    let v : HeightOneSpectrum (𝓞 F23) :=
+      ⟨Q.val,Q.property.1,Ideal.ne_bot_of_mem_primesOver J.ne_bot Q.property⟩
+    exact ⟨v,(split_at_lower hp h23 v Q.property.2).mp h⟩
+  · rintro ⟨v,hn,hc⟩
+    let : v.asIdeal.IsPrime := v.isPrime
+    have hv : v.asIdeal.LiesOver J.asIdeal := by
+      refine ⟨J.isMaximal.eq_of_le (Ideal.comap_ne_top _ v.isPrime.ne_top) ?_⟩
+      change Ideal.span {(p : 𝓞 ℚ)} ≤ v.asIdeal.comap (algebraMap (𝓞 ℚ) (𝓞 F23))
+      rw [Ideal.span_singleton_le_iff_mem,Ideal.mem_comap,map_natCast]
+      simpa only [hn] using Ideal.absNorm_mem v.asIdeal
+    exact (split_at_lower hp h23 v hv).mpr ⟨hn,hc⟩
+
+#print axioms split_at_lower
+#print axioms sextic_split_iff_paint
+end FieldTarget.CylinderThesis.Ellipse.HelixSign29
+end

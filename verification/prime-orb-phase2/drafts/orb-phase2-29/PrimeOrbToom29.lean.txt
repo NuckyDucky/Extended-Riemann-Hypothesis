@@ -1,0 +1,131 @@
+import PrimeOrbDigitBudget29
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Algebra.Polynomial.BigOperators
+
+/-!
+# One polynomial for all four faces
+
+The same integer is substituted into each face and into every summand
+of a contraction. The polynomial paired with a fixed mark has degree at
+most four times the individual bound. Enough zeroes force it to vanish
+at the base. No division, coefficient interpolation, or change to the
+internal widths is needed.
+-/
+noncomputable section
+namespace PrimeOrb.Toom
+open Finset Polynomial FieldTarget FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+open scoped Classical
+set_option linter.concreteInstances false
+set_option maxRecDepth 6000
+set_option maxHeartbeats 2000000
+
+variable {w s d h n u v : ℕ}
+
+def Fits (t : Term w) (s : ℕ) : Prop :=
+  (∀ x i a, |t.t₁ x i a| ≤ 2^s) ∧ (∀ x i a, |t.t₂ x i a| ≤ 2^s) ∧
+  (∀ x i a, |t.t₃ x i a| ≤ 2^s) ∧ (∀ x i a, |t.t₄ x i a| ≤ 2^s)
+
+theorem fits {B : ℕ} {t : Term w} (ht : t.Small B) : Fits t (B*w) := ht.2
+
+theorem Fits.mono {t : Term w} (ht : Fits t s) (le : s ≤ h) : Fits t h := by
+  have p : (2:ℤ)^s ≤ 2^h := pow_le_pow_right₀ (by decide) le
+  exact ⟨fun x i a => (ht.1 x i a).trans p,fun x i a => (ht.2.1 x i a).trans p,
+    fun x i a => (ht.2.2.1 x i a).trans p,fun x i a => (ht.2.2.2 x i a).trans p⟩
+
+def table (P : ℤ → ℤ[X]) (z : ℤ) (T : Table w u v) : Table w u v :=
+  fun x i a => (P (T x i a)).eval z
+
+def atNode (t : Term w) (P : ℤ → ℤ[X]) (z : ℤ) : Term w :=
+  ⟨t.u,t.v,AxisTables.capacity t,table P z t.t₁,table P z t.t₂,table P z t.t₃,table P z t.t₄,0⟩
+
+def testPoly (t : Term w) (P : ℤ → ℤ[X]) (f : Quad w → ℤ) : ℤ[X] :=
+  ∑ x, C (f x) * (∑ i, ∑ j, ∑ a, ∑ b,
+    P (t.t₁ x.1.1 i b) * P (t.t₂ x.1.2 i a) * P (t.t₃ x.2.1 j a) * P (t.t₄ x.2.2 j b))
+
+theorem test_eval (t : Term w) (P : ℤ → ℤ[X]) (f : Quad w → ℤ) (z : ℤ) :
+    (testPoly t P f).eval z = ∑ x, f x * CylinderTest.read (atNode t P z) x := by
+  simp only [testPoly, eval_finsetSum, eval_C, eval_mul]
+  rfl
+
+theorem test_base {t : Term w} (ht : Fits t s) {P : ℤ → ℤ[X]} (f : Quad w → ℤ)
+    {z : ℤ} (repr : ∀ x : ℤ, |x| ≤ 2^s → (P x).eval z = x) :
+    (testPoly t P f).eval z = ∑ x, f x * CylinderTest.read t x := by
+  simp only [testPoly, eval_finsetSum, eval_C, eval_mul, CylinderTest.read,Term.contract]
+  refine sum_congr rfl fun x _ => congrArg (fun v : ℤ => f x * v) ?_
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ =>
+    sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
+  rw [repr _ (ht.1 _ _ _),repr _ (ht.2.1 _ _ _),repr _ (ht.2.2.1 _ _ _),
+    repr _ (ht.2.2.2 _ _ _)]
+
+theorem test_degree {t : Term w} (ht : Fits t s) {P : ℤ → ℤ[X]} (f : Quad w → ℤ)
+    (deg : ∀ x : ℤ, |x| ≤ 2^s → (P x).natDegree ≤ d) :
+    (testPoly t P f).natDegree ≤ 4*d := by
+  refine natDegree_sum_le_of_forall_le _ _ fun x _ => natDegree_mul_le.trans ?_
+  rw [natDegree_C,zero_add]
+  refine natDegree_sum_le_of_forall_le _ _ fun i _ =>
+    natDegree_sum_le_of_forall_le _ _ fun j _ =>
+    natDegree_sum_le_of_forall_le _ _ fun a _ =>
+    natDegree_sum_le_of_forall_le _ _ fun b _ => ?_
+  rw [show 4*d = d+d+d+d by omega]
+  refine natDegree_mul_le.trans (add_le_add ?_ (deg _ (ht.2.2.2 _ _ _)))
+  refine natDegree_mul_le.trans (add_le_add ?_ (deg _ (ht.2.2.1 _ _ _)))
+  exact natDegree_mul_le.trans (add_le_add (deg _ (ht.1 _ _ _)) (deg _ (ht.2.1 _ _ _)))
+
+theorem step {t : Term w} (ht : Fits t s) {P : ℤ → ℤ[X]} {z : ℤ}
+    (repr : ∀ x : ℤ, |x| ≤ 2^s → (P x).eval z = x)
+    (deg : ∀ x : ℤ, |x| ≤ 2^s → (P x).natDegree ≤ d)
+    (f : Quad w → ℤ)
+    (kill : ∀ j : Fin (4*d+1), ∑ x, f x * CylinderTest.read (atNode t P j.val) x = 0) :
+    ∑ x, f x * CylinderTest.read t x = 0 := by
+  have e : testPoly t P f = 0 := by
+    refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero _
+      (f := fun j : Fin (4*d+1) => (j.val : ℤ)) ?_ ?_ ?_
+    · intro a b h
+      exact Fin.ext (by exact_mod_cast h)
+    · intro j
+      rw [test_eval]
+      exact kill j
+    · rw [Fintype.card_fin]
+      exact Nat.lt_succ_of_le (test_degree ht f deg)
+  rw [← test_base ht f repr,e,eval_zero]
+
+theorem node_fits {t : Term w} (ht : Fits t s) {P : ℤ → ℤ[X]} (z : ℤ)
+    (sm : ∀ x : ℤ, |x| ≤ 2^s → |(P x).eval z| ≤ 2^h) : Fits (atNode t P z) h :=
+  ⟨fun x i a => sm _ (ht.1 x i a),fun x i a => sm _ (ht.2.1 x i a),
+    fun x i a => sm _ (ht.2.2.1 x i a),fun x i a => sm _ (ht.2.2.2 x i a)⟩
+
+/-- A plan of cost m replaces each term by m binary terms, chosen
+before the common integer mark. -/
+def Plan (s m : ℕ) : Prop :=
+  ∀ {w : ℕ} (t : Term w), Fits t s →
+    ∃ R : Fin m → Term w, (∀ i, Binary (R i)) ∧
+      (∀ i, (R i).u = t.u ∧ (R i).v = t.v ∧ (R i).e = 0) ∧
+      ∀ f : Quad w → ℤ, (∀ i, ∑ x, f x * CylinderTest.read (R i) x = 0) →
+        ∑ x, f x * CylinderTest.read t x = 0
+
+theorem compose {m : ℕ} (child : Plan h m) {P : ℤ → ℤ[X]} {z : ℤ}
+    (repr : ∀ x : ℤ, |x| ≤ 2^s → (P x).eval z = x)
+    (deg : ∀ x : ℤ, |x| ≤ 2^s → (P x).natDegree ≤ d)
+    (bounds : ∀ x : ℤ, |x| ≤ 2^s → ∀ j : Fin (4*d+1), |(P x).eval j.val| ≤ 2^h) :
+    Plan s ((4*d+1)*m) := by
+  intro w t ht
+  have e (j : Fin (4*d+1)) :=
+    child _ (node_fits ht (P := P) (j.val : ℤ) (fun x hx => bounds x hx j))
+  choose Q hb dims out using e
+  let π := (finProdFinEquiv : Fin (4*d+1) × Fin m ≃ Fin ((4*d+1)*m)).symm
+  refine ⟨fun i => Q (π i).1 (π i).2,fun i => hb _ _,fun i => dims _ _,?_⟩
+  intro f hf
+  refine step ht repr deg f fun j => out j f fun b => ?_
+  obtain ⟨i,hi⟩ := π.surjective (j,b)
+  have h := hf i
+  dsimp only at h
+  rw [hi] at h
+  exact h
+
+end PrimeOrb.Toom
+end
+
+#print axioms PrimeOrb.Toom.test_degree
+#print axioms PrimeOrb.Toom.step
+#print axioms PrimeOrb.Toom.compose

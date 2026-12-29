@@ -1,0 +1,76 @@
+import PrimeOrbFlowSquare29
+
+/-!
+# Exact four-site width records
+
+The width equations admit arbitrary budgeted chunk schedules.  This
+classifies cost functionals only.  A realization by local tables with
+prescribed values or height would be a separate assertion.
+-/
+noncomputable section
+namespace PrimeOrb.Flow
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
+variable {k w d u v n : ℕ} {X : Space} {V : Web 4 X}
+
+theorem make (hw : d+n*k = w) (hb : u+v ≤ n*k) :
+    Flow k (start w) (profile u v d) := by
+  induction n generalizing u v d with
+  | zero =>
+    rw [zero_mul] at hb hw
+    have : u = 0 := by omega
+    have : v = 0 := by omega
+    have : d = w := by omega
+    subst u v d
+    have e : profile 0 0 w = start w := by
+      funext f
+      simp [profile,start]
+    rw [e]
+    exact .refl _
+  | succ n ih =>
+    let r := min u k
+    let s := min v (k-r)
+    have small : r+s ≤ k := by unfold s r; omega
+    have hr : r ≤ u := min_le_left ..
+    have hs : s ≤ v := min_le_left ..
+    rw [Nat.succ_mul] at hw hb
+    have cash : (u-r)+(v-s) ≤ n*k := by unfold s r; omega
+    have prev := ih (u := u-r) (v := v-s) (d := d+k) (by omega) cash
+    refine step prev square r s small (fun f => ?_)
+    unfold profile
+    rw [add_mul, Nat.sub_mul,Nat.sub_mul]
+    have := Nat.mul_le_mul_right (square.horiz f) hr
+    have := Nat.mul_le_mul_right (square.vert f) hs
+    omega
+
+theorem exact_profile :
+    Flow k (start w) V.cost ↔
+      ∃ n u v d : ℕ, d+n*k = w ∧ u+v ≤ n*k ∧ V.cost = profile u v d := by
+  refine ⟨normal,?_⟩
+  rintro ⟨n,u,v,d,h,b,e⟩
+  rw [e]
+  exact make h b
+
+theorem exact_residue (hk : 0 < k) :
+    Flow k (start w) V.cost ∧ Noncrossing (V.Fat k) ↔
+      ∃ u v : ℕ, u+v+w%k ≤ w ∧ V.cost = profile u v (w%k) := by
+  refine ⟨fun h => residue h.1 h.2,?_⟩
+  rintro ⟨u,v,b,e⟩
+  have hd : w%k+(w/k)*k = w := by rw [mul_comm (w/k),Nat.mod_add_div]
+  refine ⟨exact_profile.mpr ⟨w/k,u,v,w%k,hd,by omega,e⟩,?_⟩
+  rintro a b c d ha hb hc ⟨r,ra,rc,large⟩ ⟨s,_,se,_⟩
+  have ub := s.lt
+  have t : r = square.e13 := by
+    apply Edge.ext
+    · change r.src = 0
+      omega
+    · change r.tgt = 2
+      omega
+  rw [t,(values e).2.2.2.2.1] at large
+  exact (Nat.mod_lt w hk).not_ge large
+
+end PrimeOrb.Flow
+end
+
+#print axioms PrimeOrb.Flow.make
+#print axioms PrimeOrb.Flow.exact_profile
+#print axioms PrimeOrb.Flow.exact_residue

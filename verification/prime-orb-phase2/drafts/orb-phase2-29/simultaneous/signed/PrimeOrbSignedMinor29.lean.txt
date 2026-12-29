@@ -1,0 +1,255 @@
+import PrimeOrbSignedGrid29
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+/-! Rank retained when one block of variables of an affine pencil is restricted
+to a finite grid. No lower bound on the characteristic is required. -/
+
+noncomputable section
+namespace PrimeOrb.SignedGrid
+
+open MvPolynomial
+variable {K : Type*} [Field K] {n : ℕ} {I J : Type*}
+
+private def wt (d : Fin n →₀ ℕ) := d.sum fun _ t => t
+
+private lemma wt_add (d e : Fin n →₀ ℕ) : wt (d + e) = wt d + wt e :=
+  Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
+
+private lemma wt_pos {d : Fin n →₀ ℕ} (hd : d ≠ 0) : 1 ≤ wt d := by
+  apply Nat.pos_of_ne_zero
+  intro h
+  apply hd
+  rw [wt, Finsupp.sum_fintype _ _ (fun _ => rfl), Finset.sum_eq_zero_iff] at h
+  ext i
+  exact h i (Finset.mem_univ _)
+
+private lemma prod_band (p : I → MvPolynomial (Fin n) K) (l u : I → ℕ)
+    (hb : ∀ i d, d ∈ (p i).support → l i ≤ wt d ∧ wt d ≤ u i)
+    (s : Finset I) (d : Fin n →₀ ℕ) (hd : d ∈ (∏ i ∈ s, p i).support) :
+    (∑ i ∈ s, l i) ≤ wt d ∧ wt d ≤ ∑ i ∈ s, u i := by
+  classical
+  induction s using Finset.induction_on generalizing d with
+  | empty =>
+    rw [Finset.prod_empty, MvPolynomial.support_one, Finset.mem_singleton] at hd
+    simp [hd, wt]
+  | @insert i s hi ih =>
+    rw [Finset.prod_insert hi] at hd
+    obtain ⟨a, ha, b, hb', rfl⟩ := Finset.mem_add.mp (MvPolynomial.support_mul _ _ hd)
+    rw [Finset.sum_insert hi, Finset.sum_insert hi, wt_add]
+    exact ⟨Nat.add_le_add (hb i _ ha).1 (ih _ hb').1,
+      Nat.add_le_add (hb i _ ha).2 (ih _ hb').2⟩
+
+private lemma det_band [Fintype I] [DecidableEq I]
+    (p : Matrix I I (MvPolynomial (Fin n) K)) (l u : I → ℕ)
+    (hb : ∀ i j d, d ∈ (p i j).support → l j ≤ wt d ∧ wt d ≤ u j)
+    (d : Fin n →₀ ℕ) (hd : p.det.coeff d ≠ 0) :
+    (∑ i, l i) ≤ wt d ∧ wt d ≤ ∑ i, u i := by
+  classical
+  by_contra hf
+  apply hd
+  rw [Matrix.det_apply, MvPolynomial.coeff_sum]
+  apply Finset.sum_eq_zero
+  intro σ _
+  have hz : (∏ i, p (σ i) i).coeff d = 0 := by
+    by_contra hn
+    exact hf (prod_band (fun i => p (σ i) i) l u (fun i => hb (σ i) i) _ _
+      (MvPolynomial.mem_support_iff.mpr hn))
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs
+  · rw [hs, one_smul, hz]
+  · rw [hs, Units.neg_smul, one_smul]
+    simp [hz]
+
+private lemma det_degree [Fintype I] [DecidableEq I]
+    (p : Matrix I I (MvPolynomial (Fin n) K)) (h : ∀ i j, (p i j).totalDegree ≤ 1) :
+    p.det.totalDegree ≤ Fintype.card I := by
+  apply Finset.sup_le
+  intro d hd
+  have hb := det_band p (fun _ => 0) (fun _ => 1)
+    (fun i j _ hm => ⟨Nat.zero_le _, (le_totalDegree hm).trans (h i j)⟩)
+    d (mem_support_iff.mp hd)
+  simpa [wt] using hb.2
+
+private lemma wt_of_zero {p : MvPolynomial (Fin n) K} (hp : constantCoeff p = 0)
+    {d : Fin n →₀ ℕ} (hd : d ∈ p.support) : 1 ≤ wt d := by
+  apply wt_pos
+  rintro rfl
+  exact mem_support_iff.mp hd hp
+
+lemma constant_shift (a : Fin n → K) (p : MvPolynomial (Fin n) K) :
+    constantCoeff (shift a p) = eval a p := by
+  induction p using MvPolynomial.induction_on with
+  | C r => simp
+  | add p q hp hq => simp only [map_add, hp, hq]
+  | mul_X p i hp => simp [hp]
+
+/-- Each nonzero Taylor term of the determinant costs at least the rank deficit. -/
+theorem deficit [Fintype I] [DecidableEq I]
+    (p : Matrix I I (MvPolynomial (Fin n) K))
+    (a : Fin n → K) (d : Fin n →₀ ℕ) (hd : (shift a p.det).coeff d ≠ 0) :
+    Fintype.card I - (p.map (eval a)).rank ≤ (d.sum fun _ t => t) := by
+  classical
+  let M := p.map (eval a)
+  obtain ⟨V, U, e, hV, hU, h⟩ := M.exists_rank_normal_form
+  let c : K →+* MvPolynomial (Fin n) K := C
+  let q := V.map c * p.map (shift a) * U.map c
+  have eq : q.map constantCoeff = V * M * U := by
+    have h1 : (V.map c).map constantCoeff = V := by ext i j; simp [c]
+    have h2 : (U.map c).map constantCoeff = U := by ext i j; simp [c]
+    have h3 : (p.map (shift a)).map constantCoeff = M := by ext i j; simp [M, constant_shift]
+    dsimp only [q]
+    rw [Matrix.map_mul, Matrix.map_mul, h1, h2, h3]
+  have hn : q.det.coeff d ≠ 0 := by
+    have he : q.det = C (V.det * U.det) * (shift a p.det) := by
+      dsimp only [q, c]
+      rw [Matrix.det_mul, Matrix.det_mul, map_mul, RingHom.map_det, RingHom.map_det,
+        RingHom.map_det, mul_right_comm]
+      rfl
+    rw [he, MvPolynomial.coeff_C_mul]
+    exact mul_ne_zero (mul_ne_zero ((Matrix.isUnit_iff_isUnit_det _).mp hV).ne_zero
+      ((Matrix.isUnit_iff_isUnit_det _).mp hU).ne_zero) hd
+  let b : Fin M.rank ⊕ Fin (Fintype.card I - M.rank) → ℕ :=
+    Sum.elim (fun _ => 0) (fun _ => 1)
+  have low (i j : I) (x : Fin n →₀ ℕ) (hx : x ∈ (q i j).support) : b (e j) ≤ wt x := by
+    cases hj : e j with
+    | inl k => exact Nat.zero_le _
+    | inr k =>
+      change 1 ≤ wt x
+      apply wt_of_zero _ hx
+      change (q.map constantCoeff) i j = 0
+      rw [eq, h, Matrix.submatrix_apply, hj]
+      cases e i <;> simp
+  have ht := (det_band q (fun j => b (e j)) (fun j => ∑ i, (q i j).totalDegree)
+    (fun i j x hx => ⟨low i j x hx, (le_totalDegree hx).trans
+      (Finset.single_le_sum (f := fun i => (q i j).totalDegree)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))⟩) d hn).1
+  rw [e.sum_comp b, Fintype.sum_sum_type] at ht
+  simpa [b, wt, M] using ht
+
+private lemma select_columns [Fintype I] (M : Matrix I J K) {r : ℕ} (hr : M.rank = r) :
+    ∃ c : Fin r → J, LinearIndependent K (M.submatrix id c).col := by
+  classical
+  obtain ⟨L, b, _, sp, li⟩ := exists_linearIndependent' K M.col
+  letI : Finite L := li.finite
+  letI : Fintype L := Fintype.ofFinite _
+  have card : Fintype.card L = r := by
+    rw [← finrank_span_eq_card li, sp, Matrix.finrank_span_range_col, hr]
+  let e := (Fintype.equivFinOfCardEq card).symm
+  exact ⟨b ∘ e, li.comp e e.injective⟩
+
+private lemma minor [Fintype I] [Fintype J] (M : Matrix I J K) :
+    ∃ (a : Fin M.rank → I) (b : Fin M.rank → J), (M.submatrix a b).det ≠ 0 := by
+  classical
+  obtain ⟨b, hb⟩ := select_columns M rfl
+  let B := M.submatrix id b
+  have he : B.rank = M.rank := by
+    rw [← Matrix.finrank_span_range_col]
+    exact (finrank_span_eq_card hb).trans (Fintype.card_fin _)
+  obtain ⟨a, ha⟩ := select_columns B.transpose ((Matrix.rank_transpose B).trans he)
+  have li : LinearIndependent K (M.submatrix a b).row := ha
+  exact ⟨a, b, ((Matrix.isUnit_iff_isUnit_det _).mp
+    (Matrix.linearIndependent_row_iff_isUnit.mp li)).ne_zero⟩
+
+/-- The grid retains a fraction at least `1 - 1 / S.card` of the initial matrix rank.
+The output matrix may be rectangular, with no dimension or coefficient bound. -/
+theorem one [Fintype I] [Fintype J] (S : Finset K) (hS : S.Nonempty)
+    (p : Matrix I J (MvPolynomial (Fin n) K)) (h : ∀ i j, (p i j).totalDegree ≤ 1)
+    (x : Fin n → K) :
+    ∃ a : Fin n → K, (∀ i, a i ∈ S) ∧
+      (S.card - 1) * (p.map (eval x)).rank ≤ S.card * (p.map (eval a)).rank := by
+  classical
+  let T := p.map (eval x)
+  obtain ⟨r, c, hminor⟩ := minor T
+  let B := p.submatrix r c
+  have hb : B.det ≠ 0 := by
+    intro hz
+    apply hminor
+    change ((eval x).mapMatrix B).det = 0
+    rw [← RingHom.map_det, hz, map_zero]
+  have deg := det_degree B (fun i j => h (r i) (c j))
+  rw [Fintype.card_fin] at deg
+  obtain ⟨a, ha, d, hd, he⟩ := small S hS B.det hb
+  refine ⟨a, ha, ?_⟩
+  have loss := deficit B a d hd
+  rw [Fintype.card_fin] at loss
+  have loss' : S.card * (T.rank - (B.map (eval a)).rank) ≤ T.rank :=
+    (Nat.mul_le_mul_left _ loss).trans (he.trans deg)
+  have sub : (B.map (eval a)).rank ≤ (p.map (eval a)).rank :=
+    Matrix.rank_submatrix_le _ r c
+  rw [Nat.mul_sub] at loss'
+  rw [Nat.sub_mul, Nat.one_mul]
+  have hsub := Nat.mul_le_mul_left S.card sub
+  change S.card * T.rank - T.rank ≤ _
+  omega
+
+/-- A function of a finite table is affine in its entries, expressed by degree-one
+polynomial coordinates after one fixed enumeration of the entries. -/
+def Pencil {A : Type*} [Fintype A] (f : (A → K) → Matrix I J K) : Prop :=
+  ∃ p : Matrix I J (MvPolynomial (Fin (Fintype.card A)) K),
+    (∀ i j, (p i j).totalDegree ≤ 1) ∧
+    ∀ x : A → K, f x = p.map (eval (x ∘ (Fintype.equivFin A).symm))
+
+theorem Pencil.affine {A : Type*} [Fintype A]
+    (L : (A → K) →ₗ[K] Matrix I J K) (B : Matrix I J K) :
+    Pencil (fun x => B + L x) := by
+  classical
+  let e := Fintype.equivFin A
+  let E (a : A) := L (fun b => if a = b then 1 else 0)
+  let p : Matrix I J (MvPolynomial (Fin (Fintype.card A)) K) :=
+    Matrix.of fun i j => C (B i j) + ∑ a, X (e a) * C (E a i j)
+  refine ⟨p, ?_, ?_⟩
+  · intro i j
+    apply (totalDegree_add _ _).trans
+    apply max_le
+    · simp
+    · apply totalDegree_finsetSum_le
+      intro a _
+      exact (totalDegree_mul _ _).trans (by simp)
+  · intro x
+    rw [LinearMap.pi_apply_eq_sum_univ L x]
+    ext i j
+    simp [p, E, e, Matrix.sum_apply, Function.comp_def]
+
+theorem Pencil.linear {A : Type*} [Fintype A] (L : (A → K) →ₗ[K] Matrix I J K) :
+    Pencil (fun x => L x) := by
+  simpa using Pencil.affine L 0
+
+def Signed {A : Type*} (x : A → ℚ) : Prop := ∀ i, x i ∈ ({-1, 0, 1} : Finset ℚ)
+
+theorem sign_block {A : Type*} [Fintype A] [Fintype I] [Fintype J]
+    {f : (A → ℚ) → Matrix I J ℚ} (hf : Pencil f) (x : A → ℚ) :
+    ∃ y, Signed y ∧ 2 * (f x).rank ≤ 3 * (f y).rank := by
+  obtain ⟨p, h, e⟩ := hf
+  let S : Finset ℚ := {-1, 0, 1}
+  have hcard : S.card = 3 := by decide
+  obtain ⟨a, ha, hb⟩ := one S (Finset.card_pos.mp (by omega)) p h
+    (x ∘ (Fintype.equivFin A).symm)
+  refine ⟨a ∘ Fintype.equivFin A, fun i => ha _, ?_⟩
+  rw [e, e]
+  have he : (a ∘ Fintype.equivFin A) ∘ (Fintype.equivFin A).symm = a := by
+    funext i
+    simp
+  rw [he]
+  rw [hcard] at hb
+  exact hb
+
+/-- Four independent blocks can all be signed at constant cost. Several independent
+tables in a single block are allowed, as in a vertical stack of readings. -/
+theorem four {A B C D : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype D]
+    [Fintype I] [Fintype J]
+    (f : (A → ℚ) → (B → ℚ) → (C → ℚ) → (D → ℚ) → Matrix I J ℚ)
+    (ha : ∀ b c d, Pencil (fun a => f a b c d))
+    (hb : ∀ a c d, Pencil (fun b => f a b c d))
+    (hc : ∀ a b d, Pencil (fun c => f a b c d))
+    (hd : ∀ a b c, Pencil (fun d => f a b c d))
+    (a : A → ℚ) (b : B → ℚ) (c : C → ℚ) (d : D → ℚ) :
+    ∃ a' b' c' d', Signed a' ∧ Signed b' ∧ Signed c' ∧ Signed d' ∧
+      16 * (f a b c d).rank ≤ 81 * (f a' b' c' d').rank := by
+  obtain ⟨a', sa, h1⟩ := sign_block (ha b c d) a
+  obtain ⟨b', sb, h2⟩ := sign_block (hb a' c d) b
+  obtain ⟨c', sc, h3⟩ := sign_block (hc a' b' d) c
+  obtain ⟨d', sd, h4⟩ := sign_block (hd a' b' c') d
+  exact ⟨a', b', c', d', sa, sb, sc, sd, by omega⟩
+
+end PrimeOrb.SignedGrid
+

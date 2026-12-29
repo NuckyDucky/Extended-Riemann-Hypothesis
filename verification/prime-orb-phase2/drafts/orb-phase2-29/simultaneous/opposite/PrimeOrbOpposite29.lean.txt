@@ -1,0 +1,182 @@
+import PrimeOrbRawRank29
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+/-!
+# Opposite pairs in a saturated crossing
+
+The two adjacent product matrices are square at saturation. Interchanging
+their order recovers the product of the two opposite contractions with a
+permutation of its four free indices. No positivity assumption is used.
+-/
+noncomputable section
+namespace PrimeOrb.Opposite
+
+open PrimeOrb.RawWitness Finset
+
+abbrev Tensor (L F : Type) := L → L → L → F
+
+variable {L F : Type}
+
+/-- Rows `(i,t)`, columns `(j,s)`. -/
+def left (M : Matrix (L × L) (L × L) F) : Matrix (L × L) (L × L) F :=
+  Matrix.of fun p q => M (p.1, q.1) (p.2, q.2)
+
+/-- Rows `(i,s)`, columns `(j,t)`. This includes the transpose. -/
+def right (M : Matrix (L × L) (L × L) F) : Matrix (L × L) (L × L) F :=
+  Matrix.of fun p q => M (q.2, p.2) (p.1, q.1)
+
+section TensorPairs
+
+variable [Fintype L] [Field F] (A D C E : Tensor L F)
+
+def cross13 (A C : Tensor L F) : Matrix (L × L) (L × L) F :=
+  Matrix.of fun p q => ∑ a, A a p.1 q.1 * C a p.2 q.2
+
+def cross24 (D E : Tensor L F) : Matrix (L × L) (L × L) F :=
+  Matrix.of fun p q => ∑ b, D b q.1 p.2 * E b q.2 p.1
+
+def forward (A D : Tensor L F) : Matrix (L × L) (L × L) F :=
+  Matrix.of fun p q => ∑ i, A p.1 i q.2 * D p.2 i q.1
+
+def back (C E : Tensor L F) : Matrix (L × L) (L × L) F :=
+  Matrix.of fun p q => ∑ j, C q.1 j p.1 * E q.2 j p.2
+
+private theorem distribute (f g : L → F) :
+    (∑ j, f j) * (∑ i, g i) = ∑ p : L × L, f p.2 * g p.1 := by
+  rw [Fintype.sum_prod_type, mul_sum]
+  exact sum_congr rfl fun i _ => sum_mul _ _ _
+
+theorem exchange (t s u v : L) :
+    (cross24 D E * cross13 A C) (t,s) (u,v) =
+    (back C E * forward A D) (v,t) (s,u) := by
+  simp only [Matrix.mul_apply, cross24, cross13, back, forward, Matrix.of_apply, distribute]
+  rw [sum_comm]
+  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ac_rfl
+
+variable [DecidableEq L]
+
+/-- Completeness of the adjacent products is equivalent to inversion of the
+two opposite pairs over the same field. -/
+theorem adjacent_iff :
+    forward A D * back C E = 1 ↔ cross13 A C * cross24 D E = 1 := by
+  rw [mul_eq_one_comm, mul_eq_one_comm (a := cross13 A C)]
+  constructor
+  · intro h
+    apply Matrix.ext
+    rintro ⟨t,s⟩ ⟨u,v⟩
+    rw [exchange, h]
+    simp only [Matrix.one_apply, Prod.mk.injEq, eq_comm (a := v) (b := s), and_comm]
+  · intro h
+    apply Matrix.ext
+    rintro ⟨v,t⟩ ⟨s,u⟩
+    rw [← exchange, h]
+    simp only [Matrix.one_apply, Prod.mk.injEq, eq_comm (a := v) (b := s), and_comm]
+
+omit [DecidableEq L] in
+theorem rank_left : (left (cross13 A C)).rank ≤ Fintype.card L := by
+  let X : Matrix (L × L) L F := Matrix.of fun p a => A a p.1 p.2
+  let Y : Matrix L (L × L) F := Matrix.of fun a q => C a q.1 q.2
+  have h : left (cross13 A C) = X * Y := rfl
+  rw [h]
+  exact (Matrix.rank_mul_le_left X Y).trans (Matrix.rank_le_card_width X)
+
+omit [DecidableEq L] in
+theorem rank_right : (right (cross24 D E)).rank ≤ Fintype.card L := by
+  let X : Matrix (L × L) L F := Matrix.of fun p a => D a p.1 p.2
+  let Y : Matrix L (L × L) F := Matrix.of fun a q => E a q.1 q.2
+  have h : right (cross24 D E) = X * Y := rfl
+  rw [h]
+  exact (Matrix.rank_mul_le_left X Y).trans (Matrix.rank_le_card_width X)
+
+end TensorPairs
+
+variable (F) [Field F] {k : ℕ}
+
+/-- Use the two width equalities to regard an integer table as a tensor. -/
+def liftTable {u v : ℕ} (A : Table k u v) (hu : u = k) (hv : v = k) :
+    Tensor (Label k) F := fun x i s =>
+  (A x (Fin.cast (congrArg (fun n : ℕ => 2^n) hu.symm) i)
+       (Fin.cast (congrArg (fun n : ℕ => 2^n) hv.symm) s) : F)
+
+def K (t : Raw k) (hu : t.u = k) (hv : t.v = k) : Matrix (Pair k) (Pair k) F :=
+  cross13 (liftTable F t.t₁ hu hv) (liftTable F t.t₃ hu hv)
+
+def B (t : Raw k) (hu : t.u = k) (hv : t.v = k) : Matrix (Pair k) (Pair k) F :=
+  cross24 (liftTable F t.t₂ hu hv) (liftTable F t.t₄ hu hv)
+
+theorem K_apply (t : Raw k) (hu : t.u = k) (hv : t.v = k) (i j x y : Label k) :
+    K F t hu hv (i,j) (x,y) = ∑ a, liftTable F t.t₁ hu hv a i x *
+                                      liftTable F t.t₃ hu hv a j y := rfl
+
+theorem B_apply (t : Raw k) (hu : t.u = k) (hv : t.v = k) (x y i j : Label k) :
+    B F t hu hv (x,y) (i,j) = ∑ b, liftTable F t.t₂ hu hv b i y *
+                                      liftTable F t.t₄ hu hv b j x := rfl
+
+private theorem adjacent (t : Raw k) (hu : t.u = k) (hv : t.v = k)
+    (h : ∀ q, read t q = target q) :
+    forward (liftTable F t.t₁ hu hv) (liftTable F t.t₂ hu hv) *
+      back (liftTable F t.t₃ hu hv) (liftTable F t.t₄ hu hv) = 1 := by
+  rcases t with ⟨u,v,A,D,C,E⟩
+  change u = k at hu
+  change v = k at hv
+  subst u
+  subst v
+  apply Matrix.ext
+  rintro ⟨x,y⟩ ⟨z,w⟩
+  have e : (read (Raw.mk k k A D C E) ((x,y),(z,w)) : F) =
+      if (x,y) = (z,w) then 1 else 0 := by
+    rw [h]
+    simp only [target, Prod.mk.injEq]
+    by_cases hc : x = z ∧ y = w <;> simp [hc]
+  rw [Matrix.one_apply, ← e, Matrix.mul_apply, read]
+  simp only [forward, back, Matrix.of_apply, liftTable, Fin.cast_eq_self,
+    Int.cast_sum, Int.cast_mul, Fintype.sum_prod_type]
+  have swap (f : Label k → Label k → Label k → Label k → F) :
+      (∑ i, ∑ j, ∑ a, ∑ b, f i j a b) = ∑ a, ∑ b, ∑ i, ∑ j, f i j a b := by
+    have c : (∑ p : Pair k, ∑ q : Pair k, f p.1 p.2 q.1 q.2) =
+        ∑ q : Pair k, ∑ p : Pair k, f p.1 p.2 q.1 q.2 := sum_comm
+    simpa only [Fintype.sum_prod_type] using c
+  rw [swap]
+  refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
+  rw [sum_mul]
+  refine sum_congr rfl fun i _ => ?_
+  rw [mul_sum]
+  exact sum_congr rfl fun j _ => (mul_assoc _ _ _).symm
+
+theorem matrices (t : Raw k) (hu : t.u = k) (hv : t.v = k)
+    (h : ∀ q, read t q = target q) :
+    K F t hu hv * B F t hu hv = 1 ∧ B F t hu hv * K F t hu hv = 1 ∧
+    (left (K F t hu hv)).rank ≤ 2^k ∧ (right (B F t hu hv)).rank ≤ 2^k := by
+  have e : K F t hu hv * B F t hu hv = 1 :=
+    (adjacent_iff _ _ _ _).mp (adjacent F t hu hv h)
+  refine ⟨e, mul_eq_one_comm.mp e, ?_, ?_⟩
+  · exact (rank_left (liftTable F t.t₁ hu hv) (liftTable F t.t₃ hu hv)).trans
+      (Fintype.card_fin _).le
+  · exact (rank_right (liftTable F t.t₂ hu hv) (liftTable F t.t₄ hu hv)).trans
+      (Fintype.card_fin _).le
+
+theorem inverse (t : Raw k) (hu : t.u = k) (hv : t.v = k)
+    (h : ∀ q, read t q = target q) :
+    (K F t hu hv)⁻¹ = B F t hu hv :=
+  Matrix.inv_eq_right_inv (matrices F t hu hv h).1
+
+theorem saturated (t : Raw k) (hu : t.u = k) (hv : t.v = k)
+    (h : ∀ q, read t q = target q) :
+    ∃ M P : Matrix (Pair k) (Pair k) F, M * P = 1 ∧ P * M = 1 ∧
+      (left M).rank ≤ 2^k ∧ (right P).rank ≤ 2^k :=
+  ⟨K F t hu hv, B F t hu hv, matrices F t hu hv h⟩
+
+theorem tight (t : Raw k) (hw : t.u + t.v ≤ 2*k) (h : ∀ q, read t q = target q) :
+    ∃ M P : Matrix (Pair k) (Pair k) F, M * P = 1 ∧ P * M = 1 ∧
+      (left M).rank ≤ 2^k ∧ (right P).rank ≤ 2^k := by
+  obtain ⟨hu, hv⟩ := exact_widths t h
+  exact saturated F t (by omega) (by omega) h
+
+end PrimeOrb.Opposite
+
+#print axioms PrimeOrb.Opposite.adjacent_iff
+#print axioms PrimeOrb.Opposite.matrices
+#print axioms PrimeOrb.Opposite.inverse
+#print axioms PrimeOrb.Opposite.saturated
+#print axioms PrimeOrb.Opposite.tight
+

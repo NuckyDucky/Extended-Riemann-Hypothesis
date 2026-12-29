@@ -1,0 +1,110 @@
+import LibrarianHelixSamples29
+
+/-! Complete finite list and explicit twelve-visit schedule at dimension 4. -/
+namespace FieldTarget.CylinderThesis.Ellipse.Corners.Census.Faults29
+
+def models4 : Fin 60 → Sample 4 :=
+  ![⟨![1,1,1,1],1,6,false⟩,
+    ⟨![1,1,1,1],3,2,false⟩,
+    ⟨![1,1,1,1],3,2,true⟩,
+    ⟨![1,1,1,1],6,1,true⟩,
+    ⟨![1,1,1,2],1,3,false⟩,
+    ⟨![1,1,1,2],3,1,false⟩,
+    ⟨![1,1,1,2],3,1,true⟩,
+    ⟨![1,1,1,3],1,2,false⟩,
+    ⟨![1,1,1,3],1,2,true⟩,
+    ⟨![1,1,1,3],2,1,true⟩,
+    ⟨![1,1,1,6],1,1,false⟩,
+    ⟨![1,1,1,6],1,1,true⟩,
+    ⟨![1,1,2,1],1,3,false⟩,
+    ⟨![1,1,2,1],3,1,false⟩,
+    ⟨![1,1,2,1],3,1,true⟩,
+    ⟨![1,1,2,3],1,1,false⟩,
+    ⟨![1,1,2,3],1,1,true⟩,
+    ⟨![1,1,3,1],1,2,false⟩,
+    ⟨![1,1,3,1],1,2,true⟩,
+    ⟨![1,1,3,1],2,1,true⟩,
+    ⟨![1,1,3,2],1,1,false⟩,
+    ⟨![1,1,3,2],1,1,true⟩,
+    ⟨![1,1,6,1],1,1,false⟩,
+    ⟨![1,1,6,1],1,1,true⟩,
+    ⟨![1,2,1,1],1,3,false⟩,
+    ⟨![1,2,1,1],3,1,false⟩,
+    ⟨![1,2,1,1],3,1,true⟩,
+    ⟨![1,2,1,3],1,1,false⟩,
+    ⟨![1,2,1,3],1,1,true⟩,
+    ⟨![1,2,3,1],1,1,false⟩,
+    ⟨![1,2,3,1],1,1,true⟩,
+    ⟨![1,3,1,1],1,2,false⟩,
+    ⟨![1,3,1,1],1,2,true⟩,
+    ⟨![1,3,1,1],2,1,true⟩,
+    ⟨![1,3,1,2],1,1,false⟩,
+    ⟨![1,3,1,2],1,1,true⟩,
+    ⟨![1,3,2,1],1,1,false⟩,
+    ⟨![1,3,2,1],1,1,true⟩,
+    ⟨![1,6,1,1],1,1,false⟩,
+    ⟨![1,6,1,1],1,1,true⟩,
+    ⟨![2,1,1,1],1,3,false⟩,
+    ⟨![2,1,1,1],3,1,false⟩,
+    ⟨![2,1,1,1],3,1,true⟩,
+    ⟨![2,1,1,3],1,1,false⟩,
+    ⟨![2,1,1,3],1,1,true⟩,
+    ⟨![2,1,3,1],1,1,false⟩,
+    ⟨![2,1,3,1],1,1,true⟩,
+    ⟨![2,3,1,1],1,1,false⟩,
+    ⟨![2,3,1,1],1,1,true⟩,
+    ⟨![3,1,1,1],1,2,false⟩,
+    ⟨![3,1,1,1],1,2,true⟩,
+    ⟨![3,1,1,1],2,1,true⟩,
+    ⟨![3,1,1,2],1,1,false⟩,
+    ⟨![3,1,1,2],1,1,true⟩,
+    ⟨![3,1,2,1],1,1,false⟩,
+    ⟨![3,1,2,1],1,1,true⟩,
+    ⟨![3,2,1,1],1,1,false⟩,
+    ⟨![3,2,1,1],1,1,true⟩,
+    ⟨![6,1,1,1],1,1,false⟩,
+    ⟨![6,1,1,1],1,1,true⟩]
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 3000 in
+theorem complete4 : complete models4 := by
+  have certificate : ∀ a0 a1 a2 a3 j k : Fin 4, ∀ a : Bool,
+      let r : Sample 4 := ⟨![digit6 a0,digit6 a1,digit6 a2,digit6 a3],digit6 j,digit6 k,a⟩
+      valid r → ∃ i, equivalent r (models4 i) := by decide +kernel
+  rintro ⟨x,b,c,a⟩ h
+  obtain ⟨hx,⟨j,hj⟩,⟨k,hk⟩⟩ := digits_valid _ h
+  change digit6 j = b at hj
+  change digit6 k = c at hk
+  obtain ⟨a0,he0⟩ := hx 0
+  obtain ⟨a1,he1⟩ := hx 1
+  obtain ⟨a2,he2⟩ := hx 2
+  obtain ⟨a3,he3⟩ := hx 3
+  have he : x = ![digit6 a0,digit6 a1,digit6 a2,digit6 a3] := by
+    funext i
+    fin_cases i
+    · exact he0.symm
+    · exact he1.symm
+    · exact he2.symm
+    · exact he3.symm
+  subst x
+  subst b
+  subst c
+  exact certificate a0 a1 a2 a3 j k a h
+
+#print axioms complete4
+
+def plan4 : Fin 12 → Fin 4 → ℕ :=
+  ![![1,1,3,3],![1,3,1,3],![1,3,3,1],![3,1,1,3],![3,1,3,1],![3,3,1,1],![1,1,3,3],![1,3,1,3],![1,3,3,1],![3,1,1,3],![3,1,3,1],![3,3,1,1]]
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 3000 in
+theorem attained4 : Attained 4 4 3 := by
+  exact ⟨60,models4,plan4,complete4,by decide +kernel,by decide +kernel⟩
+
+theorem upper4 {ps : List ℕ} (hi : independent ps) (hd : ps.length = 4) :
+    BoundedPlan ps 4 3 :=
+  bounded_of_attained hi (by rw [hd]; exact attained4)
+
+#print axioms attained4
+#print axioms upper4
+end FieldTarget.CylinderThesis.Ellipse.Corners.Census.Faults29

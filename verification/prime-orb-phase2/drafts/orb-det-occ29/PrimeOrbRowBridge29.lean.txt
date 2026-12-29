@@ -1,0 +1,137 @@
+import PrimeOrbRowPeak29
+
+/-! Once the two endpoint splittings are paid, monotone peak sizes force
+the split exactly through the auxiliary middle width. -/
+noncomputable section
+namespace PrimeOrb.RowPeak
+open Sides Ordered Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+attribute [local instance 2000] instDecidableEqFin
+set_option linter.concreteInstances false
+set_option maxHeartbeats 2500000
+set_option maxRecDepth 6500
+variable {w r i : ℕ}
+
+theorem middle {S : Finset (Fin (r+1))} (hw : 5 ≤ w) (t : Fin r → Term w)
+    (ht : ∀ j, Binary (t j)) (hi : i = w/2) (p : Split (padded t) S i 5) :
+    Separates 33 t := by
+  have hz : ∀ j, padded t j ≤ w := by
+    intro j
+    cases j using Fin.cases with
+    | zero => change w/2 ≤ w; omega
+    | succ j =>
+      simp only [padded,Fin.cases_succ]
+      have := (t j).width
+      omega
+  have bound (m : ℕ) : 480*(4^i + ∑ j, rows (t j) m) ≤
+      672 * 4^i + tri m * (672*4^(w-(i+1))) := by
+    have rate := Ordered.total p hw (by omega) hz m
+    have zero : fee w m i (padded t 0) = 4^i := by
+      change fee w m i (w/2) = _
+      simp [fee,hi]
+    rw [Fin.sum_univ_succ,zero] at rate
+    have cost (j : Fin r) : rows (t j) m ≤ fee w m i (padded t j.succ) := by
+      simp only [padded,Fin.cases_succ]
+      exact pays_rows _ _ le_rfl (t j).width _ _
+    exact (Nat.mul_le_mul_left _ (Nat.add_le_add_left
+      (sum_le_sum (fun j _ => cost j)) _)).trans rate
+  have eq : (4:ℕ)^i = 2^(2*i) := by rw [pow_mul]; rfl
+  by_cases even : w = 2*i
+  · have x : (2:ℕ)^w = 4^i := by rw [eq,even]
+    have y : (4:ℕ)^(w-(i+1))*4 = 4^i := by
+      rw [← pow_succ,show w-(i+1)+1 = i by omega]
+    have b := bound 2
+    rw [show tri 2 = 3 by decide] at b
+    exact binary (by omega) (show 2 ≤ 2^w by
+      simpa using Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (by omega : 1 ≤ w))
+      (by decide) t ht (by decide) (by omega)
+  have x : (2:ℕ)^w = 4^i*2 := by rw [eq,← pow_succ,show 2*i+1=w by omega]
+  have b := bound 1
+  rw [show tri 1 = 1 by decide,show w-(i+1) = i by omega] at b
+  exact binary (by omega) (show 1 ≤ 2^w from Nat.succ_le_of_lt (by positivity))
+    (by decide) t ht (by decide) (by omega)
+
+def EndCase (w : ℕ) : Prop :=
+  ∀ (t : Fin (w+2) → Term w), (∀ j, Binary (t j)) →
+    ∀ z : Fin (w+2+1) → ℕ, (∀ j, z j ≤ w) →
+    (2*z 0 ≤ w+1 ∧ w ≤ 2*z 0+1) →
+    (∀ j, (t j).v ≤ z j.succ) → (∀ j, (t j).u+z j.succ ≤ w) →
+    ∀ S : Finset (Fin (w+2+1)), S.card = 3 → Split z S 2 5 → Separates 33 t
+
+theorem by_ends (hw : 13 ≤ w) (ends : EndCase w) (t : Fin (w+2) → Term w)
+    (ht : ∀ j, Binary (t j)) : Separates 33 t := by
+  by_contra bad
+  let z := padded t
+  have zero : z 0 = w/2 := rfl
+  have next (j : Fin (w+2)) : z j.succ = (t j).v := by simp [z,padded]
+  have hz : ∀ j, z j ≤ w := by
+    intro j
+    cases j using Fin.cases with
+    | zero => rw [zero]; omega
+    | succ j => rw [next]; have := (t j).width; omega
+  choose P hp using fun n : ℕ => peak (padded t) (2*n+1)
+  let f (n : ℕ) := (8*(P n).card + (2*n+1))/10
+  have spec (n : ℕ) (hn : n+13 ≤ w) :
+      8*(P n).card + (2*n+1) = 10*f n+5 ∧
+      (∃ j, padded t j = f n) ∧ (∃ j, padded t j = f n + 1) := by
+    obtain ⟨i,_,e,q⟩ := all_peaks (by omega) t ht bad (by omega) (by omega) (hp n)
+    have eq : f n = i := by unfold f; omega
+    rw [eq]
+    exact ⟨e,q⟩
+  have growth (m n : ℕ) (hm : m ≤ n) (hn : n+13 ≤ w) :
+      f m + n ≤ f n + m := by
+    induction n,hm using Nat.le_induction with
+    | base => exact le_rfl
+    | succ n _ ih =>
+      have mono := monotone_card (hp n) (hp (n+1)) (by omega)
+      have e := (spec n (by omega)).1
+      have e' := (spec (n+1) hn).1
+      have lower := ih (by omega)
+      omega
+  have left : 6 ≤ f 0 := by
+    have e := (spec 0 (by omega)).1
+    by_contra small
+    have hit : f 0 = 2 := by omega
+    have h := split_at (hp 0) e (by omega)
+    rw [hit] at h
+    exact bad (ends t ht z hz (by omega) (fun j => (next j).symm.le)
+      (fun j => by rw [next]; exact (t j).width) _ (by omega) h)
+  let k := w-13
+  have right : f k + 7 ≤ w := by
+    have e := (spec k (by unfold k; omega)).1
+    have size : (P k).card ≤ w+2+1 := (card_le_univ _).trans_eq (Fintype.card_fin _)
+    have ek : k+13 = w := by unfold k; omega
+    by_contra high
+    have hit : f k = w-3 := by omega
+    have p := split_at (hp k) e (by omega)
+    have q := Sides.reverse p (by omega : f k < w) hz
+    rw [show w-1-f k = 2 by omega] at q
+    apply bad
+    apply Rectangle.reverse_cut t
+    have hv (j : Fin (w+2)) : (CylinderShop.flip (t j)).v ≤ w-z j.succ := by
+      change (t j).u ≤ w-z j.succ
+      rw [next]
+      have := (t j).width
+      omega
+    have hu (j : Fin (w+2)) : (CylinderShop.flip (t j)).u+(w-z j.succ) ≤ w := by
+      change (t j).v+(w-z j.succ) ≤ w
+      rw [next]
+      have := (t j).width
+      omega
+    have size' : ((P k)ᶜ).card = 3 := by
+      rw [card_compl,Fintype.card_fin]
+      omega
+    exact ends _ (fun j => CylinderShop.flip_binary (ht j)) (fun j => w-z j)
+      (fun _ => Nat.sub_le ..) (by omega) hv hu (P k)ᶜ size' q
+  let n := w/2-6
+  have kn : n ≤ k := by unfold k n; omega
+  have ek : k+13 = w := by unfold k; omega
+  have a := growth 0 n (by omega) (by omega)
+  have b := growth n k kn (by omega)
+  have hit : f n = w/2 := by unfold n at *; omega
+  exact bad (middle (by omega) t ht hit (split_at (hp n) (spec n (by omega)).1 (by omega)))
+
+end PrimeOrb.RowPeak
+end
+#print axioms PrimeOrb.RowPeak.middle
+#print axioms PrimeOrb.RowPeak.by_ends

@@ -1,0 +1,153 @@
+import PrimeOrbToomBase29
+import OrbDigitPolynomial29
+import Mathlib.Data.Nat.Log
+
+/-!
+# Signed binary lifting with a quasi-linear number of terms
+
+For at most 2^g bits per face entry, the cost in list bits is at most
+g + 2 * ceil(log₂ g) + 32.  One mark handles all the replacements at
+once.  The tiling and the modulus play no role in the reduction.
+-/
+noncomputable section
+namespace PrimeOrb.Toom
+open Finset Polynomial FieldTarget FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+open scoped Classical
+set_option linter.concreteInstances false
+set_option maxRecDepth 5000
+set_option maxHeartbeats 2200000
+variable {a s g n m w : ℕ}
+
+def next (s a : ℕ) := (s+2^a)/2^a + (a+3)*2^a
+def rows (a : ℕ) := 4*(2^a-1)+1
+
+theorem refine_plan (ha : 1 ≤ a) (p : Plan (next s a) m) :
+    Plan s (rows a*m) := by
+  let d := (2:ℕ)^a
+  let P : ℤ → ℤ[X] := fun x =>
+    if h : |x| ≤ (2:ℤ)^s then (DigitPolynomial29.scalar_log a s ha x h).choose else 0
+  have spec (x : ℤ) (hx : |x| ≤ 2^s) :
+      (P x).eval (↑((2:ℕ)^((s+d)/d)) : ℤ) = x ∧ (P x).natDegree ≤ d-1 ∧
+      ∀ z : ℤ, |z| ≤ 4*(d : ℤ) → |(P x).eval z| ≤ 2^(next s a) := by
+    simp only [P,dif_pos hx]
+    exact (DigitPolynomial29.scalar_log a s ha x hx).choose_spec
+  refine compose (d := d-1) (P := P) (z := (↑((2:ℕ)^((s+d)/d)) : ℤ)) p
+    (fun x hx => (spec x hx).1) (fun x hx => (spec x hx).2.1) ?_
+  intro x hx j
+  refine (spec x hx).2.2 _ ?_
+  rw [abs_of_nonneg (Int.natCast_nonneg _)]
+  have h : j.val ≤ 4*d := by have := j.isLt; omega
+  exact_mod_cast h
+
+theorem Plan.down {t : ℕ} (p : Plan s m) (ht : t ≤ s) : Plan t m :=
+  fun v hv => p v (hv.mono ht)
+
+/-- At level n use at most 2^n+2 new exponent bits and save one
+half of the previous fractional reserve. -/
+def limit (n : ℕ) : ℕ := 2^n+2*n+7
+def room (n g : ℕ) : ℕ := 2^g + 2^(g-n)
+
+theorem rows_le (a : ℕ) : rows a ≤ 2^(a+2) := by
+  unfold rows
+  rw [pow_add,show (2:ℕ)^2 = 4 by decide]
+  have := Nat.two_pow_pos a
+  omega
+
+theorem carry (n a : ℕ) (ha : a ≤ 2^n+2) :
+    1+(a+3)*2^a ≤ 2^(limit n-n-1) := by
+  have small : a+3 ≤ 2^(n+3) := by
+    rw [pow_add,show (2:ℕ)^3 = 8 by decide]
+    have := Nat.two_pow_pos n
+    omega
+  have prod : (a+3)*2^a ≤ 2^(limit n-n-2) := by
+    refine (Nat.mul_le_mul_right (2^a) small).trans ?_
+    rw [← pow_add]
+    apply Nat.pow_le_pow_right (by decide)
+    unfold limit
+    omega
+  rw [show limit n-n-1 = (limit n-n-2)+1 by unfold limit; omega,pow_succ]
+  have := Nat.two_pow_pos (limit n-n-2)
+  omega
+
+theorem descend (n a : ℕ) (ha : a ≤ 2^n+2) :
+    next (room (n+1) (limit n+a)) a ≤ room n (limit n) := by
+  have r : limit n+a-(n+1) = limit n-n-1+a := by unfold limit; omega
+  have eq : room (n+1) (limit n+a) + 2^a =
+      (2^(limit n)+2^(limit n-n-1)+1)*2^a := by
+    unfold room
+    rw [r,pow_add,pow_add,add_mul,add_mul,one_mul]
+  unfold next
+  rw [eq,Nat.mul_div_cancel _ (Nat.two_pow_pos _)]
+  unfold room
+  conv_rhs =>
+    rw [show limit n-n = (limit n-n-1)+1 by unfold limit; omega,pow_succ]
+  have := carry n a ha
+  omega
+
+theorem first {g : ℕ} (hg : g ≤ limit 0) :
+    (room 0 g+1)^4 ≤ 2^(g+32) := by
+  have le : room 0 g+1 ≤ 2^(g+2) := by
+    unfold room
+    rw [Nat.sub_zero,pow_add,show (2:ℕ)^2 = 4 by decide]
+    have := Nat.two_pow_pos g
+    omega
+  refine (Nat.pow_le_pow_left le 4).trans ?_
+  rw [← pow_mul]
+  apply Nat.pow_le_pow_right (by decide)
+  norm_num [limit] at hg
+  omega
+
+theorem schedule (n g : ℕ) (hg : g ≤ limit n) :
+    ∃ m, Plan (room n g) m ∧ m ≤ 2^(g+2*n+32) := by
+  induction n generalizing g with
+  | zero =>
+    exact ⟨_,initial _,by simpa using first hg⟩
+  | succ n ih =>
+    by_cases lo : g ≤ limit n
+    · obtain ⟨m,p,b⟩ := ih g lo
+      have h : room (n+1) g ≤ room n g :=
+        Nat.add_le_add_left (Nat.pow_le_pow_right (by decide) (by omega : g-(n+1) ≤ g-n)) _
+      exact ⟨m,p.down h,b.trans (Nat.pow_le_pow_right (by decide) (by omega))⟩
+    let a := g-limit n
+    have ge : g = limit n+a := by unfold a; omega
+    have ha : 1 ≤ a := by unfold a; omega
+    have h : a ≤ 2^n+2 := by
+      unfold a limit
+      unfold limit at hg
+      rw [pow_succ] at hg
+      omega
+    obtain ⟨m,p,b⟩ := ih (limit n) le_rfl
+    have step := refine_plan ha (p.down (descend n a h))
+    rw [ge]
+    refine ⟨_,step,(Nat.mul_le_mul (rows_le a) b).trans ?_⟩
+    rw [← pow_add]
+    apply Nat.pow_le_pow_right (by decide)
+    omega
+
+def cost (g : ℕ) : ℕ := g+2*Nat.clog 2 g+32
+
+theorem near (g : ℕ) : ∃ m, Plan (2^g) m ∧ m ≤ 2^(cost g) := by
+  have le : g ≤ limit (Nat.clog 2 g) := by
+    have := Nat.le_pow_clog (by decide : 1 < 2) g
+    unfold limit
+    omega
+  obtain ⟨m,p,h⟩ := schedule _ _ le
+  exact ⟨m,p.down (Nat.le_add_right ..),h⟩
+
+theorem lift {C D B : ℕ} {I : Type} [Fintype I] (tests : Tests C D w)
+    (t : I → Term w) (ht : ∀ i, (t i).Small B) (hs : B*w ≤ 2^g)
+    (bound : Fintype.card I * 2^(g+2*Nat.clog 2 g+32) ≤ 2^(w/D)) :
+    ∃ f : Quad w → ℤ, (∀ x, |f x| ≤ 2^(C*w)) ∧
+      (∀ i, ∑ x, f x * CylinderTest.read (t i) x = 0) ∧ ∑ x, f x * target x ≠ 0 := by
+  obtain ⟨m,p,le⟩ := near g
+  exact lift_plan tests t ht p hs ((Nat.mul_le_mul_left _ le).trans bound)
+
+end PrimeOrb.Toom
+end
+
+#print axioms PrimeOrb.Toom.refine_plan
+#print axioms PrimeOrb.Toom.descend
+#print axioms PrimeOrb.Toom.schedule
+#print axioms PrimeOrb.Toom.near
+#print axioms PrimeOrb.Toom.lift

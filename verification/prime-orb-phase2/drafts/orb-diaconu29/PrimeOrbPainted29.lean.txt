@@ -1,0 +1,55 @@
+import PrimeOrbEventual29
+import PrimeOrbKnotLabel29
+
+/-! The actual unramified first-prime coefficients of the −23 cylinder.
+The three sample positions vary with the prime. -/
+noncomputable section
+namespace PrimeOrb.Knot
+open FieldTarget PrimeHorn PrimeHorn.CylinderAudit
+open SuperZetaResearch.LiuComparison
+set_option maxHeartbeats 1600000
+set_option maxRecDepth 5500
+abbrev painted := full discriminant23PrimeLogWeight
+
+theorem center_mark (P : PlaceChoices) {p : ℕ} (hp : p.Prime) (hne : p ≠ 23) :
+    sample painted p = -3 * ((1 - (cubicRootCount p : ℝ)) * Real.log p) / (8*p) := by
+  rw [painted,(all_primes discriminant23PrimeLogWeight hp).2.1,
+    ← signedPrimeCoefficient_mul_log P p, prime_label P hp hne]
+
+theorem center_positive (P : PlaceChoices) {p : ℕ} (hp : p.Prime) (hne : p ≠ 23) :
+    0 < sample painted p ↔ 1 < cubicRootCount p := by
+  rw [painted,positive discriminant23PrimeLogWeight hp,
+    ← signedPrimeCoefficient_mul_log P p,prime_label P hp hne]
+  have lg : 0 < Real.log p := Real.log_pos (by exact_mod_cast hp.one_lt)
+  have aux (x : ℝ) : x * Real.log p < 0 ↔ x < 0 := by
+    constructor
+    · intro h
+      exact lt_of_not_ge fun hx => h.not_ge (mul_nonneg hx lg.le)
+    · exact fun h => mul_neg_of_neg_of_pos h lg
+  rw [aux,sub_neg]
+  norm_cast
+
+theorem examples (P : PlaceChoices) :
+    sample painted 59 = 3 * Real.log 59 / 236 ∧ 0 < sample painted 59 ∧
+    sample painted (71/2) = Real.log 71 / 284 ∧ 0 < sample painted (71/2) ∧
+    sample painted 47 = -3 * Real.log 47 / 376 ∧ sample painted 47 < 0 := by
+  obtain ⟨w47,w59,w71⟩ := weights P
+  have a := (all_primes discriminant23PrimeLogWeight (show Nat.Prime 59 by decide +kernel)).2.1
+  have b := (all_primes discriminant23PrimeLogWeight (show Nat.Prime 71 by decide +kernel)).1
+  have c := (all_primes discriminant23PrimeLogWeight (show Nat.Prime 47 by decide +kernel)).2.1
+  rw [w59] at a
+  rw [w71] at b
+  rw [w47] at c
+  norm_num only [Nat.cast_ofNat] at a b c
+  unfold painted
+  rw [a,b,c]
+  have l := Real.log_pos (show (1:ℝ)<59 by norm_num)
+  have m := Real.log_pos (show (1:ℝ)<71 by norm_num)
+  have n := Real.log_pos (show (1:ℝ)<47 by norm_num)
+  refine ⟨?_,?_,?_,?_,?_,?_⟩ <;> linarith
+end PrimeOrb.Knot
+end
+#print axioms PrimeOrb.Knot.center_mark
+#print axioms PrimeOrb.Knot.center_positive
+#print axioms PrimeOrb.Knot.examples
+

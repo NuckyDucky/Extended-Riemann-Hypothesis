@@ -1,0 +1,102 @@
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+
+/-! Complex interpolation on a real mesh, including extrapolation.
+Translate the desired point to zero before applying these results. -/
+noncomputable section
+namespace FieldTarget.MeshTilt
+open Finset Polynomial
+open scoped Nat
+set_option maxHeartbeats 780000
+
+def term (f : ℂ → ℂ) (z : ℂ) (n : ℕ) :=
+  (n.factorial : ℂ)⁻¹ * z^n * iteratedDeriv n f 0
+
+theorem term_bound {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    {H M r : ℝ} (hH : 0 < H) (hM : 0 ≤ M)
+    (hF : ∀ z ∈ Metric.sphere (0:ℂ) H, ‖f z‖ ≤ M)
+    {z : ℂ} (hz : ‖z‖ ≤ r * H) (n : ℕ) :
+    ‖term f z n‖ ≤ M * r^n := by
+  have h := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hH
+    hf.diffContOnCl hF
+  rw [term, norm_mul, norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
+  have hfac : (0:ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+  calc
+    _ ≤ (n.factorial:ℝ)⁻¹ * (r*H)^n * (n.factorial * M / H^n) :=
+      mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hz n)
+        (by positivity)) h (norm_nonneg _) (by have := (norm_nonneg _).trans hz; positivity)
+    _ = _ := by
+      rw [mul_pow]
+      field_simp
+
+theorem taylor_error {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    {H M r : ℝ} (hH : 0 < H) (hM : 0 ≤ M)
+    (hF : ∀ z ∈ Metric.sphere (0:ℂ) H, ‖f z‖ ≤ M)
+    (hr : 0 ≤ r) (hr' : r < 1) {z : ℂ} (hz : ‖z‖ ≤ r * H) (m : ℕ) :
+    ‖f z - ∑ n ∈ range m, term f z n‖ ≤ M * r^m * (1-r)⁻¹ := by
+  have hs : HasSum (term f z) (f z) := by
+    simpa only [term, sub_zero, smul_eq_mul, mul_assoc] using
+      Complex.hasSum_taylorSeries_of_entire hf 0 z
+  rw [← hs.tsum_eq, ← hs.summable.sum_add_tsum_nat_add m, add_sub_cancel_left]
+  refine tsum_of_norm_bounded ((hasSum_geometric_of_lt_one hr hr').mul_left (M*r^m)) ?_
+  intro n
+  simpa only [pow_add, mul_assoc, mul_comm, mul_left_comm] using
+    term_bound hf hH hM hF hz (n+m)
+
+def weight (m : ℕ) (z : ℕ → ℂ) (i : ℕ) : ℂ :=
+  (Lagrange.basis (range m) z i).eval 0
+
+theorem moment {m : ℕ} {z : ℕ → ℂ} (hinj : Set.InjOn z (range m)) {k : ℕ}
+    (hk : k < m) : ∑ i ∈ range m, weight m z i * z i ^ k = (0:ℂ)^k := by
+  have h : ((X:ℂ[X])^k).degree < (range m).card := by
+    rw [degree_X_pow, card_range]
+    exact_mod_cast hk
+  have e := congrArg (fun p : ℂ[X] => p.eval 0) (Lagrange.eq_interpolate hinj h)
+  simpa only [Lagrange.interpolate_apply, eval_pow, eval_X, eval_finsetSum,
+    eval_mul, eval_C, weight, mul_comm] using e.symm
+
+theorem exact_terms {m : ℕ} {z : ℕ → ℂ} (hinj : Set.InjOn z (range m))
+    (hm : 0 < m) (f : ℂ → ℂ) :
+    ∑ i ∈ range m, weight m z i * (∑ n ∈ range m, term f (z i) n) = f 0 := by
+  simp_rw [Finset.mul_sum]
+  rw [sum_comm]
+  calc
+    _ = ∑ n ∈ range m, term f 0 n := by
+      refine sum_congr rfl fun n hn => ?_
+      unfold term
+      rw [← moment hinj (mem_range.mp hn)]
+      rw [Finset.mul_sum, Finset.sum_mul]
+      exact sum_congr rfl fun i _ => by ring
+    _ = _ := by
+      rw [sum_eq_single_of_mem 0 (mem_range.mpr hm)]
+      · simp [term]
+      · intro i _ hi
+        simp [term, zero_pow hi]
+
+/-- The observed values can contain both cutoff error and roundoff. -/
+theorem interpolate_error {m : ℕ} {z : ℕ → ℂ} (hinj : Set.InjOn z (range m))
+    (hm : 0 < m) {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    {H M r : ℝ} (hH : 0 < H) (hM : 0 ≤ M)
+    (hF : ∀ z ∈ Metric.sphere (0:ℂ) H, ‖f z‖ ≤ M)
+    (hr : 0 ≤ r) (hr' : r < 1) (hz : ∀ i < m, ‖z i‖ ≤ r * H)
+    (y : ℕ → ℂ) {e : ℝ} (he : ∀ i < m, ‖y i - f (z i)‖ ≤ e) :
+    ‖(∑ i ∈ range m, weight m z i * y i) - f 0‖ ≤
+      (∑ i ∈ range m, ‖weight m z i‖) * (e + M*r^m*(1-r)⁻¹) := by
+  rw [← exact_terms hinj hm f, ← sum_sub_distrib, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun i hi => ?_)
+  rw [← mul_sub, norm_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  have h := mem_range.mp hi
+  exact (norm_sub_le_norm_sub_add_norm_sub _ (f (z i)) _).trans
+    (add_le_add (he i h) (taylor_error hf hH hM hF hr hr' (hz i h) m))
+
+end FieldTarget.MeshTilt
+end
+#print axioms FieldTarget.MeshTilt.term_bound
+#print axioms FieldTarget.MeshTilt.taylor_error
+#print axioms FieldTarget.MeshTilt.moment
+#print axioms FieldTarget.MeshTilt.interpolate_error
+

@@ -1,0 +1,177 @@
+import LiuAveragePhase
+
+/-! Finite positive-mass cells. The rows and labels may be signed.
+The mass hypotheses are isolated from the analytic prime-count input. -/
+
+noncomputable section
+namespace FieldTarget.PrimeBarrier
+open Finset
+open scoped Classical
+set_option maxHeartbeats 750000
+
+variable {P C J : Type*} [Fintype P] [Fintype C]
+
+/-- The transcript produced by the constant half-label assignment. -/
+def middle (a : P → ℝ) (v : P → J → ℝ) (j : J) : ℝ :=
+  ∑ p, a p * (1/2) * v p j
+
+def obs (a : P → ℝ) (v : P → J → ℝ) (z : P → ℝ) (j : J) : ℝ :=
+  ∑ p, a p * z p * v p j
+
+def target (a err z : P → ℝ) : ℝ :=
+  ∑ p, a p * z p * (1 - err p) / 2
+
+theorem distribute (a : P → ℝ) (ha : ∀ p, 0 ≤ a p)
+    (v : P → J → ℝ) (V : C → J → ℝ)
+    (b : C → ℝ) (hb : ∀ c, |b c| = 1) (ht : ∑ c, b c = 1)
+    (hv : ∀ j, ∑ c, b c * V c j = 0)
+    (w : C → P → ℝ) (hw : ∀ c p, 0 ≤ w c p)
+    (hs : ∀ c p, w c p ≠ 0 → ∀ j, v p j = V c j)
+    (cap : ∀ p, ∑ c, w c p ≤ 1) {D : ℝ}
+    (mass : ∀ c, ∑ p, a p * w c p = D) :
+    ∃ u : P → ℝ, (∀ p, |u p| ≤ 1) ∧ (∀ j, obs a v u j = 0) ∧
+      (∑ p, a p * u p) = D ∧ ∑ p, |a p * u p| ≤ Fintype.card C * D := by
+  let u := fun p => ∑ c, b c * w c p
+  have bound (p : P) : |u p| ≤ ∑ c, w c p := by
+    refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun c _ => ?_)
+    rw [abs_mul, hb c, abs_of_nonneg (hw c p), one_mul]
+  refine ⟨u, fun p => (bound p).trans (cap p), ?_, ?_, ?_⟩
+  · intro j
+    unfold obs u
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    rw [sum_comm]
+    calc
+      _ = ∑ c, (b c * V c j) * D := by
+        refine sum_congr rfl fun c _ => ?_
+        rw [← mass c, Finset.mul_sum]
+        refine sum_congr rfl fun p _ => ?_
+        by_cases h : w c p = 0
+        · simp [h]
+        · rw [hs c p h j]
+          ring
+      _ = 0 := by rw [← Finset.sum_mul, hv j, zero_mul]
+  · unfold u
+    simp_rw [Finset.mul_sum]
+    rw [sum_comm]
+    calc
+      _ = ∑ c, b c * D := by
+        refine sum_congr rfl fun c _ => ?_
+        rw [← mass c, Finset.mul_sum]
+        exact sum_congr rfl fun p _ => mul_left_comm _ _ _
+      _ = D := by rw [← Finset.sum_mul, ht, one_mul]
+  · calc
+      _ ≤ ∑ p, a p * ∑ c, w c p := by
+        refine sum_le_sum fun p _ => ?_
+        rw [abs_mul, abs_of_nonneg (ha p)]
+        exact mul_le_mul_of_nonneg_left (bound p) (ha p)
+      _ = _ := by
+        simp_rw [Finset.mul_sum]
+        rw [sum_comm]
+        simp [mass, nsmul_eq_mul]
+
+theorem gap (a : P → ℝ) (v : P → J → ℝ) (err : P → ℝ) (u : P → ℝ)
+    (hu : ∀ p, |u p| ≤ 1) (hv : ∀ j, obs a v u j = 0)
+    {D A e : ℝ} (ht : ∑ p, a p * u p = D)
+    (hb : ∑ p, |a p * u p| ≤ A) (he : ∀ p, |err p| ≤ e)
+    (he0 : 0 ≤ e) (hc : 2 * A * e ≤ D) :
+    ∃ z z' : P → ℝ, (∀ p, z p ∈ Set.Icc 0 1 ∧ z' p ∈ Set.Icc 0 1) ∧
+      (∀ j, obs a v z j = middle a v j ∧ obs a v z' j = middle a v j) ∧
+      D/4 ≤ target a err z - target a err z' := by
+  let z := fun p => (1 + u p)/2
+  let z' := fun p => (1 - u p)/2
+  refine ⟨z,z',?_,?_,?_⟩
+  · intro p
+    have h := abs_le.mp (hu p)
+    unfold z z'
+    simp only [Set.mem_Icc]
+    constructor <;> constructor <;> linarith
+  · intro j
+    constructor
+    · calc
+        _ = middle a v j + obs a v u j / 2 := by
+          rw [obs, middle, obs, Finset.sum_div, ← sum_add_distrib]
+          refine sum_congr rfl fun p _ => ?_
+          unfold z
+          ring
+        _ = _ := by rw [hv j]; ring
+    · calc
+        _ = middle a v j - obs a v u j / 2 := by
+          rw [obs, middle, obs, Finset.sum_div, ← sum_sub_distrib]
+          refine sum_congr rfl fun p _ => ?_
+          unfold z'
+          ring
+        _ = _ := by rw [hv j]; ring
+  · have bad : (∑ p, a p * u p * err p) ≤ A * e := by
+      refine le_trans (le_abs_self _) ((abs_sum_le_sum_abs _ _).trans ?_)
+      refine le_trans ?_ (mul_le_mul_of_nonneg_right hb he0)
+      rw [Finset.sum_mul]
+      refine sum_le_sum fun p _ => ?_
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (he p) (abs_nonneg _)
+    calc
+      _ ≤ (D - ∑ p, a p * u p * err p) / 2 := by linarith
+      _ = _ := by
+        rw [← ht, ← sum_sub_distrib, Finset.sum_div, target, target, ← sum_sub_distrib]
+        refine sum_congr rfl fun p _ => ?_
+        unfold z z'
+        ring
+
+/-- The lower bound supplied by the prime cells is the only size input.
+No disjointness assumption is imposed on the cells. -/
+theorem positive_cells (a : P → ℝ) (ha : ∀ p, 0 ≤ a p)
+    (v : P → J → ℝ) (V : C → J → ℝ)
+    (b : C → ℝ) (hb : ∀ c, |b c| = 1) (ht : ∑ c, b c = 1)
+    (hv : ∀ j, ∑ c, b c * V c j = 0)
+    (cell : C → Finset P) (hs : ∀ c, ∀ p ∈ cell c, ∀ j, v p j = V c j)
+    {D e : ℝ} (hd : 0 < D)
+    (mass : ∀ c, Fintype.card C * D ≤ ∑ p ∈ cell c, a p)
+    (err : P → ℝ) (he : ∀ p, |err p| ≤ e) (he0 : 0 ≤ e)
+    (hc : 2 * (Fintype.card C : ℝ) * e ≤ 1) :
+    ∃ z z' : P → ℝ, (∀ p, z p ∈ Set.Icc 0 1 ∧ z' p ∈ Set.Icc 0 1) ∧
+      (∀ j, obs a v z j = middle a v j ∧ obs a v z' j = middle a v j) ∧
+      D/4 ≤ target a err z - target a err z' := by
+  have hn : 0 < Fintype.card C := by
+    by_contra! h
+    have h0 : (univ : Finset C) = ∅ := card_eq_zero.mp (by rw [card_univ]; omega)
+    rw [h0, sum_empty] at ht
+    norm_num at ht
+  let M := fun c => ∑ p ∈ cell c, a p
+  have hm (c : C) : 0 < M c := lt_of_lt_of_le (by positivity) (mass c)
+  let w := fun c p => if p ∈ cell c then D / M c else 0
+  have hw (c : C) (p : P) : 0 ≤ w c p := by
+    unfold w
+    split
+    · exact div_nonneg hd.le (hm c).le
+    · exact le_rfl
+  have hv' (c : C) (p : P) (h : w c p ≠ 0) : ∀ j, v p j = V c j := by
+    apply hs c p
+    by_contra he'
+    exact h (ite_eq_right he')
+  have cap (p : P) : ∑ c, w c p ≤ 1 := by
+    have hp : (0:ℝ) < Fintype.card C := by exact_mod_cast hn
+    calc
+      _ ≤ ∑ _c : C, (1:ℝ)/Fintype.card C := by
+        refine sum_le_sum fun c _ => ?_
+        unfold w
+        split
+        · rw [div_le_div_iff₀ (hm c) hp, one_mul, mul_comm D]
+          exact mass c
+        · positivity
+      _ = 1 := by rw [sum_const, card_univ, nsmul_eq_mul, ← mul_div_assoc,
+        mul_one, div_self hp.ne']
+  have wm (c : C) : ∑ p, a p * w c p = D := by
+    have h : univ.filter (fun p => p ∈ cell c) = cell c := by ext; simp
+    simp only [w, mul_ite, mul_zero]
+    rw [← sum_filter, h, ← Finset.sum_mul]
+    change M c * (D / M c) = D
+    rw [← mul_div_assoc, mul_comm (M c), mul_div_cancel₀ _ (hm c).ne']
+  obtain ⟨u, hu, hu', hsum, hvar⟩ := distribute a ha v V b hb ht hv w hw hv' cap wm
+  apply gap a v err u hu hu' hsum hvar he he0
+  nlinarith [mul_le_mul_of_nonneg_right hc hd.le]
+
+end FieldTarget.PrimeBarrier
+end
+#print axioms FieldTarget.PrimeBarrier.distribute
+#print axioms FieldTarget.PrimeBarrier.gap
+#print axioms FieldTarget.PrimeBarrier.positive_cells
+

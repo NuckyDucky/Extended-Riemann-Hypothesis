@@ -1,0 +1,166 @@
+import Mathlib
+
+/- Alternating unit weights on an embedded Boolean face. The ambient
+type need not be finite for the finite support interface. -/
+noncomputable section
+namespace PrimeOrb.Cube29
+open Finset
+variable {t : ℕ} {α ι : Type*}
+
+abbrev Cube (t : ℕ) := Fin (t+1) → Bool
+
+def turn (j : Fin (t+1)) (x : Cube t) : Cube t :=
+  fun k => if k = j then !(x k) else x k
+
+theorem undo (j : Fin (t+1)) : Function.Involutive (turn j) := by
+  intro x
+  funext k
+  by_cases h : k = j <;> simp [turn,h]
+
+def swapBit (j : Fin (t+1)) : Cube t ≃ Cube t :=
+  ⟨turn j,turn j,undo j,undo j⟩
+
+def factor (o x : Cube t) (j : Fin (t+1)) : ℤ :=
+  if x j = o j then 1 else -1
+
+def sign (o x : Cube t) : ℤ := ∏ j, factor o x j
+
+theorem at_origin (o : Cube t) : sign o o = 1 := by
+  simp [sign,factor]
+
+theorem unit_sign (o x : Cube t) : |sign o x| = 1 := by
+  unfold sign
+  rw [Finset.abs_prod]
+  apply prod_eq_one
+  intro j _
+  unfold factor
+  split <;> norm_num
+
+theorem negate (o x : Cube t) (j : Fin (t+1)) :
+    sign o (turn j x) = -sign o x := by
+  have e : factor o (turn j x) j = -factor o x j := by
+    cases hx : x j <;> cases ho : o j <;> simp [factor,turn,hx,ho]
+  have rest : (∏ k ∈ univ.erase j, factor o (turn j x) k) =
+      ∏ k ∈ univ.erase j, factor o x k := by
+    apply prod_congr rfl
+    intro k hk
+    simp [factor,turn,(mem_erase.mp hk).1]
+  unfold sign
+  rw [← mul_prod_erase univ (factor o (turn j x)) (mem_univ j),
+      ← mul_prod_erase univ (factor o x) (mem_univ j),e,rest,neg_mul]
+
+theorem cancel (o : Cube t) (j : Fin (t+1)) (g : Cube t → ℤ)
+    (hg : ∀ x, g (turn j x) = g x) : ∑ x, sign o x * g x = 0 := by
+  have e := (swapBit j).sum_comp (fun x => sign o x * g x)
+  change (∑ x, sign o (turn j x) * g (turn j x)) = ∑ x, sign o x * g x at e
+  simp only [negate,hg,neg_mul,sum_neg_distrib] at e
+  omega
+
+variable (face : Cube t ↪ α) (o : Cube t)
+
+def vertices : Finset α := univ.map face
+def weight : α → ℤ := Function.extend face (sign o) (fun _ => 0)
+
+theorem on_face (x : Cube t) : weight face o (face x) = sign o x := by
+  unfold weight
+  rw [face.injective.extend_apply]
+
+theorem off_face {a : α} (h : a ∉ vertices face) : weight face o a = 0 := by
+  have hn : a ∉ Set.range face := by
+    rintro ⟨x,rfl⟩
+    exact h (mem_map.mpr ⟨x,mem_univ _,rfl⟩)
+  unfold weight
+  rw [Function.extend_apply' _ _ _ hn]
+
+theorem unit_weight {a : α} (h : a ∈ vertices face) : |weight face o a| = 1 := by
+  obtain ⟨x,_,rfl⟩ := mem_map.mp h
+  rw [on_face,unit_sign]
+
+theorem support (a : α) : weight face o a ≠ 0 ↔ a ∈ vertices face := by
+  classical
+  constructor
+  · intro h
+    by_contra hn
+    exact h (off_face face o hn)
+  · intro h hz
+    have hu := unit_weight face o h
+    simp [hz] at hu
+
+theorem size : (vertices face).card = 2^(t+1) := by
+  rw [vertices,card_map,card_univ]
+  simp [Cube,Fintype.card_pi]
+
+theorem pairing (g : α → ℤ) :
+    (∑ a ∈ vertices face, weight face o a * g a) =
+      ∑ x, sign o x * g (face x) := by
+  unfold vertices
+  rw [sum_map]
+  simp only [on_face]
+
+theorem ignores (j : Fin (t+1)) (g : α → ℤ)
+    (hg : ∀ x, g (face (turn j x)) = g (face x)) :
+    ∑ a ∈ vertices face, weight face o a * g a = 0 := by
+  rw [pairing]
+  exact cancel o j (fun x => g (face x)) hg
+
+/-- Each factor reads at most one free bit on the face. Constant factors
+can use any coordinate. Multiple factors may use the same coordinate. -/
+theorem product_zero (f : ι → α → ℤ) (coord : ι → Fin (t+1))
+    (dep : ∀ i (x y : Cube t), x (coord i) = y (coord i) → f i (face x) = f i (face y))
+    (S : Finset ι) (small : S.card ≤ t) :
+    ∑ a ∈ vertices face, weight face o a * (∏ i ∈ S, f i a) = 0 := by
+  classical
+  have h : (S.image coord).card < (univ : Finset (Fin (t+1))).card := by
+    rw [card_univ,Fintype.card_fin]
+    exact Nat.lt_succ_of_le (card_image_le.trans small)
+  obtain ⟨j,_,hj⟩ := exists_mem_notMem_of_card_lt_card h
+  apply ignores face o j (fun a => ∏ i ∈ S, f i a)
+  intro x
+  apply prod_congr rfl
+  intro i hi
+  have hne : coord i ≠ j := fun he => hj (mem_image.mpr ⟨i,hi,he⟩)
+  exact dep i _ _ (by simp [turn,hne])
+
+/-- Same bit convention as Support29.monomial, with no dependency on it. -/
+theorem monomial_zero (bit : α → ι → Bool) (coord : ι → Fin (t+1))
+    (dep : ∀ i (x y : Cube t), x (coord i) = y (coord i) → bit (face x) i = bit (face y) i)
+    (S : Finset ι) (small : S.card ≤ t) :
+    ∑ a ∈ vertices face, weight face o a *
+      (∏ i ∈ S, if bit a i = true then (1 : ℤ) else 0) = 0 := by
+  refine product_zero face o (fun i a => if bit a i = true then (1 : ℤ) else 0) coord ?_ S small
+  intro i x y h
+  simp only [dep i x y h]
+
+theorem target_one (target : α → ℤ) (hit : target (face o) = 1)
+    (miss : ∀ x, x ≠ o → target (face x) = 0) :
+    ∑ a ∈ vertices face, weight face o a * target a = 1 := by
+  rw [pairing,sum_eq_single_of_mem o (mem_univ _)]
+  · rw [at_origin,hit,one_mul]
+  · intro x _ hx
+    rw [miss x hx,mul_zero]
+
+theorem ambient [Fintype α] (g : α → ℤ) :
+    (∑ a, weight face o a * g a) = ∑ a ∈ vertices face, weight face o a * g a := by
+  symm
+  apply sum_subset (subset_univ _)
+  intro a _ ha
+  rw [off_face face o ha,zero_mul]
+
+#print axioms undo
+#print axioms at_origin
+#print axioms unit_sign
+#print axioms negate
+#print axioms cancel
+#print axioms on_face
+#print axioms off_face
+#print axioms unit_weight
+#print axioms support
+#print axioms size
+#print axioms pairing
+#print axioms ignores
+#print axioms product_zero
+#print axioms monomial_zero
+#print axioms target_one
+#print axioms ambient
+end PrimeOrb.Cube29
+end

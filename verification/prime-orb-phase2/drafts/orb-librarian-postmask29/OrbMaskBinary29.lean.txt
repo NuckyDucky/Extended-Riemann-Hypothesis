@@ -1,0 +1,180 @@
+import OrbPostMask29
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
+/- A fixed disjoint cover and fixed pivots. No minimization over covers or frames. -/
+noncomputable section
+namespace PrimeOrb.PostMask29.BinaryGap
+open PrimeOrb.Flags PrimeOrb.Fibres
+open Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest FieldTarget.CylinderShop
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+attribute [local instance 2000] instDecidableEqFin
+set_option linter.concreteInstances false
+set_option maxHeartbeats 1900000
+
+def d : Fin 1 → Label 3 := fun _ => ⟨0,by decide⟩
+def x : Columns 3 1 := fun _ a => if a.val = 0 then 1 else 0
+def e (a : Label 3) : ℤ := if a.val = 1 then 1 else 0
+def f (j : Fin 3) (b : Label 3) : ℤ :=
+  if (b.val = 0 ∧ j.val < 2) ∨ (b.val = 1 ∧ 0 < j.val) then 1 else 0
+def t (j : Fin 3) : Term 3 :=
+  ⟨0,0,by decide,fun a _ _ => e a, fun b _ _ => f j b,
+    fun _ _ _ => if j.val = 2 then -1 else 1,
+    fun u _ _ => if j.val = 2 ∧ u.val ≠ 0 then 0 else 1,0⟩
+def S : Finset (Fin 3) := {0,1}
+def T : Finset (Fin 3) := {2}
+abbrev I := Channels S (fun j => (t j).v)
+abbrev J := Channels T (fun j => (t j).u)
+def idx (j : Fin 2) : I :=
+  ⟨⟨j.castSucc,by
+    have hj : j = 0 ∨ j = 1 := by omega
+    rcases hj with rfl|rfl <;> decide⟩,⟨⟨0,by decide⟩,⟨0,by decide⟩⟩⟩
+def reflIdx : J := ⟨⟨2,by decide⟩,⟨⟨0,by decide⟩,⟨0,by decide⟩⟩⟩
+
+theorem binary (j : Fin 3) : Binary (t j) := by
+  unfold Binary
+  refine ⟨?_,?_,?_,?_⟩ <;> intro a i k <;> simp only [t,e,f] <;> split <;> norm_num
+
+theorem ord (i : I) (a b : Label 3) :
+    ordinary t S i a b = f i.1.1 b * e a := by
+  simp [ordinary,top,face,Matrix.mul_apply,t,Label]
+
+theorem reflection (i : J) (a : Label 3) (k : Fin 1) :
+    left t T i a (d k) = e a ∧ right t T i a (d k) = -e a := by
+  have hi : i.1.1 = 2 := Finset.mem_singleton.mp i.1.2
+  simp [left,right,top,bottom,FieldTarget.CylinderShop.flip,face,Matrix.mul_apply,
+    t,Label,hi,d,f,e]
+
+theorem frame_ok : Function.Injective d ∧ Frame (left t T) d x d 1 := by
+  refine ⟨fun _ _ _ => Subsingleton.elim _ _,?_,?_,?_,?_⟩
+  · intro j a
+    unfold x
+    split <;> norm_num
+  · intro j
+    simp [x,d]
+  · intro i j h
+    exact (ne_of_lt h (Subsingleton.elim i j)).elim
+  · intro j i k
+    apply sum_eq_zero
+    intro a _
+    rw [(reflection i a k).1]
+    by_cases h : a.val = 0
+    · simp [e,h]
+    · simp [x,h]
+
+theorem one_rank {P V : Type} [Fintype P] [Fintype V] (M : P → V → ℤ)
+    (p : P) (a : V) (nz : M p a ≠ 0) (same : ∀ i b, M i b = M p b) :
+    rank M = 1 := by
+  let v : V → ℚ := fun b => M p b
+  have hv : v ≠ 0 := by
+    intro h
+    have h' := congrFun h a
+    exact nz (by exact_mod_cast (show (M p a : ℚ) = 0 from h'))
+  have eq : (fun i b => (M i b : ℚ)) = fun _ : P => v := by
+    funext i b
+    exact congrArg (fun z : ℤ => (z : ℚ)) (same i b)
+  letI : Nonempty P := ⟨p⟩
+  unfold rank
+  rw [eq,Set.range_const]
+  exact finrank_span_singleton hv
+
+theorem reflected (k : Fin 1) :
+    rank (atLetter (left t T) (d k)) = 1 ∧ rank (atLetter (right t T) (d k)) = 1 := by
+  constructor
+  · apply one_rank (V := Label 3) _ reflIdx ⟨1,by decide⟩
+    · unfold atLetter
+      rw [(reflection _ _ _).1]
+      norm_num [e]
+    · intro i a
+      exact (reflection i a k).1.trans (reflection reflIdx a k).1.symm
+  · apply one_rank (V := Label 3) _ reflIdx ⟨1,by decide⟩
+    · unfold atLetter
+      rw [(reflection _ _ _).2]
+      norm_num [e]
+    · intro i a
+      exact (reflection i a k).2.trans (reflection reflIdx a k).2.symm
+
+theorem projection (i : I) (v : Var 3 1) :
+    rows d x (ordinary t S) i v = Sum.elim (fun p : Fin 1 × Label 3 => e p.2)
+      (fun _ : Fin 1 × Label 3 => (0 : ℤ)) v := by
+  rcases v with p|p
+  · have hi : i.1.1 ∈ ({0,1} : Finset (Fin 3)) := i.1.2
+    have h : i.1.1.val < 2 := by
+      simp only [mem_insert,mem_singleton] at hi
+      rcases hi with hi|hi <;> rw [hi] <;> decide
+    simp [rows,coeff,ord,f,d,h]
+  · change (∑ a, x p.1 a * ordinary t S i a p.2) = 0
+    apply sum_eq_zero
+    intro a _
+    rw [ord]
+    by_cases h : a.val = 0
+    · simp [e,h]
+    · simp [x,h]
+
+theorem projected_rank : rank (rows d x (ordinary t S)) = 1 := by
+  apply one_rank (rows d x (ordinary t S)) (idx 0) (.inl (0,⟨1,by decide⟩))
+  · rw [projection]
+    norm_num [e]
+  · intro i b
+    exact (projection i b).trans (projection (idx 0) b).symm
+
+theorem ordinary_rank : rank (whole (ordinary t S)) = 2 := by
+  let v : I → Pair 3 → ℚ := fun i p => whole (ordinary t S) i p
+  have eq : Set.range v = Set.range (v ∘ idx) := by
+    apply Set.Subset.antisymm
+    · rintro _ ⟨i,rfl⟩
+      have hi : i.1.1 ∈ ({0,1} : Finset (Fin 3)) := i.1.2
+      simp only [mem_insert,mem_singleton] at hi
+      rcases hi with hi|hi
+      · refine ⟨0,?_⟩
+        funext p
+        simp only [Function.comp_apply,v,whole,ord,hi] <;> rfl
+      · refine ⟨1,?_⟩
+        funext p
+        simp only [Function.comp_apply,v,whole,ord,hi] <;> rfl
+    · rintro _ ⟨i,rfl⟩
+      exact ⟨idx i,rfl⟩
+  have li : LinearIndependent ℚ (v ∘ idx) := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    rw [Fin.sum_univ_two] at hg
+    have h1 := congrFun hg (⟨1,by decide⟩,⟨1,by decide⟩)
+    have h0 := congrFun hg (⟨1,by decide⟩,⟨0,by decide⟩)
+    norm_num [v,whole,ord,idx,f,e] at h1 h0
+    intro i
+    have hi : i = 0 ∨ i = 1 := by omega
+    rcases hi with rfl|rfl
+    · simpa [h1] using h0
+    · exact h1
+  change Module.finrank ℚ (Submodule.span ℚ (Set.range v)) = 2
+  rw [eq,finrank_span_eq_card li,Fintype.card_fin]
+
+theorem gap : Room 3 1 1 2 1 (rank (rows d x (ordinary t S))) ∧
+    ∀ s, rank (whole (ordinary t S)) ≤ s → ¬ Room 3 1 1 2 1 s := by
+  rw [ordinary_rank,projected_rank]
+  constructor
+  · unfold Room
+    decide
+  · intro s hs hr
+    have h := hr.2
+    norm_num at h
+    omega
+
+theorem applied : Separates 5 t := by
+  exact PostMask29.by_rank (h := 2) (n := 1) t binary S T (by unfold S T; decide)
+    (by decide) (by decide) (by decide) (by decide) d d x frame_ok.1 frame_ok.2
+    (fun k => (reflected k).1.le) (fun k => (reflected k).2.le) gap.1.2
+
+#print axioms binary
+#print axioms ord
+#print axioms reflection
+#print axioms frame_ok
+#print axioms one_rank
+#print axioms reflected
+#print axioms projection
+#print axioms projected_rank
+#print axioms ordinary_rank
+#print axioms gap
+#print axioms applied
+end PrimeOrb.PostMask29.BinaryGap
+end
+

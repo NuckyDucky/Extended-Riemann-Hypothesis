@@ -1,0 +1,91 @@
+import LiuPrime
+import Mathlib.Tactic.FunProp
+
+/-! An entire comparison for the Gaussian with an explicit finite cutoff error. -/
+noncomputable section
+namespace FieldTarget.MeshTilt
+open Finset Real LiuPrime
+open scoped Classical
+set_option maxHeartbeats 750000
+
+def wave (v a : ℝ) (z : ℂ) : ℂ :=
+  Complex.exp (-((a:ℂ)-z)^2 * (((2*v)⁻¹:ℝ):ℂ))
+
+theorem wave_real (v a t : ℝ) :
+    wave v a t = (exp (-(a-t)^2/(2*v)) : ℝ) := by
+  unfold wave
+  rw [div_eq_mul_inv, Complex.ofReal_exp]
+  push_cast
+  rfl
+
+theorem wave_bound {v : ℝ} (hv : 0 < v) (a : ℝ) {z : ℂ} {H : ℝ} (hz : ‖z‖ = H) :
+    ‖wave v a z‖ ≤ exp (H^2/(2*v)) := by
+  rw [wave, Complex.norm_exp, Real.exp_le_exp, Complex.mul_re, Complex.ofReal_re,
+    Complex.ofReal_im, mul_zero, sub_zero, ← div_eq_mul_inv]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  have h : z.im^2 ≤ H^2 := by
+    rw [← hz, ← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_im_le_norm z) 2
+  simp only [Complex.neg_re, sq, Complex.mul_re, Complex.sub_re, Complex.sub_im,
+    Complex.ofReal_re, Complex.ofReal_im, zero_sub]
+  nlinarith [sq_nonneg (a-z.re)]
+
+variable {P : Type*}
+
+def envelope (S : Finset P) (v : ℝ) (a : P → ℝ) (b : P → ℂ) (z : ℂ) :=
+  ∑ p ∈ S, b p * wave v (a p) z
+
+theorem entire (S : Finset P) (v : ℝ) (a : P → ℝ) (b : P → ℂ) :
+    Differentiable ℂ (envelope S v a b) := by
+  unfold envelope wave
+  fun_prop
+
+theorem disk (S : Finset P) {v H : ℝ} (hv : 0 < v) (a : P → ℝ) (b : P → ℂ) :
+    ∀ z ∈ Metric.sphere (0:ℂ) H,
+      ‖envelope S v a b z‖ ≤ (∑ p ∈ S, ‖b p‖) * exp (H^2/(2*v)) := by
+  intro z hz
+  have h : ‖z‖ = H := by simpa [Metric.mem_sphere] using hz
+  rw [envelope, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun p _ => ?_)
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left (wave_bound hv _ h) (norm_nonneg _)
+
+theorem wave_tail {v h a t : ℝ} (hv : 0 < v) (hh : 0 ≤ h) (hx : h ≤ |a-t|) :
+    ‖wave v a (t:ℂ)‖ ≤ exp (-h^2/(2*v)) := by
+  rw [wave_real, Complex.norm_of_nonneg (exp_pos _).le, Real.exp_le_exp]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [neg_le_neg_iff, ← sq_abs (a-t)]
+  exact pow_le_pow_left₀ hh hx _
+
+theorem cutoff {S A : Finset P} (hs : A ⊆ S) {v h : ℝ}
+    (hv : 0 < v) (hh : 0 ≤ h) (a : P → ℝ) (b : P → ℂ) (t : ℝ)
+    (hout : ∀ p ∈ S, p ∉ A → h ≤ |a p - t|) :
+    ‖envelope S v a b (t:ℂ) - envelope A v a b (t:ℂ)‖ ≤
+      (∑ p ∈ S, ‖b p‖) * exp (-h^2/(2*v)) := by
+  rw [envelope, envelope, ← sum_sdiff_eq_sub hs, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans ?_
+  refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg
+    (sdiff_subset (s := S) (t := A)) (fun _ _ _ => by positivity))
+  refine sum_le_sum fun p hp => ?_
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left
+    (wave_tail hv hh (hout p (mem_sdiff.mp hp).1 (mem_sdiff.mp hp).2)) (norm_nonneg _)
+
+/-- The real normalization used by LiuPrime.gaussian. -/
+theorem real_envelope (A : Finset P) (v : ℝ) (a f : P → ℝ) (t : ℝ) :
+    envelope A v a (fun p => ((f p / sqrt (2*π*v) : ℝ) : ℂ)) (t:ℂ) =
+      ((∑ p ∈ A, f p * gaussian v (a p-t) : ℝ) : ℂ) := by
+  rw [envelope, Complex.ofReal_sum]
+  refine sum_congr rfl fun p _ => ?_
+  rw [wave_real, gaussian, ← Complex.ofReal_mul]
+  congr 1
+  ring
+
+end FieldTarget.MeshTilt
+end
+#print axioms FieldTarget.MeshTilt.wave_bound
+#print axioms FieldTarget.MeshTilt.entire
+#print axioms FieldTarget.MeshTilt.disk
+#print axioms FieldTarget.MeshTilt.cutoff
+#print axioms FieldTarget.MeshTilt.real_envelope
+

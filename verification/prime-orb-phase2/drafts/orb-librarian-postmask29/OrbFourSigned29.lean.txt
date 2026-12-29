@@ -1,0 +1,229 @@
+import OrbMaskRank29
+import Mathlib.Tactic.Linarith
+
+noncomputable section
+namespace PrimeOrb.PostMask29.FourSigned
+open PrimeOrb.Flags PrimeOrb.Fibres PrimeOrb.PostMask29.Example
+open Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest FieldTarget.CylinderShop
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+attribute [local instance 2000] instDecidableEqFin
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 8000
+
+-- Rows are letters and columns are horizontal indices.
+abbrev Slot := Label 1 → Label 1 → ℤ
+def J0 : Slot := fun _ i => if i.val = 0 then 1 else 0
+def F : Slot := fun a i => if a.val = 0 ∨ i.val = 0 then 1 else 0
+def G : Slot := fun a _ => if a.val = 0 then 1 else -1
+def H : Slot := fun a i => if a.val = 1 ∨ i.val = 0 then 1 else 0
+def Z : Slot := fun a i => if a.val = 0 ∧ i.val = 0 then 1 else 0
+def O : Slot := fun a i => if a.val = 1 ∧ i.val = 0 then 1 else 0
+
+def f (j : Fin 4) : Slot := ![J0,F,H,Z] j
+def g (j : Fin 4) : Slot := ![J0,G,H,Z] j
+def h (j : Fin 4) : Slot := ![J0,F,F,O] j
+def k (j : Fin 4) : Slot := ![J0,G,G,O] j
+
+def t (j : Fin 4) : Term 1 :=
+  ⟨1,0,by decide,fun a i _ => f j a i,fun b i _ => g j b i,
+    fun c i _ => h j c i,fun d i _ => k j d i,0⟩
+
+theorem binary (j : Fin 4) : Binary (t j) := by
+  have all : ∀ (r : Fin 4) (a i : Label 1),
+      |f r a i| ≤ 1 ∧ |g r a i| ≤ 1 ∧ |h r a i| ≤ 1 ∧ |k r a i| ≤ 1 := by decide
+  exact ⟨fun a i _ => (all j a i).1, fun a i _ => (all j a i).2.1,
+    fun a i _ => (all j a i).2.2.1, fun a i _ => (all j a i).2.2.2⟩
+
+def M (a b : Label 1) : ℤ :=
+  (if a.val = 0 then 2 else 1) * (if b.val = 0 then 1 else -1)
+def upper (j : Fin 4) (a b : Label 1) : ℤ :=
+  ![1, M a b, if a.val = 1 ∧ b.val = 1 then 2 else 1,
+    if a.val = 0 ∧ b.val = 0 then 1 else 0] j
+def lower (j : Fin 4) (a b : Label 1) : ℤ :=
+  ![1, M a b, M a b, if a.val = 1 ∧ b.val = 1 then 1 else 0] j
+
+private theorem slots : ∀ (j : Fin 4) (a b : Label 1),
+    g j b 0 * f j a 0 + g j b 1 * f j a 1 = upper j a b ∧
+    k j b 0 * h j a 0 + k j b 1 * h j a 1 = lower j a b := by decide
+
+theorem top_eq (j : Fin 4) (a b : Label 1) (i l : Label 0) :
+    top (t j) a b i l = upper j a b := by
+  rw [top,Matrix.mul_apply]
+  change (∑ r : Fin 2, g j b r * f j a r) = _
+  rw [Fin.sum_univ_two]
+  exact (slots j a b).1
+
+theorem bottom_eq (j : Fin 4) (a b : Label 1) (i l : Label 0) :
+    bottom (t j) a b i l = lower j a b := by
+  rw [bottom,Matrix.mul_apply]
+  change (∑ r : Fin 2, k j b r * h j a r) = _
+  rw [Fin.sum_univ_two]
+  exact (slots j a b).2
+
+theorem read_eq (j : Fin 4) (p : Quad 1) :
+    read (t j) p = upper j p.1.1 p.1.2 * lower j p.2.1 p.2.2 := by
+  rw [read,trace_split]
+  simp only [top_eq,bottom_eq]
+  simp [t,Label]
+
+def S : Finset (Fin 4) := {0,1,2}
+def T : Finset (Fin 4) := {3}
+abbrev I := Channels S (fun j => (t j).v)
+abbrev R := Channels T (fun j => (t j).u)
+
+theorem reflected_zero (i : R) (a : Label 1) (l : Fin 1) :
+    left t T i a (pivot l) = 0 ∧ right t T i a (pivot l) = 0 := by
+  have hi : i.1.1 = 3 := Finset.mem_singleton.mp i.1.2
+  simp [left,right,top,bottom,FieldTarget.CylinderShop.flip,face,Matrix.mul_apply,
+    t,Label,hi,pivot,k,h,O]
+
+theorem frame_ok : Frame (left t T) pivot column pivot 1 := by
+  refine ⟨Example.valid.2.bound,Example.valid.2.pivot,Example.valid.2.zeros,?_⟩
+  intro j i l
+  exact sum_eq_zero (fun a _ => by rw [(reflected_zero i a l).1,mul_zero])
+
+private theorem zero_rank {P : Type} [Fintype P] (A : P → Label 1 → ℤ)
+    (hz : ∀ i a, A i a = 0) : rank A = 0 := by
+  have sp : Submodule.span ℚ (Set.range (fun i a => (A i a : ℚ))) = ⊥ := by
+    apply eq_bot_iff.mpr
+    apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    rw [Submodule.mem_bot]
+    funext a
+    simp [hz]
+  unfold rank
+  rw [sp]
+  simp
+
+theorem reflected_rank (l : Fin 1) :
+    rank (atLetter (left t T) (pivot l)) = 0 ∧
+    rank (atLetter (right t T) (pivot l)) = 0 :=
+  ⟨zero_rank _ (fun i a => (reflected_zero i a l).1),
+   zero_rank _ (fun i a => (reflected_zero i a l).2)⟩
+
+def model (j : Fin 4) : Var 1 1 → ℤ :=
+  Sum.elim (fun p => upper j p.2 0) (fun p => upper j 0 p.2)
+
+theorem projection (i : I) (v : Var 1 1) :
+    rows pivot column (ordinary t S) i v = model i.1.1 v := by
+  rcases v with p|p
+  · exact top_eq _ _ _ _ _
+  · change (∑ a : Fin 2, column p.1 a * top (t i.1.1) a p.2 i.2.1 i.2.2) =
+      upper i.1.1 0 p.2
+    rw [Fin.sum_univ_two,top_eq,top_eq]
+    simp [column]
+
+def pick (j : Fin 2) : I :=
+  ⟨⟨⟨j.val,by omega⟩, by
+    have hj : j = 0 ∨ j = 1 := by omega
+    rcases hj with rfl|rfl <;> decide⟩, (⟨0,by decide⟩,⟨0,by decide⟩)⟩
+
+theorem projected_rank : rank (rows pivot column (ordinary t S)) = 2 := by
+  let V : I → Var 1 1 → ℚ := fun i v => rows pivot column (ordinary t S) i v
+  let W : Fin 2 → Var 1 1 → ℚ := fun j v => model (pick j).1.1 v
+  have eq : Set.range V = Set.range W := by
+    apply Set.Subset.antisymm
+    · rintro _ ⟨i,rfl⟩
+      have hi : i.1.1 ∈ ({0,1,2} : Finset (Fin 4)) := i.1.2
+      simp only [mem_insert,mem_singleton] at hi
+      have same : ∀ v : Var 1 1, model 0 v = model 2 v := by
+        intro v
+        rcases v with p|p <;> simp [model,upper]
+      rcases hi with h0|h1|h2
+      · refine ⟨0,?_⟩
+        funext v
+        simp only [V,W,projection,h0] <;> rfl
+      · refine ⟨1,?_⟩
+        funext v
+        simp only [V,W,projection,h1] <;> rfl
+      · refine ⟨0,?_⟩
+        funext v
+        simp only [V,W,projection,h2,← same] <;> rfl
+    · rintro _ ⟨j,rfl⟩
+      refine ⟨pick j,?_⟩
+      funext v
+      simp only [V,W,projection]
+  have li : LinearIndependent ℚ W := by
+    rw [Fintype.linearIndependent_iff]
+    intro g' hg
+    rw [Fin.sum_univ_two] at hg
+    have h0 := congrFun hg (.inl (0,0))
+    have h1 := congrFun hg (.inl (0,1))
+    norm_num [W,pick,model,upper,M] at h0 h1
+    intro j
+    have hj : j = 0 ∨ j = 1 := by omega
+    rcases hj with rfl|rfl <;> linarith only [h0,h1]
+  change Module.finrank ℚ (Submodule.span ℚ (Set.range V)) = 2
+  rw [eq,finrank_span_eq_card li,Fintype.card_fin]
+
+theorem applied : Separates 21 t := by
+  refine PostMask29.by_rank (b := 1) (h := 18) (n := 0) t binary S T
+    (by unfold S T; decide) (by decide) (by decide) (by decide) (by decide)
+    pivot pivot column Example.valid.1 frame_ok (fun l => (reflected_rank l).1.le)
+    (fun l => (reflected_rank l).2.le) ?_
+  rw [projected_rank]
+  decide
+
+-- The two nonconstant ordinary measurements distinguish all input pairs.
+def code (p : Quad 1) : ℤ × ℤ :=
+  (upper 1 p.1.1 p.1.2 * lower 1 p.2.1 p.2.2,
+   upper 2 p.1.1 p.1.2 * lower 2 p.2.1 p.2.2)
+
+theorem distinguish : Function.Injective (fun p : Quad 1 => (read (t 1) p,read (t 2) p)) := by
+  have test : ∀ a b c d e f' g' h' : Label 1,
+      code ((a,b),(c,d)) = code ((e,f'),(g',h')) →
+      ((a,b),(c,d)) = ((e,f'),(g',h')) := by decide
+  rintro ⟨⟨a,b⟩,⟨c,d⟩⟩ ⟨⟨e,f'⟩,⟨g',h'⟩⟩ he
+  apply test
+  simp only [read_eq] at he
+  exact he
+
+theorem pair_free (p q : Quad 1) (hne : p ≠ q) (a b : ℤ)
+    (kill : ∀ j, a * read (t j) p + b * read (t j) q = 0) : a = 0 ∧ b = 0 := by
+  have h0 := kill 0
+  simp [read_eq,upper,lower] at h0
+  have hb : b = -a := by omega
+  by_cases ha : a = 0
+  · exact ⟨ha,by omega⟩
+  have same (j : Fin 4) : read (t j) p = read (t j) q := by
+    have he := kill j
+    rw [hb,neg_mul,← sub_eq_add_neg,← mul_sub] at he
+    exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left ha)
+  exact (hne (distinguish (Prod.ext (same 1) (same 2)))).elim
+
+def P₀ : Quad 1 := ((0,0),(0,0))
+def P₁ : Quad 1 := ((0,0),(0,1))
+def P₂ : Quad 1 := ((0,1),(1,0))
+def P₃ : Quad 1 := ((0,1),(1,1))
+def delta (q p : Quad 1) : ℤ := if q = p then 1 else 0
+def mark (p : Quad 1) : ℤ := delta P₀ p + delta P₁ p - delta P₂ p - delta P₃ p
+
+theorem mark_sum (r : Quad 1 → ℤ) :
+    (∑ p, mark p * r p) = r P₀ + r P₁ - r P₂ - r P₃ := by
+  simp [mark,delta,sub_mul,add_mul,ite_mul,sum_add_distrib,sum_sub_distrib]
+
+theorem direct : Separates 0 t := by
+  refine ⟨mark,?_,?_,?_⟩
+  · have bound : ∀ a b c d : Label 1, |mark ((a,b),(c,d))| ≤ 1 := by decide
+    rintro ⟨⟨a,b⟩,⟨c,d⟩⟩
+    simpa using bound a b c d
+  · intro j
+    rw [mark_sum]
+    simp only [read_eq]
+    revert j
+    decide
+  · rw [mark_sum]
+    decide
+
+#print axioms binary
+#print axioms read_eq
+#print axioms frame_ok
+#print axioms reflected_rank
+#print axioms projected_rank
+#print axioms applied
+#print axioms distinguish
+#print axioms pair_free
+#print axioms mark_sum
+#print axioms direct
+end PrimeOrb.PostMask29.FourSigned
+end

@@ -1,0 +1,77 @@
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+
+/-! A norm estimate for equally spaced and separated interpolation nodes. -/
+noncomputable section
+namespace FieldTarget.MeshTilt
+open Finset Real Polynomial
+set_option maxHeartbeats 640000
+
+private theorem factors (x : ℝ) (n : ℕ) :
+    (∏ j ∈ range n, x / ((j:ℝ)+1)) = x^n / n.factorial := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [prod_range_succ, ih, pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
+      Nat.cast_one]
+    ring
+
+theorem basis_bound {z : ℕ → ℂ} {m i : ℕ} (hi : i < m) {d R : ℝ}
+    (hd : 0 < d) (hR : 0 ≤ R) (hz : ∀ j < m, ‖z j‖ ≤ R)
+    (hsep : ∀ j k, j < k → k < m → d * ((k-j:ℕ):ℝ) ≤ ‖z j - z k‖) :
+    ‖(Lagrange.basis (range m) z i).eval 0‖ ≤ exp (2*(R/d)) := by
+  let g := fun j => if j = i then (1:ℝ) else ‖z j‖ / ‖z i - z j‖
+  have same : ‖(Lagrange.basis (range m) z i).eval 0‖ =
+      ∏ j ∈ range m, g j := by
+    rw [Lagrange.basis, eval_prod, norm_prod, ← prod_erase_mul _ g (mem_range.mpr hi)]
+    rw [show g i = 1 by simp [g], mul_one]
+    refine prod_congr rfl fun j hj => ?_
+    have hn := (mem_erase.mp hj).1
+    simp [g, hn, Lagrange.basisDivisor, div_eq_inv_mul]
+  have gpos (j : ℕ) : 0 ≤ g j := by unfold g; split <;> positivity
+  have basic {j n : ℕ} (hj : j < m) (hne : j ≠ i)
+      (h : d * ((n:ℝ)+1) ≤ ‖z i - z j‖) :
+      g j ≤ R/d / ((n:ℝ)+1) := by
+    unfold g
+    rw [ite_eq_right hne, div_div]
+    exact div_le_div₀ hR (hz j hj) (by positivity) h
+  let n := m-i-1
+  have hn : m = i + (n+1) := by unfold n; omega
+  have left : (∏ j ∈ range i, g j) ≤ exp (R/d) := by
+    rw [← prod_range_reflect g i]
+    refine le_trans ?_ (Real.pow_div_factorial_le_exp (div_nonneg hR hd.le) i)
+    rw [← factors]
+    refine prod_le_prod (fun _ _ => gpos _) fun j hj => ?_
+    have lt := mem_range.mp hj
+    apply basic (by omega) (by omega)
+    have h := hsep (i-1-j) i (by omega) hi
+    rw [norm_sub_rev, show i-(i-1-j) = j+1 by omega, Nat.cast_add, Nat.cast_one] at h
+    exact h
+  have right : (∏ j ∈ range n, g (i+(j+1))) ≤ exp (R/d) := by
+    refine le_trans ?_ (Real.pow_div_factorial_le_exp (div_nonneg hR hd.le) n)
+    rw [← factors]
+    refine prod_le_prod (fun _ _ => gpos _) fun j hj => ?_
+    have lt := mem_range.mp hj
+    apply basic (by omega) (by omega)
+    have h := hsep i (i+(j+1)) (by omega) (by omega)
+    rw [show i+(j+1)-i = j+1 by omega, Nat.cast_add, Nat.cast_one] at h
+    exact h
+  rw [same, hn, prod_range_add, prod_range_succ', add_zero,
+    show g i = 1 by simp [g], mul_one, two_mul, Real.exp_add]
+  exact mul_le_mul left right (prod_nonneg (fun _ _ => gpos _)) (exp_pos _).le
+
+theorem weights_bound {z : ℕ → ℂ} {m : ℕ} {d R : ℝ}
+    (hd : 0 < d) (hR : 0 ≤ R) (hz : ∀ j < m, ‖z j‖ ≤ R)
+    (hsep : ∀ j k, j < k → k < m → d * ((k-j:ℕ):ℝ) ≤ ‖z j - z k‖) :
+    ∑ i ∈ range m, ‖(Lagrange.basis (range m) z i).eval 0‖ ≤ m * exp (2*(R/d)) := by
+  simpa only [sum_const, card_range, nsmul_eq_mul] using
+    sum_le_sum (s := range m) (fun _ hi => basis_bound (mem_range.mp hi) hd hR hz hsep)
+
+end FieldTarget.MeshTilt
+end
+#print axioms FieldTarget.MeshTilt.basis_bound
+#print axioms FieldTarget.MeshTilt.weights_bound
+

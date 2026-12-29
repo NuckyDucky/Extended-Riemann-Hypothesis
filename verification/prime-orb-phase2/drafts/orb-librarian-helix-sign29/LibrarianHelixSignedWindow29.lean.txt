@@ -1,0 +1,63 @@
+import LibrarianHelixSign29
+import LibrarianHelixQuadratic29
+import LibrarianHelixSextic29
+
+noncomputable section
+namespace FieldTarget.CylinderThesis.Ellipse.HelixSign29
+open SuperZetaResearch SuperZetaResearch.Discriminant23SplitMass
+open scoped Classical
+open private discriminant23_not_dvd_discr from Discriminant23CubicRootTrace
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+local notation "L23" => Discriminant23GaloisField
+
+def fieldMark (p : ℕ) : ℤ :=
+  if p.Prime ∧ p ≠ 23 then
+    (if rationalPrimeSplitsCompletely F23 p then 1 else 0) -
+      3 * (if rationalPrimeSplitsCompletely L23 p then 1 else 0)
+  else 0
+
+theorem field_window (S : Finset ℕ) (hs : ∀ p ∈ S, Nat.Prime p) (v : ℕ → ℝ) :
+    (∑ p ∈ S, (fieldMark p : ℝ) * v p) = ∑ p ∈ S, (mark p : ℝ) * v p :=
+  signed_window fieldMark (rationalPrimeSplitsCompletely F23)
+    (rationalPrimeSplitsCompletely L23) (by simp [fieldMark])
+    (fun _ hp h => by rw [fieldMark,ite_eq_left ⟨hp,h⟩])
+    (fun _ hp h => split_iff_nonquiet hp h)
+    (fun _ hp h => sextic_split_iff_paint hp h) S hs v
+
+theorem log_fieldMark {p : ℕ} (hp : p.Prime) :
+    discriminant23PrimeLogWeight p = (fieldMark p : ℝ)*Real.log p := by
+  let : Algebra.IsQuadraticExtension ℚ F23 := ⟨discriminant23QuadraticSubfield_finrank⟩
+  have hs := relativeGoodPrimeScore_eq_twice_classLogWeight p
+  by_cases h23 : p = 23
+  · subst p
+    have hbad : ¬ relativeGoodPrime F23 L23 23 := by
+      intro h
+      apply h.2.1
+      rw [discriminant23_quadratic_discriminant]
+      norm_num
+    simp [relativeGoodPrimeScore,hbad,fieldMark] at hs ⊢
+    linarith only [hs]
+  have hd := discriminant23_not_dvd_discr hp h23
+  rw [relativeGoodPrimeScore,ite_eq_left ⟨hp,hd⟩,
+    relativeDedekindPrimeScore_of_splitTower F23 L23 hp hd.1 hd.2,
+    discriminant23QuadraticSubfield_finrank,discriminant23_galois_field_finrank] at hs
+  by_cases he : rationalPrimeSplitsCompletely L23 p
+  · have hb := rationalPrimeSplitsCompletely_of_tower F23 L23 hp hd.1 hd.2 he
+    norm_num [fieldMark,hp,h23,hb,he] at hs ⊢
+    linarith only [hs]
+  · by_cases hb : rationalPrimeSplitsCompletely F23 p <;>
+      norm_num [fieldMark,hp,h23,hb,he] at hs ⊢ <;> linarith only [hs]
+
+theorem signed_log_window (S : Finset ℕ) (hs : ∀ p ∈ S, Nat.Prime p) (v : ℕ → ℝ) :
+    (∑ p ∈ S, discriminant23PrimeLogWeight p * v p) =
+      ∑ p ∈ S, (mark p : ℝ) * (Real.log p * v p) := by
+  rw [← field_window S hs (fun p => Real.log p * v p)]
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [log_fieldMark (hs p hp),mul_assoc]
+
+#print axioms field_window
+#print axioms log_fieldMark
+#print axioms signed_log_window
+end FieldTarget.CylinderThesis.Ellipse.HelixSign29
+end

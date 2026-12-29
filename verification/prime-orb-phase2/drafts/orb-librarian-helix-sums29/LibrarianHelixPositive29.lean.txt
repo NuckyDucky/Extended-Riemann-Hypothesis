@@ -1,0 +1,123 @@
+import LibrarianHelixMinimum29
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+
+/-! Nonnegative real mixtures with no sparsity constraint. An adaptive strategy
+must already identify signed mixtures on one fixed sequence of locations. -/
+noncomputable section
+namespace PrimeOrb.HelixSums29
+open Finset FieldTarget.CylinderThesis.Ellipse
+open FieldTarget.CylinderThesis.Ellipse.Corners.Census
+variable {d N n : ℕ} {ps : List ℕ}
+
+abbrev Atom (ps : List ℕ) (N : ℕ) := ↥(allTraces ps N)
+
+def liftTrace (i : Atom ps N) : Reading ps.length := fun j => (i.val j : ℝ)
+
+def nonnegative (ps : List ℕ) (N : ℕ) : Set (Reading ps.length) :=
+  {f | ∃ (s : Finset (Atom ps N)) (c : Atom ps N → ℝ),
+    (∀ i ∈ s, 0 ≤ c i) ∧ (∑ i ∈ s, c i • liftTrace i) = f}
+
+theorem nonnegative_sub {f : Reading ps.length} (hf : f ∈ nonnegative ps N) :
+    f ∈ mixtures ps N := by
+  obtain ⟨s,c,_,rfl⟩ := hf
+  apply (mixtures ps N).sum_mem
+  intro i _
+  exact (mixtures ps N).smul_mem _ (Submodule.subset_span ⟨i.val,i.property,rfl⟩)
+
+theorem center (hi : independent ps) (hn : 0 < N) :
+    ∃ z ∈ nonnegative ps N, ∀ f ∈ mixtures ps N,
+      ∃ ε : ℝ, 0 < ε ∧ z + ε • f ∈ nonnegative ps N := by
+  classical
+  letI : Fintype (Atom ps N) := (traces_finite hi hn).fintype
+  let z : Reading ps.length := ∑ i : Atom ps N, liftTrace i
+  refine ⟨z,⟨univ,fun _ => 1,fun _ _ => zero_le_one,by simp [z]⟩,?_⟩
+  intro f hf
+  have hr : mixtures ps N = Submodule.span ℝ
+      (Set.range (liftTrace (ps := ps) (N := N))) := by
+    unfold mixtures
+    apply congrArg (Submodule.span ℝ)
+    ext y
+    exact ⟨fun ⟨g,hg,e⟩ => ⟨⟨g,hg⟩,e⟩,fun ⟨i,e⟩ => ⟨i.val,i.property,e⟩⟩
+  rw [hr] at hf
+  obtain ⟨c,hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hf
+  let R := 1 + ∑ i, |c i|
+  have hp : 0 < R := by unfold R; positivity
+  refine ⟨R⁻¹,inv_pos.mpr hp,univ,fun i => 1+R⁻¹*c i,?_,?_⟩
+  · intro i _
+    have hb : |c i| ≤ ∑ j, |c j| :=
+      single_le_sum (f := fun j => |c j|) (fun _ _ => abs_nonneg _) (mem_univ i)
+    have hci : 0 ≤ R + c i := by
+      unfold R
+      linarith only [hb,neg_le_abs (c i)]
+    have hh := mul_nonneg (inv_pos.mpr hp).le hci
+    rwa [mul_add, inv_mul_cancel₀ hp.ne'] at hh
+  · rw [← hc]
+    simp only [add_smul,one_smul,mul_smul,sum_add_distrib,Finset.smul_sum,z]
+
+def transcript (q : Strategy d n) (f : Reading d) (i : Fin n) : ℝ :=
+  f (q i (fun j => transcript q f ⟨j.val,j.isLt.trans i.isLt⟩))
+termination_by i.val
+decreasing_by exact j.isLt
+
+theorem transcript_consistent (q : Strategy d n) (f : Reading d) :
+    consistent q f (transcript q f) := by
+  intro i
+  conv_rhs => rw [transcript]
+
+def positive_identifies (ps : List ℕ) (N : ℕ) (q : Strategy ps.length n) : Prop :=
+  ∀ f ∈ nonnegative ps N, ∀ g ∈ nonnegative ps N, ∀ a : Fin n → ℝ,
+    consistent q f a → consistent q g a → f = g
+
+theorem signed_of_positive (hi : independent ps) (hn : 0 < N)
+    {q : Strategy ps.length n} (hq : positive_identifies ps N q) :
+    ∃ z ∈ nonnegative ps N, ∃ a : Fin n → ℝ, consistent q z a ∧
+      identifies ps N (fun i _ => q i (fun j => a ⟨j.val,j.isLt.trans i.isLt⟩)) := by
+  obtain ⟨z,hz,hpert⟩ := center hi hn
+  let a := transcript q z
+  have ha : consistent q z a := transcript_consistent q z
+  let loc := fun i : Fin n => q i (fun j => a ⟨j.val,j.isLt.trans i.isLt⟩)
+  refine ⟨z,hz,a,ha,?_⟩
+  intro f hf g hg ans hfa hga
+  have eq (i : Fin n) : f (loc i) = g (loc i) := (hfa i).trans (hga i).symm
+  obtain ⟨ε,he,hmem⟩ := hpert (f-g) ((mixtures ps N).sub_mem hf hg)
+  have hsame : consistent q (z + ε • (f-g)) a := by
+    intro i
+    change z (loc i) + ε * (f (loc i) - g (loc i)) = a i
+    rw [eq i,sub_self,mul_zero,add_zero]
+    exact ha i
+  have heq := hq _ hmem _ hz a hsame ha
+  funext j
+  have hh := congrFun heq j
+  change z j + ε * (f j - g j) = z j at hh
+  apply sub_eq_zero.mp
+  exact (mul_eq_zero.mp (add_left_cancel (hh.trans (add_zero (z j)).symm))).resolve_left he.ne'
+
+theorem positive_lower (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    {q : Strategy ps.length n} (hq : positive_identifies ps N q) :
+    D ps.length (cost false N) + D ps.length (cost true N) ≤ n := by
+  obtain ⟨_,_,_,_,h⟩ := signed_of_positive hi hn hq
+  exact adaptive_lower hi hn hd h
+
+theorem positive_cap (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    {q : Strategy ps.length n} (hq : positive_identifies ps N q) {m : ℕ}
+    (hc : ∀ z ∈ nonnegative ps N, ∀ a, consistent q z a → ∀ i k,
+      q i (fun j => a ⟨j.val,j.isLt.trans i.isLt⟩) k ≤ m) :
+    cap ps.length N ≤ m := by
+  obtain ⟨z,hz,a,ha,h⟩ := signed_of_positive hi hn hq
+  exact cap_lower hi hn hd h (hc z hz a ha)
+
+theorem positive_optimum (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    (hcount : D ps.length (cost false N) + D ps.length (cost true N) = n) :
+    ∃ q : Fin n → Point ps.length, positive_identifies ps N (fun i _ => q i) ∧
+      ∀ i k, q i k ≤ cap ps.length N := by
+  obtain ⟨q,hq,hcap⟩ := fixed_optimum hi hn hd hcount
+  exact ⟨q,fun f hf g hg => hq f (nonnegative_sub hf) g (nonnegative_sub hg), hcap⟩
+
+#print axioms center
+#print axioms transcript_consistent
+#print axioms signed_of_positive
+#print axioms positive_lower
+#print axioms positive_cap
+#print axioms positive_optimum
+end PrimeOrb.HelixSums29
+end

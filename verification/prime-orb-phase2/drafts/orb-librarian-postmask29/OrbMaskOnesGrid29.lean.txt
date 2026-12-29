@@ -1,0 +1,204 @@
+import OrbMaskGrid29
+
+/- Same index set and fixed frame. All ordinary top forms share the
+constant term. This makes every point mass visible to the base channel. -/
+noncomputable section
+namespace PrimeOrb.PostMask29.Grid.Ones
+open PrimeOrb.Flags PrimeOrb.Fibres
+open Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest FieldTarget.CylinderShop
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+attribute [local instance 2000] instDecidableEqFin
+set_option linter.concreteInstances false
+set_option maxHeartbeats 2200000
+set_option maxRecDepth 6000
+variable {w : ℕ}
+def cell (z : Row w) (a b : Label w) : ℤ :=
+  1 + colBit z b * rowBit z a
+
+def regular (hw : 3 ≤ w) (z : Row w) : Term w :=
+  ⟨1,0,by omega,fun a i _ => if i.val = 0 then 1 else rowBit z a,
+    fun b i _ => if i.val = 0 then 1 else colBit z b,
+    fun _ i _ => if i.val = 0 then 1 else 0,
+    fun _ i _ => if i.val = 0 then 1 else 0,0⟩
+
+def terms (hw : 3 ≤ w) (j : Fin (count w)) : Term w :=
+  match (code w).symm j with
+  | none => special w
+  | some z => regular hw z
+
+variable (hw : 3 ≤ w)
+theorem regular_at (z : Row w) : terms hw (code w (some z)) = regular hw z := by
+  simp [terms]
+theorem special_at : terms hw (code w none) = special w := by
+  simp [terms]
+
+theorem binary (j : Fin (count w)) : Binary (terms hw j) := by
+  obtain ⟨z,rfl⟩ := (code w).surjective j
+  cases z with
+  | none =>
+    rw [special_at]
+    refine ⟨?_,?_,?_,?_⟩ <;> intro a i k <;> simp only [special,e,o] <;> split_ifs <;> norm_num
+  | some z =>
+    rw [regular_at]
+    cases z <;> refine ⟨?_,?_,?_,?_⟩ <;> intro a i k <;>
+      simp only [regular,rowBit,colBit] <;> split_ifs <;> norm_num
+
+abbrev I := Channels (S w) (fun j => (terms hw j).v)
+abbrev J := Channels (T w) (fun j => (terms hw j).u)
+
+def idx (z : Row w) : I hw :=
+  ⟨⟨code w (some z),mem_image.mpr ⟨z,mem_univ _,rfl⟩⟩,zeroL _,zeroL _⟩
+def refIdx : J hw :=
+  ⟨⟨code w none,mem_singleton_self _⟩,zeroL _,zeroL _⟩
+
+theorem regular_top (z : Row w) (a b : Label w) (k : Pair (regular hw z).v) :
+    top (regular hw z) a b k.1 k.2 = cell z a b := by
+  rw [top,Matrix.mul_apply]
+  change (∑ i : Fin 2, (if i.val = 0 then 1 else colBit z b) *
+    (if i.val = 0 then 1 else rowBit z a)) = _
+  simp [Fin.sum_univ_two,cell]
+
+theorem ordinary_at (i : I hw) (z : Row w) (hi : i.1.1 = code w (some z))
+    (a b : Label w) : ordinary (terms hw) (S w) i a b = cell z a b := by
+  rcases i with ⟨⟨j,hj⟩,k⟩
+  change j = _ at hi
+  subst j
+  change top (terms hw (code w (some z))) a b k.1 k.2 = _
+  revert k
+  rw [regular_at]
+  exact regular_top hw z a b
+
+theorem reflected_at (i : J hw) (a c : Label w) (k : Fin 1) :
+    left (terms hw) (T w) i a (d w k) = e a ∧
+      right (terms hw) (T w) i a c = -e a := by
+  rcases i with ⟨⟨j,hj⟩,p⟩
+  have hj' : j = code w none := mem_singleton.mp hj
+  subst j
+  change top (FieldTarget.CylinderShop.flip (terms hw (code w none))) a (d w k) p.1 p.2 = e a ∧
+    bottom (FieldTarget.CylinderShop.flip (terms hw (code w none))) c a p.2 p.1 = -e a
+  revert p
+  rw [special_at]
+  intro p
+  simp [special,FieldTarget.CylinderShop.flip,top,bottom,face,Matrix.mul_apply,d,o,zeroL,Label]
+
+theorem frame_ok : Function.Injective (d w) ∧
+    Frame (left (terms hw) (T w)) (d w) (x w) (d w) 1 := by
+  refine ⟨fun _ _ _ => Subsingleton.elim _ _,?_,?_,?_,?_⟩
+  · intro j a
+    have h : (1 : ℤ) ≤ 2^(1*w) := one_le_pow₀ (by decide)
+    unfold x
+    split <;> simp only [abs_one,abs_zero] <;> omega
+  · intro j
+    simp [x,d,zeroL]
+  · intro i j h
+    exact (ne_of_lt h (Subsingleton.elim i j)).elim
+  · intro j i k
+    apply sum_eq_zero
+    intro a _
+    rw [(reflected_at hw i a (zeroL w) k).1]
+    by_cases h : a.val = 0
+    · simp [e,h]
+    · simp [x,h]
+
+theorem reflected_rank (k : Fin 1) (c : Label w) :
+    rank (atLetter (left (terms hw) (T w)) (d w k)) = 1 ∧
+    rank (atLetter (right (terms hw) (T w)) c) = 1 := by
+  constructor
+  · apply constant_rank (atLetter (left (terms hw) (T w)) (d w k)) (refIdx hw) (unitL hw)
+    · unfold atLetter
+      rw [(reflected_at hw _ _ c k).1]
+      simp [e,unitL]
+    · intro i a
+      exact (reflected_at hw i a c k).1.trans (reflected_at hw (refIdx hw) a c k).1.symm
+  · apply constant_rank (atLetter (right (terms hw) (T w)) c) (refIdx hw) (unitL hw)
+    · unfold atLetter
+      rw [(reflected_at hw _ _ c k).2]
+      simp [e,unitL]
+    · intro i a
+      exact (reflected_at hw i a c k).2.trans (reflected_at hw (refIdx hw) a c k).2.symm
+
+theorem projection (i : I hw) (v : Var w 1) :
+    rows (d w) (x w) (ordinary (terms hw) (S w)) i v = 1 := by
+  obtain ⟨z,_,hz⟩ := mem_image.mp (show i.1.1 ∈ univ.image (fun r : Row w => code w (some r)) from i.1.2)
+  rcases v with p|p
+  · change ordinary (terms hw) (S w) i p.2 (d w p.1) = 1
+    rw [ordinary_at hw i z hz.symm]
+    cases z <;> simp [cell,d,zeroL,colBit]
+  · change (∑ a, x w p.1 a * ordinary (terms hw) (S w) i a p.2) = 1
+    rw [sum_eq_single_of_mem (zeroL w) (mem_univ _)]
+    · rw [ordinary_at hw i z hz.symm]
+      cases z <;> simp [cell,x,rowBit,zeroL]
+    · intro a _ ha
+      have h : a.val ≠ 0 := fun h => ha (Fin.ext h)
+      simp [x,h]
+
+theorem projected_rank :
+    rank (rows (d w) (x w) (ordinary (terms hw) (S w))) = 1 := by
+  apply constant_rank (rows (d w) (x w) (ordinary (terms hw) (S w))) (idx hw none)
+    (.inl (0,zeroL w))
+  · rw [projection]
+    decide
+  · intro i b
+    exact (projection hw i b).trans (projection hw (idx hw none) b).symm
+
+theorem base_read (p : Quad w) :
+    FieldTarget.CylinderTest.read (terms hw (code w (some none))) p = 1 := by
+  rw [regular_at,FieldTarget.CylinderTest.read,trace_split]
+  have unit (k : Pair (regular hw none).v) :
+      bottom (regular hw none) p.2.1 p.2.2 k.2 k.1 = 1 := by
+    rw [bottom,Matrix.mul_apply]
+    change (∑ i : Fin 2, (if i.val = 0 then (1 : ℤ) else 0) *
+      (if i.val = 0 then (1 : ℤ) else 0)) = 1
+    norm_num [Fin.sum_univ_two]
+  have htop (k : Pair (regular hw none).v) :
+      top (regular hw none) p.1.1 p.1.2 k.1 k.2 = 1 := by
+    rw [regular_top hw none _ _ k]
+    simp [cell,colBit]
+  simp only [htop,unit,one_mul]
+  rw [sum_const,card_univ,FieldTarget.CylinderTest.card_pair]
+  norm_num [regular]
+
+theorem no_point_mass (q : Quad w) (F : Quad w → ℤ)
+    (support : ∀ p, p ≠ q → F p = 0)
+    (kill : ∀ j, ∑ p, F p * FieldTarget.CylinderTest.read (terms hw j) p = 0) :
+    F = 0 := by
+  have h := kill (code w (some none))
+  simp only [base_read,mul_one] at h
+  rw [sum_eq_single_of_mem q (mem_univ _) (fun p _ hp => support p hp)] at h
+  funext p
+  by_cases hp : p = q
+  · subst p
+    exact h
+  · exact support p hp
+
+theorem full_room :
+    Room w 1 1 2 1 (rank (rows (d w) (x w) (ordinary (terms hw) (S w)))) := by
+  have hN : 8 ≤ 2^w := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hw
+  rw [projected_rank]
+  unfold Room
+  constructor <;> omega
+
+theorem applied : Separates 5 (terms hw) := by
+  have hN : 8 ≤ 2^w := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hw
+  exact PostMask29.by_rank (h := 2) (n := 1) (terms hw) (binary hw) (S w) (T w) (cover w)
+    (by omega) (by decide) (by omega) (by decide) (d w) (d w) (x w)
+    (frame_ok hw).1 (frame_ok hw).2 (fun k => (reflected_rank hw k (d w k)).1.le)
+    (fun k => (reflected_rank hw k (d w k)).2.le) (full_room hw).2
+
+#print axioms regular_at
+#print axioms special_at
+#print axioms binary
+#print axioms regular_top
+#print axioms ordinary_at
+#print axioms reflected_at
+#print axioms frame_ok
+#print axioms reflected_rank
+#print axioms projection
+#print axioms projected_rank
+#print axioms base_read
+#print axioms no_point_mass
+#print axioms full_room
+#print axioms applied
+end PrimeOrb.PostMask29.Grid.Ones
+end
+

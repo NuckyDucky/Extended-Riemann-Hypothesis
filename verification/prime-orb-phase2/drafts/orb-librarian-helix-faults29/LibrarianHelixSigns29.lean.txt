@@ -1,0 +1,111 @@
+import LibrarianHelixHadamard29
+
+/-! Conversion between positive supports and an arbitrary square sign matrix.
+No normalization is assumed in the statement. -/
+noncomputable section
+namespace FieldTarget.CylinderThesis.Ellipse.Corners.Census.Faults29
+open Finset
+
+def HasHadamard (n : ℕ) : Prop :=
+  ∃ H : Fin n → Fin n → ℤ, (∀ i j, H i j = 1 ∨ H i j = -1) ∧
+    ∀ i j, i ≠ j → ∑ l, H i l * H j l = 0
+
+variable {n q : ℕ}
+
+def signRow (S : Finset (Fin n)) (l : Fin n) : ℤ :=
+  if l ∈ S then 1 else -1
+
+theorem sign_sum (S : Finset (Fin n)) :
+    ∑ l, signRow S l = 2*(S.card : ℤ) - n := by
+  calc
+    _ = ∑ l : Fin n, (2 * (if l ∈ S then (1:ℤ) else 0) - 1) := by
+      apply sum_congr rfl
+      intro l _
+      by_cases hl : l ∈ S <;> simp [signRow,hl]
+    _ = _ := by rw [sum_sub_distrib,← mul_sum]; simp
+
+theorem sign_dot (S T : Finset (Fin n)) :
+    ∑ l, signRow S l * signRow T l =
+      4*((S ∩ T).card : ℤ) - 2*(S.card : ℤ) - 2*(T.card : ℤ) + n := by
+  calc
+    _ = ∑ l : Fin n, (4 * (if l ∈ S ∩ T then (1:ℤ) else 0) -
+        2 * (if l ∈ S then (1:ℤ) else 0) - 2 * (if l ∈ T then (1:ℤ) else 0) + 1) := by
+      apply sum_congr rfl
+      intro l _
+      by_cases hs : l ∈ S <;> by_cases ht : l ∈ T <;>
+        norm_num [signRow,hs,ht]
+    _ = _ := by simp only [sum_add_distrib,sum_sub_distrib,← mul_sum]; simp
+
+theorem incidence_iff_signs (hq : 0 < q) : HadamardIncidence q ↔ HasHadamard (4*q) := by
+  let e : Option (Fin (4*q-1)) ≃ Fin (4*q) :=
+    Fintype.equivOfCardEq (by rw [Fintype.card_option,Fintype.card_fin,Fintype.card_fin]; omega)
+  constructor
+  · rintro ⟨F,size,meet⟩
+    let G : Option (Fin (4*q-1)) → Fin (4*q) → ℤ
+      | none => fun _ => 1
+      | some i => signRow (F i)
+    have orth (a b : Option (Fin (4*q-1))) (hne : a ≠ b) :
+        ∑ l, G a l * G b l = 0 := by
+      cases a with
+      | none =>
+        cases b with
+        | none => contradiction
+        | some j =>
+          simp only [G,one_mul,sign_sum,size]
+          omega
+      | some i =>
+        cases b with
+        | none =>
+          simp only [G,mul_one,sign_sum,size]
+          omega
+        | some j =>
+          have hij : i ≠ j := fun he => hne (congrArg some he)
+          simp only [G,sign_dot,size,meet i j hij]
+          omega
+    refine ⟨fun i => G (e.symm i),?_,fun i j hij => orth _ _
+      (fun he => hij (e.symm.injective he))⟩
+    intro i j
+    cases e.symm i with
+    | none => exact Or.inl rfl
+    | some a =>
+      change signRow (F a) j = 1 ∨ signRow (F a) j = -1
+      unfold signRow
+      split <;> simp
+  · rintro ⟨H,hs,ho⟩
+    let g (i : Fin (4*q-1)) (l : Fin (4*q)) := H (e (some i)) l * H (e none) l
+    let F (i : Fin (4*q-1)) := univ.filter (fun l => g i l = 1)
+    have roweq (i : Fin (4*q-1)) (l : Fin (4*q)) : signRow (F i) l = g i l := by
+      unfold signRow F g
+      rcases hs (e (some i)) l with h|h <;> rcases hs (e none) l with k|k <;>
+        simp [h,k]
+    have size (i : Fin (4*q-1)) : (F i).card = 2*q := by
+      have he := sign_sum (F i)
+      simp_rw [roweq] at he
+      have hz : ∑ l, g i l = 0 := ho _ _ (fun h => by cases e.injective h)
+      rw [hz] at he
+      omega
+    refine ⟨F,size,?_⟩
+    intro i j hij
+    have hz : ∑ l, signRow (F i) l * signRow (F j) l = 0 := by
+      have hn : e (some i) ≠ e (some j) :=
+        fun he => hij (Option.some.inj (e.injective he))
+      rw [← ho _ _ hn]
+      apply sum_congr rfl
+      intro l _
+      rw [roweq,roweq]
+      unfold g
+      rcases hs (e none) l with h|h <;> rw [h] <;> ring
+    rw [sign_dot,size,size] at hz
+    omega
+
+theorem hadamard_iff {ps : List ℕ} (hi : independent ps)
+    (hq : 2 ≤ q) (hd : ps.length = 2*(4*q-1)) :
+    (∃ p : Fin (4*q) → Fin ps.length → ℕ, Distance ps 6 q p) ↔
+    HasHadamard (4*q) :=
+  (extremal_iff hi hq hd).trans (incidence_iff_signs (by omega))
+
+#print axioms sign_sum
+#print axioms sign_dot
+#print axioms incidence_iff_signs
+#print axioms hadamard_iff
+end FieldTarget.CylinderThesis.Ellipse.Corners.Census.Faults29

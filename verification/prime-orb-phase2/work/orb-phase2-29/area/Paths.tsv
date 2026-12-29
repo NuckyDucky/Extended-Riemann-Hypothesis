@@ -1,0 +1,30 @@
+_private.OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskRouting.0.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Route.Partial.insert	true	value	 <-- 	area_cons_closed
+_private.OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskRouting.0.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Route.partial_univ	true	value	 <-- 	insert
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.exists_routing	true	value	 <-- 	partial_univ
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map.Minor.contraction	true	value	 <-- 	exists_routing
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.SparseGenus.assemblyStep	true	value	 <-- 	contraction
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.HasOpenLift.assemblyStep	true	value	 <-- 	exists_routing
+PrimeOrb.Slots.pointwise	true	value	 <-- 	assemblyStep
+PrimeOrb.Slots.contradiction	true	value	 <-- 	assemblyStep	assemblyStep	pointwise
+PrimeOrb.Slots.windows	true	value	 <-- 	contradiction
+_private.OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchNetwork.0.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Network.Joint.area_subst	true	value	 <-- 	area_cons_closed
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Network.Joint.disk	true	value	 <-- 	area_subst
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Network.Joint.good	true	value	 <-- 	disk
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Decoder.finish	true	value	 <-- 	good
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Thin.expand	true	value	 <-- 	finish
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Decoder.fork	true	value	 <-- 	good
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Thin.fork	true	value	 <-- 	fork
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.thin_wide	true	value	 <-- 	fork
+_private.OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchFinish.0.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.edge_expansion	true	value	 <-- 	expand	thin_wide
+_private.OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchFinish.0.OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Polygon.Approx.exact_expansion	true	value	 <-- 	edge_expansion
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Polygon.Approx.of_thin	true	value	 <-- 	expand
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.thin_noncrossing	true	value	 <-- 	fork
+OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Polygon.Small.thin	true	value	 <-- 	thin_noncrossing
+PrimeOrb.Descent.descend_by_energy	true	value	 <-- 	of_thin	thin
+PrimeOrb.Descent.straighten_by_energy	true	value	 <-- 	descend_by_energy
+PrimeOrb.Descent.failed_patch_by_energy	true	value	 <-- 	exact_expansion	straighten_by_energy
+PrimeOrb.Dense.fixed_by_energy	true	value	 <-- 	windows	failed_patch_by_energy
+PrimeOrb.Dense.intervals_by_energy	true	value	 <-- 	fixed_by_energy
+PrimeOrb.Direct.separation_by_energy	true	value	 <-- 	intervals_by_energy
+PrimeOrb.Direct.failure_by_energy	true	value	 <-- 	separation_by_energy
+PrimeOrb.Direct.pair_by_energy	true	value	 <-- 	failure_by_energy

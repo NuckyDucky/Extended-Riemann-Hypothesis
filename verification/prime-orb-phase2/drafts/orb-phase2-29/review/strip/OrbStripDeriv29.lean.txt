@@ -1,0 +1,101 @@
+import OrbStripArc29
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Complex.RealDeriv
+
+/-! Exact derivatives of the two boundary tests and the touching circle. -/
+
+noncomputable section
+namespace OrbStrip
+open Set Complex
+open scoped RealInnerProductSpace
+
+def paramSlope (L z : ℂ) := Complex.exp (-L * Complex.exp z) * (1 - L * Complex.exp z)
+def parD (d : ℝ) (L v : ℂ) (t : ℝ) :=
+  2 * ⟪ret L (arc d t) - centerPoint, paramSlope L (arc d t) * v⟫_ℝ
+def arcD (d t : ℝ) := (arc d t - centerPoint) * I
+def retD (L z : ℂ) := -ret L z * (L * Complex.exp z)
+def turn (d : ℝ) (L : ℂ) (t : ℝ) := retD L (arc d t) * arcD d t
+def turnD (d : ℝ) (L : ℂ) (t : ℝ) :=
+  retD L (arc d t) * (1 - L * Complex.exp (arc d t)) * (arcD d t)^2 -
+    retD L (arc d t) * (arc d t - centerPoint)
+def testD (d : ℝ) (L : ℂ) (t : ℝ) :=
+  2 * ⟪ret L (arc d t) - centerPoint, turn d L t⟫_ℝ
+def testDD (d : ℝ) (L : ℂ) (t : ℝ) :=
+  2 * (⟪ret L (arc d t) - centerPoint, turnD d L t⟫_ℝ + ‖turn d L t‖^2)
+
+theorem parD_eq (d t u : ℝ) {g : ℝ → ℂ} {v : ℂ} (hg : HasDerivAt g v u) :
+    HasDerivAt (fun x => test d (g x) t) (parD d (g u) v t) u := by
+  let z := arc d t
+  have hf : HasDerivAt (fun x => ret (g x) z) (paramSlope (g u) z * v) u := by
+    have h := hg.mul (hg.neg.mul_const (Complex.exp z)).cexp
+    change HasDerivAt (fun x => ret (g x) z)
+      (v * Complex.exp (-g u * Complex.exp z) +
+        g u * (Complex.exp (-g u * Complex.exp z) * (-v * Complex.exp z))) u at h
+    convert h using 1
+    unfold paramSlope
+    ring
+  exact ((hf.sub_const centerPoint).norm_sq).sub_const (diskRadius d ^ 2)
+
+theorem topD_eq (d t x : ℝ) : HasDerivAt (fun x => test d (topParam d x) t)
+    (parD d (topParam d x) 1 t) x := by
+  apply parD_eq
+  simpa only [Complex.ofReal_one] using (hasDerivAt_id' x).ofReal_comp.add_const (tip d)
+
+theorem leftD_eq (d t u : ℝ) : HasDerivAt (fun u => test d (leftParam d u) t)
+    (parD d (leftParam d u) (-I) t) u := by
+  apply parD_eq
+  simpa only [Complex.ofReal_one, one_mul] using
+    ((hasDerivAt_id' u).ofReal_comp.mul_const I).const_sub (tip d)
+
+theorem arcD_eq (d t : ℝ) : HasDerivAt (arc d) (arcD d t) t := by
+  have h := ((((hasDerivAt_id' t).ofReal_comp.mul_const I).cexp).const_mul
+    (pole d - centerPoint)).const_add centerPoint
+  simpa only [arcD,arc,add_sub_cancel_left,Complex.ofReal_one,one_mul,mul_assoc] using h
+
+theorem arcDD_eq (d t : ℝ) : HasDerivAt (arcD d) (-(arc d t - centerPoint)) t := by
+  have h := ((arcD_eq d t).sub_const centerPoint).mul_const I
+  simpa only [arcD,mul_assoc,Complex.I_mul_I,mul_neg_one] using h
+
+theorem retDD_eq (L z : ℂ) :
+    HasDerivAt (retD L) (retD L z * (1 - L * Complex.exp z)) z := by
+  have h := (ret_derivative L z).neg.mul ((Complex.hasDerivAt_exp z).const_mul L)
+  change HasDerivAt (retD L) (-(retD L z) * (L * Complex.exp z) +
+    -ret L z * (L * Complex.exp z)) z at h
+  convert h using 1
+  unfold retD
+  ring
+
+theorem turn_eq (d : ℝ) (L : ℂ) (t : ℝ) :
+    HasDerivAt (fun t => ret L (arc d t)) (turn d L t) t :=
+  (ret_derivative L _).comp t (arcD_eq d t)
+
+theorem turnD_eq (d : ℝ) (L : ℂ) (t : ℝ) :
+    HasDerivAt (turn d L) (turnD d L t) t := by
+  have h := ((retDD_eq L _).comp t (arcD_eq d t)).mul (arcDD_eq d t)
+  simpa only [turnD,turn,pow_two,mul_neg,sub_eq_add_neg,mul_assoc,Function.comp_def] using h
+
+theorem testD_eq (d : ℝ) (L : ℂ) (t : ℝ) :
+    HasDerivAt (test d L) (testD d L t) t :=
+  ((turn_eq d L t).sub_const centerPoint).norm_sq.sub_const _
+
+theorem testDD_eq (d : ℝ) (L : ℂ) (t : ℝ) :
+    HasDerivAt (testD d L) (testDD d L t) t := by
+  have h := (HasDerivAt.inner ℝ ((turn_eq d L t).sub_const centerPoint)
+    (turnD_eq d L t)).const_mul 2
+  simpa only [testD,testDD,real_inner_self_eq_norm_sq] using h
+
+theorem testD_zero {d : ℝ} (hd : d ∈ Ioo 0 (Real.pi/2)) (he : d = Real.cos d) :
+    testD d (tip d) 0 = 0 := by
+  obtain ⟨hf,hder⟩ := neutral hd he
+  have h : retD (tip d) (pole d) = 1 := (ret_derivative _ _).unique hder
+  rw [testD,turn,arcD,arc_zero,hf,h,one_mul,Complex.inner]
+  simp only [Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
+    Complex.I_re,Complex.I_im]
+  ring
+
+end OrbStrip
+
+#print axioms OrbStrip.topD_eq
+#print axioms OrbStrip.leftD_eq
+#print axioms OrbStrip.testDD_eq
+#print axioms OrbStrip.testD_zero
