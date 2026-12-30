@@ -1,0 +1,1012 @@
+\begingroup
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathcal P}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\val}{v_2}
+\newcommand{\ds}{s_2}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\vp}{\varpi}
+\newcommand{\TT}{\mathrm{T}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\res}{\operatorname{Res}}
+
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\kH}{\kappa_{H}}
+
+
+\section{Parabolic quantization at the Dottie point}\label{Quantization-intro}
+I return to the reciprocal pair of Section~\ref{Hidden-pair} and
+now vary $L$ near the point where two fixed points coalesce.
+I keep the logarithms \(L\) and \(-L\) fixed. One step of the two
+alternating towers is
+\[
+ F_L(P,M)=(e^{LM},e^{-LP}),\qquad
+ F_L^{\circ2}(P,M)=(g_L(P),g_{-L}(M)),\qquad
+ g_L(P)=\exp(Le^{-LP}).
+\]
+I start both coordinates at $1$. For $L\ne0$ the derivative
+$g_L'(z)=-L^2e^{-Lz}g_L(z)$ never vanishes. The two exponentials
+give the finite singular values $0,1$
+\cite{EremenkoLyubich1992,FagellaKeen2021}. For alternating towers
+with two positive bases see Baker and Rippon
+\cite{BakerRippon1985,BakerRippon1989} and Bulanov \cite{Bulanov2001}.
+
+Let $d=0.739085133215160641\ldots$ be the solution of $d=\cos d$
+in $(0,1)$ \cite{Kaplan2007,Pain2023}. I use the notation
+\begin{equation}\label{Quantization-dottie}
+ s=\sin d,\quad a=1+s,\quad y_*=e^{-s},\quad
+ L_*=iy_*,\quad \kappa=a/y_* .
+\end{equation}
+The parameter \(L_*\) lies on the boundary of Baker and Rippon's
+region for alternating conjugate logarithms \cite[Theorem 8.1]{br}.
+I study the two fixed points of \(g_{i(y_*+\Delta)}\) which coalesce
+there.
+
+For the two multipliers \(\mu_\pm\) put \(\lambda_\pm=\Log\mu_\pm\),
+using the logarithm near 1 which vanishes at 1. I use the invariants
+of Godin and Rousseau \cite[Theorem 3.3.2, (11)--(12)]{gr}, with
+\(E\) the negative of their canonical parameter,
+\begin{equation}\label{Quantization-canon}
+ E=-\bigl(\lambda_+^{-1}-\lambda_-^{-1}\bigr)^{-2},
+ \qquad b=\lambda_+^{-1}+\lambda_-^{-1}.
+\end{equation}
+I show below that \(E=\kappa\Delta+O(\Delta^2)\). Write
+\(t_0^2=\kappa\Delta\) and choose \(\sqrt E/t_0\to1\).
+I call the Laurent series
+\begin{equation}\label{Quantization-clock}
+ \frac{2\pi}{\sqrt E}=\frac{2\pi}{t_0}
+   +\sum_{m\ge1} B_{2m-1} t_0^{2m-1},\qquad
+ \beta_m=B_{2m-1}/\pi
+\end{equation}
+the local clock. For the ordinary tower \(p\mapsto e^{Lp}\)
+I use the same definitions at \(L=1/e+\Delta_{\TT}\), with
+\(t_{\TT}^2=e\Delta_{\TT}/2\). I denote its coefficients by
+\(\beta_m^{\TT}\).
+
+\begin{theorem}\label{Quantization-main}
+The fixed-pair expansion defines polynomials
+\(\gamma_m(s)=a^{2m}\beta_m\in\Q[s]\). For every \(m\ge1\),
+\[
+ \gamma_m(1)=\beta_m^{\TT}.
+\]
+Let \(D_m\) be the least positive integer for which
+\(N_m=D_m\gamma_m\in\Z[s]\), and let \(D_m^{\TT}\) be the reduced
+denominator of \(\beta_m^{\TT}\). Then
+\begin{align}
+ D_m^{\TT}\mid D_m,\qquad
+ \frac{D_m}{D_m^{\TT}}&=\gcd(D_m,N_m(1)),\label{Quantization-div}\\
+ v_2(D_m)=v_2(D_m^{\TT})&=2m-1-s_2(m),\qquad
+ N_m(s)\equiv s^m\pmod2.\label{Quantization-valuation}
+\end{align}
+\end{theorem}
+
+In this statement \(s\) is an indeterminate in the coefficient
+recursion. The actual Dottie clock uses its value in~\eqref{Quantization-dottie}.
+In particular, \(D_m\) clears the coefficients of a polynomial before
+any numerical substitution. The first four quotients in~\eqref{Quantization-div}
+are \(3,1,1,63\). Equality at the second and third orders does not
+persist.
+
+I prove~\eqref{Quantization-div} in Section~\ref{Quantization-special} and~\eqref{Quantization-valuation} in
+Section~\ref{Quantization-binaryclock}. The divisibility settles the comparison of
+these two towers in my August conjecture T2, recalled in \sref{denquestion}. I make no
+denominator assertion for a general unfolding of the Touchard germ.
+Sections~\ref{Quantization-centers} and~\ref{Quantization-data} discuss the separate dynamical
+question which led me to the clock.
+
+\section{The fixed pair}\label{Quantization-fixed}
+Put \(\alpha=s+id\). Then \(|\alpha|=1\),
+\(e^{id}=d+is\) and
+\[
+ \alpha e^{-\bar\alpha}=ie^{-s}.
+\]
+This is the point \(t=\alpha\) on Baker and Rippon's boundary
+\(L=t e^{-\bar t}\), \(|t|=1\). With \(P_*=e^\alpha\) and
+\(M_*=e^{\bar\alpha}\), the relations
+\(L_*M_*=\alpha\) and \(-L_*P_*=\bar\alpha\) give the fixed pair.
+The derivative of \(F_{L_*}\) at this pair has trace zero and determinant
+\(-1\), so its eigenvalues are \(1\) and \(-1\).
+
+Here $|P_*|=|M_*|=1/y_*$ and the matrix is
+$\left(\begin{smallmatrix}0&L_*P_*\\-L_*M_*&0\end{smallmatrix}\right)$.
+The two scalar germs of $F_{L_*}^{\circ 2}$ are conjugate. It
+therefore suffices to compute the first.
+
+
+\begin{proposition}\label{Quantization-germ}
+The scalar germ at \(P_*\) is simple parabolic. For
+\(f(u)=g_{L_*}(P_*+u)-P_*\) one has
+\begin{equation}\label{Quantization-touchard}
+ f(u)=P_*\{\exp(\alpha(e^{-iy_*u}-1))-1\},\qquad
+ [u^n]f=\frac{\mathcal T_n(\alpha)(-iy_*)^{n-1}}{n!\,\alpha}
+ \quad(n\ge1),
+\end{equation}
+where \(\exp(\alpha(e^v-1))=\sum_{n\ge0}\mathcal T_n(\alpha)v^n/n!\)
+defines the Touchard polynomials \cite{Comtet1974}. If
+\[
+ g_{i(y_*+\Delta)}(P_*+u)-(P_*+u)
+   =A\Delta+B u^2+O(|u|^3+|\Delta u|+|\Delta|^2),
+\]
+then \(AB=\kappa\). In the coordinate \(x=Bu\), the coefficient
+of \(x^3\) is \(1-\rho\) with \(\rho=s/(3a)\).
+\end{proposition}
+\begin{proof}
+Substitute the fixed-pair identities and use \(P_*\alpha(-iy_*)=1\).
+The first three polynomials are \(\alpha,\alpha+\alpha^2\) and
+\(\alpha+3\alpha^2+\alpha^3\). Thus \(f'(0)=1\) and
+\[
+ B=-iy_*(1+\alpha)/2\ne0,\qquad
+ A=iP_*M_*(1+\bar\alpha).
+\]
+The formula for \(A\) follows by differentiation in \(y\).
+Since \(|1+\alpha|^2=2(1+s)\), their product is \(a/y_*\).
+Finally \(1-[u^3]f/B^2=(1+\alpha^2)/(3(1+\alpha)^2)=s/(3a)\).
+\end{proof}
+
+For later comparison, the normalized germ is
+\[
+ B f(x/B)=\frac{1+\alpha}{2\alpha}
+ \left[\exp\!\left(\alpha(e^{2x/(1+\alpha)}-1)\right)-1\right].
+\]
+Its limit as \(\alpha\to0\) is \((e^{2x}-1)/2\), the ordinary tower
+germ in the coordinate \(x=(p-e)/(2e)\). The operation on coefficients
+in Theorem~\ref{Quantization-main} uses a different parameter, the formal variable
+\(s\) of the fold equation.
+
+In this coordinate the coefficient of $x^n$ is
+\[
+  h_n=\frac{2^{n-1}\mathcal T_n(\alpha)}
+               {n!\,\alpha(1+\alpha)^{n-1}} .
+\]
+For $|\alpha|=1$, $\bar\alpha=1/\alpha$ gives
+$\rho=1-h_3=s/(3a)=0.134163318108232178\ldots$. This substitution
+also enters the expressions for $b_1,b_2,B_1,B_3$ in $s$. For
+$\alpha\to0$ I use the rational expression in $\alpha$ instead.
+It gives $\rho=1/3$ in the ordinary coordinate $x=(z-e)/(2e)$.
+The formal generator and Fatou coefficients of the normalized
+germ belong to $\Q(\alpha)$, by successive coefficient comparison.
+
+
+\subsection*{The antiholomorphic square root}
+For real \(y\) the initial pair \((1,1)\) stays on \(M=\bar P\).
+One step on this set is \(H_y(P)=e^{iy\bar P}\), with
+\(H_y^{\circ2}=g_{iy}\). Take \(k=y_*\sqrt{\alpha}\) and
+\(P=P_*+kP_*x\). Since \(\alpha\bar k=k\), the expression for
+\(H_{y_*}\) in this coordinate is exactly
+\[
+ x\longmapsto\frac{e^{k\bar x}-1}{k}.
+\]
+
+Either square root gives this form. In the notation
+$\kH=k$, $\eta_H=iy_*P_*=-\bar\alpha$, I have
+$\alpha=\kH/\overline{\kH}$. In a Fatou chart where the map
+is $w\mapsto\bar w+c$, the second iterate adds one, so
+$\Re c=1/2$ \cite{GodinRousseau2022,gr}.
+
+\begin{proposition}\label{Quantization-parity}
+Let \(y\ne0\) and take an \(H_y\)-cycle of exact period \(p\).
+For odd \(p\) it is a single \(g_{iy}\)-cycle of period \(p\)
+with positive real multiplier. For even \(p\) it splits into two
+\(g_{iy}\)-cycles of period \(p/2\) with conjugate multipliers.
+\end{proposition}
+\begin{proof}
+On the indices modulo \(p\), the square adds two. If \(p\) is odd,
+\(H_y^p\) fixes a point and has antilinear derivative \(v\mapsto c\bar v\)
+there with \(c\ne0\). Its square has derivative \(|c|^2\).
+For even \(p\), differentiate \(H_y\circ g_{iy}^{p/2}
+=g_{iy}^{p/2}\circ H_y\) at one of the points. The nonzero antilinear
+factor conjugates the two multipliers.
+\end{proof}
+This is the cycle version of the multiplier rule in \cite[Theorem 3.3.3]{gr}.
+
+See also \cite[Lemma~2.9]{Rousseau2023} and the odd-period
+theory for antipolynomials \cite{NakaneSchleicher2003,MukherjeeNakaneSchleicher2017}.
+
+Positivity alone gives no uniform lower bound as \(p\) varies.
+
+\subsection*{A fixed-pair parametrization}
+Set \(U=LM,\ V=-LP\) at a fixed pair. These are selected logarithms,
+so \(P=e^U,\ M=e^V\). The scalar multiplier is
+\(\mu=-L^2 PM=UV\). For \(L\ne0\) write \(v=Ue^U\).
+Then \(Ve^V=-v\) and \(L=-UV/v\). Conversely any two inverse
+values \(U=W_k(v)\), \(V=W_j(-v)\) of \(w\mapsto we^w\),
+with \(v\ne0\), give a fixed pair by these formulas, since
+\(Le^V=U\) and \(-Le^U=V\). The indices specify choices of inverse
+values and may change at a branch point.
+
+Near \(L_*\), write \(q=U-V\). From \(Ue^q=-V\) it follows that
+\[
+ U=\frac{q}{1+e^q},\qquad V=U-q,\qquad L=\frac{q}{e^U+e^V}.
+\]
+Putting \(q=2ix\) gives
+\begin{equation}\label{Quantization-param}
+ U=x\tan x+ix,\quad V=x\tan x-ix,\quad
+ \mu=\left(\frac{x}{\cos x}\right)^2,\quad
+ L=i\,\frac{x}{\cos x}\,e^{-x\tan x}.
+\end{equation}
+The denominators above are nonzero at \(x=d\). Conversely these
+expressions satisfy both fixed-pair equations. Every nearby scalar
+fixed point determines the other coordinate by \(M=e^{-LP}\), so
+the parametrization includes both branches.
+
+\input{LocalClock}
+
+\section{One differential equation for the fold}\label{Quantization-ode}
+I take half the logarithm of the multiplier as my local coordinate.
+Let \(w=\frac12\Log\mu\), \(h=x\tan x\) and \(Z=h-s-w\).
+Since \(x=e^w\cos x\) and \(1+h=a\ne0\) at \(x=d\), the implicit
+function theorem gives \(x=x(w)\) analytic near zero. Differentiation
+gives
+\[
+ \frac{dx}{dw}=\frac{x}{1+h},\qquad
+ \frac{dh}{dw}=\frac{h+e^{2w}}{1+h},\qquad
+ (a+w+Z)\frac{dZ}{dw}=e^{2w}-1.
+\]
+Also \(-iL=y_* e^{-Z}\). Put \(w=az,\ Z=aT(z)\) and
+\(X=\kappa\Delta/a^2\). Then
+\begin{align}
+ (1+z+T)T'&=\frac{e^{2az}-1}{a},\qquad T(0)=0,\label{Quantization-T}\\
+ -X=F_a(z)&=\frac{1-e^{-aT(z)}}{a}=z^2\Phi(z),\qquad \Phi(0)=1 .
+ \label{Quantization-F}
+\end{align}
+I use \(F_a\) for this scalar fold in the rest of the proof.
+The original map on pairs has parameter \(L\).
+
+\begin{lemma}\label{Quantization-poly}
+Equations~\eqref{Quantization-T} and~\eqref{Quantization-F} define \(T,F_a\in\Q[a][[z]]\)
+with leading term \(z^2\). There is a unique series
+\(G(t)=t+O(t^2)\) over \(\Q[a]\) inverse to \(z\sqrt{\Phi(z)}\).
+If \(t^2=-X\), put \(z_\pm=G(\pm t)\). Then
+\begin{equation}\label{Quantization-unit}
+ H(X)=\frac{t}{2}\left(\frac1{z_+}-\frac1{z_-}\right)
+ \in1+X\Q[a][[X]],\qquad
+ \frac{E}{a^2}=\frac{X}{H(X)^2}.
+\end{equation}
+For actual \(s=\sin d\), the series converge near the origin.
+In particular \(E=\kappa\Delta+O(\Delta^2)\) and \(b\) is analytic in \(E\).
+\end{lemma}
+\begin{proof}
+Expand the right side of~\eqref{Quantization-T} in \(z\). It starts with \(2z\)
+and has polynomial coefficients. Comparing coefficients determines
+\(T\) successively with division only by positive integers.
+In~\eqref{Quantization-F} each term of \(1-e^{-aT}\) contains \(a\).
+Square root with constant term one and reversion with linear coefficient
+one preserve \(\Q[a]\). The constant term of \(H\) is one, and
+interchanging \(t\) and \(-t\) leaves it unchanged.
+
+For the actual parameter, the preceding analytic parametrization and
+the inverse function theorem give these same two branches.
+Here \(\lambda_\pm=2az_\pm\), so~\eqref{Quantization-canon} gives
+\[
+ \frac{E}{a^2}=-4\left(\frac1{z_+}-\frac1{z_-}\right)^{-2},
+ \qquad
+ ab=\frac12\left(\frac1{z_+}+\frac1{z_-}\right).
+\]
+In the second formula the poles at \(t=0\) cancel, leaving an even
+analytic series. The first formula gives~\eqref{Quantization-unit} and \(E'(0)=\kappa\)
+in the variable \(\Delta\), which permits the change from \(\Delta\)
+to \(E\). For small real \(\Delta>0\) the two values of \(t\) are
+conjugate. The series for \(G\) has real coefficients, so the multiplier
+logarithms are conjugate, \(E>0\) and \(b\) is real.
+\end{proof}
+
+\begin{proposition}[Coefficient formula]
+Write\label{Quantization-formula} \(E=\kappa\Delta+\sum_{j\ge1}q_{j+1}\Delta^{j+1}\) and set
+\(c_j=a^{2j}q_{j+1}/\kappa^{j+1}\). Then
+\begin{align}
+ 1+\sum_{j\ge1}c_jX^j&=H(X)^{-2},&
+ 2H(X)&=2+\sum_{m\ge1}\gamma_m(s)X^m,\label{Quantization-scaled}\\
+ \gamma_m(s)&=\frac{2(-1)^m}{1-2m}
+ [z^{2m}]\Phi(z)^{1/2-m}\quad(m\ge1).\label{Quantization-lag}
+\end{align}
+Both \(c_j\) and \(\gamma_m\) are polynomials over \(\Q\) in \(s=a-1\).
+With \(\gamma_0=2\) one has
+\begin{equation}\label{Quantization-rec}
+ \gamma_m=-\frac1{2m}\sum_{j=1}^m(2m-j)c_j\gamma_{m-j}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since \(t_0^2=a^2 X\), equation~\eqref{Quantization-clock} multiplied by
+\(t_0/\pi\) gives the second identity in~\eqref{Quantization-scaled}.
+The first follows from~\eqref{Quantization-unit}. For an integer \(r\) and \(n>0\),
+formal change of variable \(t=z\sqrt{\Phi(z)}\) gives
+\begin{equation}\label{Quantization-inv}
+ [t^n]G(t)^r
+ =\frac1n\res_{t=0}t^{-n}\,d(G(t)^r)
+ =\frac rn[z^{n-r}]\Phi(z)^{-n/2}.
+\end{equation}
+This residue change preserves the coefficient of \(dt/t\), since
+all other monomial differentials are exact. Put \(r=-1\) and
+\(n=2m-1\) and extract the odd part to obtain~\eqref{Quantization-lag}.
+Finally, for \(C=H^{-2}\), compare coefficients in
+\(2CH'+C'H=0\).
+\end{proof}
+
+For example, with \(a=1+s\),
+\begin{align*}
+ c_1&=-\frac{s+2}{3},\\
+ c_2&=-\frac{2s^4+8s^3-38s^2-177s-153}{270},\\
+ c_3&=\frac{8s^6+636s^5+5160s^4-6966s^3-93771s^2-165726s-75753}{170100}.
+\end{align*}
+To reproduce these values one can use~\eqref{Quantization-T} to degree eight
+and \(F_a'=T'(1-aF_a)\), then~\eqref{Quantization-lag} and~\eqref{Quantization-scaled}.
+The first three clock coefficients follow from
+\[
+ \gamma_1=-c_1,\qquad \gamma_2=\tfrac34 c_1^2-c_2,\qquad
+ \gamma_3=-c_3+\tfrac32 c_1c_2-\tfrac58 c_1^3.
+\]
+The even part of \(1/G(t)\) gives \(ab\). Its constant term is
+\([z]\Phi(z)/2=s/3\). Applying~\eqref{Quantization-inv} with \(n=2,4,6\) and
+changing from \(X\) to \(E\) gives, for \(b(E)=\sum b_k E^k\),
+\begin{align*}
+ b_0&=\rho,&
+ a^3 b_1&=\frac{s^3+6s^2+12s-18}{135},\\
+ &&a^5 b_2&=-\frac{2s^5+4s^4+4s^3-10s^2-145s+147}{1890}.
+\end{align*}
+More explicitly put
+$\mathcal B_n=(-1)^{n+1}[z^{2n+1}]\Phi(z)^{-n}/(2n)$ for $1\le n\le3$.
+These are the coefficients of $ab$ in $X$. Substituting the
+inverse of $E/a^2=X+c_1X^2+c_2X^3+\cdots$ gives
+\begin{align*}
+ a^7b_3&=\mathcal B_3-2c_1\mathcal B_2+(2c_1^2-c_2)\mathcal B_1,\\
+ 255150\,a^7 b_3
+ &=-32s^7-320s^6-844s^5-630s^4\\
+ &\hspace{1.8em}{}-1185s^3-6777s^2+16920s-7164 .
+\end{align*}
+At the Dottie point this gives
+$b_3\simeq5.515393689812886\cdot10^{-5}$.
+
+\section{The ordinary tower by specialization}\label{Quantization-special}
+\begin{proof}[Proof of Theorem~\ref{Quantization-main}, equation~\eqref{Quantization-div}]
+At the fixed point \(p=e^{Lp}\) of the ordinary tower,
+\(\mu=Lp\) and \(L=\mu e^{-\mu}\). Write \(\Log\mu=2z\).
+Thus
+\begin{equation}\label{Quantization-tower}
+ X_{\TT}=\frac{e\Delta_{\TT}}2
+ =\frac{\exp(2z-e^{2z}+1)-1}{2}.
+\end{equation}
+Now set \(a=2\) in the polynomial recursion of Lemma~\ref{Quantization-poly}.
+The solution of~\eqref{Quantization-T} is exactly
+\[
+ T(z)=\frac{e^{2z}-1-2z}{2}.
+\]
+Indeed \(1+z+T=(1+e^{2z})/2\) and \(T'=e^{2z}-1\), so their product
+is \((e^{4z}-1)/2\). Consequently~\eqref{Quantization-tower} is \(X_{\TT}=-F_2(z)\).
+
+This identifies the two inverse branches \(z_\pm\) after specialization.
+For the ordinary tower the multiplier logarithms are \(2z_\pm\).
+Therefore its invariant is
+\[
+ E_{\TT}=-4\left(\frac1{z_+}-\frac1{z_-}\right)^{-2}
+ =\left.\frac E{a^2}\right|_{a=2,\,X=X_{\TT}}.
+\]
+All divisions on the right are legitimate by the unit in~\eqref{Quantization-unit}.
+Since \(t_{\TT}^2=X_{\TT}\), multiplication of the ordinary clock
+by \(t_{\TT}/\pi\) gives \(2H(X_{\TT})\) evaluated at \(a=2\).
+Comparing with~\eqref{Quantization-scaled} proves
+\(\beta_m^{\TT}=\gamma_m(1)=N_m(1)/D_m\).
+Reduction of this fraction gives~\eqref{Quantization-div}.
+\end{proof}
+
+The substitution is in the normalized fold. It does not assign
+\(\sin d=1\) to a real solution of \(d=\cos d\).
+For instance \(B_1/\pi=(2+s)/(3a^2)\) and
+\(\beta_1^{\TT}=1\). The factor \(a^{2m}\) must be applied before
+evaluation.
+
+\section{Binary residues of the fold}\label{Quantization-binary}
+Write \(R=\Z_{(2)}[a]=\Z_{(2)}[s]\), where \(\Z_{(2)}\) consists of
+rational numbers of odd denominator. For a polynomial I take the
+minimum valuation of its coefficients, with \(v_2(0)=+\infty\).
+The translation \(a=1+s\) and its inverse preserve this valuation.
+For a positive integer \(m\) let \(s_2(m)\) be its binary digit sum.
+I use \(v_2(m!)=m-s_2(m)\), obtained by summing the integer parts
+of \(m/2^j\) for \(j\ge1\).
+
+\begin{lemma}\label{Quantization-floor}
+Write \(T(z)=\sum_{n\ge2}\tau_n z^n/n!\). Then \(\tau_n\in\Z[a]\)
+and \(v_2(\tau_n)\ge\ell_n\), where
+\[
+ \ell_{2m}=m,\qquad \ell_{2m+1}=m+1+v_2(m)\qquad(m\ge1).
+\]
+\end{lemma}
+\begin{proof}
+Take \(\tau_0=\tau_1=0\). Coefficients in~\eqref{Quantization-T} give, for \(n\ge1\),
+\begin{equation}\label{Quantization-tau}
+ \tau_{n+1}=2^n a^{n-1}-n\tau_n-
+       \sum_{k=2}^{n-1}\binom nk\tau_k\tau_{n-k+1}.
+\end{equation}
+This proves integrality and gives
+\(\tau_2=2,\ \tau_3=4(a-1),\ \tau_4=8a^2-12a\).
+For the induction, the source and linear terms satisfy the required
+bound by \(n\ge\ell_{n+1}\) and \(v_2(n)+\ell_n\ge\ell_{n+1}\)
+for \(n\ge2\). Here \(v_2(m)\le m-1\).
+
+Put \(j=n-k+1\). If \(n=2m-1\), the indices \(k,j\) have the same
+parity. For two even indices the sum of the lower bounds is \(m\).
+For two odd indices it is at least \(m+1\).
+
+Suppose \(n=2m\). If \(k=2r\) and \(j=2q+1\), then \(r+q=m\)
+and \(\ell_k+\ell_j=m+1+v_2(q)\). The factorial formula and
+\(q\binom mr=m\binom{m-1}r\) give
+\begin{equation}\label{Quantization-equal}
+ v_2\binom{2m}{2r}+v_2(q)
+ =v_2\binom mr+v_2(q)=v_2(m)+v_2\binom{m-1}r.
+\end{equation}
+For \(k=2r+1\) and \(j=2q\), the identity
+\((2r+1)\binom{2m}{2r+1}=2m\binom{2m-1}{2r}\)
+gives at least \(1+v_2(m)\) from the binomial coefficient alone.
+This case has one factor of two to spare.
+\end{proof}
+
+\begin{lemma}\label{Quantization-residues}
+In \(\mathbb F_2[a]\) put
+\[
+ e_m=2^{-\ell_{2m}}\tau_{2m}\bmod2,\qquad
+ o_m=2^{-\ell_{2m+1}}\tau_{2m+1}\bmod2.
+\]
+Then \(e_m=0\) for \(m\ge4\) and \(o_m=0\) for \(m\ge5\).
+\end{lemma}
+\begin{proof}
+Only equality in the bounds of Lemma~\ref{Quantization-floor} contributes.
+For \(n=2m-1\), the source survives only at \(m=1\).
+The linear term contributes \(o_{m-1}\) exactly for even \(m\).
+The parity of \(\binom{2m-1}{2r}\) equals that of
+\(\binom{m-1}r\) by expanding \((1+x)(1+x^2)^{m-1}\) modulo two.
+For \(n=2m\), the source survives when
+\(2m=m+1+v_2(m)\), that is, for \(m=1,2\).
+The linear term contributes \(e_m\), and~\eqref{Quantization-equal} selects the
+remaining products. With \(o_0=0\), this gives
+\begin{align}
+ e_m&=\mathbf1_{m=1}+\mathbf1_{2\mid m}o_{m-1}
+  +\sum_{r=1}^{m-1}\binom{m-1}r e_r e_{m-r},\label{Quantization-er}\\
+ o_m&=e_m+\mathbf1_{m=1}a+\mathbf1_{m=2}a^3
+  +\sum_{r=1}^{m-1}\binom{m-1}r e_r o_{m-r}.\label{Quantization-or}
+\end{align}
+Successive substitution gives
+\[
+\begin{array}{c|ccccccc}
+ m&1&2&3&4&5&6&7\\ \hline
+ e_m&1&a&a&0&0&0&0\\
+ o_m&1+a&1+a^3&a^2&a^4&0&0&0
+\end{array}
+\]
+For \(m\ge8\), induction bounds the sum of two indices with nonzero
+even residues by \(3+3\), and the sum for a mixed product by \(3+4\).
+Also \(o_{m-1}=0\). Thus both recurrences vanish from then on.
+\end{proof}
+
+\begin{proposition}\label{Quantization-weighted}
+For \(\phi(y)=\Phi(2y)=\sum_{k\ge0}\phi_k y^k\) one has
+\[
+ \phi_0=1,\qquad v_2(\phi_{2r})\ge r+1\quad(r\ge1),\qquad
+ v_2(\phi_{2r+1})\ge r+2\quad(r\ge0).
+\]
+\end{proposition}
+\begin{proof}
+Adjoin \(\vp\) with \(\vp^2=2\). Put
+\(\mathcal H(t)=T(\vp t)/2\) and \(\eta_m=m+2-s_2(m)\).
+By Lemma~\ref{Quantization-floor},
+\(\ell_{2m+1}-\eta_m=v_2(m)+s_2(m)-1\ge0\).
+Also \(\ell_{2m}\ge\eta_m\) if \(s_2(m)\ge2\).
+For powers of two \(m\ge4\) Lemma~\ref{Quantization-residues} supplies the one
+additional factor of two. Thus
+\[
+ v_2(\tau_{2m+1})\ge\eta_m\quad(m\ge1),\qquad
+ v_2(\tau_{2m})\ge\eta_m\quad(m\ge3).
+\]
+Using \(v_2((2m)!)=v_2((2m+1)!)=2m-s_2(m)\) in
+\([t^n]\mathcal H=\vp^{n-2}\tau_n/n!\), I obtain divisibility by
+\(2\) in even degrees from six on and by \(\vp^3\) in odd degrees.
+Since \([t^2]\mathcal H=1\) and
+\([t^4]\mathcal H=-a+2a^2/3\), this says
+\begin{equation}\label{Quantization-ram}
+ \mathcal H(t)\equiv t^2+a t^4\pmod{2R[\vp][[t]]}.
+\end{equation}
+
+The series \(\mathcal H_0=-\log(1-2at^2)/(2a)\) has the same reduction,
+since its coefficient at \(t^{2m}\) is \(2^{m-1}a^{m-1}/m\).
+Set \(K=\mathcal H-\mathcal H_0\). By~\eqref{Quantization-F},
+\[
+ \frac{F_a(\vp t)}{2}-t^2
+ =(1-2at^2)\frac{1-e^{-2aK}}{2a}\in 2R[\vp][[t]].
+\]
+Indeed the coefficient of \(K^j\) in the quotient has valuation
+\(j-1-v_2(j!)=s_2(j)-1\ge0\), and \(K\) is divisible by two.
+There is no division by the indeterminate \(a\) left in these series.
+
+The left side is \(t^2(\Phi(\vp t)-1)\). Its even coefficients
+belong to \(2R\) and its odd coefficients to \(2\vp R\) by the
+decomposition \(R[\vp]=R\oplus\vp R\).
+Substitute \(t=\vp y\) into \(\Phi(\vp t)-1\).
+The coefficient of \(y^{2r}\) acquires \(2^r\), that of \(y^{2r+1}\)
+acquires \(2^r\vp\). This proves the bounds.
+\end{proof}
+
+\section{The two inverse branches}\label{Quantization-binaryclock}
+I now transfer the bounds through reversion and then through the
+inverse square root in~\eqref{Quantization-scaled}. I use \(R[[2u]]\) for series
+in \(u\) whose coefficient at \(u^j\) belongs to \(2^jR\).
+
+\begin{lemma}\label{Quantization-weighinverse}
+Let \(\phi\) satisfy Proposition~\ref{Quantization-weighted}. Let \(g\) invert
+\(y\sqrt{\phi(y)}\) with \(g'(0)=1\). For \(u=t^2\) put
+\[
+ y_\pm=g(\pm t),\qquad S=y_++y_-,\qquad P=y_+y_- .
+\]
+Then
+\[
+ S\in4uR[[2u]],\qquad P+u\in4u^2R[[2u]] .
+\]
+\end{lemma}
+\begin{proof}
+Put \(R_2=y_+^2+y_-^2\).
+Formula~\eqref{Quantization-inv}, now for \(g\), gives
+\[
+ [u^m]S=\frac1m[y^{2m-1}]\phi^{-m},\qquad
+ [u^m]R_2=\frac2m[y^{2m-2}]\phi^{-m}.
+\]
+In the expansion of \((1+(\phi-1))^{-m}\) take a product of \(k\ge1\)
+nonconstant terms, of which \(o\) have odd degrees. At total degree
+\(h\) the product has valuation at least \(h/2+k+o/2\).
+The binomial factor divided by \(m\) is, up to sign,
+\[
+ \frac1m\binom{m+k-1}k=\frac1k\binom{m+k-1}{k-1}.
+\]
+Use \(k-v_2(k)\ge1\). For \(S\), \(h=2m-1\) forces \(o\ge1\).
+For \(R_2\), \(h=2m-2\) and the prefactor supplies another two.
+It follows that \([u^m]S\in 2^{m+1}R\) for \(m\ge1\), and
+\([u^m]R_2\in 2^{m+1}R\) for \(m\ge2\). Since \([u]R_2=2\)
+and \(P=(S^2-R_2)/2\), both assertions follow.
+\end{proof}
+
+For the Dottie fold, \(z_\pm=2y_\pm\) and \(X=-4u\), since
+\(F_a(2y)=4y^2\phi(y)\). Hence~\eqref{Quantization-unit} gives
+\begin{equation}\label{Quantization-ratio}
+ H(-4u)^{-2}=\frac{4P^2}{u(S^2-4P)}
+ =\frac{(P/u)^2}{-P/u+S^2/(4u)}\in1+4uR[[2u]].
+\end{equation}
+Indeed \(-P/u\in1+4uR[[2u]]\) and \(S^2/(4u)\in4uR[[2u]]\).
+The denominator is a unit with inverse in the same class.
+Reading the coefficient of \(u^j\) now gives
+\begin{equation}\label{Quantization-cbound}
+ 2^{j-1}c_j\in R\qquad(j\ge1).
+\end{equation}
+
+\begin{proposition}\label{prop:twoadic-channel}
+Let $R$ be a $2$-torsion-free $\Z_{(2)}$-algebra such that $R/2R$
+is an integral domain. Suppose $c_j\in R[1/2]$,
+$2^{j-1}c_j\in R$ for $j\ge1$ and $c_1\not\equiv0\bmod 2R$.
+For $m\ge1$ put $d_m=2m-1-s_2(m)$ and
+\[
+  \gamma_m=[X^m]\,2\left(\left(1+\sum_{j\ge1}c_jX^j\right)^{-1/2}-1\right).
+\]
+Then $2^{d_m}\gamma_m\in R$ and
+$2^{d_m}\gamma_m\equiv c_1^m\not\equiv0\pmod{2R}$.
+In particular $v_2(\gamma_m)=-d_m$, where the valuation here
+measures divisibility by powers of $2$.
+\end{proposition}
+\begin{proof}
+Write \(d_m=2m-1-s_2(m)\). Expand
+\(2(1+\sum_{j\ge1}c_j X^j)^{-1/2}\) in powers of the nonconstant
+part. The term with \(k\) factors has prefactor
+\[
+ 2\binom{-1/2}{k}=2(-1)^k4^{-k}\binom{2k}{k},
+ \qquad v_2\!\left(2\binom{-1/2}{k}\right)=-d_k .
+\]
+For multiplicities \(n_j\) with \(\sum n_j=k\) and \(\sum jn_j=m\)
+put \(r=m-k\). After multiplication by \(2^{d_m}\), the contribution
+has valuation at least
+\[
+ r+s_2(k)-s_2(m)+v_2\left(\frac{k!}{\prod n_j!}\right)
+\]
+by the assumed divisibilities. If \(r\ge2\), binary subadditivity bounds this below
+by \(r-s_2(r)\ge1\). If \(r=1\), then \(n_2=1,\ n_1=k-1\), and
+the bound becomes \(v_2(k+1)+v_2(k)\ge1\). Here
+\(s_2(k+1)=s_2(k)+1-v_2(k+1)\).
+
+Only \(k=m\) remains. Its scaled prefactor is an odd unit and its
+product is $c_1^m$. The odd unit reduces to one, as required.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{Quantization-valuation}]
+Apply Proposition~\ref{prop:twoadic-channel} to \eqref{Quantization-cbound}
+in $R=\Z_{(2)}[a]$, $a=1+s$, with $c_j=a^{2j}a_j$.
+Since $c_1=-(s+2)/3\equiv s\pmod{2R}$, I get
+\[
+ 2^{d_m}\gamma_m(s)\equiv c_1^m\equiv s^m\pmod{2R}.
+\]
+This polynomial is nonzero in \(\mathbb F_2[s]\), so the power of
+two in \(D_m\) is exactly \(2^{d_m}\). Multiplication by the remaining
+odd part does not change the residue. At \(s=1\) it equals one,
+so~\eqref{Quantization-div} gives the same valuation for \(D_m^{\TT}\).
+\end{proof}
+
+\section{Exact coefficients and finite checks}\label{Quantization-finite}
+The first values of~\eqref{Quantization-div} are as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+\(m\)&\(D_m\)&\(D_m^{\TT}\)&quotient&\(v_2(D_m)\)\\
+\midrule
+1&3&1&3&0\\
+2&540&540&1&2\\
+3&340200&340200&1&3\\
+4&8164800&129600&63&6\\
+5&169746192000&169746192000&1&7\\
+6&79441217856000&79441217856000&1&9\\
+7&476647307136000&158882435712000&3&10\\
+8&204195706377062400000&18563246034278400000&11&14\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(9\le m\le20\), I get the successive quotients
+\[
+ 17,\ 15,\ 1,\ 11,\ 243,\ 17,\ 1,\ 3,\ 1,\ 19,\ 3,\ 1 .
+\]
+The cancellation of \(3^5\) at order 13 is one reason to keep the
+odd part of the denominator separate from~\eqref{Quantization-valuation}. A prime
+by prime formula for that cancellation remains to be found.
+
+For comparison I give the first values in the original clock coordinate.
+\begin{center}
+\begin{tabular}{@{}crr@{}}
+\toprule
+\(m\)&\(B_{2m-1}\) at the Dottie point&\(\beta_m^{\TT}\)\\
+\midrule
+1&\(0.999579698682965\)&\(1\)\\
+2&\(-0.186543427818298\)&\(-311/540\)\\
+3&\(0.054447272675543\)&\(208829/340200\)\\
+4&\(-0.020521016460705\)&\(-103981/129600\)\\
+5&\(0.008772863261413\)&\(197520181307/169746192000\)\\
+6&\(-0.004022848528101\)&\(-142822870130581/79441217856000\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Two exact calculations}
+The calculation in \sref{sec:unfolding} used the fixed-pair curve in \(q\)
+and reverted the two branches directly. It gives Dottie coefficients
+through \(q_9,B_{15}\) and ordinary tower coefficients through \(B_{23}\).
+The accompanying \texttt{Reference.json} contains those polynomials
+and fractions, with \(r=e^s\). In \texttt{checks/Quantization/Check.py} I use ordinary
+coefficients in~\eqref{Quantization-T}, \(F_a'=T'(1-aF_a)\), and the Laurent
+coefficient in~\eqref{Quantization-lag}. To compute \(h=\Phi^\nu\) I use
+\[
+ h_0=1,\qquad
+ n h_n=\sum_{j=1}^n((\nu+1)j-n)\Phi_j h_{n-j}.
+\]
+This follows from \(\Phi h'=\nu\Phi' h\).
+I compare the results with the earlier coefficients, expand~\eqref{Quantization-tower}
+separately and check~\eqref{Quantization-rec} through \(m=20\). I use rational
+polynomials for this part. For the decimals the program brackets the
+zero of \(\cos x-x\) by rational endpoints and evaluates the formulas
+with 512-bit ball arithmetic.
+
+In \texttt{checks/Quantization/Residues.py} I instead use the integer recurrence~\eqref{Quantization-tau}.
+I checked it through degree 64, the induction inequalities through
+4096 and the binary recurrences through 1024. The induction in
+Lemma~\ref{Quantization-residues} proves the assertion beyond these checks.
+
+\input{HigherCoefficients}
+\subsection{Two numerical comparisons}
+I also solved for the scalar fixed points around two circles in
+\(\Delta\), of radii \(10^{-3}\) and \(5\cdot10^{-4}\). A discrete
+Cauchy extraction using 64 points on each circle gave a largest
+absolute difference below \(2.2\cdot10^{-99}\) from \(q_1,\ldots,q_7\).
+This comparison stops at \(q_7\). The later coefficients have the
+exact comparisons above.
+
+For the formal Fatou coordinate
+\cite{DudkoSauzin2013,DudkoSauzin2014,Voronin1981} I used
+\[
+ \Psi(u)=-\frac1{Bu}+\rho\log u+\sum_{n\ge1}A_n u^n,\qquad
+ \Psi(f(u))-\Psi(u)=1 .
+\]
+The coefficient at \(u^{n+1}\) contains \(nBA_n\) from the term
+\(A_n(f(u)^n-u^n)\). The reciprocal \(1/f(u)\) at this order uses
+\([u^{n+3}]f\), so the calculation of \(A_{20}\) needs the germ
+through degree 23. My first check omitted this boundary term.
+Including it reduces the discrepancy at $A_{20}$ from
+$1.5368865\cdot10^{-15}$ to $6.83\cdot10^{-77}$. The largest
+discrepancies against the archived tables are $4.75\cdot10^{-71}$
+through germ degree $22$ and $5.14\cdot10^{-73}$ through Fatou
+degree $20$. These are numerical comparisons. I have no proof
+of divergence or of an exact Borel radius for this germ.
+
+\section{The return to the initial pair}\label{Quantization-centers}
+For a cycle of \(H_y\) of exact period \(p\), let \(\mu_p\) denote
+the multiplier of the underlying scalar cycle of period
+\(p/\gcd(p,2)\). In the even case I follow one of the two conjugate
+cycles. By a chamber I mean a parameter interval along a continued
+attracting branch. I call the interior minimum of \(|\mu_p|\) on
+that branch its center when it is unique. The selection in question
+uses the orbit of \(P_0=M_0=1\).
+
+Write \(\Delta_p=y_p-y_*>0\) at such a center, and evaluate
+\(E,t_0\) there. Define
+\begin{equation}\label{Quantization-shifts}
+ \delta^{\eff}=p-\frac{2\pi}{t_0},\qquad
+ \theta=p-\frac{2\pi}{\sqrt E}.
+\end{equation}
+For any \(\Delta>0\) sufficiently small, the difference of these two
+expressions is exactly the correction in~\eqref{Quantization-clock}. To use this
+calculation at the selected centers I also need information about
+\(\theta\).
+
+The local transit scale is $\pi/\sqrt{\kappa\Delta}$
+\cite{Kuehn2009,Klebanoff2001,Brockmoeller2025}.
+The reciprocal pair uses two such passages in the clock
+\eqref{Quantization-clock}. A bounded shift from
+$2\pi/\sqrt{\kappa\Delta}$ is sufficient for the first asymptotic
+below. For the higher terms I use the following hypothesis.
+
+\begin{hypothesis}[Center return, H1]\label{Quantization-H1}
+For each parity \(j\) and the periods under consideration tending
+to infinity, the selected centers have \(\Delta_p\to0^+\) and are interior minima.
+After the gate and integer translations are removed, the return
+has a fixed outer itinerary and a formal expansion in integer powers
+of \(E\) near the limiting point and phase \(\theta_j\), with smooth
+coefficients in the point and in the independent variable \(\theta\).
+The same expansion applies along the chamber for each fixed \(p\)
+upon setting \(\theta=p-2\pi/\sqrt E\).
+The limiting periodic-point equation has invertible derivative
+in the point variable. On this branch let
+\(J_j(E,\theta)=|\mu_p|^2\) in the return coordinates. The selected
+centers have phases tending to \(\theta_j\), with
+\[
+ \partial_\theta J_j(0,\theta_j)=0,\qquad
+ \partial_\theta^2 J_j(0,\theta_j)>0 .
+\]
+For an asymptotic assertion about actual centers, assume the expansions
+of the return and all its derivatives hold to each order with
+locally uniform remainders along the selected branch.
+\end{hypothesis}
+
+\begin{proposition}\label{Quantization-return}
+Under H1 let \(\theta_f(E)\) be the stationary phase at fixed \(E\).
+The corresponding shift \(\delta_f=\theta_f(E)+2\pi/\sqrt E-2\pi/t_0\)
+has the form
+\[
+ \delta_{f,j}
+ =\theta_j+B_1t_0+C_{2,j}t_0^2+B_3t_0^3+C_{4,j}t_0^4
+  +B_5t_0^5+\cdots .
+\]
+The coefficients of odd powers are common to both parities.
+For actual centers with bounded shift, the leading displacement is
+\[
+ \Delta_p\sim C_*p^{-2},\qquad
+ C_*=\frac{4\pi^2}{\kappa}
+ =\frac{4\pi^2 e^{-s}}{1+s}\simeq12.027045688674 .
+\]
+\end{proposition}
+\begin{proof}
+First solve the periodic-point equation order by order using its
+invertible linearization. This yields a series for \(J_j\).
+Write \(J_j=J_0(\theta)+EJ_1(\theta)+\cdots\) with parity fixed.
+Solving \(\partial_\theta J_j=0\) gives
+\[
+ \theta_f(E)=\theta_j-\frac{J_1'(\theta_j)}{J_0''(\theta_j)}E+O(E^2).
+\]
+At each later order the coefficient is determined by the same
+nonzero divisor \(J_0''(\theta_j)\). With the remainder assumption
+the local inverse bounds for the two equations give the corresponding
+asymptotic expansions. Since \(E\) is analytic in \(t_0^2\),
+\(\theta_f(E)\) gives only even powers. Adding the difference in
+\eqref{Quantization-shifts} proves the expansion. The bounded shift gives
+\(t_0\sim2\pi/p\), whence the stated displacement.
+\end{proof}
+
+\begin{proposition}[A minimum at fixed period]\label{Quantization-moving}
+Under H1 consider an interior minimum as \(y\) varies with \(p\)
+fixed. Its shift satisfies
+\begin{equation}\label{Quantization-movingformula}
+ \delta^{\eff}_j=\theta_j+B_1t_0+C_{2,j}t_0^2+
+ \left(B_3-\frac{J_1(\theta_j)}{\pi J_0''(\theta_j)}\right)t_0^3
+ +O(t_0^4).
+\end{equation}
+All its odd coefficients equal those of the local clock if and only
+if \(J_j(E,\theta_f(E))\) is formally constant in \(E\).
+\end{proposition}
+\begin{proof}
+At fixed \(p\), equation~\eqref{Quantization-shifts} gives \(dE/d\theta=E^{3/2}/\pi\).
+The change from \(y\) to \(\theta\) is locally invertible since
+\(E'(0)=\kappa>0\) in \(\Delta\). Differentiating along the chamber gives
+\begin{equation}\label{Quantization-stationary}
+ \partial_\theta J_j(E,\theta)+
+ \frac{E^{3/2}}{\pi}\partial_E J_j(E,\theta)=0.
+\end{equation}
+Set \(v=\sqrt E\). The derivative of the left side with respect to
+\(\theta\) at \((v,\theta)=(0,\theta_j)\) is \(J_0''(\theta_j)>0\).
+The unique formal solution in \(v\) agrees with
+\(\theta_f(v^2)\) through degree two. At degree three the new term is
+\(-J_1(\theta_j)v^3/(\pi J_0''(\theta_j))\). Since \(v=t_0+O(t_0^3)\),
+adding the clock correction gives~\eqref{Quantization-movingformula}.
+
+The change between \(v\) and \(t_0\) is odd with odd inverse.
+Thus all odd clock coefficients persist exactly when the phase
+solution is even in \(v\). For an even solution the two terms
+in~\eqref{Quantization-stationary} have opposite parity and must vanish separately.
+The first forces \(\theta=\theta_f(E)\). Along this solution the
+partial derivative with respect to \(E\) in~\eqref{Quantization-stationary} equals
+\(dJ_j(E,\theta_f(E))/dE\), by stationarity. Its vanishing is equivalent
+to formal constancy of the minimum value. Conversely this constancy
+makes \(\theta_f(E)\) solve~\eqref{Quantization-stationary}, so uniqueness proves
+the assertion.
+\end{proof}
+
+For example, \(J(E,\theta)=1/4+\theta^2+E\) has its minimum at
+\(\theta_f=0\) for fixed \(E\). Along a fixed period the stationary
+condition instead gives \(\theta=-E^{3/2}/(2\pi)\). This example
+shows why the distinction matters even for analytic functions.
+For the actual return I have no proof of H1 or of the additional
+constancy condition.
+
+\begin{remark}\label{oddcorrection}
+I originally asked whether simple parabolic families with analytic
+entry and exit sections have the same odd coefficients for the two
+parities. For stationarity in phase at fixed $E$, the assertion follows under H1. For a minimum at fixed period, Proposition~\ref{Quantization-moving}
+gives the additional condition for equality with the local clock.
+\end{remark}
+
+
+There is a distinction between the time spent near the parabolic
+point and the remainder of the return. For the normal field
+\(\dot z=(z^2-\varepsilon)/(1+bz)\), with \(\varepsilon=-E\) and
+\(t^2=\varepsilon\), a primitive of the time differential is
+\[
+ Z_t(z)=\frac1{2t}\log\frac{z-t}{z+t}
+       +\frac b2\log(z^2-t^2).
+\]
+At a fixed \(r\ne0\), choose the first logarithm to vanish at zero
+in the parameter \(t\). Its term expands as
+\(-\sum_{k\ge0} t^{2k}/((2k+1)r^{2k+1})\).
+For the second term I get
+\[
+ \tfrac b2\log(r^2-t^2)=b\log r-
+           \tfrac b2\sum_{n\ge1}\frac{t^{2n}}{nr^{2n}}
+\]
+on a consistent local branch. This remains
+true at \(r=r(E)\) analytic with \(r(0)\ne0\).
+The gate translation in \cite[Lemma 5.4.1]{gr} is proportional to
+\(1/t\). Neither fact determines the outer return. Furthermore the
+stationary equation \(\theta^2-E=0\) illustrates why a formal equation
+in \(E\) alone does not guarantee an unramified choice of center.
+
+\subsection{Branch periods}\label{periodbranch}
+Label the logarithms in~\eqref{Quantization-canon} so that
+\(\lambda_+^{-1}-\lambda_-^{-1}=-i/\sqrt E\). The branch periods
+\cite[(18)]{gr} are
+\begin{equation}\label{Quantization-periods}
+ \Pi_\pm=\frac{2\pi i}{\lambda_\pm}
+ =\pm\frac{\pi}{\sqrt E}+i\pi b .
+\end{equation}
+For odd \(p\), put \(\delta_\Pi=1-2\{\Re\Pi_+\}\), where braces
+denote fractional part. Exactly when \(-1<\theta\le1\), one has
+\(\lfloor\Re\Pi_+\rfloor=(p-1)/2\) and \(\delta_\Pi=\theta\).
+Thus the comparison
+\[
+ \delta^{\eff}-\delta_\Pi
+ =B_1t_0+B_3t_0^3+B_5t_0^5+\cdots
+\]
+on this branch checks the local calculation at a common input.
+It holds without H1. It cannot establish that \(\theta\) has the
+postulated expansion at the chosen centers.
+
+The slope also depends on the coordinate. At fixed \(p\),
+\(\Re\Pi_+=(p-\theta)/2\) has slope \(-1/2\) in \(\theta\).
+Since \(dt_0/d\delta^{\eff}=t_0^2/(2\pi)\), differentiation of
+\eqref{Quantization-clock} gives
+\[
+ \frac{d\,\Re\Pi_+}{d\delta^{\eff}}
+ =-\frac12+\frac{B_1}{4\pi}t_0^2+O(t_0^4).
+\]
+The second term matters at finite period.
+
+\input{Exits}
+
+\section{Measurements through period 2001}\label{Quantization-data}
+I use my August measurements. The first scan covered periods
+$15\le p\le348$. The local value is
+$C_*=12.02704568867396903\ldots$.
+The exact checks in Section~\ref{Quantization-finite} concern local coefficients.
+The plots below reuse the earlier scans. I did not regenerate the
+full collection of chamber orbits for this revision.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{fig_spire_detail.png}
+\caption{Detail of the measured parameter plane near the Dottie point $L_*$.}
+\label{fig:spire}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.49\textwidth]{fig_centerline_C.pdf}\hfill
+\includegraphics[width=.49\textwidth]{fig_parity_delta.pdf}
+\caption{The original scans. On the left I compare \(p^2\Delta_p\)
+with \(C_*\). On the right I separate the two parities at finite
+periods. The medians belong to this window. The fitted model used a common linear and cubic term. The annotated separation
+\(0.0618813\) is the later extrapolation.}
+\label{Quantization-fig:centers}
+\end{figure}
+
+\subsection*{The selected centers}
+I started the iteration at 1 and used the last iterates as initial
+values for damped Newton iteration on \(g^q(z)-z\), where
+\(q=p/\gcd(p,2)\). The equation admits cycles of proper divisor period.
+I tested for these and followed the branch continuously across each
+interval. In the later scans I used \(65\,536\) to \(131\,072\) samples
+per chamber. The two panels of Figure~\ref{Quantization-fig:centers} show the earlier
+normalization and parity scans.
+
+In my August comparison the free fit gave $B_1=0.99957(4)$. Fixing the derived linear coefficient gave rms $2.5\times10^{-9}$, and fixing it at one increased the residual by factors of $3$ to $300$ across fits. I obtained the extrapolations 
+\begin{equation}
+\delta_{\mathrm{even}}=0.1548071(4),\qquad \delta_{\mathrm{odd}}=0.0929258(4),\qquad
+\delta_{\mathrm{even}}-\delta_{\mathrm{odd}}=0.0618813(1),
+\end{equation}
+with $C_{2,e}=-0.0374(15)$, $C_{2,o}=-0.0430(14)$ --- two-significant-figure quantities, whose envelopes are dominated by the disagreement between the two center-finding pipelines, and which earlier drafts printed to six digits. Parenthetical uncertainties throughout are \emph{combined reference envelopes} in the sense of Section~\ref{sec:status}, not one-standard-deviation confidence intervals.
+
+
+In this comparison I write $\delta_j$ for the estimated limiting
+phase corresponding to $\theta_j$ in H1. For 69 centers with $41\le p\le1001$ I fixed $B_1$ and $B_3$ at their local values and fitted terms of degrees $0,2,4,5$ in $t_0$ separately for each parity. This eight-parameter fit gave rms $2\times10^{-8}$. Fixing the cubic term was a modeling choice. I compared the fit with fifteen measured centers,
+\[
+p\in\{479,480,481,\ 680,681,683,\ 997,1000,1001,\ 1399,1400,1401,\ 1999,2000,2001\},
+\]
+with absolute residuals from $1.6\times10^{-8}$ to $2.0\times10^{-7}$. Nine periods lie inside the fitted range. Only $1399,1400,1401,1999,2000,2001$ extend beyond it. Thirteen residuals were negative, with overall mean $-3.6\times10^{-8}$. Two procedures for locating the same center differed by up to $4.2\times10^{-7}$ on even chambers and $1.5\times10^{-7}$ on odd chambers. The shorter fit using only a constant and a quadratic term per parity with the same fixed odd terms gave rms $3.7\times10^{-7}$.
+
+At $p=2001$ the terms of the fitted model have the following sizes.
+\[
+\begin{array}{lrl}
+\delta_{\mathrm{odd}} & 9.3\times10^{-2} & \text{fitted}\\
+B_1t_0 & 3.138\times10^{-3} & \text{derived}\\
+C_2t_0^{2} & -4.26\times10^{-7} & \text{fitted}\\
+B_3t_0^{3} & -5.8\times10^{-9} & \text{derived; below the $10^{-7}$ noise floor}
+\end{array}
+\]
+The cubic term lies below the numerical resolution here. The branch-period comparison in Section~\ref{sec:gate} evaluates a different quantity at a common parameter.
+
+I found real odd-branch multipliers to working precision at the accepted centers. I excluded samples near the folds with poor Newton closure. I obtained the following extrapolations.
+\begin{align*}
+\log_{10}|\mu|_{\mathrm{even}}&\to-16.198404(45),&
+\log_{10}|\mu|_{\mathrm{odd}}&\to-11.220371(21),\\
+\arg\mu_{\mathrm{even}}&\to1.896153(27),&
+\frac{d\arg\mu}{d\delta^{\mathrm{eff}}}\Big|_{\mathrm{center}}
+&=312.2335(30)-\frac{1.475\times10^{4}}{p^{2}} .
+\end{align*}
+These are $p\to\infty$ extrapolations and should not be confused with the germ values of Section~\ref{sec:profiles}, which are evaluated at the largest available chamber; the two differ by $1.3\times10^{-4}$ in $M_{\min}$, some hundred times the germ-fit envelope.
+The phase slope is nearly constant over the measured range. I use its fitted value as a numerical estimate.
+
+\subsection*{The multiplier profiles}
+I took the two \(|\mu_p|=1\) crossings as edges of the measured interval.
+In the coordinate \(\delta=\delta^{\eff}\) let
+\[
+ x=\frac{\delta-\delta_L}{\delta_R-\delta_L},\qquad
+ M_p(x)=\log_{10}|\mu_p(x)|.
+\]
+To compare the profiles I varied the edge interpolation, grid spacing,
+fit window and polynomial degree. The uncertainties below describe
+sensitivity to analysis choices, including discrepancies between
+procedures. They carry no probability interpretation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.83\textwidth]{fig_M1_deformation.pdf}
+\caption{Earlier estimates of the limiting profile and its first
+variation for even and odd periods. The shaded intervals exclude the
+edges. The odd variation is particularly sensitive to their location.}
+\label{Quantization-fig:variation}
+\end{figure}
+
+\input{Profiles}
+If the profiles describe the same return as in H1, the derivative
+of the minimum value enters the moving phase calculation in
+\eqref{Quantization-movingformula}.
+
+\input{Offset}
+\endgroup

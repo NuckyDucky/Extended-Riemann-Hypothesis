@@ -1,0 +1,308 @@
+\section{The lower end of the prime range}\label{lower}
+
+I prove \Th{main}. I first give a construction of the fundamental
+band. It will allow the whole support of a continuous weight to
+approach $1/b$. Throughout this section $q,J$ are fixed, and
+$R=\log b$, $Q=\log q$. The letters $Z_0,Z_1$ have the values in
+\eqref{ends}.
+
+\begin{lemma}\label{rational}
+Let $f$ be nonnegative, supported in $[0,R-Q]$, with Lipschitz
+constant at most $C_0$, and suppose
+\[
+             \sum_{k\in\Z}f(x+kQ)=1\qquad(x\in\R).
+\]
+For all sufficiently large $b$ there is an admissible fundamental
+band $L\subset[1/b,1]$ of at most $M^3$ intervals and a core $T$
+such that, simultaneously for $-R\le u\le R$,
+\begin{equation}\label{round}
+ \left|S(u)-\sum_{p}w(p)f(\log p-\log X_0+R+u)\right|
+       \ll_{q,C_0}\frac{\log M}{\sqrt {Z(u)}},\qquad
+ Z(u)=X_0 e^{-u}/b\ge Z_0.
+\end{equation}
+The weight $f$ can depend on $b$.
+\end{lemma}
+
+\begin{proof}
+Only primes in $[Z_0,Z_1]$ can occur. They all exceed $q$.
+Put $D_0=4bZ_1$, $N=(q-1)D_0$ and take the partition of $[1,q]$
+given by
+\[
+ y_0=1,\qquad y_j=1+\frac j{D_0}+\frac1{D_0^2}\quad(0<j<N),
+ \qquad y_N=q .
+\]
+The displacement $D_0^{-2}$ will be used when I trim the intervals.
+
+Independently for each $j=0,\ldots,N-1$ take the interval
+\[
+       \frac{q^k}{b}[y_j,y_{j+1}]
+       \quad\text{with probability}\quad f(\log y_j+kQ),
+       \qquad 0\le k<\lfloor R/Q\rfloor.
+\]
+The displayed probabilities sum to one by the support condition.
+Every choice gives a fundamental band in $[1/b,1]$. Indeed the
+original cells cover one period, the new interiors are disjoint,
+and the sum of the logarithms of the endpoint ratios is $Q$.
+Moreover $N=4(q-1)M^2b^{103}\le M^3$ eventually.
+
+\pfstep{One choice for all dilations}
+Count the chosen intervals as closed on the left and open on the
+right for now. Write $S^*(u)$ for the resulting sum. For fixed $u$
+a prime in the available range of lifts has
+\[
+              pe^u b/X_0=q^k y,\qquad 1\le y<q
+\]
+with $k$ in the displayed range. Two distinct primes $p,p'$ cannot
+use the same cell $[y_j,y_{j+1})$ even in different lifts. Otherwise,
+writing the second lift as $q^{k'}y'$, we would have
+\[
+       |p'q^k-pq^{k'}|\le bZ_1 |y-y'|\le 2bZ_1/D_0<1 .
+\]
+The two integers are distinct since $p,p'>q$. This also proves
+the required independence of the contributions at each fixed $u$.
+
+A prime in such a cell is counted with probability differing from
+$f(\log p-\log X_0+R+u)$ by at most $2C_0/D_0$.
+Outside the lifts both quantities are zero. Chebyshev's estimate
+and partial summation give
+\begin{equation}\label{sqrange}
+ \sum_{Z_0\le p\le Z_1} w(p)\ll\log M,\qquad
+ \sum_{Z(u)\le p\le Z_1} w(p)^2\ll\frac{\log M}{Z(u)}.
+\end{equation}
+The first bound controls the error in the expectation of $S^*(u)$.
+
+For completeness, if $0\le Y\le d$ and $Y'$ is an independent
+copy, Jensen's inequality and symmetry give
+\[
+ \mathbb E e^{t(Y-\mathbb EY)}
+       \le\mathbb E e^{t(Y-Y')}=\mathbb E\cosh(t(Y-Y'))
+       \le e^{t^2d^2/2}.
+\]
+Multiply this estimate for the occupied cells with $d=w(p)$.
+Exponential Markov bounds in the two directions, optimized in $t$,
+give for $z>0$,
+\[
+ \Pr\big(|S^*(u)-\mathbb ES^*(u)|\ge z\big)
+     \le 2\exp\left(-\frac{z^2}{2\sum_{Z(u)\le p\le Z_1} w(p)^2}\right).
+\]
+Only primes at least $Z(u)$ can occur at $u$.
+The case of a zero denominator is immediate.
+
+Take all the points $u$ where a prime meets any endpoint of any
+possible lift. Include the two ends of the dilation range and one
+right limit at the start of each intervening open interval. There
+are $O_q(1+NZ_1(1+R))$ tests. For a right limit at $u$, a contributing
+prime still satisfies $p\ge Z(u)$, and the same independence
+argument applies. Between successive endpoints both $S^*$ and its
+expectation are constant and $Z(u)$ is decreasing. Thus by
+\eqref{sqrange} and the union bound one choice works at all $u$
+with $z=C\log M/\sqrt{Z(u)}$ for a sufficiently large constant $C$.
+Independence between different values of $u$ is unnecessary.
+
+\pfstep{The buffer}
+Remove $2M^{-100}$ from both ends of every chosen closed interval.
+The original widths are at least $1/(2bD_0)$, and the total loss
+of logarithmic length is at most $4bNM^{-100}<M^{-3}$.
+The remaining intervals give the required buffer.
+
+At a given $u$ at most one prime can be affected. Otherwise two
+distinct primes would be within $2M^{-100}$, in the physical
+coordinate $pe^u/X_0$, of two lifted cuts. This gives
+\[
+         |p'q^k y_i-pq^{k'}y_j|\le 4bZ_1M^{-100}<D_0^{-2}.
+\]
+After multiplication by $D_0^2$ the difference is an integer, hence
+zero. For two interior cuts reduce modulo $D_0$. The result would
+be $p'q^k\equiv pq^{k'}\pmod{D_0}$, impossible since the two numbers
+are distinct and lie between $1$ and $D_0/4$. For exactly one
+interior cut one of the same numbers would be divisible by $D_0$.
+For two outer cuts the ratio $p'/p$ would be an integral power
+of $q$. These contradictions prove the assertion. The loss from a
+single prime is $O((\log M)/Z(u))$, which proves \eqref{round}.
+\end{proof}
+
+\subsection{Repeated intervals}
+
+Write $z_\omega=\omega-1$ for the distinct nontrivial zeros of the
+two zeta functions, using the coefficients $a_\omega$ of
+\Th{twoboxes}. I retain only the points for which $a_\omega\ne0$.
+I can choose $0<\tau<1/\sqrt J$ so that
+\[
+        L_\tau(z)=\frac{H_\tau(z)}{\tau}
+\]
+has distinct absolute values at any two of the $z_\omega$ with
+the same real part and distinct absolute imaginary parts.
+In fact, for $z=x+iy$,
+\[
+  |L_\tau(z)|^2=1+x\tau+
+             \left(\frac{7x^2}{12}-\frac{y^2}{12}\right)\tau^2
+             +O_z(\tau^3).
+\]
+Thus the equality for each such pair holds only on a discrete
+set of positive $\tau$. There are countably many pairs. Also
+$0<|L_\tau(z_\omega)|\le1$, since $\Re z_\omega<0$.
+
+Let $k\ge1$ and put
+\[
+  f_k=1_{[0,Q]}*\big(\tau^{-1}1_{[0,\tau]}\big)^{*k},\qquad
+  F_k(t)=\sum_p w(p) f_k(\log p-t).
+\]
+The function $f_k$ is supported on $[0,Q+k\tau]$, has integral $Q$
+and has Lipschitz constant at most $1/\tau$. Its translates by
+multiples of $Q$ sum to one everywhere. This follows by integrating
+the corresponding almost everywhere identity for $1_{[0,Q]}$.
+
+I have, uniformly in $k$ for large $t$,
+\begin{equation}\label{boxes}
+    F_k(t)-Q=\sum_\omega a_\omega H_Q(z_\omega)
+         L_\tau(z_\omega)^k e^{z_\omega t}
+                +O_{q,\tau}(e^{-t/2}).
+\end{equation}
+For $k=1$ this is \eqref{twotransforms} divided by $\tau$, with
+$c=\tau$. In passing from $k$ to $k+1$ I average on $t+[0,\tau]$.
+The sum is absolutely convergent by the two factors $H_Q,L_\tau$.
+The average of $e^{-t/2}$ over this interval is at most $e^{-t/2}$.
+This proves \eqref{boxes} with the same error constant at every step.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Assume (ii). The common-height explicit formula \eqref{jointexplicit},
+with $T_0=x$, gives $D_*(x)\ll_K x^\beta\log^2 x$. Indeed every
+term left after combining orders has $\Re\omega\le\beta$, and
+the unit-height estimate gives $\sum_{|\Im\omega|<x}
+|a_\omega|/|\omega|\ll_K \log^2 x$. Put $\rho=c^2J$.
+On the first interval \Prop{bandoverlap} and \eqref{earliest} give
+\[
+ \frac1c\int_l^{l+c} S(v)\,dv
+ \le A+O_{q,J,c}\left(b^{-(\lambda_0+\rho)(1-\beta)}\log^2 b\right)
+ = A+o(\Delta(b))\quad\text{as an upper estimate}.
+\]
+Here $(\lambda_0+\rho)(1-\beta)=\theta+\rho(1-\beta)>\theta$.
+Since $A\le Q$, (iii) follows. Clearly (iii) implies (iv), which
+implies (i).
+
+\pfstep{An interval of dominance}
+Suppose now that $\mathcal P$ has a pole $\omega_0$ with
+$\beta<\Re\omega_0<1$. Take
+\[
+         t=\log X_0-R-u,\qquad y=t/R,\qquad k=\lfloor\delta R\rfloor .
+\]
+As $u$ increases from $-R$ to $R$, $y$ decreases from
+$\lambda_0+2$ to $\lambda_0$. For each retained zero consider the
+real affine function
+\[
+     s_\omega(y)=(\Re\omega-1)y+\delta\log|L_\tau(z_\omega)|.
+\]
+At $\delta=0$, $y=\lambda_0$ we have $s_{\omega_0}>-\theta$.
+Choose $\epsilon,\delta,\eta>0$ with $2\epsilon<1$, $\delta\tau<1/2$,
+$\eta<\theta/4$, so that
+\[
+    s_{\omega_0}(y)>-\theta+3\eta
+       \quad(\lambda_0+\epsilon\le y\le\lambda_0+2\epsilon).
+\]
+
+Only finitely many terms of \eqref{boxes} need to be compared.
+For $|\Im\omega|>T$ the absolute sum is at most
+\[
+ \left(\frac2{\tau T}\right)^{k-1}
+      \sum_\omega |a_\omega H_Q(z_\omega)L_\tau(z_\omega)| .
+\]
+Choose $T>|\Im\omega_0|$ so large that
+$\delta\log(\tau T/2)>\theta+1$. Since $k-1\ge\delta R-2$,
+the tail is $O_{q,\tau,T}(b^{-\theta-1})$.
+Also $e^{-t/2}\le b^{-(\lambda_0+\epsilon)/2}=o(b^{-\theta})$.
+This last inequality includes $\theta=J+49$.
+
+Among the remaining terms the affine functions are distinct except
+for conjugate pairs, by the choice of $\tau$. Take a closed
+subinterval of positive length avoiding the finitely many crossings
+of distinct functions. On it a single real zero or a conjugate pair
+has the largest value, separated from the other values by a fixed
+positive amount. Replacing $\delta R$ by its integer part changes
+the moduli on this finite list by factors bounded above and below
+by positive constants. The largest exponential factor, including
+$|L_\tau|^k$, is at least $b^{-\theta+3\eta}$.
+
+\pfstep{The choice of dilations}
+For a real leading term $a_\omega>0$ by the real-axis calculation
+in \Th{forcedwindow}, and $H_Q(z_\omega),L_\tau(z_\omega)>0$.
+For a conjugate pair the two terms together are
+\[
+ 2|a_\omega H_Q(z_\omega)|\,e^{(\Re\omega-1)t}
+       |L_\tau(z_\omega)|^k\cos(t\Im\omega+\gamma_{q,k})
+\]
+for a real $\gamma_{q,k}$. In either case there are constants
+$d,a>0$, independent of $q$, giving at least $dR$ intervals of
+$t$ of length $a$ with disjoint interiors where, for large $b$,
+\[
+                    F_k(t)>Q+b^{-\theta+2\eta}.
+\]
+I have chosen $\tau,\delta,\epsilon,\eta,T$ and the subinterval
+avoiding the crossings independently of $q$. The available
+$t$-interval has length a fixed positive multiple of $R$.
+In the nonreal case take one third of each complete period, on
+which the cosine is at least $1/2$. At most two partial periods are
+lost, whatever the phase. The factor
+$H_Q(z_\omega)$ is nonzero for every $Q>0$. The threshold for $b$
+may depend on $q$.
+
+For large $b$ the support of $f_k$ lies in $[0,R-Q]$. Apply
+\Lem{rational} once. Since
+\[
+   \frac{\log M}{\sqrt{Z_0}}=(\log M)b^{-J-49}
+                 =o(b^{-\theta+2\eta}),
+\]
+the corresponding $u$-intervals all have $S(u)\ge Q+\Delta(b)$.
+Choose $0<c<\min(a,d/(2J),1/2)$ and exponentiate
+$\lceil c\log M\rceil$ of these intervals to form $H$. There are
+enough intervals and $\lceil c\log M\rceil\le c^{-1}\log M$
+eventually. This gives the last assertion of \Th{main} and
+contradicts (i) at any proposed base.
+\end{proof}
+
+\subsection{The numerator in the error term}\label{numerator}
+
+\begin{proof}[Proof of Corollary~\ref{allJ}]
+For each fixed $J'$ the hypothesis and \Th{main} give the condition
+on the poles with
+\[
+              \beta_{J'}=\frac12+\frac{50}{2J'+98}.
+\]
+As $J'$ increases, these open strips exhaust $1/2<\Re s<1$.
+For any fixed $J$ I can therefore apply \Th{main} with
+$\theta=J+49$. This gives \eqref{reduced} with any fixed positive
+coefficient. The converse follows by taking an interior point where
+the sum is less than the larger threshold.
+\end{proof}
+
+There is also a comparison using just one other exponent. For
+$-1\le \alpha<49$ it suffices to have the original assertion for
+one base and one fixed $J'$ satisfying
+\begin{equation}\label{jumpJ}
+       J'\ge \frac{50J+49(1+\alpha)}{49-\alpha}.
+\end{equation}
+Indeed this says exactly that
+$\beta_{J'}\le 1-(J+\alpha)/(2J+98)$. Apply \Th{main} twice.
+At the target exponent $J$ every base then admits the allowance
+$6b^{-\alpha}/M$, including for the first average.
+
+\begin{example}
+Take $J=100000$. The following choices in \eqref{jumpJ} suffice.
+The hypothesis in each row concerns every fixed $c>0$ at the
+indicated $J'$.
+\[
+\begin{array}{c|r|c}
+  \alpha & J' & \text{allowance at } J\\ \hline
+    -1&100000&6b/M\\
+     0&102042&6/M\\
+     1&104169&6/(Mb)\\
+    48&5002401&6/(Mb^{48})
+\end{array}
+\]
+For $\alpha=49$ and a specified $c>0$, one may instead use
+$J'>50(\lambda_0+\rho)/\rho-49$ with $\rho=c^2J$.
+Then $(\lambda_0+\rho)(1-\beta_{J'})>J+49$, and the first
+interval estimate in the proof of \Th{main} applies directly.
+The quantifier over the auxiliary exponent is essential in this
+calculation. No inequality at a single finite value of $b$ has
+been transferred to a different scale.
+\end{example}

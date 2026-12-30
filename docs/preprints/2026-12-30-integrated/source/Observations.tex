@@ -1,0 +1,139 @@
+\section{Recovery from a finite set of cylinder readings}\label{finiteobservations}
+\begingroup
+
+\newcommand{\cyl}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/33109f93cfcc88a13c5d8e797a1ceb4c0ddc4609/verification/orb-cylinder/proofs/#1.lean}{#2}}
+
+A reading of a class function can identify a permutation only up to
+the symmetries of the function. I give two finite calculations where
+I can specify exactly the ambiguity or the number of readings.
+
+\subsection{Centered triples}
+\begin{proposition}\label{triples}
+Let eight labelled triples in $\R^3$ have coordinate sum zero.
+Choose one nonzero triple $a=(x,y,z)$ as reference. Let
+$R(x,y,z)=(y,z,x)$. The two numbers
+\[
+ C=\sum_i a_i^3,\qquad T=\sum_i a_i^2a_{i+1}
+\]
+and the two numbers $\ip pa,\ip p{Ra}$ for each of the other
+seven triples $p$ determine all eight up to a common cyclic rotation.
+\end{proposition}
+\begin{proof}
+The product $xyz=C/3$. The oppositely ordered sum is $-C-T$,
+since $x+y+z=0$. Subtracting the two ordered sums gives
+\[
+  2T+C=(x-y)(x-z)(y-z).
+\]
+Put $e_2=xy+yz+zx$. The discriminant identity
+\[
+             (2T+C)^2=-4e_2^3-3C^2
+\]
+determines $e_2$. Thus $x,y,z$ are the roots of
+$u^3+e_2u-C/3$. The sign of $2T+C$ selects the cyclic order
+when the roots are distinct. With a repeated root there is only
+one cyclic order. Now $\ip a{Ra}=-\|a\|^2/2$. The Gram determinant
+of $a,Ra$ is $3\|a\|^4/4>0$. They span the plane of coordinate
+sum zero. The two scalar products determine $p$ in that plane,
+including $p=0$. Rotating the reference rotates every answer by
+the same amount.
+\end{proof}
+If every centered triple vanishes, there is nothing to recover.
+The sixteen readings suffice for the centered data. One more scalar
+that separates $a,Ra,R^2a$ fixes the rotation. For uncentered data
+I also need the eight means. See the
+\cyl{CornerCube}{quaternion calculation} of the common rotation.
+
+\subsection{Signed weights and the number of frequencies}
+\begin{proposition}\label{masks}
+
+Fix integers $1\le r\le k$ and a finite set of primes $2^{k-r}<p\le2^k$ with
+real weights $x_p$. Let $t_p$ be the number of ones in the binary expansion
+of $\lfloor2^k/p\rfloor$. Then $1\le t_p\le r$. The transverse quaternion
+probe gives a squared sine. For each frequency put
+\[
+    F_j=\sum_p x_p\sin^2\!\left(\frac{j\pi t_p}{r+1}\right),
+       \qquad 1\le j\le r.
+\]
+
+Put $h=\lceil r/2\rceil$. The first $h$ readings determine
+$\sum_p x_p$. Errors at most $\epsilon>0$ in each reading
+change the answer by less than $2\epsilon$. Furthermore, if
+$\sum_{j=1}^m w_j\sin^2(a_jt)$ with real $w_j,a_j$ differs from one by at most $e\ge0$
+for all $t=1,\ldots,r$, with $re<1$, then $m\ge h$.
+\end{proposition}
+\begin{proof}
+Sum the geometric progression of the $(r+1)$st roots of unity
+with exponents $jt_p$, $0\le j\le r$. Taking real parts gives
+$\sum_{j=1}^r\sin^2(j\pi t_p/(r+1))=(r+1)/2$. Hence
+\[
+ \sum_p x_p=\frac2{r+1}\sum_{j=1}^r F_j,\qquad F_j=F_{r+1-j}.
+\]
+The error is at most $2r\epsilon/(r+1)$.
+
+For the converse form the matrix on $0\le u,v\le r$ with entries
+$1-\sum_jw_j\sin^2(a_j(u-v))$. The diagonal is one and the sum
+of absolute values off the diagonal in each row is at most $re<1$.
+The matrix is invertible. On writing the sine squares as differences
+of cosines from one, I obtain a constant matrix and at most two
+rank-one matrices for each $j$. Thus $r+1\le1+2m$.
+\end{proof}
+See \cyl{PrimeOrbRotation29}{the rotations} and
+\cyl{PrimeOrbRotationLimits29}{the rank bound}.
+
+Reading bit $j$ from the central binomial valuation additionally requires
+$2^k<p^2$ and $0\le j<k$. The mask identity alone makes no estimate
+of prime mass.
+
+\subsection{Equality and recovery of an ellipse trace}
+I record two further results with their measurement conventions.
+For the first take the twelve rows of
+\[
+ \begin{pmatrix}
+  1&1&1&-1\\1&-1&1&1\\1&1&-1&1\\1&-1&-1&-1
+ \end{pmatrix}
+ \otimes
+ \begin{pmatrix}1&1&-2\\1&-1&0\\1&1&1\end{pmatrix}.
+\]
+For a word I take the tensor product of the rows of its letters.
+For two independently selected words I use all products of a
+coordinate of the first row vector and a coordinate of the second.
+The \cyl{TracePrice29}{calculation with integer-coefficient polynomials} gives the
+least positive multiple of the equality indicator obtainable
+from these coordinates. At length $w$ it is $72^w$. If I use only
+the two letters formed from the first two rows of the first factor
+and the last row of the second, it is $2^w$.
+
+For the second result let $r_0,r_1$ count representations by
+$x^2+xy+6y^2$ and $2x^2+xy+3y^2$, respectively, with both signs.
+Take distinct prime axes $p_i$ satisfying the balance identities
+\[
+\begin{aligned}
+ r_0(p_i n)+r_0(n/p_i)&=2r_1(n),\\
+ r_1(p_i n)+r_1(n/p_i)&=r_0(n)+r_1(n).
+\end{aligned}
+\]
+These identities are required for every positive integer $n$.
+A count at a noninteger argument is zero. The initial integer
+$n>0$ satisfies $r_0(n)+2r_1(n)=12$. A trace is the function
+$k\mapsto r_j(n\prod_i p_i^{k_i})$ on nonnegative exponent vectors
+for one fixed, unknown $j\in\{0,1\}$. A visit gives one scalar value at a chosen vector $k$. In a forward
+visit each exponent may stay fixed or increase by one. With at least two axes,
+\cyl{LibrarianHelixSteiner29}{twelve fixed visits} recover every
+trace after one erasure if and only if there are at most $132$ axes.
+For \cyl{LibrarianHelixExact29}{adaptive forward visits} with at most
+$e$ errors and $s$ recognized erasures the exact minimum is $2e+s+2$.
+In both statements the object determined is the entire scalar trace.
+
+\subsection{An estimate for two moment functionals}
+
+For the signed pair recurrence, \cyl{OrbPairResponse29}{the perturbation bound}
+is $2MEK^n+E^2B^n$. Here $M,E$ bound the reference and error moment
+functionals on their respective sets, and $K,B$ bound the kernel on mixed
+and error pairs. Indeed, for the reference functional $A$ and the error $D$, expand
+$(A+D)\otimes(A+D)-A\otimes A$. The two mixed terms give the first
+bound and $D\otimes D$ gives the second. Applying
+\cyl{OrbPairEnvelope29}{the disk criterion} still requires its moment
+approximation. The \phase{review/strip/Handoff.md}{marked strip} also has
+two remaining boundary inequalities.
+
+\endgroup

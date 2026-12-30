@@ -1,0 +1,110 @@
+\subsection{Two estimates of the displacement}\label{exitsdisplacement}
+I write the estimated fractional position of the odd center between adjacent real-multiplier positions on the even branch as $f_\infty=3/4-\varepsilon$. I used the symmetrized neighboring odd centers at the seven even periods
+\[
+p\in\{340,440,480,520,600,1400,2000\}.
+\]
+Sweeping the odd-center source (campaign, law-predicted, and germ-zoom) against three extrapolation models with jackknife and propagated center and rung noise gives 
+\begin{equation}\label{eq:eps}
+f_\infty=0.7486137,\qquad \varepsilon=0.0013863,\qquad
+\text{combined reference envelope }7.8\times10^{-6}.
+\end{equation}
+For even $p$ let $y_p$ denote the symmetrized position of the
+two neighboring odd centers in the measured phase coordinate.
+With $r_p^-<r_p^+$ the consecutive real-multiplier positions
+bracketing it on the even branch, the finite fraction is
+\[
+                       f(p)=\frac{y_p-r_p^-}{r_p^+-r_p^-}.
+\]
+The sensitivity to the rung positions was $3.2\times10^{-7}$, to the odd centers $6.8\times10^{-6}$, to the extrapolation model $3.2\times10^{-6}$ and to deletion of individual measurements $9.2\times10^{-7}$. I considered two possible explanations.
+\begin{itemize}
+\item \emph{Lattice moment.} The difference between $\varepsilon$ and $-B_4/4!=1/720$ is about $-2.6\times10^{-6}$, within the reported envelope. For periods $1400$ and $2000$ the differences of $f(p)$ from $3/4-1/720$ were $+2.6\times10^{-7}$ and $-3.4\times10^{-7}$. The extrapolation cannot decide either exact value $3/4$ or $3/4-1/720$.
+\item \emph{Horn harmonic.} Write the upper and lower maps as
+\[
+ \Psi_+(w)=w+C_++\sum_{n\ge1}a_ne^{2\pi inw},\qquad
+ \Psi_-(w)=w+C_-+\sum_{n\ge1}b_ne^{-2\pi inw}.
+\]
+Under the symmetry $A\circ\Psi_+=\Psi_-\circ A$, $A(w)=\bar w+\tfrac12$, the constant terms satisfy $C_-=\overline{C_+}$ and the Fourier coefficients satisfy $b_n=(-1)^n\overline{a_n}$. This permits a first harmonic. At the measured height $h=0.5023$ the factors $e^{-2\pi h}$ and $e^{-4\pi h}$ are approximately $0.0426$ and $0.00181$. A single harmonic accounting for the full offset would require amplitude about $0.033$ or $0.76$, respectively.
+\end{itemize}
+One possible test is to track the scaled phase residual $\Delta\tau\,e^{2\pi k h}$ along the boundary layer for $k=1,2$, using two charts. Here $\Delta\tau$ denotes the deviation from the interior phase fit. In one chart write the complementary translations as
+$\tau_1=\Pi_1+\Delta W-m_1$ and
+$\tau_2=\Pi_1-\Delta W-m_2$, with integral changes of
+representatives $m_1,m_2$. Then
+$\tau_1+\tau_2=2\Pi_1-(m_1+m_2)$, independently of the exit
+displacement.
+
+\section{Global observables and open problems}\label{sec:global}
+I would like to relate the three levels of description
+\[
+\text{horn modulus},\qquad\text{limiting profiles},\qquad\text{local complex germ},
+\]
+by deriving the profiles from normalized transition maps. A local clock calculation alone does not determine the displacement of the observed centers.
+
+The main dynamical problem is to establish Hypothesis~\ref{Quantization-H1} and evaluate the contribution of the moving phase. Further questions concern the dependence of the exit displacement on the horn modulus, the two estimates in \eqref{eq:eps}, and the existence of an antiholomorphic square root at other neutral parameters. For the denominators I leave open the broader family in \sref{denquestion} and the pattern of cancellation at odd primes.
+
+In particular the remaining question for the orbit from $1$ is to
+construct the normalized return and control its derivatives as
+the fixed points merge. The denominator theorem uses neither this
+return nor a limit of measured centers.
+
+\section{Numerical uncertainties and scope of the calculations}\label{sec:status}
+I use \textsc{theorem} for proved or cited results, \textsc{conditional} for consequences of stated assumptions, and \textsc{measured} for numerical results. The working hypotheses remain open. The parity calculation uses the standard antiholomorphic multiplier relation. I use Godin and Rousseau's invariants \eqref{Quantization-canon} and periods \eqref{Quantization-periods} with the sign convention in Section~\ref{sec:unfolding}.
+
+Parentheses on numerical estimates indicate combined sensitivity envelopes. Depending on the calculation I used the central fit error, half the spread across analysis choices, jackknife variation over chambers and disagreement between the two procedures. I varied the fit window and degree, the extrapolation range and model, the fold-edge criterion, grid decimation and the method of locating each rung and center. These ranges carry no confidence level.
+
+The exact coefficient checks and the numerical measurements have different scopes. The archived scripts for the local calculation do not reproduce the complete chamber survey.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+Result & Status & Basis & Where\\
+\midrule
+\endfirsthead
+\toprule
+Result & Status & Basis & Where\\
+\midrule
+\endhead
+$L_*=ie^{-\sin d}$, eigenvalues $\pm1$, local $C_*$ & theorem & exact & \S\ref{Quantization-fixed}\\
+Selection of $C_*/p^2$ & conditional & H1 and the centerline comparison & Prop.~\ref{Quantization-return}\\
+Touchard germ and $\rho$ & theorem & exact formula and normalized coefficients & \S\ref{Quantization-fixed}\\
+Fatou coefficients $A_1,\ldots,A_{20}$ & finite check & corrected recurrence, $5.14\times10^{-73}$ & \S\ref{Quantization-finite}\\
+Antiholomorphic square root $H_y$ & theorem & exact in the normalized coordinate & \S\ref{Quantization-fixed}\\
+Parity dichotomy & theorem (known; cited) & \cite{Rousseau2023,gr} & \S\ref{Quantization-fixed}\\
+$(E,b)$ invariants & definitions (cited) & \cite{gr} & \S\ref{sec:unfolding}\\
+$E(\Delta)$ through $\Delta^9$; $b(E)$ through $E^3$ & theorem & exact; Cauchy check through $q_7$ only & \S\ref{sec:unfolding}\\
+Reality of $(E,b)$ & theorem & $H(\xi_+)=\xi_-$ & \S\ref{sec:unfolding}\\
+Center return H1 & \textbf{working hypothesis} & not established & Hyp.~\ref{Quantization-H1}\\
+$B_1,\ldots,B_{15}$ clock recursion & theorem, local & exact formal arithmetic & Thm.~\ref{thm:reparam}\\
+Odd terms at fixed $E$ & conditional & H1. At fixed period use Proposition~\ref{Quantization-moving}. & \S\ref{Quantization-centers}\\
+Tower instance through $B_{11}$ & theorem & two exact rational routes & \S\ref{sec:quant}\\
+Two-adic Dottie exponent, all orders & theorem & EGF valuation and finite binary residue proof & Thm.~\ref{Quantization-main}\\
+Two-tower divisibility & theorem & Theorem~\ref{Quantization-main} & \S\ref{Quantization-special}\\
+Branch periods $\Pi_\pm$ & known (cited) & \cite[(18)]{gr} & \S\ref{sec:gate}\\
+Branch-period comparison & measured & Local check at a common parameter & Remark~\ref{prop:B5}\\
+$\Re\Delta W\equiv\tfrac12\bmod 1$ & conditional & Common normalized chart & \S\ref{sec:gate}\\
+$\{\Re\Pi_1\}=(1-\theta)/2$ & identity & Odd $p$, $-1<\theta\le1$ & \S\ref{sec:gate}\\
+Lambert atlas (converse); locus \eqref{eq:locus} & theorem & exact & \S\ref{sec:gate}\\
+Master closure $\Leftrightarrow d=\cos d$ on $|t|=1$ & theorem & exact & \S\ref{sec:gate}\\
+Chamber centers, $\delta_j$, $C_{2,j}$ & measured (8-parameter fit) & 69 centers, $p\le1001$ & \S\ref{Quantization-data}\\
+Germ table, profiles, collapse & measured & window-swept envelopes & \S\ref{sec:profiles}\\
+Analytic $E$-deformation & working hypothesis & compact-subinterval & Hyp.~\ref{hyp:analytic}\\
+$\varepsilon=0.0013863$; $1/720$ & measured; \textbf{undecided} & envelope $7.8\times10^{-6}$ & \S\ref{sec:gate}\\
+$3/4$ and $A_3=2A_2$ & numerical & Outside the observed ranges & \S\S\ref{sec:profiles},\ref{sec:gate}\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Relation to adjacent work}
+The local transit scale occurs in saddle-node bifurcations and parabolic implosion \cite{Kuehn2009,Klebanoff2001,Brockmoeller2025,Shishikura2000}. For the broader setting of exponential maps and finite-type families see \cite{Schleicher2004,FagellaKeen2021}. I use the classification of Godin and Rousseau \cite{GodinRousseau2022,gr} to express the coordinate change for this family.
+
+Here $B_1$ and $B_3$ describe the deterministic change of the local time coordinate. For comparisons with type-I intermittency and the effect of noise and reinjection on measured laminar lengths see \cite{PomeauManneville1980,HHS1982}.
+
+\subsection{Local coefficient checks}
+
+In the August table I recorded $10^{-102}$ for the numerical
+check of the Touchard germ. I did not specify the truncation
+order or norm in that entry. I use the exact identity
+\eqref{Quantization-touchard} for the germ and give separate errors
+for the coefficient tables in \sref{Quantization-finite}.
+
+
+The computational supplement contains the local symbolic calculations, numerical checks and archived tables described in Section~\ref{app:denominators}. For the ordinary tower a second exact solver uses $L=\mu e^{-\mu}$. For the Dottie family I compare the formal calculation with numerical extraction through $q_7$. The coefficients $q_8,q_9$ use the formal calculation alone.

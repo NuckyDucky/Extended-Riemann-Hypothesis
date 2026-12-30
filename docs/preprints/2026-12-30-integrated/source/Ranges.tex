@@ -1,0 +1,74 @@
+\subsection{Ranges of list lengths}
+For instance, if I use the first decomposition for $v_j\le i$ and
+the second for $v_j>i$, the counts satisfy
+\[
+       q=\sum_{v_j\le i}4^{v_j},\qquad
+       p=\sum_{v_j>i}4^{u_j}\le\sum_{v_j>i}4^{w-v_j}.
+\]
+One may also interchange the two decompositions. To apply
+\Prop{twostrips} to an arbitrary list I have to choose the partition
+and $m$. I state the numerical input from \cite{Archive} separately.
+
+\begin{inputthm}[Choice of the two families]\label{choice}
+For each row of the following table and every legal list satisfying
+its first column one can choose the orientation, the two families and
+$m\ge1$ with $2m\le N$ so that \eqref{firstbox} and \eqref{secondbox}
+hold with the indicated $\beta,h$.
+\[
+\begin{array}{lrrr}
+\text{condition}&\beta&h&C=h+\beta+1\\ \hline
+ 2r+25\le3w       &5&31&37\\
+ 2r+52\le3w       &4&22&27\\
+ 5r+97\le8w       &38&7247&7286\\
+ 5r+161\le8w      &19&729&749\\
+ 11r+361\le18w    &96&65035&65132\\
+ 11r+451\le18w    &66&22708&22775
+\end{array}
+\]
+\end{inputthm}
+
+At $w=1000$ the largest permitted list lengths in the six rows are,
+respectively, $1487,1474,1580,1567,1603,1595$. For example the last
+row costs less in height than the fifth and gives up eight columns.
+
+
+\noindent
+The choices are made in the
+\phase{simultaneous/unequal/PrimeOrbUnequalFit29.lean}{width estimates}
+and the \phase{simultaneous/unequal/PrimeOrbUnequalHeight29.lean}{assembly argument}.
+For the particular interval choices and their integer margins see
+\phase{simultaneous/flags/Unequal.md}{the count with two side lengths}.
+
+\begin{corollary}\label{ranges}
+In each row of \Inp{choice}, the corresponding lists admit tests of
+height at most $N^C$.
+\end{corollary}
+\begin{proof}
+Apply \Prop{twostrips}, interchanging $b$ and $d$ when required.
+This preserves $X_w$. Sum the zero pairings over the products in each
+member of the list.
+\end{proof}
+
+There is also a test with $C=33$ for $w\ge3$ and $r\le w+2$ by
+\gitref{verification/prime-orb-phase2/work/orb-det-main29/PrimeOrbTwoExtra29.lean}{the two extra columns argument}
+in \cite{Archive}. None of the linear ranges suffices for \eqref{sep}.
+
+\subsection{Rank after choosing the vectors}
+I record a variant for a prescribed choice of \eqref{frame}.
+Take $1\le m\le N$, $w,h>0$ and allow $\beta=0$. Suppose that for each
+$k$ both families $A_i(\,\cdot\,,d_k)$ and $B_i(\,\cdot\,,c_k)$ have
+rational rank at most $n_0$. Let $\rho$ be the rational rank of the
+ordinary forms $\ip F{U_i}$ in the $2Nm$ variables after substitution
+of \eqref{stripsum}. Then the condition
+\begin{equation}\label{rankafter}
+ (h+\beta+5)\bigl(\rho+n_0m(m+1)+m^2\bigr)\le 2hNm
+\end{equation}
+gives a test of height at most $N^{h+\beta+2}$.
+
+Indeed choose bases from the original rows, separately for each
+family and each $k$. The retained equations have integer coefficients
+and imply all the others. Their coefficient sums are at most
+$N^{\beta+5}$, since $2Nm\le N^3$. Apply \Lem{box} with $C=h$.
+The selection of the output column is unchanged. In this variant
+the rank is measured after the vectors are fixed. Condition
+\eqref{rankafter} gives no rule for choosing them.

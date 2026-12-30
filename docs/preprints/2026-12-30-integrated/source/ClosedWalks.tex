@@ -1,0 +1,324 @@
+\begingroup
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ii}{\mathbf i}
+\newcommand{\jj}{\mathbf j}
+\newcommand{\kk}{\mathbf k}
+\newcommand{\sq}{\sqrt{3}}
+\newcommand{\coeff}[1]{[t^{#1}]}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\renewcommand{\norm}[1]{\left\lVert #1\right\rVert}
+
+\section{The quadratic coefficient of a closed walk}\label{rectcalc}
+In \eqref{eq:swap} I used two rectangles to subtract the readings
+at $X$ and $4X$. I now construct the rectangles so that their
+quadratic coefficient gives a least-squares fit. I then compare
+two orders of the same samples.
+
+At $6^4=1296$ the split-prime sum is below its main term. At
+$7^4=2401$ it is above. I interchange the two centered samples
+in a row of seven. This preserves the loss at every slope and
+changes the $\ii$ component in degree four by more than
+$0.04181649$.
+
+Centering the sums makes this possible. The raw sums are nonnegative,
+so every adjacent exchange has zero effect at degree four. Subtracting
+the main term gives the two samples opposite signs.
+Section~\ref{sec:prime} gives the exact formula and certified bounds.
+
+I multiply the factors in the order of the edges.
+For a closed polygon,
+the scalar part of the quadratic coefficient equals half the sum of the
+squared edge lengths. Its vector part equals twice the oriented vector area.
+
+Write $\ii\jj=\kk$, $\jj\kk=\ii$, $\kk\ii=\jj$ in Hamilton's algebra,
+with the reversed products negated and each unit squaring to $-1$.
+Let $t$ commute with $\HH$. For an ordered list of imaginary increments
+$q_1,\ldots,q_n$ define
+\[
+ P(t)=\prod_{\nu=1}^{n}(1+tq_\nu),\qquad
+ \mathcal I(q_1,\ldots,q_n)=\coeff{2}P(t)=\sum_{\mu<\nu}q_\mu q_\nu.
+\]
+The factors are written from left to right in walking order.
+For a closed walk $\sum q_\nu=0$ we have
+\begin{equation}\label{eq:path}
+ \mathcal I=\tfrac12\sum_\nu |q_\nu|^2+
+       \sum_{\nu}p_{\nu-1}\times q_\nu,\qquad p_j=\sum_{\mu\le j}q_\mu.
+\end{equation}
+Indeed $uv=-u\cdot v+u\times v$ for imaginary quaternions.
+Expanding $|\sum q_\nu|^2$ gives the scalar term, and collecting earlier
+steps gives the vector term. The latter is twice the oriented vector area,
+by summing triangle areas from the origin. For a planar path I include
+the closing chord in both sums, as in \file{PaintPath.lean}, theorem
+\file{planimeter}. The energy depends on the choice of steps. Splitting
+every edge into $N$ equal steps divides its energy by $N$ and preserves
+the vector area.
+
+In the second-order implementation $t=\epsilon_1+\epsilon_2$ for two
+commuting central square-zero marks. Then $t^3=0$ and
+$t^2=2\epsilon_1\epsilon_2$. I divide the stored mixed entry by two
+to read $\mathcal I$ (\file{PaintSecond.lean}, \file{jet_mul} and
+\file{QuaternionFit.lean}, \file{recover_ink}). With a real parameter
+and a fixed finite closed walk the very same coefficient is
+$\lim_{t\to0}(P(t)-1)/t^2$, by polynomial expansion.
+
+\section{The three weighted sums}\label{rectweights}
+Set $s=\sq$. For one sample $(x,y)$ take the walk
+\[
+ A=x\ii,\qquad C=(sy\jj+|y|\kk)/2,\qquad A,C,-A,-C.
+\]
+Denote its full polynomial by $R_{x,y}(t)$. For $x>0$ and $y\ne0$, the oriented unit normal is
+$(-\jj+\operatorname{sgn}(y)s\kk)/2$.
+The first coefficient vanishes and the second is
+\begin{equation}\label{eq:tile}
+ Q(x,y)=-A^2-C^2+AC-CA
+       = x^2+y^2-x|y|\jj+sxy\kk .
+\end{equation}
+Here $C^2=-y^2$ and $AC=-CA$. This is \file{PaintBlock.lean},
+\file{tile_eq}. For weights $w_i\ge0$ I scale \emph{both} sides
+by $\sqrt{w_i}$. Closing each rectangle before the next removes every
+cross term of degree two between rectangles. Thus
+\begin{align}
+ Z&=\coeff{2}\prod_i R_{\sqrt{w_i}x_i,\sqrt{w_i}y_i}(t)
+   =H+J-L\jj+sF\kk ,\label{eq:scan}\\
+ H&=\sum_i w_ix_i^2,\quad J=\sum_i w_i y_i^2,\quad
+ L=\sum_i w_ix_i|y_i|,\quad F=\sum_i w_ix_iy_i.\nonumber
+\end{align}
+This is the weighted scan of \file{PaintBlockFit.lean}.
+For $x_i\ge0$ the positive and negative mixed areas are
+$(L+F)/2$ and $(L-F)/2$. For $x_i=1$ these are precisely the two
+weighted areas of $y$. I retain $H$ separately. The scalar $H+J$ alone
+does not identify the horizontal energy.
+
+\subsection{A continuous ordered product}
+\begin{theorem}[Convergence of the ordered products]\label{thm:limit}
+Let $x,y$ be continuous on $[0,T]$, $Q(u)=Q(x(u),y(u))$.
+In increasing time order take tagged intervals of lengths $h_i$
+and tags $u_i$. As the mesh tends to zero,
+\[
+ \prod_i R_{\sqrt{h_i}x(u_i),\sqrt{h_i}y(u_i)}(t)
+   \longrightarrow U(T,t),\qquad
+ \partial_u U=U\,t^2Q(u),\quad U(0,t)=1 ,
+\]
+uniformly for bounded real $t$. In particular
+\[
+ \coeff{2}U(T,t)=\int_0^T Q(u)\,du,\qquad
+ \coeff{4}U(T,t)=\int_{0<u<v<T}Q(u)Q(v)\,du\,dv .
+\]
+\end{theorem}
+\begin{proof}
+Successive substitution in the integral equation gives the ordered
+simplex series with term of degree $2k$ bounded in norm by
+$(|t|^2T\sup|Q|)^k/k!$. It converges uniformly on bounded parameter
+sets, solves the equation and is unique by iteration of the difference
+equation with the same factorial bound. Over a single interval its
+propagator equals $1+t^2h_iQ(u_i)$ up to
+$O(h_i\omega_Q(h_i)+h_i^2)$, where $\omega_Q$ is the modulus of continuity.
+By \eqref{eq:tile} the rectangle differs from this linear approximation
+by $O(h_i^{3/2})$, since the remaining terms have degrees three and four
+in the side lengths. Both factors have norm at most $1+C h_i$ for small
+mesh. Telescoping the product difference therefore bounds it by
+$C'e^{CT}T(\omega_Q(\delta)+\sqrt\delta)$ for mesh $\delta\le1$.
+The two coefficients follow directly from the simplex series.
+\end{proof}
+The square-root scaling builds a new closed rectangle on every interval.
+This is why the energy survives here even though subdivision of a fixed
+polygon in \eqref{eq:path} loses it.
+
+\section{The commutator in degree four}\label{rectswap}
+\begin{proposition}[The first order-sensitive coefficient]\label{prop:order}
+For two adjacent closed rectangles write their second coefficients as
+$Q_a=E_a-L_a\jj+sF_a\kk$ and $Q_b=E_b-L_b\jj+sF_b\kk$.
+Interchanging these rectangles leaves degrees zero through three unchanged.
+The change, in the order $ab$ minus $ba$, is
+\[
+ \coeff{4}(R_a R_b-R_b R_a)=[Q_a,Q_b]
+      =2s(F_aL_b-L_aF_b)\ii .
+\]
+\end{proposition}
+\begin{proof}
+Each polynomial begins $1+t^2 Q$. All terms contributed by a single
+factor cancel under subtraction. At degree four the only mixed term is
+the ordered product of the two quadratic coefficients. Multiplication
+using $\jj\kk=-\kk\jj=\ii$ gives the stated sign.
+\end{proof}
+For a swap inside a longer product the same formula holds.
+The products to the left and right have constant term one, and the
+difference starts at degree four. Every permutation is a sequence of
+adjacent swaps, so degrees zero through three are invariant under
+every permutation of complete rectangles.
+
+For sample $i$, write $L_i=w_i x_i|y_i|$ and $F_i=w_i x_i y_i$.
+If $L_aL_b\ne0$, then $F_i/L_i=\operatorname{sgn}(y_i)$ for both
+samples. Thus the degree-four difference is nonzero exactly when
+$L_aL_b\ne0$ and the ordinates have opposite signs.
+In particular, for nonnegative $x_i$ and nonnegative raw prime sums,
+every pair commutes at this degree. Subtracting the predicted main
+term produces both signs in the actual prime data.
+Swapping individual edges
+within a rectangle can already change degree two.
+
+\subsection{Reversal of the list}
+Let $\mathcal P$ denote the product of the rectangles in the given
+order and $\mathcal P_{\rm rev}$ their product in reverse order.
+Keep the four edges inside each rectangle in their original order.
+For $x_i\ge0$, put $P=\sum_{y_i>0}L_i$ and $N=\sum_{y_i<0}L_i$.
+Then
+\[
+ \coeff{4}(\mathcal P-\mathcal P_{\rm rev})
+ = 2s\sum_{a<b}(F_aL_b-L_aF_b)\ii,\qquad
+ \big|\coeff{4}(\mathcal P-\mathcal P_{\rm rev})\big|\le 4sPN .
+\]
+Indeed each pair reverses once. Pairs with the same sign contribute
+zero, and each opposite-sign pair contributes $\pm4sL_aL_b\ii$.
+For $PN>0$ equality holds precisely when all nonzero contributions
+have the same sign. After deleting samples with $L_i=0$, this means
+all positive ordinates precede all negative ordinates or vice versa.
+Opposite contributions can cancel in the sum, so the reversal
+formula measures a signed difference.
+
+\section{The least-squares fit}\label{rectfit}
+For $H>0$ set $e_i(b)=y_i-bx_i$. Write $Z(b)$ for the scan using
+$e_i(b)$ as the ordinate, so $Z(0)=Z$. Directly from \eqref{eq:scan},
+\begin{align}
+ \ell(b)&=\operatorname{Re}Z(b)-H=\sum_i w_i e_i(b)^2
+       =V+H(b-\hat b)^2,\\
+ \hat b&=F/H,\qquad V=J-F^2/H,\qquad Z(b)_{\kk}/s=F-bH .
+\end{align}
+At the minimizing slope the $\kk$ component vanishes.
+The negative $\jj$ component equals $\sum_i w_i x_i|e_i(\hat b)|$. For $x_i\ge0$
+their two mixed areas coincide. In fact Cauchy--Schwarz gives
+$|Z(\hat b)_{\jj}|^2\le HV$.
+
+For a budget $B>0$ put $\Delta=F^2-H(J-B)=H(B-V)$.
+The admissible slopes form the empty set if $\Delta<0$, and otherwise
+the closed interval with endpoints
+\[
+ b_\pm=\hat b\pm\sqrt\Delta/H,\qquad Z(b_\pm)_{\kk}/s=\mp\sqrt\Delta.
+\]
+These formulas are the content of \file{QuaternionFit.lean},
+\file{can_fit}, \file{boundary_loss} and \file{boundary_k}.
+In particular the sign of the remaining mixed reading identifies the
+endpoint when there are two.
+
+\subsection{A common radius for all rows and budgets}
+For any height $Y>0$ and any prescribed lower bound choose $r$ above
+that bound such that
+\[
+ a=r\cot r,\qquad Y=(r/\sin r)e^{-a},\qquad D=r^2-a^2>0.
+\]
+Such an $r$ exists in each sufficiently late interval
+$(2n\pi+\pi/4,2n\pi+\pi/2)$. The height function has endpoint values
+$\sqrt2\,r_{\rm left}e^{-r_{\rm left}}$ and $r_{\rm right}$,
+and $0<\cot r<1$ in the interior. This proves the claimed quantifier
+order by continuity.
+
+For $z=(u,v,h)\in\RR^2\times\RR^{S}$ write
+$\rho=(u^2+\norm{h}^2)^{1/2}$ and, for $\rho>0$, put
+\[
+ T_Y(z)=Ye^v\left(\cos\rho,\ u\frac{\sin\rho}{\rho},\
+                       h\frac{\sin\rho}{\rho}\right).
+\]
+If $\norm{h}^2=D$ then $T_Y(a,a,h)=(a,a,h)$ by substitution.
+Hence the repeated pair $(z,z)$ is fixed by
+$(z_1,z_2)\mapsto(T_Y(z_2),T_Y(z_1))$. In two transverse dimensions
+this is the Hamilton pair in the two frames of \file{DottieDimensions.lean},
+theorem \file{hamilton}. For general $S$ I use the radial extension.
+
+\begin{theorem}[The residual chord]\label{thm:chord}
+The line $h(b)_i=\sqrt{Dw_i/B}\,e_i(b)$ meets the transverse sphere
+of squared radius $D$ precisely when $V\le B$. At the intersection
+the two endpoint vectors have
+\[
+ \frac{h(b_+)+h(b_-)}2=h(\hat b),\quad
+ \frac{\norm{h(b_+)-h(b_-)}^2}{4D}=1-\frac VB,\quad
+ \frac{\langle h(b_+),h(b_-)\rangle}{D}=2\frac VB-1 .
+\]
+\end{theorem}
+\begin{proof}
+The squared norm is $D\ell(b)/B$. The direction
+$(\sqrt{w_i}x_i)_i$ has squared length $H$ and is perpendicular to
+$h(\hat b)$ because $F-\hat bH=0$. The two offsets from the midpoint
+are opposite, each with squared length $D(B-V)/B$. Taking their
+difference and expanding the inner product proves the identities.
+\end{proof}
+These three chord identities hold for every $D>0$. At $V=0$ the
+endpoints are antipodal. At $V=B$ they coincide. The choice of
+$D$ above makes both endpoints fixed points of the radial map.
+The original coordinates suffice by
+\file{QuaternionSphere.lean}, \file{quaternion_sphere}. The chord
+formulas give a scale-free reading of the unused fraction of the budget.
+At $V=0$ the ends are antipodal. At $V=B$ they coincide. No extra
+coordinate holds slack. The fixed pair certifies a point constructed
+from the row. No claim of convergence from an arbitrary seed is needed.
+
+\section{Overlapping blocks and their union}\label{Rows-app:union}
+For subsets $S,T$ of the same weighted row put $I=S\cap T$,
+$U=S\cup T$ and assume $H_I>0$. Use $b_A$ for the fitted slope
+on $A$. Two scans and their overlap recover the union fit exactly.
+\begin{proposition}[Pooling]\label{prop:pool}
+With $H_U=H_S+H_T-H_I$,
+\begin{align}
+ b_U&=(H_S b_S+H_T b_T-H_I b_I)/H_U,\\
+ V_U&=\ell_S(b_I)+\ell_T(b_I)-V_I-H_U(b_I-b_U)^2,\label{eq:pool}\\
+ V_U&\le V_I+\frac{H_S}{H_I}(V_S-V_I)
+                   +\frac{H_T}{H_I}(V_T-V_I).\label{eq:bound}
+\end{align}
+\end{proposition}
+\begin{proof}
+Inclusion and exclusion for $F$ gives the first equality.
+Apply it next to the loss at $b_I$ and complete the square on $U$.
+This proves \eqref{eq:pool} using $\ell_A(b_I)=V_A+H_A(b_I-b_A)^2$.
+
+To see the bound, take $A=S$ or $T$. On $A\setminus I$ the mixed
+sum against residuals at $b_A$ is $-H_I(b_I-b_A)$, since the full
+mixed residual vanishes. Cauchy--Schwarz gives
+\[
+ H_I^2(b_I-b_A)^2\le
+ (H_A-H_I)\bigl(V_A-V_I-H_I(b_I-b_A)^2\bigr).
+\]
+Hence $H_A(b_I-b_A)^2\le (H_A-H_I)(V_A-V_I)/H_I$.
+Substitute on both sides of the overlap and discard the final
+nonpositive term in \eqref{eq:pool}.
+\end{proof}
+See \file{merge_slope} and \file{scan_pool}
+in \file{QuaternionPool.lean}. The inequality is
+\file{shared} in \file{Auxiliary.lean}. The identity retains the
+directions of both slope changes. The bound only needs the masses
+and the three minima.
+
+\subsection{The limiting slope under geometric growth of mass}
+A different fit on each row can hide an error in the prescribed slope.
+I give a way to control that error when successive rows overlap.
+\begin{theorem}\label{thm:chain}
+Suppose rows $S_j$ use the same data, $H_j=H_{S_j}>0$,
+$H_{S_j\cap S_{j+1}}\ge\eta H_j$ and $H_{j+1}\ge\lambda H_j$
+with $\eta>0$, $\lambda>1$. Suppose $V_j\le B_j$ and
+$0<B_{j+1}\le\gamma B_j$ with $0<\gamma<\lambda$.
+Then $b_j$ converges to a slope $c_*$ and
+\[
+ \ell_{S_j}(c_*)\le
+ \left(1+\frac{(1+\sqrt\gamma)^2}
+ {\eta(1-\sqrt{\gamma/\lambda})^2}\right)B_j .
+\]
+\end{theorem}
+\begin{proof}
+On the overlap the difference of the two weighted residual vectors
+has length $\sqrt{H_{S_j\cap S_{j+1}}}|b_j-b_{j+1}|$. The triangle
+inequality bounds it by $\sqrt{V_j}+\sqrt{V_{j+1}}$.
+From row $j$ onward the slope increments are therefore bounded by
+$(1+\sqrt\gamma)\sqrt{B_j/(\eta H_j)}$ times successive powers
+of $\sqrt{\gamma/\lambda}$. Sum the series and use the completed square.
+\end{proof}
+
+For example, take integers $2^j\le m<2^{j+2}$ with mass $m^{k-1}$,
+$k\ge1$. Pair $m$ with the two indices $2m,2m+1$ in the next row.
+This gives $\lambda=2^k$. The upper half by dyadic scale has at least
+$2^k$ times the mass of the lower half, so $\eta=2^k/(1+2^k)$ works.
+If $y_m/x_m\to c$ with $x_m>0$, then $b_j\to c$ by weighted averaging.
+Under this additional assumption the theorem controls the prescribed
+slope. Without it the transformation $y_m\mapsto y_m+d x_m$ shifts
+every slope by $d$ while preserving every $V_j$. Even perfect local fits
+cannot identify an absolute center by themselves.
+
+\endgroup

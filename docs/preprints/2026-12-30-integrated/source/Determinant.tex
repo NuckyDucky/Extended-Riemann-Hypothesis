@@ -1,0 +1,73 @@
+\section{Separation using one matrix decomposition}\label{onecut}
+
+Use rows $(a,b)$ and columns $(c,d)$. The matrix of $X_w$ is the
+identity of order $n=N^2$. For fixed $s,t$ in \eqref{legal} put
+\[
+ U_{st}(a,b)=\sum_i A(a,i,t)B(b,i,s),\qquad
+ V_{st}(c,d)=\sum_j C(c,j,s)D(d,j,t).
+\]
+Then $W=\sum_{s,t}U_{st}V_{st}^{\mathsf T}$. The entries of both
+factors have absolute value at most $N$. For a list with widths
+$(u_j,v_j)$ let $R=\sum_j4^{v_j}$. Every real combination of the
+listed matrices has rank at most $R$.
+
+\pfstep{The determinant}
+Suppose $R\le(1-\delta)n$ with $0<\delta\le1$. Take $P(Z)=\det Z$.
+Then $P(X_w)=1$, $d=n$ and $L(P)=n!\le N^{2n}$.
+A term of degree $j$ in $\det(Y+zZ)$ uses $n-j$ columns of $Y$.
+If $Y$ is in the span, such a term vanishes for $n-j>R$, by
+multilinearity in the columns. Hence $k=n-R\ge\delta n$ is permissible
+in \eqref{ord}. For $w\ge5$ and $r\le N$, the proof of
+Corollary~\ref{polycof} gives $C=2+\ceil{10/\delta}$.
+
+\pfstep{A direct count}
+Here a smaller exponent follows by counting the possible values of
+integer linear forms. I record the endpoint, since I use it a second
+time in \sref{strips}.
+
+\begin{lemma}\label{box}
+Let $N\ge2$, $C\ge1$ and $a\ge1$ be integers. For $R$ integer
+linear forms in $n\ge1$ variables, each with coefficient sum in absolute
+value $\sum_i|b_i|\le N^a$, suppose $(C+a)R\le Cn$. They have a common
+nonzero integer zero of sup norm at most $N^C$.
+\end{lemma}
+\begin{proof}
+On $\{0,\ldots,N^C\}^n$ the values of each form lie in an integer
+interval of length at most $N^{C+a}$. Also
+\[
+ (N^{C+a}+1)^R\le(N^{C+a}+1)^{Cn/(C+a)}<(N^C+1)^n .
+\]
+The strict inequality follows from $(x+1)^t>x^t+1$ for $x>0$, $t>1$,
+with $x=N^C$ and $t=(C+a)/C$. Two points give the same values.
+Take their difference.
+\end{proof}
+
+\begin{proposition}\label{direct}
+For $w\ge1$ and $C\ge1$ a test of height at most $N^C$ exists
+whenever $(C+3)R\le Cn$.
+\end{proposition}
+\begin{proof}
+Apply \Lem{box} with $a=3$ to the $R$ linear forms with coefficient
+vectors $U_{st}$. Let $g$ be a common nonzero integer zero. Choose
+$x\in[N]^2$ with $g(x)\ne0$ and put $f(a,b,c,d)=g(a,b)[(c,d)=x]$.
+It annihilates each column and gives $g(x)$ on $X_w$.
+\end{proof}
+
+At $R\le n/2$, \Prop{direct} gives $C=3$. In the range of the determinant
+calculation the latter gave $C=22$. The factors can also be obtained
+using rows $(a,d)$ and columns $(b,c)$, with $4^{u_j}$ in place of
+$4^{v_j}$. The following pair explains why it is useful to make this
+choice separately for different members of the list.
+
+\begin{example}\label{twocol}
+For $w\ge1$ put
+\[
+           W_1=[a=d][b=c],\qquad W_2=[a=b][c=d].
+\]
+The first column uses $(u,v)=(0,w)$, copying the letters on $t,s$.
+The second uses $(w,0)$, copying on $i,j$. On the first matrix
+decomposition $W_1$ is a permutation matrix. On the second $W_2$
+is a permutation matrix. Thus neither decomposition gives a rank
+deficit for the span. Evaluation at $(0,1,0,1)$ nevertheless vanishes
+on both columns and takes the value $1$ on $X_w$.
+\end{example}

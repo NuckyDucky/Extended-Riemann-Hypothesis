@@ -1,0 +1,242 @@
+\section{The exponent of the largest average}\label{rate}
+
+I now remove the hypothesis of \Th{alltails} from the lower
+estimate, keeping $q,J$ fixed. Define
+\begin{equation}\label{suporder}
+   \sigma_*=\sup\left(\{1/2\}\cup
+    \{\Re\omega\mid 1/2<\Re\omega<1,\ a_\omega\ne0\}\right),
+       \qquad \kappa_*=1-\sigma_* .
+\end{equation}
+I do not assume a value for $\sigma_*$. For $-R<r\le R$ let
+\begin{align*}
+   V_b(r,h)&=\sup_{L,T}(\overline S_{[r-h,r]}-Q),\\
+   W_b(r)&=\sup_{L,T}\ \inf_{0<h\le r+R}
+        \frac{\int_{r-h}^r(S(v)-Q)\,dv}{1-e^{-h/2}} .
+\end{align*}
+For $W_b$ the same pair of bands has to give a lower estimate
+for every length ending at $r$.
+
+\begin{theorem}\label{rates}
+Fix integers $q>1$ and $J\ge100000$. As $b$ tends to infinity
+through the admissible integers,
+\begin{equation}\label{rateboth}
+       V_b(r,h)=Z(r)^{-\kappa_*+o(1)},\qquad
+       W_b(r)=Z(r)^{-\kappa_*+o(1)}
+\end{equation}
+uniformly for $a\le h\le r+R$ in the first estimate and $r+R\ge a$
+in the second, for each fixed $a>0$. Both quantities are eventually
+positive. The same exponents hold if $a$ is replaced by any
+$a_b\in(0,1]$ with $\log(1/a_b)=o(\log b)$.
+
+For all sufficiently large admissible $b$ and every prescribed
+$-R<r\le R$ there is a single pair $L,T$, with at most $M^3$
+intervals in $L$, satisfying both \eqref{samecore} and
+\eqref{highrun} with positive constants depending on $q,J$.
+These conclusions also hold for that pair at a set of endpoints
+of measure $\gg_{q,J}R$.
+
+If $\sigma_*=1/2$, then for each fixed $a>0$, in the respective
+ranges above,
+\begin{equation}\label{rateend}
+     V_b(r,h)\asymp_{a,q} \frac{Z(r)^{-1/2}}{1+h},
+       \qquad W_b(r)\asymp_{a,q} Z(r)^{-1/2}.
+\end{equation}
+In this case the estimates hold uniformly over $J\ge100000$.
+\end{theorem}
+
+\begin{proof}
+If $\kappa_*>0$, \eqref{eachwindow} gives the upper bound for
+$V_b$ with $\kappa=\kappa_*$. For $W_b$ use just $h=a$.
+For $a=a_b$ the additional factor
+$a_b^{-1/2}\log(2/a_b)$ is $Z(r)^{o(1)}$.
+If $\kappa_*=0$, \eqref{PNT3} gives the upper bounds since
+$Q$ is fixed. For $\sigma_*=1/2$ the lower estimates follow from
+\Th{alltails} and \Th{persistence}. The bounded translate $T(u)$
+chosen for $r$ retains the second assertion of \Th{persistence}.
+Indeed in the proof using $T(0)$ the comparison \eqref{difftail}
+holds up to length $2R$ and the pointwise estimate holds on the
+full neighborhood before intersection with the slab. Translate
+the successful endpoints by $u$ and discard the part outside
+$[-R,R]$. This loses at most $L_*$ in measure. The factor $Z(r)^{-1/2}$
+changes by a factor at most $e^{L_*/2}$ in either direction,
+and the two logarithms are asymptotic. Decreasing the constants
+in the lower bound and the neighborhood radius permits the
+same translation in \eqref{highrun}.
+
+Suppose $\sigma_*>1/2$. Put $\lambda_0=2J+98$, $t=\log Z(r)$,
+so $\lambda_0 R\le t\le(\lambda_0+2)R$. Take an arbitrarily
+small $\epsilon>0$ with $\kappa_*+2\epsilon<1/2$. Choose a retained
+$\omega_0$ with $\Re\omega_0>\sigma_*-\epsilon/2$.
+I use $f_k,L_\tau$ and \eqref{boxes} in the proof of \Th{main}.
+Fix $\delta>0$ so small that $\delta\tau<1/2$ and
+$\delta\log|L_\tau(z_{\omega_0})|>-\epsilon\lambda_0/2$.
+Take $k=\lfloor\delta R\rfloor$. Choose $T_1>|\Im\omega_0|$ so large
+that $\delta\log(\tau T_1/2)>\lambda_0+4$. In \eqref{boxes} the
+tail above $T_1$ is $O_{q,J,\epsilon}(b^{-\lambda_0-4})$ for every
+argument at least $t-1$, as in the proof of \Th{main}.
+
+\pfstep{The leading term}
+Pair conjugate terms on the remaining finite list. They have
+the form
+\[
+        \Re(C_i e^{z_i x}),\qquad z_i=-p_i+i\gamma_i,\quad
+        p_i>0,\quad\gamma_i\ge0 .
+\]
+Here $C_i=a_{\omega_i}H_Q(z_i)L_\tau(z_i)^k$ for real terms and
+twice this expression for nonreal terms. Every $C_i$ is nonzero
+and the real terms have positive coefficients. For $x=t+u$ with
+$u$ in a fixed bounded interval $[0,L_1]$, the largest amplitude
+$A_1=\max_i |C_i e^{z_i x}|$ satisfies
+\begin{equation}\label{heightroom}
+             A_1\gg_{q,J,\epsilon,L_1} e^{-(\kappa_*+\epsilon)t}
+\end{equation}
+by the choice of $\omega_0$.
+
+Fix a large constant $B_1$. The logarithms of the amplitudes are
+$\log|C_i|-p_i x$. For each pair with distinct slopes the set
+where the two values differ by at most $B_1$ has length at most
+$2B_1/|p_i-p_j|$. Equal slopes have gaps tending to infinity by
+the choice of $\tau$. Thus, outside a bounded number of intervals
+of bounded total length, a single term exceeds every other term
+in amplitude by a factor at least $e^{B_1}$.
+
+\pfstep{Simultaneous lengths}
+For the leading term put $\varphi=\arg(C_i e^{z_i x}/(-z_i))$.
+Its integral on $[x,x+h]$ is
+\[
+      \frac{A_1}{|z_i|}
+             \Re\big(e^{i\varphi}(1-e^{z_i h})\big).
+\]
+At $\varphi=0$ the real part is at least
+$(1-e^{-p_i})\min(h,1)$. Changing the phase costs at most
+$|\varphi|\min(|z_i|h,2)$. Since the list is finite there is a
+fixed arc about zero on which the integral is
+$\gg A_1\min(h,1)$ for every $h>0$. This includes each real leading
+term. The sum of the other integrals is bounded in absolute value by
+\[
+         A_1 e^{-B_1}\min(h,1)\sum_j\max(1,1/p_j).
+\]
+This uses only their sizes at the initial point, since each
+modulus decreases. There is no restriction on subsequent
+crossings. Choose $B_1$ large enough to absorb this bound.
+
+Every interval of $x$ of a sufficiently large fixed length $L_1$
+contains a subinterval of fixed positive length where the leading
+term and phase satisfy the preceding requirements. In fact,
+discarding the exceptional intervals above leaves a subinterval
+longer than twice the largest period among the nonreal terms.
+The case of only real terms needs no period. We can take a
+point in the middle of the resulting subinterval so that the
+requirements persist on a fixed neighborhood of radius at most one.
+
+\pfstep{One choice of the core}
+Given the prescribed $r$, take $0\le u\le L_1$ so that $x=t+u$
+is such a point. Apply \Lem{rational} to $f_k(\,\cdot-u)$,
+whose support is in $[0,R-Q]$ eventually. For $0\le w\le r+R$
+use the simultaneous result
+\[
+     S(r-w)=F_k(x+w)
+           +O_{q,\tau}\big((\log M)e^{-(t+w)/2}\big).
+\]
+Both this error and the remainder in \eqref{boxes} integrate
+to $O_{q,\tau}((1+\log M)e^{-t/2}\min(h,1))$. The tail above
+$T_1$ costs $O_{q,J,\epsilon}(b^{-\lambda_0-4}h)$.
+By \eqref{heightroom} these errors are $o(A_1\min(h,1))$ uniformly
+for $0<h\le r+R\le 2R$. Consequently
+\begin{equation}\label{allbandslower}
+ \int_{r-h}^r(S(v)-Q)\,dv
+       \gg_{q,J,\epsilon} e^{-(\kappa_*+\epsilon)t}\min(h,1)
+               \qquad (0<h\le r+R).
+\end{equation}
+The phase estimate, on division by $h$ and passage to zero for
+the finite sum, also gives a pointwise lower bound of order $A_1$
+for the excess over $Q$. It holds on a fixed neighborhood inside
+the slab by the choice of $x$, with the same estimates on the
+pointwise errors there.
+
+For this same $u$ and this one rounding, as the endpoint ranges
+over the slab the argument ranges over
+$[\lambda_0R+u,(\lambda_0+2)R+u]$. Every full block of length
+$L_1$ contains a subinterval as above. Taking their middle halves
+gives a set of endpoints of measure $\gg_{q,J,\epsilon}R$.
+Fixing one such $\epsilon$ proves the two lower comparisons, since
+$\kappa_*+\epsilon<1/2$. Finally $\log(1+2R)=o(t)$ and $\epsilon$
+is arbitrarily small. In \eqref{allbandslower}, division by $h$
+or $1-e^{-h/2}$ gives the same lower exponent even when
+$h$ tends to zero. This proves \eqref{rateboth}.
+\end{proof}
+
+\subsection{The exact exponent for the first interval}
+
+Fix $q,J,c$ and let $\rho=c^2J<2$, $\lambda=2J+98+\rho$.
+For admissible $b$ sufficiently large put
+\[
+   P_b(c)=\sup_{L,T,H}
+     \left(\frac1c\int_{\min D}^{\min D+c} S(v)\,dv-Q\right).
+\]
+At fixed $q,J,c$, the condition $\rho<2$ is exact for eventual
+nonemptiness. In fact,
+if $N$ is the number of listed intervals, then
+$cJ\log b\le N\le2\log b/c$. Equality of the outer expressions
+would imply $N=\sqrt{2J}\log b$, impossible by the transcendence
+of $\log b$ for integral $b>1$. See also the
+\orb{orb-reinforce28/ScaleRange.lean}{scale calculation}
+in \cite{Single}.
+
+\begin{corollary}\label{firstexact}
+One has
+\[
+      P_b(c)=b^{-\lambda\kappa_*+o(1)}.
+\]
+If $\sigma_*=1/2$, then
+\begin{equation}\label{actualfirst}
+             P_b(c)\asymp_{q,c} \frac{1}{Mb^{49+\rho/2}} .
+\end{equation}
+For $0<\theta\le\lambda/2$, $P_b(c)=O(b^{-\theta})$ holds if
+and only if $\mathcal P$ has no pole in $1-\theta/\lambda<\Re s<1$.
+For $0<\theta<\lambda/2$, $P_b(c)=o(b^{-\theta})$ holds if and
+only if $\mathcal P$ has no pole in $1-\theta/\lambda\le\Re s<1$.
+At $\theta=\lambda/2$ the little $o$ estimate always fails.
+\end{corollary}
+\begin{proof}
+The rightmost possible endpoint of the first $c$ units is
+\[
+      r_b=R-(\lceil cJR\rceil-1)c.
+\]
+It is attained by placing $\lceil cJR\rceil$ consecutive intervals
+of length $c$ against the right edge. They fit for all sufficiently
+large $b$ since $\rho<2$, and their number meets the upper
+bound. Thus $e^{-c}b^\lambda\le Z(r_b)\le b^\lambda$.
+Apply \Th{rates} at this placement for the lower estimate and
+uniformly over all earlier placements for the upper estimate.
+The same argument using \eqref{eachwindow} for the upper bound
+gives the big $O$ equivalence, including equality of the exponents.
+At $\lambda/2$ use \eqref{actualfirst} or the larger order when
+$\sigma_*>1/2$.
+
+For the remaining assertion put $\beta=1-\theta/\lambda>1/2$.
+If no retained zero has real part at least $\beta$, the left side
+of \eqref{localestimate} is $o(e^{-(1-\beta)Y})$ for each fixed
+$\xi$. Indeed apply dominated convergence to the absolutely
+convergent zero sum there. The other terms have smaller order.
+Apply dominated convergence again in the proof of
+\Th{uniformsquare} with length $c$ fixed. Thus the bound for
+the square is $o(Z^{-2(1-\beta)})$. Summation on unit intervals
+and Cauchy's inequality give $P_b(c)=o(b^{-\theta})$.
+
+Conversely use the contiguous core of \Th{forcedwindow}. The
+trimming error in the untrimmed comparison with $Q$ is
+$O_c(bM^{-100})=o(b^{-\theta})$. The same coverage of the
+$t$ ray gives $G(t)_+=o(e^{(\beta-1)t})$. The big $O$
+equivalence has already excluded poles to the right of $\beta$.
+The proof of Corollary~\ref{littleborder} eliminates all terms
+on $\Re s=\beta$ as well.
+\end{proof}
+
+For every fixed $J$ and $\epsilon>0$ take $c$ with
+$0<\rho<\min(2,2\epsilon)$. Even the unconditional lower bound
+in \Th{rates} at $r_b$ then exceeds any fixed multiple of
+$1/(Mb^{49+\epsilon})$ for all sufficiently large $b$. Thus no
+fixed gain in the exponent beyond $49$ can hold for the first
+average for every fixed $c>0$. This conclusion concerns that
+average. The point selected in \eqref{variable} may occur elsewhere.

@@ -1,0 +1,303 @@
+\section{The prime cylinder and the two Frobenius weights}\label{turn}
+
+Let $K$ be the splitting field of $f(X)=X^3-X-1$. The polynomial has
+no rational root and its discriminant is $-23$. Thus $[K:\Q]=6$
+and $\Gal(K/\Q)$ acts on the three roots as $S_3$. I call the
+transpositions \emph{swaps} and the three-cycles \emph{turns}. Write
+$g_p$ for a Frobenius permutation at $p\ne23$. Only its conjugacy
+class will occur. For $g\in S_3$ put
+\[
+ \nu(g)=3-\#\Fix(g),\qquad \mu(g)=\nu(g)-2.
+\]
+Reduction at a prime above $p$ identifies the three distinct roots
+with those over $\overline{\F}_p$. The roots fixed by $x\mapsto x^p$
+are exactly the roots in $\F_p$. In particular
+\begin{equation}\label{roots}
+ \mu(g_p)=1-\#\{x\in\F_p\mid f(x)=0\}.
+\end{equation}
+At $p=5$ the only root is $2$. The mark in \eqref{roots} is zero
+although Frobenius interchanges the two remaining roots.
+
+\subsection{Commutators with the three transpositions}
+Let $h_i$ be the transposition fixing $i$, and let $P(g)e_i=e_{g(i)}$.
+The matrix commutators of Helminen
+\cite[Proposition 6.3(2), (26)]{Helminen} suggest considering the sum
+\[
+ \mathcal E(g)=\sum_{i=1}^3
+    \norm{P(g)P(h_i)-P(h_i)P(g)}_F^2.
+\]
+Here the square of the Frobenius norm is the sum of the squares of
+the entries. The following calculation is specific to the action on three letters.
+
+\begin{lemma}\label{energy}
+For every $g\in S_3$ I have
+\begin{align}
+  \mathcal E(g)&=6\nu(g),\label{energyeq}\\
+  \nu(g^2)&=\nu(g)(\nu(g)-2)=3\max(\mu(g),0)
+                       =1+\mu(g)+\sgn(g).\label{squared}
+\end{align}
+\end{lemma}
+\begin{proof}
+As $gh_ig^{-1}=h_{g(i)}$, the $i$th difference is nonzero precisely
+when $g(i)\ne i$. In this case $(h_i g)^{-1}g h_i$ is a nonidentity
+even permutation and has no fixed letter. The matrices differ in
+all three columns. Each such column contributes two to the squared
+norm. This gives \eqref{energyeq}. The three possibilities in
+\eqref{squared} are given in the table.
+\end{proof}
+\begin{center}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Class & $p$ and roots & $\nu(g)$ & $\mathcal E(g)$ & $\mu(g)$
+& $\nu(g^2)$ & $\mathcal E(g^2)/36$\\
+\midrule
+Identity & $59\quad\{4,13,42\}$ & $0$ & $0$ & $-2$ & $0$ & $0$\\
+Swap & $5\quad\{2\}$ & $2$ & $12$ & $0$ & $0$ & $0$\\
+Turn & $13\quad\varnothing$ & $3$ & $18$ & $1$ & $3$ & $1/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Put $\lambda_p=(p-1)p^{-2}\log p$. For $\sigma\in\Gal(K/\Q)$ let
+$w_\sigma(p)$ be $\lambda_p$ times the sum of the normalized place
+weights above $p$ with Frobenius $\sigma$, as in
+\pp{Frob}{the place sum} and \pp{Dirichlet}{the numerical weight}
+of \cite{OAI}. Write $\overline w$
+for the average over the nonidentity elements of the commutator
+subgroup.
+
+\begin{proposition}\label{one}
+I may choose one turn $\sigma$ before the prime $p$ is specified.
+For all $p\ne23$ I then have
+\begin{equation}\label{twoweights}
+ \mu(g_p)=\frac{\mathcal E(g_p)}6-2,\qquad
+ w_\sigma(p)=\overline w(p)
+ =\frac{\lambda_p}{36}\mathcal E(g_p^2)
+ =\frac{\lambda_p}2\max(\mu(g_p),0).
+\end{equation}
+\end{proposition}
+\begin{proof}
+The two nonidentity elements of the commutator subgroup $A_3$ are
+conjugate. Conjugation gives a weight-preserving bijection of their
+sets of places. The sum of their two weights is $\lambda_p$ if
+Frobenius is a turn and zero otherwise, as the place weights above
+$p$ sum to one. Now apply \Lem{energy}.
+\end{proof}
+
+I use here the fixed choice in
+\gitref{verification/liu-cylinder/research/ordered23/comparison/SexticPrice.lean}{the sextic comparison},
+the \orb{orb-reinforce28/OrbSextic.lean}{identification of the classes}
+and \orb{orb-reinforce28/OrbLink.lean}{conjugacy of the two weights}.
+For example the contribution of $13$ to the average is
+$\lambda_{13}/2$. The test for membership in an interval is still
+made at $13$, even when $169$ lies outside the interval.
+
+\subsection{Two volumes and cancellation within a section}
+Write $u=\log x$. In the prime cylinder of \cite{Cylinder} the
+signed cross-section and the two volumes over a bounded interval $I$
+on the $u$-axis are
+\begin{align}
+ G(u)&=x^{-1/2}\!\!\sum_{\substack{x/2\le p<x\\p\ne23}}\!\!\mu(g_p)\log p,
+                         \label{cyl}\\
+ P(I)&=\int_I G(u)_+\,du,\qquad N(I)=\int_I(-G(u))_+\,du,\qquad
+                       a_+=\max(a,0).\label{vols}
+\end{align}
+Each disk has area equal to the corresponding integrand. For example
+its radius on the positive side is $\sqrt{G(u)_+/\pi}$. The factor
+$\pi$ has already been accounted for in \eqref{vols}.
+
+Let $R(u)$ be the sum with the same support and factor $x^{-1/2}$
+of $\log p$ over the turns. Let $B(u)$ be twice the corresponding sum
+over the completely split primes. By \eqref{roots}, $G=R-B$. I obtain
+\begin{equation}\label{overlap}
+ \int_I R=P(I)+O(I),\qquad \int_I B=N(I)+O(I),\qquad
+ O(I)=\int_I\min(R,B).
+\end{equation}
+Indeed $R=(R-B)_++\min(R,B)$ and similarly for $B$. The term $O(I)$
+records cancellation at a single height, integrated over the interval.
+There is also cancellation when intervals are joined. If $I$ is
+partitioned into $I_j$ and $d_j=P(I_j)-N(I_j)$, then
+\begin{equation}\label{join}
+ \min(P(I),N(I))=\sum_j\min(P(I_j),N(I_j))+
+ \frac12\left(\sum_j|d_j|-\Big|\sum_j d_j\Big|\right).
+\end{equation}
+This follows by writing $2\min(a,b)=a+b-|a-b|$ on each interval
+and on their union. Compare the
+\gitref{validation/dottie-score/dedekind-mixed-theta/PrimeHornOutsideIn.lean}{joining formula}
+in \cite{Cylinder}. Even if the smaller volume is zero on every
+piece, it can be positive on their union.
+
+\subsection{Recovery from the volumes on successive cells}
+The order of summation and taking a positive part matters. Formula
+\eqref{twoweights} takes a positive part at each prime. Formula
+\eqref{vols} first sums all prime contributions at a height. I give
+a way of recovering the former quantity from the latter.
+
+For $k\ge1$ put $I_k=(\log k,\log(k+1)]$, $P_k=P(I_k)$, $N_k=N(I_k)$,
+and
+\[
+ D_k=2\left(\frac1{\sqrt k}-\frac1{\sqrt{k+1}}\right),\qquad
+                 Z_k=\frac{P_k-N_k}{D_k}.
+\]
+Let $b_p=\mu(g_p)\log p$ for primes $p\ne23$ and put $b_n=0$ for
+all remaining nonnegative integers.
+
+\begin{theorem}[Recovery of a prime weight]\label{read}
+On every cell $I_k$ I have
+\begin{equation}\label{cell}
+ Z_k=\sum_{k/2<n\le k} b_n,\qquad
+       P_k=D_k(Z_k)_+,\qquad N_k=D_k(-Z_k)_+ .
+\end{equation}
+For every prime $p\ne23$ it follows that
+\begin{equation}\label{recover}
+ Z_p-Z_{p-1}=\mu(g_p)\log p,\qquad
+          6\overline w(p)=\frac{3(p-1)}{p^2}(Z_p-Z_{p-1})_+ .
+\end{equation}
+\end{theorem}
+\begin{proof}
+On $k<x\le k+1$, the condition $x/2\le n<x$ for an integer $n$
+is equivalent to $k/2<n\le k$. Thus $G(u)$ on $I_k$ is a constant
+times $e^{-u/2}$. Integrating the latter function gives $D_k$.
+This proves \eqref{cell}, including the endpoint convention. See also
+the \gitref{validation/dottie-score/dedekind-mixed-theta/SexticTraceArea.lean}{prefix formula}
+and the \gitref{verification/cylinder-painting-research/CylinderPlanimeter.lean}{cell integral}.
+Subtracting the two sums gives, for $k\ge2$,
+\begin{equation}\label{exit}
+ Z_k-Z_{k-1}=b_k-[2\mid k]\,b_{\floor{k/2}} .
+\end{equation}
+At an odd prime there is no exit. At $2$ the only exit is $b_1=0$.
+I conclude by \eqref{twoweights}.
+\end{proof}
+
+\begin{remark}\label{odd}
+At an odd integer $k\ge3$ the jump in \eqref{exit} vanishes unless
+$k$ is a good prime with nonzero mark. Consequently I can sum the
+right hand side of \eqref{recover} over all odd integers of any
+bounded interval above $23$, in place of the sum over primes.
+An even index would give a false positive when a completely split
+prime leaves the window. For instance the jump at $118$ is $2\log59$.
+This argument uses the prime-only sum \eqref{cyl}.
+\end{remark}
+
+\begin{corollary}\label{noise}
+Suppose measurements of $P_k,N_k$ have absolute errors with sum
+at most $\epsilon_k$. At a good prime $p$ the class of $g_p$ is
+recovered by rounding the measured difference $Z_p-Z_{p-1}$ to the
+nearest of $-2\log p,0,\log p$ whenever
+\begin{equation}\label{tolerance}
+ \frac{\epsilon_p}{D_p}+\frac{\epsilon_{p-1}}{D_{p-1}}
+                                     <\frac12\log p .
+\end{equation}
+\end{corollary}
+\begin{proof}
+The left hand side bounds the error in the difference. The least
+spacing of the three possible answers is $\log p$.
+\end{proof}
+
+There is a second recovery in exact arithmetic. Take only $P_k+N_k$
+on a single cell. By \eqref{cell},
+\[
+ \exp((P_k+N_k)/D_k)=\exp|Z_k|=\max(r_k,r_k^{-1}),\qquad
+ r_k=\prod_{\substack{k/2<p\le k\\p\ne23}}p^{\mu(g_p)}.
+\]
+For each known good prime in the shell, the absolute value of its
+exponent in this rational number is $1$ for a turn, $2$ for a
+completely split prime and $0$ for a swap. This follows from unique
+factorization. The shells with $k=2^{j+1}-1$, $j\ge1$, already cover
+all primes. This observation requires exact real data and comes with
+no uniform error tolerance. In contrast, the smaller of the two volumes
+on a single cell is always zero by \eqref{cell}.
+
+\subsection{A change of sign at 829}
+I return to the
+\gitref{validation/dottie-score/dedekind-mixed-theta/PrimeHornFlip829.lean}{example at $829$}
+of \cite{Cylinder}. On the shell $821/2<p\le821$ let $a$ be the
+product of turn primes and $b$ the product of completely split primes.
+Counting roots in \eqref{roots} gives $19$ turns and $9$ completely
+split primes. Integer comparison gives $132b^2<a<133b^2$. Put
+$z=\log(a/b^2)$. The only changes in the score on the next $31$
+cells are the entry of a turn and that of a completely split prime.
+In fact
+\[
+ Z_k=\begin{cases}
+   z&821\le k<823,\\
+   z+\log823&823\le k<829,\\
+   z+\log823-2\log829&829\le k<853.
+ \end{cases}
+\]
+The last number is negative since $133\cdot823<829^2$.
+At $x=829$ the prime $829$ is still excluded. The cross-section drops
+from approximately $0.402946$ to $-0.063860$ immediately to its right.
+By \eqref{recover}, the two changes contribute respectively
+$3\lambda_{823}$ and zero to the sum of the squared-permutation weights.
+
+\begin{figure}[htb]
+ \centering
+ \includegraphics[width=.97\linewidth]{figures/Window829.pdf}
+ \caption{The upper panel gives $G(\log x)$ on $821<x\le853$.
+ The two shaded areas are measured against $d\log x$. The lower
+ panel gives $\sum_{x/2\le p<x}\lambda_p\nu(g_p^2)$ on the same
+ prime support. Open and closed circles indicate excluded and
+ included endpoints. The regular bands of \sref{estimate} use a
+ different support.}\label{plot}
+\end{figure}
+
+For $I=(\log821,\log853]$, integration of the three expressions
+gives, to seven places,
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}c@{\qquad}c}
+ \displaystyle\int_I R&\displaystyle\int_I B&O(I)&P(I)&N(I)\\
+ 0.1679763&0.1664387&0.1646291&0.0033472&0.0018096 .
+\end{array}
+\]
+On the two intervals separated at $\log829$ the smaller volumes
+are both zero. Their joining term in \eqref{join} is the entire
+$0.0018096$ to the precision shown. This is quite different in size
+from the $0.1646291$ already cancelled within the sections.
+
+\subsection{Sharp bounds from the first moment of the moved-letter count}
+For nonnegative masses $a_i$ on permutations $g_i$ put
+$A=\sum_i a_i$, $B=\sum_i a_i\nu(g_i)$, $C=\sum_i a_i\nu(g_i^2)$.
+Then
+\begin{equation}\label{triangle}
+                       \max(0,3B-6A)\le C\le B .
+\end{equation}
+Indeed for $A>0$ the pairs $(B/A,C/A)$ are the convex combinations
+of $(0,0),(2,0),(3,3)$. Each such combination occurs for abstract
+class masses. The assertion for $A=0$ is immediate. When $B=2A$,
+mass on swaps alone gives $C=0$, uniform mass on $S_3$ gives $C=A$,
+and a third on the identity and two thirds on the turns give $C=2A$.
+No assertion about the realization of these mixtures by prime
+intervals is needed. For arbitrary real weights I still have the
+identity
+\begin{equation}\label{parity}
+ C=A+\sum_i a_i\mu(g_i)+\sum_i a_i\sgn(g_i)
+\end{equation}
+by \eqref{squared}. Thus one more sum, the parity sum with the same
+weights and support, suffices when I keep only the signed first
+moment. Neither \eqref{triangle} nor the exact recovery in
+\Th{read} gives an estimate of parity cancellation.
+
+\subsection{The projection on the twenty-four labels}
+I record the normalization in the separate degree-$24$ comparison
+used in \gitref{verification/liu-cylinder/LiuTriangles.lean}{\textup{LiuTriangles}}.
+On $\Gamma=S_3\times(\Z/12\Z)^\times$ put
+\[
+ a_k(g,r)=8[r^k=1]\mu(g^k).
+\]
+For this coefficient the prime labels have $p\nmid276$ and $r=p\bmod12$.
+For example $59$ splits in $K$ but $12\nmid58$. The coefficient $a_1$
+therefore vanishes at $59$, while $12\mid828$ and $a_1=-16$ at $829$.
+There is no such congruence condition in \eqref{recover}.
+
+Let $\Pi$ subtract from a function its mean on each fibre of
+$(g,r)\mapsto(\sgn(g),r)$. Then
+\begin{equation}\label{projection}
+                   (a_1(x^{-1}y))_{x,y\in\Gamma}=-24\Pi .
+\end{equation}
+Indeed different residues give zero, and at equal residues opposite
+signs give a swap. Within any one of the eight fibres, the diagonal
+entry is $-16$ and the other two entries of each row are $8$.
+The block is $8J_3-24I_3$, where $J_3$ is the all-ones matrix.
+The rank is $16$ and the nullity is $8$. The sextic sum below
+uses every residue class.

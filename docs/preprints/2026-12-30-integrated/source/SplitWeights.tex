@@ -1,0 +1,228 @@
+\begingroup
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ii}{\mathbf i}
+\newcommand{\jj}{\mathbf j}
+\newcommand{\kk}{\mathbf k}
+\newcommand{\sq}{\sqrt{3}}
+\newcommand{\coeff}[1]{[t^{#1}]}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\renewcommand{\norm}[1]{\left\lVert #1\right\rVert}
+
+\section{Two rows of split primes}\label{sec:prime}
+I use $f(X)=X^3-X-1$ and $g(t)=(t^3-3t)^2+23$.
+For a prime $p>23$, a root of $g$ specifies an ordered triple of
+distinct roots of $f$ in $\mathbb F_p$ by
+\[
+ c_0=\frac3{1-t^2},\qquad a_0=\frac{t-c_0}{2},\qquad
+ b_0=\frac{-t-c_0}{2}.
+\]
+Indeed $g(t)=0$ gives $(4-t^2)(1-t^2)^2=27$, hence
+$3c_0^2=4-t^2$ and $c_0^3-c_0=1$. The sum of the three numbers
+is zero and $a_0b_0=c_0^2-1$, so their monic cubic is $f$.
+Its discriminant is $-23$, giving distinct roots. Conversely,
+$t=a_0-b_0$ has $t^2=4-3c_0^2$ by the cubic coefficients, whence
+$c_0(1-t^2)=3$ and the sextic equation follows.
+Thus each split prime contributes six orders but only one logarithmic
+weight. At $p=59$, $t=9$ gives $(13,4,42)$.
+
+In particular
+$t^3-3t=(a_0-b_0)(b_0-c_0)(c_0-a_0)$.
+See the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/hankel/CubicSextic.lean}{decoder}, \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/hankel/SexticOrder.lean}{order} and \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/hankel/SexticFit.lean}{finite costs}.
+
+See \file{CubicSextic.lean}, \file{SexticOrder.lean} and
+\file{SexticFit.lean} (\file{same_mask}, \file{sextic_fit}, \file{nine}).
+
+Set $\beta=\log(16/15)$, $c=\beta/96$ and use the finite tent
+\[
+ A(X)=\sum_{\substack{p>23\ \mathrm{prime}\\g\ \mathrm{has\ a\ root}\bmod p}}
+ (\log p)\frac{\max(0,\min(16X-15p,16p-15X))}{16p}.
+\]
+
+Equivalently, with $r=15/16$ and $\mathcal P$ the split primes
+above $23$, this is the tent
+\begin{equation}\label{Rows-tent}
+ P(v)=\max(0,\min(v-r,1-rv)),\quad U(X)=A(X)=
+       \sum_{p\in\mathcal P}(\log p)P(X/p).
+\end{equation}
+The contributing primes satisfy $rX<p<X/r$. I use $U$ when the
+indices run in a progression.
+
+For $m\ge1$ take $w_m=1/m$, $x_m=m^{k/2}$,
+$y_m=A(m^k)/m^{k/2}$. The scan uses
+\[
+ H=\sum m^{k-1},\qquad F=\sum A(m^k)/m,\qquad
+ J=\sum A(m^k)^2/m^{k+1}.
+\]
+The choice $k=6$ gives $x_m=m^3$ and $H=\sum m^5$.
+The power $k$ is a sampling choice, separate from the degree of $g$.
+
+\subsection{Exchanging the samples at 1296 and 2401}
+I use the seven observations $4\le m\le10$ at $k=4$ and subtract
+$c x_m$ from $y_m$ before forming each rectangle. The signed mixed
+term of one rectangle is then $F_m=A(m^4)/m-cm^3$.
+Direct evaluation with rational bounds on the logarithms gives
+\[
+ -0.07583786<F_6<-0.07583785,\qquad
+  0.07958679<F_7<0.07958680.
+\]
+Write $\mathcal P_{67}$ for the full product in increasing order and
+$\mathcal P_{76}$ for the product with just these two rectangles exchanged.
+Since $L_m=|F_m|$, the swap formula gives
+\[
+ \coeff{4}(\mathcal P_{76}-\mathcal P_{67})=
+ 4\sq\,|F_6|F_7\,\ii,\qquad
+ 0.04181649<4\sq\,|F_6|F_7<0.04181650.
+\]
+The same two prime sums give exactly the same minimum loss in either
+order. The fourth coefficient detects an exchange that the entire
+least-squares calculation misses.
+
+\subsection{The two admissible intervals}
+\begin{center}
+\small
+\begin{tabular}{c r r c c}
+\hline
+$(k,m)$ & $H$ & $10^6B$ & $10^6V$ & $10^6\ell(c)$\\
+\hline
+$(4,4\ldots10)$ & 2989 & 65 & $[62.394529513,62.394529514]$ &
+ $[70.880420641,70.880420642]$\\
+$(6,2\ldots6)$ & 12200 & 90 & $[88.997802628,88.997802629]$ &
+ $[92.065801254,92.065801255]$\\
+\hline
+\end{tabular}
+\end{center}
+The budgets were chosen to expose $V<B<\ell(c)$ in both cases.
+On the first row $10^6 b_+$ lies between $648.51795$ and $648.51796$.
+On the second $10^6 b_-$ lies between $679.07071$ and $679.07072$.
+The prescribed value $10^6c$ is between $672.27626$ and $672.27627$.
+It misses the two admissible intervals on opposite sides.
+For $S=[4,9]$, $T=[5,10]$ in the first row, the overlap $[5,9]$
+gives a right side in \eqref{eq:bound} between $62.77575$ and
+$62.77576$ in the same millionths. The union minimum is between $62.39452$ and
+$62.39453$ in the same units. Thus $65$ millionths suffice, even
+though $10^6\ell_U(c)>70.88$. The bound on the union uses no
+knowledge of its slope.
+
+\section{The limiting slope for split primes}\label{sec:center}
+
+\begin{lemma}\label{Rows-mean}
+The tent of \eqref{Rows-tent} satisfies
+$\lim_{X\to\infty}U(X)/X=c=\log(16/15)/96$.
+\end{lemma}
+\begin{proof}
+
+I can identify the limiting slope for this particular tent before
+asking how fast its fitted errors grow. I use the unconditional prime
+ideal theorem for a fixed number field \cite[Ch.~3, Theorem~3.1, p.~24]{SerreLectures}. The cubic is irreducible by the
+rational root test and has nonsquare discriminant $-23$, so its
+splitting field is Galois of degree six. Away from ramification the
+degree-one prime ideals occur six at a time over completely split
+primes. The remaining prime ideals of norm at most $X$ lie above
+rational primes at most $\sqrt X$, apart from finitely many exceptions.
+Thus the prime ideal theorem and partial summation give
+\[
+ \theta_{\rm split}(X)=\sum_{\substack{23<p\le X\\p\ {\rm split}}}
+ \log p=X/6+o(X).
+\]
+Here splitting is detected by the three distinct roots modulo $p$,
+by the Frobenius action on the roots at good primes.
+Put $r=15/16$. As a function of $u=p/X$ the tent is $1-r/u$ on
+$[r,1]$, $1/u-r$ on $[1,1/r]$ and zero elsewhere. On this fixed
+compact interval $\theta_{\rm split}(Xu)/X$ tends uniformly to $u/6$.
+Integrating by parts against the continuous piecewise smooth tent gives
+\[
+ \lim_{X\to\infty}\frac{A(X)}X
+ =\frac16\left(\int_r^1(1-r/u)\,du+
+               \int_1^{1/r}(1/u-r)\,du\right)
+ =\frac{(1-r)\log(1/r)}6=\frac{\beta}{96}.
+\]
+
+\end{proof}
+
+This identifies $c_*$ in Theorem~\ref{thm:chain} for the dyadic rows
+above. The prime ideal theorem alone gives no fitted budget of the
+size required in that theorem.
+
+\begin{corollary}
+For these dyadic rows and fixed $k\ge1$, the bounds
+$V_j=O_\epsilon((j+2)^\epsilon)$ for every $\epsilon>0$ are
+equivalent to the same bounds for $\ell_{S_j}(\beta/96)$.
+\end{corollary}
+\begin{proof}
+Fix $\epsilon>0$ and take $B_j=C_\epsilon(j+2)^\epsilon$.
+The successive ratios tend to one, hence are eventually bounded by
+some $\gamma$ strictly between one and $2^k$. Apply the theorem to
+that tail and use the center just calculated. The converse follows
+by minimizing.
+\end{proof}
+The hypothesis controls every sufficiently late row. A subsequence
+with arbitrarily long gaps does not give the geometric sum in this proof.
+
+\subsection{The fitted and prescribed losses on growing intervals}
+I now sample on a progression. Fix real $a,q>0$,
+a residue class modulo a positive integer $d$, and an integer $M\ge3$.
+Use $X_m=a m^q$, $w_m=1/m$, $x_m=\sqrt{X_m}$ and
+$y_m=A(X_m)/x_m$ on the integers in that class in
+\[
+ S_M=[M,M(\log M)^{4/q}].
+\]
+The principal example is $a=1,q=3,d=1$. For this family I obtain
+\[
+ \bigl(\forall\epsilon>0,\ V_M=O_\epsilon(M^\epsilon)\bigr)
+ \quad\Longleftrightarrow\quad
+ \bigl(\forall\epsilon>0,\ \ell_{S_M}(\beta/96)=O_\epsilon(M^\epsilon)\bigr).
+\]
+Indeed, summing the monotone function $a m^{q-1}$ on the progression
+up to $z$ gives $az^q/(qd)+O_{a,q,d}(1+z^{\max(q-1,0)})$ by integral
+comparison. Subtracting the lower end gives
+\[
+ H_M\sim\frac{a}{qd}M^q(\log M)^4,\qquad
+ \frac{H_{2M}}{H_M}\to 2^q,\qquad
+ \frac{H_{S_M\cap S_{2M}}}{H_M}\to1 .
+\]
+The overlap loses only the part below $2M$, of mass $O(M^q)$.
+For a requested exponent $\epsilon$ choose $0<\delta<\min(q,\epsilon)$.
+Starting at any sufficiently large $M$, apply Theorem~\ref{thm:chain}
+along $M,2M,4M,\ldots$ with budgets $C_\delta(2^jM)^\delta$,
+$\eta=1/2$ and $2^\delta<\lambda<2^q$. All constants are independent
+of the starting $M$. The tent limit identifies the same center on
+every chain, proving the forward implication. Minimizing proves the
+reverse. This argument uses a bound on all late rows. Arbitrarily
+late good rows alone need not include a chain of doublings.
+
+\subsection{A single sequence of starting points}\label{startseq}
+The preceding argument compares $M$ with $2M$, then $2M$ with
+$4M$, and so on. The assertion
+\[
+ \forall\eta>0\quad\forall M_0\quad
+ \exists M\ge\max(3,M_0),\qquad V_M\le M^\eta
+\]
+gives no estimate at $2M$ for a chosen $M$.
+
+For this progression I can nevertheless pass from such a sequence
+to every sufficiently large start. In \Th{pairgrowth} take
+$\beta=\log(16/15)$ and cutoff $23$ with the same $a,q,d$ and
+residue class. The tent is \eqref{Rows-tent} and the minimum
+includes the same factor $1/m$. The limit of
+$\log(1+V_M)/\log M$ is $2q\alpha$, so the displayed condition
+forces $\alpha=0$. Consequently $V_M=O_\epsilon(M^\epsilon)$
+for every $\epsilon>0$ at all sufficiently large starts. This
+argument uses both signs of the prime sum. The overlap proof
+uses the intervening rows.
+
+\paragraph{Finite identities and calculations.}
+In \file{QuaternionOrder.lean}, \file{early} and \file{fourth}
+check the two-factor coefficient identities for series with constant
+term one and zero linear term, given the specified quadratic coefficients.
+The prime-specific calculation in Section~\ref{sec:prime} uses the general swap formula.
+The pooling results use \file{QuaternionPool.lean} and
+\file{Auxiliary.lean}. The continuous limit, reversal bound, chord
+identities and asymptotic results are proved here on paper.
+The independent verifier \file{QuaternionCheck.py} checks the
+two signed mixed terms, the swap magnitude, both finite rows and
+the first overlap using rational interval arithmetic.
+It bounds logarithms by a positive series with a geometric tail
+after range reduction.
+
+\endgroup

@@ -1,0 +1,146 @@
+\subsection{The exact expansion used in the earlier construction}\label{patch}
+
+I recall a sufficient input to \eqref{sep}. For the precise map and
+boundary conventions see \pc{PatchSpec}{the patch specification} in
+\cite{OAI}. A width-$w$ local rule has at most $2^w$ states, two messages
+in $[2^w]$ at each port and an integer weight of absolute value at most
+one. The partition function sums the products of the weights over
+compatible states with given boundary signals.
+
+Write $\mathcal C(K,M,L,H,w)$ for the following assertion. For every
+patch on at most $K$ vertices, with rules of width $w$ and $s>0$
+distinct ordered legs fixed by the edge involution, its partition
+function is exactly a sum of at most $2^{2w}$ terms $2^eZ$ on all
+boundary signals. Here $Z$ is the partition function of a connected
+disk piece with the given leg order and at most $3s$ vertices, and
+\begin{equation}\label{patchbounds}
+ -Lw\le e\le(H+M)w,\qquad e\in\Z .
+\end{equation}
+The rules have width at most $1000(K+1)w$ and must have width at most
+$1000w$ when $(-L+M)w<e<Hw$.
+
+\begin{inputthm}[Decoding, \cite{Archive}]\label{decoder}
+Fix $K,L,H$ and let $J=(4K)^2+1$. There are $c,d\in\N$, $d>0$, such
+that for every sufficiently large $w$,
+\[
+ \neg\mathcal C(K,12000K+3,L,H,w)\ \Longrightarrow\
+             \Sep(c,d,\floor{w/J}).
+\]
+\end{inputthm}
+\noindent
+The \orb{width/PrimeOrbEnergy29.lean}{energy argument for patches}
+combines the polygon descent with decoding. The restriction
+$1\le s\le\ell$ used by the
+\phase{PrimeOrbWebControl29.lean}{decoder} applies at this step.
+
+\begin{corollary}\label{fail}
+It suffices for \eqref{sep} that at arbitrarily large $w$ there be
+a triple $(K,L,H)$ in a fixed finite set for which
+$\mathcal C(K,12000K+3,L,H,w)$ fails.
+\end{corollary}
+\begin{proof}
+One triple recurs at arbitrarily large widths. Apply \Inp{decoder}
+for that triple and use the unboundedness of $\floor{w/J}$.
+\end{proof}
+
+\pfstep{The phase and the cut}
+The \phase{schedules/alternate/Fixed.lean}{single-phase construction}
+in \cite{Archive} uses the earlier compression argument. At each
+scale at least one of the two requests, for the enlarged first family
+or for the recut family, fails. One can therefore fix a recurring
+phase before choosing the rate, the separator and the patch budgets.
+This does not identify which phase recurs. The construction supplies
+fixed $K,L,H$ as in Corollary~\ref{fail}. In its more precise form,
+for arbitrarily large grammar widths $g$ there is a failing patch of
+width $W=2g$ with a fixed number $s$ of legs, a fixed number $v$ of
+vertices and a fixed suffix cut of the leg order for which
+\[
+ s\ge1330,\qquad 3991\le v\le K,\qquad
+          \operatorname{rank}_{\Q} Z_{\rm cut}>2^{664g}=2^{332W}.
+\]
+The table and the map can vary. The rank is a consequence of the
+failure for these instances. The construction still uses the historical
+compression results.
+
+A terminal-free patch at zero temperature can be kept when $v\le3s$,
+and the transition rules already treat positive temperature and
+terminals. Thus a failing patch at this stage has $v>3s$.
+On each side of the cut, $b$ incident vertices give at most $2^{bg}$
+states at grammar width $g$. The strict rank inequality requires
+at least $665$ vertices on each side. The vertex sets can intersect.
+The leg sets are disjoint, which gives $s\ge1330$. See also the
+\phase{depth/fixedleg/FixedLeg.md}{fixed-leg estimate} $10K^3w$
+for the energy.
+
+
+\pfstep{A lower restriction on failure}
+The \phase{depth/fixedleg/broadcast/Broadcast.md}{transmission argument}
+gives $\mathcal C(K,M,L,H,w)$ for $K\le1002$.
+There are at most $2^{Kw}$ states. One can use $2w$ bits to choose a
+summand and $1000w$ bits to transmit its remaining index along the
+legs. The same construction with the wider rules works for any $K$
+if $L\le M$, $H=0$ or $w=0$, since the narrow condition then excludes
+$e=0$. The number of states alone cannot certify a failing
+expansion. The actual values after summing equal boundary words matter.
+
+Suppose $w\ge\max(4,K+1)$ and $K\le H+M$. A
+\phase{depth/fixedleg/broadcast/PrimeOrbBroadcastWitness29.lean}{failing patch}
+with $v$ vertices has more than $2^{1002w}$ compatible states of
+nonzero weight. It also has more than $2^{1000w+d}$ boundary words
+of nonzero net weight whenever $d\in\N$ and
+\[
+                    (wv+1)2^d\le 2^{2w}.
+\]
+Indeed, group the states with the same boundary word. The absolute
+net weight is at most $2^{wv}$, so its signed binary expansion uses
+at most $wv+1$ places. If the word bound failed, the $1000w$ bits
+on the disk and $d$ bits of the index would transmit each group,
+with one list for each binary place. All exponents lie between $0$
+and $wv\le(H+M)w$. This gives an expansion, a contradiction.
+Taking $d=w$ is permitted since $wv+1\le w^2\le2^w$. Thus more
+than $2^{1001w}$ words occur. With $b$ incident vertices there are at most $2^{wb}$
+boundary words, so at least $1002$ vertices are incident. The
+independent bound of $2^{wv}$ on the number of states gives
+$v\ge1003$.
+
+\subsection{Intervals of widths with a common height bound}
+In the \orb{comparison/OrbSlots.lean}{two schedules} of \cite{OrbSources},
+a slot is an interval of widths from which one usable patch is required.
+If every slot in both schedules could be filled, the two compressions
+would approximate a function $F_0$ first by $A$, and then $A$ by $B$,
+both to within $1/4$ modulo two. The
+\orb{comparison/OrbMissing.lean}{choice of the input} gives an $x$
+at which $F_0(x)=1+B(x)$. Consequently
+$|1-2z|\le1/2$ for an integer $z$. This forces failure on a whole slot.
+In passing from width $2W$ to $\floor{2W/J}$ in \Inp{decoder} no
+intermediate width is lost for $J\ge2$. Given $t$, take
+$W=\ceil{tJ/2}$. Then $tJ\le2W\le tJ+1<(t+1)J$.
+
+I use two consequences of the
+\orb{comparison/OrbDense.lean}{interval estimates} in \cite{OrbSources}.
+\begin{inputthm}\label{dense}
+There are $C,D\in\N$, $D>0$, such that for every sufficiently large
+integer $Y$ there is an integer $v\ge Y$ with $(100v)^{100}\le Y^{101}$
+and $\Sep(C,D,w)$ for every integer $v\le w\le100v$.
+For each integer $h>0$ there exist $D',K\in\N$, $D'>0$, such that
+for every $w>0$ there exists $B$ with
+\[
+             (Bw)^h\le K w^{h+1},\qquad \Sep(B,D',w).
+\]
+\end{inputthm}
+
+In the first assertion both rates are fixed before $Y$. In the
+second, even for $h=100$, the height exponent may grow with $w$.
+The first assertion supplies \eqref{sep} directly.
+
+\begin{inputthm}[Simultaneous intervals, \cite{Archive}]\label{grids}
+Let $A$ be a finite set of positive integers and let $n\in\N$.
+There exist $C,D\in\N$, $D>0$, and arbitrarily large $k\in\N$
+such that for every $a\in A$ and every integer $t$ with
+$2^{ak}\le t\le 2^{ak+n}$, $\Sep(C,D,t)$ holds.
+\end{inputthm}
+The \phase{schedules/Grids.lean}{simultaneous construction}
+uses the historical schedules. Taking $A=\{1,2,3\}$ and $n=7$ gives
+the same constants on the three intervals
+$[B,128B]$, $[B^2,128B^2]$ and $[B^3,128B^3]$ for arbitrarily
+large $B=2^k$. In \eqref{sep} one width from each such family suffices.
