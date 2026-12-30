@@ -93,6 +93,7 @@ def main():
         if opt.only_hashes:
             return
         run(root,'verification/CheckReplay.py')
+        run(root,'verification/CheckTurnRerun.py')
         run(root,'Integrated.py')
         if opt.all or opt.full:
             run(root,'Reproduce.py','--full')
