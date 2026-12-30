@@ -1,0 +1,64 @@
+
+namespace OrbTowers30.ComplexFold
+open Complex Filter
+open scoped Topology
+
+lemma simple (d : ℂ) (hd : cos d=d) : d≠0 ∧ 1+sin d≠0 := by
+  have h : d≠0 := by intro hx; simp [hx] at hd
+  refine ⟨h,?_⟩
+  intro hs
+  have he := Complex.sin_sq_add_cos_sq d
+  rw [hd] at he
+  apply pow_ne_zero 2 h
+  linear_combination he - (sin d - 1)*hs
+
+/-- The two selected logarithms give a true fixed pair at this parameter. -/
+theorem fixed_pair (w x : ℂ) (hx : x = exp w * cos x) :
+    let h := x * tan x
+    let U := h + x * I
+    let V := h - x * I
+    let L := I * exp w * exp (-h)
+    L * exp V = U ∧ -L * exp U = V ∧ U*V = exp (2*w) := by
+  have hc : cos x≠0 := by
+    intro he
+    have hz : x=0 := hx.trans (by rw [he,mul_zero])
+    simp [hz] at he
+  have hh : x*tan x=exp w*sin x := by
+    rw [Complex.tan_eq_sin_div_cos,← mul_div_assoc,div_eq_iff hc]
+    linear_combination sin x * hx
+  let h := x*tan x
+  have hp : exp (-h)*exp (h+x*I)=cos x+sin x*I := by
+    rw [← Complex.exp_add,neg_add_cancel_left,Complex.exp_mul_I]
+  have hm : exp (-h)*exp (h-x*I)=cos x-sin x*I := by
+    rw [← Complex.exp_add,show -h+(h-x*I)=(-x)*I by ring,Complex.exp_mul_I,
+      Complex.cos_neg,Complex.sin_neg,neg_mul,sub_eq_add_neg]
+  change I * exp w * exp (-h) * exp (h-x*I) = h+x*I ∧
+    -(I * exp w * exp (-h)) * exp (h+x*I) = h-x*I ∧ (h+x*I)*(h-x*I)=exp (2*w)
+  change h = exp w * sin x at hh
+  refine ⟨?_,?_,?_⟩
+  · rw [mul_assoc _ (exp (-h)),hm,hh]
+    linear_combination -I*hx - exp w * sin x * Complex.I_sq
+  · rw [neg_mul,mul_assoc _ (exp (-h)),hp,hh]
+    linear_combination I*hx - exp w * sin x * Complex.I_sq
+  · rw [two_mul,Complex.exp_add,hh]
+    linear_combination (x + exp w * cos x)*hx - x^2 * Complex.I_sq +
+      exp w^2 * Complex.sin_sq_add_cos_sq x
+
+theorem physical_parameter (d a z x t : ℂ)
+    (hx : x = exp (a*z) * cos x) (ht : a*t = x*tan x - sin d - a*z) :
+    let L := I * exp (a*z) * exp (-(x*tan x))
+    let U := x*tan x + x*I
+    let V := x*tan x - x*I
+    L * exp V = U ∧ -L * exp U = V ∧ U*V = exp (2*(a*z)) ∧
+    -I*L = exp (-sin d) * exp (-a*t) := by
+  obtain ⟨p,q,r⟩ := fixed_pair (a*z) x hx
+  refine ⟨p,q,r,?_⟩
+  rw [← mul_assoc,← mul_assoc,neg_mul,Complex.I_mul_I,neg_neg,one_mul,
+    ← Complex.exp_add,← Complex.exp_add]
+  congr 1
+  linear_combination ht
+
+#print axioms fixed_pair
+#print axioms physical_parameter
+end OrbTowers30.ComplexFold
+

@@ -1,0 +1,252 @@
+{
+  "upstream": "jcobosmeta/lean-matveev-theorem",
+  "commit": "e1f0405f50f71fe1b4ae419440ca6bba956c4dd1",
+  "upstream_toolchain": "leanprover/lean4:v4.37.1",
+  "thm": "Matveev.Baker.baker",
+  "order": [
+    {
+      "module": "Matveev.Baker.AuxFunction",
+      "file": "Matveev/Baker/AuxFunction.lean",
+      "imports": [],
+      "blob": "9ba8ba51feb3f5f85e0f8240adade59c45aeb852",
+      "sha256": "8286a5cc8ee3252dc9c8709d9119cdc1dcd9e7324b60fbfa6b79b84e9c588d1c",
+      "lines": 165
+    },
+    {
+      "module": "Matveev.Baker.QFormula",
+      "file": "Matveev/Baker/QFormula.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction"
+      ],
+      "blob": "a791a5d0cfa107bc037acc27813446131a592792",
+      "sha256": "f6c740e928d4e0ad75ed3556826beec7692711af1d709833b25d35b514188a06",
+      "lines": 74
+    },
+    {
+      "module": "Matveev.Baker.UpperBound",
+      "file": "Matveev/Baker/UpperBound.lean",
+      "imports": [
+        "Matveev.Baker.QFormula"
+      ],
+      "blob": "ee2a2aae29df60876009d97eaa1ed38cdc0af2a1",
+      "sha256": "f1fe2ae24590d8ce9a0bbcabb130587f85e4b1d0ad094be8b738fdfd00bb0c3f",
+      "lines": 53
+    },
+    {
+      "module": "Matveev.Baker.SizeBox",
+      "file": "Matveev/Baker/SizeBox.lean",
+      "imports": [
+        "Matveev.Baker.UpperBound"
+      ],
+      "blob": "70ae453874a2fdbd035e05e5d4cda7a40c6382d4",
+      "sha256": "d83ce2f5551888793e5c17ee79f54967a39e9d107fd408ef5af49780f999af41",
+      "lines": 211
+    },
+    {
+      "module": "Matveev.Baker.Values",
+      "file": "Matveev/Baker/Values.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction"
+      ],
+      "blob": "9e0f1fa7a8572653da72b9d6b3669405761285d4",
+      "sha256": "375342746a869816289e100b46b986acf2e1b02e64c70cc7e95ba9d8fd6613f7",
+      "lines": 126
+    },
+    {
+      "module": "Matveev.Baker.IntegralTerms",
+      "file": "Matveev/Baker/IntegralTerms.lean",
+      "imports": [
+        "Matveev.Baker.QFormula",
+        "Matveev.Baker.SizeBox",
+        "Matveev.Baker.Values"
+      ],
+      "blob": "1390685c4386ded5c19a32d6c5da08d86104f489",
+      "sha256": "d94b11b351230bd66fea4a614b3e09463438741eb0717c85f5cabcaac145c3de",
+      "lines": 249
+    },
+    {
+      "module": "Matveev.OrderOfVanishing",
+      "file": "Matveev/OrderOfVanishing.lean",
+      "imports": [],
+      "blob": "5ce771b6eb4688a2186692e84c49e366826f525f",
+      "sha256": "0c304d7055ac52bd59615cf5f2d74bbcb20da57f21d80e541047fb9719d80619",
+      "lines": 56
+    },
+    {
+      "module": "Matveev.Schwarz",
+      "file": "Matveev/Schwarz.lean",
+      "imports": [],
+      "blob": "2c7d4cdfe444d73e414acba176d0bb1f27628d30",
+      "sha256": "f2e575b893c66d86dc18f5e2852f7db0afb5d651d87dd75f0a299ed874717a40",
+      "lines": 103
+    },
+    {
+      "module": "Matveev.Baker.Extrapolation",
+      "file": "Matveev/Baker/Extrapolation.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction",
+        "Matveev.OrderOfVanishing",
+        "Matveev.Schwarz"
+      ],
+      "blob": "b15d479cbd17d310eaff5b856a26a7fef90b36e3",
+      "sha256": "4ee61e1c216d911a8a072c722047918520954a617defc20ecd951894e51c516b",
+      "lines": 108
+    },
+    {
+      "module": "Matveev.HeightArith",
+      "file": "Matveev/HeightArith.lean",
+      "imports": [],
+      "blob": "2da011b4970779df3b49c0121dc997efbf2e1964",
+      "sha256": "3df48d111722c70e51e5ecb10659cb86a54b9d594c6f9014c678fe5636b265f1",
+      "lines": 48
+    },
+    {
+      "module": "Matveev.Liouville",
+      "file": "Matveev/Liouville.lean",
+      "imports": [],
+      "blob": "f25577e97235318f7caa76b6b8a5200e2234de1c",
+      "sha256": "839f7c34acdae2ae0ed19248dd10105e94521d6d9f366e89892985e89432d27a",
+      "lines": 69
+    },
+    {
+      "module": "Matveev.Baker.ValuesHeight",
+      "file": "Matveev/Baker/ValuesHeight.lean",
+      "imports": [
+        "Matveev.Baker.QFormula",
+        "Matveev.Baker.Values",
+        "Matveev.HeightArith",
+        "Matveev.Liouville"
+      ],
+      "blob": "42f0f08a1d6b08331e7868b0d7b60e55d0502c28",
+      "sha256": "9b197b851d5260d665425d8120f9b8df7f49ba4056a6a286c404cee68dc6d32d",
+      "lines": 122
+    },
+    {
+      "module": "Matveev.PolynomialHeight",
+      "file": "Matveev/PolynomialHeight.lean",
+      "imports": [
+        "Matveev.Liouville"
+      ],
+      "blob": "7c02ea0b526ca99b41e578131e02012143e60075",
+      "sha256": "7920729bc256765775a727aeaae2a4a5e8eb08fb9f03677a119162eb10bcdec2",
+      "lines": 183
+    },
+    {
+      "module": "Matveev.Baker.ValuesPlaces",
+      "file": "Matveev/Baker/ValuesPlaces.lean",
+      "imports": [
+        "Matveev.Baker.QFormula",
+        "Matveev.Baker.Values",
+        "Matveev.PolynomialHeight"
+      ],
+      "blob": "10e7901bf6671c10632fc92462c0b870f5eafb9e",
+      "sha256": "afba954f3ac637b8b1febeb1fc63de0fc0c1662344b5e6188e9d2044e9bbcf94",
+      "lines": 316
+    },
+    {
+      "module": "Matveev.Baker.LiouvilleBox",
+      "file": "Matveev/Baker/LiouvilleBox.lean",
+      "imports": [
+        "Matveev.Baker.SizeBox",
+        "Matveev.Baker.ValuesHeight",
+        "Matveev.Baker.ValuesPlaces"
+      ],
+      "blob": "a366f4ea336bcde666c2c58fa2296ddcad96903b",
+      "sha256": "57728d615193055cbb843b2a2e3b24142f2da7e31de823c31f4ce7eb96eddf5c",
+      "lines": 115
+    },
+    {
+      "module": "Matveev.Baker.Lemma4",
+      "file": "Matveev/Baker/Lemma4.lean",
+      "imports": [
+        "Matveev.Baker.Extrapolation",
+        "Matveev.Baker.LiouvilleBox"
+      ],
+      "blob": "a368e617e25cc6244dc4f887a86310928ce0f92c",
+      "sha256": "1767f5b0d2a1f4d6435021a7a15cc6a992487f1612e22a9739f073dfcc7160d4",
+      "lines": 262
+    },
+    {
+      "module": "Matveev.Siegel",
+      "file": "Matveev/Siegel.lean",
+      "imports": [],
+      "blob": "21f69a9f57a062c7303cbda3f19e67ecdfd06142",
+      "sha256": "5491480d7fc8a0f138a77a135db1596f144b21982886471a87c0d393b5a2e868",
+      "lines": 135
+    },
+    {
+      "module": "Matveev.Baker.Lemma2",
+      "file": "Matveev/Baker/Lemma2.lean",
+      "imports": [
+        "Matveev.Baker.IntegralTerms",
+        "Matveev.Baker.Lemma4",
+        "Matveev.Siegel"
+      ],
+      "blob": "2ff7eb30dadd9c9a2faafb9400fa5de0b8e0f4d5",
+      "sha256": "13defa45fd608f5390257ab53b6b0a8b59ca1a5dd52a2b2219cf18a00495948f",
+      "lines": 391
+    },
+    {
+      "module": "Matveev.ExpPoly",
+      "file": "Matveev/ExpPoly.lean",
+      "imports": [],
+      "blob": "35e9da7b882afe417f4bae9dbd9b0e2911d2bc74",
+      "sha256": "647ac86a496516c0558ebaf6a57a59aef8cb1380cb3b5caef8c89ae32851a13f",
+      "lines": 63
+    },
+    {
+      "module": "Matveev.Baker.Lemma5",
+      "file": "Matveev/Baker/Lemma5.lean",
+      "imports": [
+        "Matveev.Baker.Lemma2",
+        "Matveev.ExpPoly"
+      ],
+      "blob": "7945d1938123b07d67a140f057106902818c5a33",
+      "sha256": "edac930659ab3c39386b8efa7370610a87b817c36da1d075d2c86882bc5d0561",
+      "lines": 267
+    },
+    {
+      "module": "Matveev.Baker.Extraction",
+      "file": "Matveev/Baker/Extraction.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction",
+        "Matveev.Baker.QFormula"
+      ],
+      "blob": "66274efa4fdac69db12f4457cc4d308713bf68ac",
+      "sha256": "e8474195bc8e9e995c9cdb31c99cc4f196f7f883da7cb48eda749c8c482d7f66",
+      "lines": 252
+    },
+    {
+      "module": "Matveev.IndependentLogs",
+      "file": "Matveev/IndependentLogs.lean",
+      "imports": [
+        "Matveev.Liouville"
+      ],
+      "blob": "0ca9ebfe7092df217bc3299ea74dc0ad5aecdea0",
+      "sha256": "fda88a9831a26a3ea81d984dc7f6aa5ab5399c8968929af1365ffcf20d5689c1",
+      "lines": 86
+    },
+    {
+      "module": "Matveev.Baker.Lemma8",
+      "file": "Matveev/Baker/Lemma8.lean",
+      "imports": [
+        "Matveev.Baker.Lemma5",
+        "Matveev.Baker.Extraction",
+        "Matveev.IndependentLogs"
+      ],
+      "blob": "b42cf8bdcfb5b4063ac3b05b2ff078e4a837a4b2",
+      "sha256": "4104547e00749a4b7e983612ba8130397aabf4c07e2702bef0200fce30a98e01",
+      "lines": 351
+    },
+    {
+      "module": "Matveev.Baker.Theorem21",
+      "file": "Matveev/Baker/Theorem21.lean",
+      "imports": [
+        "Matveev.Baker.Lemma8"
+      ],
+      "blob": "e412499c462424c8858bc021b08e1652c0b60f25",
+      "sha256": "e1fe4b8fdfc1cf9c0fefb9ecf456d3b3c7a18827fd1f70a7406d9b02624fd4a0",
+      "lines": 186
+    }
+  ]
+}

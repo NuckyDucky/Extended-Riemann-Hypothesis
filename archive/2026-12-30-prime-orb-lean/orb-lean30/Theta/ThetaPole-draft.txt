@@ -1,0 +1,84 @@
+import Mathlib.Analysis.Analytic.Order
+import Mathlib.Analysis.Calculus.LogDeriv
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-! Appendix B. Restriction to the critical line preserves zero order.
+We specify the residue by an analytic remainder on a punctured disk. -/
+open Set Filter Topology
+namespace OrbTheta30
+noncomputable section
+
+def axis (t : ℝ) : ℂ := 1/2 + t * Complex.I
+
+theorem axis_analytic (t : ℝ) : AnalyticAt ℝ axis t := by
+  have h : AnalyticAt ℝ (fun u : ℝ => (u:ℂ)) t := Complex.ofRealCLM.analyticAt t
+  exact analyticAt_const.add (h.mul analyticAt_const)
+
+/-- If the completed reading is real on a segment about t and finite order
+there, multiplication by the completion unit and restriction to the line
+preserve the multiplicity. -/
+theorem order_bridge {F H : ℂ → ℂ} {f : ℝ → ℝ} {t : ℝ}
+    (hF : AnalyticAt ℂ F (axis t)) (hH : AnalyticAt ℂ H (axis t)) (hn : H (axis t) ≠ 0)
+    (hr : ∀ᶠ x in 𝓝 t, (f x:ℂ) = H (axis x) * F (axis x))
+    (hf : AnalyticAt ℝ f t) (hfin : analyticOrderAt f t ≠ ⊤) :
+    analyticOrderAt F (axis t) = (analyticOrderNatAt f t : ℕ∞) := by
+  have hax := axis_analytic t
+  have hFfin : analyticOrderAt F (axis t) ≠ ⊤ := by
+    intro hz
+    apply hfin
+    apply analyticOrderAt_eq_top.mpr
+    filter_upwards [hr, hax.continuousAt.eventually (analyticOrderAt_eq_top.mp hz)] with x hx hzx
+    rw [hzx,mul_zero] at hx
+    exact Complex.ofReal_eq_zero.mp hx
+  let n := analyticOrderNatAt F (axis t)
+  obtain ⟨g,hg,hg₀,he⟩ := (hF.analyticOrderNatAt_eq_iff hFfin).mp (show _ = n from rfl)
+  obtain ⟨r,hrr,hr₀,hrf⟩ := (hf.analyticOrderNatAt_eq_iff hfin).mp rfl
+  rw [← Nat.cast_analyticOrderNatAt hFfin]
+  apply congrArg (fun i : ℕ => (i:ℕ∞))
+  apply AnalyticAt.unique_eventuallyEq_pow_smul_ne_zero
+    (f := fun x => (f x:ℂ)) (z₀ := t)
+  · refine ⟨fun x => H (axis x) * Complex.I^n * g (axis x), ?_,
+      mul_ne_zero (mul_ne_zero hn (pow_ne_zero _ Complex.I_ne_zero)) hg₀, ?_⟩
+    · have hg' : AnalyticAt ℝ g (axis t) := hg.restrictScalars
+      have hH' : AnalyticAt ℝ H (axis t) := hH.restrictScalars
+      exact ((hH'.comp hax).mul analyticAt_const).mul (hg'.comp hax)
+    · filter_upwards [hr,hax.continuousAt.eventually he] with x hx heq
+      rw [hx,heq,smul_eq_mul,Complex.real_smul]
+      change _ = ((↑((x-t)^n) : ℂ)) * _
+      rw [Complex.ofReal_pow,Complex.ofReal_sub,
+        show axis x - axis t = ((x:ℂ)-t)*Complex.I by unfold axis; ring, mul_pow]
+      ring
+  · refine ⟨fun x => (r x:ℂ), (Complex.ofRealCLM.analyticAt _).comp hrr,
+      Complex.ofReal_ne_zero.mpr hr₀, ?_⟩
+    filter_upwards [hrf] with x hx
+    rw [hx,smul_eq_mul,Complex.real_smul,Complex.ofReal_mul]
+
+/-- Laurent expansion with an analytic remainder, valid for every multiplicity. -/
+theorem pole_expansion {F D : ℂ → ℂ} {z : ℂ} {n : ℕ}
+    (hF : AnalyticAt ℂ F z) (hD : AnalyticAt ℂ D z) (hDz : D z ≠ 0)
+    (ho : analyticOrderAt F z = (n:ℕ∞)) :
+    ∃ R : ℂ → ℂ, AnalyticAt ℂ R z ∧
+      ∀ᶠ w in 𝓝[≠] z, logDeriv D w - logDeriv F w = -(n:ℂ)/(w-z) + R w := by
+  obtain ⟨g,hg,hg₀,he⟩ := hF.analyticOrderAt_eq_natCast.mp ho
+  simp only [smul_eq_mul] at he
+  refine ⟨fun w => logDeriv D w - logDeriv g w, ?_,?_⟩
+  · exact (hD.deriv.div hD hDz).sub (hg.deriv.div hg hg₀)
+  have hlog := logDeriv_congr_nhds (show F =ᶠ[𝓝 z] fun w => (w-z)^n*g w from he)
+  filter_upwards [self_mem_nhdsWithin, hlog.filter_mono nhdsWithin_le_nhds,
+    (hg.continuousAt.eventually_ne hg₀).filter_mono nhdsWithin_le_nhds,
+    hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with w hw heq hgw hga
+  have hn : w-z ≠ 0 := sub_ne_zero.mpr hw
+  have hd : DifferentiableAt ℂ (fun x => x-z) w := by fun_prop
+  have hv : logDeriv (fun x => x-z) w = 1/(w-z) := by
+    rw [logDeriv_apply, (hasDerivAt_id' w).sub_const z |>.deriv]
+  rw [heq, logDeriv_fun_mul w (pow_ne_zero n hn) hgw (hd.pow n) hga.differentiableAt,
+    logDeriv_fun_pow hd, hv]
+  ring
+
+#print axioms axis_analytic
+#print axioms order_bridge
+#print axioms pole_expansion
+end
+end OrbTheta30

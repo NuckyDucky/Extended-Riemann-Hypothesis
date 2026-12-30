@@ -1,0 +1,57 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:17:28: error: Function expected at
+  Iic_union_Ioi
+but this term has type
+  Iic ?m.20 ∪ Ioi ?m.20 = univ
+
+Note: Expected a function because this term is being applied to the argument
+  (0 : ℝ)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:16:34: error: unsolved goals
+⊢ IntegrableOn lap univ volume
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:52:30: error: Function expected at
+  Iic_union_Ioi
+but this term has type
+  Iic ?m.168 ∪ Ioi ?m.168 = univ
+
+Note: Expected a function because this term is being applied to the argument
+  (0 : ℝ)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:34:59: error: unsolved goals
+w : ℝ
+a : ℂ := 2 * ↑π - 2 * ↑π * ↑w * Complex.I
+b : ℂ := -2 * ↑π - 2 * ↑π * ↑w * Complex.I
+ha : 0 < a.re
+hb : b.re < 0
+f : ℝ → ℂ := fun x => Complex.exp (↑(-2 * π * x * w) * Complex.I) • lap x
+ea : EqOn f (fun x => Complex.exp (a * ↑x)) (Iic 0)
+eb : EqOn f (fun x => Complex.exp (b * ↑x)) (Ioi 0)
+hf : Integrable f volume
+ha' : a ≠ 0
+hb' : b ≠ 0
+hc : ↑π * (1 + ↑w ^ 2) ≠ 0
+⊢ -(↑π ^ 2 * 4) = -(↑π ^ 2 * ↑w ^ 2 * (1 + ↑w ^ 2)⁻¹ * 4) - ↑π ^ 2 * (1 + ↑w ^ 2)⁻¹ * 4
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:70:2: error: Type mismatch: After simplification, term
+  Integrable.mul_const integrable_inv_one_add_sq π⁻¹
+ has type
+  Integrable (fun x => π⁻¹ * (1 + x ^ 2)⁻¹) volume
+but is expected to have type
+  Integrable weight volume
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:77:4: error: Type mismatch: After simplification, term
+  Integrable.ofReal weight_int
+ has type
+  @Integrable ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm ℝ measureSpace.toMeasurableSpace (fun x => ↑(weight x))
+    volume
+but is expected to have type
+  @Integrable ℂ PseudoMetricSpace.toUniformSpace.toTopologicalSpace
+    SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm ℝ measureSpace.toMeasurableSpace (fun t => ↑(weight t))
+    volume
+'OrbPrefix.lapTransform' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbPrefix.cauchy' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

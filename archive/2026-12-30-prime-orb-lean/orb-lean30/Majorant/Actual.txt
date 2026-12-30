@@ -1,0 +1,101 @@
+namespace PrimeOrb.Continuous
+open Real Filter Finset FieldTarget AggregateReceiver
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open scoped Classical Topology
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 6200
+-- Use the coefficient definition from OrbCoefficients30.
+
+/-- The nonnegative *prescribed* coefficients of Lemma 25.1. The identification
+of their series with the logarithmic derivative is a separate assertion. -/
+def presents (n : ℕ) (u : ℕ × ℕ) :=
+  Nat.Prime u.1 ∧ 0 < u.2 ∧ n = u.1 ^ u.2
+
+def localValue (p j : ℕ) : ℝ :=
+  if p ≠ 23 ∧ Sextic.tag23 p = 2 ∧ ¬ 3 ∣ j then 3 * log p else 0
+
+def coeff (n : ℕ) : ℝ :=
+  if h : ∃ u, presents n u then localValue h.choose.1 h.choose.2 else 0
+
+theorem coeff_power {p j : ℕ} (hp : p.Prime) (hj : 0 < j) :
+    coeff (p^j) = localValue p j := by
+  have h : ∃ u, presents (p^j) u := ⟨(p,j),hp,hj,rfl⟩
+  rw [coeff,dite_eq_left h]
+  obtain ⟨hr,hs,he⟩ := h.choose_spec
+  obtain ⟨e,f⟩ := hp.pow_inj' hr hj.ne' hs.ne' he
+  rw [← e,← f]
+
+theorem coeff_off {n : ℕ} (h : ¬ ∃ p j : ℕ, p.Prime ∧ 0 < j ∧ n = p^j) :
+    coeff n = 0 := by
+  refine dite_eq_right ?_
+  exact fun ⟨u,hu⟩ => h ⟨u.1,u.2,hu⟩
+
+theorem coeff_nonneg (n : ℕ) : 0 ≤ coeff n := by
+  unfold coeff
+  split
+  · rename_i h
+    have hp := log_pos (show 1 < (h.choose.1:ℝ) by exact_mod_cast h.choose_spec.1.one_lt)
+    unfold localValue
+    split <;> positivity
+  · exact le_rfl
+namespace Majorant
+open SuperZetaResearch.Discriminant23SplitMass
+open Plane23.Patch23
+
+theorem represented_tag (p : Nat.Primes) (hp : 23 < p.val) :
+    represented p ↔ Sextic.tag23 p.val = 2 := by
+  have hm : represented p ↔ Missing p.val :=
+    (and_iff_right hp).trans (OrbCrofton.Probe18.represented_iff p.property hp)
+  rw [hm, OrbCarry.missing_iff _ p.property]
+  have h := discriminant23CubicRootCount_eq_split_indicators p.property hp.ne'
+  unfold Sextic.tag23
+  split_ifs at h ⊢ <;> omega
+
+theorem ordinary_coeff (p : Nat.Primes) (hp : 23 < p.val) :
+    ordinary p = coeff p.val / (6*p.val) := by
+  have ep : coeff p.val = localValue p.val 1 := by
+    simpa only [pow_one] using coeff_power p.property (by decide : 0 < 1)
+  rw [ordinary,ep,localValue]
+  by_cases hr : represented p
+  · rw [ite_eq_left hr,ite_eq_left ⟨hp.ne',(represented_tag p hp).mp hr,by decide⟩]
+    ring
+  · rw [ite_eq_right hr,ite_eq_right (fun h => hr ((represented_tag p hp).mpr h.2.1))]
+    simp
+
+theorem weight_identity (p : Nat.Primes) (hp : 23 < p.val) :
+    TurnMean.turn p/6 = (1-1/(p.val:ℝ))*ordinary p ∧
+    ordinary p = coeff p.val/(6*p.val) ∧
+    ordinary p = (1-1/(p.val:ℝ))*wt p := by
+  have h : (1:ℝ) < p.val := by exact_mod_cast p.property.one_lt
+  have he := sub_pos.mpr h
+  have hp0 := zero_lt_one.trans h
+  refine ⟨?_,ordinary_coeff p hp,?_⟩
+  · rw [TurnMean.turn,Sextic.average p hp.ne',ClassRows.turn,dLog,ordinary]
+    by_cases tag : Sextic.tag23 p.val = 2
+    · rw [ite_eq_left tag,ite_eq_left ((represented_tag p hp).mpr tag)]
+      field_simp
+      <;> ring
+    · rw [ite_eq_right tag,ite_eq_right (mt (represented_tag p hp).mp tag)]
+      ring
+  · unfold ordinary wt
+    split
+    · field_simp
+      <;> ring
+    · simp
+
+theorem prefix_of_sharp {C : ℝ} (hC : 1 ≤ C)
+    (h : ∀ᶠ k : ℕ in atTop, |D coeff k| ≤ C * √k * (1+log k)^2) : PrefixBound := by
+  obtain ⟨N,hN⟩ := eventually_atTop.1 h
+  refine ⟨coeff,C,hC,?_⟩
+  intro P
+  filter_upwards [big P,Scale.tendsto_m.eventually (eventually_ge_atTop (N+23))] with t ht hm
+  have e := ht.2
+  refine ⟨fun n _ _ => coeff_nonneg n,fun p hp _ => (ordinary_coeff p (by omega)).le,?_⟩
+  exact fun k hk _ => hN k (by omega)
+
+#print axioms represented_tag
+#print axioms ordinary_coeff
+#print axioms weight_identity
+#print axioms prefix_of_sharp
+end Majorant
+end PrimeOrb.Continuous

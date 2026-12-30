@@ -1,0 +1,12 @@
+/- Integration note for the two separate files, not a checked declaration. -/
+namespace OrbTheta30
+
+theorem integral_motion {A : ℝ} (hA : |A| ≤ 3) {c : ℕ → ℝ}
+    (hc : ∀ n ≥ 1, |c n| ≤ 2*n) :
+    Motion (readingIntegral alpha A c) := by
+  intro t ht
+  have ha : 0 < alpha := by linarith [alpha_gt]
+  obtain ⟨hd, hb⟩ := folded_motion ha hA (by linarith [ht.1] : 0 < t) hc
+  exact ⟨hd, hb.trans ((motion_majorant ht.1).le.trans (by norm_num))⟩
+
+end OrbTheta30

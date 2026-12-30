@@ -1,0 +1,51 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbRows.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRows.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRows.pairedRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.minority_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.odd_atZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.independence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.balanced_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:550:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:550:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'OrbRows.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:693:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:699:4: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case hle
+n : ℕ
+hn : 0 < n
+s : Idx n → List Bool
+hl : ∀ (j : Idx n), (s j).length = n
+hj : ∀ (j : Idx n), minority (s j) = ↑j
+p : Idx n → P
+hp : ∀ (j : Idx n), Shape n (p j)
+ht : ∀ (j : Idx n), Test (index n ↑j) (p j)
+he : ∀ (j : Idx n) (x : Frame), -tr (s j) x - tr (s j) (swap x) = (val x) (scaled n (↑j) (p j))
+hi : LinearIndependent ℚ fun i => rational (scaled n (↑i) (p i))
+this : Module.Finite ℚ ↥(span ℚ (Set.range (powers n))) := Finite.span_of_finite ℚ (Set.finite_range (powers n))
+j : Idx n
+⊢ Shape n ((fun j => if 2 * ↑j = n then p j + p j else p j) j)
+'OrbRows.basis' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWhite.parseval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWhite.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWhite.white' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWhite.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTowerRate.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRows.phase_basis' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTowerRate.cost_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

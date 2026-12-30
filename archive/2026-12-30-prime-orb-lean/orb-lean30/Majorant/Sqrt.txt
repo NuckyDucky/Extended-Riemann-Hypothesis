@@ -1,0 +1,106 @@
+/-- Stronger version mentioned after (ii). The telescoping square-root
+correction absorbs the interior Abel sum without a third logarithm. -/
+theorem sqrt_partial (d : ℕ → ℝ) {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b)
+    {e : ℝ} (he : 0 ≤ e) (hd : ∀ k, a-1 ≤ k → k ≤ b → |D d k| ≤ e*√k) :
+    (∑ i ∈ Finset.Icc a b, d i / i) ≤
+      log b-log a + 1/a + 3*e/√a + D d b/b - 2*e/√b := by
+  induction b, hab using Nat.le_induction with
+  | base =>
+    have hp : 0 < (a:ℝ) := by exact_mod_cast ha
+    have lo := (abs_le.mp (hd (a-1) le_rfl (by omega))).1
+    have sh : -e * √a ≤ D d (a-1) := by
+      rw [neg_mul]
+      exact le_trans (neg_le_neg (mul_le_mul_of_nonneg_left
+        (sqrt_le_sqrt (Nat.cast_le.mpr (Nat.sub_le a 1))) he)) lo
+    have step := D_step d (a-1)
+    rw [Nat.sub_add_cancel ha] at step
+    rw [Finset.Icc_self,Finset.sum_singleton]
+    have key : -(D d (a-1))/(a:ℝ) ≤ e/√a := by
+      apply le_trans (div_le_div_of_nonneg_right (by linarith : -(D d (a-1)) ≤ e*√a) hp.le)
+      exact le_of_eq (by field_simp; rw [sq_sqrt hp.le])
+    rw [step]
+    simp only [div_eq_mul_inv] at key ⊢
+    linarith only [key]
+  | succ b hab ih =>
+    have hp : 0 < (b:ℝ) := by exact_mod_cast ha.trans hab
+    have hh := (abs_le.mp (hd b (by omega) (by omega))).2
+    have hl := Real.log_le_sub_one_of_pos (div_pos hp (by positivity : 0 < (b:ℝ)+1))
+    rw [Real.log_div hp.ne' (by positivity)] at hl
+    have hlog : 1/((b:ℝ)+1) ≤ log ((b:ℝ)+1) - log b := by
+      rw [show 1/((b:ℝ)+1) = 1 - b/((b:ℝ)+1) by field_simp;ring]
+      linarith
+    have g : D d b / b - D d b / ((b:ℝ)+1) ≤ e / (√b*((b:ℝ)+1)) := by
+      field_simp
+      nlinarith [mul_le_mul_of_nonneg_right hh (sqrt_nonneg (b:ℝ)),
+        congrArg (fun z : ℝ => e*z) (sq_sqrt hp.le)]
+    have k : e / (√b*((b:ℝ)+1)) ≤ 2*e/√b - 2*e/√((b:ℝ)+1) := by
+      have hb' : 0 < (b:ℝ)+1 := by positivity
+      have h : 1 ≤ 2*((b:ℝ)+1 - √b*√((b:ℝ)+1)) := by
+        nlinarith [sq_nonneg (√((b:ℝ)+1)-√b),sq_sqrt hp.le,sq_sqrt hb'.le]
+      have eq : 2*e/√((b:ℝ)+1) = 2*e*√((b:ℝ)+1)/((b:ℝ)+1) := by
+        field_simp
+        <;> ring_nf
+        <;> rw [sq_sqrt hb'.le]
+        <;> ring
+      rw [eq]
+      field_simp
+      linarith [mul_le_mul_of_nonneg_left h he]
+    rw [Finset.sum_Icc_succ_top (by omega : a ≤ b+1),Nat.cast_add,Nat.cast_one,D_step d b]
+    have hprev := ih (fun k hk h => hd k hk (by omega))
+    simp only [div_eq_mul_inv] at g k hlog hprev ⊢
+    linarith only [g,k,hlog,hprev]
+
+#print axioms sqrt_partial
+
+theorem closed_square (h : PrefixBound) :
+    ∃ d : ℕ → ℝ, ∃ C : ℝ, 1 ≤ C ∧
+      ∀ P : ScaleParams, ∀ᶠ t in Scale.large 2 P,
+        Closed d t (C*(1+log (V t))^2/√(L t)) := by
+  obtain ⟨d,C,hC,h⟩ := h
+  refine ⟨d,C,hC,?_⟩
+  intro P
+  filter_upwards [h P, big P] with t ht hu
+  obtain ⟨hn,hp,hd⟩ := ht
+  refine ⟨hn,hp,?_⟩
+  intro a b hl hab hv
+  have hlo : 3 ≤ L t := hu.1
+  have ha : 1 ≤ a := by omega
+  have hL : (1:ℝ) ≤ L t := by exact_mod_cast (show 1 ≤ L t by omega)
+  have hs := Real.sqrt_pos.mpr (zero_lt_one.trans_le hL)
+  have hv' : 0 ≤ log (V t) := log_nonneg (by exact_mod_cast V_pos t)
+  let e := C*(1+log (V t))^2
+  have he : 1 ≤ e := one_le_mul_of_one_le_of_one_le hC
+    (one_le_pow₀ (by linarith only [hv']))
+  have he0 := zero_le_one.trans he
+  have hd' (k : ℕ) (hk : a-1 ≤ k) (hkb : k ≤ b) : |D d k| ≤ e*√k := by
+    have hk1 : (1:ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
+    have hh := log_le_log (zero_lt_one.trans_le hk1) (Nat.cast_le.mpr (hkb.trans hv))
+    have hklog := log_nonneg hk1
+    have h0 := zero_le_one.trans hC
+    apply (hd k (by omega) (hkb.trans hv)).trans
+    unfold e
+    rw [mul_right_comm]
+    gcongr
+  have main := sqrt_partial d ha hab he0 hd'
+  have ha1 : (1:ℝ) ≤ a := by exact_mod_cast ha
+  have hb : (0:ℝ) < b := by exact_mod_cast ha.trans hab
+  have tail : D d b / b ≤ e/√b := by
+    apply le_trans (div_le_div_of_nonneg_right (abs_le.mp (hd' b (by omega) le_rfl)).2 hb.le)
+    exact le_of_eq (by field_simp;rw [sq_sqrt hb.le])
+  have extra : 1/(a:ℝ) ≤ e/√(L t) := by
+    have hs' : √(L t) ≤ (a:ℝ) := by
+      apply Real.sqrt_le_iff.mpr
+      exact ⟨by positivity,(Nat.cast_le.mpr hl).trans (by nlinarith only [ha1])⟩
+    exact div_le_div₀ (by positivity) he hs hs'
+  have ea : e/√a ≤ e/√(L t) :=
+    div_le_div_of_nonneg_left he0 hs (sqrt_le_sqrt (Nat.cast_le.mpr hl))
+  have nn : 0 ≤ e/√b := by positivity
+  have nn' : 0 ≤ e/√(L t) := by positivity
+  rw [show (∑ n ∈ Finset.Icc a b, d n / (6*n)) = (∑ n ∈ Finset.Icc a b,d n/n)/6 by
+    rw [Finset.sum_div]
+    exact Finset.sum_congr rfl fun n _ => by ring]
+  change _ ≤ _ + e/√(L t)
+  rw [mul_div_assoc,mul_div_assoc] at main
+  linarith only [main,tail,extra,ea,nn,nn']
+
+#print axioms closed_square

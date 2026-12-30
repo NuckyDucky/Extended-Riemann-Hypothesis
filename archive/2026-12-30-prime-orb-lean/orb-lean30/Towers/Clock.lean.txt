@@ -1,0 +1,120 @@
+
+namespace OrbTowers30.Jets
+open PowerSeries Filter Direct Realization ComplexFold
+open scoped Topology
+noncomputable section
+
+/-- Twice H at X=-4t². The unit D replaces t/G(t), including at t=0. -/
+def clock (D G : ℂ → ℂ) (t : ℂ) := D (G (2*t)) + D (G (2*(-t)))
+
+lemma clock_identity (D G : ℂ → ℂ) (ad : AnalyticAt ℂ D 0) (ag : AnalyticAt ℂ G 0)
+    (g0 : G 0=0) (he : ∀ᶠ t in 𝓝 0, G t*D (G t)=t) :
+    AnalyticAt ℂ (clock D G) 0 ∧
+    jet (clock D G) * (jet (scaledG G) * rescale (-1:ℂ) (jet (scaledG G))) =
+      X * (rescale (-1:ℂ) (jet (scaledG G)) - jet (scaledG G)) := by
+  have ap : AnalyticAt ℂ (fun t : ℂ => 2*t) 0 := analyticAt_const.mul analyticAt_id
+  have an : AnalyticAt ℂ (fun t : ℂ => 2*(-t)) 0 := analyticAt_const.mul analyticAt_id.neg
+  have tp : Tendsto (fun z : ℂ => 2*z) (𝓝 0) (𝓝 0) := by simpa using ap.continuousAt.tendsto
+  have tn : Tendsto (fun z : ℂ => 2*(-z)) (𝓝 0) (𝓝 0) := by simpa using an.continuousAt.tendsto
+  have ac : AnalyticAt ℂ (clock D G) 0 := by
+    have h : AnalyticAt ℂ (D ∘ G) 0 := (show AnalyticAt ℂ D (G 0) by rwa [g0]).comp ag
+    exact ((show AnalyticAt ℂ (D ∘ G) (2*0) by simpa using h).comp ap).add
+      ((show AnalyticAt ℂ (D ∘ G) (2*(-0)) by simpa using h).comp (f:=fun t : ℂ => 2*(-t)) an)
+  have au := (inverse_jet D G ad ag g0 he).1
+  have av : AnalyticAt ℂ (fun t => scaledG G (-t)) 0 :=
+    (show AnalyticAt ℂ (scaledG G) (-0) by simpa using au).comp analyticAt_id.neg
+  have e : (fun t => clock D G t * (scaledG G t * scaledG G (-t))) =ᶠ[𝓝 0]
+      (fun t => t * (scaledG G (-t) - scaledG G t)) := by
+    filter_upwards [tp.eventually he,tn.eventually he] with t hp hn
+    unfold clock scaledG
+    linear_combination G (2*(-t)) / 4 * hp + G (2*t) / 4 * hn
+  have js : jet (fun t => scaledG G (-t)) = rescale (-1:ℂ) (jet (scaledG G)) := by
+    simpa using scale au (-1)
+  have j := eq e
+  rw [mul ac (show AnalyticAt ℂ (fun t => scaledG G t * scaledG G (-t)) 0 from au.mul av),mul au av,mul (show AnalyticAt ℂ (fun t : ℂ => t) 0 from analyticAt_id) (show AnalyticAt ℂ (fun t => scaledG G (-t) - scaledG G t) 0 from av.sub au),sub av au,ident,js] at j
+  exact ⟨ac,j⟩
+
+lemma identify (a : ℂ) (ha : a ≠ 0) (T D G : ℂ → ℂ)
+    (at0 : AnalyticAt ℂ T 0) (ht : T 0=0) (ad : AnalyticAt ℂ D 0) (d0 : D 0=1)
+    (ag : AnalyticAt ℂ G 0) (g0 : G 0=0)
+    (he : ∀ᶠ z in 𝓝 0, fold a T z=(z*D z)^2)
+    (hi : ∀ᶠ t in 𝓝 0, G t*D (G t)=t)
+    (B : ℂ⟦X⟧) (hb : BranchClock a (fun n => iteratedDeriv n T 0) B) :
+    AnalyticAt ℂ (clock D G) 0 ∧
+    jet (clock D G) = 2 * (rescale (-4:ℂ) B).subst (X^2:ℂ⟦X⟧) := by
+  obtain ⟨U,V,u0,v0,v1,_,vl,ve,vc⟩ := hb
+  have e := actual_fold_jet a ha T D at0 ht ad he
+  have ne : C (4*a) ≠ (0:ℂ⟦X⟧) := by
+    intro hx
+    have hx' := congrArg constantCoeff hx
+    simp [ha] at hx'
+  have h := mul_left_cancel₀ ne (ve.symm.trans e)
+  rw [mul_pow,mul_pow] at h
+  have hu : U=jet (fun z => D (2*z)) := by
+    rcases eq_or_eq_neg_of_sq_eq_sq _ _ (mul_left_cancel₀ (pow_ne_zero 2 X_ne_zero) h) with h|h
+    · exact h
+    have hn := congrArg constantCoeff h
+    rw [map_neg,u0,zero,mul_zero,d0] at hn
+    norm_num at hn
+  obtain ⟨_,gi,ge⟩ := inverse_jet D G ad ag g0 hi
+  rw [← hu] at ge
+  have hv : jet (scaledG G) = V := by
+    have hd : constantCoeff (X*U)=0 := by simp
+    have hh := subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' hd)
+      (HasSubst.of_constantCoeff_zero' gi) V
+    rw [ge,vl,subst_X (HasSubst.of_constantCoeff_zero' gi),X_subst] at hh
+    exact hh
+  have ng : V ≠ 0 := by intro hg; simp [hg] at v1
+  have nr : rescale (-1:ℂ) V ≠ 0 := by
+    intro hr
+    have h1 := congrArg (coeff 1) hr
+    rw [coeff_rescale,v1,map_zero] at h1
+    norm_num at h1
+  obtain ⟨ac,j⟩ := clock_identity D G ad ag g0 hi
+  rw [hv] at j
+  exact ⟨ac,mul_right_cancel₀ (mul_ne_zero ng nr) (j.trans vc.symm)⟩
+
+/-- Convergent Taylor coefficients of the analytic branches in the same
+normalization as the denominator theorem. -/
+theorem physical_coefficients (d : ℂ) (hd : Complex.cos d=d) (h0 : d ≠ 0)
+    (ha : 1+Complex.sin d ≠ 0) (B : QP⟦X⟧) (hb : PolyClock B) :
+    let a := 1+Complex.sin d
+    ∃ x T D G : ℂ → ℂ, AnalyticAt ℂ x 0 ∧ x 0=d ∧ AnalyticAt ℂ T 0 ∧ T 0=0 ∧
+      (∀ᶠ z in 𝓝 0, x (a*z) = Complex.exp (a*z) * Complex.cos (x (a*z)) ∧
+        a*T z = x (a*z) * Complex.tan (x (a*z)) - Complex.sin d - a*z ∧
+        (1+z+T z)*deriv T z=(Complex.exp (2*a*z)-1)/a) ∧
+      AnalyticAt ℂ D 0 ∧ D 0=1 ∧ AnalyticAt ℂ G 0 ∧ G 0=0 ∧
+      (∀ᶠ z in 𝓝 0, fold a T z=(z*D z)^2 ∧ G (z*D z)=z) ∧
+      (∀ᶠ t in 𝓝 0, G t * D (G t)=t ∧ fold a T (G t)=t^2 ∧ fold a T (G (-t))=t^2) ∧
+      AnalyticAt ℂ (clock D G) 0 ∧
+      ∀ m : ℕ, iteratedDeriv (2*m) (clock D G) 0 / ((2*m).factorial:ℂ) =
+        (-4:ℂ)^m * Polynomial.eval₂ (algebraMap ℚ ℂ) (Complex.sin d) (gamma B m) := by
+  obtain ⟨x,T,D,G,ax,xd,at0,ht,he,ad,d0,ag,g0,ed,eg⟩ := physical d hd h0 ha
+  let f := Polynomial.eval₂RingHom (algebraMap ℚ ℂ) (Complex.sin d)
+  have h := map_formal f hb
+  have hf : f (1+Polynomial.X)=1+Complex.sin d := by simp [f]
+  rw [hf] at h
+  have mt := map_tau f (foldedTau_spec (1+Polynomial.X : QP))
+  rw [hf] at mt
+  have tt := actual_tau _ ha T at0 ht (he.mono fun _ h => h.2.2)
+  rw [tau_unique mt tt] at h
+  have bh := branch_clock _ _ _ tt h
+  obtain ⟨ac,j⟩ := identify _ ha T D G at0 ht ad d0 ag g0 (ed.mono fun _ h => h.1)
+    (eg.mono fun _ h => h.1) _ bh
+  refine ⟨x,T,D,G,ax,xd,at0,ht,he,ad,d0,ag,g0,ed,eg,ac,?_⟩
+  intro m
+  have hfact : ((2*m).factorial:ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+  rw [← clear (clock D G) (2*m),mul_div_cancel_left₀ _ hfact,j,two_mul (_ : ℂ⟦X⟧),map_add,
+    coeff_subst_X_pow (by decide : 2 ≠ 0),ite_eq_left (dvd_mul_right 2 m),
+    Nat.mul_div_cancel_left _ (by decide : 0 < 2),Algebra.algebraMap_self_apply,
+    coeff_rescale,coeff_map]
+  change _ = (-4:ℂ)^m * f (2 * coeff m B)
+  rw [map_mul,map_ofNat]
+  ring
+
+#print axioms clock_identity
+#print axioms identify
+#print axioms physical_coefficients
+end
+end OrbTowers30.Jets
+

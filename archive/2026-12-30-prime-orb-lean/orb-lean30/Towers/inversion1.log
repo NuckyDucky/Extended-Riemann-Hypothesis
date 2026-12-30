@@ -1,0 +1,34 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:48:15: warning: This simp argument is unused:
+  map_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_zero_eq_constantCoeff_apply, map_mul, zero_sub _ _ hz, pow_one, Derivation.leibniz,
+    smul_eq_mul, derivative_X, map_add, constantCoeff_X, zero_mul, zero_add, mul_one, hw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OrbTowers30.Inversion.change_variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+PowerSeries.coeff_subst'.{u_2, u_4} {R : Type u_2} [CommRing R] {S : Type u_4} [CommRing S] [Algebra R S] {b : S⟦X⟧}
+  (hb : HasSubst b) (f : R⟦X⟧) (e : ℕ) : (coeff e) (subst b f) = ∑ᶠ (d : ℕ), (coeff d) f • (coeff e) (b ^ d)
+PowerSeries.substInvOfIsUnit.{u_2} {R : Type u_2} [CommRing R] (P : R⟦X⟧) (hP' : IsUnit ((coeff 1) P)) : R⟦X⟧
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:66:7: error(lean.unknownIdentifier): Unknown constant `PowerSeries.substInvOfIsUnit_subst`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:67:7: error(lean.unknownIdentifier): Unknown constant `PowerSeries.subst_substInvOfIsUnit`
+PowerSeries.constantCoeff_substInvOfIsUnit.{u_2} {R : Type u_2} [CommRing R] (P : R⟦X⟧) (hP' : IsUnit ((coeff 1) P)) :
+  constantCoeff (P.substInvOfIsUnit hP') = 0
+PowerSeries.coeff_one_substInvOfIsUnit.{u_2} {R : Type u_2} [CommRing R] (P : R⟦X⟧) (hP' : IsUnit ((coeff 1) P)) :
+  (coeff 1) (P.substInvOfIsUnit hP') = ↑hP'.unit⁻¹
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:70:7: error(lean.unknownIdentifier): Unknown constant `PowerSeries.coeff_pow_of_lt_order`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:71:7: error(lean.unknownIdentifier): Unknown constant `PowerSeries.coeff_pow_eq_zero`
+finsum_eq_sum_of_support_subset.{u_1, u_5} {α : Type u_1} {M : Type u_5} [AddCommMonoid M] (f : α → M) {s : Finset α}
+  (h : Function.support f ⊆ ↑s) : ∑ᶠ (i : α), f i = ∑ i ∈ s, f i
+PowerSeries.coeff_X_pow_mul.{u_1} {R : Type u_1} [Semiring R] (p : R⟦X⟧) (n d : ℕ) :
+  (coeff (d + n)) (X ^ n * p) = (coeff d) p
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

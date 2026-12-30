@@ -1,0 +1,45 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'Orb30.support_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.support_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.ordersupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Complete.lean:100:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Classical.decEq', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Complete.lean:189:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ i_1, b (e i_1) * ↑(CylinderTest.read (U (e i_1)) i)
+in the target expression
+  ∑ j, c j * ↑(CylinderTest.read (W j) i) = ∑ j, (b ∘ ⇑e) j * ↑(CylinderTest.read ((U ∘ ⇑e) j) i)
+
+w R : ℕ
+F : (Quad w → ℝ) → ℝ
+h :
+  ∀ (W : Fin R → Term w),
+    (∀ (j : Fin R), Binary (W j)) → ∀ (c : Fin R → ℝ), (F fun i => ∑ j, c j * ↑(CylinderTest.read (W j) i)) = 0
+J : Type
+inst✝ : Fintype J
+W : J → Term w
+hj : Fintype.card J ≤ R
+hb : ∀ (j : J), Binary (W j)
+c : J → ℝ
+T : Type := J ⊕ Fin (R - Fintype.card J)
+e : Fin R ≃ T := Fintype.equivOfCardEq ⋯
+U : T → Term w := Sum.elim W fun x => swapped w
+b : T → ℝ := Sum.elim c fun x => 0
+hu : ∀ (j : T), Binary (U j)
+i : Quad w
+⊢ ∑ j, c j * ↑(CylinderTest.read (W j) i) = ∑ j, (b ∘ ⇑e) j * ↑(CylinderTest.read ((U ∘ ⇑e) j) i)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Complete.lean:198:48: error: Application type mismatch: The argument
+  pad ?m.64 ?m.66
+has type
+  ∀ (J : Type) [inst : Fintype J] (W : J → Term ?m.62),
+    Fintype.card J ≤ ?m.63 →
+      (∀ (j : J), Binary (W j)) → ∀ (c : J → ℝ), (?m.64 fun i => ∑ j, c j * ↑(CylinderTest.read (W j) i)) = 0
+but is expected to have type
+  ∀ (J : Type) [inst : Fintype J] (W : J → Term w),
+    Fintype.card J ≤ R →
+      (∀ (j : J), Binary (W j)) →
+        ∀ (c : J → ℝ), (eval₂Hom (Int.castRingHom ℝ) fun i => ∑ j, c j * ↑(CylinderTest.read (W j) i)) P = 0
+in the application
+  sparse_displacement t ht (fun x => (eval₂Hom (Int.castRingHom ℝ) x) P) (pad ?m.64 ?m.66)
+'Orb30.pad' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.legal_order' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

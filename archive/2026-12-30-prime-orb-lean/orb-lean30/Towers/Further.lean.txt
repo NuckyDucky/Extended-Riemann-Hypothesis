@@ -1,0 +1,63 @@
+
+namespace OrbTowers30
+open PowerSeries Direct Jets Filter
+open scoped Topology
+noncomputable section
+
+theorem integral_floor (a : Polynomial ℤ) (n : ℕ) :
+    (2 : Polynomial ℤ)^ell n ∣ foldedTau a n ∧
+      (8 ≤ n → n ≠ 9 → (2 : Polynomial ℤ)^(ell n+1) ∣ foldedTau a n) := by
+  obtain ⟨h0,h1,h⟩ := foldedTau_spec a
+  refine ⟨fold_floor a _ h0 h1 h n,?_⟩
+  intro hn hn'
+  simpa only [bonus,ite_eq_left (And.intro hn hn')] using fold_residues a _ h0 h1 h n
+
+theorem unique_reverse {R : Type} [CommRing R] [IsDomain R] [CharZero R] (D : R⟦X⟧) (d : constantCoeff D = 1) :
+    ∃! G : R⟦X⟧, constantCoeff G=0 ∧ coeff 1 G=1 ∧ (X*D).subst G=X ∧ G.subst (X*D)=X := by
+  have hd : constantCoeff (X*D)=0 := by simp
+  have h1 : coeff 1 (X*D)=1 := by rw [coeff_succ_X_mul,coeff_zero_eq_constantCoeff,d]
+  obtain ⟨G,hg⟩ := Inversion.inverse_unit _ hd h1
+  refine ⟨G,hg,?_⟩
+  rintro W ⟨w0,_,i,_⟩
+  have hv := subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' hd)
+    (HasSubst.of_constantCoeff_zero' w0) G
+  rw [i,hg.2.2.2,subst_X (HasSubst.of_constantCoeff_zero' w0),X_subst] at hv
+  exact hv
+
+theorem ClockChange.laurent (E : ℂ → ℂ) (a : AnalyticAt ℂ E 0) (e : E 0=0)
+    (κ : ℂ) (hκ : κ≠0) (de : deriv E 0=κ) (π : ℂ) :
+    ∃ B : ℂ → ℂ, AnalyticAt ℂ B 0 ∧ B 0=1 ∧
+      (∀ᶠ t in 𝓝 0, E (t^2/κ) = (t / B (t^2))^2 ∧
+        2*π/(t/B (t^2))-2*π/t = π/t*(2*B (t^2)-2)) ∧
+      (∀ n : ℕ, 2*((n+1 : ℕ) : ℂ)*gamma (jet B) (n+1) =
+        -∑ i ∈ Finset.range (n+1), ((n+1+i : ℕ) : ℂ) *
+          (coeff (n+1-i-1+2) (jet E) / κ^(n+1-i-1+2)) * gamma (jet B) i) ∧
+      π*gamma (jet B) 1 = -π*coeff 2 (jet E)/κ^2 ∧
+      π*gamma (jet B) 2 = π/κ^3*(3*(coeff 2 (jet E))^2/(4*κ)-coeff 3 (jet E)) ∧
+      π*gamma (jet B) 3 = π*(-8*κ^2*coeff 4 (jet E)+12*κ*coeff 2 (jet E)*coeff 3 (jet E)
+        -5*(coeff 2 (jet E))^3)/(8*κ^6) := by
+  obtain ⟨B,Q,ab,b0,he,_,hq,_,hr,h1,h2,h3⟩ := reparametrize E a e κ hκ de
+  refine ⟨B,ab,b0,?_,?_,?_,?_,?_⟩
+  · filter_upwards [he] with t ht
+    refine ⟨ht,?_⟩
+    rw [div_div_eq_mul_div]
+    ring
+  · intro n
+    simpa only [hq] using hr n
+  · rw [h1,hq]
+    norm_num
+    ring
+  · rw [h2,hq,hq]
+    norm_num
+    field_simp
+  · rw [h3,hq,hq,hq]
+    norm_num
+    field_simp
+    ring
+
+#print axioms integral_floor
+#print axioms unique_reverse
+#print axioms ClockChange.laurent
+end
+end OrbTowers30
+

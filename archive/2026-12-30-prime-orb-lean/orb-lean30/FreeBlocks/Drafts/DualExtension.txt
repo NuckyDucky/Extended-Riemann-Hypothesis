@@ -1,0 +1,112 @@
+namespace OrbFree
+theorem decay {h : ℝ} (hh : 0 < h) :
+    min 1 h / 2 ≤ 1 - Real.exp (-h) ∧ 1 - Real.exp (-h) ≤ min 1 h := by
+  constructor
+  · have h1 : Real.exp (-h) ≤ 1/(h+1) := by
+      rw [Real.exp_neg,← one_div]
+      exact one_div_le_one_div_of_le (by positivity) (Real.add_one_le_exp _)
+    have h2 : 1/(h+1) ≤ 1 - min 1 h / 2 := by
+      rw [div_le_iff₀ (by positivity : 0 < h+1)]
+      rcases le_total 1 h with a|a
+      · rw [min_eq_left a]; linarith
+      · rw [min_eq_right a]; nlinarith
+    linarith
+  · exact le_min (by linarith [Real.exp_pos (-h)]) (by linarith [Real.add_one_le_exp (-h)])
+
+end OrbFree
+
+noncomputable section
+namespace OrbTwo
+open GrandRH.JointPrice Finset
+set_option maxHeartbeats 1600000
+
+/-- Clipping both ends of the mesh bounds the total price of long gaps
+which touch the support. The unit extension pays for the two boundary jumps. -/
+def clip (a b x : ℝ) := max (a-1) (min (b+1) x)
+
+theorem clip_lower {a b x y : ℝ} (h : x ≤ y)
+    (touch : x ∈ Set.Icc a b ∨ y ∈ Set.Icc a b) :
+    min 1 (y-x) ≤ clip a b y - clip a b x := by
+  rcases touch with ⟨hx,hx'⟩|⟨hy,hy'⟩ <;>
+    unfold clip <;> simp only [max_def,min_def] <;> split_ifs <;> linarith
+
+theorem bound_edge {a b B : ℝ} {v : ℝ → ℂ} (hb : 0 ≤ B)
+    (size : ∀ x, ‖v x‖ ≤ 1)
+    (lip : ∀ x y, x ≤ y → ‖v x - v y‖ ≤ B*(y-x))
+    (support : ∀ x, v x ≠ 0 → x ∈ Set.Icc a b) {x y : ℝ} (h : x < y) :
+    ‖v x - (Real.exp (x-y):ℂ)*v y‖^2 / (1-Real.exp (x-y)^2) ≤
+      2*(3+B)^2 * (clip a b y - clip a b x) := by
+  have mono : clip a b x ≤ clip a b y := max_le_max le_rfl (min_le_min le_rfl h.le)
+  by_cases touch : x ∈ Set.Icc a b ∨ y ∈ Set.Icc a b
+  · let z := min 1 (y-x)
+    let r := Real.exp (x-y)
+    have zp : 0 < z := lt_min one_pos (sub_pos.mpr h)
+    have rp : 0 < r := Real.exp_pos _
+    have dec : z/2 ≤ 1-r ∧ 1-r ≤ z := by
+      simpa [z,r,neg_sub] using OrbFree.decay (sub_pos.mpr h)
+    have lo : z/2 ≤ 1-r^2 := by nlinarith [dec.1]
+    have dist : ‖v x - v y‖ ≤ (2+B)*z := by
+      unfold z
+      rcases le_total 1 (y-x) with e|e
+      · rw [min_eq_left e]
+        linarith [norm_sub_le (v x) (v y),size x,size y]
+      · rw [min_eq_right e]
+        exact (lip x y h.le).trans (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
+    have bound : ‖v x - (r:ℂ) * v y‖ ≤ (3+B)*z := by
+      have eq : v y - (r:ℂ)*v y = ((1-r:ℝ):ℂ)*v y := by push_cast; ring
+      have G := norm_sub_le_norm_sub_add_norm_sub (v x) (v y) ((r:ℂ)*v y)
+      have rr : 0 ≤ 1-r := by linarith [dec.1]
+      rw [eq,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg rr] at G
+      linarith [dec.2,mul_le_of_le_one_right rr (size y)]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (clip_lower h.le touch) (by positivity))
+    rw [div_le_iff₀ (by change 0 < 1-r^2; linarith)]
+    exact (pow_le_pow_left₀ (norm_nonneg _) bound 2).trans
+      ((le_of_eq (by ring : ((3+B)*z)^2 = 2*(3+B)^2*z*(z/2))).trans
+        (mul_le_mul_of_nonneg_left lo (by positivity)))
+  · push Not at touch
+    have xz := not_ne_iff.mp (mt (support x) touch.1)
+    have yz := not_ne_iff.mp (mt (support y) touch.2)
+    simpa [xz,yz] using mul_nonneg (by positivity : 0 ≤ 2*(3+B)^2) (sub_nonneg.mpr mono)
+
+theorem local_dual {a b B : ℝ} {v : ℝ → ℂ} (hab : a ≤ b) (hb : 0 ≤ B)
+    (size : ∀ x, ‖v x‖ ≤ 1)
+    (lip : ∀ x y, x ≤ y → ‖v x - v y‖ ≤ B*(y-x))
+    (support : ∀ x, v x ≠ 0 → x ∈ Set.Icc a b)
+    {s : ℕ → ℝ} (hs : StrictMono s) (n : ℕ) :
+    dual s (v ∘ s) n ≤ 2*(3+B)^2 * (b-a+2) + 1 := by
+  rw [dual]
+  refine add_le_add ?_ ((pow_le_pow_left₀ (norm_nonneg _) (size (s n)) 2).trans_eq (one_pow _))
+  let f := clip a b ∘ s
+  have span : f n - f 0 ≤ b-a+2 := by
+    have hi : f n ≤ b+1 := max_le (by linarith) (min_le_left _ _)
+    have lo : a-1 ≤ f 0 := le_max_left _ _
+    linarith
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left span (by positivity))
+  rw [← sum_range_sub f n,mul_sum]
+  exact sum_le_sum fun i _ => bound_edge hb size lip support (hs (Nat.lt_succ_self i))
+
+theorem lower_window {N A b c ε W L R : ℝ} {d z : ℂ}
+    (hn : 0 < N) (ha : 1 ≤ A) (hb : 1/2 ≤ b) (hc : c = ‖d‖) (he : 2*ε ≤ c)
+    (hmatch : W ≤ allowance N A b c) (hl : 0 ≤ L) (hpay : 4*A*L ≤ Real.sqrt N*b)
+    (herr : ‖d-z‖ ≤ ε) {s : ℕ → ℝ} (hs : StrictMono s)
+    (x : ℕ → ℝ) (v : ℝ → ℂ) (n : ℕ)
+    (htail : ‖z-∑ i ∈ range n, v (s i) * (x i:ℂ)‖ ≤ W*L)
+    (hr : 1 ≤ R) (hrad : R ≤ 8*depth N A)
+    (size : ∀ y, ‖v y‖ ≤ 1)
+    (lip : ∀ y z, y ≤ z → ‖v y - v z‖ ≤ (4*b)*(z-y))
+    (support : ∀ y, v y ≠ 0 → y ∈ Set.Icc (N-2*R) (N+2*R)) :
+    scale N A b c ≤ 16*10000*energy s x n := by
+  have bp : 0 < b := by linarith
+  refine dual_price hn ha bp hc he hmatch hl hpay herr hs x (v ∘ s) n htail ?_
+  refine (local_dual (by linarith : N-2*R ≤ N+2*R) (by positivity) size lip support hs n).trans ?_
+  have a : (3+4*b)^2 ≤ 100*b^2 := by nlinarith
+  have g : N+2*R-(N-2*R)+2 ≤ 6*R := by linarith
+  have e := mul_le_mul a g (by linarith) (by positivity)
+  have f := mul_le_mul_of_nonneg_left hrad (sq_nonneg b)
+  have j := mul_le_mul_of_nonneg_left hr (sq_nonneg b)
+  nlinarith
+#print axioms bound_edge
+#print axioms local_dual
+#print axioms lower_window
+end OrbTwo
+end

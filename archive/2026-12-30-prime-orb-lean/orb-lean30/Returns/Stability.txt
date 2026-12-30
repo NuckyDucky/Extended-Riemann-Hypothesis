@@ -1,0 +1,35 @@
+/-- Stability for a regular periodic-point residual. With the same
+parameters on both inputs, a residual error of any order transfers
+to a point error of that order. Only strict differentiability at the
+limiting point is needed. -/
+theorem stability {Y X ι : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    [NormedAddCommGroup X] [NormedSpace ℝ X] {l : Filter ι}
+    {R : Y × X → X} {D : Y × X →L[ℝ] X} {u : Y × X}
+    (diff : HasStrictFDerivAt R D u)
+    (inv : (D ∘L .inr ℝ Y X).IsInvertible)
+    (p : ι → Y) (x y : ι → X)
+    (hp : Tendsto p l (𝓝 u.1)) (hx : Tendsto x l (𝓝 u.2)) (hy : Tendsto y l (𝓝 u.2)) :
+    (fun i => x i - y i) =O[l] (fun i => R (p i,x i) - R (p i,y i)) := by
+  let L := D ∘L ContinuousLinearMap.inr ℝ Y X
+  let z i := x i - y i
+  have lo : Tendsto (fun i => ((p i,x i),(p i,y i))) l (𝓝 (u,u)) :=
+    (hp.prodMk_nhds hx).prodMk_nhds (hp.prodMk_nhds hy)
+  have ib : z =O[l] (fun i => L (z i)) := by
+    apply IsBigO.of_bound ‖L.inverse‖
+    exact Eventually.of_forall fun i =>
+      (congrArg norm (inv.inverse_apply_self (z i))).symm.le.trans (L.inverse.le_opNorm _)
+  have ib' : (fun i => (p i,x i) - (p i,y i)) =O[l] (fun i => L (z i)) := by
+    apply IsBigO.trans _ ib
+    apply IsBigO.of_bound'
+    exact Eventually.of_forall fun i => by simp [Prod.norm_def,z]
+  have he : (fun i => R (p i,x i) - R (p i,y i)) ~[l] (fun i => L (z i)) := by
+    have h := (diff.isLittleO.comp_tendsto lo).trans_isBigO ib'
+    change (fun i => R (p i,x i) - R (p i,y i) - D ((p i,x i) - (p i,y i))) =o[l]
+      (fun i => L (z i)) at h
+    have sub (i : ι) : (p i,x i) - (p i,y i) = ((0:Y),z i) := by
+      apply Prod.ext <;> simp [z]
+    simp only [sub] at h
+    exact h
+  exact ib.trans he.isBigO_symm
+
+#print axioms stability

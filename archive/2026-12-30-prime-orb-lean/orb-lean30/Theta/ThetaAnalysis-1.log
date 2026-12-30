@@ -1,0 +1,57 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbTheta30.alpha_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.coefficient_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.height_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.motion_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.disk_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.disk_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.aggregate_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.odd_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.movement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.positive_on_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.double_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.triple_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Theta\ThetaAnalysis.lean:396:45: error: Application type mismatch: The argument
+  hn
+has type
+  w - z ≠ 0
+but is expected to have type
+  w ≠ 0
+in the application
+  pow_ne_zero n hn
+C:\Users\nucky\ERH-Local\work\orb-lean30\Theta\ThetaAnalysis.lean:383:74: error: unsolved goals
+F D : ℂ → ℂ
+z : ℂ
+n : ℕ
+hF : AnalyticAt ℂ F z
+hD : AnalyticAt ℂ D z
+hDz : D z ≠ 0
+ho : analyticOrderAt F z = ↑n
+g : ℂ → ℂ
+hg : AnalyticAt ℂ g z
+hg₀ : g z ≠ 0
+he : ∀ᶠ (z_1 : ℂ) in 𝓝 z, F z_1 = (z_1 - z) ^ n * g z_1
+hlog : logDeriv F =ᶠ[𝓝 z] logDeriv fun w => (w - z) ^ n * g w
+w : ℂ
+hw : w ∈ {z}ᶜ
+heq : logDeriv F w = logDeriv (fun w => (w - z) ^ n * g w) w
+hgw : g w ≠ 0
+hga : AnalyticAt ℂ g w
+hn : w - z ≠ 0
+hd : DifferentiableAt ℂ (fun x => x - z) w
+hv : logDeriv (fun x => x - z) w = 1 / (w - z)
+⊢ logDeriv D w - logDeriv (fun w => (w - z) ^ n * g w) w = -↑n / (w - z) + (logDeriv D w - logDeriv g w)
+'OrbTheta30.axis_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.order_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTheta30.pole_expansion' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

@@ -1,0 +1,39 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbContinuous.AllStarts.Upper.halve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.AllStarts.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.AllStarts.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.AllStarts.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.AllStarts.one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.AllStarts.absolute_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Limits.lean:195:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  x / 2 ^ (n + 1)
+in the target expression
+  |(fun x y =>
+          mass E (x / 2 ^ (n + 1)) (y / 2 ^ (n + 1)) + mass Z (x / 2 ^ (n + 1)) (y / 2 ^ (n + 1)) - y / 2 ^ (n + 1 + 1))
+        x y| ≤
+    |(fun x y => mass E (x / 2 ^ n) (y / 2 ^ n) + mass Z (x / 2 ^ n) (y / 2 ^ n) - y / 2 ^ (n + 1)) (x / 2) (y / 2)|
+
+case succ
+E Z : ℝ → ℝ
+hp : Upper (magnitude (P E Z))
+n : ℕ
+ih : Upper (magnitude fun x y => width E Z n x y - y / 2 ^ (n + 1))
+hh : Upper (half (magnitude fun x y => width E Z n x y - y / 2 ^ (n + 1))) 0
+x y : ℝ
+a✝ : 0 < y
+ht : ∀ (a : ℝ) (m : ℕ), a / 2 ^ (m + 1) = a / 2 / 2 ^ m
+⊢ |(fun x y =>
+          mass E (x / 2 ^ (n + 1)) (y / 2 ^ (n + 1)) + mass Z (x / 2 ^ (n + 1)) (y / 2 ^ (n + 1)) - y / 2 ^ (n + 1 + 1))
+        x y| ≤
+    |(fun x y => mass E (x / 2 ^ n) (y / 2 ^ n) + mass Z (x / 2 ^ n) (y / 2 ^ n) - y / 2 ^ (n + 1)) (x / 2) (y / 2)|
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Limits.lean:183:55: warning: This simp argument is unused:
+  pow_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [width, magnitude, P, pow_zero, div_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OrbContinuous.AllStarts.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.AllStarts.fixed_depth' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

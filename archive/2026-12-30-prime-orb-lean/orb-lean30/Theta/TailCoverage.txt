@@ -1,0 +1,11 @@
+
+## Integral estimates in the folded variable
+
+ThetaTail.lean uses only the Mathlib imports on lines 1–12. The function readingIntegral at line 200 is the right side of (435) expressed in the variable y=exp x. The real parameter a represents α. Specialize to a=2π/√23 and A=3 or 0, with real coefficients satisfying |c n| ≤ 2n for positive n.
+
+* log_weight (18), envelope_integrals (28), folded_aux (62). The series of integrals of the exponential majorants sums explicitly for every a>0, including all (u,m) in the proof. The auxiliary result gives absolutely convergent termwise integration under any measurable real weight bounded by one on (u,∞).
+* derivative_weight (112), wave_bound (135), wave_diff (141). These establish the hypotheses for cos(t log y)/√y and its exact derivative in t.
+* folded_deriv (145) proves differentiability by domination for each integral followed by summation of the derivatives. folded_motion (203) adds the rational pole correction and gives the first inequality of (436) at every t>0. Theta.lean:97 evaluates this majorant at α for every t≥2. Motion-link.txt describes the specialization to the Motion hypothesis and is not an independently checked module.
+* folded_truncation (see the end of the file) bounds the difference between the infinite folded integral and the actual 24-term sum of interval integrals from 1 to exp 4 by the two geometric tails. Theta.lean:61,75 evaluate these two constants.
+
+The identification of these folded integrals with the two completed factors, the proof of the coefficient growth for all n in both arithmetic rows, the change of variables on the compact remainder and the integrated interpolation error for the panels remain separate obligations. Margins.py and Margins.log give the integer grid margins in units of 10⁻¹⁸ before the analytic pad.

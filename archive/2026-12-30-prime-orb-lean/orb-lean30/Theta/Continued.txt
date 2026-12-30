@@ -1,0 +1,148 @@
+import Mathlib.Analysis.Complex.Convex
+namespace OrbTheta30
+open Set Filter Topology
+noncomputable section
+
+def quarter := {z : ℂ | 0 < z.re} ∩ {z : ℂ | 0 < z.im}
+
+theorem quarter_open : IsOpen quarter :=
+  (isOpen_lt continuous_const Complex.continuous_re).inter
+    (isOpen_lt continuous_const Complex.continuous_im)
+
+theorem axis_quarter {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9) : axis t ∈ quarter := by
+  have hp : 0 < t := by linarith [ht.1]
+  norm_num [quarter,axis,Complex.div_re,Complex.div_im,hp]
+
+theorem quarter_transfer {f g : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f quarter)
+    (hg : AnalyticOnNhd ℂ g quarter) (h : ∀ w : ℂ, 1 < w.re → f w = g w)
+    {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9) : f =ᶠ[𝓝 (axis t)] g := by
+  have hq : IsPreconnected quarter :=
+    ((convex_halfSpace_re_gt 0).inter (convex_halfSpace_im_gt 0)).isPreconnected
+  have ha : (2+Complex.I) ∈ quarter := by norm_num [quarter]
+  have ho : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
+  have hz : (2+Complex.I) ∈ {z : ℂ | 1 < z.re} := by norm_num
+  have hb : f =ᶠ[𝓝 (2+Complex.I)] g :=
+    eventually_of_mem (ho.mem_nhds hz) fun w hw => h w hw
+  exact eventually_of_mem (quarter_open.mem_nhds (axis_quarter ht)) fun _ hx =>
+    hf.eqOn_of_preconnected_of_eventuallyEq hg hq ha hb hx
+
+theorem quarter_completion : AnalyticOnNhd ℂ completion quarter := by
+  have ha : (alpha:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [alpha_gt])
+  have hg : DifferentiableOn ℂ Complex.Gamma {z : ℂ | 0 < z.re} := by
+    intro z hz
+    apply DifferentiableAt.differentiableWithinAt
+    apply Complex.differentiableAt_Gamma
+    intro n h
+    change 0 < z.re at hz
+    rw [h] at hz
+    simp at hz
+    exact (Nat.cast_nonneg n : (0:ℝ) ≤ n).not_gt hz
+  have hd : Differentiable ℂ (fun z : ℂ => (alpha:ℂ)^(-z)) :=
+    differentiable_id.neg.const_cpow (.inl ha)
+  intro z hz
+  exact (hd.analyticAt z).mul (hg.analyticAt
+    (isOpen_lt continuous_const Complex.continuous_re |>.mem_nhds hz.1))
+
+theorem quarter_reading {F : ℂ → ℂ} (A : ℤ)
+    (hf : AnalyticOnNhd ℂ F quarter)
+    (hr : ∀ w : ℂ, 1 < w.re → completion w * F w =
+      foldedMellin alpha A (coefficient A) w) :
+    Reading F (sampleReading A) := by
+  have hg : AnalyticOnNhd ℂ (foldedMellin alpha A (coefficient A)) quarter := by
+    intro z hz
+    have hi : 0 < z.im := hz.2
+    exact folded_analytic (fun n _ => coeff_growth A n) A
+      (by intro e; rw [e,Complex.zero_im] at hi; exact lt_irrefl _ hi)
+      (by intro e; rw [e,Complex.one_im] at hi; exact lt_irrefl _ hi)
+  refine reading_of_mellin (A:=(A:ℝ)) (c:=coefficient A) (fun _ ht => hf _ (axis_quarter ht)) ?_
+  intro t ht
+  exact (quarter_transfer (quarter_completion.mul hf) hg hr ht).eq_of_nhds
+
+/-- It suffices to use the older comparison formulas in the absolute
+convergence region, plus analyticity in the open first quadrant. -/
+structure HalfPlane (F D K : ℂ → ℂ) : Prop where
+  aF : AnalyticOnNhd ℂ F quarter
+  aD : AnalyticOnNhd ℂ D quarter
+  aK : AnalyticOnNhd ℂ K quarter
+  base : ∀ w : ℂ, 1 < w.re → oldGamma w * F w = oldTotal w - 3 / (w*(1-w))
+  character : ∀ w : ℂ, 1 < w.re → oldGamma w * D w = oldCharacter w
+  sextic : ∀ w : ℂ, 1 < w.re → K w = F w * D w^2
+
+theorem halfPlane_pole {F D K : ℂ → ℂ} (h : HalfPlane F D K) (hn : Nodes) :
+    (∃ t ∈ Ioo left right, F (axis t) = 0 ∧ D (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt F (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t), primary F K w = -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, F (axis t) ≠ 0 ∧ D (axis t) ≠ 0) := by
+  refine primary_transfer (quarter_reading 3 h.aF ?_) (quarter_reading 0 h.aD ?_)
+    hn.checked ?_
+  · intro w hw
+    have h0 : w ≠ 0 := by intro e; rw [e,Complex.zero_re] at hw; norm_num at hw
+    have h1 : w ≠ 1 := by intro e; rw [e,Complex.one_re] at hw; norm_num at hw
+    have hf := h.base w hw
+    rw [oldGamma,gamma_normalization,oldTotal] at hf
+    have hd := folded_old 3 w
+    simp only [Int.cast_ofNat,ite_true] at hd
+    have h2 : 1-w ≠ 0 := sub_ne_zero.mpr h1.symm
+    have h3 : w-1 ≠ 0 := sub_ne_zero.mpr h1
+    have hel : 1/(w-1) - 1/w = -(1/(w*(1-w))) := by field_simp; ring
+    rw [hel] at hd
+    push_cast
+    linear_combination hf/2 - hd/2
+  · intro w hw
+    have hf := h.character w hw
+    rw [oldGamma,gamma_normalization,oldCharacter] at hf
+    have hd := folded_old 0 w
+    simp only [Int.cast_zero,show (0:ℤ) ≠ 3 by decide,ite_false,zero_mul,add_zero] at hd
+    push_cast
+    linear_combination hf/2 - hd/2
+  · intro t ht
+    have hi : t ∈ Ioo (2:ℝ) 9 := by
+      norm_num [left,right,Set.mem_Ioo] at ht
+      constructor <;> linarith
+    exact quarter_transfer h.aK (h.aF.mul (h.aD.pow 2)) h.sextic hi
+
+#print axioms quarter_open
+#print axioms axis_quarter
+#print axioms quarter_completion
+#print axioms quarter_transfer
+#print axioms quarter_reading
+#print axioms halfPlane_pole
+end
+end OrbTheta30
+
+namespace OrbTheta30
+open Set
+
+/-- The continuation witnesses of zetaContinuation are only identified
+with the Dirichlet series in the absolute convergence half-plane. -/
+theorem of_series {F D K zF zK C₁ C₂ : ℂ → ℂ}
+    (aF : DifferentiableOn ℂ F ({1}ᶜ : Set ℂ))
+    (aK : DifferentiableOn ℂ K ({1}ᶜ : Set ℂ))
+    (aD : Differentiable ℂ D)
+    (hF : ∀ w : ℂ, 1 < w.re → F w = zF w)
+    (hK : ∀ w : ℂ, 1 < w.re → K w = zK w)
+    (h₁ : ∀ w : ℂ, 1 < w.re → D w = C₁ w)
+    (h₂ : ∀ w : ℂ, 1 < w.re → D w = C₂ w)
+    (hbase : ∀ w : ℂ, 1 < w.re → oldGamma w * zF w = oldTotal w - 3 / (w*(1-w)))
+    (hchar : ∀ w : ℂ, 1 < w.re → oldGamma w * C₁ w = oldCharacter w)
+    (hprod : ∀ w : ℂ, 1 < w.re → zK w = zF w * C₁ w * C₂ w) :
+    HalfPlane F D K := by
+  have hm (w : ℂ) (hw : w ∈ quarter) : ({1}ᶜ : Set ℂ) ∈ nhds w := by
+    refine isOpen_compl_singleton.mem_nhds ?_
+    change w ≠ 1
+    have hi : 0 < w.im := hw.2
+    intro he
+    rw [he,Complex.one_im] at hi
+    exact lt_irrefl _ hi
+  refine ⟨fun w hw => aF.analyticAt (hm w hw),fun w _ => aD.analyticAt w,
+    fun w hw => aK.analyticAt (hm w hw),?_,?_,?_⟩
+  · intro w hw
+    rw [hF w hw,hbase w hw]
+  · intro w hw
+    rw [h₁ w hw,hchar w hw]
+  · intro w hw
+    rw [hK w hw,hprod w hw,hF w hw,← h₁ w hw,← h₂ w hw,pow_two,mul_assoc]
+
+#print axioms of_series
+end OrbTheta30

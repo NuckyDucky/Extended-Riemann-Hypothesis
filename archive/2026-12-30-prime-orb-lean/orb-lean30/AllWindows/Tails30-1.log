@@ -1,0 +1,40 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\AllWindows\Tails30.lean:70:4: error: linarith failed to find a contradiction
+f F : ℝ → ℝ
+m t R r L L₀ D : ℝ
+hr : -R < r
+hr' : r ≤ R
+hlen : L + 2 * R ≤ D
+hl : 0 ≤ L₀
+hlt : L₀ < L
+hm : 0 < m
+int : IntegrableOn f (Icc 0 D) volume
+upper : ∀ (s : ℝ), F s ≤ m
+far : m * rexp (-L / 2) < m / 2 * rexp (-L₀ / 2) / 4
+approx :
+  ∀ w ∈ Icc 0 D, |rexp (t / 2) * K f (m / 4) t D w - rexp (-w / 2) * (F (t + w) - m / 4)| ≤ m / 2 * rexp (-L₀ / 2) / 4
+S : ℝ → ℝ → ℝ
+Q : ℝ
+translate : ∀ u ∈ Ico 0 L, ∀ w ∈ Icc 0 (r + R), S u (r - w) - Q = f (u + w)
+hD : 0 ≤ D
+ci : ContinuousOn (fun u => ∫ (w : ℝ) in u..D, f w) (Icc 0 D)
+ck : ContinuousOn (K f (m / 4) t D) (Icc 0 D)
+u : ℝ
+hu : u ∈ Icc 0 D
+hmax : IsMaxOn (K f (m / 4) t D) (Icc 0 D) u
+w : ℝ
+hw : w ∈ Icc 0 L₀
+hf : 3 * m / 4 < F (t + w)
+hw' : w ∈ Icc 0 D
+low : -(m / 2 * rexp (-L₀ / 2) / 4) ≤ rexp (t / 2) * K f (m / 4) t D w - rexp (-w / 2) * (F (t + w) - m / 4)
+high : rexp (t / 2) * K f (m / 4) t D u - rexp (-u / 2) * (F (t + u) - m / 4) ≤ m / 2 * rexp (-L₀ / 2) / 4
+le : L ≤ u
+a : rexp (-L₀ / 2) * (m / 2) ≤ rexp (-w / 2) * (F (t + w) - m / 4)
+b : rexp (-u / 2) * (F (t + u) - m / 4) ≤ rexp (-L / 2) * m
+g : rexp (t / 2) * K f (m / 4) t D w ≤ rexp (t / 2) * K f (m / 4) t D u
+⊢ False
+failed
+'PrimeOrb.Windows.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Windows.all_tails' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

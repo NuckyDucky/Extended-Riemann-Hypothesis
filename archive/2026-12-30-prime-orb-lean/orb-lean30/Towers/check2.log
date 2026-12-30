@@ -1,0 +1,21 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:65:2: error: Invalid alternative name `h`: Expected `ind`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:64:2: error: Alternative `ind` has not been provided
+Nat.finiteMultiplicity_iff {a b : ℕ} : FiniteMultiplicity a b ↔ a ≠ 1 ∧ 0 < b
+PowerSeries.coeff_X_pow_mul.{u_1} {R : Type u_1} [Semiring R] (p : R⟦X⟧) (n d : ℕ) :
+  (coeff (d + n)) (X ^ n * p) = (coeff d) p
+PowerSeries.coeff_zero_eq_constantCoeff.{u_1} {R : Type u_1} [Semiring R] : ⇑(coeff 0) = ⇑constantCoeff
+PowerSeries.coeff_mul.{u_1} {R : Type u_1} [Semiring R] (n : ℕ) (φ ψ : R⟦X⟧) :
+  (coeff n) (φ * ψ) = ∑ p ∈ antidiagonal n, (coeff p.1) φ * (coeff p.2) ψ
+PowerSeries.derivative.{u_1} {R : Type u_1} [CommSemiring R] : Derivation R R⟦X⟧ R⟦X⟧
+PowerSeries.coeff_one.{u_1} {R : Type u_1} [Semiring R] (n : ℕ) : (coeff n) 1 = if n = 0 then 1 else 0
+Nat.Coprime.gcd_eq_one {m n : ℕ} : m.Coprime n → m.gcd n = 1
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

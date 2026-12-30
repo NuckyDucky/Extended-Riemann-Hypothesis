@@ -1,0 +1,52 @@
+noncomputable section
+open Real
+
+/-- An actual branch only needs to solve the smooth truncation to
+O(v⁴). The truncation may be J₀(θ) + E J₁(θ). -/
+theorem truncated {ι : Type} {l : Filter ι} (J : Param → ℝ) (θ b₁ b₃ : ℝ)
+    (cj : ContDiffAt ℝ 3 J (0,θ)) (zero : A J (0,θ) = 0) (pos : 0 < H J θ)
+    (v t x δ : ι → ℝ) (ht : Tendsto t l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (vt : v =O[l] t) (dv : (fun i => v i - t i) =O[l] (fun i => t i ^ 3))
+    (clock : (fun i => δ i - x i - (b₁*t i+b₃*t i^3)) =O[l] (fun i => t i^4))
+    (err : (fun i => A J (v i ^ 2,x i) + v i ^ 3 / π * B J (v i ^ 2,x i)) =O[l]
+      (fun i => v i ^ 4)) :
+    (fun i => δ i - (θ + b₁*t i - W J θ / H J θ * t i ^ 2 +
+      (b₃ - B J (0,θ)/(π*H J θ)) * t i ^ 3)) =O[l] (fun i => t i ^ 4) := by
+  let R := stationary (A J) (B J)
+  let u : Triple := (0,θ)
+  let p i : Param := (v i ^ 2, v i ^ 3 / π)
+  have hv := vt.trans_tendsto ht
+  have tv : Tendsto (fun i => v i ^ 2) l (𝓝 0) := by simpa using hv.pow 2
+  have tz : Tendsto (fun i => v i ^ 3 / π) l (𝓝 0) := by simpa using (hv.pow 3).div_const π
+  have tp : Tendsto p l (𝓝 u.1) := tv.prodMk_nhds tz
+  have dc : ContDiffAt ℝ 2 (fderiv ℝ J) (0,θ) := cj.fderiv_right (by norm_num)
+  obtain ⟨c,d⟩ := equation (A J) (B J) θ (dc.clm_apply contDiffAt_const)
+    (dc.clm_apply contDiffAt_const)
+  have inv : (fderiv ℝ R u ∘L ContinuousLinearMap.inr ℝ Param ℝ).IsInvertible := by
+    apply invertible
+    change fderiv ℝ (stationary (A J) (B J)) ((0:Param),θ) (0,1) ≠ 0
+    rw [d]
+    simpa [H] using pos.ne'
+  let s := c.implicitFunction (by norm_num) inv
+  have hs : s 0 = θ := c.implicitFunction_apply_self (by norm_num) inv
+  have ts : Tendsto (fun i => s (p i)) l (𝓝 θ) := by
+    rw [← hs]
+    exact (c.contDiffAt_implicitFunction (by norm_num) inv).continuousAt.tendsto.comp tp
+  have hR : R u = 0 := by change A J (0,θ) + 0 * B J (0,θ) = 0; simp [zero]
+  have he : ∀ᶠ i in l, R (p i,s (p i)) = 0 :=
+    (tp.eventually (c.eventually_apply_implicitFunction (by norm_num) inv)).mono
+      (fun i hi => hi.trans hR)
+  have diff : HasStrictFDerivAt R (fderiv ℝ R u) u := c.hasStrictFDerivAt_fderiv (by norm_num)
+  have out := stability diff inv p x (fun i => s (p i)) tp hx ts
+  have he' : (fun i => x i - s (p i)) =O[l] (fun i => t i ^ 4) := by
+    apply out.trans
+    apply (err.trans (vt.pow 4)).congr'
+    · filter_upwards [he] with i hi
+      rw [hi, sub_zero]
+      rfl
+    · exact EventuallyEq.rfl
+  apply shift J θ b₁ b₃ cj zero pos v t (fun i => s (p i)) δ ht ts dv
+  · exact (clock.add he').congr_left fun i => by ring
+  · exact he
+#print axioms truncated
+end

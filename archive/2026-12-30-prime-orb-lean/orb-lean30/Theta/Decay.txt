@@ -1,0 +1,98 @@
+namespace OrbTheta30
+open Real Filter Topology Set MeasureTheory Asymptotics
+noncomputable section
+
+def spike (c : ℕ → ℝ) (k : ℕ) (y : ℝ) : ℝ :=
+  c (1+k) * exp ((-alpha*(1+(k:ℝ)))*y)
+
+def cutoff (c : ℕ → ℝ) : ℝ → ℂ := (Ioi (1:ℝ)).indicator fun y => (thetaSeries alpha c y:ℂ)
+
+variable {c : ℕ → ℝ} (hc : ∀ n ≥ 1, |c n| ≤ 2*n)
+include hc
+
+theorem spike_majorant (k : ℕ) {y : ℝ} (hy : 1 ≤ y) :
+    ‖spike c k y‖ ≤ 2 * exp (-alpha*y) * (3/5)^k := by
+  have ha : 0 < alpha := by linarith [alpha_gt]
+  have hq : 2 * exp (-alpha * y) ≤ 3/5 := by
+    have hh := Real.exp_le_exp.mpr (show -alpha*y ≤ -alpha by nlinarith)
+    linarith [small_exp]
+  have hk : |c (1+k)| ≤ 2*(2:ℝ)^k := by
+    refine (hc (1+k) (by omega)).trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))
+    have hh : k < 2^k := Nat.lt_two_pow_self
+    exact_mod_cast (show 1+k ≤ (2:ℕ)^k by omega)
+  simp only [spike,Real.norm_eq_abs,abs_mul,abs_of_pos (Real.exp_pos _)]
+  rw [show -alpha*(1+(k:ℝ))*y = -alpha*y+(-alpha*y)*k by ring,
+    Real.exp_add,Real.exp_mul_natCast]
+  exact (mul_le_mul_of_nonneg_right hk (by positivity)).trans (by
+    rw [show 2 * 2^(k:ℕ) * (exp (-alpha*y)*exp (-alpha*y)^k) =
+      2*exp (-alpha*y)*(2*exp (-alpha*y))^k by rw [mul_pow]; ring]
+    gcongr)
+
+theorem series_decay {y : ℝ} (hy : 1 ≤ y) :
+    ‖thetaSeries alpha c y‖ ≤ 5 * exp (-alpha*y) := by
+  have h := (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ)≤3/5)
+    (by norm_num : (3:ℝ)/5<1)).mul_left (2 * exp (-alpha*y))
+  have hs := Summable.of_nonneg_of_le (fun k => norm_nonneg (spike c k y))
+    (fun k => spike_majorant hc k hy) h.summable
+  change ‖∑' k, spike c k y‖ ≤ _
+  refine (norm_tsum_le_tsum_norm hs).trans ((hs.tsum_le_tsum
+    (fun k => spike_majorant hc k hy) h.summable).trans ?_)
+  rw [h.tsum_eq]
+  norm_num
+  linarith
+
+theorem series_int : LocallyIntegrableOn (cutoff c) (Ioi 0) := by
+  have ha : 0 < alpha := by linarith [alpha_gt]
+  have ht : ContinuousOn (thetaSeries alpha c) (Ioi 1) := by
+    have hs := (summable_geometric_of_lt_one (by norm_num : (0:ℝ)≤3/5)
+      (by norm_num : (3:ℝ)/5<1)).mul_left 2
+    refine continuousOn_tsum (f:=spike c) (fun i => by unfold spike; fun_prop) hs ?_
+    intro k y hy
+    have hy' : 1 ≤ y := le_of_lt hy
+    have hle : exp (-alpha*y) ≤ 1 := exp_le_one_iff.mpr (by nlinarith)
+    exact (spike_majorant hc k hy').trans (by
+      rw [show 2 * ((3:ℝ)/5)^k = 2*1*((3:ℝ)/5)^k by ring]
+      gcongr)
+  have hi : IntegrableOn (fun y => (thetaSeries alpha c y:ℂ)) (Ioi 1) := by
+    refine ((integrableOn_exp_mul_Ioi (neg_neg_of_pos ha) 1).const_mul (5:ℝ)).mono'
+      (Complex.continuous_ofReal.comp_continuousOn ht |>.aestronglyMeasurable measurableSet_Ioi) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
+    rw [Complex.norm_real]
+    exact series_decay hc (le_of_lt hy)
+  exact ((integrable_indicator_iff measurableSet_Ioi).mpr hi).locallyIntegrable.locallyIntegrableOn _
+
+theorem cutoff_top : cutoff c =O[atTop] fun t => exp (-alpha*t) := by
+  refine IsBigO.of_bound 5 ?_
+  filter_upwards [eventually_gt_atTop (1:ℝ)] with y hy
+  rw [cutoff,Set.indicator_of_mem (show y ∈ Ioi 1 from hy),Complex.norm_real,
+    Real.norm_eq_abs (exp _), abs_of_pos (Real.exp_pos _)]
+  exact series_decay hc hy.le
+
+omit hc in
+theorem cutoff_bottom (c : ℕ → ℝ) (b : ℝ) :
+    cutoff c =O[𝓝[>] (0:ℝ)] fun y => y^(-b) := by
+  refine IsBigO.of_bound 0 ?_
+  filter_upwards [eventually_nhdsWithin_of_eventually_nhds
+    (gt_mem_nhds (show (0:ℝ)<1 by norm_num))] with y hy
+  rw [cutoff,Set.indicator_of_notMem (show y ∉ Ioi 1 from not_lt.mpr (le_of_lt hy)),
+    norm_zero, zero_mul]
+
+theorem mellin_entire : Differentiable ℂ (mellin (cutoff c)) :=
+  fun s => mellin_differentiableAt_of_isBigO_rpow_exp (by linarith [alpha_gt] : 0<alpha)
+    (series_int hc) (cutoff_top hc) (cutoff_bottom c (s.re-1)) (by linarith)
+
+theorem mellin_int (s : ℂ) : MellinConvergent (cutoff c) s :=
+  mellinConvergent_of_isBigO_rpow_exp (by linarith [alpha_gt] : 0<alpha)
+    (series_int hc) (cutoff_top hc) (cutoff_bottom c (s.re-1)) (by linarith)
+
+#print axioms spike_majorant
+#print axioms series_decay
+#print axioms series_int
+#print axioms cutoff_top
+#print axioms cutoff_bottom
+#print axioms mellin_entire
+#print axioms mellin_int
+end
+end OrbTheta30
+
+

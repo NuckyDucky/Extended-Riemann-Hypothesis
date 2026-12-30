@@ -1,0 +1,77 @@
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+namespace OrbTowers30.ComplexFold
+open Complex Filter Finset Direct
+open scoped Topology
+
+theorem actual_tau (a : ℂ) (ha : a ≠ 0) (T : ℂ → ℂ)
+    (at0 : AnalyticAt ℂ T 0) (ht : T 0=0)
+    (he : ∀ᶠ z in 𝓝 0, (1+z+T z)*deriv T z=(exp (2*a*z)-1)/a) :
+    Tau a (fun n => iteratedDeriv n T 0) := by
+  have t1 : deriv T 0=0 := by simpa [ht] using he.self_of_nhds
+  refine ⟨by simpa using ht,by simpa using t1,?_⟩
+  intro n hn
+  have h : (fun z => deriv T z + z*deriv T z + T z*deriv T z) =ᶠ[𝓝 0]
+      (fun z => (exp (2*a*z)-1)/a) := by
+    filter_upwards [he] with z hz
+    rw [← hz]; ring
+  have d : ContDiffAt ℂ n (deriv T) 0 := at0.deriv.contDiffAt
+  have t : ContDiffAt ℂ n T 0 := at0.contDiffAt
+  have u : ContDiffAt ℂ n (fun z => z*deriv T z) 0 := contDiffAt_id.mul d
+  have x : iteratedDeriv n (fun z => z*deriv T z) 0 = (n:ℂ)*iteratedDeriv n T 0 := by
+    rw [iteratedDeriv_fun_mul (show ContDiffAt ℂ n (fun z : ℂ => z) 0 from contDiffAt_id) d,
+      sum_eq_single 1]
+    · rw [iteratedDeriv_fun_id_zero,ite_eq_left rfl,Nat.choose_one_right,mul_one,
+        ← iteratedDeriv_succ',Nat.sub_add_cancel hn]
+    · intro i _ hi
+      rw [iteratedDeriv_fun_id_zero,ite_eq_right hi,mul_zero,zero_mul]
+    · intro hn'
+      simp at hn'
+      omega
+  have y : iteratedDeriv n (fun z => T z*deriv T z) 0 =
+      ∑ k ∈ Ico 2 n, (n.choose k:ℂ) * iteratedDeriv k T 0 * iteratedDeriv (n-k+1) T 0 := by
+    rw [iteratedDeriv_fun_mul t d]
+    simp only [← iteratedDeriv_succ']
+    symm
+    apply sum_subset
+    · intro k hk
+      rw [mem_Ico] at hk
+      exact mem_range.mpr (by omega)
+    intro k hk hx
+    rw [mem_Ico] at hx
+    rw [mem_range] at hk
+    rcases (show k=0 ∨ k=1 ∨ k=n by omega) with rfl|rfl|rfl <;> simp [ht,t1]
+  have e := (h.iteratedDeriv n).self_of_nhds
+  have ex : AnalyticAt ℂ (fun z => exp (2*a*z)) 0 := (analyticAt_const.mul analyticAt_id).cexp'
+  rw [iteratedDeriv_fun_add (d.add u) (t.mul d),iteratedDeriv_fun_add d u,x,y,
+    ← iteratedDeriv_succ',iteratedDeriv_div_const,
+    iteratedDeriv_fun_sub (show ContDiffAt ℂ n _ _ from ex.contDiffAt) contDiffAt_const,
+    iteratedDeriv_const,ite_eq_right (by omega : n ≠ 0),iteratedDeriv_cexp_const_mul] at e
+  have hp : (2*a)^n/a=2^n*a^(n-1) := by
+    rw [div_eq_iff ha,mul_pow,mul_assoc,← pow_succ,Nat.sub_add_cancel hn]
+  simp only [mul_zero,Complex.exp_zero,mul_one,sub_zero,hp] at e
+  linear_combination e
+
+/-- Specialization of the actual convergent Taylor series of the uniformizing germ. -/
+theorem actual_taylor (s : ℂ) (ha : 1+s ≠ 0) (T : ℂ → ℂ)
+    (at0 : AnalyticAt ℂ T 0) (ht : T 0=0)
+    (he : ∀ᶠ z in 𝓝 0, (1+z+T z)*deriv T z=(exp (2*(1+s)*z)-1)/(1+s)) :
+    HasFPowerSeriesAt T (FormalMultilinearSeries.ofScalars ℂ
+      (fun n => Polynomial.eval₂ (algebraMap ℚ ℂ) s
+        (foldedTau (1+Polynomial.X : QP) n) / (n.factorial:ℂ))) 0 := by
+  let f := Polynomial.eval₂RingHom (algebraMap ℚ ℂ) s
+  have h := map_tau f (foldedTau_spec (1+Polynomial.X : QP))
+  have hf : f (1+Polynomial.X)=1+s := by simp [f]
+  rw [hf] at h
+  have heq := tau_unique (actual_tau _ ha T at0 ht he) h
+  have hv := at0.hasFPowerSeriesAt
+  have e : (fun n => iteratedDeriv n T 0 / (n.factorial:ℂ)) =
+      (fun n => f (foldedTau (1+Polynomial.X : QP) n) / (n.factorial:ℂ)) := by
+    funext n
+    exact congrArg (fun x : ℂ => x / (n.factorial:ℂ)) (congrFun heq n)
+  rw [e] at hv
+  exact hv
+
+#print axioms actual_tau
+#print axioms actual_taylor
+end OrbTowers30.ComplexFold
+

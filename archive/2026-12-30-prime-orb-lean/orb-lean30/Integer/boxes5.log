@@ -1,0 +1,106 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'Orb30.arbitrary_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Boxes.lean:96:51: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Boxes.lean:96:51: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Boxes.lean:107:49: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Boxes.lean:107:49: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Orb30.exactly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.threshold99' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.threshold100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.parity_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Square.uniform_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Square.loose_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Square.hard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Square.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Grid.rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch.Polygon.Spot.child_flow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PrimeOrb.Flags.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Fast.failed_patch_by_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cofinal.menu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cofinal.from_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.HardWeb.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LooseWeb.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Descent.failed_patch_by_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cofinal.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Dense.example100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Dense.near_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Four.of_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Four.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FieldTarget.CylinderTest.equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PrimeOrb.Descent.divisor : ℕ → ℕ :=
+fun K => 4 * K * (4 * K) + 1
+Four.pair : Four.Witness →
+  ∀ {K : Type} [inst : Field K] [inst_1 : NumberField K] (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K),
+    ∃ H i J,
+      H.ProductFormulaAt i ∧
+        OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J
+Descent.failed_patch_by_energy : ∀ (K L H : ℕ),
+  ∃ c d, 0 < d ∧ ∀ᶠ (w : ℕ) in atTop, ¬CanExpand K (12000 * K + 3) L H w → Tests c d (w / Descent.divisor K)
+Cofinal.from_tests : Separation →
+  ∀ {K : Type} [inst : Field K] [inst_1 : NumberField K] (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K),
+    ∃ H i J,
+      H.ProductFormulaAt i ∧
+        OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J
+@Grid.rule : ∀ {w A D : ℕ},
+  5 ≤ w →
+    ¬Tests (2 * A + 1) D w →
+      ∃ r t,
+        r ≤ 2 ^ (w / D) ∧
+          (∀ (i : Fin r), (t i).Small (2 * A + 7)) ∧
+            ∀ (a b d f : Label w),
+              ∃ z,
+                |(if a = d ∧ b = f then 1 else 0) - ∑ i, 2 ^ (t i).e * ↑((t i).contract a b d f) - 2 ^ (A * w) * ↑z| ≤
+                  (2 ^ (A * w))⁻¹
+@columns : ∀ {k n d H w : ℕ} {P : Patch.Polygon 4 w 4},
+  Input P →
+    Loose P k n d H →
+      ∃ I x t b,
+        Fintype.card I ≤ 2 ^ (d + k) ∧
+          (∀ (i : I), (t i).Small (2 * H)) ∧
+            ∀ (x_1 : CylinderTest.Quad w), Almost n (↑(target x_1)) (∑ i, b i * ↑(CylinderTest.read (t i) x_1))
+Flat.descend : ∀ (N J D : ℕ),
+  0 < J →
+    0 < D →
+      ∀ (depth C A : ℕ),
+        ∃ c H,
+          ∀ᶠ (w : ℕ) in atTop,
+            ¬Tests c D (w / J) →
+              ∀ (s : ℕ) (P : Patch.Polygon N w s),
+                P.Small C → P.energy < depth * (2 * (w / J)) → Flat P (w / J) (A * w) (depth * (w / J / D)) H
+@Flags.two : ∀ {w b h m : ℕ} {P Q : Type} [inst : Fintype P] [inst_1 : Fintype Q] (A B : P → Flags.Form w)
+  (U : Q → Flags.Form w),
+  0 < w →
+    0 < m →
+      m ≤ 2 ^ w →
+        0 < b →
+          0 < h →
+            (∀ (i : P) (a u : Label w), |A i a u| ≤ 2 ^ w) →
+              (∀ (i : P) (a u : Label w), |B i a u| ≤ 2 ^ w) →
+                (∀ (i : Q) (a u : Label w), |U i a u| ≤ 2 ^ w) →
+                  (b + 2) * (Fintype.card P * m + m) ≤ b * 2 ^ w →
+                    (h + b + 5) * (Fintype.card Q + Fintype.card P * m * (m + 1) + m * m) ≤ h * (2 * 2 ^ w * m) →
+                      ∃ F q,
+                        (∀ (p : Pair w), |F p| ≤ 2 ^ ((h + b + 2) * w)) ∧
+                          F q ≠ 0 ∧ (∀ (i : Q), ∑ p, F p * U i p.1 p.2 = 0) ∧ Flags.Vanish A B F q
+@OrbArithmetic.price_pair : ∀ {K : Type} [inst : Field K] [inst_1 : NumberField K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K),
+  ∃ H i J,
+    H.ProductFormulaAt i ∧
+      OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J
+exit=0

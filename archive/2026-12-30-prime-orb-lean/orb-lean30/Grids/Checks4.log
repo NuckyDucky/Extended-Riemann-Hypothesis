@@ -1,0 +1,27 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:32:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ _x ∈ ?m.118, ?b
+in the target expression
+  (↑(Fintype.card ↥H) * if q = x • q then 1 else 0) = ∑ y, if q = x • q then 1 else 0
+
+G : Type u_1
+inst✝¹ : Group G
+inst✝ : Fintype G
+H : Subgroup G
+x : G
+e : G ≃ (G ⧸ H) × ↥H := Subgroup.groupEquivQuotientProdSubgroup
+f : (G ⧸ H) × ↥H → ℝ := fun p => if p.1 = x • p.1 then 1 else 0
+q : G ⧸ H
+a✝ : q ∈ Finset.univ
+⊢ (↑(Fintype.card ↥H) * if q = x • q then 1 else 0) = ∑ y, if q = x • q then 1 else 0
+'OrbContinuous.Grids.lift_fixed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.card_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.square_indicator' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.telescoping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:201:10: error(lean.unknownIdentifier): Unknown constant `Finset.sum_le_sum`
+'OrbContinuous.Grids.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.signed_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.signed_stop' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

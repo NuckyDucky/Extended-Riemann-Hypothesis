@@ -1,0 +1,69 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:12:3: error: unexpected token 'λ'; expected identifier
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:16:25: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (good p ∧ u ∈ I p)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:45:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ?m.45) in ?m.42, (Set.Ioc ?m.50 ?m.51).indicator ?m.41 x ∂?m.44
+in the target expression
+  ∫ (u : ℝ) in D, (I p).indicator (fun u => log ↑p * (W u * rexp (-u / 2))) u =
+    log ↑p * ∫ (u : ℝ) in D ∩ I p, W u * rexp (-u / 2)
+
+D : Set ℝ
+p : ℕ
+⊢ ∫ (u : ℝ) in D, (I p).indicator (fun u => log ↑p * (W u * rexp (-u / 2))) u =
+    log ↑p * ∫ (u : ℝ) in D ∩ I p, W u * rexp (-u / 2)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:47:50: error: unexpected token ':='; expected '↦', '=>'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:56:65: error: unexpected token ':='; expected '↦', '=>'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:61:80: error: unexpected token ':='; expected '↦', '=>'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:85:41: error: Invalid projection: Type of
+  e
+is not known; cannot resolve projection `1`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:85:50: error: Invalid projection: Type of
+  e
+is not known; cannot resolve projection `2`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:89:2: error: unsolved goals
+case pos
+D : Set ℝ
+T : Finset ℕ
+m : ℕ → ℤ
+ht : ∀ p ∈ T, good p
+hc : covers D T
+u : ℝ
+hu : u ∈ D
+q : ℕ
+hq : q ∈ T
+hi : u ∈ I q
+⊢ W u * rexp (u * (-1 / 2)) * sorry () = W u * rexp (u * (-1 / 2)) * ↑(m q) * log ↑q
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:81:54: error: unsolved goals
+case neg
+D : Set ℝ
+T : Finset ℕ
+m : ℕ → ℤ
+ht : ∀ p ∈ T, good p
+hc : covers D T
+u : ℝ
+hu : u ∈ D
+q : ℕ
+hq : q ∈ T
+hi : u ∉ I q
+⊢ W u = 0 ∨ sorry () = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:89:10: warning: This simp argument is unused:
+  ht q hq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi, pulse]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Orb30.Pulses.covered' does not depend on any axioms
+'Orb30.Pulses.finite_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.trace_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

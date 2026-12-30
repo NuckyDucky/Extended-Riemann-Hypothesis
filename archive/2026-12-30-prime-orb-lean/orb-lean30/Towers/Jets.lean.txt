@@ -1,0 +1,195 @@
+namespace OrbTowers30.Jets
+open PowerSeries Finset Filter
+open scoped Topology
+noncomputable section
+
+def jet (f : ℂ → ℂ) := FoldSeries.egf (fun n => iteratedDeriv n f 0)
+
+lemma clear (f : ℂ → ℂ) (n : ℕ) :
+    (n.factorial:ℂ) * coeff n (jet f) = iteratedDeriv n f 0 :=
+  FoldSeries.egf_clear _ _
+
+lemma zero (f : ℂ → ℂ) : constantCoeff (jet f) = f 0 := by
+  simpa [coeff_zero_eq_constantCoeff] using clear f 0
+
+lemma first (f : ℂ → ℂ) : coeff 1 (jet f) = deriv f 0 := by
+  simpa using clear f 1
+
+lemma eq {f g : ℂ → ℂ} (he : f =ᶠ[𝓝 0] g) : jet f=jet g := by
+  apply PowerSeries.ext
+  intro n
+  apply mul_left_cancel₀ (show (n.factorial:ℂ) ≠ 0 by exact_mod_cast (Nat.factorial_pos n).ne')
+  rw [clear,clear,(he.iteratedDeriv n).self_of_nhds]
+
+lemma mul {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
+    jet (fun z => f z * g z) = jet f * jet g := by
+  apply PowerSeries.ext
+  intro n
+  apply mul_left_cancel₀ (show (n.factorial:ℂ) ≠ 0 by exact_mod_cast (Nat.factorial_pos n).ne')
+  rw [clear,iteratedDeriv_fun_mul hf.contDiffAt hg.contDiffAt,
+    coeff_mul,Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun k j => coeff k (jet f) * coeff j (jet g)),mul_sum]
+  apply sum_congr rfl
+  intro k hk
+  have hkn := Nat.le_of_lt_succ (mem_range.mp hk)
+  have h : (n.choose k:ℂ) * k.factorial * (n-k).factorial = n.factorial := by
+    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hkn
+  rw [← h,← clear f k,← clear g (n-k)]
+  ring
+
+lemma sub {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
+    jet (fun z => f z - g z) = jet f - jet g := by
+  apply PowerSeries.ext
+  intro n
+  apply mul_left_cancel₀ (show (n.factorial:ℂ) ≠ 0 by exact_mod_cast (Nat.factorial_pos n).ne')
+  rw [clear,iteratedDeriv_fun_sub hf.contDiffAt hg.contDiffAt,map_sub,mul_sub,clear,clear]
+
+lemma const (a : ℂ) : jet (fun _ => a) = C a := by
+  apply PowerSeries.ext
+  intro n
+  apply mul_left_cancel₀ (show (n.factorial:ℂ) ≠ 0 by exact_mod_cast (Nat.factorial_pos n).ne')
+  rw [clear,iteratedDeriv_const,coeff_C]
+  cases n <;> simp
+
+lemma ident : jet (fun z => z) = X := by
+  apply PowerSeries.ext
+  intro n
+  apply mul_left_cancel₀ (show (n.factorial:ℂ) ≠ 0 by exact_mod_cast (Nat.factorial_pos n).ne')
+  rw [clear,iteratedDeriv_fun_id_zero,coeff_X]
+  by_cases hn : n=1
+  · simp [hn]
+  · simp [hn,Ne.symm hn]
+
+lemma jet_exp : jet Complex.exp = exp ℂ := by
+  apply PowerSeries.ext
+  intro n
+  have h := congrFun (iteratedDeriv_cexp_const_mul n 1) 0
+  simp only [one_mul,one_pow,mul_zero,Complex.exp_zero] at h
+  unfold jet FoldSeries.egf
+  change iteratedDeriv n Complex.exp 0 = 1 at h
+  simp only [coeff_mk,h,one_mul,coeff_exp]
+
+lemma peel {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
+    (hg0 : g 0=0) :
+    jet (fun z => f (g z)) = jet g * jet (fun z => dslope f 0 (g z)) + C (f 0) := by
+  have h : AnalyticAt ℂ (fun z => f (g z)) 0 := (show AnalyticAt ℂ f (g 0) by rwa [hg0]).comp hg
+  have p : AnalyticAt ℂ (fun z => dslope f 0 (g z)) 0 := (show AnalyticAt ℂ (dslope f 0) (g 0) by rw [hg0]; exact hf.dslope 0).comp hg
+  rw [← sub_eq_iff_eq_add,← const,← sub h analyticAt_const,← mul hg p]
+  congr 1
+  funext z
+  simpa [smul_eq_mul] using (sub_smul_dslope f 0 (g z)).symm
+
+lemma truncate (W F H : ℂ⟦X⟧) (n : ℕ)
+    (e : ∀ k ≤ n, coeff k F=coeff k H) : coeff n (W*F) = coeff n (W*H) := by
+  rw [coeff_mul,coeff_mul]
+  apply sum_congr rfl
+  intro p hp
+  have h := Finset.mem_antidiagonal.mp hp
+  rw [e p.2 (by omega)]
+
+/-- Composition of Taylor series as ordinary formal substitution. -/
+theorem compose {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
+    (hg0 : g 0=0) :
+    jet (fun z => f (g z)) = (jet f).subst (jet g) := by
+  have hv : constantCoeff (jet g) = 0 := by rw [zero,hg0]
+  have hs := HasSubst.of_constantCoeff_zero' hv
+  obtain ⟨W,hw⟩ := X_dvd_iff.mpr hv
+  apply PowerSeries.ext
+  intro n
+  induction n using Nat.strong_induction_on generalizing f with
+  | ind n ih =>
+    have h := peel hf (show AnalyticAt ℂ (fun z => z) 0 from analyticAt_id) rfl
+    rw [ident] at h
+    rw [peel hf hg hg0]
+    conv_rhs => rw [h,subst_add hs,subst_mul hs,subst_X hs,subst_C]
+    change coeff n (_ + C (f 0)) = coeff n (_ + C (f 0))
+    rw [map_add,map_add]
+    congr 1
+    rw [hw,mul_assoc,mul_assoc]
+    cases n with
+    | zero => simp [coeff_zero_eq_constantCoeff]
+    | succ n =>
+      rw [coeff_succ_X_mul,coeff_succ_X_mul]
+      apply truncate
+      intro k hk
+      rw [← hw]
+      exact ih k (by omega) (hf.dslope 0)
+
+#print axioms compose
+end
+end OrbTowers30.Jets
+
+namespace OrbTowers30.Jets
+open PowerSeries Finset Filter Direct Realization ComplexFold
+open scoped Topology
+noncomputable section
+
+lemma scale {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (r : ℂ) :
+    jet (fun z => f (r*z)) = rescale r (jet f) := by
+  have ag : AnalyticAt ℂ (fun z => r*z) 0 := analyticAt_const.mul analyticAt_id
+  rw [compose hf ag (mul_zero r),mul analyticAt_const (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id),const,ident,
+    rescale_eq_subst,PowerSeries.smul_eq_C_mul]
+
+lemma square {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) :
+    jet (fun z => f z ^ 2) = jet f ^ 2 := by
+  simpa only [pow_two] using mul hf hf
+
+lemma actual_fold_jet (a : ℂ) (ha : a ≠ 0) (T D : ℂ → ℂ)
+    (at0 : AnalyticAt ℂ T 0) (ht : T 0=0) (ad : AnalyticAt ℂ D 0)
+    (he : ∀ᶠ z in 𝓝 0, fold a T z=(z*D z)^2) :
+    1 - (exp ℂ).subst (FoldSeries.scaled a (fun n => iteratedDeriv n T 0)) =
+      C (4*a) * (X * jet (fun z => D (2*z)))^2 := by
+  have am : AnalyticAt ℂ (fun z : ℂ => 2*z) 0 := analyticAt_const.mul analyticAt_id
+  have tm : Tendsto (fun z : ℂ => 2*z) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+  have ad' : AnalyticAt ℂ (fun z => D (2*z)) 0 := (show AnalyticAt ℂ D (2*0) by simpa using ad).comp am
+  have at' : AnalyticAt ℂ (fun z => T (2*z)) 0 := (show AnalyticAt ℂ T (2*0) by simpa using at0).comp am
+  have ag : AnalyticAt ℂ (fun z => -a*T (2*z)) 0 := analyticAt_const.mul at'
+  have aj : AnalyticAt ℂ (fun z => z*D (2*z)) 0 := analyticAt_id.mul ad'
+  have h : (fun z => 1 - Complex.exp (-a*T (2*z))) =ᶠ[𝓝 0]
+      (fun z => (4*a) * (z*D (2*z))^2) := by
+    filter_upwards [tm.eventually he] with z hz
+    unfold ComplexFold.fold at hz
+    rw [(div_eq_iff ha).mp hz]
+    ring
+  have hh := eq h
+  have hs : jet (fun z => T (2*z)) = rescale 2 (jet T) := scale at0 2
+  rw [sub analyticAt_const ag.cexp',const,map_one,compose analyticAt_cexp ag (by simp [ht]),
+    jet_exp,mul analyticAt_const at',const,hs,mul analyticAt_const (show AnalyticAt ℂ (fun z => (z*D (2*z))^2) 0 from aj.pow 2),const,
+    square aj,mul (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id) ad',ident] at hh
+  exact hh
+
+end
+end OrbTowers30.Jets
+
+namespace OrbTowers30.Jets
+open PowerSeries Finset Filter Direct Realization ComplexFold
+open scoped Topology
+noncomputable section
+
+def scaledG (G : ℂ → ℂ) (t : ℂ) := G (2*t) / 2
+
+lemma inverse_jet (D G : ℂ → ℂ) (ad : AnalyticAt ℂ D 0) (ag : AnalyticAt ℂ G 0)
+    (g0 : G 0=0) (he : ∀ᶠ t in 𝓝 0, G t*D (G t)=t) :
+    AnalyticAt ℂ (scaledG G) 0 ∧ constantCoeff (jet (scaledG G))=0 ∧
+    (X * jet (fun z => D (2*z))).subst (jet (scaledG G)) = X := by
+  have am : AnalyticAt ℂ (fun z : ℂ => 2*z) 0 := analyticAt_const.mul analyticAt_id
+  have tm : Tendsto (fun z : ℂ => 2*z) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+  have ad' : AnalyticAt ℂ (fun z => D (2*z)) 0 :=
+    (show AnalyticAt ℂ D (2*0) by simpa using ad).comp am
+  have ag' : AnalyticAt ℂ (scaledG G) 0 :=
+    ((show AnalyticAt ℂ G (2*0) by simpa using ag).comp am).div analyticAt_const (by norm_num)
+  have h0 : scaledG G 0=0 := by simp [scaledG,g0]
+  have aj : AnalyticAt ℂ (fun z => z*D (2*z)) 0 := analyticAt_id.mul ad'
+  have e : (fun t => scaledG G t * D (2 * scaledG G t)) =ᶠ[𝓝 0] (fun t => t) := by
+    filter_upwards [tm.eventually he] with t h
+    unfold scaledG
+    rw [mul_div_cancel₀ _ (by norm_num : (2:ℂ) ≠ 0),div_mul_eq_mul_div,h]
+    ring
+  refine ⟨ag',by rw [zero,h0],?_⟩
+  have h := eq e
+  rw [compose aj ag' h0,mul (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id) ad',ident] at h
+  exact h
+
+end
+end OrbTowers30.Jets
+

@@ -1,0 +1,240 @@
+
+/-- Proposition 4.1, allowing any real upper bound on the maximum row sum. -/
+theorem vanishing [Nonempty I] (W : K → I → ℤ) (hs : ∀ i, ∑ j, |(W j i : ℝ)| ≤ S)
+    (hm : 3 ≤ m) (P : MvPolynomial I ℤ) (h : along W P k)
+    (hsmall : mass P * (Fintype.card I * (S+1))^P.totalDegree * (3/(m:ℝ))^k < 1)
+    (x : I → ℝ) (hx : x ∈ Near W m) :
+    eval₂Hom (Int.castRingHom ℝ) x P = 0 := by
+  have hS : 0 ≤ S := (sum_nonneg fun _ _ => abs_nonneg _).trans (hs (Classical.arbitrary I))
+  have hB : 1 ≤ Fintype.card I * (S+1) := one_le_mul_of_one_le_of_one_le
+    (by exact_mod_cast (Fintype.card_pos (α := I))) (by linarith)
+  obtain ⟨b,hb,eq,hli⟩ := exists_linearIndependent ℝ (box W m)
+  letI : Finite b := hli.finite
+  letI := Fintype.ofFinite b
+  have hj := hli.fintype_card_le_finrank
+  rw [Module.finrank_pi] at hj
+  have all (j : b) : (j : I → ℝ) ∈ box W m := hb j.property
+  unfold box at all
+  simp only [Set.mem_setOf_eq] at all
+  choose Y c hy hc he using all
+  have H := on_family W hs hm P h hB hsmall Y c hc he hj hS
+  rw [bounded W (by omega),← eq,← Subtype.range_coe (s := b)] at hx
+  obtain ⟨a,ha⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hx
+  have z := congrArg (eval₂Hom (Int.castRingHom ℝ) a) H
+  rw [map_zero,map_eval₂Hom] at z
+  refine Eq.trans (eval₂Hom_congr (Subsingleton.elim _ _) ?_ rfl) z
+  funext i
+  rw [← ha, sum_apply]
+  simp only [form,map_sum,map_mul,eval₂Hom_C,eval₂Hom_X',Int.coe_castRingHom,Pi.smul_apply,smul_eq_mul]
+  apply sum_congr rfl
+  intro j _
+  rw [← hy j]
+  simp [lift,mul_comm]
+
+theorem detector [Nonempty I] (W : K → I → ℤ) (hs : ∀ i, ∑ j, |(W j i : ℝ)| ≤ S)
+    (hm : 3 ≤ m) (P : MvPolynomial I ℤ) (h : along W P k)
+    (hsmall : mass P * (Fintype.card I * (S+1))^P.totalDegree * (3/(m:ℝ))^k < 1)
+    (x : I → ℤ) (hx : ∀ i, |x i| ≤ 1) {p : ℕ} (hp : Fintype.card I < 4^p)
+    (hne : eval₂Hom (Int.castRingHom ℝ) (lift x) P ≠ 0) :
+    ∃ f : I → ℤ, (∀ i, |f i| ≤ (((2*p+1)*m : ℕ) : ℤ)) ∧
+      (∀ j, ∑ i, f i * W j i = 0) ∧ ∑ i, f i * x i ≠ 0 := by
+  by_contra miss
+  apply hne
+  apply vanishing W hs hm P h hsmall
+  apply membership
+  apply walk W x (by omega) hx hp
+  intro f hf hz
+  by_contra hn
+  exact miss ⟨f,hf,hz,hn⟩
+
+theorem form_mass (f : I → ℤ) : mass (form f) ≤ ∑ i, |(f i : ℝ)| := by
+  let s := (form f).support
+  unfold mass
+  calc
+    _ ≤ ∑ e ∈ s, ∑ i, |((C (f i) * X i : MvPolynomial I ℤ).coeff e : ℝ)| := by
+      apply sum_le_sum
+      intro e _
+      rw [form,coeff_sum,Int.cast_sum]
+      exact abs_sum_le_sum_abs _ _
+    _ ≤ _ := by
+      rw [sum_comm]
+      apply sum_le_sum
+      intro i _
+      by_cases h : Finsupp.single i 1 ∈ s
+      · rw [sum_eq_single_of_mem _ h]
+        · simp [coeff_C_mul]
+        intro e _ he
+        simp [coeff_C_mul,coeff_X,he]
+      · rw [sum_eq_zero]
+        · exact abs_nonneg _
+        intro e he
+        have hne : e ≠ Finsupp.single i 1 := by rintro rfl; contradiction
+        simp [coeff_C_mul,coeff_X,hne]
+
+theorem form_detect (f x : I → ℤ) (h : ∑ i, f i*x i ≠ 0) :
+    eval₂Hom (Int.castRingHom ℝ) (lift x) (form f) ≠ 0 := by
+  simp only [form,map_sum,map_mul,eval₂Hom_C,eval₂Hom_X',Int.coe_castRingHom,lift]
+  exact_mod_cast h
+
+theorem form_degree (f x : I → ℤ) (h : ∑ i, f i*x i ≠ 0) : (form f).totalDegree = 1 := by
+  have up : (form f).totalDegree ≤ 1 := by
+    apply totalDegree_finsetSum_le
+    intro i _
+    exact (totalDegree_mul _ _).trans (by simp)
+  have low : (form f).totalDegree ≠ 0 := by
+    intro z
+    apply form_detect f x h
+    rw [totalDegree_eq_zero_iff_eq_C.mp z, eval₂Hom_C]
+    simp [form,coeff_sum,coeff_C_mul]
+  omega
+
+theorem form_along (W : K → I → ℤ) (f : I → ℤ) (h : ∀ j, ∑ i, f i * W j i = 0) :
+    along W (form f) 1 := by
+  intro c v n hn
+  have nz : n = 0 := by omega
+  subst n
+  have hz : ∀ j, ∑ i, (f i : ℝ) * W j i = 0 := fun j => by exact_mod_cast h j
+  have hh (i : I) : (Int.castRingHom (Polynomial ℝ)) (f i) = Polynomial.C (f i : ℝ) := by simp
+  simp only [form,map_sum,map_mul,eval₂Hom_C,eval₂Hom_X',hh,mul_add,← mul_assoc,
+    ← map_mul,Polynomial.finsetSum_coeff,Polynomial.coeff_add,Polynomial.coeff_C_zero,
+    Polynomial.coeff_mul_X_zero,add_zero,mul_sum]
+  rw [sum_comm]
+  apply sum_eq_zero
+  intro j _
+  simp_rw [mul_left_comm (f _ : ℝ) (c j),← mul_sum,hz,mul_zero]
+
+
+/-- The strict smallness needed by §4.1, with no upper bound on the degree. -/
+theorem pay {N B δ L : ℝ} {d q : ℕ} (hN : 3 < N)
+    (hq : B+8 ≤ q * δ) (hk : δ * d ≤ k) (hpos : 0 < k)
+    (hL : L ≤ N ^ (B * d)) :
+    L * (N^4 * (N^3+1))^d * (3/N^(q+1))^k < 1 := by
+  have hn : 1 ≤ N := by linarith
+  have n : 0 < N := by linarith
+  have hbase : N^4 * (N^3+1) ≤ N^8 := by
+    have H : N^3+1 ≤ N^3*N := by
+      nlinarith [one_le_pow₀ hn (n:=3),mul_le_mul_of_nonneg_left hN.le (show 0 ≤ N^3 by positivity)]
+    exact (mul_le_mul_of_nonneg_left H (by positivity : 0 ≤ N^4)).trans (by apply le_of_eq; ring)
+  have e : B * d + ((8*d : ℕ) : ℝ) ≤ ((q*k : ℕ) : ℝ) := by
+    push_cast
+    nlinarith [mul_le_mul_of_nonneg_right hq (Nat.cast_nonneg (α:=ℝ) d),
+      mul_le_mul_of_nonneg_left hk (Nat.cast_nonneg (α:=ℝ) q)]
+  have b : L * (N^4 * (N^3+1))^d ≤ N^(q*k) := by
+    refine (mul_le_mul hL (pow_le_pow_left₀ (by positivity) hbase d) (by positivity)
+      (by positivity)).trans ?_
+    rw [← pow_mul,← Real.rpow_natCast N (8*d),← Real.rpow_natCast N (q*k),
+      ← Real.rpow_add n]
+    exact Real.rpow_le_rpow_of_exponent_le hn e
+  rw [div_pow,← mul_div_assoc,div_lt_one (by positivity)]
+  calc
+    _ ≤ N^(q*k) * 3^k := mul_le_mul_of_nonneg_right b (by positivity)
+    _ < N^(q*k) * N^k := mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hN (by norm_num) hpos.ne') (by positivity)
+    _ = _ := by rw [← pow_add,← pow_mul,add_mul,one_mul]
+
+open Filter FieldTarget FieldTarget.CylinderTest FieldTarget.AxisTables
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+variable {w r D : ℕ}
+
+def Certificates (D : ℕ) : Prop :=
+  ∃ B δ : ℝ, 0 ≤ B ∧ 0 < δ ∧ δ ≤ 1 ∧ ∃ᶠ w : ℕ in atTop,
+    ∀ (r : ℕ) (t : Fin r → Term w), r ≤ 2^(w/D) → (∀ j, Binary (t j)) →
+    ∃ (P : MvPolynomial (Quad w) ℤ) (k : ℕ), 1 ≤ P.totalDegree ∧
+      eval₂Hom (Int.castRingHom ℝ) (lift (@target w)) P ≠ 0 ∧
+      mass P ≤ ((2:ℝ)^w) ^ (B * P.totalDegree) ∧
+      δ * P.totalDegree ≤ k ∧ along (lists t) P k
+
+theorem linear (sep : ∃ C : ℕ, ∃ᶠ w in atTop, Tests C D w) : Certificates D := by
+  obtain ⟨C,hs⟩ := sep
+  refine ⟨↑(C+4 : ℕ),1,by positivity,by norm_num,le_rfl,hs.mono ?_⟩
+  intro w hw r t hr ht
+  obtain ⟨f,hf,hz,hd⟩ := hw r t hr ht
+  have deg := form_degree _ _ hd
+  refine ⟨form f,1,deg.ge,form_detect _ _ hd,?_,by simp [deg],form_along _ _ hz⟩
+  refine (form_mass f).trans ?_
+  rw [deg,Nat.cast_one,mul_one,Real.rpow_natCast,← pow_mul,
+    show w*(C+4) = 4*w+C*w by ring,pow_add]
+  have h (i : Quad w) : |(f i : ℝ)| ≤ 2^(C*w) := by exact_mod_cast hf i
+  simpa only [sum_const,card_univ,nsmul_eq_mul,card_quad,Nat.cast_pow,Nat.cast_ofNat] using
+    sum_le_sum (s:=univ) (fun i _ => h i)
+
+
+theorem rows (t : Fin r → Term w) (hr : r ≤ 2^(w/D)) (ht : ∀ j, Binary (t j))
+    (i : Quad w) : ∑ j, |(lists t j i : ℝ)| ≤ ((2:ℝ)^w)^3 := by
+  have rr : (r:ℝ) ≤ 2^w := by
+    exact_mod_cast hr.trans (Nat.pow_le_pow_right (by decide) (Nat.div_le_self _ _))
+  have h (j : Fin r) : |(lists t j i : ℝ)| ≤ 2^(2*w) := by
+    exact_mod_cast PrimeOrb.Grid.read_small (ht j) i
+  refine (sum_le_sum (s:=univ) fun j _ => h j).trans ?_
+  rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
+  exact (mul_le_mul_of_nonneg_right rr (by positivity : (0:ℝ) ≤ 2^(2*w))).trans
+    (by rw [← pow_add,← pow_mul,show w+2*w=w*3 by ring])
+
+def OutsideAt (D : ℕ) : Prop :=
+  ∃ A : ℕ, ∃ᶠ w : ℕ in atTop,
+    ∀ (r : ℕ) (t : Fin r → Term w), r ≤ 2^(w/D) → (∀ j, Binary (t j)) →
+      lift (@target w) ∉ Near (lists t) (2^(A*w))
+
+def NoWalkAt (D : ℕ) : Prop :=
+  ∃ A : ℕ, ∃ᶠ w : ℕ in atTop,
+    ∀ (r : ℕ) (t : Fin r → Term w), r ≤ 2^(w/D) → (∀ j, Binary (t j)) →
+      ¬ Increments (lists t) target (2^(A*w))
+
+theorem outside_at_fixed (sep : ∃ C : ℕ, ∃ᶠ w in atTop, Tests C D w) : OutsideAt D := by
+  obtain ⟨C,h⟩ := sep
+  refine ⟨C+5,(h.and_eventually (eventually_ge_atTop 2)).mono ?_⟩
+  rintro w ⟨hs,hw⟩ r t hr ht
+  exact outside_at hw (hs r t hr ht)
+
+theorem no_walk (h : OutsideAt D) : NoWalkAt D := by
+  obtain ⟨A,h⟩ := h
+  exact ⟨A,h.mono fun _ test r t hr ht w => test r t hr ht (membership w)⟩
+
+theorem tests (h : NoWalkAt D) : ∃ C : ℕ, ∃ᶠ w in atTop, Tests C D w := by
+  obtain ⟨A,h⟩ := h
+  refine ⟨A+1,(h.and_eventually (eventually_ge_atTop 5)).mono ?_⟩
+  rintro w ⟨hs,hw⟩ r t hr ht
+  exact test_at hw (hs r t hr ht)
+
+theorem polynomial_outside (h : Certificates D) : OutsideAt D := by
+  obtain ⟨B,δ,_,hδ,_,hh⟩ := h
+  let q := ⌈(B+8)/δ⌉₊
+  have hq : B+8 ≤ q * δ := (div_le_iff₀ hδ).mp (Nat.le_ceil _)
+  refine ⟨q+1,(hh.and_eventually (eventually_ge_atTop 5)).mono ?_⟩
+  rintro w ⟨poly,hw⟩ r t hr ht hx
+  obtain ⟨P,k,hd,hne,hL,hk,hord⟩ := poly r t hr ht
+  have hk' : 0 < k := by
+    have H : (0:ℝ) < k := lt_of_lt_of_le (by positivity) hk
+    exact_mod_cast H
+  have hn : 3 < (2:ℝ)^w := lt_of_lt_of_le (by norm_num : (3:ℝ) < 2^5)
+    (pow_le_pow_right₀ (by norm_num) hw)
+  have hm : 3 ≤ (2:ℕ)^((q+1)*w) :=
+    le_trans (by decide : 3 ≤ (2:ℕ)^5)
+      (Nat.pow_le_pow_right (by decide) (by rw [add_mul,one_mul]; omega))
+  haveI : Nonempty (Quad w) := Fintype.card_pos_iff.mp (by rw [card_quad]; positivity)
+  apply hne
+  refine vanishing (lists t) (rows t hr ht) hm P hord ?_ _ hx
+  rw [card_quad]
+  push_cast
+  rw [show 4*w=w*4 by ring,show (q+1)*w=w*(q+1) by ring,pow_mul,pow_mul (2:ℝ) w (q+1)]
+  exact pay hn hq hk hk' hL
+
+theorem cofinal (D : ℕ) :
+    ((∃ C : ℕ, ∃ᶠ w in atTop, Tests C D w) ↔ OutsideAt D) ∧
+    (OutsideAt D ↔ NoWalkAt D) :=
+  ⟨⟨outside_at_fixed,fun h => tests (no_walk h)⟩,⟨no_walk,fun h => outside_at_fixed (tests h)⟩⟩
+
+theorem polycof (D : ℕ) :
+    (∃ C : ℕ, ∃ᶠ w in atTop, Tests C D w) ↔ Certificates D :=
+  ⟨linear,fun h => tests (no_walk (polynomial_outside h))⟩
+
+#print axioms PrimeOrb.IntegerWalk.walk
+#print axioms PrimeOrb.IntegerWalk.chain
+#print axioms PrimeOrb.IntegerWalk.kill
+#print axioms bounded
+#print axioms bound_height
+#print axioms vanishing
+#print axioms detector
+#print axioms cofinal
+#print axioms polycof
+end Orb30
+

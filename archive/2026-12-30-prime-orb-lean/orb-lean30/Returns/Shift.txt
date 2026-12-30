@@ -1,0 +1,35 @@
+/-- Purely local clock terms are separated from the moving-phase term.
+The change v=t+O(t³) and the local clock expansion are the inputs
+from the preceding sections. -/
+theorem shift {ι : Type} {l : Filter ι} (J : Param → ℝ) (θ b₁ b₃ : ℝ)
+    (cj : ContDiffAt ℝ 3 J (0,θ)) (zero : A J (0,θ) = 0) (pos : 0 < H J θ)
+    (v t x δ : ι → ℝ) (ht : Tendsto t l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (dv : (fun i => v i - t i) =O[l] (fun i => t i ^ 3))
+    (clock : (fun i => δ i - x i - (b₁*t i+b₃*t i^3)) =O[l] (fun i => t i^4))
+    (station : ∀ᶠ i in l, A J (v i ^ 2,x i) + v i ^ 3 / π * B J (v i ^ 2,x i) = 0) :
+    (fun i => δ i - (θ + b₁*t i - W J θ / H J θ * t i ^ 2 +
+      (b₃ - B J (0,θ)/(π*H J θ)) * t i ^ 3)) =O[l] (fun i => t i ^ 4) := by
+  have small : ∀ᶠ i in l, ‖t i‖ ≤ 1 := ht.norm.eventually_le_const (by simp)
+  have pow (m n : ℕ) (h : n ≤ m) :
+      (fun i => t i ^ m) =O[l] (fun i => t i ^ n) := by
+    apply IsBigO.of_bound'
+    filter_upwards [small] with i hi
+    rw [norm_pow,norm_pow]
+    exact pow_le_pow_of_le_one (norm_nonneg _) hi h
+  have self := isBigO_refl t l
+  have vt : v =O[l] t := by
+    have h := (dv.trans (pow 3 1 (by decide))).congr_right (g₂ := t) (fun i => pow_one _)
+    exact (h.add self).congr_left fun i => sub_add_cancel _ _
+  have d2 : (fun i => v i ^ 2 - t i ^ 2) =O[l] (fun i => t i^4) :=
+    (dv.mul (vt.add self)).congr (fun i => by ring) (fun i => by ring)
+  have q : (fun i => v i ^ 2 + v i * t i + t i ^ 2) =O[l] (fun i => t i^2) :=
+    ((vt.pow 2).add ((vt.mul self).congr_right (fun i => (pow_two (t i)).symm))).add (self.pow 2)
+  have d3 : (fun i => v i ^ 3 - t i ^ 3) =O[l] (fun i => t i^4) := by
+    have h : (fun i => v i ^ 3 - t i ^ 3) =O[l] (fun i => t i^5) :=
+      (dv.mul q).congr (fun i => by ring) (fun i => by ring)
+    exact h.trans (pow 5 4 (by decide))
+  have h := (moving_v J θ cj zero pos v x (vt.trans_tendsto ht) hx station).trans (vt.pow 4)
+  exact (((h.add clock).sub (d2.const_mul_left (W J θ/H J θ))).sub
+    (d3.const_mul_left (B J (0,θ)/(π*H J θ)))).congr_left (fun i => by ring)
+
+#print axioms shift

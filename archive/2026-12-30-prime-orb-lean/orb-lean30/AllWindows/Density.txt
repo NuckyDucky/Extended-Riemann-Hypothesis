@@ -1,0 +1,66 @@
+/-- The range used for the reverse direction of 29.5. The chosen m is
+unbounded, so any prescribed finite list of early levels can be skipped. -/
+theorem cover (λ₀ Q : ℝ) (hl : 0 < λ₀) (hq : 0 < Q) (N : ℕ) :
+    ∀ᶠ t : ℝ in Filter.atTop, ∃ m : ℕ, N ≤ m ∧
+      λ₀*(m*Q) ≤ t ∧ t ≤ (λ₀+2)*(m*Q)-1 := by
+  let k : ℕ := max N ⌈(λ₀*Q+1)/(2*Q)⌉₊
+  filter_upwards [Filter.eventually_ge_atTop (k*(λ₀*Q))] with t ht
+  let m := ⌊t/(λ₀*Q)⌋₊
+  have km : k ≤ m := Nat.le_floor ((le_div_iff₀ (by positivity)).mpr ht)
+  have he : t < ((m:ℝ)+1)*(λ₀*Q) :=
+    (div_lt_iff₀ (by positivity)).mp (Nat.lt_floor_add_one _)
+  have hr : (λ₀*Q+1)/(2*Q) ≤ m := (Nat.le_ceil _).trans
+    (Nat.cast_le.mpr ((le_max_right _ _).trans km))
+  have h1 := (div_le_iff₀ (by positivity)).mp hr
+  have hn : 0 ≤ t := le_trans (by positivity) ht
+  refine ⟨m,(le_max_left _ _).trans km,?_,?_⟩
+  · have e : (m:ℝ) ≤ t/(λ₀*Q) := Nat.floor_le (by positivity)
+    linarith [(le_div_iff₀ (by positivity)).mp e]
+  · linarith
+
+/-- A single density exponent parameter d covers the square (d=2)
+and pointwise (d=1) bounds, with the strict 4/5 and 2/5 cutoffs. -/
+theorem density_exponents {d δ : ℝ} (hd : 0 < d) (hδ : 0 < δ) (hcut : δ < 2*d/5) :
+    ∃ δ' ξ c : ℝ, δ < δ' ∧ δ' < 2*d/5 ∧ 0 < ξ ∧ 0 < c ∧
+      ∀ t U w : ℝ, 0 ≤ t → U ≤ δ'*t → 0 ≤ w →
+        (-w*(d*t-5/2*U) ≤ -c*w*t ∧
+         -w*(d*t-2*(1+ξ)*U) ≤ -c*w*t) := by
+  let δ' := (δ + 2*d/5)/2
+  have dl : δ < δ' := by unfold δ'; linarith
+  have du : δ' < 2*d/5 := by unfold δ'; linarith
+  have dp := hδ.trans dl
+  refine ⟨δ',1/4,d-5/2*δ',dl,du,by norm_num,by linarith,?_⟩
+  intro t U w _ hu hw
+  have he := mul_le_mul_of_nonneg_left hu hw
+  constructor <;> linarith
+
+/-- Uniform normalization of the explicit formula error, including
+arbitrarily tiny intervals below the lower averaging width. -/
+theorem local_error {D t a h : ℝ} (ha : 0 < a) (hh : 0 < h)
+    (d : D ≤ t/2) (u : D + log (1/a) ≤ t) :
+    (exp (-(D + log (1/a))) + exp (-t) + h*exp (-t/2)) / max h a ≤ 3*exp (-D) := by
+  have e : exp (-(D + log (1/a))) = a * exp (-D) := by
+    rw [neg_add,exp_add,one_div,log_inv,neg_neg,exp_log ha,mul_comm]
+  have e1 : exp (-t) ≤ a*exp (-D) := e ▸ exp_le_exp.mpr (neg_le_neg u)
+  have e2 := exp_le_exp.mpr (show -t/2 ≤ -D by linarith)
+  rw [div_le_iff₀ (lt_of_lt_of_le ha (le_max_right h a)),e]
+  linarith [mul_le_mul_of_nonneg_right (le_max_right h a) (exp_pos (-D)).le,
+    mul_le_mul_of_nonneg_right (le_max_left h a) (exp_pos (-D)).le,
+    mul_le_mul_of_nonneg_left e2 hh.le]
+
+theorem dyadic (a h : ℝ) (ha : 0 < a) (hh : 0 < h) (hu : h ≤ 1) {N : ℕ}
+    (cover : 1 ≤ 2^N*a) :
+    ∃ j ≤ N, h ≤ 2^j*a ∧ 2^j*a ≤ 2*max h a := by
+  have he : ∃ j : ℕ, h ≤ 2^j*a := ⟨N,hu.trans cover⟩
+  refine ⟨Nat.find he, Nat.find_min' he (hu.trans cover), Nat.find_spec he, ?_⟩
+  cases eq : Nat.find he with
+  | zero => simp; linarith [le_max_right h a]
+  | succ j =>
+    have e : ¬ h ≤ 2^j*a := Nat.find_min he (by omega)
+    rw [pow_succ]
+    linarith [le_max_left h a]
+
+#print axioms cover
+#print axioms density_exponents
+#print axioms local_error
+#print axioms dyadic

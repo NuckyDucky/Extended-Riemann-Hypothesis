@@ -1,0 +1,27 @@
+theorem worst_square {B U Q b a h r R : ℝ} (hq : 0 ≤ Q)
+    (hp : 0 < a) (ha : a ≤ h) (hh : h ≤ 1) (hr : r ≤ R)
+    (test : 2*B^2*Q*(width a)^2*U^2 ≤ 36*a*b^100) :
+    2*B^2*Q*(width h)^2*exp (r-R)*U^2 ≤ 36*h*b^100 := by
+  have lh := width_pos (hp.trans_le ha) hh
+  have hpos := hp.trans_le ha
+  have wh : width h ≤ width a := log_le_log (by positivity : 0 < 2/h)
+    (div_le_div_of_nonneg_left (by norm_num) hp ha)
+  have h1 : 2*B^2*Q*(width h)^2*exp (r-R) ≤ 2*B^2*Q*(width a)^2 := by
+    apply le_trans _ (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ lh.le wh 2) (by positivity))
+    exact mul_le_of_le_one_right (by positivity) (exp_le_one_iff.mpr (by linarith))
+  exact (mul_le_mul_of_nonneg_right h1 (sq_nonneg _)).trans (test.trans
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ha (by norm_num))
+      (by positivity)))
+
+theorem short {h S A C : ℝ} (hp : 0 < h) (hh : h ≤ 1) (hc : 0 ≤ C)
+    (bound : h/(width h)^2 * |S-A|^2 ≤ C^2) :
+    |S-A| ≤ C * width h / √h := by
+  have lh := width_pos hp hh
+  rw [le_div_iff₀ (by positivity)]
+  apply le_of_sq_le_sq _ (by positivity)
+  rw [mul_pow,sq_sqrt hp.le,mul_pow]
+  field_simp at bound
+  linarith
+
+#print axioms worst_square
+#print axioms short

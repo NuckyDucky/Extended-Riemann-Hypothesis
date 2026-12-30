@@ -1,0 +1,116 @@
+import SieveBend
+open Finset
+noncomputable section
+namespace OrbBend30
+
+theorem pow_control {s t : ℝ} (hs : 0 < s) (ht : 0 ≤ t) (hst : s*t ≤ 1/2) :
+    1 ≤ (1+t)^s ∧ (1+t)^s - 1 ≤ 2*s*t ∧
+    |((1+t)^s)⁻¹ - 1 + s*t| ≤ (s^2+s)*t^2 := by
+  have h1 : 0 < 1+t := by linarith
+  have hl := Real.log_nonneg (show 1 ≤ 1+t by linarith)
+  have hu : Real.log (1+t) ≤ t := by linarith [Real.log_le_sub_one_of_pos h1]
+  have hu' : t-Real.log (1+t) ≤ t^2 := by
+    have ha := Real.log_le_sub_one_of_pos (inv_pos.mpr h1)
+    rw [Real.log_inv] at ha
+    have hb : (1+t)⁻¹ ≤ 1-t+t^2 := by
+      rw [inv_le_iff_one_le_mul₀ h1]
+      nlinarith [show 0 ≤ t^3 by positivity]
+    linarith
+  let u := Real.log (1+t)*s
+  have h0 : 0 ≤ u := by unfold u; positivity
+  have h2 : u ≤ s*t := by unfold u; nlinarith
+  have h3 : u ≤ 1/2 := h2.trans hst
+  rw [Real.rpow_def_of_pos h1]
+  change 1 ≤ Real.exp u ∧ Real.exp u - 1 ≤ 2*s*t ∧
+    |(Real.exp u)⁻¹ - 1 + s*t| ≤ (s^2+s)*t^2
+  refine ⟨Real.one_le_exp_iff.mpr h0,?_,?_⟩
+  · have h := Real.abs_exp_sub_one_sub_id_le (x := u) (by rw [abs_of_nonneg h0]; linarith)
+    nlinarith [(abs_le.mp h).2]
+  · have h := Real.abs_exp_sub_one_sub_id_le (x := -u) (by rw [abs_neg,abs_of_nonneg h0]; linarith)
+    rw [← Real.exp_neg]
+    have h4 : s*t-u ≤ s*t^2 := by unfold u; nlinarith
+    have h5 : u^2 ≤ (s*t)^2 := by gcongr
+    rw [abs_le]
+    constructor <;> nlinarith [(abs_le.mp h).1,(abs_le.mp h).2]
+
+def Z (P : Finset ℕ) (X : ℝ) := U P X / X
+
+theorem z_bound {P : Finset ℕ} {X : ℝ} (hx : 4 ≤ X) (hp : ∀ p ∈ P, p.Prime) :
+    |Z P X| ≤ 640 := by
+  have hx' : 0 < X := by linarith
+  rw [Z,abs_div,abs_of_pos hx',div_le_iff₀ hx']
+  exact (global_fit hx hp).1
+
+def error (s ν X t : ℝ) :=
+  1920*(s^2+s)*t^2 + 8*s*t*(3*(160/ν)*(4*s*t+X^ν/X))
+
+/-- First-order model in the relative displacement t, uniform over all prime subsets. -/
+theorem row_fit {P : Finset ℕ} {X t s ν : ℝ} (hx : 4 ≤ X)
+    (hs : 0 < s) (ht : 0 ≤ t) (hst : s*t ≤ 1/2) (hv : 0 < ν)
+    (hp : ∀ p ∈ P, p.Prime) :
+    |Z P (X*(1+t)^s) - (Z P X - (Z P X-B P X)*s*t)| ≤ error s ν X t := by
+  obtain ⟨hl,hu,he⟩ := pow_control hs ht hst
+  let Y := X*(1+t)^s
+  have h0 : 0 < X := by linarith
+  have hy : X ≤ Y := le_mul_of_one_le_right h0.le hl
+  have hy0 : 0 < Y := h0.trans_le hy
+  have hd : Y-X ≤ 2*s*t*X := by unfold Y; nlinarith
+  have hy' : Y ≤ 2*X := by nlinarith
+  have hk := local_bound hx hy hy' hv hp
+  have he1 : |Z P X-B P X| ≤ 1920 :=
+    (abs_sub _ _).trans (by linarith [z_bound hx hp,(global_fit hx hp).2])
+  have he2 := mul_le_mul he1 he (abs_nonneg _) (by norm_num)
+  rw [← abs_mul] at he2
+  have he3 : |(U P Y-U P X-B P X*(Y-X))/Y| ≤ 8*s*t*(3*(160/ν)*(4*s*t+X^ν/X)) := by
+    rw [abs_div,abs_of_pos hy0]
+    refine (div_le_div₀ hk (by have := sub_nonneg.mpr hy; positivity) h0 hy).trans ?_
+    rw [mul_div_assoc, mul_div_assoc, mul_div_assoc]
+    have he' : (2*(Y-X)+X^ν)/X ≤ 4*s*t+X^ν/X := by
+      rw [add_div]
+      gcongr
+      rw [div_le_iff₀ h0]
+      linarith
+    norm_num
+    gcongr
+    rw [div_le_iff₀ h0]
+    linarith
+  change |Z P Y - _| ≤ _
+  have hpow : 0 < (1+t)^s := by positivity
+  rw [show Z P Y - (Z P X - (Z P X-B P X)*s*t) =
+      (Z P X-B P X)*(((1+t)^s)⁻¹ - 1 + s*t) + (U P Y-U P X-B P X*(Y-X))/Y by
+    unfold Z Y; field_simp; ring]
+  exact (abs_add_le _ _).trans (add_le_add he2 he3)
+
+/-- Interpolation and extrapolation with bounded affine coefficients. -/
+theorem bend {P : Finset ℕ} {X s ν T t₀ t₁ t a K : ℝ} (hx : 4 ≤ X)
+    (hs : 0 < s) (hT : s*T ≤ 1/2) (hv : 0 < ν)
+    (hp : ∀ p ∈ P, p.Prime)
+    (h₀ : t₀ ∈ Set.Icc 0 T) (h₁ : t₁ ∈ Set.Icc 0 T) (ht : t ∈ Set.Icc 0 T)
+    (ht' : t = (1-a)*t₀ + a*t₁) (hk : |1-a| ≤ K) (hk' : |a| ≤ K) :
+    |Z P (X*(1+t)^s) - ((1-a)*Z P (X*(1+t₀)^s)+a*Z P (X*(1+t₁)^s))| ≤
+      (1+2*K)*error s ν X T := by
+  let f (u : ℝ) := Z P (X*(1+u)^s)
+  let d (u : ℝ) := f u - (Z P X - (Z P X-B P X)*s*u)
+  have hpos : 0 < X := by linarith
+  have hm (u : ℝ) (hu : u ∈ Set.Icc 0 T) : |d u| ≤ error s ν X T := by
+    have hu0 := hu.1
+    have huT := hu.2
+    have hT0 := hu0.trans huT
+    refine (row_fit hx hs hu0 (by nlinarith) hv hp).trans ?_
+    unfold error
+    gcongr
+  have hk0 : 0 ≤ K := (abs_nonneg _).trans hk
+  have h₀' := mul_le_mul hk (hm t₀ h₀) (abs_nonneg _) hk0
+  have h₁' := mul_le_mul hk' (hm t₁ h₁) (abs_nonneg _) hk0
+  rw [← abs_mul] at h₀' h₁'
+  change |f t - ((1-a)*f t₀+a*f t₁)| ≤ _
+  rw [show f t - ((1-a)*f t₀+a*f t₁) = d t - ((1-a)*d t₀+a*d t₁) by unfold d; rw [ht']; ring]
+  refine (abs_sub _ _).trans ((add_le_add (hm t ht)
+    ((abs_add_le _ _).trans (add_le_add h₀' h₁'))).trans ?_)
+  exact le_of_eq (by ring)
+
+#print axioms z_bound
+#print axioms pow_control
+#print axioms row_fit
+#print axioms bend
+end OrbBend30

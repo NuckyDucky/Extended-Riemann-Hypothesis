@@ -1,0 +1,50 @@
+
+noncomputable section
+namespace OrbMoment
+open Finset
+open scoped Classical
+set_option maxHeartbeats 1200000
+variable {ι : Type} [Fintype ι]
+
+/-- A weighted quadratic test on ideal transformed readings tolerates
+    independent perturbations of the two orientations. -/
+theorem support_from_moment (p m v : ι → ℂ) (w e : ι → ℝ) {R : ℝ}
+    (hw : ∀ i, 0 ≤ w i) (size : ∀ i, ‖v i‖ ≤ 2)
+    (plus : ∀ i, ‖w i • v i-p i‖ ≤ e i)
+    (minus : ∀ i, ‖-(w i • v i)-m i‖ ≤ e i)
+    (moment : ∀ f : StrongDual ℝ ℂ,
+      2*(R+∑ i, e i)*‖f‖^2 ≤ ∑ i, w i*(f (v i))^2)
+    (f : StrongDual ℝ ℂ) :
+    ‖f‖*R ≤ ∑ i : ι ⊕ ι, max 0 (f (Sum.elim p m i)) := by
+  by_cases h : f = 0
+  · simp [h]
+  have fp := norm_pos_iff.mpr h
+  have price (i : ι) : w i*|f (v i)| ≤ max 0 (f (p i)) + max 0 (f (m i)) + ‖f‖*e i := by
+    have hp := (le_abs_self _).trans ((f.le_opNorm (w i • v i - p i)).trans
+      (mul_le_mul_of_nonneg_left (plus i) fp.le))
+    have hm := (le_abs_self _).trans ((f.le_opNorm (-(w i • v i)-m i)).trans
+      (mul_le_mul_of_nonneg_left (minus i) fp.le))
+    rw [map_sub,map_smul,smul_eq_mul] at hp
+    rw [map_sub,map_neg,map_smul,smul_eq_mul] at hm
+    rcases le_total 0 (f (v i)) with a|a
+    · rw [abs_of_nonneg a]; linarith [le_max_right 0 (f (p i)),le_max_left 0 (f (m i))]
+    · rw [abs_of_nonpos a]; linarith [le_max_right 0 (f (m i)),le_max_left 0 (f (p i))]
+  have small (i : ι) : w i*(f (v i))^2 ≤ (2*‖f‖)*(w i*|f (v i)|) := by
+    have a : |f (v i)| ≤ ‖f‖*2 := (f.le_opNorm _).trans (mul_le_mul_of_nonneg_left (size i) fp.le)
+    have q := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right a (abs_nonneg (f (v i)))) (hw i)
+    rw [← sq,sq_abs] at q
+    linarith
+  have big := (moment f).trans (sum_le_sum (s:=univ) fun i _ => small i)
+  rw [← mul_sum] at big
+  have claim : (R+∑ i,e i)*‖f‖ ≤ ∑ i, w i*|f (v i)| := by
+    apply le_of_mul_le_mul_left _ (by positivity : 0 < 2*‖f‖)
+    linarith
+  have total := claim.trans (sum_le_sum (s:=univ) fun i _ => price i)
+  rw [sum_add_distrib,sum_add_distrib,← mul_sum] at total
+  rw [Fintype.sum_sum_type]
+  simp only [Sum.elim_inl,Sum.elim_inr]
+  linarith
+
+#print axioms support_from_moment
+end OrbMoment
+end

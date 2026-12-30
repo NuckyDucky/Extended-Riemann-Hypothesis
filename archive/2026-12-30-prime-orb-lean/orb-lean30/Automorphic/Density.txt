@@ -1,0 +1,64 @@
+namespace OrbPrefix
+open Measure VectorMeasure
+
+/-- Concrete dominated representation. Both real components have finite variation. -/
+abbrev control (ν : ComplexMeasure ℝ) := ν.re.totalVariation + ν.im.totalVariation
+abbrev density (ν : ComplexMeasure ℝ) := ν.rnDeriv (control ν)
+
+theorem density_meas (ν : ComplexMeasure ℝ) : Measurable (density ν) := by
+  have hh : density ν = fun x => (↑(ν.re.rnDeriv (control ν) x) : ℂ) +
+      ↑(ν.im.rnDeriv (control ν) x) * Complex.I := by
+    funext x
+    exact (Complex.re_add_im (density ν x)).symm
+  rw [hh]
+  have he := ν.re.measurable_rnDeriv (control ν)
+  have hi := ν.im.measurable_rnDeriv (control ν)
+  fun_prop
+
+theorem representation (ν : ComplexMeasure ℝ) :
+    (control ν).withDensityᵥ (density ν) = ν := by
+  have aux (s : SignedMeasure ℝ) (h : s.totalVariation ≪ control ν) :
+      (control ν).withDensityᵥ (s.rnDeriv (control ν)) = s := by
+    apply s.withDensityᵥ_rnDeriv_eq
+    rwa [SignedMeasure.absolutelyContinuous_ennreal_iff,
+      VectorMeasure.ennrealToMeasure_toENNRealVectorMeasure]
+  have hr := aux ν.re (Measure.AbsolutelyContinuous.rfl.add_right _)
+  have hi := aux ν.im (Measure.AbsolutelyContinuous.rfl.add_right' _)
+  ext1 i he
+  rw [withDensityᵥ_apply (ν.integrable_rnDeriv _) he]
+  apply Complex.ext
+  · rw [← RCLike.re_eq_complex_re, ← integral_re (ν.integrable_rnDeriv _).integrableOn,
+      RCLike.re_eq_complex_re]
+    change (∫ x in i, ν.re.rnDeriv (control ν) x ∂control ν) = ν.re i
+    rw [← withDensityᵥ_apply (ν.re.integrable_rnDeriv _) he,hr]
+  · rw [← RCLike.im_eq_complex_im, ← integral_im (ν.integrable_rnDeriv _).integrableOn,
+      RCLike.im_eq_complex_im]
+    change (∫ x in i, ν.im.rnDeriv (control ν) x ∂control ν) = ν.im i
+    rw [← withDensityᵥ_apply (ν.im.integrable_rnDeriv _) he,hi]
+
+def transform (ν : ComplexMeasure ℝ) (t : ℝ) :=
+  ∫ y, mode t y * density ν y ∂control ν
+def before (ν : ComplexMeasure ℝ) (s : ℝ) :=
+  ∫ y in Iic s, (↑(Real.exp (y-s)) : ℂ) * density ν y ∂control ν
+
+theorem complex_prefix (ν : ComplexMeasure ℝ) :
+    (control ν).withDensityᵥ (density ν) = ν ∧
+    (↑(∫ t : ℝ, ‖transform ν t‖^2 / (π*(1+t^2))) : ℂ) =
+      energy (control ν) (density ν) id ∧
+    energy (control ν) (density ν) id = ↑(2 * ∫ t, ‖before ν t‖^2 : ℝ) := by
+  have he : read (control ν) (density ν) id step = before ν := by
+    funext t
+    unfold before read
+    rw [← integral_indicator measurableSet_Iic]
+    apply integral_congr_ae
+    apply ae_of_all
+    intro x
+    by_cases hx : x ≤ t <;> simp [step,hx,indicator]
+  have hh := prefix_identity (control ν) (density ν) id (density_meas ν)
+    (ν.integrable_rnDeriv _) measurable_id
+  rw [he] at hh
+  refine ⟨representation ν,?_,hh.2⟩
+  simpa only [div_eq_mul_inv,weight,transform,read,id_eq] using hh.1
+#print axioms representation
+#print axioms complex_prefix
+end OrbPrefix

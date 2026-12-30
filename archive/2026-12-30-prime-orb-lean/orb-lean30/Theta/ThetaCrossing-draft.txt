@@ -1,0 +1,59 @@
+import Mathlib.Analysis.Analytic.Order
+import Mathlib.Topology.Order.IsLUB
+import Mathlib.Tactic.Linarith
+
+/-! The odd-order argument in Proposition B.1 does not require a simple zero. -/
+open Set Filter Topology
+namespace OrbTheta30
+
+/-- At the last boundary point of the negative region, analyticity forces
+finite order. The sign on the right rules out every even order. -/
+theorem odd_crossing {a b : ℝ} {f : ℝ → ℝ} (hab : a < b)
+    (hf : AnalyticOnNhd ℝ f (Icc a b)) (ha : f a < 0) (hb : 0 < f b) :
+    ∃ c ∈ Ioo a b, f c = 0 ∧ analyticOrderAt f c ≠ ⊤ ∧ Odd (analyticOrderNatAt f c) := by
+  let S := {x | x ∈ Icc a b ∧ f x < 0}
+  have h₀ : a ∈ S := ⟨⟨le_rfl, hab.le⟩, ha⟩
+  have hn : S.Nonempty := ⟨a,h₀⟩
+  let c := sSup S
+  have hsup : IsLUB S c := isLUB_csSup hn ⟨b,fun _ hx => hx.1.2⟩
+  have hac : a ≤ c := hsup.1 h₀
+  have hcb : c ≤ b := hsup.2 (show b ∈ upperBounds S from fun _ hx => hx.1.2)
+  have hc := hf c ⟨hac,hcb⟩
+  have neg : ∃ᶠ x in 𝓝 c, f x < 0 :=
+    (mem_closure_iff_frequently.mp (hsup.mem_closure hn)).mono fun _ hx => hx.2
+  have hle : f c ≤ 0 := by
+    by_contra! h
+    obtain ⟨x,hx,hx'⟩ := (neg.and_eventually (hc.continuousAt.eventually (lt_mem_nhds h))).exists
+    exact lt_asymm hx hx'
+  have hright : c < b := hcb.lt_of_ne (by intro h; rw [h] at hle; exact hb.not_ge hle)
+  have right : ∀ᶠ x in 𝓝[>] c, 0 ≤ f x := by
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hright)]
+      with x (hx : c < x) (hx' : x < b)
+    exact le_of_not_gt fun h => hx.not_ge (hsup.1 (show x ∈ S from
+      ⟨⟨hac.trans hx.le, hx'.le⟩,h⟩))
+  have hz : f c = 0 := by
+    refine hle.antisymm (le_of_not_gt fun h => ?_)
+    obtain ⟨x,hx,hx'⟩ := (right.and ((hc.continuousAt.eventually
+      (gt_mem_nhds h)).filter_mono nhdsWithin_le_nhds)).exists
+    exact hx.not_gt hx'
+  have hfin : analyticOrderAt f c ≠ ⊤ := by
+    intro h
+    obtain ⟨x,hx,hx'⟩ := (neg.and_eventually (analyticOrderAt_eq_top.mp h)).exists
+    exact hx.ne hx'
+  refine ⟨c,⟨hac.lt_of_ne (fun h => ha.ne (h.symm ▸ hz)),hright⟩,hz,hfin,?_⟩
+  obtain ⟨g,hg,hg₀,he⟩ := (hc.analyticOrderNatAt_eq_iff hfin).mp rfl
+  simp only [smul_eq_mul] at he
+  apply Nat.not_even_iff_odd.mp
+  intro heven
+  rcases lt_or_gt_of_ne hg₀ with hn'|hp
+  · have hgg := hg.continuousAt.eventually (gt_mem_nhds hn')
+    have hpair := (he.and hgg).filter_mono (nhdsWithin_le_nhds (s := Ioi c))
+    obtain ⟨x,hx,hx',hfx,hgx⟩ := (right.and ((show ∀ᶠ x in 𝓝[>] c, c < x from self_mem_nhdsWithin).and hpair)).exists
+    exact hx.not_gt (hfx.symm ▸ mul_neg_of_pos_of_neg (pow_pos (sub_pos.mpr hx') _) hgx)
+  · obtain ⟨x,hx,hfx,hgx⟩ :=
+      (neg.and_eventually (he.and (hg.continuousAt.eventually (lt_mem_nhds hp)))).exists
+    rw [hfx] at hx
+    exact hx.not_ge (mul_nonneg (heven.pow_nonneg _) (le_of_lt hgx))
+
+#print axioms odd_crossing
+end OrbTheta30

@@ -1,0 +1,87 @@
+namespace OrbFamily
+open Real MeasureTheory Filter Set OrbPrefix OrbTilt OrbSmooth FixedMix
+open scoped Topology
+set_option maxHeartbeats 950000
+
+def windowed (a : ℝ → ℂ) (n : ℕ) (y : ℝ) := (↑(g 0 (n+2) y):ℂ)*a y
+def cap (C : ℝ) := Real.sqrt 96 * (2*Real.exp 2^2*((2*Real.exp 1+1)*(2*C)))
+def scale (C : ℝ) := Real.sqrt (2*cap C)
+
+theorem cauchy_norm (F : ℝ → ℂ) (s : Signal) (he : s =ᵐ[cauchy] F) :
+    ‖s‖^2 = ∫ t, ‖F t‖^2 * weight t := by
+  rw [←real_inner_self_eq_norm_sq,L2.inner_def]
+  simp_rw [real_inner_self_eq_norm_sq]
+  have h : (∫ t, ‖s t‖^2 ∂cauchy) = ∫ t, ‖F t‖^2 ∂cauchy := by
+    apply integral_congr_ae
+    filter_upwards [he] with t ht
+    rw [ht]
+  rw [h]
+  unfold cauchy
+  rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)
+    (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro t
+  change (ENNReal.ofReal ((Real.pi*(1+t^2))⁻¹)).toReal • ‖F t‖^2 = _
+  rw [ENNReal.toReal_ofReal (by positivity),smul_eq_mul,mul_comm,weight]
+
+theorem divide_read (μ : Measure ℝ) (a : ℝ → ℂ) (b : ℝ) (n : ℕ) (t : ℝ) :
+    OrbPrefix.read μ (normed a b n) id mode t =
+      OrbPrefix.read μ (windowed a n) id mode t / ↑(h b^(n+3)) := by
+  unfold OrbPrefix.read
+  rw [←integral_div]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro y
+  dsimp only [normed,windowed]
+  push_cast
+  ring
+
+theorem uniform_norm (μ : Measure ℝ) [SFinite μ] (a : ℝ → ℂ)
+    (ha : Measurable a) (hi : ∀ t, IntegrableOn a (Iic t) μ) (hz : ∀ x, x < 0 → a x = 0)
+    (b : ℝ) (hb : 0 ≤ b) (hu : b ≤ 1/2) (n : ℕ) (C : ℝ) (hc : 0 ≤ C)
+    (hl : UnitLocal (Y μ a b) C)
+    (s : Signal) (he : s =ᵐ[cauchy] OrbPrefix.read μ (windowed a n) id mode) :
+    ‖s‖ ≤ scale C / (↑(n+3:ℕ):ℝ)^(1/4:ℝ) * boxH b^(n+3) := by
+  have hp : 0 < h b := zero_lt_one.trans_le (h_one b hb)
+  have hw := smoothing_unit μ a ha hi hz b hb hu n C hc hl
+  have he' : boxH b = h b := rfl
+  rw [he']
+  apply from_square (N:=n+3) (C:=cap C) (by omega) hp (by unfold cap;positivity)
+  rw [div_pow,cauchy_norm _ _ he,← integral_div]
+  simp_rw [divide_read,norm_div,Complex.norm_real,Real.norm_eq_abs,
+    abs_of_pos (pow_pos hp (n+3)),div_pow,div_mul_eq_mul_div] at hw
+  refine hw.trans_eq ?_
+  unfold fmax cap
+  rw [show (↑(n+3:ℕ):ℝ)-1=↑(n+2:ℕ) by push_cast;ring]
+  ring
+#print axioms uniform_norm
+
+/-- One coefficient sequence for all stages of the normalized windowed
+family. The density a j includes the factor 1/M_j. Empty slots in a
+finite family may be padded by zero signals at displacement zero. -/
+theorem simultaneous (F : ℕ → Finset ℕ) (Z : ℕ → ℕ → Signal)
+    (μ : ℕ → Measure ℝ) [∀ j, SFinite (μ j)] (a : ℕ → ℝ → ℂ)
+    (b : ℕ → ℝ) (B C : ℝ)
+    (hF : ∀ j, (∀ᶠ n in atTop, j ∈ F n) ∨ ∀ n, Z n j = 0)
+    (hs : IsLUB (Set.range b) B) (hc : 0 ≤ C) (hb : ∀ j, 0 ≤ b j) (hu : ∀ j, b j ≤ 1/2)
+    (ha : ∀ j, Measurable (a j)) (hi : ∀ j t, IntegrableOn (a j) (Iic t) (μ j))
+    (hz : ∀ j x, x < 0 → a j x = 0)
+    (he : ∀ n j, Z (n+3) j =ᵐ[cauchy] OrbPrefix.read (μ j) (windowed (a j) n) id mode)
+    (hl : ∀ j, UnitLocal (Y (μ j) (a j) (b j)) C)
+    (hr : ∀ j, Tendsto (rate (fun n => ‖Z n j‖)) atTop (𝓝 (Real.log (boxH (b j))))) :
+    ∃ u : ℕ → ℝ, (∀ j, u j ∈ Icc (1:ℝ) 2) ∧
+    Tendsto (rate (fun n => S (F n) (Z n))) atTop (𝓝 (Real.log (boxH B))) ∧
+    Tendsto (rate (fun n => V (F n) (Z n))) atTop (𝓝 (Real.log (boxH B))) ∧
+    Tendsto (rate (fun n => FixedMix.R (F n) (Z n) u)) atTop (𝓝 (Real.log (boxH B))) ∧
+    (B = 0 → ∀ᶠ n in atTop,
+      S (F n) (Z n) ≤ scale C / (n:ℝ)^(1/4:ℝ) ∧
+      V (F n) (Z n) ≤ 2*scale C / (n:ℝ)^(1/4:ℝ) ∧
+      FixedMix.R (F n) (Z n) u ≤ 4*scale C / (n:ℝ)^(1/4:ℝ)) := by
+  refine box_family F Z b B (scale C) hF hs (Real.sqrt_nonneg _) hb hr ?_
+  filter_upwards [eventually_ge_atTop 3] with n hn
+  intro j _
+  obtain ⟨k,rfl⟩ : ∃ k, n = k+3 := ⟨n-3,by omega⟩
+  exact uniform_norm _ _ (ha j) (hi j) (hz j) _ (hb j) (hu j) k C hc (hl j) _ (he k j)
+#print axioms simultaneous
+end OrbFamily

@@ -1,0 +1,188 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:54:9: error: don't know how to synthesize implicit argument `b`
+  @le_trans ℝ Real.instPreorder (g * H w x (s ∩ t) * (a - b) ^ 2)
+    ((1 + g) * (g * loss w x y (s ∩ ?m.127) a + loss w x y (?m.136 ∩ t) b))
+    ((1 + g) * (g * loss w x y s a + loss w x y t b)) ?m.96
+    (mul_le_mul_of_nonneg_left
+      (add_le_add (mul_le_mul_of_nonneg_left (mono (s ∩ ?m.127) s inter_subset_left a) (LT.lt.le hg))
+        (mono (?m.136 ∩ t) t inter_subset_right b))
+      (le_of_lt
+        (add_pos'
+          (Mathlib.Meta.Positivity.pos_of_isNat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one)
+            (Eq.refl (Nat.ble 1 1)))
+          hg)))
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ ℝ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:54:22: error: don't know how to synthesize implicit argument `b`
+  @mul_le_mul_of_nonneg_left ℝ Real.instMul Real.instZero Real.instPreorder (1 + g)
+    (g * loss w x y (s ∩ ?m.127) a + loss w x y (?m.136 ∩ t) b) (g * loss w x y s a + loss w x y t b)
+    Real.instIsOrderedRing.toPosMulMono
+    (add_le_add (mul_le_mul_of_nonneg_left (mono (s ∩ ?m.127) s inter_subset_left a) (LT.lt.le hg))
+      (mono (?m.136 ∩ t) t inter_subset_right b))
+    (le_of_lt
+      (add_pos'
+        (Mathlib.Meta.Positivity.pos_of_isNat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one) (Eq.refl (Nat.ble 1 1)))
+        hg))
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ ℝ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:55:5: error: don't know how to synthesize implicit argument `c`
+  @add_le_add ℝ (g * loss w x y (s ∩ ?m.127) a) (g * loss w x y s a) (loss w x y (?m.136 ∩ t) b) (loss w x y t b)
+    Real.instAdd Real.instPreorder IsOrderedAddMonoid.toAddLeftMono IsOrderedAddMonoid.toAddRightMono
+    (mul_le_mul_of_nonneg_left (mono (s ∩ ?m.127) s inter_subset_left a) (LT.lt.le hg))
+    (mono (?m.136 ∩ t) t inter_subset_right b)
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ ℝ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:55:5: error: don't know how to synthesize implicit argument `a`
+  @add_le_add ℝ (g * loss w x y (s ∩ ?m.127) a) (g * loss w x y s a) (loss w x y (?m.136 ∩ t) b) (loss w x y t b)
+    Real.instAdd Real.instPreorder IsOrderedAddMonoid.toAddLeftMono IsOrderedAddMonoid.toAddRightMono
+    (mul_le_mul_of_nonneg_left (mono (s ∩ ?m.127) s inter_subset_left a) (LT.lt.le hg))
+    (mono (?m.136 ∩ t) t inter_subset_right b)
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ ℝ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:56:16: error: don't know how to synthesize implicit argument `s₁`
+  @inter_subset_right ι inst✝ ?m.136 t
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ Finset ι
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:56:12: error: don't know how to synthesize placeholder for argument `u`
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ Finset ι
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:55:17: error: don't know how to synthesize implicit argument `b`
+  @mul_le_mul_of_nonneg_left ℝ Real.instMul Real.instZero Real.instPreorder g (loss w x y (s ∩ ?m.127) a)
+    (loss w x y s a) Real.instIsOrderedRing.toPosMulMono (mono (s ∩ ?m.127) s inter_subset_left a) (LT.lt.le hg)
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ ℝ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:55:53: error: don't know how to synthesize implicit argument `s₂`
+  @inter_subset_left ι inst✝ s ?m.127
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ Finset ι
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:55:49: error: don't know how to synthesize placeholder for argument `u`
+context:
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ Finset ι
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:50:49: error: unsolved goals
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s t : Finset ι
+a b g : ℝ
+hg : 0 < g
+mono : ∀ (u v : Finset ι), u ⊆ v → ∀ (c : ℝ), loss w x y u c ≤ loss w x y v c
+⊢ g * H w x (s ∩ t) * (a - b) ^ 2 ≤ (1 + g) * (g * loss w x y s a + loss w x y t b)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:80:21: error(lean.unknownIdentifier): Unknown constant `Real.sqrt_lt_one.mpr`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:110:16: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  d ?j ^ 2
+in the target expression
+  (1 + g) ^ 2 * √(B (j + 1) / (η * H w x (s (j + 1)))) ^ 2 ≤ (d j * r) ^ 2
+
+ι : Type u_1
+inst✝ : DecidableEq ι
+w x y : ι → ℝ
+hw : ∀ (i : ι), 0 ≤ w i
+s : ℕ → Finset ι
+B : ℕ → ℝ
+η γ l : ℝ
+he : 0 < η
+hg : 0 < γ
+hl : γ < l
+hm : ∀ (j : ℕ), 0 < H w x (s j)
+hi : ∀ (j : ℕ), η * H w x (s j) ≤ H w x (s j ∩ s (j + 1))
+hinc : ∀ (j : ℕ), l * H w x (s j) ≤ H w x (s (j + 1))
+hb : ∀ (j : ℕ), 0 < B j
+hdec : ∀ (j : ℕ), B (j + 1) ≤ γ * B j
+hv : ∀ (j : ℕ), loss w x y (s j) (fit w x y (s j)) ≤ B j
+g : ℝ := √γ
+r : ℝ := √(γ / l)
+b : ℕ → ℝ := fun j => fit w x y (s j)
+d : ℕ → ℝ := fun j => (1 + g) * √(B j / (η * H w x (s j)))
+hl0 : 0 < l
+g0 : 0 < g
+g2 : g ^ 2 = γ
+r0 : 0 < r
+r1 : r < 1
+r2 : r ^ 2 = γ / l
+d0 : ∀ (j : ℕ), 0 < d j
+d2 : ∀ (j : ℕ), d j ^ 2 = (1 + g) ^ 2 * (B j / (η * H w x (s j)))
+step : ∀ (j : ℕ), dist (b j) (b (j + 1)) ≤ d j
+j : ℕ
+hp : 0 < H w x (s j)
+hq : 0 < H w x (s (j + 1))
+⊢ (1 + g) ^ 2 * √(B (j + 1) / (η * H w x (s (j + 1)))) ^ 2 ≤ (d j * r) ^ 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Chain.lean:124:33: error: No goals to be solved
+'OrbChain30.geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbChain30.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbChain30.overlap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbChain30.chain' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1 Lean check failed

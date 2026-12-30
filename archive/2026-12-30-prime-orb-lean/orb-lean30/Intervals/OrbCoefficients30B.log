@@ -1,0 +1,74 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbCoefficients30.lean:84:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ image Subtype.val ?m.281, ?m.279 x
+in the target expression
+  ∑ p ∈ A, d ↑p / ↑↑p = ∑ n ∈ image (fun p => ↑p) A, d n / ↑n
+
+d : ℕ → ℝ
+N : ℕ
+hd : covers d N
+y c : ℝ
+hc : 0 ≤ c
+hn : N ≤ ⌈rexp y⌉₊
+A : Finset OrbArithmetic.Sharp.Prime := lower (y + c) \ lower y
+eq : ∑ p ∈ A, TurnMean.turn p = cut TurnMean.turn (y + c) - cut TurnMean.turn y
+sub : ∀ p ∈ A, ↑p ∈ Icc ⌈rexp y⌉₊ ⌊rexp (y + c)⌋₊
+⊢ ∑ p ∈ A, d ↑p / ↑↑p = ∑ n ∈ image (fun p => ↑p) A, d n / ↑n
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    p
+  has type
+    OrbArithmetic.Sharp.Prime
+  but is expected to have type
+    { p // Nat.Prime p }
+  in the application
+    ↑p
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbCoefficients30.lean:183:12: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbCoefficients30.lean:190:9: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbCoefficients30.lean:209:35: error: unexpected identifier; expected ')'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbCoefficients30.lean:203:65: error: unsolved goals
+case pos
+p : Nat.Primes
+ep : coeff ↑p = localValue (↑p) 1
+hp : 0 < ↑↑p
+h✝ : ¬↑p = 23 ∧ Sextic.tag23 ↑p = 2 ∧ ¬3 ∣ 1
+⊢ 6 * (1 / 2 * ((↑↑p - 1) / ↑↑p ^ 2 * log ↑↑p)) = (1 - 1 / ↑↑p) * (3 * log ↑↑p / ↑↑p)
+
+case neg
+p : Nat.Primes
+hne : ¬↑p = 23
+ep : coeff ↑p = localValue (↑p) 1
+hp : 0 < ↑↑p
+h✝¹ : Sextic.tag23 ↑p = 2
+h✝ : ¬¬3 ∣ 1
+⊢ 6 * (1 / 2 * ((↑↑p - 1) / ↑↑p ^ 2 * log ↑↑p)) = (1 - 1 / ↑↑p) * (0 / ↑↑p)
+
+case neg
+p : Nat.Primes
+hne : ¬↑p = 23
+ep : coeff ↑p = localValue (↑p) 1
+hp : 0 < ↑↑p
+h✝¹ : ¬Sextic.tag23 ↑p = 2
+h✝ : ¬(False ∧ ¬3 ∣ 1)
+⊢ 6 * (0 * ((↑↑p - 1) / ↑↑p ^ 2 * log ↑↑p)) = (1 - 1 / ↑↑p) * (0 / ↑↑p)
+'PrimeOrb.Continuous.D_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.partial_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.primes_below_closed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.closed_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.below_ceil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.upper_of_prefix' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.coeff_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.coeff_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.coeff_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.prime_identity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.coeff_covers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Lean check failed

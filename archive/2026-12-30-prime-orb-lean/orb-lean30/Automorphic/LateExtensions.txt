@@ -1,0 +1,219 @@
+
+namespace OrbBlock
+open Filter Topology
+/-- A fixed pole configuration and a separated allowed-root region.
+The first h entries of a minimizing block suffice. Error allowance includes
+both the analytic remainder and arithmetic coefficient replacement. -/
+def PoleInput (B : ℕ → ℝ) (x : ℝ) : Prop :=
+  ∃ (h : ℕ) (ξ ν : Fin h → ℂ) (i : Fin h) (δ a b y : ℝ),
+    Function.Injective ξ ∧ ν i ≠ 0 ∧ ‖ξ i‖⁻¹ = x ∧
+    0 < δ ∧ 0 < a ∧ 0 < b ∧ 0 < y ∧ y < x ∧
+    ∀ᶠ m in atTop, ∃ (z : Fin m → ℂ) (read : ℕ → ℂ),
+      (∀ r, δ ≤ ‖ξ i - z r‖) ∧
+      (∀ k < h, ‖read (m^2+k)‖ ≤ B m) ∧
+      (∀ k < h, ‖read (m^2+k) + poles ξ ν z (m^2+k)‖ ≤ growthTerm a b y m)
+
+def OuterInput (B : ℕ → ℝ) (x : ℝ) : Prop :=
+  ∀ z > x, ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n in atTop, 1+B n ≤ growthTerm a b z n
+
+theorem rate_of_poles {ρ : ℝ} (hr : 0 < ρ) (hle : ρ ≤ 1) (B : ℕ → ℝ)
+    (hB : ∀ n, 0 ≤ B n) (upper : OuterInput B ρ⁻¹)
+    (lower : ρ < 1 → PoleInput B ρ⁻¹) :
+    Tendsto (rate B) atTop (𝓝 (-Real.log ρ)) := by
+  rw [← Real.log_inv]
+  refine block_rate ((one_le_inv₀ hr).mpr hle) B hB upper ?_
+  intro h
+  obtain ⟨d,ξ,ν,i,δ,a,b,y,hξ,hi,hnorm,hδ,ha,hb,hy,gap,hm⟩ :=
+    lower ((one_lt_inv₀ hr).mp h)
+  obtain ⟨c,hc,cf⟩ := residue_floor hξ ν i hi
+  refine ⟨c*ρ⁻¹,δ,a,b,y,by positivity,hδ,ha,hb,hy,gap,?_⟩
+  filter_upwards [hm] with m e
+  obtain ⟨z,read,sep,hm,he⟩ := e
+  have bound := cf z (m^2) δ (B m) (growthTerm a b y m) read hδ.le sep hm he
+  rw [hnorm,pow_succ] at bound
+  unfold growthTerm at *
+  linarith only [bound]
+
+#print axioms rate_of_poles
+end OrbBlock
+
+namespace OrbBlock
+open Filter Real Topology
+
+/-- Arbitrarily late small blocks at every positive tolerance detect radius one. -/
+theorem late_iff {ρ : ℝ} (hr : 0 < ρ) (hle : ρ ≤ 1) (B : ℕ → ℝ)
+    (hB : ∀ n, 0 ≤ B n) (h : Tendsto (rate B) atTop (𝓝 (-Real.log ρ))) :
+    ρ = 1 ↔ ∀ η : ℝ, 0 < η → ∃ᶠ n : ℕ in atTop, B n ≤ Real.exp (η*(n:ℝ)^2) := by
+  constructor
+  · intro e η hη
+    rw [e,Real.log_one,neg_zero] at h
+    apply Eventually.frequently
+    filter_upwards [h.eventually (gt_mem_nhds hη),eventually_gt_atTop (0:ℕ)] with n hn hp
+    have he := (div_lt_iff₀ (show 0 < (n:ℝ)^2 by positivity)).mp hn
+    have hb := (Real.log_lt_iff_lt_exp (show 0 < 1+B n by linarith [hB n])).mp he
+    linarith
+  · intro late
+    by_contra hn
+    have pos : 0 < -Real.log ρ := neg_pos.mpr (Real.log_neg hr (lt_of_le_of_ne hle hn))
+    let η := -Real.log ρ / 3
+    have hη : 0 < η := by unfold η; linarith
+    have ev := h.eventually (lt_mem_nhds (show 2*η < -Real.log ρ by unfold η; linarith))
+    have dom := dominates (show (0:ℝ)<2 by norm_num) zero_lt_one (Real.exp_pos η)
+      zero_lt_one zero_lt_one (Real.exp_lt_exp.mpr (show η < 2*η by linarith))
+    obtain ⟨n,hsmall,hbig,hgap,hp⟩ :=
+      ((late η hη).and_eventually (ev.and (dom.and (eventually_gt_atTop (0:ℕ))))).exists
+    have gap : 2*Real.exp (η*(n:ℝ)^2) < Real.exp (2*η*(n:ℝ)^2) := by
+      simpa only [growthTerm,one_pow,mul_one,one_mul,← Real.exp_mul_natCast,Nat.cast_pow] using hgap
+    have floor : 1 ≤ Real.exp (η*(n:ℝ)^2) := Real.one_le_exp (by positivity)
+    have e := (lt_div_iff₀ (show 0 < (n:ℝ)^2 by positivity)).mp hbig
+    have q := (Real.lt_log_iff_exp_lt (show 0 < 1+B n by linarith [hB n])).mp e
+    linarith
+
+#print axioms late_iff
+end OrbBlock
+
+namespace OrbPaired
+open Polynomial
+
+/-- The power sums of two roots with sum T and product 1+T² in characteristic 2. -/
+def powerSum : ℕ → Polynomial F
+  | 0 => 0
+  | 1 => X
+  | n+2 => X*powerSum (n+1) - (1+X^2)*powerSum n
+
+theorem powerSum_eval (n : ℕ) :
+    (powerSum n).eval 0 = 0 ∧ (powerSum (n+1)).eval 0 = 0 ∧
+    (powerSum (n+1)).eval 1 = 1 := by
+  induction n with
+  | zero => simp [powerSum]
+  | succ n ih =>
+    have e : (1:F)+1 = 0 := by decide
+    rw [powerSum (n+2)]
+    simp [ih.1,ih.2.1,ih.2.2,e]
+
+theorem roots {R : Type*} [CommRing R] (φ : Polynomial F →+* R)
+    {a b : R} (hs : φ X = a+b) (hp : φ (1+X^2) = a*b) (k : ℕ) :
+    φ (powerSum k) = a^k+b^k := by
+  have two : (1:R)+1=0 := by
+    have e : (1:F)+1=0 := by decide
+    simpa using congrArg (φ.comp C) e
+  have aux (j : ℕ) :
+      φ (powerSum j) = a^j+b^j ∧ φ (powerSum (j+1)) = a^(j+1)+b^(j+1) := by
+    induction j with
+    | zero => simp [powerSum,two,hs]
+    | succ j ih =>
+      refine ⟨ih.2,?_⟩
+      rw [powerSum (j+2),map_sub,map_mul,map_mul,hs,hp,ih.1,ih.2]
+      ring
+  exact (aux k).1
+
+theorem word_image {R : Type*} [CommRing R] (φ : Polynomial F →+* R)
+    (c d z t : R) (hs : φ X = c*z+d*t+(c*t+d*z))
+    (hp : φ (1+X^2) = (c*z+d*t)*(c*t+d*z)) (s : List Bool) (hne : s ≠ []) :
+    let j := min (s.count true) (s.count false)
+    (word c d z t s).trace + (word c d t z s).trace =
+      φ ((1+X^2)^j * powerSum (s.length-2*j)) := by
+  rw [paired c d z t s hne]
+  dsimp only
+  rw [map_mul,map_pow,hp,roots φ hs hp]
+
+/-- A balanced row divided by two has the indicated signed trace at zero. -/
+def atZero : ℕ → ℤ
+  | 0 => 2
+  | 1 => -1
+  | n+2 => -atZero (n+1) - 4*atZero n
+
+theorem odd_atZero (n : ℕ) : ((atZero (n+1) : ℤ) : F) = 1 := by
+  have h4 : (4:F) = 0 := by decide
+  have hm : (-1:F) = 1 := by decide
+  induction n with
+  | zero => simpa [atZero] using hm
+  | succ n ih =>
+    rw [atZero (n+2),Int.cast_sub,Int.cast_neg,Int.cast_mul,ih]
+    norm_num [h4,hm]
+
+/-- Sufficient arithmetic data for rational independence. The first branch
+handles a divided balanced row. All others use their minority count j. -/
+theorem independence {n : ℕ} (r : Fin n → ℕ) (hr : StrictMono r) (P : Fin n → Polynomial ℤ)
+    (h : ∀ i, (r i = 0 ∧ ∃ k, (P i).eval 0 = (-1)^(k+2)*atZero (k+1)) ∨
+      ∃ j k, r i = j+1 ∧ (P i).map (Int.castRingHom F) =
+        (1+X^2)^j * powerSum (k+1)) :
+    LinearIndependent ℚ (fun i => (P i).map (Int.castRingHom ℚ)) := by
+  apply minority_independent r hr
+  intro i
+  rcases h i with ⟨hi,k,hk⟩|⟨j,k,hi,hk⟩
+  · refine Or.inl ⟨hi,?_⟩
+    rw [coeff_zero_eq_eval_zero,eval_zero_map,hk]
+    have hm : (-1:F) = 1 := by decide
+    simp [hm,odd_atZero]
+  · refine Or.inr ⟨j,powerSum (k+1),hi,hk,(powerSum_eval k).2.2,?_⟩
+    rw [hk,coeff_zero_eq_eval_zero,eval_mul,(powerSum_eval k).2.1,mul_zero]
+
+#print axioms word_image
+#print axioms odd_atZero
+#print axioms independence
+end OrbPaired
+
+namespace OrbBlock
+open PowerSeries Finset
+abbrev Series := PowerSeries ℂ
+def filtered (z : ℕ → ℂ) (A : Series) (m k : ℕ) :=
+  coeff (k+m) (A * ∏ i ∈ range m, (X - C (z i)))
+
+theorem filtered_step (z : ℕ → ℂ) (A : Series) (m k : ℕ) :
+    filtered z A (m+1) k = filtered z A m k - filtered z A m (k+1)*z m := by
+  have h (p : Series) (n : ℕ) : coeff (n+1) (p*X) = coeff n p := by simp
+  unfold filtered
+  rw [prod_range_succ,←mul_assoc,mul_sub,map_sub,coeff_mul_C,
+    show k+(m+1)=k+m+1 by omega,h,show k+1+m=k+m+1 by omega]
+
+theorem one_step {a b z : ℂ} {x : ℝ} (ha : ‖a‖ ≤ x) (hb : ‖b‖ ≤ x) (hz : ‖z‖ ≤ 1) :
+    ‖a-b*z‖ ≤ 2*x := by
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul]
+  linarith [mul_le_of_le_one_right (norm_nonneg b) hz]
+
+theorem filtered_bound (z : ℕ → ℂ) (A : Series) (m k : ℕ) (H : ℝ)
+    (hz : ∀ i < m, ‖z i‖ ≤ 1) (ha : ∀ i, k ≤ i → i ≤ k+m → ‖coeff i A‖ ≤ H) :
+    ‖filtered z A m k‖ ≤ 2^m*H := by
+  induction m generalizing k with
+  | zero => simpa [filtered] using ha k le_rfl le_rfl
+  | succ m ih =>
+    rw [filtered_step,pow_succ',mul_assoc]
+    apply one_step _ _ (hz _ le_rfl)
+    · exact ih _ (fun i hi => hz i (by omega)) (fun i lo up => ha i lo (by omega))
+    · exact ih _ (fun i hi => hz i (by omega)) (fun i lo up => ha i (by omega) (by omega))
+
+/-- Finite mesh and simultaneous data perturbation with the sharp m·2^(m-1)
+factor. Only coefficients in the actual band [k,k+m] enter. -/
+theorem perturb (z w : ℕ → ℂ) (A B : Series) (m k : ℕ) (H ε δ : ℝ)
+    (hz : ∀ i < m, ‖z i‖ ≤ 1) (hw : ∀ i < m, ‖w i‖ ≤ 1)
+    (hd : ∀ i < m, ‖w i - z i‖ ≤ δ)
+    (ha : ∀ i, k ≤ i → i ≤ k+m → ‖coeff i B‖ ≤ H)
+    (he : ∀ i, k ≤ i → i ≤ k+m → ‖coeff i A-coeff i B‖ ≤ ε) :
+    ‖filtered z A m k - filtered w B m k‖ ≤ 2^m*(ε + m*H*δ/2) := by
+  induction m generalizing k with
+  | zero => simpa [filtered] using he k le_rfl le_rfl
+  | succ m ih =>
+    have hz' : ∀ i < m, ‖z i‖ ≤ 1 := fun i hi => hz i (by omega)
+    have hw' : ∀ i < m, ‖w i‖ ≤ 1 := fun i hi => hw i (by omega)
+    have hd' : ∀ i < m, ‖w i-z i‖ ≤ δ := fun i hi => hd i (by omega)
+    have e₁ := ih k hz' hw' hd' (fun i lo up => ha i lo (by omega))
+      (fun i lo up => he i lo (by omega))
+    have e₂ := ih (k+1) hz' hw' hd' (fun i lo up => ha i (by omega) (by omega))
+      (fun i lo up => he i (by omega) (by omega))
+    have v := filtered_bound w B m (k+1) H hw' (fun i lo up => ha i (by omega) (by omega))
+    rw [filtered_step,filtered_step]
+    have eq (a b c d : ℂ) :
+        a-b*z m-(c-d*w m) = (a-c-(b-d)*z m)+d*(w m-z m) := by ring
+    rw [eq]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul,pow_succ]
+    push_cast
+    have t := one_step e₁ e₂ (hz m le_rfl)
+    have u := mul_le_mul v (hd m le_rfl) (norm_nonneg _) ((norm_nonneg _).trans v)
+    linarith only [t,u]
+
+#print axioms perturb
+end OrbBlock
+

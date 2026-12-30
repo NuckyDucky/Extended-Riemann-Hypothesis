@@ -1,0 +1,117 @@
+namespace OrbRows
+open Polynomial Matrix
+open OrbRowsAux (F atZero powerSum)
+def t0 : ℂ := (Real.sqrt 3 : ℝ)
+theorem t0sq : t0^2 = 3 := by
+  unfold t0
+  rw [← Complex.ofReal_pow,Real.sq_sqrt (by positivity)]
+  norm_num
+def U : M := !![0,-2;1,t0]
+theorem Utrace : U.trace = t0 := by simp [U,trace_fin_two]
+theorem Udet : U.det = 2 := by simp [U,det_fin_two]
+theorem Usq : (U^2).trace = -1 := by
+  simp [sq,U,trace_fin_two,Matrix.mul_apply,Fin.sum_univ_two]
+  linear_combination t0sq
+
+def atOrigin : Frame where
+  A b := if b then U else -U
+  t := 0
+  det b := by cases b <;> simp [U,det_fin_two]
+  sum := by simp
+  mul := by norm_num [Utrace,← sq,t0sq]
+  mix b d h := by
+    have ht : (U*U).trace = -1 := by rw [← sq,Usq]
+    cases b <;> cases d <;> norm_num [ht,Utrace] at h ⊢ <;> norm_num [← sq,t0sq]
+
+theorem atOriginVal (s : List Bool) (p : P) (q : ℕ)
+    (ht : s.count true = q) (hf : s.count false = q)
+    (h : ∀ x, -tr s x - tr s (swap x) = val x (p+p)) :
+    p.eval 0 = (-1)^(q+1)*atZero q := by
+  have hd : (U^2).det = 4 := by rw [det_pow,Udet];norm_num
+  have e := OrbRowsAux.balanced_zero U Usq hd s q ht hf
+  have a : tr s atOrigin = (OrbRowsAux.order U (-U) s).trace := rfl
+  have b : tr s (swap atOrigin) = (OrbRowsAux.order (-U) U s).trace := by
+    have hh : (swap atOrigin).A = (fun v : Bool => if v then -U else U) := by
+      funext v; cases v <;> rfl
+    simp [tr,prod,hh,OrbRowsAux.order]
+  have hv : val atOrigin p = (↑(p.eval 0) : ℂ) := by
+    change p.eval₂ (Int.castRingHom ℂ) 0 = _
+    rw [← eval_map,eval_zero_map]
+    <;> rfl
+  rw [← a,← b,h,map_add,hv] at e
+  have h2 : (↑(p.eval 0) : ℂ) = (-1:ℂ)^(q+1)*atZero q := by
+    linear_combination e
+  exact_mod_cast h2
+
+abbrev red := Int.castRingHom F
+theorem twoZ : (2 : Polynomial F) = 0 := by
+  simpa [map_ofNat] using congrArg (C : F →+* Polynomial F) (show (2:F) = 0 by decide)
+theorem negZ (p : Polynomial F) : -p = p := by
+  have h : p+p = 0 := by rw [←two_mul,twoZ,zero_mul]
+  exact neg_eq_of_add_eq_zero_left h
+theorem redD : D.map red = 1 + X^2 := by
+  unfold D
+  rw [Polynomial.map_sub,Polynomial.map_pow,Polynomial.map_X,show (3:P)=2+1 by norm_num,
+    Polynomial.map_add,Polynomial.map_one,show Polynomial.map red (2:P)=0 by
+      rw [← one_add_one_eq_two,Polynomial.map_add,Polynomial.map_one,one_add_one_eq_two,twoZ],
+    zero_add,sub_eq_add_neg,negZ,add_comm]
+theorem redLuc (n : ℕ) : (luc n).map red = powerSum n := by
+  induction n using Nat.twoStepInduction with
+  | zero => rw [luc,powerSum,←one_add_one_eq_two,Polynomial.map_add,Polynomial.map_one,
+      one_add_one_eq_two,twoZ]
+  | one => simp [luc,powerSum]
+  | more n h g => rw [luc,powerSum,Polynomial.map_sub,Polynomial.map_mul,Polynomial.map_mul,
+      redD,Polynomial.map_X,h,g]
+
+def minority (s : List Bool) := min (s.count true) (s.count false)
+def scaled (n j : ℕ) (p : P) := if 2*j=n then p+p else p
+def index (n j : ℕ) := if 2*j=n then 0 else j+1
+
+theorem count_length (s : List Bool) : s.count true + s.count false = s.length := by
+  induction s with
+  | nil => simp
+  | cons b l ih => cases b <;> simp <;> omega
+
+def Test (r : ℕ) (p : P) :=
+  (r = 0 ∧ ∃ k, p.eval 0 = (-1)^(k+2)*atZero (k+1)) ∨
+  ∃ j k, r = j+1 ∧ p.map red = (1+X^2)^j * powerSum (k+1)
+
+theorem normalize (s : List Bool) (n j : ℕ) (hn : 0<n) (hl : s.length=n) (hj : minority s=j) :
+    ∃ p, Shape n p ∧ Test (index n j) p ∧
+      ∀ x, -tr s x - tr s (swap x) = val x (scaled n j p) := by
+  have hc := (count_length s).trans hl
+  unfold minority at hj
+  obtain ⟨p,hp,h⟩ := rows s (by intro he; simp [he] at hl;omega)
+  rw [hl] at hp
+  unfold symmP at h
+  rw [hj,hc] at h
+  by_cases he : 2*j=n
+  · let q := p-D^j
+    have hq : Shape n q := by
+      apply hp.sub
+      simpa [he] using Shape.one.power j
+    have ha : ∀ x, -tr s x - tr s (swap x) = val x (q+q) := by
+      intro x
+      rw [h,←he,Nat.sub_self,luc]
+      congr 1
+      unfold q
+      ring
+    refine ⟨q,hq,Or.inl ⟨by simp [index,he], j-1,?_⟩,by simpa [scaled,he] using ha⟩
+    rw [show j-1+2=j+1 by omega,show j-1+1=j by omega]
+    exact atOriginVal s q j (by omega) (by omega) ha
+  · let q := -(D^j * luc (n-2*j)) + 2*p
+    have hq : Shape n q := by
+      unfold q
+      rw [two_mul]
+      refine Shape.add (Shape.neg ?_) (hp.add hp)
+      have hh := (lucShape (n-2*j)).power j
+      rwa [show 2*j+(n-2*j)=n by omega] at hh
+    refine ⟨q,hq,Or.inr ⟨j,n-2*j-1,by simp [index,he],?_⟩,by simpa [scaled,he,q] using h⟩
+    unfold q
+    rw [Polynomial.map_add,Polynomial.map_neg,Polynomial.map_mul,Polynomial.map_mul,
+      Polynomial.map_pow,redD,redLuc,negZ,show Polynomial.map red (2:P)=0 by
+        rw [← one_add_one_eq_two,Polynomial.map_add,Polynomial.map_one,one_add_one_eq_two,twoZ],
+      zero_mul,add_zero,show n-2*j-1+1=n-2*j by omega]
+#print axioms normalize
+end OrbRows
+

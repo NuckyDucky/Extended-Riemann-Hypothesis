@@ -1,0 +1,96 @@
+import OrbEndpoint
+namespace Orb30.TurnEstimate
+open Filter Real
+
+/-- Numerical part of the varying allowance. β=c²/d and B=4d+13.
+The first conclusion gives the nonnegative-slack condition from the
+regular length lower bound. The second absorbs the full endpoint price. -/
+theorem ordinary {C α β B : ℝ} (hα : 0 < α) (hβ : α < β) :
+    ∀ᶠ M : ℝ in atTop, ∀ b : ℝ, 1 ≤ b →
+      C * √(log M) + B ≤ β * log M ∧
+      (3/2 + 2/b^37) * exp (C * √(log M) + B) * M^(-β) ≤ M^(-α) := by
+  let δ := β - α
+  have hd : 0 < δ := sub_pos.mpr hβ
+  filter_upwards [eventually_ge_atTop (1:ℝ),tendsto_log_atTop.eventually
+    (eventually_ge_atTop ((C^2/δ + 2*B + 6)/δ))] with M hM hl
+  intro b hb
+  have h0 : 0 < M := by linarith
+  have hL := log_nonneg hM
+  have h1 : C^2/δ + 2*B + 6 ≤ log M * δ := (div_le_iff₀ hd).mp hl
+  have h2 : 2*C*√(log M) ≤ δ*log M + C^2/δ := by
+    rw [add_comm (δ*log M),← sub_le_iff_le_add,le_div_iff₀ hd]
+    nlinarith only [sq_nonneg (δ * √(log M) - C),
+      congrArg (fun t => δ^2*t) (sq_sqrt hL)]
+  have h3 : C * √(log M) + B + 3 ≤ (β-α)*log M := by
+    change _ ≤ δ*log M
+    linarith
+  constructor
+  · nlinarith
+  have hu : 3/2 + 2/b^37 ≤ exp 3 := by
+    have h4 : 1 ≤ b^37 := one_le_pow₀ hb
+    have h5 : 2/b^37 ≤ 2 := by rw [div_le_iff₀ (by linarith : 0 < b^37)];linarith
+    linarith [Real.add_one_le_exp (3:ℝ)]
+  refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hu (exp_pos _).le)
+    (Real.rpow_nonneg h0.le _)).trans ?_
+  rw [rpow_def_of_pos h0,rpow_def_of_pos h0,← exp_add,← exp_add,exp_le_exp]
+  linarith
+
+#print axioms ordinary
+end Orb30.TurnEstimate
+
+noncomputable section
+namespace PrimeOrb.Compare
+open Filter Real NumberField FieldTarget OrbArithmetic
+open OAI.NumberTheory.Transcendence.Tensor
+open OAI.NumberTheory.ExtendedRiemannHypothesis
+open Primes Activation Activation.High Activation.Extraction Activation.LowSensors
+open scoped Topology Classical
+set_option linter.concreteInstances false
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1250000
+variable {K : Type} [Field K] [NumberField K] {Q : DigitPrime K} {P : ScaleParams}
+variable {G : ColdPrice K} {J : ColdPrice (ZMod Q.q)} {C : ℕ} {E T : ℝ}
+open OrbArithmetic.Windows OrbArithmetic.Points
+attribute [local instance] Mask.law LocalData.envelope Sensors.law Gain.law readKnowledge
+variable {q d : ℕ} {s : Scale q P} {x : ℝ}
+
+variable [IsGalois ℚ K]
+theorem varying30 (Q : DigitPrime K) (P : ScaleParams) (C : ℕ) {A₀ α : ℝ}
+    (hA : 0 ≤ A₀) (hα : 0 < α) (hβ : α < P.c^2/(Module.finrank ℚ K:ℝ)) :
+    ∀ᶠ s in Scale.large Q.q P, ∀ g : Gal(K/ℚ), s.Excess g →
+      ∀ {A : Type} [Field A] [IsAlgClosed A] (H : ColdPrice A) (i : K →+* A),
+        H.ProductFormulaAt i →
+        ∀ (J : ColdPrice (ZMod Q.q)), IsReduction (H.global i) Q.res J →
+        ∀ {L : Type} [Finite L] [Nonempty L] {ι : Type} [Fintype ι] {n : ℕ} [NeZero n]
+          {V : View Plane L} {a : ι → Low Q L} {y : Fin n → L → 𝓞 K},
+          Admissible Q s C V a y →
+          (∀ j l, WidthLE (y j l) (s.m * Q.c + A₀ * √(log s.m))) →
+          gain (H.restrict i) J V a y ≤
+            (s.m:ℝ)^(-α) := by
+  let d := Module.finrank ℚ K
+  have hd : 0 < d := Module.finrank_pos
+  have m : Tendsto (fun s : Scale Q.q P => (s.m : ℝ)) (Scale.large Q.q P) atTop :=
+    Scale.tendsto_m_real
+  have late := m.eventually (Orb30.TurnEstimate.ordinary (C:=A₀) (B:=4*d+13) hα hβ)
+  filter_upwards [measured Q P C, late] with s ub size
+  intro g high A _ _ H i hPF J hred L _ _ ι _ n _ V a y adm narrow
+  have hb : (1:ℝ) ≤ s.b := by exact_mod_cast s.b_pos
+  obtain ⟨bound,finish⟩ := size s.b hb
+  have len := div_le_div_of_nonneg_right (length_lower s) (Nat.cast_nonneg d : (0:ℝ) ≤ _)
+  rw [mul_div_right_comm] at len
+  let F := A₀ * √(log s.m)
+  have he : 0 ≤ F := mul_nonneg hA (sqrt_nonneg _)
+  have hs : 0 ≤ slack s d F := by
+    unfold slack F d
+    unfold d at len bound
+    linarith only [bound,len]
+  refine (ub g high H i hPF J hred adm F he hs narrow).trans ((residual hd he s).trans ?_)
+  rw [← add_assoc (A₀ * √(log s.m))] at finish
+  refine le_trans ?_ finish
+  rw [mul_assoc]
+  exact mul_le_mul_of_nonneg_left (by_length s d F) (by positivity)
+
+#print axioms endpoint
+#print axioms varying30
+end PrimeOrb.Compare
+end

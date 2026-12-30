@@ -1,0 +1,591 @@
+import Mathlib.Algebra.Polynomial.Degree.Domain
+import Mathlib.Data.Nat.Choose.Sum
+
+namespace OrbTowers30.Direct
+open Finset PowerSeries Reversion
+variable {A : Type*} [CommRing A]
+
+def OddUnits (A : Type*) [CommRing A] := ∀ u : ℕ, ¬ 2 ∣ u → IsUnit (u:A)
+def Tau (a : A) (τ : ℕ → A) := τ 0 = 0 ∧ τ 1 = 0 ∧ ∀ n : ℕ, 1 ≤ n →
+  τ (n+1) = 2^n * a^(n-1) - (n:A) * τ n -
+      ∑ k ∈ Ico 2 n, (n.choose k : A) * τ k * τ (n-k+1)
+
+lemma lift_div (hu : OddUnits A) (k p : ℕ) (x : A) (hk : 0 < k)
+    (h : (2:A)^(multiplicity 2 k + p) ∣ x) :
+    ∃ z : A, (k:A) * z = x ∧ (2:A)^p ∣ z := by
+  obtain ⟨u,he⟩ := pow_multiplicity_dvd 2 k
+  have ho : ¬ 2 ∣ u := by
+    intro hd
+    have hf : FiniteMultiplicity 2 k := Nat.finiteMultiplicity_iff.mpr ⟨by decide,hk⟩
+    apply hf.not_pow_dvd_of_multiplicity_lt (Nat.lt_succ_self _)
+    rw [pow_succ]
+    exact dvd_trans (mul_dvd_mul_left _ hd) (dvd_of_eq he.symm)
+  obtain ⟨v,hv⟩ := (hu u ho).exists_right_inv
+  obtain ⟨y,hy⟩ := h
+  refine ⟨2^p * (v*y),?_,dvd_mul_right _ _⟩
+  have hx := congrArg (Nat.cast : ℕ → A) he
+  rw [Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] at hx
+  rw [hx,hy,pow_add]
+  calc
+    _ = (u * v : A) * (2^multiplicity 2 k * 2^p * y) := by ring
+    _ = _ := by rw [hv,one_mul]
+
+lemma fac (m : ℕ) (hm : 1 ≤ m) :
+    multiplicity 2 (2*m).factorial = 2*m - (Nat.digits 2 m).sum ∧
+    multiplicity 2 (2*m+1).factorial = 2*m - (Nat.digits 2 m).sum := by
+  have ha := Nat.prime_two.sub_one_mul_multiplicity_factorial (n := 2*m)
+  rw [Nat.digits_base_mul (by decide) hm,List.sum_cons,zero_add] at ha
+  constructor
+  · omega
+  · rw [Nat.factorial_succ, mul_comm, mult_odd _ _ (Nat.factorial_pos _) (by omega)]
+    omega
+
+lemma ref_exp (m : ℕ) (hm : 3 ≤ m) : multiplicity 2 m + m ≤ 2*m-2 := by
+  have hv : 2^multiplicity 2 m ≤ m := Nat.le_of_dvd (by omega) (pow_multiplicity_dvd 2 m)
+  by_cases h : multiplicity 2 m < 2
+  · omega
+  obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt h)
+  have hl : ∀ j : ℕ, j+4 ≤ 2^(2+j) := by
+    intro j
+    induction j with
+    | zero => decide
+    | succ j ih =>
+      rw [← Nat.add_assoc,pow_succ]
+      omega
+  specialize hl k
+  rw [hk] at hv ⊢
+  omega
+
+/-- K is the difference (T(2y)−T₀(2y))/(4y²), with T₀=−log(1−az²)/a.
+The odd and even clauses specify all positive-degree coefficients by clearing
+denominators. -/
+def Difference (a : A) (τ : ℕ → A) (K : A⟦X⟧) :=
+  coeff 0 K = 0 ∧
+  (∀ m : ℕ, 1 ≤ m → ((2*m+1).factorial:A) * coeff (2*m-1) K = 2^(2*m-1) * τ (2*m+1)) ∧
+  (∀ m : ℕ, 1 ≤ m → (m:A) * ((2*m).factorial:A) * coeff (2*m-2) K =
+     (m:A) * (2^(2*m-2) * τ (2*m)) - ((2*m).factorial:A) * (2^(2*m-2) * a^(m-1)))
+
+lemma decompose (hu : OddUnits A) (a : A) (τ : ℕ → A) (h : Tau a τ)
+    (m : ℕ) (hm : 1 ≤ m) :
+    (∃ z : A, ((2*m+1).factorial:A) * z = 2^(2*m-1) * τ (2*m+1) ∧ (2:A)^(m+1) ∣ z) ∧
+    (∃ z : A, (m:A) * ((2*m).factorial:A) * z =
+       (m:A) * (2^(2*m-2) * τ (2*m)) - ((2*m).factorial:A) * (2^(2*m-2) * a^(m-1)) ∧
+       (2:A)^m ∣ z ∧ (m=1 → z=0)) := by
+  have hw := weighted_tau a τ h.1 h.2.1 h.2.2 m hm
+  have hd := Nat.digit_sum_le 2 m
+  unfold eta at hw
+  obtain ⟨he,ho⟩ := fac m hm
+  constructor
+  · apply lift_div hu _ _ _ (Nat.factorial_pos _)
+    rw [show multiplicity 2 (2*m+1).factorial + (m+1) =
+        (2*m-1) + (m+2-(Nat.digits 2 m).sum) by omega, pow_add]
+    exact mul_dvd_mul (dvd_refl _) hw.1
+  · by_cases h1 : m = 1
+    · subst m
+      refine ⟨0,?_,dvd_zero _,fun _ => rfl⟩
+      norm_num [Nat.factorial, seed2 a τ h.2.1 h.2.2]
+    by_cases h2 : m = 2
+    · subst m
+      obtain ⟨v,hv⟩ := (hu 3 (by decide)).exists_right_inv
+      norm_num at hv
+      refine ⟨4 * (a^2 * v - a),?_,by rw [show (2:A)^2 = 4 by ring]; exact dvd_mul_right _ _,by simp⟩
+      norm_num [Nat.factorial, seed4 a τ h.2.1 h.2.2]
+      calc
+        _ = 64 * a^2 * (3*v) - 192*a := by ring
+        _ = _ := by rw [hv]; ring
+    have hl : 3 ≤ m := by omega
+    have ht : (2:A)^(multiplicity 2 (2*m).factorial + m) ∣ 2^(2*m-2) * τ (2*m) := by
+      rw [show multiplicity 2 (2*m).factorial + m =
+        (2*m-2) + (m+2-(Nat.digits 2 m).sum) by omega, pow_add]
+      exact mul_dvd_mul (dvd_refl _) (hw.2 hl)
+    obtain ⟨x,hx,hdx⟩ := lift_div hu _ _ _ (Nat.factorial_pos _) ht
+    obtain ⟨y,hy,hdy⟩ := lift_div hu m m (2^(2*m-2) * a^(m-1)) hm
+      (dvd_mul_of_dvd_left (pow_dvd_pow _ (ref_exp m hl)) _)
+    exact ⟨x-y,by rw [← hx,← hy]; ring, dvd_sub hdx hdy, fun hh => (h1 hh).elim⟩
+
+theorem difference_exists (hu : OddUnits A) (a : A) (τ : ℕ → A) (h : Tau a τ) :
+    ∃ K : A⟦X⟧, Difference a τ K ∧ Weighted K := by
+  choose! x hx dx using fun m hm => (decompose hu a τ h m hm).1
+  choose! y hy dy zy using fun m hm => (decompose hu a τ h m hm).2
+  let K := PowerSeries.mk (fun i => if i%2=1 then x ((i+1)/2) else y (i/2+1))
+  have he (m : ℕ) (hm : 1 ≤ m) : coeff (2*m-2) K = y m := by
+    unfold K
+    rw [coeff_mk,ite_eq_right (by omega),show (2*m-2)/2+1=m by omega]
+  have ho (m : ℕ) (hm : 1 ≤ m) : coeff (2*m-1) K = x m := by
+    unfold K
+    rw [coeff_mk,ite_eq_left (by omega),show (2*m-1+1)/2=m by omega]
+  refine ⟨K,⟨?_,?_,?_⟩,?_⟩
+  · exact (he 1 (by decide)).trans (zy 1 (by decide) rfl)
+  · intro m hm
+    rw [ho m hm,hx m hm]
+  · intro m hm
+    rw [he m hm,hy m hm]
+  · intro i
+    unfold K wt
+    rw [coeff_mk]
+    split
+    · exact dx _ (by omega)
+    · rw [show (i+1)/2+1=i/2+1 by omega]
+      exact dy _ (by omega)
+
+lemma expansion_term (hu : OddUnits A) (a : A) (K : A⟦X⟧) (hw : Weighted K)
+    (n j : ℕ) (hj : 2*j ≤ n) :
+    ∃ z : A, ((j+1).factorial:A)*z = (-4*a)^j * coeff (n-2*j) (K^(j+1)) ∧
+      (2:A)^(wt n+1) ∣ z := by
+  apply lift_div hu _ _ _ (Nat.factorial_pos _)
+  have hf : multiplicity 2 (j+1).factorial < j+1 := by
+    exact_mod_cast lt_of_le_of_lt multiplicity_le_emultiplicity
+      (Nat.emultiplicity_two_factorial_lt (by omega : j+1 ≠ 0))
+  have hb : (2:A)^(2*j) ∣ (-4*a)^j := by
+    rw [pow_mul]
+    exact pow_dvd_pow_of_dvd (show (2:A)^2 ∣ -4*a from ⟨-a,by ring⟩) _
+  apply dvd_trans (pow_dvd_pow _ (show multiplicity 2 (j+1).factorial + (wt n+1) ≤
+    2*j + (wt (n-2*j)+(j+1)) by unfold wt; omega))
+  rw [pow_add]
+  exact mul_dvd_mul hb (power K hw _ _)
+
+noncomputable def E (b : ℕ → ℕ → A) (n : ℕ) := ∑ j ∈ range (n/2+1), b n j
+
+/-- The series V denotes φ−1. For K as above, the folded exponential identity
+is V=(1−4ay²) ∑_{j≥0} (−4ay²)^j K^(j+1)/(j+1)! . -/
+def DirectFold (a : A) (τ : ℕ → A) (V : A⟦X⟧) :=
+  ∃ K : A⟦X⟧, Difference a τ K ∧ ∃ b : ℕ → ℕ → A,
+    (∀ n j, 2*j ≤ n → ((j+1).factorial:A) * b n j =
+      (-4*a)^j * coeff (n-2*j) (K^(j+1))) ∧
+    (∀ n, coeff n V = E b n - if 2 ≤ n then 4*a*E b (n-2) else 0)
+
+theorem construct_fold (hu : OddUnits A) (a : A) (τ : ℕ → A) (h : Tau a τ) :
+    ∃ V : A⟦X⟧, DirectFold a τ V ∧ coeff 0 V = 0 ∧ Weighted V := by
+  obtain ⟨K,hk,hw⟩ := difference_exists hu a τ h
+  choose! b hb hd using expansion_term hu a K hw
+  let V := PowerSeries.mk (fun n => E b n - if 2 ≤ n then 4*a*E b (n-2) else 0)
+  refine ⟨V,⟨K,hk,b,hb,fun n => coeff_mk n _⟩,?_,?_⟩
+  · have h0 := hb 0 0 (by decide)
+    simp [hk.1] at h0
+    simp [V,E,h0]
+  · have he (n : ℕ) : (2:A)^(wt n+1) ∣ E b n := by
+      apply Finset.dvd_sum
+      intro j hj
+      have hj' := mem_range.mp hj
+      exact hd n j (by omega)
+    intro n
+    unfold V
+    rw [coeff_mk]
+    apply dvd_sub (he n)
+    split
+    · apply dvd_trans (pow_dvd_pow _ (show wt n + 1 ≤ 2+(wt (n-2)+1) by unfold wt; omega))
+      rw [pow_add]
+      exact mul_dvd_mul (show (2:A)^2 ∣ 4*a from ⟨a,by ring⟩) (he _)
+    · exact dvd_zero _
+
+variable [IsDomain A] [CharZero A]
+
+lemma difference_unique {a : A} {τ : ℕ → A} {K L : A⟦X⟧}
+    (h : Difference a τ K) (g : Difference a τ L) : K=L := by
+  apply PowerSeries.ext
+  intro n
+  by_cases ho : n%2=1
+  · obtain ⟨m,hm,hn⟩ : ∃ m : ℕ, 1 ≤ m ∧ n=2*m-1 := ⟨(n+1)/2,by omega,by omega⟩
+    rw [hn]
+    exact mul_left_cancel₀ (show ((2*m+1).factorial:A) ≠ 0 by exact_mod_cast
+      (Nat.factorial_pos _).ne') ((h.2.1 m hm).trans (g.2.1 m hm).symm)
+  · obtain ⟨m,hm,hn⟩ : ∃ m : ℕ, 1 ≤ m ∧ n=2*m-2 := ⟨n/2+1,by omega,by omega⟩
+    rw [hn]
+    apply mul_left_cancel₀ _ ((h.2.2 m hm).trans (g.2.2 m hm).symm)
+    exact mul_ne_zero (by exact_mod_cast (by omega : m ≠ 0))
+      (by exact_mod_cast (Nat.factorial_pos _).ne')
+
+lemma direct_unique {a : A} {τ : ℕ → A} {V W : A⟦X⟧}
+    (h : DirectFold a τ V) (g : DirectFold a τ W) : V=W := by
+  obtain ⟨K,hk,b,hb,hv⟩ := h
+  obtain ⟨L,hl,c,hc,hw⟩ := g
+  have he := difference_unique hk hl
+  subst L
+  have hs : E b = E c := by
+    funext n
+    apply sum_congr rfl
+    intro j hj
+    have hle := mem_range.mp hj
+    have ht : 2*j ≤ n := by omega
+    exact mul_left_cancel₀ (show ((j+1).factorial:A) ≠ 0 by exact_mod_cast
+      (Nat.factorial_pos _).ne') ((hb n j ht).trans (hc n j ht).symm)
+  apply PowerSeries.ext
+  intro n
+  rw [hv,hw,hs]
+
+theorem weighted_phi (hu : OddUnits A) {a : A} {τ : ℕ → A} (h : Tau a τ)
+    {V : A⟦X⟧} (hv : DirectFold a τ V) :
+    coeff 0 V = 0 ∧ Weighted V := by
+  obtain ⟨W,hw,ht⟩ := construct_fold hu a τ h
+  rwa [direct_unique hv hw]
+
+
+section Map
+omit [IsDomain A] [CharZero A]
+variable {B : Type*} [CommRing B]
+
+theorem map_tau (f : A →+* B) {a : A} {τ : ℕ → A} (ht : Tau a τ) :
+    Tau (f a) (fun i => f (τ i)) := by
+  refine ⟨by simp [ht.1],by simp [ht.2.1],?_⟩
+  intro n hn
+  simp only [ht.2.2 n hn,map_sub,map_mul,map_pow,map_ofNat,map_natCast,map_sum]
+
+theorem map_direct (f : A →+* B) {a : A} {τ : ℕ → A} {V : A⟦X⟧}
+    (hv : DirectFold a τ V) :
+    DirectFold (f a) (fun i => f (τ i)) (PowerSeries.map f V) := by
+  obtain ⟨K,hk,b,hb,he⟩ := hv
+  refine ⟨PowerSeries.map f K,⟨by simp [hk.1],?_,?_⟩,fun n j => f (b n j),?_,?_⟩
+  · intro m hm
+    simpa only [coeff_map,map_mul,map_pow,map_ofNat,map_natCast] using
+      congrArg f (hk.2.1 m hm)
+  · intro m hm
+    simpa only [coeff_map,map_sub,map_mul,map_pow,map_ofNat,map_natCast] using
+      congrArg f (hk.2.2 m hm)
+  · intro n j hj
+    simpa only [← map_pow (PowerSeries.map f),coeff_map,map_neg,map_mul,map_pow f,
+      map_ofNat,map_natCast] using congrArg f (hb n j hj)
+  · intro n
+    rw [coeff_map,he]
+    split <;> simp [E,map_ofNat]
+
+theorem ordinary_tau {τ : ℕ → B} (h : Tau 2 τ) (m : ℕ) (hm : 2 ≤ m) :
+    τ m = 2^(m-1) := by
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    by_cases he : m = 2
+    · subst m
+      simpa using seed2 (2:B) τ h.2.1 h.2.2
+    obtain _ | n := m
+    · omega
+    have hn : 2 ≤ n := by omega
+    have hs : (∑ k ∈ Ico 2 n, (n.choose k : B)) = 2^n - (n:B) - 2 := by
+      have hh := Nat.sum_range_choose n
+      rw [sum_range_succ,← sum_range_add_sum_Ico _ hn] at hh
+      have ht := congrArg (Nat.cast : ℕ → B) hh
+      simp [sum_range_succ, Nat.cast_sum] at ht
+      rw [← ht]
+      ring
+    have hc : (∑ k ∈ Ico 2 n, (n.choose k : B) * τ k * τ (n-k+1)) =
+          (2^n - (n:B) - 2) * 2^(n-1) := by
+      rw [← hs, sum_mul]
+      apply sum_congr rfl
+      intro k hk
+      obtain ⟨hk1,hk2⟩ := mem_Ico.mp hk
+      rw [ih k (by omega) hk1,ih (n-k+1) (by omega) (by omega),
+        mul_assoc,← pow_add,show k-1+(n-k+1-1)=n-1 by omega]
+    rw [h.2.2 n (by omega), ih n (by omega) hn, hc, Nat.add_sub_cancel]
+    calc
+      _ = (2:B)^(n-1) * 2 := by ring
+      _ = _ := by rw [← pow_succ,Nat.sub_add_cancel (by omega : 1 ≤ n)]
+
+end Map
+
+#print axioms weighted_phi
+#print axioms map_direct
+#print axioms ordinary_tau
+
+/-- Coefficient form of the two Lagrange inversions, trace relation and normalized
+ratio. Here V=φ−1, T is R₂, Y=−P/u, D=S/(2u), C=H(−4u)⁻². -/
+structure Traces (V S T P : A⟦X⟧) : Prop where
+  s0 : coeff 0 S = 0
+  p0 : coeff 0 P = 0
+  t1 : coeff 1 T = 2
+  hs : ∀ m : ℕ, 1 ≤ m → (m:A) * coeff m S = expansion V m (2*m-1)
+  ht : ∀ m : ℕ, 2 ≤ m → (m:A) * coeff m T = 2 * expansion V m (2*m-2)
+  hp : ∀ m : ℕ, 2 * coeff m P = coeff m (S*S) - coeff m T
+
+def RatioData (V C : A⟦X⟧) :=
+  ∃ S T P Y D : A⟦X⟧, Traces V S T P ∧
+    (∀ m, coeff m Y = -coeff (m+1) P) ∧ (∀ m, 2 * coeff m D = coeff (m+1) S) ∧
+    C * (Y + X * (D*D)) = Y*Y
+
+section Maps
+omit [IsDomain A] [CharZero A]
+variable {B : Type*} [CommRing B]
+
+lemma map_expansion (f : A →+* B) (V : A⟦X⟧) (m n : ℕ) :
+    f (expansion V m n) = expansion (PowerSeries.map f V) m n := by
+  unfold expansion
+  rw [map_sum]
+  apply sum_congr rfl
+  intro i _
+  rw [← map_pow (PowerSeries.map f),coeff_map]
+  simp only [map_mul,map_natCast,map_pow,map_neg,map_one]
+
+lemma map_ratio (f : A →+* B) {V C : A⟦X⟧} (h : RatioData V C) :
+    RatioData (PowerSeries.map f V) (PowerSeries.map f C) := by
+  obtain ⟨S,T,P,Y,D,t,hy,hd,hc⟩ := h
+  refine ⟨PowerSeries.map f S,PowerSeries.map f T,PowerSeries.map f P,
+    PowerSeries.map f Y,PowerSeries.map f D,?_,?_,?_,?_⟩
+  · refine ⟨by simp [t.s0],by simp [t.p0],by simp [t.t1,map_ofNat],?_,?_,?_⟩
+    · intro m hm
+      simpa only [map_expansion,coeff_map,map_mul,map_natCast] using congrArg f (t.hs m hm)
+    · intro m hm
+      simpa only [map_expansion,coeff_map,map_mul,map_natCast,map_ofNat] using congrArg f (t.ht m hm)
+    · intro m
+      rw [← map_mul (PowerSeries.map f)]
+      simpa only [coeff_map,map_mul f,map_ofNat,map_sub] using congrArg f (t.hp m)
+  · intro m
+    simp [hy]
+  · intro m
+    simpa only [coeff_map,map_mul,map_ofNat] using congrArg f (hd m)
+  · simpa using congrArg (PowerSeries.map f) hc
+
+end Maps
+
+lemma traces_unique {V S T P S' T' P' : A⟦X⟧}
+    (h : Traces V S T P) (g : Traces V S' T' P') : S=S' ∧ P=P' := by
+  have hs : S=S' := by
+    apply PowerSeries.ext
+    intro n
+    by_cases hn : n=0
+    · rw [hn,h.s0,g.s0]
+    have hm : 1 ≤ n := by omega
+    exact mul_left_cancel₀ (show (n:A) ≠ 0 by exact_mod_cast hn)
+      ((h.hs n hm).trans (g.hs n hm).symm)
+  refine ⟨hs,?_⟩
+  apply PowerSeries.ext
+  intro n
+  by_cases hn : n=0
+  · rw [hn,h.p0,g.p0]
+  have ht : coeff n T = coeff n T' := by
+    by_cases he : n=1
+    · rw [he,h.t1,g.t1]
+    have hm : 2 ≤ n := by omega
+    exact mul_left_cancel₀ (show (n:A) ≠ 0 by exact_mod_cast hn)
+      ((h.ht n hm).trans (g.ht n hm).symm)
+  apply mul_left_cancel₀ (show (2:A) ≠ 0 by exact_mod_cast (by decide : (2:ℕ) ≠ 0))
+  rw [h.hp,g.hp,ht,hs]
+
+lemma ratio_unique {V C C' : A⟦X⟧}
+    (h : RatioData V C) (g : RatioData V C') : C=C' := by
+  obtain ⟨S,T,P,Y,D,t,hy,hd,hc⟩ := h
+  obtain ⟨S',T',P',Y',D',t',hy',hd',hc'⟩ := g
+  obtain ⟨he,he'⟩ := traces_unique t t'
+  subst S' P'
+  have hY : Y=Y' := PowerSeries.ext fun n => (hy n).trans (hy' n).symm
+  have hD : D=D' := PowerSeries.ext fun n => mul_left_cancel₀
+    (show (2:A) ≠ 0 by exact_mod_cast (by decide : (2:ℕ) ≠ 0))
+    ((hd n).trans (hd' n).symm)
+  subst Y' D'
+  have hp1 : coeff 1 P = -1 := by
+    apply mul_left_cancel₀ (show (2:A) ≠ 0 by exact_mod_cast (by decide : (2:ℕ) ≠ 0))
+    rw [t.hp,t.t1,trunc_mul]
+    simp [sum_range_succ,t.s0]
+  have hz : IsUnit (Y+X*(D*D)) := by
+    apply PowerSeries.isUnit_iff_constantCoeff.mpr
+    have hh := hy 0
+    rw [Nat.zero_add,hp1,neg_neg,coeff_zero_eq_constantCoeff] at hh
+    simp [hh]
+  obtain ⟨z,hz⟩ := hz.exists_right_inv
+  have he := congrArg (fun w => w*z) (hc.trans hc'.symm)
+  simpa only [mul_assoc,hz,mul_one] using he
+
+theorem weighted_ratio (hu : OddUnits A) {a : A} {τ : ℕ → A} (h : Tau a τ)
+    {V C : A⟦X⟧} (hv : DirectFold a τ V) (hc : RatioData V C) :
+    UnitWeight C := by
+  have hw := (weighted_phi hu h hv).2
+  obtain ⟨S,T,P,Y,D,t,hy,hd,he⟩ := hc
+  obtain ⟨hs,_,hp,hpm⟩ := inverse_branches hu V S T P hw t.s0 t.p0 t.t1 t.hs t.ht t.hp
+  obtain ⟨Y',D',C',hy',hd',he',hw'⟩ := normalized_ratio S P hs hp hpm
+  have hu' : C=C' := ratio_unique (V:=V) ⟨S,T,P,Y,D,t,hy,hd,he⟩ ⟨S,T,P,Y',D',t,hy',hd',he'⟩
+  rwa [hu']
+
+#print axioms weighted_ratio
+
+/-- Existence of the branch data over the odd-local ring itself. -/
+theorem construct_ratio (hu : OddUnits A) (V : A⟦X⟧) (hv : Weighted V) :
+    ∃ C : A⟦X⟧, RatioData V C ∧ UnitWeight C := by
+  have es (m : ℕ) : ∃ z : A, (2:A)^(m+1) ∣ z ∧ (m=0 → z=0) ∧
+      (1 ≤ m → (m:A)*z = expansion V m (2*m-1)) := by
+    by_cases hm : 1 ≤ m
+    · obtain ⟨u,hu'⟩ := transfer hu V hv hm (2*m-1)
+      rw [show wt (2*m-1)=m by unfold wt; omega,mul_assoc] at hu'
+      exact ⟨_,dvd_mul_right _ _,fun h => by omega,fun _ => hu'.symm⟩
+    · exact ⟨0,dvd_zero _,fun _ => rfl,fun h => by omega⟩
+  have et (m : ℕ) : ∃ z : A, (m=0 → z=0) ∧ (m=1 → z=1) ∧
+      (2 ≤ m → (m:A)*z = expansion V m (2*m-2)) := by
+    by_cases hm : 2 ≤ m
+    · obtain ⟨u,hu'⟩ := transfer hu V hv (by omega : 0 < m) (2*m-2)
+      rw [mul_assoc] at hu'
+      exact ⟨_,fun h => by omega,fun h => by omega,fun _ => hu'.symm⟩
+    · exact ⟨m,fun h => by simp [h],fun h => by simp [h],fun h => by omega⟩
+  choose s ds s0 hs using es
+  choose t t0 t1 ht using et
+  let S := PowerSeries.mk s
+  let T := PowerSeries.mk (fun m => 2*t m)
+  have ep (m : ℕ) : ∃ p : A, 2 * p = coeff m (S*S) - coeff m T := by
+    have hd : (2:A) ∣ coeff m (S*S) := by
+      rw [trunc_mul]
+      apply Finset.dvd_sum
+      intro i _
+      apply dvd_mul_of_dvd_left
+      unfold S
+      rw [coeff_mk]
+      exact dvd_trans (dvd_pow_self _ (by omega : i+1 ≠ 0)) (ds i)
+    obtain ⟨z,hz⟩ := hd
+    exact ⟨z-t m,by unfold T; rw [hz,coeff_mk,mul_sub]⟩
+  choose p hp using ep
+  let P := PowerSeries.mk p
+  have ts : Traces V S T P := by
+    refine ⟨by simp [S,s0 0 rfl],?_,by simp [T,t1 1 rfl],?_,?_,?_⟩
+    · apply mul_left_cancel₀ (show (2:A) ≠ 0 by exact_mod_cast (by decide : (2:ℕ) ≠ 0))
+      unfold P
+      rw [coeff_mk,hp,trunc_mul]
+      simp [S,T,t0 0 rfl,s0 0 rfl]
+    · intro m hm
+      simpa [S] using hs m hm
+    · intro m hm
+      unfold T
+      rw [coeff_mk,mul_left_comm,ht m hm]
+    · intro m
+      simpa [P] using hp m
+  obtain ⟨hS,_,hP,hpm⟩ := inverse_branches hu V S T P hv ts.s0 ts.p0 ts.t1 ts.hs ts.ht ts.hp
+  obtain ⟨Y,D,C,hy,hd,he,hw⟩ := normalized_ratio S P hS hP hpm
+  exact ⟨C,⟨S,T,P,Y,D,ts,hy,hd,he⟩,hw⟩
+
+section Raw
+omit [IsDomain A] [CharZero A]
+
+private def stepTau (a : A) (n : ℕ) (x : ℕ → A) :=
+  2^n * a^(n-1) - (n:A) * x n -
+      ∑ k ∈ Ico 2 n, (n.choose k : A) * x k * x (n-k+1)
+
+private lemma stepTau_congr (a : A) (n : ℕ) (x y : ℕ → A)
+    (he : ∀ i, i < n+1 → x i = y i) : stepTau a n x = stepTau a n y := by
+  unfold stepTau
+  rw [he n (by omega)]
+  congr 1
+  apply sum_congr rfl
+  intro k hk
+  obtain ⟨h1,h2⟩ := mem_Ico.mp hk
+  rw [he k (by omega),he (n-k+1) (by omega)]
+
+noncomputable def foldedTau (a : A) (m : ℕ) : A :=
+  if m ≤ 1 then 0 else stepTau a (m-1) (fun i => if _h : i < m then foldedTau a i else 0)
+termination_by m
+
+lemma foldedTau_spec (a : A) : Tau a (foldedTau a) := by
+  refine ⟨by rw [foldedTau,ite_eq_left (by decide)], by rw [foldedTau,ite_eq_left (by decide)],?_⟩
+  intro n hn
+  rw [foldedTau,ite_eq_right (by omega), Nat.add_sub_cancel]
+  apply stepTau_congr a n _ (foldedTau a)
+  intro i hi
+  simp [hi]
+
+lemma tau_unique {a : A} {τ σ : ℕ → A} (h : Tau a τ) (g : Tau a σ) : τ = σ := by
+  funext m
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    obtain _ | n := m
+    · exact h.1.trans g.1.symm
+    by_cases hn : n=0
+    · subst n; exact h.2.1.trans g.2.1.symm
+    rw [h.2.2 n (by omega),g.2.2 n (by omega)]
+    exact stepTau_congr a n _ _ ih
+end Raw
+
+noncomputable abbrev LocalPoly := first.range
+noncomputable def ι : LocalPoly →+* QP := first.range.subtype
+
+lemma local_units : OddUnits LocalPoly := by
+  intro u hu
+  simpa using (graph_units u hu).map first.rangeRestrict
+
+noncomputable def parameter : LocalPoly :=
+  ⟨1+Polynomial.X, ⟨⟨(1+Polynomial.X,1+Polynomial.X),1,by decide,1+Polynomial.X,
+    by change incl (1+Polynomial.X) = (↑(1:ℕ):QP) * (1+Polynomial.X)
+       rw [map_add,map_one,Nat.cast_one,one_mul]
+       change 1+Polynomial.map (Int.castRingHom ℚ) Polynomial.X = _
+       rw [Polynomial.map_X],
+    by change red (1+Polynomial.X) = 1+Polynomial.X
+       rw [map_add,map_one]
+       change 1+Polynomial.map (Int.castRingHom (ZMod 2)) Polynomial.X = _
+       rw [Polynomial.map_X]⟩,rfl⟩⟩
+
+lemma reduce_local (x : LocalPoly) : OddIntegral (ι x) := by
+  obtain ⟨z,hz⟩ := x.property
+  obtain ⟨u,hu,W,hw,_⟩ := (show Good z.val from z.property)
+  exact ⟨u,hu,W, by change incl W = (u:QP)*x.val; rw [← hz]; exact hw⟩
+
+def Scale {B : Type*} [CommRing B] (C Q : B⟦X⟧) :=
+  ∀ i : ℕ, coeff (i+1) C = (-4)^(i+1) * coeff i Q
+
+theorem fold_to_cbound {τ : ℕ → QP} (ht : Tau (1+Polynomial.X) τ)
+    {V C Q : QP⟦X⟧} (hv : DirectFold (1+Polynomial.X) τ V)
+    (hc : RatioData V C) (hQ : Scale C Q) :
+    ∀ i : ℕ, OddIntegral (2^i * coeff i Q) := by
+  have h := foldedTau_spec parameter
+  obtain ⟨V',hv',_,hw⟩ := construct_fold local_units _ _ h
+  obtain ⟨C',hc',hw'⟩ := construct_ratio local_units V' hw
+  have hi : ι parameter = 1+Polynomial.X := rfl
+  have ha := map_tau ι h
+  have hb := map_direct ι hv'
+  rw [hi] at ha hb
+  rw [tau_unique ha ht] at hb
+  have hr := map_ratio ι hc'
+  rw [direct_unique hb hv] at hr
+  have he := ratio_unique hr hc
+  intro i
+  have hsc := hQ i
+  rw [← he,coeff_map] at hsc
+  obtain ⟨r,hf⟩ := cbound ι C' hw' (i+1) (by omega) _ hsc
+  rw [Nat.add_sub_cancel] at hf
+  rw [← hf]
+  exact reduce_local r
+
+#print axioms fold_to_cbound
+
+/-- These are the exponential coefficients of (exp(2z)−1−2z)/2. -/
+def ordinaryTau (i : ℕ) : ℚ := if i<2 then 0 else 2^(i-1)
+noncomputable def evOne := Polynomial.evalRingHom (1 : ℚ)
+
+lemma tau_at_one {τ : ℕ → QP} (h : Tau (1+Polynomial.X) τ) :
+    (fun i => evOne (τ i)) = ordinaryTau := by
+  have hh := map_tau evOne h
+  have he : evOne (1+Polynomial.X) = 2 := by norm_num [evOne]
+  rw [he] at hh
+  funext i
+  unfold ordinaryTau
+  split
+  · rcases (show i=0 ∨ i=1 by omega) with rfl | rfl
+    · exact hh.1
+    · exact hh.2.1
+  · exact ordinary_tau hh i (by omega)
+
+theorem specialize_ratio {τ : ℕ → QP} (h : Tau (1+Polynomial.X) τ)
+    {V C Q : QP⟦X⟧} (hv : DirectFold (1+Polynomial.X) τ V)
+    (hc : RatioData V C) (hQ : Scale C Q)
+    {W L U : ℚ⟦X⟧} (hw : DirectFold 2 ordinaryTau W)
+    (hl : RatioData W L) (hu : Scale L U) :
+    ∀ j, (coeff j Q).eval 1 = coeff j U := by
+  have hd := map_direct evOne hv
+  have he : evOne (1+Polynomial.X) = 2 := by norm_num [evOne]
+  rw [he,tau_at_one h] at hd
+  have hr := map_ratio evOne hc
+  rw [direct_unique hd hw] at hr
+  have hcl := ratio_unique hr hl
+  intro j
+  have heq := congrArg evOne (hQ j)
+  rw [map_mul,map_pow,map_neg,map_ofNat,← coeff_map,hcl,hu] at heq
+  exact mul_left_cancel₀ (show (-4:ℚ)^(j+1) ≠ 0 from pow_ne_zero _ (by norm_num)) heq.symm
+
+theorem formal_clock {τ : ℕ → QP} (h : Tau (1+Polynomial.X) τ)
+    {V C Q B : QP⟦X⟧} (hv : DirectFold (1+Polynomial.X) τ V)
+    (hc : RatioData V C) (hQ : Scale C Q)
+    (h0 : coeff 0 B = 1) (hr : (1 + X * Q) * (B * B) = 1)
+    (h1 : 3 * coeff 0 Q = -(Polynomial.X+2))
+    {W L U T : ℚ⟦X⟧} (hw : DirectFold 2 ordinaryTau W)
+    (hl : RatioData W L) (hu : Scale L U)
+    (ht : coeff 0 T = 1) (ht' : (1 + X * U) * (T * T) = 1)
+    (m D : ℕ) (N : ZP) (hm : 1 ≤ m) (hD : LeastDen (gamma B m) D N) :
+    (gamma B m).eval 1 = gamma T m ∧ (gamma T m).den ∣ D ∧
+    D / (gamma T m).den = D.gcd (N.eval 1).natAbs ∧
+    multiplicity 2 D = d m ∧ multiplicity 2 (gamma T m).den = d m ∧
+    red N = Polynomial.X^m := by
+  have hs := root_specialization h0 hr ht ht' (specialize_ratio h hv hc hQ hw hl hu) m
+  refine ⟨hs,?_⟩
+  rw [← hs]
+  exact main_denominators B Q h0 hr h1 (fold_to_cbound h hv hc hQ) m D N hm hD
+#print axioms formal_clock
+

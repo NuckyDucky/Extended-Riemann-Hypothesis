@@ -1,0 +1,78 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic.Linarith
+
+namespace OrbFormal30
+
+abbrev Series := ℕ → ℝ
+def EvenSeries (s : Series) := ∀ n, s (2*n+1) = 0
+
+/-- Coefficients in v of the stationarity equation, clearing π. -/
+def Moving (F G : Series) :=
+  ∀ n, Real.pi * F n + (if 3 ≤ n then G (n-3) else 0) = 0
+
+theorem separate (F G : Series) (f : EvenSeries F) (g : EvenSeries G)
+    (m : Moving F G) : F = 0 ∧ G = 0 := by
+  have hf : F = 0 := by
+    funext n
+    change F n = 0
+    by_cases odd : n%2=1
+    · rw [show n=2*(n/2)+1 by omega]
+      exact f _
+    have h := m n
+    split at h
+    · rw [show n-3=2*((n-3)/2)+1 by omega, g, add_zero] at h
+      exact (mul_eq_zero.mp h).resolve_left Real.pi_ne_zero
+    · rw [add_zero] at h
+      exact (mul_eq_zero.mp h).resolve_left Real.pi_ne_zero
+  refine ⟨hf, ?_⟩
+  funext n
+  have h := m (n+3)
+  simpa [hf] using h
+
+/-- The formal minimum M has coefficients in E, while F and G are in v.
+The chain rule on the frozen branch reads G(2n) = (n+1) M(n+1). -/
+theorem odd_criterion (F G : Series → Series) (frozen moving M : Series)
+    (even_f : EvenSeries frozen)
+    (parity : ∀ s, EvenSeries s → EvenSeries (F s) ∧ EvenSeries (G s))
+    (zero_f : F frozen = 0)
+    (unique_f : ∀ s, EvenSeries s → F s = 0 → s = frozen)
+    (stationary : Moving (F moving) (G moving))
+    (unique_m : ∀ s, Moving (F s) (G s) → s = moving)
+    (chain : ∀ n : ℕ, G frozen (2*n) = ((n:ℝ)+1)*M (n+1)) :
+    EvenSeries moving ↔ ∀ n, M (n+1) = 0 := by
+  constructor
+  · intro e n
+    obtain ⟨hf,hg⟩ := separate _ _ (parity _ e).1 (parity _ e).2 stationary
+    rw [unique_f _ e hf] at hg
+    have h := chain n
+    rw [hg] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left (by positivity)
+  · intro c
+    have hg : G frozen = 0 := by
+      funext n
+      change G frozen n = 0
+      by_cases odd : n%2=1
+      · rw [show n=2*(n/2)+1 by omega]
+        exact (parity _ even_f).2 _
+      rw [show n=2*(n/2) by omega, chain, c, mul_zero]
+    have eq := unique_m frozen (by intro n; simp [zero_f, hg])
+    rw [← eq]
+    exact even_f
+
+/-- §118. Coefficient equation of X Φ h′ = ν X Φ′ h, with j=0
+split off using Φ(0)=1. Valid without dividing by n. -/
+theorem recurrence (Φ h : ℕ → ℝ) (ν : ℝ) (n : ℕ)
+    (eq : (n:ℝ)*h n + ∑ j ∈ Finset.Icc 1 n, ((n-j:ℕ):ℝ)*Φ j*h (n-j) =
+      ν * ∑ j ∈ Finset.Icc 1 n, (j:ℝ)*Φ j*h (n-j)) :
+    (n:ℝ)*h n = ∑ j ∈ Finset.Icc 1 n, ((ν+1)*j-n)*Φ j*h (n-j) := by
+  rw [eq_sub_iff_add_eq.mpr eq, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [Nat.cast_sub (Finset.mem_Icc.mp hj).2]
+  ring
+
+#print axioms recurrence
+#print axioms separate
+#print axioms odd_criterion
+end OrbFormal30
+

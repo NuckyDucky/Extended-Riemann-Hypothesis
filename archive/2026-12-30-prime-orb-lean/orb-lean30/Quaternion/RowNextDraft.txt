@@ -1,0 +1,119 @@
+import RowTransfer
+import SieveExtra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+open Finset Real OrbWeights30 OrbRows30 OrbBend30
+noncomputable section
+namespace OrbNext30
+
+variable {ι : Type*} [DecidableEq ι] (w z : ι → ℝ)
+
+theorem select (hw : ∀ i, 0 ≤ w i) (a d f : Finset ι) (ha : a.Nonempty)
+    (had : a ⊆ d) {r : ℝ} (hr : 0 ≤ r) (hm : mass f w ≤ r*mass a w) :
+    ∃ i ∈ a, mass f w*(z i-fit d w z)^2 ≤ r*V w z d := by
+  obtain ⟨i,hi,hmin⟩ := exists_min_image a (fun k => (z k-fit d w z)^2) ha
+  refine ⟨i,hi,?_⟩
+  calc
+    _ ≤ r*mass a w*(z i-fit d w z)^2 := mul_le_mul_of_nonneg_right hm (sq_nonneg _)
+    _ = r*(∑ k ∈ a, w k*(z i-fit d w z)^2) := by rw [← sum_mul,mul_assoc]; rfl
+    _ ≤ r*loss a w z (fit d w z) := mul_le_mul_of_nonneg_left
+      (sum_le_sum fun k hk => mul_le_mul_of_nonneg_left (hmin k hk) (hw k)) hr
+    _ ≤ _ := mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg had
+      (fun k _ _ => mul_nonneg (hw k) (sq_nonneg _))) hr
+
+theorem outside {u v t a E K : ℝ} (ha : |a| ≤ K) (ha' : |1-a| ≤ K)
+    (he : |t-((1-a)*u+a*v)| ≤ E) : t^2 ≤ 3*E^2 + 3*K^2*(u^2+v^2) := by
+  have h1 := pow_le_pow_left₀ (abs_nonneg _) ha 2
+  have h2 := pow_le_pow_left₀ (abs_nonneg _) ha' 2
+  have h3 := pow_le_pow_left₀ (abs_nonneg _) he 2
+  rw [sq_abs] at h1 h2 h3
+  let x := t-((1-a)*u+a*v)
+  let y := (1-a)*u
+  let z := a*v
+  have heq : t^2 ≤ 3*x^2+3*y^2+3*z^2 := by
+    rw [show t = x+y+z by unfold x y z; ring]
+    nlinarith [sq_nonneg (x-y),sq_nonneg (x-z),sq_nonneg (y-z)]
+  unfold x y z at heq
+  linarith only [heq,h3,mul_le_mul_of_nonneg_right h1 (sq_nonneg v),
+    mul_le_mul_of_nonneg_right h2 (sq_nonneg u)]
+
+/-- A new edge controlled by extrapolation from any two separated old groups. -/
+theorem edge (hw : ∀ i, 0 ≤ w i) (a b d f : Finset ι)
+    (ha : a.Nonempty) (hb : b.Nonempty) (had : a ⊆ d) (hbd : b ⊆ d)
+    {r E K : ℝ} (hr : 0 ≤ r) (hm : mass f w ≤ r*mass a w) (hn : mass f w ≤ r*mass b w)
+    (he : ∀ i ∈ a, ∀ j ∈ b, ∀ k ∈ f, ∃ t : ℝ,
+      |t| ≤ K ∧ |1-t| ≤ K ∧ |z k-((1-t)*z i+t*z j)| ≤ E) :
+    loss f w z (fit d w z) ≤ 3*mass f w*E^2 + 6*K^2*r*V w z d := by
+  obtain ⟨i,hi,h1⟩ := select w z hw a d f ha had hr hm
+  obtain ⟨j,hj,h2⟩ := select w z hw b d f hb hbd hr hn
+  let c := fit d w z
+  let B := 3*E^2+3*K^2*((z i-c)^2+(z j-c)^2)
+  calc
+    _ ≤ ∑ k ∈ f, w k * B := by
+      apply sum_le_sum
+      intro k hk
+      obtain ⟨t,ht,ht',hh⟩ := he i hi j hj k hk
+      apply mul_le_mul_of_nonneg_left _ (hw k)
+      apply outside (u := z i-c) (v := z j-c) ht ht'
+      rw [show z k-fit d w z-((1-t)*(z i-c)+t*(z j-c)) =
+        z k-((1-t)*z i+t*z j) by unfold c; ring]
+      exact hh
+    _ = mass f w * B := by rw [← sum_mul]; rfl
+    _ ≤ _ := by
+      unfold B c
+      linarith only [mul_le_mul_of_nonneg_left (add_le_add h1 h2) (sq_nonneg K)]
+
+theorem extend (hw : ∀ i, 0 ≤ w i) (d q f : Finset ι) (hsub : q ⊆ d ∪ f) :
+    loss q w z (fit d w z) ≤ V w z d + loss f w z (fit d w z) := by
+  refine (show loss q w z (fit d w z) ≤ loss (d ∪ f) w z (fit d w z) from
+    sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => mul_nonneg (hw k) (sq_nonneg _))).trans ?_
+  have h : loss (d ∪ f) w z (fit d w z) + loss (d ∩ f) w z (fit d w z) =
+      V w z d + loss f w z (fit d w z) := sum_union_inter
+  exact (le_add_of_nonneg_right (nonneg w z hw (d ∩ f) _)).trans_eq h
+
+def coef (A s : ℝ) := 1920*(s^2+s)+15360*s^2/(1-1/s)+3840*s/(1-1/s)*A^(-1/s)
+
+/-- The fifth-power edge estimate for the actual prime ordinate, with
+all constants independent of the old residuals. -/
+theorem rows_next (split : ℕ → Prop) (hw : ∀ i, 0 ≤ w i)
+    (a b d q f : Finset ι) (ha : a.Nonempty) (hb : b.Nonempty)
+    (had : a ⊆ d) (hbd : b ⊆ d) (hsub : q ⊆ d ∪ f)
+    {r K A R s g D : ℝ} (hr : 0 ≤ r) (hk : 0 < K)
+    (hm : mass f w ≤ r*mass a w) (hn : mass f w ≤ r*mass b w)
+    (hA : 0 < A) (hR : 0 < R) (hs : 1 < s) (hg : 1 ≤ g) (hx : 4 ≤ A*R^s)
+    (hvol : mass f w ≤ D*g*R^(s-1))
+    (u : ι → ℝ) (hu : ∀ i ∈ a ∪ b ∪ f, u i ∈ Set.Icc 0 g)
+    (hsep : ∀ i ∈ a, ∀ j ∈ b, g ≤ K*|u j-u i|)
+    (hz : ∀ i ∈ a ∪ b ∪ f, z i = ordinate split A s (R+u i)) :
+    loss q w z (fit d w z) ≤
+      (1+6*K^2*r)*V w z d + 3*D*((1+2*K)*coef A s)^2*g^5*R^(s-5) := by
+  have hs' : 0 < s := by linarith
+  have hv : 0 < 1-1/s := by rw [sub_pos,div_lt_iff₀ hs']; linarith
+  have hv' : 1-1/s ≤ 1 := sub_le_self _ (by positivity)
+  let E := (1+2*K)*(coef A s*g^2/R^2)
+  have he : ∀ i ∈ a, ∀ j ∈ b, ∀ k ∈ f, ∃ t : ℝ,
+      |t| ≤ K ∧ |1-t| ≤ K ∧ |z k-((1-t)*z i+t*z j)| ≤ E := by
+    intro i hi j hj k hk'
+    have hi' : i ∈ a ∪ b ∪ f := mem_union_left _ (mem_union_left _ hi)
+    have hj' : j ∈ a ∪ b ∪ f := mem_union_left _ (mem_union_right _ hj)
+    have hk'' : k ∈ a ∪ b ∪ f := mem_union_right _ hk'
+    obtain ⟨heq,h1,h2⟩ := separated (by linarith : 0 < g) hk (hu i hi') (hu j hj') (hu k hk'')
+      (hsep i hi j hj)
+    refine ⟨_,h2,h1,?_⟩
+    rw [hz k hk'',hz i hi',hz j hj']
+    exact (rows_bend split hA hR hx hs' hv hv' (hu i hi') (hu j hj') (hu k hk'') heq h1 h2).trans
+      (mul_le_mul_of_nonneg_left (error_fast hA hR hs hg) (by positivity))
+  refine (extend w z hw d q f hsub).trans
+    ((add_le_add le_rfl (edge w z hw a b d f ha hb had hbd hr hm hn he)).trans ?_)
+  have hmass := mul_le_mul_of_nonneg_right hvol (sq_nonneg E)
+  have hh : D*g*R^(s-1)*E^2 = D*((1+2*K)*coef A s)^2*g^5*R^(s-5) := by
+    rw [show s-5 = s-1-(4:ℕ) by norm_num; ring,Real.rpow_sub_natCast hR.ne']
+    unfold E
+    ring
+  linarith only [hh,hmass]
+
+#print axioms select
+#print axioms edge
+#print axioms rows_next
+end OrbNext30

@@ -1,0 +1,200 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:64:37: warning: `MvPolynomial.coeff_add` has been deprecated: Use `AddMonoidAlgebra.coeff_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] (x y : AddMonoidAlgebra R M), (x + y).coeff = x.coeff + y.coeff
+instead of
+  ∀ {R : Type u} {σ : Type u_1} [inst : CommSemiring R] (m : σ →₀ ℕ) (p q : MvPolynomial σ R),
+    (p + q).coeff m = p.coeff m + q.coeff m
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_add` to `AddMonoidAlgebra.coeff_add x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:69:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((monomial ?n) ?a).coeff ?m
+in the target expression
+  |coeff e ((monomial f) x) * t ^ n| ≤ |x| * t ^ k
+
+case pos
+J : Type
+p : Series J
+a : ℝ
+e : J →₀ ℕ
+t : ℝ
+ht : 0 ≤ t
+ht' : t ≤ 1
+k : ℕ
+s : Finset ℕ
+hs : ∀ i ∈ s, k ≤ i
+n : ℕ
+f : J →₀ ℕ
+x : ℝ
+hn : n ∈ s
+⊢ |coeff e ((monomial f) x) * t ^ n| ≤ |x| * t ^ k
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:76:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:81:54: error: Application type mismatch: The argument
+  P
+has type
+  MvPolynomial I ℤ
+but is expected to have type
+  MvPolynomial I ℝ
+in the application
+  coeff e P
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:92:61: error: Application type mismatch: The argument
+  P
+has type
+  MvPolynomial I ℤ
+but is expected to have type
+  MvPolynomial I ℝ
+in the application
+  coeff e P
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:94:32: error: Application type mismatch: The argument
+  P
+has type
+  MvPolynomial I ℤ
+but is expected to have type
+  MvPolynomial I ℝ
+in the application
+  coeff e P
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:108:36: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (∑ x ∈ ?s, ?f x).coeff ?m
+in the target expression
+  |coeff e (∑ i ∈ range (Polynomial.natDegree p + 1), p.coeff i * C t ^ i)| < 1
+
+J : Type
+p : Series J
+a t : ℝ
+k : ℕ
+hp : Cost p a
+ht : 0 ≤ t
+ht' : t ≤ 1
+h : a * t ^ k < 1
+hz : ∀ i < k, p.coeff i = 0
+e : J →₀ ℕ
+⊢ |coeff e (∑ i ∈ range (Polynomial.natDegree p + 1), p.coeff i * C t ^ i)| < 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:200:24: error: linarith failed to find a contradiction
+case refine_1.left
+I K : Type
+inst✝¹ : Fintype K
+inst✝ : Fintype I
+m : ℕ
+W : K → I → ℤ
+hm : 0 < m
+Y : I → ℤ
+c : K → ℝ
+h : ∀ (i : I), |↑(Y i) - ∑ j, c j * ↑(W j i)| ≤ 3 / ↑m
+b : K → ℤ := fun j => ⌊c j⌋
+Z : I → ℤ := fun i => Y i - ∑ j, b j * W j i
+j : K
+a✝ : Int.fract (c j) < -1
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:200:24: error: linarith failed to find a contradiction
+case refine_1.right
+I K : Type
+inst✝¹ : Fintype K
+inst✝ : Fintype I
+m : ℕ
+W : K → I → ℤ
+hm : 0 < m
+Y : I → ℤ
+c : K → ℝ
+h : ∀ (i : I), |↑(Y i) - ∑ j, c j * ↑(W j i)| ≤ 3 / ↑m
+b : K → ℤ := fun j => ⌊c j⌋
+Z : I → ℤ := fun i => Y i - ∑ j, b j * W j i
+j : K
+a✝ : 1 < Int.fract (c j)
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:206:17: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case refine_1
+I K : Type
+inst✝¹ : Fintype K
+inst✝ : Fintype I
+m : ℕ
+W : K → I → ℤ
+hm : 0 < m
+Y : I → ℤ
+c : K → ℝ
+h : ∀ (i : I), |↑(Y i) - ∑ j, c j * ↑(W j i)| ≤ 3 / ↑m
+b : K → ℤ := fun j => ⌊c j⌋
+Z : I → ℤ := fun i => Y i - ∑ j, b j * W j i
+hz : lift Z ∈ box W m
+j l : K
+⊢ |(fun l => if l = j then 1 else 0) l| ≤ 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:210:19: warning: This simp argument is unused:
+  sum_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lift, Z]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:218:0: warning: automatically included section variable(s) unused in theorem `Orb30.row`:
+  [Fintype I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype I] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:258:30: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ((MvPolynomial.map ?f) ?p).coeff ?m
+in the target expression
+  |coeff e
+        ((MvPolynomial.map (Int.castRingHom ℝ))
+          ((eval₂Hom (Int.castRingHom (MvPolynomial J ℤ)) fun i => form fun j => Y j i) P))| <
+    1
+
+I J K : Type
+inst✝² : Fintype K
+inst✝¹ : Fintype J
+inst✝ : Fintype I
+m k : ℕ
+S : ℝ
+W : K → I → ℤ
+hs : ∀ (i : I), ∑ j, |↑(W j i)| ≤ S
+hm : 3 ≤ m
+P : MvPolynomial I ℤ
+h : along W P k
+hB : 1 ≤ ↑(Fintype.card I) * (S + 1)
+hsmall : mass P * (↑(Fintype.card I) * (S + 1)) ^ P.totalDegree * (3 / ↑m) ^ k < 1
+Y : J → I → ℤ
+c : J → K → ℝ
+hc : ∀ (j : J) (l : K), |c j l| ≤ 1
+he : ∀ (j : J) (i : I), |↑(Y j i) - ∑ l, c j l * ↑(W l i)| ≤ 3 / ↑m
+hj : Fintype.card J ≤ Fintype.card I
+hS : 0 ≤ S
+t : ℝ := 3 / ↑m
+hm' : 3 ≤ ↑m
+ht : 0 < t
+ht' : t ≤ 1
+u : I → J → ℝ := fun i j => ∑ l, c j l * ↑(W l i)
+v : I → J → ℝ := fun i j => (↑(Y j i) - u i j) / t
+hv : ∀ (i : I) (j : J), |v i j| ≤ 1
+hf : ∀ (i : I), Cost (pencil (u i) (v i)) (↑(Fintype.card I) * (S + 1))
+hy : ∀ (i : I) (j : J), u i j + v i j * t = ↑(Y j i)
+e : J →₀ ℕ
+H :
+  |coeff e
+        ((MvPolynomial.map (Int.castRingHom ℝ))
+          ((eval₂Hom (Int.castRingHom (MvPolynomial J ℤ)) fun i => form fun j => Y j i) P))| <
+    1
+⊢ ((eval₂Hom (Int.castRingHom (MvPolynomial J ℤ)) fun i => form fun j => Y j i) P).coeff e =
+    (AddMonoidAlgebra.coeff 0) e
+PrimeOrb.IntegerWalk.test_at {A w r : ℕ} (hw : 5 ≤ w)
+  {t : Fin r → OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing.Term w}
+  (h : ¬Increments (lists t) FieldTarget.CylinderTest.target (2 ^ (A * w))) :
+  FieldTarget.CylinderTest.Separates (A + 1) t
+FieldTarget.CylinderTest.read {w : ℕ} (t : OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing.Term w)
+  (x : FieldTarget.CylinderTest.Quad w) : ℤ
+def FieldTarget.CylinderTest.read : {w : ℕ} →
+  OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing.Term w → FieldTarget.CylinderTest.Quad w → ℤ :=
+fun {w} t x => t.contract x.1.1 x.1.2 x.2.1 x.2.2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:267:7: error(lean.unknownIdentifier): Unknown constant `FieldTarget.CylinderTest.Binary`
+exit=1

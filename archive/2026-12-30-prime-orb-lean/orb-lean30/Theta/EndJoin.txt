@@ -1,0 +1,66 @@
+namespace OrbTheta30
+open MeasureTheory Set
+open scoped ContDiff
+
+theorem quadrature (t : ℝ) (A : ℤ) (ht : |t| ≤ 9) :
+    |(∫ x in (0:ℝ)..4, compact t A x) -
+      ∑ i ∈ Finset.range 256, Panel.evaluate (i/64) (compact t A)| ≤ 1/10^15 := by
+  have hg : ContDiff ℂ ∞ (trunc (coefficient A) t) := by unfold trunc; fun_prop
+  rw [compact_re]
+  refine Panel.composite_error (hg.real_of_complex.of_le (by simp)) ?_
+  intro y hy
+  rw [Panel.iterated_real hg,Real.norm_eq_abs]
+  exact (Complex.abs_re_le_norm _).trans
+    (trunc_derivative hy ht (fun n _ => coeff_growth A n))
+
+namespace Quad
+set_option maxHeartbeats 1500000
+theorem dot_rule (g : ℕ → ℝ) :
+    dot weights ((List.range 16).map fun j => 10^21 * g j) / (denominator:ℝ) =
+      ∑ j ∈ Finset.range 16, Panel.weight j * g j := by
+  rw [show List.range 16 = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15] by decide]
+  norm_num [dot,weights,denominator,Panel.weight,Panel.wi,Finset.sum_range_succ]
+  ring
+
+theorem panel_sum (f : ℝ → ℝ) (n : ℕ) :
+    (∑ j ∈ Finset.range 16, Panel.weight j *
+      ∑ i ∈ Finset.range n, f ((15*(i:ℝ)+(j:ℝ))/960)) =
+    ∑ i ∈ Finset.range n, Panel.evaluate (i/64) f := by
+  simp only [Panel.evaluate,Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
+    rw [show (15*(i:ℝ)+j)/960 = i/64+j/960 by ring]
+
+theorem dot_panels (t A : ℤ) :
+    interpolant (panels t A) t A =
+      (∑ i ∈ Finset.range 256, Panel.evaluate (i/64) (integrand t A)) -
+        A/2/(((t:ℝ)/10^8)^2+1/4) := by
+  unfold interpolant panels
+  rw [dot_rule (fun j => ∑ i ∈ Finset.range 256, integrand t A ((15*(i:ℝ)+(j:ℝ))/960))]
+  refine congrArg₂ (fun a b : ℝ => a - b) (panel_sum (integrand t A) 256) ?_
+  · unfold correction divisor
+    push_cast
+    field_simp
+    ring
+
+theorem accurate {xs : List (List ℕ)} {t A : ℤ} (ht : |(t:ℝ)/10^8| ≤ 9)
+    (hc : Close xs (panels t A)) : Accurate xs (sampleReading A) t A := by
+  refine ⟨hc,?_⟩
+  rw [dot_panels,← compact_eq]
+  have hp := compact_tail A ((t:ℝ)/10^8)
+  have hq := quadrature ((t:ℝ)/10^8) A ht
+  let b := (∫ x in (0:ℝ)..4, compact ((t:ℝ)/10^8) A x) - A/2/(((t:ℝ)/10^8)^2+1/4)
+  refine (abs_sub_le _ b _).trans ?_
+  unfold b
+  rw [sub_sub_sub_cancel_right]
+  exact (add_le_add hp hq).trans (by norm_num)
+
+end Quad
+#print axioms quadrature
+#print axioms Quad.dot_rule
+#print axioms Quad.panel_sum
+#print axioms Quad.dot_panels
+#print axioms Quad.accurate
+end OrbTheta30
+
+

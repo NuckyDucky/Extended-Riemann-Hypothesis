@@ -1,0 +1,81 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Continuous.Majorant.partial_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.ordinary_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.plus_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.small_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.local_dip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.plus_of_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.Majorant.majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Majorant\Majorant30.lean:443:16: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  √(↑b + 1) ^ 2
+in the target expression
+  e + e * ↑b = e * √(1 + ↑b) ^ 2
+
+d : ℕ → ℝ
+a b✝ : ℕ
+ha : 1 ≤ a
+e : ℝ
+he : 0 ≤ e
+b : ℕ
+hab : a ≤ b
+ih :
+  (∀ (k : ℕ), a - 1 ≤ k → k ≤ b → |D d k| ≤ e * √↑k) →
+    ∑ i ∈ Finset.Icc a b, d i / ↑i ≤ log ↑b - log ↑a + 1 / ↑a + 3 * e / √↑a + D d b / ↑b - 2 * e / √↑b
+hd : ∀ (k : ℕ), a - 1 ≤ k → k ≤ b + 1 → |D d k| ≤ e * √↑k
+hp : 0 < ↑b
+hh : D d b ≤ e * √↑b
+hl : log ↑b - log (↑b + 1) ≤ ↑b / (↑b + 1) - 1
+hlog : 1 / (↑b + 1) ≤ log (↑b + 1) - log ↑b
+g : D d b / ↑b - D d b / (↑b + 1) ≤ e / (√↑b * (↑b + 1))
+hb' : 0 < ↑b + 1
+h : 1 ≤ 2 * (↑b + 1 - √↑b * √(↑b + 1))
+⊢ e + e * ↑b = e * √(1 + ↑b) ^ 2
+'PrimeOrb.Continuous.Majorant.sqrt_partial' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Majorant\Majorant30.lean:504:2: error: linarith failed to find a contradiction
+d : ℕ → ℝ
+C : ℝ
+hC : 1 ≤ C
+h :
+  ∀ (P : ScaleParams),
+    ∀ᶠ (t : Scale 2 P) in Scale.large 2 P,
+      (∀ (n : ℕ), L t ≤ n → n ≤ V t → 0 ≤ d n) ∧
+        (∀ (p : Nat.Primes), L t ≤ ↑p → ↑p ≤ V t → ordinary p ≤ d ↑p / (6 * ↑↑p)) ∧
+          ∀ (k : ℕ), L t - 1 ≤ k → k ≤ V t → |D d k| ≤ C * √↑k * (1 + log ↑k) ^ 2
+P : ScaleParams
+t : Scale 2 P
+hu : 3 ≤ L t ∧ t.m + 1 ≤ L t
+hn : ∀ (n : ℕ), L t ≤ n → n ≤ V t → 0 ≤ d n
+hp : ∀ (p : Nat.Primes), L t ≤ ↑p → ↑p ≤ V t → ordinary p ≤ d ↑p / (6 * ↑↑p)
+hd : ∀ (k : ℕ), L t - 1 ≤ k → k ≤ V t → |D d k| ≤ C * √↑k * (1 + log ↑k) ^ 2
+a b : ℕ
+hl : L t ≤ a
+hab : a ≤ b
+hv : b ≤ V t
+hlo : 3 ≤ L t
+ha : 1 ≤ a
+hL : 1 ≤ ↑(L t)
+hs : 0 < √↑(L t)
+hv' : 0 ≤ log ↑(V t)
+e : ℝ := C * (1 + log ↑(V t)) ^ 2
+he : 1 ≤ e
+he0 : 0 ≤ e
+hd' : ∀ (k : ℕ), a - 1 ≤ k → k ≤ b → |D d k| ≤ e * √↑k
+main :
+  ∑ i ∈ Finset.Icc a b, d i / ↑i ≤
+    log ↑b - log ↑a + 1 / ↑a + 3 * (C * ((1 + log ↑(V t)) ^ 2 / √↑a)) + D d b / ↑b - 2 * e / √↑b
+ha1 : 1 ≤ ↑a
+hb : 0 < ↑b
+tail : D d b / ↑b ≤ e / √↑b
+extra : 1 / ↑a ≤ e / √↑(L t)
+ea : e / √↑a ≤ e / √↑(L t)
+nn : 0 ≤ e / √↑b
+nn' : 0 ≤ e / √↑(L t)
+a✝ : (log ↑b - log ↑a) / 6 + e / √↑(L t) < (∑ n ∈ Finset.Icc a b, d n / ↑n) / 6
+⊢ False
+failed
+'PrimeOrb.Continuous.Majorant.closed_square' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

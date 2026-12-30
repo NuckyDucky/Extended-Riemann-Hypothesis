@@ -1,0 +1,90 @@
+theorem no_tag_of_root {p : ℕ} [NeZero p] (hp : p.Prime) (hne : p ≠ 23)
+    (x : ZMod p) (hx : x^3-x-1 = 0) : Sextic.tag23 p ≠ 2 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have pos : 0 < discriminant23CubicRootCount p := by
+    rw [discriminant23CubicRootCount,dite_eq_left hp]
+    refine Finset.card_pos.mpr ⟨x, Multiset.mem_toFinset.mpr ?_⟩
+    exact (Polynomial.mem_roots (cubic_monic (ZMod p)).ne_zero).mpr
+      (by simpa [Polynomial.IsRoot,cubic] using hx)
+  have h := discriminant23CubicRootCount_eq_split_indicators hp hne
+  unfold Sextic.tag23
+  split_ifs at h ⊢ <;> first | decide | omega
+
+theorem complete : ∑ n ∈ Icc 1 47, coeff n =
+    3 * log (2^4 * 3^2 * 13 * 29 * 31 * 41 * 47) := by
+  rw [← picked]
+  symm
+  apply Finset.sum_subset (by unfold sample; decide)
+  intro n hn hns
+  have top := (Finset.mem_Icc.mp hn).2
+  unfold coeff
+  split
+  · rename_i h
+    obtain ⟨hp,hj,eq⟩ := h.choose_spec
+    let p := h.choose.1
+    let j := h.choose.2
+    have lt : p^j ≤ 47 := eq ▸ top
+    have hp' : p < 48 := by
+      have : p^1 ≤ p^j := Nat.pow_le_pow_right hp.pos hj
+      rw [pow_one] at this
+      omega
+    have hj' : j < 6 := by
+      by_contra! h6
+      have b : 2^6 ≤ p^j :=
+        (Nat.pow_le_pow_left hp.two_le 6).trans (Nat.pow_le_pow_right hp.pos h6)
+      omega
+    change localValue p j = 0
+    unfold localValue
+    split
+    · rename_i hit
+      have tab : ∀ p : Fin 48, ∀ j : Fin 6, p.val.Prime → p.val ≠ 23 → 0 < j.val →
+          ¬3 ∣ j.val → p.val^j.val ≤ 47 → p.val^j.val ∈ sample ∨
+          p.val = 5 ∨ p.val = 7 ∨ p.val = 11 ∨ p.val = 17 ∨ p.val = 19 ∨ p.val = 37 ∨ p.val = 43 := by
+        unfold sample
+        decide
+      have dis : p^j ∈ sample ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 17 ∨ p = 19 ∨ p = 37 ∨ p = 43 :=
+        tab ⟨p,hp'⟩ ⟨j,hj'⟩ hp hit.1 hj hit.2.2 lt
+      have tag := hit.2.1
+      rcases dis with hx|h5|h7|h11|h17|h19|h37|h43
+      · exact (hns (eq.symm ▸ hx)).elim
+      · rw [h5] at tag
+        exact (no_tag_of_root (by decide) (by decide) (2 : ZMod 5) (by decide) tag).elim
+      · rw [h7] at tag
+        exact (no_tag_of_root (by decide) (by decide) (5 : ZMod 7) (by decide) tag).elim
+      · rw [h11] at tag
+        exact (no_tag_of_root (by decide) (by decide) (6 : ZMod 11) (by decide) tag).elim
+      · rw [h17] at tag
+        exact (no_tag_of_root (by decide) (by decide) (5 : ZMod 17) (by decide) tag).elim
+      · rw [h19] at tag
+        exact (no_tag_of_root (by decide) (by decide) (6 : ZMod 19) (by decide) tag).elim
+      · rw [h37] at tag
+        exact (no_tag_of_root (by decide) (by decide) (13 : ZMod 37) (by decide) tag).elim
+      · rw [h43] at tag
+        exact (no_tag_of_root (by decide) (by decide) (10 : ZMod 43) (by decide) tag).elim
+    · rfl
+  · rfl
+
+/-- Select an explicit interval in the prime-free open gap and
+integrate there. The transform identity is required only on this gap. -/
+theorem positive_witness (F : ℝ → ℝ) {b : ℝ} (hb : -(15/2:ℝ) < b)
+    (reflection : ∀ t : ℝ, -log 48 < t → t + 1/250 < -log 47 →
+      F t = ∫ w in (0:ℝ)..(1/250:ℝ), exp (-w/2) *
+        (exp (-(-(t+w))/2)*(b + (∑ n ∈ Icc 1 47, coeff n) - exp (-(t+w)) + 1 - (-(t+w))) - 1)) :
+    ∃ t : ℝ, 0 < F t := by
+  have hl := Real.log_le_sub_one_of_pos (show 0 < (47:ℝ)/48 by norm_num)
+  rw [Real.log_div (by norm_num) (by norm_num)] at hl
+  let t := -log 48 + 1/250
+  have ht : -log 48 < t := by unfold t; linarith
+  refine ⟨t, ?_⟩
+  rw [reflection t ht (by unfold t; linarith)]
+  apply intervalIntegral.intervalIntegral_pos_of_pos_on
+  · exact Continuous.intervalIntegrable (by fun_prop) _ _
+  · intro w hw
+    have hv : exp (-(t+w)) < 48 :=
+      (lt_log_iff_exp_lt (by norm_num : (0:ℝ)<48)).mp (by linarith [hw.1])
+    exact mul_pos (exp_pos _) (sub_pos.mpr (reflection_gap hb hv))
+  · norm_num
+
+#print axioms no_tag_of_root
+#print axioms complete
+#print axioms positive_witness

@@ -1,0 +1,21 @@
+
+namespace OrbThetaField
+open Set Filter Topology FieldTarget OrbThetaComplete
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+local notation "L23" => Discriminant23GaloisField
+
+/-- Proposition B.1 for the continued Dedekind functions and the nontrivial
+class factor. The analytic remainder specifies the complete principal part. -/
+theorem theta_pole :
+    (∃ t ∈ Ioo left right, continued F23 (axis t) = 0 ∧
+      discriminant23ClassFactor (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt (continued F23) (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t),
+            primary (continued F23) (continued L23) w = -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, continued F23 (axis t) ≠ 0 ∧
+      discriminant23ClassFactor (axis t) ≠ 0) :=
+  series_pole fields
+
+#print axioms theta_pole
+end OrbThetaField

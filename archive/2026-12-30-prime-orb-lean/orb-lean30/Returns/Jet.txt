@@ -1,0 +1,45 @@
+/-- Identify every coefficient in (421) using the first two rows of
+the H1 expansion. No analyticity at E=0 of the original return is used. -/
+theorem jet (j k : ℝ → ℝ) (θ : ℝ)
+    (cj : ContDiffAt ℝ 3 j θ) (ck : ContDiffAt ℝ 3 k θ) :
+    let J := fun u : Param => j u.2 + u.1 * k u.2
+    ContDiffAt ℝ 3 J (0,θ) ∧ A J (0,θ) = deriv j θ ∧ B J (0,θ) = k θ ∧
+      H J θ = deriv (deriv j) θ ∧ W J θ = deriv k θ ∧
+      (∀ᶠ z in 𝓝 ((0:ℝ),θ), A J z = deriv j z.2 + z.1 * deriv k z.2 ∧ B J z = k z.2) := by
+  let J := fun u : Param => j u.2 + u.1 * k u.2
+  have c : ContDiffAt ℝ 3 J (0,θ) :=
+    (cj.comp (0,θ) contDiffAt_snd).add (contDiffAt_fst.mul (ck.comp (0,θ) contDiffAt_snd))
+  have partials : ∀ᶠ z in 𝓝 ((0:ℝ),θ),
+      A J z = deriv j z.2 + z.1 * deriv k z.2 ∧ B J z = k z.2 := by
+    have ts : Tendsto (fun z : Param => z.2) (𝓝 ((0:ℝ),θ)) (𝓝 θ) := continuousAt_snd
+    filter_upwards [ts.eventually (cj.eventually (by simp)), ts.eventually (ck.eventually (by simp)),
+      c.eventually (by simp)] with z hj hk h
+    have d := (h.differentiableAt (by norm_num)).hasFDerivAt
+    have y : HasDerivAt (fun y => j y + z.1 * k y) (A J z) z.2 :=
+      d.comp_hasDerivAt_of_eq z.2 ((hasDerivAt_const z.2 z.1).prodMk (hasDerivAt_id' z.2)) rfl
+    have e : HasDerivAt (fun e => j z.2 + e * k z.2) (B J z) z.1 :=
+      d.comp_hasDerivAt_of_eq z.1 ((hasDerivAt_id' z.1).prodMk (hasDerivAt_const z.1 z.2)) rfl
+    constructor
+    · exact y.unique (((hj.differentiableAt (by norm_num)).hasDerivAt).add
+        ((hk.differentiableAt (by norm_num)).hasDerivAt.const_mul z.1))
+    · simpa using e.unique (((hasDerivAt_id' z.1).mul_const (k z.2)).const_add (j z.2))
+  have ca : ContDiffAt ℝ 2 (A J) (0,θ) :=
+    (c.fderiv_right (by norm_num : (2:ℕ∞ω)+1 ≤ 3)).clm_apply contDiffAt_const
+  have da := (ca.differentiableAt (by norm_num)).hasFDerivAt
+  have y : HasDerivAt (fun y => A J (0,y)) (H J θ) θ :=
+    da.comp_hasDerivAt_of_eq θ ((hasDerivAt_const θ (0:ℝ)).prodMk (hasDerivAt_id' θ)) rfl
+  have e : HasDerivAt (fun r => A J (r,θ)) (W J θ) 0 :=
+    da.comp_hasDerivAt_of_eq 0 ((hasDerivAt_id' (0:ℝ)).prodMk (hasDerivAt_const 0 θ)) rfl
+  have eq : (fun y => A J (0,y)) =ᶠ[𝓝 θ] deriv j := by
+    have t : Tendsto (fun y => ((0:ℝ),y)) (𝓝 θ) (𝓝 (0,θ)) := tendsto_const_nhds.prodMk_nhds tendsto_id
+    filter_upwards [t.eventually partials] with z hz
+    simpa using hz.1
+  have eq' : (fun r => A J (r,θ)) =ᶠ[𝓝 (0:ℝ)] (fun r => deriv j θ + r * deriv k θ) := by
+    have t : Tendsto (fun r => (r,θ)) (𝓝 (0:ℝ)) (𝓝 (0,θ)) := tendsto_id.prodMk_nhds tendsto_const_nhds
+    exact (t.eventually partials).mono (fun z hz => hz.1)
+  exact ⟨c, by simpa using partials.self_of_nhds.1, partials.self_of_nhds.2,
+    y.deriv.symm.trans eq.deriv_eq,
+    e.deriv.symm.trans (eq'.deriv_eq.trans (by simpa using
+      (((hasDerivAt_id' (0:ℝ)).mul_const (deriv k θ)).const_add (deriv j θ)).deriv)), partials⟩
+
+#print axioms jet

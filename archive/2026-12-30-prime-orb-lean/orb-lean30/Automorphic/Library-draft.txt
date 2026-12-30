@@ -1,0 +1,248 @@
+
+namespace OrbLibrary
+open Finset
+
+/-- A nonempty word, represented by a binary concatenation tree. -/
+inductive Piece
+| C | T | S | cat (p q : Piece)
+deriving DecidableEq
+
+open Piece
+
+def width : Piece → ℕ
+  | C | T | S => 1
+  | cat p q => width p + width q
+
+def weight : Piece → ℤ
+  | C => 1
+  | T => 0
+  | S => -2
+  | cat p q => weight p + weight q
+
+/-- Strictly positive internal heights, capped at m.
+The two endpoints are checked by the caller. -/
+def safe (m x : ℤ) : Piece → Prop
+  | C | T | S => True
+  | cat p q => safe m x p ∧ 0 < x+weight p ∧ x+weight p ≤ m ∧ safe m (x+weight p) q
+
+theorem forced (p : Piece) : weight p ≤ width p := by
+  induction p <;> simp [weight,width] <;> omega
+
+def spells (H : ℕ) (v : ℤ) (p : Piece) : Prop :=
+  weight p = v ∧ width p ≤ H ∧
+  ∀ m x : ℤ, 0 ≤ x → x ≤ m → 0 ≤ x+v → x+v ≤ m → safe m x p
+
+theorem posSpell (v : ℕ) : ∃ p, spells (v+1) (↑(v+1 : ℕ)) p := by
+  induction v with
+  | zero => exact ⟨C,by simp [spells,weight,width,safe]⟩
+  | succ v ih =>
+    obtain ⟨p,e,h,s⟩ := ih
+    refine ⟨cat C p,?_,?_,?_⟩
+    · simp [weight,e]; omega
+    · simp [width]; omega
+    · intro m x h₀ h₁ h₂ h₃
+      exact ⟨trivial,by simp [weight]; omega,by simp [weight]; omega,
+        s m (x+1) (by omega) (by omega) (by omega) (by omega)⟩
+
+theorem negSpell (v : ℕ) (hv : 2 ≤ v) : ∃ p, spells v (-(v:ℤ)) p := by
+  induction v using Nat.strong_induction_on with
+  | ind v ih =>
+    by_cases he : v=2
+    · subst v; exact ⟨S,by simp [spells,weight,width,safe]⟩
+    by_cases ho : v=3
+    · subst v
+      refine ⟨cat S (cat C S),by norm_num [weight],by norm_num [width],?_⟩
+      intro m x ha hb hc hd
+      simp [safe,weight]; omega
+    obtain ⟨p,e,h,s⟩ := ih (v-2) (by omega) (by omega)
+    refine ⟨cat S p,?_,?_,?_⟩
+    · simp [weight,e]; omega
+    · simp [width]; omega
+    · intro m x ha hb hc hd
+      refine ⟨trivial,?_,?_,s m (x+(-2)) (by omega) (by omega) (by omega) (by omega)⟩ <;>
+        simp [weight] <;> omega
+
+theorem spell (H : ℕ) (v : ℤ) (h : 3 ≤ H) (lo : -(H:ℤ) ≤ v) (hi : v ≤ H) (hn : v ≠ -1) :
+    ∃ p, spells H v p := by
+  rcases lt_trichotomy v 0 with a|a|a
+  · obtain ⟨p,e,w,s⟩ := negSpell (-v).toNat (by omega)
+    have he : -((-v).toNat : ℤ) = v := by omega
+    rw [he] at e s
+    exact ⟨p,e,by omega,s⟩
+  · subst v; exact ⟨T,rfl,show 1 ≤ H by omega,fun _ _ _ _ _ _ => trivial⟩
+  · obtain ⟨p,e,w,s⟩ := posSpell (v.toNat-1)
+    have he : ((v.toNat-1+1 : ℕ):ℤ) = v := by omega
+    rw [he] at e s
+    exact ⟨p,e,by omega,s⟩
+
+/-- One side of the symmetric grid. -/
+def grid (H a b : ℕ) : Finset ℤ :=
+  ((range b).image fun i => ((i*a : ℕ):ℤ)) ∪
+  ((range a).image fun i => ((H-i : ℕ):ℤ))
+
+def weights (H a b : ℕ) := grid H a b ∪ (grid H a b).image (fun i : ℤ => -i)
+
+theorem grid_card (H a b : ℕ) (hb : 0 < b) :
+    (weights H a b).card ≤ 2*a + 2*b - 1 := by
+  let G := grid H a b
+  have cnt : G.card ≤ b+a := by
+    unfold G grid
+    refine (card_union_le _ _).trans (Nat.add_le_add ?_ ?_) <;>
+      exact card_image_le.trans (by simp)
+  have z : 0 ∈ G := mem_union_left _ (mem_image.mpr ⟨0,mem_range.mpr hb,by simp⟩)
+  let N := G.image (fun i : ℤ => -i)
+  have cardN : N.card ≤ G.card := card_image_le
+  have ov : 0 < (G ∩ N).card := card_pos.mpr
+    ⟨0,mem_inter.mpr ⟨z,mem_image.mpr ⟨0,z,by simp⟩⟩⟩
+  have e := card_union_add_card_inter G N
+  change (G ∪ N).card ≤ _
+  omega
+
+theorem grid_bounds {H a b : ℕ} (ha : 2 ≤ a) (ht : a < H) (hb : (b-1)*a < H)
+    {v : ℤ} (hv : v ∈ weights H a b) : -(H:ℤ) ≤ v ∧ v ≤ H ∧ v ≠ -1 := by
+  have aux (u : ℤ) (hu : u ∈ grid H a b) : 0 ≤ u ∧ u ≤ H ∧ u ≠ 1 := by
+    rcases mem_union.mp hu with g|g
+    · obtain ⟨i,hi,rfl⟩ := mem_image.mp g
+      have l := mem_range.mp hi
+      have e := Nat.mul_le_mul_right a (show i ≤ b-1 by omega)
+      by_cases h0 : i=0
+      · subst i; simp
+      · have h1 := Nat.mul_le_mul_right a (show 1 ≤ i by omega)
+        rw [one_mul] at h1
+        omega
+    · obtain ⟨i,hi,rfl⟩ := mem_image.mp g
+      have l := mem_range.mp hi
+      omega
+  rcases mem_union.mp hv with g|g
+  · have := aux v g; omega
+  · obtain ⟨u,hu,rfl⟩ := mem_image.mp g
+    have := aux u hu; omega
+
+theorem diffCover {H a b : ℕ} (ha : 2 ≤ a) (ht : a < H) (hb : H ≤ b*a)
+    (w : ℕ) (hw : 0 < w) (hu : w ≤ 2*H) :
+    ∃ u v : ℤ, u ∈ weights H a b ∧ v ∈ weights H a b ∧ u+v = w := by
+  have top (i : ℕ) (hi : i < a) : ((H-i:ℕ):ℤ) ∈ grid H a b :=
+    mem_union_right _ (mem_image.mpr ⟨i,mem_range.mpr hi,rfl⟩)
+  have gridPt (i : ℕ) (hi : i < b) : ((i*a:ℕ):ℤ) ∈ grid H a b :=
+    mem_union_left _ (mem_image.mpr ⟨i,mem_range.mpr hi,rfl⟩)
+  have hap : 0 < a := by omega
+  by_cases h : w ≤ H
+  · let q := (H-w)/a
+    let r := (H-w)%a
+    have eq : r+q*a=H-w := by unfold r q; rw [mul_comm]; exact Nat.mod_add_div _ _
+    have hr : r<a := Nat.mod_lt _ hap
+    have hq : q<b := by
+      by_contra! hq
+      have := Nat.mul_le_mul_right a hq
+      omega
+    exact ⟨_,_,mem_union_left _ (top r hr),
+      mem_union_right _ (mem_image.mpr ⟨_,gridPt q hq,rfl⟩),by omega⟩
+  · let q := (w-H-1)/a
+    let r := (w-H-1)%a
+    have eq : r+q*a=w-H-1 := by unfold r q; rw [mul_comm]; exact Nat.mod_add_div _ _
+    have hr : r<a := Nat.mod_lt _ hap
+    by_cases hq : q+1 < b
+    · have e : (q+1)*a=q*a+a := Nat.succ_mul q a
+      exact ⟨_,_,mem_union_left _ (top (a-r-1) (by omega)),
+        mem_union_left _ (gridPt (q+1) hq),by omega⟩
+    · have gg := Nat.mul_le_mul_right a (show b ≤ q+1 by omega)
+      rw [Nat.succ_mul] at gg
+      exact ⟨_,_,mem_union_left _ (top 0 hap),mem_union_left _ (top (2*H-w) (by omega)),by omega⟩
+
+theorem reflectMem {H a b : ℕ} {u : ℤ} (h : u ∈ weights H a b) : -u ∈ weights H a b := by
+  rcases mem_union.mp h with p|p
+  · exact mem_union_right _ (mem_image.mpr ⟨u,p,rfl⟩)
+  obtain ⟨t,ht,rfl⟩ := mem_image.mp p
+  rw [neg_neg]
+  exact mem_union_left _ ht
+
+theorem walk {H a b m : ℕ} (ha : 2 ≤ a) (ht : a < H) (hb : H ≤ b*a)
+    (hb' : (b-1)*a < H) (mb : m ≤ 2*H) (mh : 2*H ≤ m+1)
+    (x y : ℤ) (hx : 0 ≤ x) (hx' : x ≤ m) (hy : 0 ≤ y) (hy' : y ≤ m)
+    (hne : x ≠ 0 ∨ y ≠ 0) :
+    ∃ u v : ℤ, u ∈ weights H a b ∧ v ∈ weights H a b ∧
+      x+u+v = y ∧ 0 < x+u ∧ x+u ≤ m := by
+  by_cases e : x=y
+  · have hp : 0 < b := by by_contra! h; have : b=0 := by omega; simp [this] at hb; omega
+    have z : (0:ℤ) ∈ weights H a b := mem_union_left _
+      (mem_union_left _ (mem_image.mpr ⟨0,mem_range.mpr hp,by simp⟩))
+    exact ⟨0,0,z,z,by omega,by omega,by omega⟩
+  have rep : ∃ u v : ℤ, u ∈ weights H a b ∧ v ∈ weights H a b ∧ x+u+v=y := by
+    by_cases h : x < y
+    · obtain ⟨u,v,hu,hv,eq⟩ := diffCover ha ht hb (y-x).toNat (by omega) (by omega)
+      exact ⟨u,v,hu,hv,by omega⟩
+    · obtain ⟨u,v,hu,hv,eq⟩ := diffCover ha ht hb (x-y).toNat (by omega) (by omega)
+      exact ⟨-u,-v,reflectMem hu,reflectMem hv,by omega⟩
+  obtain ⟨u,v,hu,hv,eq⟩ := rep
+  obtain ⟨ulo,uhi,_⟩ := grid_bounds ha ht hb' hu
+  obtain ⟨vlo,vhi,_⟩ := grid_bounds ha ht hb' hv
+  by_cases h : 0 < x+u ∧ x+u ≤ m
+  · exact ⟨u,v,hu,hv,eq,h⟩
+  exact ⟨v,u,hv,hu,by omega,by omega,by omega⟩
+
+def Library (m W peak : ℕ) (D : Finset Piece) :=
+  (∀ p ∈ D, width p ≤ W) ∧
+  ∀ x y : ℤ, 0 ≤ x → x ≤ m → 0 ≤ y → y ≤ m → (x ≠ 0 ∨ y ≠ 0) →
+    ∃ p ∈ D, ∃ q ∈ D, x+weight p+weight q = y ∧ x ≤ peak ∧ y ≤ peak ∧ safe peak x (cat p q)
+
+theorem optimum {m W peak : ℕ} {D : Finset Piece} (hm : 0 < m)
+    (hd : Library m W peak D) : (m+1)/2 ≤ W ∧ m ≤ peak := by
+  obtain ⟨p,hp,q,hq,e,_,y,_⟩ :=
+    hd.2 0 m le_rfl (by omega) (by omega) le_rfl (by omega)
+  have wp := hd.1 p hp
+  have wq := hd.1 q hq
+  have fp := forced p
+  have fq := forced q
+  omega
+
+/-- ceil(sqrt H) = floor(sqrt (H−1))+1 for positive integral H. -/
+theorem minimum_width (m : ℕ) (hm : 5 ≤ m) :
+    let H := (m+1)/2
+    let a := (H-1).sqrt + 1
+    let b := (H-1)/a + 1
+    ∃ D : Finset Piece, D.card ≤ 2*a+2*b-1 ∧ Library m H m D := by
+  intro H a b
+  have hH : 3 ≤ H := by unfold H; omega
+  have ha : 2 ≤ a := by
+    have h : 1 ≤ (H-1).sqrt := Nat.le_sqrt.mpr (by omega)
+    unfold a; omega
+  have ht : a < H := by
+    have hh : H-1 < (H-1)*(H-1) := by
+      have : 2 ≤ H-1 := by omega
+      nlinarith
+    have hh' := Nat.sqrt_lt.mpr hh
+    unfold a; omega
+  have hp : 0 < b := Nat.succ_pos _
+  have hb : H ≤ b*a ∧ (b-1)*a < H := by
+    have e := Nat.mod_add_div (H-1) a
+    have r := Nat.mod_lt (H-1) (by omega : 0<a)
+    unfold b
+    rw [Nat.succ_mul,Nat.add_sub_cancel]
+    rw [mul_comm a] at e
+    omega
+  let G := weights H a b
+  have valid (v : ℤ) : ∃ p : Piece, v ∈ G → spells H v p := by
+    by_cases hv : v ∈ G
+    · obtain ⟨l,u,e⟩ := grid_bounds ha ht hb.2 hv
+      obtain ⟨p,hs⟩ := spell H v hH l u e
+      exact ⟨p,fun _ => hs⟩
+    · exact ⟨T,fun h => (hv h).elim⟩
+  choose make hs using valid
+  refine ⟨G.image make,card_image_le.trans (grid_card H a b hp),?_,?_⟩
+  · intro p h
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp h
+    exact (hs v hv).2.1
+  intro x y hx lx hy ly hne
+  obtain ⟨u,v,hu,hv,e,hj,mj⟩ := walk ha ht hb.1 hb.2 (m:=m)
+    (by unfold H; omega) (by unfold H; omega) x y hx lx hy ly hne
+  obtain ⟨eu,_,su⟩ := hs u hu
+  obtain ⟨ev,_,sv⟩ := hs v hv
+  refine ⟨make u,mem_image_of_mem _ hu,make v,mem_image_of_mem _ hv,
+    by rw [eu,ev,e],lx,ly,?_⟩
+  rw [safe,eu]
+  exact ⟨su m x hx lx hj.le mj,hj,mj,sv m (x+u) hj.le mj (by omega) (by omega)⟩
+
+#print axioms minimum_width
+#print axioms optimum
+end OrbLibrary
+

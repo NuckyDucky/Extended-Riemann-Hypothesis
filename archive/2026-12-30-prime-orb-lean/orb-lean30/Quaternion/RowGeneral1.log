@@ -1,0 +1,34 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\RowGeneral.lean:18:48: error: unsolved goals
+s R A g : ℝ
+hA : 0 < A
+hR : 0 < R
+hl : 1 ≤ log (A * R ^ s)
+hp : 0 < log (A * R ^ s)
+he : (A * R ^ s) ^ (1 / log (A * R ^ s)) = rexp 1
+⊢ s * g * R⁻¹ * (log (A * R ^ s))⁻¹⁻¹ * rexp 1 * A⁻¹ * (R ^ s)⁻¹ * 3840 + s * g ^ 2 * R⁻¹ ^ 2 * 1920 +
+        s ^ 2 * g ^ 2 * R⁻¹ ^ 2 * 1920 +
+      s ^ 2 * g ^ 2 * R⁻¹ ^ 2 * (log (A * R ^ s))⁻¹⁻¹ * 15360 =
+    s * g * R⁻¹ * log (A * R ^ s) * rexp 1 * A⁻¹ * (R ^ s)⁻¹ * 3840 + s * g ^ 2 * R⁻¹ ^ 2 * 1920 +
+        s ^ 2 * g ^ 2 * R⁻¹ ^ 2 * 1920 +
+      s ^ 2 * g ^ 2 * R⁻¹ ^ 2 * log (A * R ^ s) * 15360
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\RowGeneral.lean:36:6: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\RowGeneral.lean:36:2: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\RowGeneral.lean:36:6: warning: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'OrbNext30.log_error' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbNext30.square_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbNext30.rows_general' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1 Lean check failed

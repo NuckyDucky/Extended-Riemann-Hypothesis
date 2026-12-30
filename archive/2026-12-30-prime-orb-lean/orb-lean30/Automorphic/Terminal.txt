@@ -1,0 +1,52 @@
+namespace OrbPrefix
+open MeasureTheory OrbPrefixDiscrete
+open scoped Convolution
+def rawBox (a : ℝ) := (Set.Ioc (1-a) (1+a)).indicator (fun _ => 1/(2*a))
+def window (a : ℝ) : ℕ → ℝ → ℝ
+  | 0 => rawBox a
+  | n+1 => window a n ⋆ rawBox a
+
+theorem window_support (a : ℝ) (n : ℕ) (x : ℝ) (hx : (1+a)*((n:ℝ)+1) < x) :
+    window a n x = 0 := by
+  induction n generalizing x with
+  | zero =>
+    have he : x ∉ Set.Ioc (1-a) (1+a) := by intro h;have := h.2;norm_num at hx;linarith
+    exact Set.indicator_of_notMem he _
+  | succ n ih =>
+    push_cast at hx
+    change (∫ u, window a n u * rawBox a (x-u)) = 0
+    refine integral_eq_zero_of_ae (ae_of_all _ fun u => ?_)
+    change window a n u * rawBox a (x-u) = 0
+    by_cases h : (1+a)*((n:ℝ)+1) < u
+    · rw [ih u h,zero_mul]
+    have he : x-u ∉ Set.Ioc (1-a) (1+a) := by intro ht; have := ht.2;linarith
+    rw [rawBox,Set.indicator_of_notMem he,mul_zero]
+
+theorem box_terminal (a : ℝ) (n : ℕ) (c : ℕ → ℂ) (J : ℕ)
+    (hJ : Real.exp ((1+a)*((n:ℝ)+1)) ≤ J) :
+    let w := window a n
+    let S := Finset.Icc 2 J
+    let A := partialC S (atom c w)
+    (∀ i : ℕ, J < i → atom c w i = 0) ∧
+    (∫ t : ℝ, ‖∑ i ∈ S, mode t (Real.log i) *
+        (c i / (↑(Real.sqrt i) : ℂ) * ↑(w (Real.log i)))‖^2 / (π*(1+t^2))) =
+      (∑ j ∈ Finset.Ico 1 J, (invSq j-invSq (j+1))*‖A j‖^2) + invSq J*‖A J‖^2 := by
+  intro w S A
+  obtain ⟨ht,he⟩ := corrected_terminal c w _ (window_support a n) J hJ
+  refine ⟨ht,he.trans ?_⟩
+  congr 1
+  symm
+  apply Finset.sum_subset
+  · intro i hi
+    exact Finset.mem_range.mpr (Finset.mem_Ico.mp hi).2
+  intro i hi h
+  have hi' := Finset.mem_range.mp hi
+  have hz : i = 0 := by simp only [Finset.mem_Ico] at h; omega
+  have hz' : A i = 0 := by
+    apply Finset.sum_eq_zero
+    intro j hj
+    have := Finset.mem_Icc.mp hj
+    exact ite_eq_right (by omega : ¬j ≤ i)
+  simp [hz']
+#print axioms box_terminal
+end OrbPrefix

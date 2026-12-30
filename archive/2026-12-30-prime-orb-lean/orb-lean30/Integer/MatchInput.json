@@ -1,0 +1,66 @@
+{
+  "commit": "8c0a563b1111f17ba8d343f4310eec0736c9bdf8",
+  "records": {
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbParity.lean": {
+      "sha256": "c430bf5699e6eb911091bca5a12fa8ec52a849589fff5ebfa97ba1701dcbef6d",
+      "imports": [
+        "import OrbSeparation"
+      ],
+      "start": 7,
+      "end": 156
+    },
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbDigits.lean": {
+      "sha256": "30567531f64368f741ae08c3fac3141763412d23af15c5aedd3aa65947396e93",
+      "imports": [
+        "import OrbParity",
+        "import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchStraighten"
+      ],
+      "start": 160,
+      "end": 303
+    },
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbEquivalence.lean": {
+      "sha256": "1a1c4e85a500bbcd830aca678a18940a0e2243c3a76c9f26a3f3e69ac36b77cf",
+      "imports": [
+        "import OrbDigits"
+      ],
+      "start": 307,
+      "adaptation": "split equality explicitly to align Decidable instances",
+      "end": 379
+    },
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbErasure.lean": {
+      "sha256": "d9f4ca6fbb88798a173b001e319e9d408b0090fba82522769c14959d646d82a5",
+      "imports": [
+        "import OrbEquivalence"
+      ],
+      "start": 383,
+      "end": 536
+    },
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbTile.lean": {
+      "sha256": "291d4ea53c6164ee47a657734f7b2c8d90eed993199b39498b6c5f2608c71635",
+      "imports": [
+        "import OrbErasure"
+      ],
+      "start": 540,
+      "end": 705
+    },
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbRowCover.lean": {
+      "sha256": "f1d0e70cb1232874f39002ec0e8d6579ca1d93f0268bf9078a3b136efe805a7d",
+      "imports": [
+        "import OrbTile"
+      ],
+      "start": 709,
+      "end": 806
+    },
+    "verification/liu-cylinder/research/prime-orb/comparison/OrbMatching.lean": {
+      "sha256": "b60965230761d7b95aac55ad2279eb7811dfaf8ac71cbb2af178ed6b8ca3f6b5",
+      "imports": [
+        "import OrbRowCover",
+        "import Mathlib.Combinatorics.Hall.Basic"
+      ],
+      "start": 810,
+      "end": 928
+    }
+  },
+  "checked_file": "Matching.lean",
+  "sha256": "4dd53c4db595efaf208b84ad8733e8597fca90189c58db094146bd2bc53ed133"
+}

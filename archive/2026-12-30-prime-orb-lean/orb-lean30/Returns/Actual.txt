@@ -1,0 +1,46 @@
+/-- The true objectives may vary with the period. Only the first
+derivatives at the selected points are compared to the C³ truncation.
+The E derivative needs just O(v) since it receives the v³ factor. -/
+theorem actual {ι : Type} {l : Filter ι} (J : Param → ℝ) (θ b₁ b₃ : ℝ)
+    (cj : ContDiffAt ℝ 3 J (0,θ)) (zero : A J (0,θ) = 0) (pos : 0 < H J θ)
+    (p t x : ι → ℝ) (ht : Tendsto t l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (nz : ∀ᶠ i in l, p i - x i ≠ 0 ∧ t i ≠ 0)
+    (clock : (fun i => p i - x i - 2*π/t i - (b₁*t i+b₃*t i^3)) =O[l] (fun i => t i^4))
+    (obj : ι → Param → ℝ)
+    (loc : ∀ᶠ i in l, IsLocalMin (fun y => obj i ((2*π/(p i-y))^2,y)) (x i))
+    (diff : ∀ᶠ i in l, DifferentiableAt ℝ (obj i) ((2*π/(p i-x i))^2,x i))
+    (aerr : (fun i => A J ((2*π/(p i-x i))^2,x i) - A (obj i) ((2*π/(p i-x i))^2,x i))
+      =O[l] (fun i => (2*π/(p i-x i))^4))
+    (berr : (fun i => B J ((2*π/(p i-x i))^2,x i) - B (obj i) ((2*π/(p i-x i))^2,x i))
+      =O[l] (fun i => 2*π/(p i-x i))) :
+    (fun i => p i - 2*π/t i - (θ + b₁*t i - W J θ / H J θ * t i ^ 2 +
+      (b₃ - B J (0,θ)/(π*H J θ)) * t i ^ 3)) =O[l] (fun i => t i ^ 4) := by
+  let v i := 2*π/(p i-x i)
+  have hp := Real.pi_pos
+  have small : ∀ n : ℕ, 1 < n → (fun i => t i ^ n) =O[l] t := by
+    intro n hn
+    simpa [Function.comp_def] using! ((isLittleO_pow_pow (𝕜 := ℝ) hn).isBigO.comp_tendsto ht)
+  have cc : (fun i => 2*π/v i - 2*π/t i) =O[l] t := by
+    have leading := ((isBigO_refl t l).const_mul_left b₁).add ((small 3 (by decide)).const_mul_left b₃)
+    apply ((clock.trans (small 4 (by decide))).add leading).congr_left
+    intro i
+    unfold v
+    rw [div_div_cancel₀ (by positivity : 2*π ≠ 0),sub_add_cancel]
+  obtain ⟨vt,dv⟩ := coordinate v t ht (nz.mono fun i hi =>
+    ⟨div_ne_zero (by positivity) hi.1, hi.2⟩) cc
+  apply truncated J θ b₁ b₃ cj zero pos v t x (fun i => p i - 2*π/t i) ht hx vt dv
+  · exact clock.congr_left fun i => by ring
+  · have patch := ((((isBigO_refl v l).pow 3).mul berr).const_mul_left π⁻¹).congr_right
+      (g₂ := fun i => v i ^ 4) (fun i => by change v i ^ 3 * v i = _; ring)
+    apply (aerr.add patch).congr'
+    · filter_upwards [loc,diff,nz] with i hi hd hn
+      have h : A (obj i) (v i^2,x i) + v i^3/π * B (obj i) (v i^2,x i) = 0 :=
+        critical (p i) (x i) hn.1 _ _ hd.hasFDerivAt hi
+      change (A J (v i^2,x i) - A (obj i) (v i^2,x i)) +
+        π⁻¹ * (v i^3 * (B J (v i^2,x i) - B (obj i) (v i^2,x i))) = _
+      rw [div_eq_mul_inv] at h
+      rw [div_eq_mul_inv]
+      linear_combination -h
+    · exact EventuallyEq.rfl
+
+#print axioms actual

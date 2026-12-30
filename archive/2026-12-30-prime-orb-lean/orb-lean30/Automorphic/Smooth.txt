@@ -1,0 +1,205 @@
+namespace OrbSmooth
+open Real MeasureTheory Filter Set Function
+
+/-- Asymmetric Cauchy inequality. The denominator is a positive
+upper bound for the first mass. -/
+theorem quadratic (F : ℝ → ℂ) (A B : ℝ → ℝ) (M : ℝ)
+    (hM : 0 < M) (ha : Integrable A) (hb : Integrable B) (hA : (∫ u, A u) ≤ M)
+    (h : ∀ u c, 0 ≤ c → 2*c*‖F u‖ ≤ c^2*A u+B u) :
+    ‖∫ u, F u‖^2 ≤ M * ∫ u, B u := by
+  let X := ‖∫ u, F u‖
+  let c := X/M
+  have hx : 0 ≤ X := norm_nonneg _
+  have hc : 0 ≤ c := by unfold c;positivity
+  have h1 : 2*c*X ≤ c^2*M+∫ u, B u := by
+    calc
+      _ ≤ 2*c*∫ u, ‖F u‖ := mul_le_mul_of_nonneg_left
+        (norm_integral_le_integral_norm F) (by positivity)
+      _ = ∫ u, 2*c*‖F u‖ := (integral_const_mul _ _).symm
+      _ ≤ ∫ u, c^2*A u+B u := integral_mono_of_nonneg
+        (ae_of_all _ fun u => by change 0 ≤ 2*c*‖F u‖; positivity)
+        ((ha.const_mul _).add hb) (ae_of_all _ fun u => h u c hc)
+      _ ≤ _ := by
+        rw [integral_add (ha.const_mul _) hb,integral_const_mul]
+        gcongr
+  change X^2 ≤ _
+  unfold c at h1
+  field_simp at h1
+  nlinarith
+
+/-- Fubini with an integrable dominating function in the column variable.
+No finiteness assumption on the unweighted product domain is needed. -/
+theorem integrate_bound (F : ℝ → ℝ → ℂ) (A B : ℝ → ℝ → ℝ) (M : ℝ) (D : ℝ → ℝ)
+    (hM : 0 < M) (hD : Integrable D)
+    (ha : ∀ t, Integrable (A t)) (hA : ∀ t, (∫ u, A t u) ≤ M)
+    (hb : Measurable (uncurry B)) (hb0 : ∀ t u, 0 ≤ B t u)
+    (hcol : ∀ u, Integrable (fun t => B t u))
+    (hD' : ∀ u, (∫ t, B t u) ≤ D u)
+    (h : ∀ t u c, 0 ≤ c → 2*c*‖F t u‖ ≤ c^2*A t u+B t u) :
+    (∫ t, ‖∫ u, F t u‖^2) ≤ M * ∫ u, D u := by
+  have hi : Integrable (uncurry B) (volume.prod volume) := by
+    apply (integrable_prod_iff' hb.aestronglyMeasurable).mpr
+    refine ⟨ae_of_all _ hcol,?_⟩
+    simp only [uncurry_apply_pair,Real.norm_of_nonneg (hb0 _ _)]
+    apply hD.mono'
+    · exact hb.stronglyMeasurable.integral_prod_left'.aestronglyMeasurable
+    apply ae_of_all
+    intro u
+    rw [Real.norm_of_nonneg (integral_nonneg (fun t => hb0 t u))]
+    exact hD' u
+  refine le_trans (b := ∫ t, M * ∫ u, B t u) ?_ ?_
+  · apply integral_mono_of_nonneg (ae_of_all _ fun _ => sq_nonneg _) (hi.integral_prod_left.const_mul _)
+    filter_upwards [hi.prod_right_ae] with t ht
+    exact quadratic (F t) (A t) (B t) M hM (ha t) ht (hA t) (h t)
+  rw [integral_const_mul,integral_integral_swap hi]
+  exact mul_le_mul_of_nonneg_left (integral_mono hi.integral_prod_right hD hD') hM.le
+#print axioms integrate_bound
+end OrbSmooth
+namespace OrbSmooth
+open Real MeasureTheory Filter Set Function
+def K (x : ℝ) := (Ici (0:ℝ)).indicator (fun t => Real.exp (-t)) x
+theorem K_int : Integrable K := by
+  unfold K
+  rw [integrable_indicator_iff measurableSet_Ici,integrableOn_Ici_iff_integrableOn_Ioi]
+  exact integrableOn_exp_neg_Ioi 0
+theorem K_one : (∫ t, K t) = 1 := by
+  unfold K
+  rw [integral_indicator measurableSet_Ici,integral_Ici_eq_integral_Ioi,integral_exp_neg_Ioi_zero]
+theorem K_nonneg (x : ℝ) : 0 ≤ K x :=
+  indicator_nonneg (fun t _ => (Real.exp_pos _).le) _
+theorem K_le (x : ℝ) : K x ≤ 1 := by
+  by_cases h : 0 ≤ x
+  · rw [K,indicator_of_mem (mem_Ici.mpr h)]
+    exact Real.exp_le_one_iff.mpr (by linarith)
+  simp [K,h]
+theorem K_meas : Measurable K :=
+  Measurable.indicator (by fun_prop) measurableSet_Ici
+
+def L (u : ℝ) := u+1/2
+def R (u : ℝ) := u+3/2
+def W (Y : ℝ → ℂ) (u : ℝ) := ‖Y (L u)‖^2 + ‖Y (R u)‖^2
+def row (G : ℝ → ℝ) (t u : ℝ) := G u * K (t-L u)
+def side (Y : ℝ → ℂ) (t u : ℝ) :=
+   K (t-L u) * W Y u + (Ioc (L u) (R u)).indicator (fun s => ‖Y s‖^2) t
+
+theorem row_bound (G : ℝ → ℝ) (M : ℝ) (hG : Measurable G) (hn : ∀ u, 0 ≤ G u)
+    (hu : ∀ u, G u ≤ M) (t : ℝ) :
+    Integrable (row G t) ∧ (∫ u, row G t u) ≤ M := by
+  let f (u : ℝ) := M*K (t-1/2-u)
+  have hf : Integrable f := (K_int.comp_sub_left _).const_mul _
+  have he : ∀ u, row G t u ≤ f u := by
+    intro u
+    unfold row f L
+    rw [show t-(u+1/2)=t-1/2-u by ring]
+    exact mul_le_mul_of_nonneg_right (hu u) (K_nonneg _)
+  have ha : Integrable (row G t) := by
+    refine hf.mono' ?_ (ae_of_all _ fun u => ?_)
+    · unfold row L
+      exact (hG.mul (K_meas.comp (by fun_prop))).aestronglyMeasurable
+    · rw [Real.norm_of_nonneg (show 0 ≤ row G t u from mul_nonneg (hn u) (K_nonneg _))]
+      exact he u
+  refine ⟨ha,(integral_mono ha hf he).trans_eq ?_⟩
+  unfold f
+  rw [integral_const_mul,integral_sub_left_eq_self,K_one,mul_one]
+
+theorem side_bound (Y : ℝ → ℂ) (C : ℝ)
+    (hY : ∀ x, IntegrableOn (fun t => ‖Y t‖^2) (Ioc x (x+1)) ∧
+        (∫ t in Ioc x (x+1), ‖Y t‖^2) ≤ C) (u : ℝ) :
+    Integrable (fun t => side Y t u) ∧ (∫ t, side Y t u) ≤ W Y u + C := by
+  have h := hY (L u)
+  rw [show L u+1=R u by unfold L R;ring] at h
+  have ha := (K_int.comp_sub_right (L u)).mul_const (W Y u)
+  have hb := h.1.integrable_indicator measurableSet_Ioc
+  refine ⟨ha.add hb,?_⟩
+  unfold side
+  rw [integral_add ha hb,integral_mul_const,integral_sub_right_eq_self,K_one,one_mul,
+    integral_indicator measurableSet_Ioc]
+  exact add_le_add le_rfl h.2
+
+theorem side_nonneg (Y : ℝ → ℂ) (t u : ℝ) : 0 ≤ side Y t u :=
+  add_nonneg (mul_nonneg (K_nonneg _) (by unfold W; positivity))
+    (indicator_nonneg (fun s _ => sq_nonneg _) _)
+
+theorem side_meas (Y : ℝ → ℂ) (hY : Measurable Y) : Measurable (uncurry (side Y)) := by
+  have hm : MeasurableSet {p : ℝ × ℝ | L p.2 < p.1 ∧ p.1 ≤ R p.2} := by
+    unfold L R
+    exact (measurableSet_lt (by fun_prop) measurable_fst).inter
+      (measurableSet_le measurable_fst (by fun_prop))
+  simp only [uncurry,side,Set.indicator,mem_Ioc,W]
+  apply Measurable.add
+  · have hh : Measurable (fun p : ℝ × ℝ => K (p.1-L p.2)) :=
+      K_meas.comp (by unfold L; fun_prop)
+    unfold L R at *
+    fun_prop
+  · exact Measurable.ite hm (by fun_prop) measurable_const
+end OrbSmooth
+namespace OrbSmooth
+open Real MeasureTheory Filter Set Function
+open OrbTilt
+/-- Arbitrary translates of a positive function tested against the penultimate window.
+The hypothesis is local L¹ on all real translates. -/
+theorem average (b : ℝ) (hb : 0 ≤ b) (hu : b ≤ 1/2)
+    (n : ℕ) (X : ℝ → ℝ) (hm : Measurable X) (hn : ∀ t, 0 ≤ X t) (C : ℝ)
+    (hl : ∀ x, IntegrableOn X (Ioc x (x+1)) ∧ (∫ t in Ioc x (x+1), X t) ≤ C) :
+    Integrable (fun u => g b (n+1) u * X u) ∧
+    (∫ u, g b (n+1) u * X u) ≤ Real.exp 1*C := by
+  let F (v u : ℝ) := g b n v * box b (u-v) * X u
+  have hmG : Measurable (g b n) := by
+    cases n with
+    | zero => exact box_meas b
+    | succ n => exact (g_cont b hb hu _).measurable
+  have hmeas : Measurable (uncurry F) := by
+    have hmB := box_meas b
+    change Measurable (fun p : ℝ × ℝ => g b n p.1 * box b (p.2-p.1) * X p.2)
+    fun_prop
+  have hf (v u : ℝ) : 0 ≤ F v u :=
+    mul_nonneg (mul_nonneg (g_nonneg b hb _ _) (g_nonneg b hb 0 _)) (hn u)
+  let D (v : ℝ) := g b n v * Real.exp 1 * C
+  have hiD : Integrable D := ((g_int b n).mul_const _).mul_const _
+  have hcol (v : ℝ) : Integrable (F v) ∧ (∫ u, F v u) ≤ D v := by
+    let I := Ioc (L v) (L v+1)
+    let B (u : ℝ) := g b n v * Real.exp 1 * I.indicator X u
+    have hi : Integrable B := ((hl _).1.integrable_indicator measurableSet_Ioc).const_mul _
+    have hd (u : ℝ) : F v u ≤ B u := by
+      by_cases h : u ∈ I
+      · unfold B F
+        rw [indicator_of_mem h]
+        apply mul_le_mul_of_nonneg_right _ (hn _)
+        apply mul_le_mul_of_nonneg_left _ (g_nonneg b hb _ _)
+        exact (le_abs_self _).trans (box_le b _ hb hu)
+      have e : u-v ∉ cell := by
+        simp only [I,L,cell,mem_Ioc] at h ⊢
+        grind
+      unfold B F
+      rw [indicator_of_notMem h,box,indicator_of_notMem e,mul_zero,zero_mul,mul_zero]
+    have hh : Integrable (F v) := by
+      apply hi.mono' (hmeas.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+      exact ae_of_all _ fun u => by rw [Real.norm_of_nonneg (hf v u)]; exact hd _
+    refine ⟨hh,(integral_mono hh hi hd).trans ?_⟩
+    unfold B D I
+    rw [integral_const_mul,integral_indicator measurableSet_Ioc]
+    exact mul_le_mul_of_nonneg_left (hl _).2
+      (mul_nonneg (g_nonneg b hb _ _) (Real.exp_pos _).le)
+  have hfi : Integrable (uncurry F) (volume.prod volume) := by
+    apply (integrable_prod_iff hmeas.aestronglyMeasurable).mpr
+    refine ⟨ae_of_all _ (fun v => (hcol v).1),?_⟩
+    apply hiD.mono' hmeas.stronglyMeasurable.norm.integral_prod_right'.aestronglyMeasurable
+    apply ae_of_all
+    intro v
+    change ‖∫ u, ‖F v u‖‖ ≤ D v
+    simp only [Real.norm_of_nonneg (hf v _)]
+    rw [Real.norm_of_nonneg (integral_nonneg (hf _))]
+    exact (hcol v).2
+  have he : (fun u => g b (n+1) u * X u) = fun u => ∫ v, F v u := by
+    funext u
+    unfold F
+    rw [integral_mul_const]
+    rfl
+  rw [he]
+  refine ⟨hfi.integral_prod_right,?_⟩
+  rw [← integral_integral_swap hfi]
+  refine (integral_mono hfi.integral_prod_left hiD (fun v => (hcol v).2)).trans_eq ?_
+  unfold D
+  rw [integral_mul_const,integral_mul_const,probability _ hb,one_mul]
+#print axioms average
+end OrbSmooth

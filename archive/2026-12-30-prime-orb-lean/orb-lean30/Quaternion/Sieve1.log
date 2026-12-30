@@ -1,0 +1,55 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:18:2: error: Type mismatch: After simplification, term
+  single_le_sum (fun i x => div_nonneg (Even.pow_nonneg (even_two_mul 1) (m i)) (Nat.cast_nonneg' i))
+    (have this :=
+      of_eq_true
+        (Eq.trans mem_Icc._simp_1
+          (Eq.trans (congr (congrArg And (Std.le_refl._simp_1 1)) (eq_true hz)) (and_self True)));
+    this)
+ has type
+  1 ^ 2 / 1 ≤ ∑ x ∈ S z, ↑(moebius x) ^ 2 / ↑x
+but is expected to have type
+  1 ≤ G z
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:50:83: error: No goals to be solved
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:50:40: error: unsolved goals
+z : ℕ
+h✝ : Real.log (↑z + 1) ≤ ∑ x ∈ Icc 1 z, (↑x)⁻¹
+f : ℕ → ℕ → ℕ → ℝ := fun n d k => if d ^ 2 * k = n then 1 / ↑d ^ 2 * (m k ^ 2 / ↑k) else 0
+hn : ∀ (n d k : ℕ), 0 ≤ f n d k
+d k : ℕ
+hs : Squarefree k
+hmem : d ^ 2 * k ∈ Icc 1 z
+hp : 1 ≤ d ^ 2 * k
+hl : d ^ 2 * k ≤ z
+h : d < 1
+this : d = 0
+⊢ False
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:52:83: error: No goals to be solved
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:52:40: error: unsolved goals
+z : ℕ
+h✝ : Real.log (↑z + 1) ≤ ∑ x ∈ Icc 1 z, (↑x)⁻¹
+f : ℕ → ℕ → ℕ → ℝ := fun n d k => if d ^ 2 * k = n then 1 / ↑d ^ 2 * (m k ^ 2 / ↑k) else 0
+hn : ∀ (n d k : ℕ), 0 ≤ f n d k
+d k : ℕ
+hs : Squarefree k
+hmem : d ^ 2 * k ∈ Icc 1 z
+hp : 1 ≤ d ^ 2 * k
+hl : d ^ 2 * k ≤ z
+hd : d ∈ S z
+h : k < 1
+this : k = 0
+⊢ False
+Nat.div_div_self {n m : ℕ} (h : n ∣ m) (hm : m ≠ 0) : m / (m / n) = n
+Nat.div_dvd_of_dvd {n m : ℕ} (h : n ∣ m) : m / n ∣ m
+Nat.div_pos {b a : ℕ} (hba : b ≤ a) (hb : 0 < b) : 0 < a / b
+Nat.div_dvd_div_iff_left {n m k : ℕ} (hk : 0 < k) (hmk : m ∣ k) (hnk : n ∣ k) : k / m ∣ k / n ↔ n ∣ m
+ArithmeticFunction.coe_mul_zeta_apply.{u_1} {R : Type u_1} [Semiring R] {f : ArithmeticFunction R} {x : ℕ} :
+  (f * ↑zeta) x = ∑ i ∈ x.divisors, f i
+ArithmeticFunction.one_apply.{u_1} {R : Type u_1} [Zero R] [One R] {x : ℕ} : 1 x = if x = 1 then 1 else 0
+Nat.card_Ioc (a b : ℕ) : #(Ioc a b) = b - a
+Nat.sqrt_le (n : ℕ) : n.sqrt * n.sqrt ≤ n
+Nat.lt_succ_sqrt (n : ℕ) : n < n.sqrt.succ * n.sqrt.succ
+Nat.prime_def_lt {p : ℕ} : Nat.Prime p ↔ 2 ≤ p ∧ ∀ m < p, m ∣ p → m = 1
+'OrbSieve30.log_G' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1 Lean check failed

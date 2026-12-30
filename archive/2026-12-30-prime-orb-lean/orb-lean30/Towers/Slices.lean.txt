@@ -1,0 +1,92 @@
+
+namespace OrbTowers30.Parabolic
+open PowerSeries Filter Jets Complex
+open scoped Topology
+noncomputable section
+
+private lemma unique_limit (g : ℂ → ℂ) (ag : AnalyticAt ℂ g 0) (A : ℂ) (K : ℝ)
+    (h : ∀ᶠ z in 𝓝[≠] 0, ‖g z-A‖ ≤ K*‖z‖) : g 0=A := by
+  have lt : Tendsto (fun z => ‖g z-A‖) (𝓝[≠] 0) (𝓝 ‖g 0-A‖) :=
+    (ag.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).sub tendsto_const_nhds |>.norm
+  have rt : Tendsto (fun z : ℂ => K*‖z‖) (𝓝[≠] 0) (𝓝 (K*‖(0:ℂ)‖)) :=
+    (show Tendsto (fun z : ℂ => z) (𝓝[≠] 0) (𝓝 0) from tendsto_id.mono_left nhdsWithin_le_nhds).norm.const_mul K
+  have he := le_of_tendsto_of_tendsto lt rt h
+  simpa [sub_eq_zero] using he
+
+lemma factor (f : ℂ → ℂ) (af : AnalyticAt ℂ f 0) (h0 : f 0=0) :
+    ∃ R : ℂ → ℂ, AnalyticAt ℂ R 0 ∧ R 0=coeff 2 (jet f) ∧
+      ∀ z, f z=deriv f 0*z+z^2*R z := by
+  let g := dslope f 0
+  have ag : AnalyticAt ℂ g 0 := af.dslope 0
+  have eg : f = fun z => z*g z := by
+    funext z
+    simpa [g,smul_eq_mul,h0] using (sub_smul_dslope f 0 z).symm
+  have jf : jet f = X*jet g := by
+    conv_lhs => rw [eg]
+    rw [Jets.mul (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id) ag,Jets.ident]
+  refine ⟨dslope g 0,ag.dslope 0,?_,?_⟩
+  · rw [dslope_same,jf,coeff_succ_X_mul,Jets.first]
+  · intro z
+    have he : z * dslope g 0 z = g z-deriv f 0 := by
+      simpa [g,smul_eq_mul,dslope_same] using sub_smul_dslope g 0 z
+    conv_lhs => rw [eg]
+    linear_combination -z*he
+
+/-- The two coordinate slices suffice for uniqueness of the two coefficients. -/
+theorem mixed (d : ℂ) (hd : cos d=d) (A B : ℂ) (K : ℝ) :
+    let s := sin d
+    let y := exp (-s)
+    let L := I*y
+    let P := exp (s+d*I)
+    (∀ᶠ p : ℂ × ℂ in 𝓝 (0,0),
+      ‖scalar (I*(y+p.1)) (P+p.2)-(P+p.2)-(A*p.1+B*p.2^2)‖ ≤
+      K*(‖p.2‖^3+‖p.1*p.2‖+‖p.1‖^2)) →
+    A=deriv (fun Δ => scalar (I*(y+Δ)) P-P) 0 ∧ B=coeff 2 (jet (germ L P)) ∧ A*B=(1+s)/y := by
+  intro s y L P ho
+  obtain ⟨h0,h1,_,_,hp,_⟩ := parabolic d hd
+  let f := germ L P
+  let q := fun Δ => scalar (I*(y+Δ)) P-P
+  have af : AnalyticAt ℂ f 0 := by
+    unfold f germ scalar
+    exact (analyticAt_const.mul (analyticAt_const.mul (analyticAt_const.add analyticAt_id)).cexp').cexp'.sub analyticAt_const
+  have aq : AnalyticAt ℂ q 0 := by
+    unfold q scalar
+    have l : AnalyticAt ℂ (fun z => I*(y+z)) 0 := analyticAt_const.mul (analyticAt_const.add analyticAt_id)
+    exact (l.mul (l.neg.mul analyticAt_const).cexp').cexp'.sub analyticAt_const
+  have q0 : q 0=0 := by simpa [q,f,germ,L,P,y,s] using h0
+  have tm : Tendsto (fun z : ℂ => z) (𝓝[≠] 0) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have tc : Tendsto (fun _ : ℂ => (0:ℂ)) (𝓝[≠] 0) (𝓝 0) := tendsto_const_nhds
+  have ha : deriv q 0=A := by
+    rw [← dslope_same]
+    apply unique_limit _ (aq.dslope 0) A K
+    filter_upwards [(tm.prodMk_nhds tc).eventually ho,self_mem_nhdsWithin] with z he hz
+    have hn : z≠0 := hz
+    have hq : ‖q z-A*z‖ ≤ K*‖z‖^2 := by simpa [q] using he
+    have e : z*dslope q 0 z=q z := by simpa [smul_eq_mul,q0] using sub_smul_dslope q 0 z
+    apply le_of_mul_le_mul_left _ (norm_pos_iff.mpr hn)
+    rw [← norm_mul,mul_sub,e,mul_comm z A]
+    exact hq.trans_eq (by ring)
+  obtain ⟨R,ar,r0,er⟩ := factor f af h0
+  have hb : coeff 2 (jet f)=B := by
+    rw [← r0]
+    apply unique_limit _ ar B K
+    filter_upwards [(tc.prodMk_nhds tm).eventually ho,self_mem_nhdsWithin] with z he hz
+    have hn : z≠0 := hz
+    have hq : ‖f z-z-B*z^2‖ ≤ K*‖z‖^3 := by
+      rw [show f z-z=scalar (I*y) (P+z)-(P+z) by unfold f germ L; ring]
+      simpa using he
+    apply le_of_mul_le_mul_left _ (norm_pos_iff.mpr (pow_ne_zero 2 hn))
+    have ez : z^2*(R z-B)=f z-z-B*z^2 := by
+      have ed : deriv f 0=1 := h1
+      rw [er,ed]
+      ring
+    rw [← norm_mul,ez,norm_pow]
+    exact hq.trans_eq (by ring)
+  exact ⟨ha.symm,hb.symm,by rw [← ha,← hb]; exact hp⟩
+
+#print axioms factor
+#print axioms mixed
+end
+end OrbTowers30.Parabolic
+

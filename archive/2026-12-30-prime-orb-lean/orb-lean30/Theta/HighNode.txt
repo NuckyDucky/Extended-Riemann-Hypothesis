@@ -1,0 +1,115 @@
+namespace OrbTheta30
+open Real
+
+/-- All heights and both rows on the last sixteen panels. The scale 10^21
+matches the packed digits. -/
+theorem high_node (A : ℤ) (t : ℝ) {x : ℝ} (ha : 15/4 ≤ x) (hb : x ≤ 4) :
+    |10^21 * compact t A x| ≤ 1/16 := by
+  have hx : 42.4 ≤ exp x := by
+    apply le_of_pow_le_pow_left₀ (n:=4) (by decide) (exp_pos x).le
+    have h : (42.4:ℝ)^4 ≤ (2.718:ℝ)^15 := by norm_num
+    rw [← Real.exp_mul_natCast]
+    exact h.trans ((lower 15).trans (Real.exp_le_exp.mpr (by push_cast; linarith)))
+  have he : exp (-alpha * exp x) ≤ ((2.718:ℝ)^55)⁻¹ := by
+    rw [neg_mul,Real.exp_neg]
+    apply inv_anti₀ (by positivity)
+    exact (lower 55).trans (Real.exp_le_exp.mpr (by push_cast; nlinarith [alpha_gt]))
+  have hsm : exp (x/2) ≤ 8 := by
+    refine (Real.exp_le_exp.mpr (by push_cast; linarith : x/2 ≤ (↑(2:ℕ):ℝ))).trans ?_
+    exact (upper 2).trans (by norm_num)
+  have h := (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ)≤3/5)
+    (by norm_num : (3:ℝ)/5<1)).mul_left (2 * exp (-alpha*exp x))
+  have hs : |∑ k ∈ Finset.range 24, spike (coefficient A) k (exp x)| ≤
+      5 * exp (-alpha * exp x) := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    refine le_trans (b:=∑ k ∈ Finset.range 24, 2 * exp (-alpha * exp x) * (3/5)^k) ?_ ?_ 
+    · refine Finset.sum_le_sum fun k _ => ?_
+      rw [← Real.norm_eq_abs]
+      exact spike_majorant (fun n _ => coeff_growth A n) k (by linarith : 1 ≤ exp x)
+    · refine (h.summable.sum_le_tsum _ (fun k _ => by positivity)).trans ?_
+      rw [h.tsum_eq]
+      norm_num
+      linarith
+  change |10^21 * (exp (x/2) * Real.cos (t*x) *
+    ∑ k ∈ Finset.range 24, spike (coefficient A) k (exp x))| ≤ 1/16
+  rw [abs_mul,abs_of_pos (by norm_num : (0:ℝ) < 10^21),abs_mul,abs_mul,abs_of_pos (exp_pos _)]
+  calc
+    _ ≤ 10^21 * (8 * 1 * (5*(((2.718:ℝ)^55)⁻¹))) := by
+      have hc := Real.abs_cos_le_one (t*x)
+      have hd := hs.trans (mul_le_mul_of_nonneg_left he (by norm_num : (0:ℝ) ≤ 5))
+      gcongr
+    _ ≤ _ := by norm_num
+
+#print axioms high_node
+end OrbTheta30
+
+namespace OrbTheta30.Quad
+theorem omit_last_block (t A : ℤ) (j : ℕ) (hj : j < 16) (m : ℝ)
+    (h : |10^21 * (∑ i ∈ Finset.range 240, integrand t A ((15*(i:ℝ)+(j:ℝ))/960)) - m| ≤ 255) :
+    |10^21 * (∑ i ∈ Finset.range 256, integrand t A ((15*(i:ℝ)+(j:ℝ))/960)) - m| ≤ 256 := by
+  let g := fun i : ℕ => 10^21 * integrand t A ((15*(i:ℝ)+(j:ℝ))/960)
+  have hs : |∑ i ∈ Finset.range 16, g (240+i)| ≤ 1 := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    refine le_trans (b:=∑ _i ∈ Finset.range 16, (1:ℝ)/16) ?_ (by norm_num)
+    refine Finset.sum_le_sum fun i hi => ?_
+    have hi' : (i:ℝ) ≤ 15 := by exact_mod_cast Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+    have hj' : (j:ℝ) ≤ 15 := by exact_mod_cast Nat.le_of_lt_succ hj
+    unfold g
+    rw [← compact_eq]
+    apply high_node
+    · push_cast
+      linarith [(Nat.cast_nonneg i : (0:ℝ) ≤ i), (Nat.cast_nonneg j : (0:ℝ) ≤ j)]
+    · push_cast
+      linarith
+  rw [Finset.mul_sum] at h ⊢
+  change |(∑ i ∈ Finset.range (240+16), g i) - m| ≤ 256
+  rw [Finset.sum_range_add,add_sub_right_comm]
+  exact (abs_add_le _ _).trans ((add_le_add h hs).trans (by norm_num))
+
+#print axioms omit_last_block
+end OrbTheta30.Quad
+
+namespace OrbTheta30.Quad
+def early (xs : List (List ℕ)) (t A : ℤ) : Prop :=
+  ∀ j (hj : j < xs.length),
+    |10^21 * (∑ i ∈ Finset.range 240, integrand t A ((15*(i:ℝ)+(j:ℝ))/960)) -
+        (column xs[j]:ℝ)| ≤ 255
+
+theorem close_of_early {xs : List (List ℕ)} {t A n : ℤ}
+    (hc : check xs t A n = true) (hs : early xs t A) :
+    Close xs (panels t A) := by
+  have hd : xs.length = 16 := by
+    simp only [check,Bool.and_eq_true,beq_iff_eq,List.all_eq_true] at hc
+    exact hc.1.1.1
+  rw [Close,List.forall₂_iff_get]
+  refine ⟨by simp [panels,hd],?_⟩
+  intro j hj hj'
+  simp only [panels,List.get_eq_getElem,List.getElem_map,List.getElem_range]
+  exact omit_last_block t A j (hj.trans_eq hd) _ (hs j hj)
+
+#print axioms close_of_early
+end OrbTheta30.Quad
+
+namespace OrbTheta30
+structure Early : Prop where
+  fa : Quad.early Quad.gridFA 287133975 3
+  da : Quad.early Quad.gridDA 287133975 0
+  fb : Quad.early Quad.gridFB 287133995 3
+  db : Quad.early Quad.gridDB 287133995 0
+  ftwo : Quad.early Quad.gridFTwo 574267970 3
+  dtwo : Quad.early Quad.gridDTwo 574267970 0
+  fthree : Quad.early Quad.gridFThree 861401955 3
+  dthree : Quad.early Quad.gridDThree 861401955 0
+
+theorem Early.nodes (h : Early) : Nodes where
+  fa := Quad.close_of_early Quad.exactFA h.fa
+  da := Quad.close_of_early Quad.exactDA h.da
+  fb := Quad.close_of_early Quad.exactFB h.fb
+  db := Quad.close_of_early Quad.exactDB h.db
+  f2 := Quad.close_of_early Quad.exactFTwo h.ftwo
+  d2 := Quad.close_of_early Quad.exactDTwo h.dtwo
+  f3 := Quad.close_of_early Quad.exactFThree h.fthree
+  d3 := Quad.close_of_early Quad.exactDThree h.dthree
+
+#print axioms Early.nodes
+end OrbTheta30

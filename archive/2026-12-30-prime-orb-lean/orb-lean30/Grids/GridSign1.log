@@ -1,0 +1,100 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\GridSign.lean:47:6: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\GridSign.lean:45:71: error: unsolved goals
+V : ℝ → ℝ
+hv : AEMeasurable V ray
+σ : ℝ
+⊢ Integrable (fun x => part V x * Real.exp (σ * X x)) ray ↔ Integrable (W (part V) σ) ray
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\GridSign.lean:49:33: warning: This simp argument is unused:
+  W
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [part_eq, smul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OrbContinuous.Sign.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.exp_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.x_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.negative_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.inside' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.part_int' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.part_laplace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.split_laplace' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\GridSign.lean:172:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  max (-V t) 0
+in the target expression
+  0 * Real.exp (σ * X t) - max ((-V) t) 0 * Real.exp (σ * X t) = V t * Real.exp (σ * X t)
+
+case refine_2.inl
+V : ℝ → ℝ
+a b : ℝ
+landau : SignedRule
+G : ℂ → ℂ
+hv : LocallyIntegrableOn V (Ici 0) ℙ
+he : V =O[atTop] fun t => Real.exp (a * t)
+hp : Right (part V) b
+hm : MeromorphicOn G {z | b < z.re}
+hs : ∀ (r : ℝ), b < r → meromorphicOrderAt G ↑r < 0 → ∃ u, 0 < u ∧ Tendsto (fun x => (x - r) * (G ↑x).re) (𝓝[>] r) (𝓝 u)
+hv' : AEMeasurable V ray
+w : ℂ
+hw : max a b < w.re
+hg : G =ᶠ[𝓝 w] L V
+c : ℝ
+hc : max a b < c
+hw' : c < w.re
+hb : b < c
+hvr : Right V c
+hn : Right (part (-V)) c
+hp' : Right (part V) c
+ha : AnalyticOnNhd ℂ (complexMGF X (mass V)) {z | b < z.re}
+hg' : G =ᶠ[𝓝 w] complexMGF X (mass V) - complexMGF X (mass (-V))
+hi : ∀ (x : ℝ), b < x → x ∈ integrableExpSet X (mass (-V))
+ho : ∀ (z : ℂ), b < z.re → 0 ≤ meromorphicOrderAt G z
+hn' : Right (part (-V)) b
+σ : ℝ
+hσ : b < σ
+t : ℝ
+h : V t ≤ 0
+⊢ 0 * Real.exp (σ * X t) - max ((-V) t) 0 * Real.exp (σ * X t) = V t * Real.exp (σ * X t)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\GridSign.lean:174:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  max (-V t) 0
+in the target expression
+  V t * Real.exp (σ * X t) - max ((-V) t) 0 * Real.exp (σ * X t) = V t * Real.exp (σ * X t)
+
+case refine_2.inr
+V : ℝ → ℝ
+a b : ℝ
+landau : SignedRule
+G : ℂ → ℂ
+hv : LocallyIntegrableOn V (Ici 0) ℙ
+he : V =O[atTop] fun t => Real.exp (a * t)
+hp : Right (part V) b
+hm : MeromorphicOn G {z | b < z.re}
+hs : ∀ (r : ℝ), b < r → meromorphicOrderAt G ↑r < 0 → ∃ u, 0 < u ∧ Tendsto (fun x => (x - r) * (G ↑x).re) (𝓝[>] r) (𝓝 u)
+hv' : AEMeasurable V ray
+w : ℂ
+hw : max a b < w.re
+hg : G =ᶠ[𝓝 w] L V
+c : ℝ
+hc : max a b < c
+hw' : c < w.re
+hb : b < c
+hvr : Right V c
+hn : Right (part (-V)) c
+hp' : Right (part V) c
+ha : AnalyticOnNhd ℂ (complexMGF X (mass V)) {z | b < z.re}
+hg' : G =ᶠ[𝓝 w] complexMGF X (mass V) - complexMGF X (mass (-V))
+hi : ∀ (x : ℝ), b < x → x ∈ integrableExpSet X (mass (-V))
+ho : ∀ (z : ℂ), b < z.re → 0 ≤ meromorphicOrderAt G z
+hn' : Right (part (-V)) b
+σ : ℝ
+hσ : b < σ
+t : ℝ
+h : 0 ≤ V t
+⊢ V t * Real.exp (σ * X t) - max ((-V) t) 0 * Real.exp (σ * X t) = V t * Real.exp (σ * X t)
+'OrbContinuous.Sign.sign' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

@@ -1,0 +1,37 @@
+/-- Truncated periodic residual: even when the selected points solve
+a perturbed equation, a residual estimate to any order carries over
+to both their displacement and a smooth observable evaluated there. -/
+theorem periodic_approx {X ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [CompleteSpace X] {l : Filter ι} {R : Param × X → X} {J : Param × X → ℝ}
+    {u : Param × X} (base : R u = 0) (cr : ContDiffAt ℝ 1 R u) (cj : ContDiffAt ℝ 1 J u)
+    (inv : (fderiv ℝ R u ∘L .inr ℝ Param X).IsInvertible)
+    (p : ι → Param) (x : ι → X) (g : ι → ℝ)
+    (hp : Tendsto p l (𝓝 u.1)) (hx : Tendsto x l (𝓝 u.2))
+    (err : (fun i => R (p i,x i)) =O[l] g) :
+    ∃ s : Param → X, s u.1 = u.2 ∧ ContDiffAt ℝ 1 s u.1 ∧
+      (∀ᶠ z in 𝓝 u.1, R (z,s z) = 0) ∧
+      (fun i => x i - s (p i)) =O[l] g ∧
+      (fun i => J (p i,x i) - J (p i,s (p i))) =O[l] g := by
+  let s := cr.implicitFunction one_ne_zero inv
+  have hs : s u.1 = u.2 := cr.implicitFunction_apply_self one_ne_zero inv
+  have cs : ContDiffAt ℝ 1 s u.1 := cr.contDiffAt_implicitFunction one_ne_zero inv
+  have exactR : ∀ᶠ z in 𝓝 u.1, R (z,s z) = 0 := by
+    simpa only [base] using cr.eventually_apply_implicitFunction one_ne_zero inv
+  have ts : Tendsto (fun i => s (p i)) l (𝓝 u.2) := by
+    rw [← hs]
+    exact cs.continuousAt.tendsto.comp hp
+  have displacement : (fun i => x i - s (p i)) =O[l] g := by
+    apply (stability (cr.hasStrictFDerivAt_fderiv one_ne_zero) inv p x _ hp hx ts).trans
+    apply err.congr'
+    · filter_upwards [hp.eventually exactR] with i hi
+      rw [hi, sub_zero]
+    · exact EventuallyEq.rfl
+  refine ⟨s,hs,cs,exactR,displacement,?_⟩
+  have tend : Tendsto (fun i => ((p i,x i),(p i,s (p i)))) l (𝓝 (u,u)) :=
+    (hp.prodMk_nhds hx).prodMk_nhds (hp.prodMk_nhds ts)
+  apply ((cj.hasStrictFDerivAt_fderiv one_ne_zero).isBigO_sub.comp_tendsto tend).trans
+  apply IsBigO.trans _ displacement
+  apply IsBigO.of_bound'
+  exact Eventually.of_forall fun i => by simp [Function.comp_def,Prod.norm_def]
+
+#print axioms periodic_approx

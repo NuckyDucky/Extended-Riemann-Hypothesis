@@ -1,0 +1,84 @@
+
+namespace OrbTowers30.Invariant
+open PowerSeries Filter Jets ComplexFold
+open scoped Topology
+noncomputable section
+
+/-- Recover the coefficient series of the analytic E in Δ. -/
+theorem recover_q {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G)
+    (κ : ℂ) (hk : κ≠0) (B Q : ℂ⟦X⟧)
+    (hc : (1+X*Q)*(B*B)=1)
+    (he : ∀ m, c^(2*m)*coefficient c D G m = gamma B m) :
+    ∃ E : ℂ → ℂ, AnalyticAt ℂ E 0 ∧ E 0=0 ∧ deriv E 0=κ ∧
+      (∀ᶠ t in 𝓝 0, t≠0 → E (t^2/κ)=invE c G t) ∧
+      ∀ n : ℕ, coeff n Q=c^(2*(n+1))*coeff (n+2) (jet E)/κ^(n+2) := by
+  obtain ⟨ar,r0,_,_,ee⟩ := canonical h
+  have even (z : ℂ) : regularClock c D G (-z)=regularClock c D G z := by
+    unfold regularClock clock
+    rw [mul_neg,neg_neg,add_comm]
+  obtain ⟨F,af,ef⟩ := descend _ ar even
+  have f0 : F 0=2 := by simpa [r0] using ef 0
+  have fs : jet (regularClock c D G)=(jet F).subst (X^2:ℂ⟦X⟧) := by
+    rw [← show (fun x : ℂ => F (x^2))=regularClock c D G from funext ef]
+    rw [Jets.compose af (show AnalyticAt ℂ (fun x : ℂ => x^2) 0 from analyticAt_id.pow 2)
+      (by norm_num),Jets.square (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id),Jets.ident]
+  have hF : rescale (c^2) (jet F)=2*B := by
+    apply PowerSeries.ext
+    intro m
+    have hfact : ((2*m).factorial:ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+    have e := he m
+    unfold coefficient gamma at e
+    rw [← Jets.clear (regularClock c D G) (2*m),mul_div_cancel_left₀ _ hfact,fs,
+      coeff_subst_X_pow (by decide : 2 ≠ 0),ite_eq_left (dvd_mul_right 2 m),
+      Nat.mul_div_cancel_left _ (by decide : 0 < 2),Algebra.algebraMap_self_apply] at e
+    rw [coeff_rescale,two_mul B,map_add,← two_mul,← pow_mul]
+    exact e
+  let R := fun z => 2/F z
+  have hn : F 0≠0 := by rw [f0]; norm_num
+  have aR : AnalyticAt ℂ R 0 := analyticAt_const.div af hn
+  have r1 : R 0=1 := by simp [R,f0]
+  have fr : (fun z => F z*R z) =ᶠ[𝓝 0] (fun _ => 2) := by
+    filter_upwards [af.continuousAt.eventually_ne hn] with z hz
+    exact mul_div_cancel₀ _ hz
+  have jr := congrArg (rescale (c^2)) (Jets.eq fr)
+  rw [Jets.mul af aR,Jets.const,map_mul,hF,map_ofNat,map_ofNat,mul_assoc] at jr
+  have n2 : (2:ℂ⟦X⟧)≠0 := by
+    intro hz
+    have hh := congrArg constantCoeff hz
+    rw [map_ofNat,map_zero] at hh
+    norm_num at hh
+  have br := mul_left_cancel₀ n2 (jr.trans (mul_one 2).symm)
+  have hr : rescale (c^2) (jet R^2)=1+X*Q := by
+    rw [map_pow]
+    calc
+      _ = (1+X*Q) * (B*B) * (rescale (c^2) (jet R))^2 := by rw [hc,one_mul]
+      _ = (1+X*Q) * (B*rescale (c^2) (jet R))^2 := by ring
+      _ = _ := by rw [br,one_pow,mul_one]
+  let U := fun z => z*R z^2
+  let E := fun z => U (κ*z)
+  have au : AnalyticAt ℂ U 0 := analyticAt_id.mul (aR.pow 2)
+  have ae : AnalyticAt ℂ E 0 := (show AnalyticAt ℂ U (κ*0) by simpa using au).comp
+    (show AnalyticAt ℂ (fun z => κ*z) 0 from analyticAt_const.mul analyticAt_id)
+  have ju : jet U = X * jet R^2 := by
+    unfold U
+    rw [Jets.mul (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id)
+      (show AnalyticAt ℂ (fun z => R z^2) 0 from aR.pow 2),Jets.ident,Jets.square aR]
+  have je : jet E = rescale κ (X * jet R^2) := (Jets.scale au κ).trans (by rw [ju])
+  refine ⟨E,ae,by simp [E,U],?_,?_,?_⟩
+  · rw [← Jets.first,je,coeff_rescale,coeff_succ_X_mul,coeff_zero_eq_constantCoeff,map_pow,
+      Jets.zero,r1]; ring
+  · filter_upwards [ee] with t et ht
+    unfold E U R
+    rw [mul_div_cancel₀ _ hk,ef,← mul_pow]
+    exact (et ht).1
+  · intro n
+    have eq := congrArg (coeff (n+1)) hr
+    rw [map_add,coeff_one,ite_eq_right (Nat.succ_ne_zero n),zero_add,coeff_succ_X_mul,coeff_rescale,
+      ← pow_mul] at eq
+    rw [je,coeff_rescale,coeff_succ_X_mul,← eq]
+    field_simp
+
+#print axioms recover_q
+end
+end OrbTowers30.Invariant
+

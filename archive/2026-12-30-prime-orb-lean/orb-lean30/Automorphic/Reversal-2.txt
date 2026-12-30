@@ -1,0 +1,238 @@
+import Mathlib.Algebra.Polynomial.Inductions
+import Mathlib.Algebra.Polynomial.EraseLead
+import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic
+
+/-! §48. Work directly in the finite dyadic kernel, with real polynomials.
+No Fourier or probability representation is assumed. -/
+noncomputable section
+namespace OrbReversal
+open Polynomial
+abbrev Poly := Polynomial ℝ
+def pair (p r : Poly) : ℝ :=
+  p.sum fun i a => r.sum fun j b => a*b*(1/2 : ℝ)^(i-j+(j-i))
+def E (p : Poly) := pair p p
+
+theorem plus (p r s : Poly) : pair (p+r) s = pair p s + pair r s := by
+  unfold pair
+  rw [Polynomial.sum_add_index _ _ _ (by intro i; simp [Polynomial.sum_def])
+    (by intro i x y; simp [Polynomial.sum_def, add_mul, Finset.sum_add_distrib])]
+
+
+theorem sym (p r : Poly) : pair p r = pair r p := by
+  simp only [pair,Polynomial.sum_def]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  rw [mul_comm (p.coeff i),add_comm (i-j)]
+
+theorem plusR (p r s : Poly) : pair p (r+s) = pair p r + pair p s := by
+  rw [sym, plus, sym r, sym s]
+
+theorem mono (i j : ℕ) (a b : ℝ) :
+    pair (monomial i a) (monomial j b) = a*b*(1/2 : ℝ)^(i-j+(j-i)) := by
+  unfold pair
+  rw [sum_monomial_index _ _ (by simp [Polynomial.sum_def]), sum_monomial_index _ _ (by simp)]
+
+theorem scale (a : ℝ) (p r : Poly) : pair (C a * p) r = a * pair p r := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => rw [mul_add, plus, hp, hq, plus, mul_add]
+  | monomial i b =>
+    induction r using Polynomial.induction_on' with
+    | add p q hp hq => rw [plusR, hp, hq, plusR, mul_add]
+    | monomial j c => rw [mul_comm (C a), monomial_mul_C,mono,mono]; ring
+
+theorem minus (p r s : Poly) : pair (p-r) s = pair p s - pair r s := by
+  rw [show p-r = p + C (-1 : ℝ)*r by simp [sub_eq_add_neg],plus,scale]
+  ring
+
+theorem offset (p r : Poly) (n : ℕ) :
+    pair (X^n*p) (X^n*r) = pair p r := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => rw [mul_add,plus,hp,hq,plus]
+  | monomial i a =>
+    induction r using Polynomial.induction_on' with
+    | add p q hp hq => rw [mul_add,plusR,hp,hq,plusR]
+    | monomial j b =>
+      rw [← monomial_one_right_eq_X_pow, monomial_mul_monomial,
+          monomial_mul_monomial,mono,mono]
+      simp; omega
+
+theorem cross (p r : Poly) (n : ℕ) (hp : p.natDegree ≤ n) :
+    pair p (X^n*r) = p.eval 2 * (1/2 : ℝ)^n * r.eval (1/2) := by
+  revert p
+  apply Polynomial.induction_with_natDegree_le (fun p =>
+    pair p (X^n*r) = p.eval 2 * (1/2 : ℝ)^n * r.eval (1/2)) n
+  · simp [pair]
+  · intro i a _ hi
+    rw [C_mul_X_pow_eq_monomial]
+    induction r using Polynomial.induction_on' with
+    | add p q hp hq => rw [mul_add,plusR,hp,hq,eval_add,mul_add]
+    | monomial j b =>
+      rw [eval_monomial,eval_monomial,← monomial_one_right_eq_X_pow,
+        monomial_mul_monomial,mono,show i-(n+j)+(n+j-i) = n-i+j by omega,pow_add]
+      have hh : (1/2 : ℝ)^(n-i) = 2^i*(1/2 : ℝ)^n := by
+        conv => rhs; arg 2; rw [← Nat.add_sub_of_le hi, pow_add]
+        rw [← mul_assoc, ← mul_pow]
+        norm_num
+      rw [hh]
+      ring
+  · intro p q _ _ hp hq
+    rw [plus,hp,hq,eval_add]
+    ring
+
+theorem quad (p q : Poly) :
+    E (p+q) = E p + E q + 2 * pair p q ∧
+    E (p-q) = E p + E q - 2 * pair p q := by
+  unfold E
+  constructor
+  · rw [plus,plusR,plusR,sym q p]; ring
+  · rw [minus,sym p (p-q),sym q (p-q),minus,minus,sym q p]; ring
+
+theorem cons (a : ℝ) (p : Poly) :
+    E (C a + X*p) = a^2 + a*p.eval (1/2) + E p := by
+  have h := cross (C a) p 1 (by simp)
+  have g := offset p p 1
+  rw [pow_one,eval_C] at h
+  rw [pow_one] at g
+  rw [(quad _ _).1,h]
+  unfold E
+  rw [g,← monomial_zero_left,mono]
+  norm_num
+  ring
+
+def slack (p : Poly) := 3*E p - 3/2*(p.eval (1/2))^2
+
+theorem step (a : ℝ) (p : Poly) :
+    a^2 + slack p ≤ slack (C a + X*p) := by
+  simp only [slack,cons,eval_add,eval_C,eval_mul,eval_X]
+  nlinarith [sq_nonneg (a + 3/2*p.eval (1/2))]
+
+theorem sharp_aux (N : ℕ) (p : Poly) (h : p.natDegree ≤ N) :
+    (p.eval (-1))^2 ≤ ((N:ℝ)+1)*slack p := by
+  induction N generalizing p with
+  | zero =>
+    rw [eq_C_of_natDegree_eq_zero (by omega : p.natDegree = 0)]
+    generalize p.coeff 0 = a
+    simp only [slack,E,← monomial_zero_left,mono]
+    norm_num
+    nlinarith [sq_nonneg a]
+  | succ n ih =>
+    have bound := ih p.divX (by rw [natDegree_divX_eq_natDegree_tsub_one]; omega)
+    have hstep := step (p.coeff 0) p.divX
+    rw [add_comm (C _),X_mul_divX_add] at hstep
+    have ev := congrArg (fun q : Poly => q.eval (-1)) (X_mul_divX_add p)
+    simp only [eval_add,eval_mul,eval_X,eval_C] at ev
+    push_cast
+    rw [← ev]
+    have hn : (0:ℝ) < n+1 := by positivity
+    apply le_of_mul_le_mul_left _ hn
+    nlinarith only [mul_le_mul_of_nonneg_left hstep (show 0 ≤ ((n:ℝ)+1)*((n:ℝ)+1+1) by positivity),
+      mul_le_mul_of_nonneg_left bound (show 0 ≤ (n:ℝ)+1+1 by positivity),
+      sq_nonneg (((n:ℝ)+1)*p.coeff 0 + p.divX.eval (-1))]
+
+theorem nonneg (p : Poly) : 0 ≤ E p := by
+  have h := sharp_aux p.natDegree p le_rfl
+  have hs := nonneg_of_mul_nonneg_right (le_trans (sq_nonneg _) h)
+    (show (0:ℝ) < p.natDegree + 1 by positivity)
+  unfold slack at hs
+  nlinarith [sq_nonneg (p.eval (1/2))]
+
+#print axioms cross
+#print axioms sharp_aux
+#print axioms nonneg
+
+
+
+def B (n : ℕ) : Poly := ∑ i ∈ Finset.range n, (-X)^i
+
+theorem bnext (n : ℕ) : B (n+1) = 1 + (-X)*B n := by
+  unfold B
+  rw [Finset.mul_sum,Finset.sum_range_succ']
+  simp only [pow_succ',pow_zero,add_comm]
+
+theorem offNeg (p r : Poly) : pair (-X*p) (-X*r) = pair p r := by
+  have h := offset p r 1
+  rw [pow_one] at h
+  rw [show -X*p = C (-1 : ℝ)*(X*p) by simp,
+      show -X*r = C (-1 : ℝ)*(X*r) by simp,scale,sym,scale,sym (X*r),h]
+  ring
+
+theorem offNegPow (p r : Poly) (n : ℕ) :
+    pair ((-X)^n*p) ((-X)^n*r) = pair p r := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ',mul_assoc,mul_assoc (-X),offNeg,ih]
+
+theorem adjoint (p r : Poly) (n : ℕ) :
+    pair (B (n+1)*p) ((-X)^n*r) = pair p (B (n+1)*r) := by
+  induction n with
+  | zero => simp [B]
+  | succ n ih =>
+    rw [bnext (n+1),add_mul,one_mul,mul_assoc,plus,pow_succ',mul_assoc (-X) ((-X)^n),
+        offNeg,ih]
+    have e : 1 + (-X)*B (n+1) = B (n+1) + (-X)^(n+1) := by
+      rw [← bnext]; exact Finset.sum_range_succ _ _
+    rw [e,add_mul,plusR,pow_succ',mul_assoc (-X) ((-X)^n),add_comm]
+
+theorem growth (n s : ℕ) (d : ℝ)
+    (h : d * E (B (n+1)^s) ≤ E (B (n+1)^(s+1))) (hd : 0 ≤ d) :
+    d * E (B (n+1)^(s+1)) ≤ E (B (n+1)^(s+2)) := by
+  let p := B (n+1)^s
+  let r := B (n+1)*p
+  let q := B (n+1)*r
+  let v := (-X)^n*p
+  have hz := nonneg (q - C d*v)
+  rw [(quad _ _).2, sym q,scale] at hz
+  have ev : E (C d*v) = d^2 * E p := by
+    unfold E v
+    rw [scale,sym,scale,offNegPow]; ring
+  have ec : pair v q = E r := by
+    rw [sym]; exact adjoint r p n
+  rw [ev,ec] at hz
+  rw [show s+2 = (s+1)+1 by rfl,pow_succ' _ (s+1),pow_succ' _ s]
+  rw [pow_succ'] at h
+  change d * E p ≤ E r at h
+  change d * E r ≤ E q
+  nlinarith [mul_le_mul_of_nonneg_left h hd]
+
+theorem bVal (n : ℕ) :
+    0 ≤ (B n).eval (1/2) ∧ (B n).eval (1/2) ≤ 1 ∧ (B n).eval (-1) = n ∧
+    E (B n) = (n:ℝ)/3 + (2/3)*(B n).eval (1/2) := by
+  induction n with
+  | zero => simp [B,E,pair]
+  | succ n ih =>
+    obtain ⟨l,u,v,e⟩ := ih
+    have ec := cons 1 (-B n)
+    have en : E (-B n) = E (B n) := by
+      unfold E
+      rw [show -B n = C (-1:ℝ)*B n by simp,scale,sym,scale]
+      ring
+    rw [en,e,eval_neg,map_one,mul_neg,← neg_mul] at ec
+    rw [bnext,ec]
+    simp only [eval_add,eval_one,eval_mul,eval_neg,eval_X,v,Nat.cast_succ]
+    constructor
+    · linarith
+    constructor
+    · linarith
+    constructor <;> ring
+
+theorem bSquare (n : ℕ) (hn : 0 < n) :
+    (n:ℝ)^3 ≤ 6 * E (B n ^ 2) := by
+  have hdeg : (B n).natDegree ≤ n-1 := by
+    apply natDegree_sum_le_of_forall_le
+    intro i hi
+    have hl := Finset.mem_range.mp hi
+    refine natDegree_pow_le.trans ?_
+    rw [natDegree_neg, natDegree_X, mul_one]
+    omega
+  have e := sharp_aux (2*n-1) (B n ^ 2)
+    (le_trans (natDegree_pow_le) (by omega))
+  rw [eval_pow,(bVal n).2.2.1,slack,Nat.cast_sub (by omega),Nat.cast_mul,
+      Nat.cast_ofNat,Nat.cast_one] at e
+  have h : (0:ℝ) < n := by exact_mod_cast hn
+  apply le_of_mul_le_mul_left _ h
+  nlinarith only [e, mul_nonneg h.le (sq_nonneg ((B n ^ 2).eval (1/2)))]
+
+#print axioms bSquare
+#print axioms growth

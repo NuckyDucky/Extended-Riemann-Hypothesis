@@ -1,0 +1,79 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbFlow30.evolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.coeffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.uniform_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.jointly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.volterra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.accumulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.local_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] abel_nf
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:310:84: error: unsolved goals
+a c : Q
+w : ℝ
+⊢ 1 +
+      (w • a +
+        (w • (c + w • (a * c)) +
+          (-1 • w • (a + (w • (a * a) + w • (c * a + w • (a * c * a)))) +
+            (-1 • w • (c + (w • (a * c) + w • (c * c + w • (a * c * c)))) +
+              (w * w) • (a * c + (w • (a * a * c) + w • (c * a * c + w • (a * c * a * c)))))))) =
+    1 +
+      ((w * w) • (a * c) +
+        (-1 • (w * w) • (a * a) +
+          (-1 • (w * w) • (c * a) +
+            (-1 • (w * w) • (c * c) +
+              (-1 • (w * w * w) • (a * c * a) +
+                (-1 • (w * w * w) • (a * c * c) +
+                  ((w * w * w) • (a * a * c) + ((w * w * w) • (c * a * c) + (w * w * w * w) • (a * c * a * c)))))))))
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:337:45: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:337:66: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:337:45: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:337:66: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'OrbFlow30.ink_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbFlow30.normalized' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbFlow30.ordered' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:405:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  iter q n v
+in the target expression
+  (fun x => iter q n x * q x) v = (fun x => iter r n x * r x) v
+
+case succ
+T : ℝ
+q r : ℝ → Q
+h : EqOn q r (Icc 0 T)
+t : ℝ
+n : ℕ
+ih : EqOn (iter q n) (iter r n) (Icc 0 T)
+u : ℝ
+hu : u ∈ Icc 0 T
+v : ℝ
+hv : v ∈ Icc 0 u
+hv' : v ∈ Icc 0 T
+⊢ (fun x => iter q n x * q x) v = (fun x => iter r n x * r x) v
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Flow.lean:429:57: error: `fun_prop` was unable to prove `Continuous fun v =>
+  (x ∘ c) v • { re := 0, imI := 1, imJ := 0, imK := 0 } *
+          ((y ∘ c) v • { re := 0, imI := 0, imJ := √3 / 2, imK := 0 } +
+            |(y ∘ c) v| • { re := 0, imI := 0, imJ := 0, imK := 1 / 2 }) -
+        (x ∘ c) v • { re := 0, imI := 1, imJ := 0, imK := 0 } * (x ∘ c) v • { re := 0, imI := 1, imJ := 0, imK := 0 } -
+      ((y ∘ c) v • { re := 0, imI := 0, imJ := √3 / 2, imK := 0 } +
+          |(y ∘ c) v| • { re := 0, imI := 0, imJ := 0, imK := 1 / 2 }) *
+        (x ∘ c) v • { re := 0, imI := 1, imJ := 0, imK := 0 } -
+    ((y ∘ c) v • { re := 0, imI := 0, imJ := √3 / 2, imK := 0 } +
+        |(y ∘ c) v| • { re := 0, imI := 0, imJ := 0, imK := 1 / 2 }) *
+      ((y ∘ c) v • { re := 0, imI := 0, imJ := √3 / 2, imK := 0 } +
+        |(y ∘ c) v| • { re := 0, imI := 0, imJ := 0, imK := 1 / 2 })`
+
+Issues:
+'OrbFlow30.closed_interval' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1 Lean check failed

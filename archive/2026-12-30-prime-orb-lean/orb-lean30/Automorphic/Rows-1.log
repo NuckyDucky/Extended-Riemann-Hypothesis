@@ -1,0 +1,54 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Rows.lean:114:10: error: Application type mismatch: The argument
+  mainTerm ?m.579
+has type
+  S (List.length ?m.579) (lead ?m.579)
+but is expected to have type
+  S ((b :: u).length + 1 + 1) ?m.578
+in the application
+  S.sub (S.neg (S.mul b (S.mul d (ih (b :: u) ?m.568 ?m.569)))) (mainTerm ?m.579)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Rows.lean:115:52: error: unsolved goals
+s : List Bool
+b d : Bool
+l : List Bool
+h : ¬b = d
+u : List Bool
+recH : ∀ (y : List Bool), WellFoundedRelation.rel y (b :: d :: b :: u) → y ≠ [] → S y.length (err y)
+hne : b :: d :: b :: u ≠ []
+ih : ∀ (u_1 : List Bool), u_1.length < (b :: d :: b :: u).length → u_1 ≠ [] → S u_1.length (err u_1)
+hall : ∀ (l : List Bool), l.length < (b :: d :: b :: u).length → S l.length (tr l)
+he : ¬b = d
+⊢ u.length ≤ u.length + 1 + 1
+'OrbRows.expansion' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Rows.lean:176:2: error: Type mismatch: After simplification, term
+  Eq.symm x.mul
+ has type
+  x.t ^ 2 - 3 = Matrix.trace (x.A true) * Matrix.trace (x.A false)
+but is expected to have type
+  x.t ^ 2 - (val x) 3 = Matrix.trace (x.A true) * Matrix.trace (x.A false)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Rows.lean:180:9: error: unsolved goals
+case zero
+x : Frame
+⊢ (val x) 2 = 2
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Rows.lean:256:65: error: unsolved goals
+s : List Bool
+hne : s ≠ []
+p : P
+hp : Shape (s.length + 0 + 0) p
+he : ∀ (x : Frame), (val x) p = mono 0 0 x * err s x + mono 0 0 (swap x) * err s (swap x)
+x : Frame
+⊢ -tr s x - tr s (swap x) =
+    tr s x * (val x) 2 * (-1 / 2) + tr s (swap x) * (val x) 2 * (-1 / 2) -
+            a true (swap x) ^ List.count true s * a false (swap x) ^ List.count false s +
+          a true (swap x) ^ List.count true s * a false (swap x) ^ List.count false s * (val x) 2 * (1 / 2) -
+        a true x ^ List.count true s * a false x ^ List.count false s +
+      a true x ^ List.count true s * a false x ^ List.count false s * (val x) 2 * (1 / 2)
+'OrbRows.rows' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

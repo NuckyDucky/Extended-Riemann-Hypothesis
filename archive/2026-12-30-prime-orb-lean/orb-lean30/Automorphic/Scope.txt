@@ -1,0 +1,75 @@
+partAutomorphic|Index|Comparison against 48 archived modules and Recovery.lean. See Archive.csv and Coverage.md.
+intro|Index|Definitions and roadmap. The analytic hypotheses vary by result.
+line|Definition|Goals:19 GrandRH.OnLine on the open strip.
+coordinates|Index|See bijection, products and localderiv.
+cdef|Exact|PrimeSupport:13-26 logSeq, channel, equation, unique, at_one. CatalogueMap:70 forward for n nonzero.
+bijection|Exact|PrimeSupport:159 support_iff for every normalized AF. CatalogueMap:53-65 coordinates and exact_roundtrip, :105 prefix_iff. Recovery:58 prefix_real, :66 finite_extension. Coordinate index r encodes r+1.
+decode|Exact|EulerWords:9-23 decodeAt, decode, formula and :41-72 decode_eq, channel_eq, no_lookahead. Input channel vanishes at one.
+localderiv|Exact|GenericPower:56 GrandRH.EulerFactor.log_identity in multiplied form. Constant coefficient of localA is one by normalization.
+powers|Exact|GenericPower:85 power_read with supplied local factorization. Recovery:84 degree_two_step for the two-root recurrence.
+products|Exact|Recovery:17-55 logSeq_leibniz, channel_product, inverse_normalized, channel_inverse. All normalized complex functions, including nonmultiplicative. Pointwise evaluation permits any cutoff.
+examples|Partial|FamilyInputs:52-64 zeta_value, dir_value, dir_power. FieldInputs:28-93 weighted_mul, recover, dedekind_series, counts_prefix_iff. HeckeInputs:108-156 global_mult, stable_prefix, finite_recovery, recover_series concern formal products. Residue grouping remains separate.
+group|Open|GenericPower:85 treats linear factors. Need coefficient extraction with x raised to the residue degree including divisibility and the degree multiplier.
+delta|Conditional|FamilyInputs:97 delta_local assumes the supplied DeltaTower and the precise local Euler product. Cylinder:170 power_trace. No construction of the tower.
+disk|Index|See logdisk, classical, catalogue.
+bounded|Exact|Disk:15-22 coeff, Bounded, bounded_iff with cofinal partial sums and 0 < r < 1.
+logdisk|Exact|Disk:76 GrandRH.Disk.log_test for analytic neighborhood at each disk point, nonzero at zero, eventual agreement of germs.
+zetagerm|Exact|Disk:235 primeGerm_eq and FamilyInputs:76 riemann connect the prime germ to the criterion.
+chigerm|Exact|Characters:24 characterGerm_eq and FamilyInputs:82 characters give the character germ and cylinder test.
+classical|Exact|Disk:264 riemann_iff and Characters:51 dirichlet_iff for all nonzero moduli via primitive nonprincipal characters plus zeta. Equivalences only.
+catalogue|Conditional|CatalogueMap:150-160 GrandRH.Standard.cylinder_iff, catalogue_iff, all_ranks require supplied catalogue, Edge and Euler for each member. StandardMap:18 Edge includes regularity and safety on Re ≥ 1.
+ratio|Conditional|CatalogueMap:130-142 fromSlots, recover and germ_eq. StandardMap:127 ratio_eq and :143 ratio_iff. Analytic and boundary assumptions belong to the input.
+finite|Index|See blockthm and lp. Analytic envelope estimates remain written.
+rho|Definition|Paper radius. No checked pole-to-radius identification located for this block.
+figdisk|Figure|Illustrative disk geometry.
+laguerre|Open|Laguerre coefficient evaluation and convergence control.
+block|Partial|Late:524 filtered and :553 perturb give coefficient control for moving roots and input changes on the finite band. Need the arithmetic error size and a mesh construction.
+blockthm|Partial|Late:84 residue_floor and :383 rate_of_poles give the limit under OuterInput and PoleInput (uniform upper envelope and finite residue model plus error). :408 late_iff gives the late criterion for radius one. Still need actual meromorphic and arithmetic estimates, compact minimization, and the zero-to-radius argument.
+residueblock|Partial|Late:31 isolate, :49 control, :84 residue_floor. Fixed row isolates a chosen pole with the other poles included and a constant before the moving roots. The contour-derived remainder is input.
+lp|Open|Need rational probes, rounding stability and transfer of the limiting exponent.
+energy|Index|See prefix and rate.
+spline|Partial|Cylinder:93 window gives the finite formula for half-width parameter one half. General convolution normalization and transforms remain written.
+correct|Definition|Polar subtraction for general complex measures is outside the finite prefix calculation.
+energydef|Definition|Cauchy-weighted Fourier energy. Need transform identification.
+prefix|Exact|Cauchy:316 OrbPrefix.complex_prefix on arbitrary finite complex measures and :1529 box_terminal for N=n+1, any width, J ≥ exp((1+a)N), exact Cauchy integral, sum from 1 to J−1 and terminal term.
+pidentity|Exact|Cauchy:316 complex_prefix includes the positive control and Radon–Nikodym representation. See cauchy, integrate, mass_eq, prefix_identity.
+terminal|Exact|Cauchy:486 corrected_terminal for a weight with cutoff, :1529 box_terminal for actual convolutions. Arithmetic starts at 2.
+rate|Partial|Mixing:360 criterion proves the arbitrarily late equivalence under the growth and multiplicity limits and strict H>1 off-line. Need both limits from actual hypotheses.
+multlimit|Open|Need the weighted diagonal limit including squared multiplicities and constant.
+ef|Open|Explicit formula, contour shift and remainder.
+nested|Index|See stack, smoothing and family.
+seam|Exact|Nesting:36-45 Segment.out_append, Segment.cost_append and Segment.append_assoc for real inner product spaces.
+stack|Partial|Nesting:74 stopped, :115 summable_iff_cofinal. Cauchy:1578 stopped_summable gives the full local-bound-to-summability implication at X_k=2^(2^k) without CL. Forward implication via Laplace continuation remains.
+laplace|Open|Transform continuation and pole argument.
+uniformlocal|Hypothesis|Uniform local estimate supplied in the paper. No derivation assumed.
+smoothing|Exact|Cauchy:1485 OrbSmooth.smoothing_unit with a complex density relative to a positive s-finite measure, locally integrable on left rays, zero below 0. Natural unit intervals. N=n+3. Transform divided by H(b)^N with M absorbed in the density. Explicit squared-norm bound O(1/√(N−1)) uniformly in 0 ≤ b ≤ 1/2. See PrefixNotes.md.
+family|Conditional|Mixing:101 exists_common, :272 family, :335 family_sup and :350 line. All three growth limits, one choice of coefficients across all stages and line bound in any second-countable real normed space with supplied common envelope and individual rates. Cauchy L² with actual boxH at :454 box_family and normalization at :480 from_square. Remaining link is identifying the concrete corrected signals with the L² elements and feeding smoothing_unit into this bound.
+tower|Index|See kernel, towercrit and maj.
+tn|Definition|Cylinder:93-119 window, primes, weight, decay, W and score. Tower:14-15 D and K.
+kernel|Exact|Tower:106 DeltaTower.kernel uses shifted index g(t,j+1). Tower:121 allDegrees and :133 nonnegative. Cylinder:184 expansion and :189 no_cancellation for supplied tower data.
+towercrit|Partial|Cylinder:63 vanishes, :83 criterion and :195 tower_criterion under TowerEstimates. Minority:901 OrbTowerRate.tower supplies the sharp log H(B) limit with a common summable H(B) envelope and fixed positive displacement rates. Theorem cost_summable at :972 checks the specific dyadic majorant series. Need the actual analytic estimates from the paper's inputs.
+upper|Index|See maj.
+maj|Partial|DottieMajorant:19-45,122-167 binomial, dimension and pole estimates. Cauchy:1627 uniform integral for |b| ≤ 1/2, :1657 region from digamma inequality and :1672 saving. Need analytic zero estimates, gamma and power remainder, summable weighted zero counts and assembly.
+dottiebound|Partial|Cauchy:1672 saving proves the displayed strict one-quarter cube-root inequality. See maj for remaining analytic inputs.
+ordered|Partial|Frame:14-49 realize, probes, euler, powers. Signs:71-90 flip, fixedNormal, exchange, readTransport. Words:109 start and :203 deltaRecover give the third reading and recover integral trace for determinant p^11. Words:153 recurrence and :251 Series.allOrders concern particular words.
+hcoeff|Open|Need all-word matrix trace expansion, cyclic transition sign and Hamming coefficient identity.
+basis|Exact|Minority:684 OrbRows.basis for every positive length and every selection of one word per minority count. Actual complex matrices with c+d=cd=zu=1. At :944 phase_basis takes c=exp(−iπ/3) and z of modulus one. Lines 75, 260, 299 give the integral polynomial. Lines 533 and 588 divide the balanced row. Lines 632 and 667 handle parity and rational independence.
+alphabet|Index|Alphabet handles paths. LongWords:143 any_alphabet concerns unrestricted words separately.
+alphabetthm|Exact|Alphabet:108 sharp, :144 count_paths, :168 two_slots. Set r=L−1 ≥ 2, m positive. Nat.sqrt(2m)+1 equals ceil sqrt(2m+1).
+figalphabet|Figure|Illustration of alphabets.
+reversal|Index|See reverse.
+dyadic|Exact|Fourier:40 moment, :53 weight and :66 energy. Arbitrary complex coefficients on any finite subset of the natural numbers. Complex-valued probability circle average of the embedded real integrand.
+reverse|Exact|Reversal:445 OrbReversal.persistent, :465 odd_persistent, :526 equal_counts, :557 choice_exists. Both signs counted. Actual finite kernel and recursion, all s ≥ 2. Reversal-6.log exit 0.
+figcost|Figure|Illustration of energy comparisons.
+recursion|Index|See white, levels and retained.
+white|Exact|Minority:810 OrbWhite.parseval and :826 cancel, :839 white. Arbitrary finite complex polynomial, no normalization required. :857 proves the 1/3 and 3 weight bounds.
+rec|Exact|Late:1026 G, :1028 scatter, :1065 L, :1066 U implement the polynomial recursion. :1031 scatter_degree and :1044 scatter_energy use the block separation.
+levels|Exact|Late:1070 OrbLevels.filtered_level and :1093 minimum_bill prove the product and infinite tariff infimum for the actual polynomial recursion with nonnegative extended-real tariffs and every positive branching schedule. Real finite dyadic sum of equation 249. The circle integral identity is unnecessary here.
+retained|Partial|Recovery:192-209 retained_score gives squared coefficient formula with arbitrary real u and distinguished zero index. RecursiveBudget:82 debit, :97 reserve and :104 schedule. Need integral energy link and limiting claims.
+late|Index|See freeblock, cubicprofile, twoprices and jointseries.
+capacity|Partial|Capacity:44-56 exact_bill, minimum and :134-151 budget, priced_window, total provide finite quadratic optimization. Need the full triangular covariance change and identification of the energy of its reading vector with the indicated sum.
+freeblock|Open|Need the uniform large-M two-sided block estimate for all K under b=0.
+cubicprofile|Open|Need cubic explicit formula, uniform remainder and near-zero lower bound.
+twoprices|Partial|JointPrice:98 finite_dual and :123 cutoff. BoxRounding:76 optimal and :128 roundDown. Need the window estimates, prime selection and matching uniform lower and upper bounds.
+jointseries|Open|Both directions for simultaneous summability and the specified readings remain written.
+verification|Record|Archive.csv matches 48 source hashes and original report. The two numerical integer enclosures and cofinal witnesses are outside this Lean check.

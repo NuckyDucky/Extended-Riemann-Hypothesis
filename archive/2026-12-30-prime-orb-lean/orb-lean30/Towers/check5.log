@@ -1,0 +1,33 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbTowers30.channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTowers30.gcd_specialization' depends on axioms: [propext, Classical.choice, Quot.sound]
+multiplicity_mul.{u_1} {α : Type u_1} [CommMonoidWithZero α] [IsCancelMulZero α] {p a b : α} (hp : Prime p)
+  (hfin : FiniteMultiplicity p (a * b)) : multiplicity p (a * b) = multiplicity p a + multiplicity p b
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:193:7: error(lean.unknownIdentifier): Unknown constant `Nat.multiplicity_mul`
+multiplicity_eq_zero_of_not_dvd.{u_1} {α : Type u_1} [Monoid α] {a b : α} (h : ¬a ∣ b) : multiplicity a b = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:195:7: error(lean.unknownIdentifier): Unknown constant `Nat.multiplicity_pow_self`
+multiplicity_pow_self_of_prime.{u_1} {α : Type u_1} [CommMonoidWithZero α] [IsCancelMulZero α] {p : α} (hp : Prime p)
+  (n : ℕ) : multiplicity p (p ^ n) = n
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:197:7: error(lean.unknownIdentifier): Unknown constant `Nat.Prime.multiplicity_pow_self`
+Nat.dvd_gcd {k m n : ℕ} : k ∣ m → k ∣ n → k ∣ m.gcd n
+Polynomial.mapRingHom.{u, v} {R : Type u} {S : Type v} [Semiring R] [Semiring S] (f : R →+* S) :
+  Polynomial R →+* Polynomial S
+Polynomial.evalRingHom.{u} {R : Type u} [CommSemiring R] : R → Polynomial R →+* R
+Polynomial.eval_map.{u, v} {R : Type u} {S : Type v} [Semiring R] {p : Polynomial R} [Semiring S] (f : R →+* S)
+  (x : S) : Polynomial.eval x (Polynomial.map f p) = Polynomial.eval₂ f x p
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:202:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.map_eval`
+Polynomial.eval₂_at_apply.{u, u_1} {R : Type u} [Semiring R] {p : Polynomial R} {S : Type u_1} [Semiring S]
+  (f : R →+* S) (r : R) : Polynomial.eval₂ f (f r) p = f (Polynomial.eval r p)
+Nat.mod_eq_sub_mul_div {x k : ℕ} : x % k = x - k * (x / k)
+Nat.mod_lt (x : ℕ) {y : ℕ} (hy : 0 < y) : x % y < y
+Nat.dvd_of_mod_eq_zero {m n : ℕ} (H : n % m = 0) : m ∣ n
+Nat.div_mul_cancel {n m : ℕ} (H : n ∣ m) : m / n * n = m
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

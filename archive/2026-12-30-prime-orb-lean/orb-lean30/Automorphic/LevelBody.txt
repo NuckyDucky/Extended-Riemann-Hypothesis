@@ -1,0 +1,216 @@
+/-! §49. Standalone integration of the real kernel from Reversal and the tariff infimum from Recovery in a private namespace. -/
+noncomputable section
+namespace OrbLevels
+open Polynomial Finset GrandRH.RecursiveBudget
+open scoped ENNReal
+abbrev Poly := Polynomial ℝ
+def pair (p r : Poly) : ℝ :=
+  p.sum fun i a => r.sum fun j b => a*b*(1/2 : ℝ)^(i-j+(j-i))
+def E (p : Poly) := pair p p
+
+theorem plus (p r s : Poly) : pair (p+r) s = pair p s + pair r s := by
+  unfold pair
+  rw [Polynomial.sum_add_index _ _ _ (by intro i; simp [Polynomial.sum_def])
+    (by intro i x y; simp [Polynomial.sum_def, add_mul, Finset.sum_add_distrib])]
+
+
+theorem sym (p r : Poly) : pair p r = pair r p := by
+  simp only [pair,Polynomial.sum_def]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  rw [mul_comm (p.coeff i),add_comm (i-j)]
+
+theorem plusR (p r s : Poly) : pair p (r+s) = pair p r + pair p s := by
+  rw [sym, plus, sym r, sym s]
+
+theorem mono (i j : ℕ) (a b : ℝ) :
+    pair (monomial i a) (monomial j b) = a*b*(1/2 : ℝ)^(i-j+(j-i)) := by
+  unfold pair
+  rw [sum_monomial_index _ _ (by simp [Polynomial.sum_def]), sum_monomial_index _ _ (by simp)]
+
+theorem scale (a : ℝ) (p r : Poly) : pair (C a * p) r = a * pair p r := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => rw [mul_add, plus, hp, hq, plus, mul_add]
+  | monomial i b =>
+    induction r using Polynomial.induction_on' with
+    | add p q hp hq => rw [plusR, hp, hq, plusR, mul_add]
+    | monomial j c => rw [mul_comm (C a), monomial_mul_C,mono,mono]; ring
+
+theorem minus (p r s : Poly) : pair (p-r) s = pair p s - pair r s := by
+  rw [show p-r = p + C (-1 : ℝ)*r by simp [sub_eq_add_neg],plus,scale]
+  ring
+
+theorem offset (p r : Poly) (n : ℕ) :
+    pair (X^n*p) (X^n*r) = pair p r := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => rw [mul_add,plus,hp,hq,plus]
+  | monomial i a =>
+    induction r using Polynomial.induction_on' with
+    | add p q hp hq => rw [mul_add,plusR,hp,hq,plusR]
+    | monomial j b =>
+      rw [← monomial_one_right_eq_X_pow, monomial_mul_monomial,
+          monomial_mul_monomial,mono,mono]
+      simp; omega
+
+theorem cross (p r : Poly) (n : ℕ) (hp : p.natDegree ≤ n) :
+    pair p (X^n*r) = p.eval 2 * (1/2 : ℝ)^n * r.eval (1/2) := by
+  revert p
+  apply Polynomial.induction_with_natDegree_le (fun p =>
+    pair p (X^n*r) = p.eval 2 * (1/2 : ℝ)^n * r.eval (1/2)) n
+  · simp [pair]
+  · intro i a _ hi
+    rw [C_mul_X_pow_eq_monomial]
+    induction r using Polynomial.induction_on' with
+    | add p q hp hq => rw [mul_add,plusR,hp,hq,eval_add,mul_add]
+    | monomial j b =>
+      rw [eval_monomial,eval_monomial,← monomial_one_right_eq_X_pow,
+        monomial_mul_monomial,mono,show i-(n+j)+(n+j-i) = n-i+j by omega,pow_add]
+      have hh : (1/2 : ℝ)^(n-i) = 2^i*(1/2 : ℝ)^n := by
+        conv => rhs; arg 2; rw [← Nat.add_sub_of_le hi, pow_add]
+        rw [← mul_assoc, ← mul_pow]
+        norm_num
+      rw [hh]
+      ring
+  · intro p q _ _ hp hq
+    rw [plus,hp,hq,eval_add]
+    ring
+
+theorem quad (p q : Poly) :
+    E (p+q) = E p + E q + 2 * pair p q ∧
+    E (p-q) = E p + E q - 2 * pair p q := by
+  unfold E
+  constructor
+  · rw [plus,plusR,plusR,sym q p]; ring
+  · rw [minus,sym p (p-q),sym q (p-q),minus,minus,sym q p]; ring
+
+theorem cons (a : ℝ) (p : Poly) :
+    E (C a + X*p) = a^2 + a*p.eval (1/2) + E p := by
+  have h := cross (C a) p 1 (by simp)
+  have g := offset p p 1
+  rw [pow_one,eval_C] at h
+  rw [pow_one] at g
+  rw [(quad _ _).1,h]
+  unfold E
+  rw [g,← monomial_zero_left,mono]
+  norm_num
+  ring
+
+theorem e1 : E 1 = 1 := by
+  have h := cons 1 0
+  simpa [show E 0 = 0 by simp [E,pair]] using h
+
+abbrev Plan (b : ℕ → ℕ) :=
+  {w : ∀ i : ℕ, Fin (b i) → ℝ // ∀ i, weight (w i) = 1}
+
+/-- Infimum of the full product-price series, even for divergent bills. -/
+theorem optimal_tariffs (b : ℕ → ℕ) (hb : ∀ i, 0 < b i) (ω : ℕ → ℝ≥0∞) :
+    (⨅ w : Plan b, ∑' j : ℕ, ω j * ENNReal.ofReal (3 * ∏ i ∈ range j, size (w.val i))) =
+    ∑' j : ℕ, ω j * ENNReal.ofReal (3 / ∏ i ∈ range j, (b i : ℝ)) := by
+  let u : ∀ i : ℕ, Fin (b i) → ℝ := fun i _ => (b i : ℝ)⁻¹
+  have hu : ∀ i, weight (u i) = 1 := by
+    intro i
+    have hn : (b i : ℝ) ≠ 0 := by exact_mod_cast (hb i).ne'
+    simp [weight,u,hn]
+  have hs : ∀ i, size (u i) = (b i : ℝ)⁻¹ := by
+    intro i
+    have hn : (b i : ℝ) ≠ 0 := by exact_mod_cast (hb i).ne'
+    simp [size,u]
+    field_simp
+  apply le_antisymm
+  · refine iInf_le_of_le (⟨u,hu⟩ : Plan b) ?_
+    simp only [hs, prod_inv_distrib, div_eq_mul_inv, le_refl]
+  · refine le_iInf fun w => ?_
+    apply CompleteLattice.summable.tsum_le_tsum _ CompleteLattice.summable
+    intro j
+    apply mul_le_mul_right
+    apply ENNReal.ofReal_le_ofReal
+    rw [div_eq_mul_inv, ← prod_inv_distrib]
+    refine mul_le_mul_of_nonneg_left (prod_le_prod₀ (fun i _ => by positivity) ?_) (by norm_num)
+    intro i _
+    have hc := capacity (w.val i) (w.property i)
+    rw [Fintype.card_fin, mul_comm] at hc
+    apply (inv_le_iff_one_le_mul₀ (show 0 < (b i : ℝ) by exact_mod_cast hb i)).mpr
+    simpa only [mul_comm] using hc
+
+
+/-- GU has a zero at 2. This is exactly the coordinate that suppresses
+interactions between consecutive blocks in the dyadic kernel. -/
+def G : Poly := X - C 2
+
+def scatter {b : ℕ} (w : Fin b → ℝ) (L : ℕ) (s : Finset (Fin b)) : Poly :=
+  ∑ i ∈ s, X^(i.val*L) * C (w i)
+
+theorem scatter_degree {b L : ℕ} (w : Fin b → ℝ) (s : Finset (Fin b)) (p : Poly)
+    (hp : p.natDegree ≤ L) (k : ℕ) (hk : ∀ i ∈ s, i.val < k) :
+    (scatter w L s * p).natDegree ≤ k*L := by
+  unfold scatter
+  rw [Finset.sum_mul]
+  apply natDegree_sum_le_of_forall_le
+  intro i hi
+  rw [mul_assoc]
+  have hd : (C (w i)*p).natDegree ≤ L := natDegree_mul_le.trans (by simp [hp])
+  have h := Nat.mul_le_mul_right L (hk i hi)
+  rw [Nat.succ_mul] at h
+  exact natDegree_mul_le.trans (by rw [natDegree_X_pow]; omega)
+
+theorem scatter_energy {b L : ℕ} (w : Fin b → ℝ) (s : Finset (Fin b)) (p : Poly)
+    (hp : p.natDegree ≤ L) (hz : p.eval 2 = 0) :
+    E (scatter w L s * p) = (∑ i ∈ s,(w i)^2)*E p := by
+  induction s using Finset.induction_on_max with
+  | empty => simp [scatter,E,pair]
+  | insert a s h ih =>
+    have ha : a ∉ s := fun e => lt_irrefl _ (h a e)
+    have se : scatter w L (insert a s) * p =
+        scatter w L s * p + X^(a.val*L)*(C (w a)*p) := by
+      unfold scatter
+      rw [sum_insert ha,add_mul,mul_assoc,add_comm]
+    have hc : pair (scatter w L s * p) (X^(a.val*L)*(C (w a)*p)) = 0 := by
+      rw [cross _ _ _ (scatter_degree w s p hp a.val (fun i hi => h i hi)),eval_mul,hz]
+      ring
+    have eb : E (X^(a.val*L)*(C (w a)*p)) = (w a)^2*E p := by
+      unfold E
+      rw [offset,scale,sym,scale]
+      ring
+    rw [se,(quad _ _).1,hc,eb,ih,sum_insert ha]
+    ring
+
+def L (b : ℕ → ℕ) (j : ℕ) := ∏ i ∈ range j, b i
+def U {b : ℕ → ℕ} (w : Plan b) : ℕ → Poly
+  | 0 => 1
+  | j+1 => U w j * scatter (w.val j) (L b j) univ
+
+theorem filtered_level {b : ℕ → ℕ} (w : Plan b) (j : ℕ) :
+    (G * U w j).natDegree ≤ L b j ∧
+    E (G * U w j) = 3 * ∏ i ∈ range j, size (w.val i) := by
+  induction j with
+  | zero =>
+    have hG : G = C (-2:ℝ)+X*1 := by simp [G,sub_eq_add_neg,add_comm]
+    simp only [U,mul_one,L,range_zero,prod_empty]
+    constructor
+    · exact (natDegree_sub_le _ _).trans (by simp)
+    · rw [hG,cons,e1,eval_one]
+      norm_num
+  | succ j ih =>
+    have he : G * U w (j+1) = scatter (w.val j) (L b j) univ * (G * U w j) := by
+      rw [U]; ring
+    rw [he]
+    constructor
+    · rw [show L b (j+1) = b j * L b j by unfold L; rw [prod_range_succ,mul_comm]]
+      exact scatter_degree _ _ _ ih.1 _ fun i _ => i.isLt
+    · have hz : (G * U w j).eval 2 = 0 := by simp [G]
+      rw [scatter_energy _ _ _ ih.1 hz,ih.2,prod_range_succ]
+      unfold size
+      ring
+
+theorem minimum_bill (b : ℕ → ℕ) (hb : ∀ i, 0 < b i) (ω : ℕ → ℝ≥0∞) :
+    (⨅ w : Plan b, ∑' j : ℕ, ω j * ENNReal.ofReal (E (G * U w j))) =
+    ∑' j : ℕ, ω j * ENNReal.ofReal (3 / (L b j : ℝ)) := by
+  have he (w : Plan b) (j : ℕ) := (filtered_level w j).2
+  simp only [he,L,Nat.cast_prod]
+  exact optimal_tariffs b hb ω
+
+#print axioms scatter_energy
+#print axioms filtered_level
+#print axioms minimum_bill
+end OrbLevels
+

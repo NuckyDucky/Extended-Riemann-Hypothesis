@@ -1,0 +1,33 @@
+namespace OrbRows
+open Polynomial Matrix
+def letter (c d z u : ℂ) : M := !![c*z,c*u; -d*z,d*u]
+def gen (c d z u : ℂ) (b : Bool) := if b then letter c d z u else letter c d u z
+
+theorem letters (c d z u : ℂ) (hs : c+d=1) (hp : c*d=1) (hz : z*u=1) :
+    ∃ x : Frame, x.A = gen c d z u ∧ x.t = z+u ∧ (swap x).A = gen c d u z := by
+  have hc : c^2+d^2 = -1 := by linear_combination (c+d+1)*hs - 2*hp
+  have hd (b : Bool) : (gen c d z u b).det = 2 := by
+    cases b <;> simp [gen,letter,det_fin_two] <;> linear_combination 2*z*u*hp + 2*hz
+  have ht : (gen c d z u true).trace + (gen c d z u false).trace = z+u := by
+    simp [gen,letter,trace_fin_two]
+    linear_combination (z+u)*hs
+  have hm : (gen c d z u true).trace * (gen c d z u false).trace = (z+u)^2-3 := by
+    simp [gen,letter,trace_fin_two]
+    linear_combination z*u*hc + (z^2+u^2)*hp - 3*hz
+  have he (b v : Bool) (h : b ≠ v) : (gen c d z u b * gen c d z u v).trace =
+      -(gen c d z u b).trace * (gen c d z u v).trace - 2 := by
+    cases b <;> cases v <;> simp [gen,letter,trace_fin_two,Matrix.mul_apply,Fin.sum_univ_two] at h ⊢ <;>
+      linear_combination 2*z*u*hc - 2*hz
+  refine ⟨⟨gen c d z u,z+u,hd,ht,hm,he⟩,rfl,rfl,?_⟩
+  funext b
+  cases b <;> rfl
+
+def raw (c d z u : ℂ) (s : List Bool) := ((s.map (gen c d z u)).prod).trace
+theorem pairedRead (s : List Bool) (p : P)
+    (h : ∀ x, -tr s x - tr s (swap x) = val x p)
+    (c d z u : ℂ) (hs : c+d=1) (hp : c*d=1) (hz : z*u=1) :
+    -raw c d z u s - raw c d u z s = p.eval₂ (Int.castRingHom ℂ) (z+u) := by
+  obtain ⟨x,hx,ht,hv⟩ := letters c d z u hs hp hz
+  simpa [tr,prod,raw,hx,hv,val,ht] using h x
+#print axioms pairedRead
+end OrbRows

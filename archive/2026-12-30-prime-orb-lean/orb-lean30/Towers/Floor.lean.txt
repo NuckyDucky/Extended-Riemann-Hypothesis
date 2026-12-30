@@ -1,0 +1,153 @@
+import Mathlib.Data.Nat.Multiplicity
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Ring
+
+namespace OrbTowers30
+open Finset
+
+noncomputable def ell (n : ℕ) := (n+1)/2 + if n%2 = 1 then multiplicity 2 (n/2) else 0
+
+lemma ev (n : ℕ) : ell (2*n) = n := by
+  unfold ell
+  rw [ite_eq_right (by omega)]
+  omega
+
+lemma od (n : ℕ) : ell (2*n+1) = n+1 + multiplicity 2 n := by
+  unfold ell
+  rw [ite_eq_left (by omega), show (2*n+1)/2 = n by omega]
+  omega
+
+lemma choose_gain {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) (hkn : k < n) :
+    ell (n+1) ≤ multiplicity 2 (n.choose k) + ell k + ell (n-k+1) := by
+  by_cases ho : n%2 = 1
+  · unfold ell
+    rw [ite_eq_right (by omega : ¬ (n+1)%2=1)]
+    omega
+  let m := n/2
+  have he : n = 2*m := by unfold m; omega
+  have hpos := Nat.choose_pos (Nat.le_of_lt hkn)
+  rw [he,od]
+  by_cases hodd : k%2 = 1
+  · have hid := Nat.add_one_mul_choose_eq (n-1) (k-1)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ n), Nat.sub_add_cancel (by omega : 1 ≤ k)] at hid
+    have hd : 2^multiplicity 2 m ∣ n.choose k * k :=
+      dvd_trans (pow_multiplicity_dvd 2 m)
+        (dvd_trans (by rw [he]; exact dvd_mul_left _ _ : m ∣ n) (by rw [← hid]; exact dvd_mul_right _ _))
+    have hf : FiniteMultiplicity 2 (n.choose k * k) :=
+      Nat.finiteMultiplicity_iff.mpr ⟨by decide,Nat.mul_pos hpos (by omega)⟩
+    have hm := hf.le_multiplicity_of_pow_dvd hd
+    rw [multiplicity_mul Nat.prime_two.prime hf, multiplicity_eq_zero_of_not_dvd
+      (by omega : ¬ 2 ∣ k)] at hm
+    rw [← he]
+    unfold ell
+    omega
+  · let q := (n-k)/2
+    have hq : n-k = 2*q := by unfold q; omega
+    have hid := Nat.choose_mul_succ_eq (n-1) k
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ n), hq] at hid
+    have h' : m ∣ n.choose k * q := by
+      refine ⟨(n-1).choose k, ?_⟩
+      apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2)
+      calc
+        _ = n.choose k * (2*q) := by ring
+        _ = _ := by
+          rw [← hid]
+          conv_lhs => rhs; rw [he]
+          ring
+    have hf : FiniteMultiplicity 2 (n.choose k * q) :=
+      Nat.finiteMultiplicity_iff.mpr ⟨by decide,Nat.mul_pos hpos (by omega)⟩
+    have hm := hf.le_multiplicity_of_pow_dvd (dvd_trans (pow_multiplicity_dvd 2 m) h')
+    rw [multiplicity_mul Nat.prime_two.prime hf] at hm
+    rw [← he,hq,od]
+    unfold ell
+    omega
+
+lemma bounds {n : ℕ} (hn : 1 ≤ n) :
+    ell (n+1) ≤ n ∧ ell (n+1) ≤ multiplicity 2 n + ell n := by
+  by_cases ho : n%2 = 1
+  · unfold ell
+    rw [ite_eq_right (by omega : ¬(n+1)%2=1)]
+    omega
+  let m := n/2
+  have he : n=2*m := by unfold m; omega
+  have hm : 0 < m := by omega
+  have hv := lt_of_lt_of_le (Nat.lt_two_pow_self : multiplicity 2 m < 2^multiplicity 2 m)
+    (Nat.le_of_dvd hm (pow_multiplicity_dvd 2 m))
+  have hf : FiniteMultiplicity 2 (2*m) := Nat.finiteMultiplicity_iff.mpr ⟨by decide,by omega⟩
+  have h1 := multiplicity_pow_self_of_prime Nat.prime_two.prime 1
+  rw [pow_one] at h1
+  rw [he,od,ev,multiplicity_mul Nat.prime_two.prime hf,h1]
+  omega
+
+variable {A : Type*} [CommRing A]
+
+lemma vcast (k : ℕ) : (2:A)^multiplicity 2 k ∣ (k:A) := by
+  obtain ⟨u,hu⟩ := pow_multiplicity_dvd 2 k
+  exact ⟨u, by simpa using congrArg (Nat.cast : ℕ → A) hu⟩
+
+/-- The exponential coefficient recurrence (Quantization-tau), with the empty sum
+at n=1. This divisibility result works in every commutative ring. -/
+theorem fold_floor (a : A) (τ : ℕ → A) (h0 : τ 0 = 0) (h1 : τ 1 = 0)
+    (h : ∀ n : ℕ, 1 ≤ n → τ (n+1) = 2^n * a^(n-1) - (n:A) * τ n -
+      ∑ k ∈ Ico 2 n, (n.choose k : A) * τ k * τ (n-k+1))
+    (j : ℕ) : (2:A)^ell j ∣ τ j := by
+  induction j using Nat.strong_induction_on with
+  | ind j ih =>
+    cases j with
+    | zero => rw [h0]; exact dvd_zero _
+    | succ n =>
+      by_cases hn : 1 ≤ n
+      · rw [h n hn]
+        apply dvd_sub
+        · apply dvd_sub
+          · exact dvd_mul_of_dvd_left (pow_dvd_pow _ (bounds hn).1) _
+          · apply dvd_trans (pow_dvd_pow _ (bounds hn).2)
+            rw [pow_add]
+            exact mul_dvd_mul (vcast _) (ih n (by omega))
+        · apply Finset.dvd_sum
+          intro k hk
+          obtain ⟨ha,hb⟩ := mem_Ico.mp hk
+          apply dvd_trans (pow_dvd_pow _ (choose_gain (by omega) ha hb))
+          rw [pow_add,pow_add]
+          exact mul_dvd_mul (mul_dvd_mul (vcast _) (ih k (by omega))) (ih (n-k+1) (by omega))
+      · rw [show n=0 by omega,h1]
+        exact dvd_zero _
+
+
+/-- Termination step in the binary residue argument. Inputs for m<8 are precisely
+the trailing zero entries in the two rows of the paper's finite table. -/
+theorem residue_tail (e o : ℕ → A)
+    (he : ∀ m, 4 ≤ m → m < 8 → e m = 0)
+    (ho : ∀ m, 5 ≤ m → m < 8 → o m = 0)
+    (er : ∀ m : ℕ, 8 ≤ m → e m = (if 2 ∣ m then o (m-1) else 0) +
+      ∑ r ∈ Ico 1 m, ((m-1).choose r : A) * e r * e (m-r))
+    (orr : ∀ m : ℕ, 8 ≤ m → o m = e m +
+      ∑ r ∈ Ico 1 m, ((m-1).choose r : A) * e r * o (m-r))
+    (m : ℕ) : (4 ≤ m → e m = 0) ∧ (5 ≤ m → o m = 0) := by
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    by_cases h : m < 8
+    · exact ⟨fun hr => he m hr h, fun hr => ho m hr h⟩
+    have hm : 8 ≤ m := by omega
+    have hem : e m = 0 := by
+      rw [er m hm, (ih (m-1) (by omega)).2 (by omega), ite_self, zero_add]
+      apply sum_eq_zero
+      intro r hr
+      obtain ⟨ha,hb⟩ := mem_Ico.mp hr
+      by_cases hk : 4 ≤ r
+      · rw [(ih r hb).1 hk, mul_zero, zero_mul]
+      · rw [(ih (m-r) (by omega)).1 (by omega), mul_zero]
+    refine ⟨fun _ => hem, fun _ => ?_⟩
+    rw [orr m hm,hem,zero_add]
+    apply sum_eq_zero
+    intro r hr
+    obtain ⟨ha,hb⟩ := mem_Ico.mp hr
+    by_cases hk : 4 ≤ r
+    · rw [(ih r hb).1 hk, mul_zero, zero_mul]
+    · rw [(ih (m-r) (by omega)).2 (by omega), mul_zero]
+
+#print axioms residue_tail
+
+#print axioms fold_floor
+end OrbTowers30
+

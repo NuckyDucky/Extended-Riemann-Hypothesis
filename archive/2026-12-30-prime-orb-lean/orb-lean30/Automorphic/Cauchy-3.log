@@ -1,0 +1,149 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbPrefix.lapTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.integrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:173:2: error: `simp` made no progress
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:184:70: error: unsolved goals
+u v t : ℝ
+⊢ ‖Complex.exp (-(↑t * (↑u - ↑v) * Complex.I))‖ * weight t = weight t
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:187:13: warning: This simp argument is unused:
+  Complex.norm_exp_ofReal_mul_I
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mode]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:212:41: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:213:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:228:69: error: unsolved goals
+u v : ℝ
+⊢ rexp u * rexp v * rexp (-(max u v * 2)) = rexp (-(max u v * 2) + u + v)
+'OrbPrefix.mass_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbPrefix.prefix_identity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:314:16: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HDiv ℝ ℝ ℂ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:329:2: error: Type mismatch: After simplification, term
+  hh.left
+ has type
+  ↑(∫ (t : ℝ), ‖∫ (u : ℝ), mode t u * density ν u ∂control ν‖ ^ 2 * (π * (1 + t ^ 2))⁻¹) =
+    energy (control ν) (density ν) id
+but is expected to have type
+  ∫ (t : ℝ), ‖∫ (y : ℝ), mode t y * density ν y ∂control ν‖ ^ 2 / (π * (1 + t ^ 2)) = energy (control ν) (density ν) id
+'OrbPrefix.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.complex_prefix' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbPrefixDiscrete.complex_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:469:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?f (?a / ?b)
+in the target expression
+  (a i / ↑i * (starRingEnd ℂ) (a j / ↑j)).re * (↑i * ↑j / max ↑i ↑j ^ 2) = invSq (max i j) * (a i * star (a j)).re
+
+S : Finset ℕ
+a : ℕ → ℂ
+J : ℕ
+h : ∀ n ∈ S, 0 < n ∧ n ≤ J
+i : ℕ
+hi : i ∈ S
+j : ℕ
+hj : j ∈ S
+h₁ : 0 < ↑i
+h₂ : 0 < ↑j
+⊢ (a i / ↑i * (starRingEnd ℂ) (a j / ↑j)).re * (↑i * ↑j / max ↑i ↑j ^ 2) = invSq (max i j) * (a i * star (a j)).re
+'OrbPrefix.terminal' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:503:56: error: unsolved goals
+c : ℕ → ℂ
+w : ℝ → ℝ
+L : ℝ
+hw : ∀ (x : ℝ), L < x → w x = 0
+J : ℕ
+hJ : rexp L ≤ ↑J
+S : Finset ℕ := Finset.Icc 2 J
+A : ℕ → ℂ := partialC S (atom c w)
+hs : ∀ n ∈ S, 0 < n ∧ n ≤ J
+t : ℝ
+i : ℕ
+hi : i ∈ S
+hp : 0 < ↑i
+he : ↑√↑i ^ 2 = ↑i
+hn : ↑√↑i ≠ 0
+⊢ ↑i * c i * ↑(w (log ↑i)) / ↑i = c i * ↑(w (log ↑i))
+'OrbPrefix.corrected_terminal' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTilt.sine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.hyperbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.tilted' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:579:50: error: unsolved goals
+b t : ℝ
+⊢ ‖↑b + ↑t * Complex.I‖ * ‖↑b + ↑t * Complex.I‖ = b * b + t * t
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:580:10: warning: This simp argument is unused:
+  Complex.sq_norm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [z, Complex.normSq_apply, sq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:580:26: warning: This simp argument is unused:
+  Complex.normSq_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [z, Complex.sq_norm, sq]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:589:2: error: `simp` made no progress
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:594:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:605:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:609:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:609:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:625:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:629:20: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  U b * (4 * sinh (b / 2) ^ 2)
+in the target expression
+  U b * (4 * sinh (b / 2) ^ 2 + 4 * sin (t / 2) ^ 2) / (b ^ 2 + t ^ 2) * 1 +
+      U b * (4 * sinh (b / 2) ^ 2 + 4 * sin (t / 2) ^ 2) / (b ^ 2 + t ^ 2) * (t ^ 2 / 32) ≤
+    1
+
+case neg
+b t : ℝ
+hb : 0 ≤ b
+hu : b ≤ 1 / 2
+h : ¬z b t = 0
+hd : 0 < b ^ 2 + t ^ 2
+hv : U b * (4 * sinh (b / 2) ^ 2) = b ^ 2
+⊢ U b * (4 * sinh (b / 2) ^ 2 + 4 * sin (t / 2) ^ 2) / (b ^ 2 + t ^ 2) * 1 +
+      U b * (4 * sinh (b / 2) ^ 2 + 4 * sin (t / 2) ^ 2) / (b ^ 2 + t ^ 2) * (t ^ 2 / 32) ≤
+    1
+'OrbTilt.uniform' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:679:23: error: `fun_prop` was unable to prove `AEStronglyMeasurable (fun t => ‖H (z b t) / H ↑b‖ ^ N) volume`
+
+Issues:
+  No theorems found for `OrbTilt.H` in order to prove `Continuous fun x0 => H x0`
+  No theorems found for `OrbTilt.H` in order to prove `AEStronglyMeasurable (fun x => H (z b x)) volume`
+'OrbTilt.powers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTilt.integral_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

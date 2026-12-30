@@ -1,0 +1,125 @@
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+noncomputable section
+namespace PrimeOrb.Windows
+open Set MeasureTheory Real
+open scoped Interval
+
+def K (f : ℝ → ℝ) (a t D u : ℝ) :=
+  (∫ w in u..D, f w) - a * exp (-(t+u)/2)
+
+/-- A contact with the decreasing envelope controls all subsequent
+lengths, including lengths arbitrarily close to zero. -/
+theorem contact {f : ℝ → ℝ} {a t D u : ℝ}
+    (int : IntegrableOn f (Icc 0 D)) (hu : 0 ≤ u)
+    (maxim : ∀ v ∈ Icc u D, K f a t D v ≤ K f a t D u)
+    {h : ℝ} (hp : 0 ≤ h) (he : u+h ≤ D) :
+    a * exp (-(t+u)/2) * (1-exp (-h/2)) ≤ ∫ w in 0..h, f (u+w) := by
+  have step : IntervalIntegrable f volume u (u+h) :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le (by linarith)).mpr
+      (int.mono_set (Icc_subset_Icc hu he))
+  have rest : IntervalIntegrable f volume (u+h) D :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le he).mpr
+      (int.mono_set (Icc_subset_Icc (by linarith) le_rfl))
+  have m := maxim (u+h) ⟨by linarith, he⟩
+  unfold K at m
+  rw [show -(t+(u+h))/2 = -(t+u)/2 + -h/2 by ring, exp_add,
+    ← intervalIntegral.integral_add_adjacent_intervals step rest] at m
+  rw [intervalIntegral.integral_comp_add_left,add_zero]
+  linarith
+
+/-- The uniform primitive approximation is used only to separate
+maxima. The final comparison is for the exact primitive. -/
+theorem all_tails {f : ℝ → ℝ} {F : ℝ → ℝ} {m t R r L L₀ D : ℝ}
+    (hr : -R < r) (hr' : r ≤ R) (hlen : L+2*R ≤ D)
+    (hl : 0 ≤ L₀) (hlt : L₀ < L) (hm : 0 < m)
+    (int : IntegrableOn f (Icc 0 D))
+    (near : ∃ w ∈ Icc 0 L₀, 3*m/4 < F (t+w))
+    (upper : ∀ s, F s ≤ m)
+    (far : m * exp (-L/2) < (m/2 * exp (-L₀/2))/4)
+    (approx : ∀ w ∈ Icc 0 D, |exp (t/2)*K f (m/4) t D w -
+      exp (-w/2) * (F (t+w)-m/4)| ≤ (m/2 * exp (-L₀/2))/4)
+    (S : ℝ → ℝ → ℝ) (Q : ℝ)
+    (translate : ∀ u ∈ Ico 0 L, ∀ w ∈ Icc 0 (r+R), S u (r-w)-Q = f (u+w)) :
+    ∃ u ∈ Ico 0 L, ∀ h ∈ Ioc 0 (r+R),
+      (m/4 * exp (-L/2)) * exp (-t/2) * (1-exp (-h/2)) ≤
+        ∫ v in r-h..r, S u v - Q := by
+  have hD : 0 ≤ D := by linarith
+  have ci : ContinuousOn (fun u => ∫ w in u..D, f w) (Icc 0 D) := by
+    rw [← uIcc_of_le hD] at int ⊢
+    exact intervalIntegral.continuousOn_primitive_interval_left int
+  have ck : ContinuousOn (K f (m/4) t D) (Icc 0 D) := by
+    unfold K
+    exact ci.sub (by fun_prop)
+  obtain ⟨u,hu,hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr hD) ck
+  obtain ⟨w,hw,hf⟩ := near
+  have hw' : w ∈ Icc 0 D := ⟨hw.1, by linarith [hw.2]⟩
+  have low := (abs_le.mp (approx w hw')).1
+  have high := (abs_le.mp (approx u hu)).2
+  have gap : u < L := by
+    by_contra! le
+    have a := mul_le_mul (exp_le_exp.mpr (show -L₀/2 ≤ -w/2 by linarith [hw.2]))
+      (show m/2 ≤ F (t+w)-m/4 by linarith) (by positivity) (exp_pos _).le
+    have b : exp (-u/2) * (F (t+u)-m/4) ≤ exp (-L/2) * m :=
+      (mul_le_mul_of_nonneg_left (by linarith [upper (t+u)] : F (t+u)-m/4 ≤ m)
+        (exp_pos _).le).trans (mul_le_mul_of_nonneg_right (exp_le_exp.mpr (by linarith)) hm.le)
+    have g := mul_le_mul_of_nonneg_left (hmax hw') (exp_pos (t/2)).le
+    linarith only [g,a,b,far,low,high,mul_pos hm (exp_pos (-L/2))]
+  have hu' : u ∈ Ico 0 L := ⟨hu.1,gap⟩
+  refine ⟨u,hu', ?_⟩
+  intro h hh
+  have mc : ∀ v ∈ Icc u D, K f (m/4) t D v ≤ K f (m/4) t D u :=
+    fun v hv => hmax (show v ∈ Icc 0 D from ⟨hu.1.trans hv.1,hv.2⟩)
+  have cr := contact int hu.1 mc hh.1.le (by linarith [hh.2])
+  have fac : 0 ≤ 1-exp (-h/2) := sub_nonneg.mpr (exp_le_one_iff.mpr (by linarith [hh.1]))
+  calc
+    _ ≤ m/4 * exp (-(t+u)/2) * (1-exp (-h/2)) := by
+      apply mul_le_mul_of_nonneg_right _ fac
+      rw [mul_assoc, ← exp_add]
+      exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith)) (by positivity)
+    _ ≤ _ := cr
+    _ = ∫ w in 0..h, S u (r-w) - Q := by
+      apply intervalIntegral.integral_congr
+      rw [uIcc_of_le hh.1.le]
+      exact fun w hw => (translate u hu' w ⟨hw.1, hw.2.trans hh.2⟩).symm
+    _ = _ := by
+      simpa using intervalIntegral.integral_comp_sub_left (fun y => S u y - Q) (a:=0) (b:=h) r
+
+/-- Convert a contact into a full pointwise neighbourhood using a
+modulus uniform on the same radius. The left end of the integral and
+both ends of the resulting neighbourhood are included. -/
+theorem persist {S : ℝ → ℝ} {Q c r H : ℝ}
+    (hc : 0 < c) (hh : 0 < H) (hl : H ≤ 1)
+    (int : IntervalIntegrable (fun v => S v - Q) volume (r-H) r)
+    (tail : c * (1-exp (-H/2)) ≤ ∫ v in r-H..r, S v - Q)
+    (osc : ∀ v, |v-r| ≤ H → |S v - S r| ≤ c/16) :
+    ∀ v, |v-r| ≤ H → c/8 ≤ S v - Q := by
+  have gain : H/4 ≤ 1-exp (-H/2) := by
+    have e := Real.add_one_le_exp (H/2)
+    have lp : 0 ≤ 1-H/4 := by linarith
+    have mul := mul_le_mul_of_nonneg_left e lp
+    rw [neg_div,exp_neg]
+    have h : 1 / exp (H/2) ≤ 1-H/4 := by
+      rw [div_le_iff₀ (exp_pos _)]
+      nlinarith
+    rw [one_div] at h
+    linarith
+  have up : (∫ v in r-H..r, S v - Q) ≤ ∫ _ in r-H..r, S r-Q+c/16 := by
+    apply intervalIntegral.integral_mono_on (by linarith) int intervalIntegrable_const
+    intro w hw
+    linarith [(abs_le.mp (osc w (abs_le.mpr ⟨by linarith [hw.1],by linarith [hw.2]⟩))).2]
+  rw [intervalIntegral.integral_const,smul_eq_mul] at up
+  have hr : c/4 ≤ S r-Q+c/16 := by
+    apply le_of_mul_le_mul_left _ hh
+    linarith [mul_le_mul_of_nonneg_left gain hc.le]
+  intro v hv
+  linarith [(abs_le.mp (osc v hv)).1]
+
+#print axioms persist
+#print axioms contact
+#print axioms all_tails
+end PrimeOrb.Windows
+

@@ -1,0 +1,64 @@
+namespace OrbTheta30
+open Filter Topology Set MeasureTheory
+noncomputable section
+
+theorem folded_mellin_eq {c : ℕ → ℝ} (hc : ∀ n ≥ 1, |c n| ≤ 2*n)
+    (A : ℝ) (s : ℂ) :
+    foldedMellin alpha A c s =
+      1/2 * (mellin (cutoff c) s + mellin (cutoff c) (1-s)) +
+      A/2 * (1/(s-1)-1/s) := by
+  unfold foldedMellin mellin
+  rw [← integral_add (mellin_int hc s) (mellin_int hc (1-s))]
+  congr 2
+  let g := fun y : ℝ => (thetaSeries alpha c y:ℂ) *
+    ((y:ℂ)^s + (y:ℂ)^((1:ℂ)-s)) / y
+  have he : (∫ y in Ioi (1:ℝ), g y) =
+      ∫ y in Ioi (0:ℝ), (Ioi (1:ℝ)).indicator g y := by
+    rw [setIntegral_indicator measurableSet_Ioi,
+      inter_eq_right.mpr (Ioi_subset_Ioi (by norm_num : (0:ℝ) ≤ 1))]
+  rw [he]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro y hy
+  by_cases h : y ∈ Ioi (1:ℝ)
+  · have hn := Complex.ofReal_ne_zero.mpr (show y ≠ 0 from ne_of_gt hy)
+    simp only [cutoff,Set.indicator_of_mem h,smul_eq_mul,
+      Complex.cpow_sub s 1 hn,Complex.cpow_sub (1-s) 1 hn,Complex.cpow_one]
+    unfold g
+    ring
+  · simp [cutoff,Set.indicator_of_notMem h]
+
+theorem folded_analytic {c : ℕ → ℝ} (hc : ∀ n ≥ 1, |c n| ≤ 2*n)
+    (A : ℝ) {z : ℂ} (h0 : z ≠ 0) (h1 : z ≠ 1) :
+    AnalyticAt ℂ (foldedMellin alpha A c) z := by
+  have hf := mellin_entire hc
+  rw [show foldedMellin alpha A c = _ from funext (folded_mellin_eq hc A)]
+  have hd : Differentiable ℂ (fun s : ℂ => mellin (cutoff c) (1-s)) :=
+    hf.comp ((differentiable_const (1:ℂ)).sub differentiable_id)
+  exact (analyticAt_const.mul ((hf.analyticAt z).add (hd.analyticAt z))).add
+    (analyticAt_const.mul ((analyticAt_const.div (analyticAt_id.sub analyticAt_const)
+      (sub_ne_zero.mpr h1)).sub (analyticAt_const.div analyticAt_id h0)))
+
+/-- Canonical analytic factors specified by the two folded theta integrals.
+Identifying them with arithmetic L-functions is a separate step. -/
+def analyticRow (A : ℤ) (s : ℂ) :=
+  foldedMellin alpha A (coefficient A) s / completion s
+
+theorem analytic_reading (A : ℤ) : Reading (analyticRow A) (sampleReading A) := by
+  constructor
+  · intro t _
+    have ht : (axis t).re = 1/2 := by norm_num [axis,Complex.div_re]
+    have h0 : axis t ≠ 0 := by intro h; rw [h,Complex.zero_re] at ht; norm_num at ht
+    have h1 : axis t ≠ 1 := by intro h; rw [h,Complex.one_re] at ht; norm_num at ht
+    exact (folded_analytic (fun n _ => coeff_growth A n) A h0 h1).div
+      (completion_unit t).1 (completion_unit t).2
+  · intro t _
+    unfold analyticRow sampleReading
+    rw [mul_div_cancel₀ _ (completion_unit t).2]
+    exact (folded_identity _ _ _ _).symm
+
+#print axioms folded_mellin_eq
+#print axioms folded_analytic
+#print axioms analytic_reading
+end
+end OrbTheta30
+

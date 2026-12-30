@@ -1,0 +1,171 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbReversal.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbReversal.sharp_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbReversal.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbReversal.bSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbReversal.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:293:20: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |2 ^ 2 ^ k|
+in the target expression
+  |eval 2 (P k)| + |eval 2 (X ^ 2 ^ k)| * |eval 2 (Q k)| ≤ (2 ^ 2 ^ k) ^ 2 - 1
+
+case succ.left
+n k : ℕ
+a : |eval 2 (P k)| ≤ 2 ^ 2 ^ k - 1
+b : |eval 2 (Q k)| ≤ 2 ^ 2 ^ k - 1
+c : 1 ≤ (-1) ^ k * eval 2 (Q k)
+h0 : 0 ≤ 2 ^ 2 ^ k
+ha : |(-1) ^ k * eval 2 (P k)| ≤ 2 ^ 2 ^ k - 1
+hx : 2 ^ 2 ^ k * |eval 2 (Q k)| ≤ 2 ^ 2 ^ k * (2 ^ 2 ^ k - 1)
+hy : 2 ^ 2 ^ k * 1 ≤ 2 ^ 2 ^ k * ((-1) ^ k * eval 2 (Q k))
+⊢ |eval 2 (P k)| + |eval 2 (X ^ 2 ^ k)| * |eval 2 (Q k)| ≤ (2 ^ 2 ^ k) ^ 2 - 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:297:20: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |2 ^ 2 ^ k|
+in the target expression
+  |eval 2 (P k)| + |eval 2 (X ^ 2 ^ k)| * |eval 2 (Q k)| ≤ (2 ^ 2 ^ k) ^ 2 - 1
+
+case succ.right.left
+n k : ℕ
+a : |eval 2 (P k)| ≤ 2 ^ 2 ^ k - 1
+b : |eval 2 (Q k)| ≤ 2 ^ 2 ^ k - 1
+c : 1 ≤ (-1) ^ k * eval 2 (Q k)
+h0 : 0 ≤ 2 ^ 2 ^ k
+ha : |(-1) ^ k * eval 2 (P k)| ≤ 2 ^ 2 ^ k - 1
+hx : 2 ^ 2 ^ k * |eval 2 (Q k)| ≤ 2 ^ 2 ^ k * (2 ^ 2 ^ k - 1)
+hy : 2 ^ 2 ^ k * 1 ≤ 2 ^ 2 ^ k * ((-1) ^ k * eval 2 (Q k))
+⊢ |eval 2 (P k)| + |eval 2 (X ^ 2 ^ k)| * |eval 2 (Q k)| ≤ (2 ^ 2 ^ k) ^ 2 - 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:299:8: error: linarith failed to find a contradiction
+case succ.right.right
+n k : ℕ
+a : |eval 2 (P k)| ≤ 2 ^ 2 ^ k - 1
+b : |eval 2 (Q k)| ≤ 2 ^ 2 ^ k - 1
+c : 1 ≤ (-1) ^ k * eval 2 (Q k)
+h0 : 0 ≤ 2 ^ 2 ^ k
+ha : |(-1) ^ k * eval 2 (P k)| ≤ 2 ^ 2 ^ k - 1
+hx : 2 ^ 2 ^ k * |eval 2 (Q k)| ≤ 2 ^ 2 ^ k * (2 ^ 2 ^ k - 1)
+hy : 2 ^ 2 ^ k * 1 ≤ 2 ^ 2 ^ k * ((-1) ^ k * eval 2 (Q k))
+a✝ : (-1) ^ k * -1 * (eval 2 (P k) - eval 2 (X ^ 2 ^ k) * eval 2 (Q k)) < 1
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:287:44: warning: This simp argument is unused:
+  eval_X
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eval_add, eval_sub, eval_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:318:36: error: linarith failed to find a contradiction
+case succ.left.left
+k : ℕ
+ih : |eval (1 / 2) (P k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k ∧ |eval (1 / 2) (Q k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+a : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (P k) - 1
+b : eval (1 / 2) (P k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+c : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (Q k) - 1
+d : eval (1 / 2) (Q k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+h0 : 0 ≤ (1 / 2) ^ 2 ^ k
+a✝ : eval (1 / 2) (P k) + eval (1 / 2) (X ^ 2 ^ k) * eval (1 / 2) (Q k) - 1 < -(1 - 2 * ((1 / 2) ^ 2 ^ k) ^ 2)
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:318:36: error: linarith failed to find a contradiction
+case succ.left.right
+k : ℕ
+ih : |eval (1 / 2) (P k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k ∧ |eval (1 / 2) (Q k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+a : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (P k) - 1
+b : eval (1 / 2) (P k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+c : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (Q k) - 1
+d : eval (1 / 2) (Q k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+h0 : 0 ≤ (1 / 2) ^ 2 ^ k
+a✝ : 1 - 2 * ((1 / 2) ^ 2 ^ k) ^ 2 < eval (1 / 2) (P k) + eval (1 / 2) (X ^ 2 ^ k) * eval (1 / 2) (Q k) - 1
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:318:36: error: linarith failed to find a contradiction
+case succ.right.left
+k : ℕ
+ih : |eval (1 / 2) (P k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k ∧ |eval (1 / 2) (Q k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+a : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (P k) - 1
+b : eval (1 / 2) (P k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+c : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (Q k) - 1
+d : eval (1 / 2) (Q k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+h0 : 0 ≤ (1 / 2) ^ 2 ^ k
+a✝ : eval (1 / 2) (P k) - eval (1 / 2) (X ^ 2 ^ k) * eval (1 / 2) (Q k) - 1 < -(1 - 2 * ((1 / 2) ^ 2 ^ k) ^ 2)
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:318:36: error: linarith failed to find a contradiction
+case succ.right.right
+k : ℕ
+ih : |eval (1 / 2) (P k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k ∧ |eval (1 / 2) (Q k) - 1| ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+a : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (P k) - 1
+b : eval (1 / 2) (P k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+c : -(1 - 2 * (1 / 2) ^ 2 ^ k) ≤ eval (1 / 2) (Q k) - 1
+d : eval (1 / 2) (Q k) - 1 ≤ 1 - 2 * (1 / 2) ^ 2 ^ k
+h0 : 0 ≤ (1 / 2) ^ 2 ^ k
+a✝ : 1 - 2 * ((1 / 2) ^ 2 ^ k) ^ 2 < eval (1 / 2) (P k) - eval (1 / 2) (X ^ 2 ^ k) * eval (1 / 2) (Q k) - 1
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:313:42: warning: This simp argument is unused:
+  eval_X
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [eval_add, eval_sub, eval_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:324:241: error: unsolved goals
+⊢ 1 + X * 2 + X ^ 2 * 3 - X ^ 4 * 3 - X ^ 5 * 6 - X ^ 6 + X ^ 8 * 3 - X ^ 9 * 2 + X ^ 10 + X ^ 12 * 3 - X ^ 13 * 2 +
+      X ^ 14 =
+    1 + X * C 2 + X ^ 2 * C 3 - X ^ 4 * C 3 - X ^ 5 * C 6 - X ^ 6 + X ^ 8 * C 3 - X ^ 9 * C 2 + X ^ 10 + X ^ 12 * C 3 -
+        X ^ 13 * C 2 +
+      X ^ 14
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Reversal.lean:327:243: error: unsolved goals
+a :
+  Q 3 ^ 2 =
+    C 1 +
+      X *
+        (C 2 +
+          X *
+            (C 3 +
+              X *
+                (C 0 +
+                  X *
+                    (C (-3) +
+                      X *
+                        (C (-6) +
+                          X *
+                            (C (-1) +
+                              X *
+                                (C 0 +
+                                  X *
+                                    (C 3 +
+                                      X *
+                                        (C (-2) +
+                                          X * (C 1 + X * (C 0 + X * (C 3 + X * (C (-2) + X * (C 1 + X * 0))))))))))))))
+⊢ 1 - X * 2 + X ^ 2 * 3 - X ^ 3 * 4 + X ^ 4 * 5 - X ^ 5 * 6 + X ^ 6 * 7 - X ^ 7 * 8 + X ^ 8 * 7 - X ^ 9 * 6 +
+              X ^ 10 * 5 -
+            X ^ 11 * 4 +
+          X ^ 12 * 3 -
+        X ^ 13 * 2 +
+      X ^ 14 =
+    1 - X * C 2 + X ^ 2 * C 3 - X ^ 3 * C 4 + X ^ 4 * C 5 - X ^ 5 * C 6 + X ^ 6 * C 7 - X ^ 7 * C 8 + X ^ 8 * C 7 -
+                X ^ 9 * C 6 +
+              X ^ 10 * C 5 -
+            X ^ 11 * C 4 +
+          X ^ 12 * C 3 -
+        X ^ 13 * C 2 +
+      X ^ 14
+'OrbReversal.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbReversal.evalAtTwo' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbReversal.evalAtHalf' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbReversal.eight' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

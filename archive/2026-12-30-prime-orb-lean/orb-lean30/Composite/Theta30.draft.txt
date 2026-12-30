@@ -1,0 +1,368 @@
+import Mathlib.Data.Nat.Factorization.PrimePow
+import Mathlib.Data.Nat.Prime.Pow
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Tactic.FieldSimp
+
+noncomputable section
+namespace OrbTheta30
+open scoped Real
+open MeasureTheory
+
+def Q₀ (z : ℤ × ℤ) : ℕ := (z.1^2 + z.1*z.2 + 6*z.2^2).toNat
+def Q₁ (z : ℤ × ℤ) : ℕ := (2*z.1^2 + z.1*z.2 + 3*z.2^2).toNat
+def length (z : ℤ × ℤ) := z.1.natAbs + z.2.natAbs
+
+theorem forms (z : ℤ × ℤ) : length z ≤ Q₀ z ∧ 2 * length z ≤ Q₁ z := by
+  rcases z with ⟨x,y⟩
+  have h₁ : |x| ≤ x^2 := by simpa using Int.natAbs_le_self_sq x
+  have h₂ : |y| ≤ y^2 := by simpa using Int.natAbs_le_self_sq y
+  have h₃ : |x| + |y| ≤ x^2+x*y+6*y^2 ∧
+      2*(|x|+|y|) ≤ 2*x^2+x*y+3*y^2 := by
+    by_cases hy : y = 0
+    · subst y
+      norm_num
+      constructor <;> linarith
+    have hh : 1 ≤ y^2 := by
+      rcases lt_or_gt_of_ne hy with h|h
+      · nlinarith [show y ≤ -1 by omega]
+      · nlinarith [show 1 ≤ y by omega]
+    have hh' : 2*|x| ≤ x^2+1 := by
+      rcases le_total 0 x with h|h
+      · rw [abs_of_nonneg h]; nlinarith [sq_nonneg (x-1)]
+      · rw [abs_of_nonpos h]; nlinarith [sq_nonneg (x+1)]
+    constructor <;> linarith [sq_nonneg (x+y)]
+  simp only [length,Q₀,Q₁]
+  rw [← Int.natCast_natAbs,← Int.natCast_natAbs] at h₃
+  omega
+
+def line (q : ℝ) (x : ℤ) := q^x.natAbs
+
+theorem line_sum {q : ℝ} (h : 0 ≤ q) (hu : q < 1) :
+    HasSum (line q) ((1+q)/(1-q)) := by
+  have hg := hasSum_geometric_of_lt_one h hu
+  have h₁ : HasSum (fun n : ℕ => line q n) (1-q)⁻¹ := by simpa [line] using hg
+  have h₂ : HasSum (fun n : ℕ => line q (-(n+1:ℤ))) ((1-q)⁻¹*q) := by
+    simpa [line,pow_succ] using hg.mul_right q
+  rw [show (1+q)/(1-q)=(1-q)⁻¹+(1-q)⁻¹*q by ring]
+  exact HasSum.of_nat_of_neg_add_one h₁ h₂
+
+def theta (Q : ℤ × ℤ → ℕ) (q : ℝ) := ∑' z, q^(Q z)
+
+theorem lattice (Q : ℤ × ℤ → ℕ) (hs : ∀ z, length z ≤ Q z)
+    {q : ℝ} (h : 0 ≤ q) (hu : q < 1) :
+    Summable (fun z => q^(Q z)) ∧ theta Q q ≤ ((1+q)/(1-q))^2 := by
+  have hl := line_sum h hu
+  have hp : ∀ x, 0 ≤ line q x := by intro x; unfold line; positivity
+  have hprod := hl.summable.mul_of_nonneg hl.summable hp hp
+  have he (z : ℤ × ℤ) : q^(Q z) ≤ line q z.1 * line q z.2 := by
+    rw [line,line,← pow_add]
+    exact pow_le_pow_of_le_one h hu.le (hs z)
+  have hsum := hprod.of_nonneg_of_le (fun z => pow_nonneg h (Q z)) he
+  refine ⟨hsum,?_⟩
+  rw [sq,← hl.tsum_eq,hl.summable.tsum_mul_tsum hl.summable hprod]
+  exact hsum.tsum_le_tsum he hprod
+
+theorem principal {q : ℝ} (h : 0 ≤ q) (hu : q < 1) :
+    1+2*q ≤ theta Q₀ q := by
+  have hsum := (lattice Q₀ (fun z => (forms z).1) h hu).1
+  have hs := hsum.sum_le_tsum ({(0,0),(1,0),(-1,0)} : Finset (ℤ × ℤ))
+    (fun z _ => pow_nonneg h _)
+  change 1+2*q ≤ ∑' z, q^(Q₀ z)
+  refine le_trans ?_ hs
+  norm_num [Q₀]
+  linarith
+
+theorem secondary {q : ℝ} (h : 0 < q) (hu : q ≤ 3/10) :
+    theta Q₁ q < 1+2*q := by
+  have he := lattice length (fun _ => le_rfl) (sq_nonneg q)
+    (show q^2 < 1 by nlinarith)
+  have ht : q < 1 := by linarith
+  have hs := (lattice Q₁ (fun z => by have := (forms z).2; omega) h.le ht).1
+  have hlt : theta Q₁ q ≤ theta length (q^2) := by
+    refine hs.tsum_le_tsum (fun z => ?_) he.1
+    rw [← pow_mul]
+    exact pow_le_pow_of_le_one h.le ht.le (forms z).2
+  refine (hlt.trans he.2).trans_lt ?_
+  have hc : 0 < 1-q^2 := by nlinarith
+  rw [div_pow,div_lt_iff₀ (by positivity : 0 < (1-q^2)^2)]
+  have hmain : 0 < (1-q^2)^2 - 2*q := by nlinarith [sq_nonneg (q^2)]
+  linarith [mul_pos h hmain]
+
+def base (v : ℝ) := Real.exp (-(2*π*Real.exp v/Real.sqrt 23))
+theorem base_small {v : ℝ} (hv : 0 ≤ v) : base v ≤ 3/10 := by
+  have hs : Real.sqrt 23 ≤ 24/5 := by
+    apply (Real.sqrt_le_iff).mpr
+    norm_num
+  have hv' : 1 ≤ Real.exp v := Real.one_le_exp_iff.mpr hv
+  have ha : 5/4 ≤ 2*π*Real.exp v / Real.sqrt 23 := by
+    apply (le_div_iff₀ (by positivity : 0 < Real.sqrt 23)).mpr
+    nlinarith [Real.pi_gt_three,mul_le_mul_of_nonneg_left hv' Real.pi_pos.le]
+  have hex := Real.sum_le_exp_of_nonneg (by norm_num : (0:ℝ) ≤ 5/4) 5
+  norm_num [Finset.sum_range_succ,Nat.factorial] at hex
+  rw [base,Real.exp_neg,inv_eq_one_div,div_le_iff₀ (Real.exp_pos _)]
+  linarith [Real.exp_le_exp.mpr ha]
+
+def kernel (v : ℝ) := Real.exp (v/2) * ((theta Q₀ (base v) - theta Q₁ (base v))/2)
+theorem kernel_pos {v : ℝ} (hv : 0 ≤ v) : 0 < kernel v := by
+  have h : 0 < base v := Real.exp_pos _
+  have hu := base_small hv
+  have he := (secondary h hu).trans_le (principal h.le (by linarith))
+  exact mul_pos (Real.exp_pos _) (div_pos (sub_pos.mpr he) (by norm_num))
+
+/-- Half-line integral after folding at v=0. -/
+def folded := 2 * ∫ v in Set.Ici (0:ℝ), kernel v
+theorem folded_nonneg : 0 ≤ folded := by
+  apply mul_nonneg (by norm_num : (0:ℝ) ≤ 2)
+  apply setIntegral_nonneg measurableSet_Ici
+  exact fun v hv => (kernel_pos hv).le
+
+theorem uniform_lattice (Q : ℤ × ℤ → ℕ) (hs : ∀ z, length z ≤ Q z) :
+    ContinuousOn (fun v => theta Q (base v)) (Set.Ici 0) := by
+  have hc : Continuous base := by
+    unfold base
+    fun_prop
+  apply continuousOn_tsum (f := fun z v => (base v)^(Q z))
+    (fun z => (hc.pow _).continuousOn)
+    (lattice Q hs (by norm_num : (0:ℝ) ≤ 3/10) (by norm_num)).1
+  intro z v hv
+  have hp : 0 < base v := Real.exp_pos _
+  rw [Real.norm_of_nonneg (by positivity)]
+  exact pow_le_pow_left₀ hp.le (base_small hv) _
+
+theorem kernel_cont : ContinuousOn kernel (Set.Ici 0) := by
+  have h₀ := uniform_lattice Q₀ (fun z => (forms z).1)
+  have h₁ := uniform_lattice Q₁ (fun z => by have := (forms z).2; omega)
+  exact (show Continuous (fun v : ℝ => Real.exp (v/2)) by fun_prop).continuousOn.mul
+    ((h₀.sub h₁).div_const 2)
+
+theorem decay {v : ℝ} (hv : 0 ≤ v) :
+    kernel v ≤ 5 * Real.exp ((-1/2)*v) := by
+  let q := base v
+  have h : 0 < q := Real.exp_pos _
+  have hu : q ≤ 3/10 := base_small hv
+  have h₀ := (lattice Q₀ (fun z => (forms z).1) h.le (by linarith)).2
+  have hl : 1 ≤ theta Q₁ q := by
+    have hsum := (lattice Q₁ (fun z => by have := (forms z).2; omega) h.le
+      (by linarith)).1
+    have he := hsum.le_tsum (0,0) (fun z _ => pow_nonneg h.le _)
+    simpa [theta, Q₁] using he
+  have hb : (theta Q₀ q - theta Q₁ q)/2 ≤ 5*q := by
+    have hp : 0 < 1-q := by linarith
+    rw [div_pow,div_le_iff₀ (by positivity : 0 < (1-q)^2)] at h₀
+    have hx : (1+q)^2 ≤ (1+10*q)*(1-q)^2 := by
+      nlinarith [mul_nonneg h.le (show 0 ≤ (1-q)^2 - 2/5 by nlinarith)]
+    have hh := (le_of_mul_le_mul_right (h₀.trans hx) (by positivity : 0 < (1-q)^2))
+    linarith
+  have hq : q ≤ Real.exp (-v) := by
+    apply Real.exp_le_exp.mpr
+    have hs : Real.sqrt 23 ≤ 5 := (Real.sqrt_le_iff.mpr (by norm_num))
+    have hv' := Real.add_one_le_exp v
+    apply neg_le_neg
+    rw [le_div_iff₀ (by positivity : 0 < Real.sqrt 23)]
+    nlinarith [Real.pi_gt_three,mul_le_mul_of_nonneg_left hs hv,
+      mul_le_mul_of_nonneg_left (show (3:ℝ) ≤ π by linarith [Real.pi_gt_three]) (Real.exp_pos v).le]
+  calc
+    kernel v ≤ Real.exp (v/2) * (5*q) := mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le
+    _ ≤ Real.exp (v/2) * (5*Real.exp (-v)) := by gcongr
+    _ = _ := by rw [mul_left_comm, ← Real.exp_add]; ring_nf
+
+theorem kernel_integrable : IntegrableOn kernel (Set.Ici 0) := by
+  have hh : IntegrableOn (fun v => Real.exp ((-1/2)*v)) (Set.Ici (0:ℝ)) :=
+    integrableOn_Ici_iff_integrableOn_Ioi.mpr (integrableOn_exp_mul_Ioi (by norm_num) _)
+  apply (hh.const_mul 5).mono' (kernel_cont.aestronglyMeasurable measurableSet_Ici)
+  filter_upwards [ae_restrict_mem measurableSet_Ici] with v hv
+  rw [Real.norm_of_nonneg (kernel_pos hv).le]
+  exact decay hv
+
+theorem folded_pos : 0 < folded := by
+  apply mul_pos (by norm_num : (0:ℝ)<2)
+  have h : 0 ≤ᵐ[volume.restrict (Set.Ici (0:ℝ))] kernel := by
+    filter_upwards [ae_restrict_mem measurableSet_Ici] with v hv
+    exact (kernel_pos hv).le
+  apply (setIntegral_pos_iff_support_of_nonneg_ae h kernel_integrable).mpr
+  have sub : Set.Ioo (0:ℝ) 1 ⊆ Function.support kernel ∩ Set.Ici 0 :=
+    fun v hv => ⟨(kernel_pos hv.1.le).ne',hv.1.le⟩
+  exact lt_of_lt_of_le (by simp [Real.volume_Ioo]) (measure_mono sub)
+
+#print axioms uniform_lattice
+#print axioms kernel_cont
+#print axioms decay
+#print axioms kernel_integrable
+#print axioms folded_pos
+#print axioms forms
+#print axioms line_sum
+#print axioms lattice
+#print axioms principal
+#print axioms secondary
+#print axioms base_small
+#print axioms kernel_pos
+#print axioms folded_nonneg
+end OrbTheta30
+end
+
+namespace OrbExact30
+noncomputable section
+open Finset
+open scoped Classical
+
+inductive Row
+  | split | swap | cycle | ramified
+  deriving DecidableEq
+
+def Row.character : Row → ℝ
+  | .split | .cycle => 1
+  | .swap => -1
+  | .ramified => 0
+
+def Row.prime : Row → ℝ
+  | .split => 4
+  | .ramified => 2
+  | _ => 0
+
+def Row.square : Row → ℝ
+  | .split => 6
+  | _ => 2
+
+def Row.density : Row → ℕ → ℝ
+  | .split,_ => 1
+  | .swap,j => if 2 ∣ j then 1 else 0
+  | .cycle,j => if 3 ∣ j then 1 else 0
+  | .ramified,_ => 1/2
+
+/-- The local data required from form representations. In particular
+the exceptional prime 23 has the value two in both rows. -/
+structure Forms (r : ℕ → ℝ) (g : ℕ → Row) : Prop where
+  prime : ∀ p : ℕ, p.Prime → r p = (g p).prime
+  square : ∀ p : ℕ, p.Prime → r (p^2) = (g p).square
+
+def b (d : ℝ) (r : ℕ → ℝ) (n : ℕ) := 1-d*r n/4
+def lam (d : ℝ) (g : ℕ → Row) (n : ℕ) :=
+  if IsPrimePow n then (1-d*(g n.minFac).density (n.factorization n.minFac)) *
+      Real.log (n.minFac:ℝ) else 0
+
+def square (n : ℕ) := n.minFac^2=n
+
+theorem square_iff (n : ℕ) (hn : 2 ≤ n) :
+    square n ↔ ∃ p : ℕ, p.Prime ∧ n=p^2 := by
+  constructor
+  · exact fun h => ⟨n.minFac,Nat.minFac_prime (by omega),Eq.symm h⟩
+  · rintro ⟨p,hp,rfl⟩
+    rw [square,hp.pow_minFac (by decide : 2≠0)]
+
+theorem higher (n : ℕ) (hn : 2 ≤ n) :
+    (¬n.Prime ∧ ¬square n ∧ IsPrimePow n) ↔
+    ∃ p j : ℕ, p.Prime ∧ 3 ≤ j ∧ n=p^j := by
+  constructor
+  · rintro ⟨h₁,h₂,h₃⟩
+    let j := n.factorization n.minFac
+    have he : n.minFac^j = n := h₃.minFac_pow_factorization_eq
+    have hp := Nat.minFac_prime (by omega : n ≠ 1)
+    refine ⟨n.minFac,j,hp,?_,he.symm⟩
+    by_contra! hh
+    have h0 : 0 ≤ j := Nat.zero_le _
+    interval_cases j
+    · simp at he; omega
+    · rw [pow_one] at he; apply h₁; exact he ▸ hp
+    · exact h₂ he
+  · rintro ⟨p,j,hp,hj,rfl⟩
+    refine ⟨Nat.Prime.not_prime_pow (by omega),?_,hp.isPrimePow.pow (by omega)⟩
+    rw [square,hp.pow_minFac (by omega : j≠0)]
+    exact ne_of_lt (pow_lt_pow_right₀ hp.one_lt (by omega))
+
+variable {r : ℕ → ℝ} {g : ℕ → Row}
+
+theorem prime_local (h : Forms r g) (d : ℝ) (p : ℕ) (hp : p.Prime) :
+    lam d g p = b d r p * Real.log p := by
+  rw [lam,if_pos hp.isPrimePow, hp.minFac_eq, hp.factorization_self, b,h.prime p hp]
+  cases g p <;> norm_num [Row.density,Row.prime] <;> ring
+
+theorem square_local (h : Forms r g) (d : ℝ) (p : ℕ) (hp : p.Prime) :
+    lam d g (p^2) - d/2 * (g p).character * Real.log p = b d r (p^2) * Real.log p := by
+  rw [lam,if_pos (hp.isPrimePow.pow (by decide : 2≠0)),hp.pow_minFac (by decide : 2≠0),
+    Nat.factorization_pow,Finsupp.smul_apply,hp.factorization_self, b,h.square p hp]
+  cases g p <;> norm_num [Row.density,Row.square,Row.character] <;> ring
+
+def weight (τ : ℝ) (n : ℕ) := if square n then τ else 1
+def composite (τ d : ℝ) (r : ℕ → ℝ) (n : ℕ) :=
+  if n.Prime then 0 else -weight τ n * b d r n * Real.log n
+def squares (d : ℝ) (g : ℕ → Row) (n : ℕ) :=
+  if square n then d/2 * (g n.minFac).character * Real.log n.minFac else 0
+def powers (d : ℝ) (g : ℕ → Row) (n : ℕ) :=
+  if ¬n.Prime ∧ ¬square n ∧ IsPrimePow n then lam d g n else 0
+
+theorem local_correction (h : Forms r g) (d : ℝ) (n : ℕ) (hn : 2 ≤ n) :
+    composite (1/2) d r n =
+      lam d g n - b d r n * Real.log n - squares d g n - powers d g n := by
+  by_cases hp : n.Prime
+  · have hs : ¬square n := by
+      rintro he
+      obtain ⟨p,_,eq⟩ := (square_iff n hn).mp he
+      rw [eq] at hp
+      exact Nat.Prime.not_prime_pow le_rfl hp
+    simp [composite,hp,prime_local h d n hp,squares,hs,powers]
+  by_cases hs : square n
+  · obtain ⟨p,hp',rfl⟩ := (square_iff n hn).mp hs
+    simp only [composite,if_neg hp,weight,if_pos hs,squares,powers,not_true_eq_false,
+      false_and,and_false,if_false,hp'.pow_minFac (by decide : 2≠0)]
+    rw [Nat.cast_pow,Real.log_pow]
+    push_cast
+    linarith [square_local h d p hp']
+  by_cases hi : IsPrimePow n
+  · simp [composite,hp,weight,hs,squares,powers,hi]
+    ring
+  · simp [composite,hp,weight,hs,squares,powers,hi,lam]
+    ring
+
+def indices (R X : ℝ) := (Icc 2 ⌊R*X⌋₊).filter fun n : ℕ => (n:ℝ)<R*X
+def read (R X : ℝ) (Φ : ℝ → ℝ) (a : ℕ → ℝ) :=
+  ∑ n ∈ indices R X, a n / Real.sqrt n * Φ (Real.log (n/X))
+
+/-- §98.1, exact finite identity. The n=1 term vanishes, and all
+terms on the right use the same strict cutoff. -/
+theorem correction (h : Forms r g) (d R X : ℝ) (Φ : ℝ → ℝ) :
+    read R X Φ (composite (1/2) d r) =
+      read R X Φ (lam d g) - read R X Φ (fun n => b d r n * Real.log n) -
+      read R X Φ (squares d g) - read R X Φ (powers d g) := by
+  unfold read
+  rw [← sum_sub_distrib,← sum_sub_distrib,← sum_sub_distrib]
+  refine sum_congr rfl fun n hn => ?_
+  rw [local_correction h d n (mem_Icc.mp (mem_filter.mp hn).1).1]
+  ring
+
+theorem weight_change (τ d R X : ℝ) (Φ : ℝ → ℝ) :
+    read R X Φ (composite τ d r) - read R X Φ (composite 1 d r) =
+      (1-τ) * read R X Φ (fun n => if square n then
+        2 * b d r n * Real.log (n.minFac:ℝ) else 0) := by
+  unfold read
+  rw [← sum_sub_distrib,mul_sum]
+  refine sum_congr rfl fun n hn => ?_
+  by_cases hs : square n
+  · obtain ⟨p,hp,rfl⟩ := (square_iff n (mem_Icc.mp (mem_filter.mp hn).1).1).mp hs
+    have hnp := Nat.Prime.not_prime_pow (x:=p) (by decide : 2 ≤ 2)
+    simp only [composite,if_neg hnp,weight,if_pos hs,hp.pow_minFac (by decide : 2≠0),
+      Nat.cast_pow,Real.log_pow]
+    push_cast
+    ring
+  · simp [composite,weight,hs]
+
+#print axioms square_iff
+#print axioms higher
+#print axioms prime_local
+#print axioms square_local
+#print axioms local_correction
+#print axioms correction
+#print axioms weight_change
+end
+end OrbExact30

@@ -1,0 +1,68 @@
+namespace OrbSmooth
+open Real MeasureTheory Filter Set Function OrbTilt OrbPrefix
+def UnitLocal (Z : ℝ → ℂ) (C : ℝ) := ∀ m : ℕ,
+  IntegrableOn (fun t => ‖Z t‖^2) (Ioc (m:ℝ) (m+1)) ∧
+        (∫ t in Ioc (m:ℝ) (m+1), ‖Z t‖^2) ≤ C
+
+theorem local_of_unit {Z : ℝ → ℂ} {C : ℝ} (hn : 0 ≤ C)
+    (hz : ∀ x, x < 0 → Z x = 0) (hl : UnitLocal Z C) : Local Z (2*C) := by
+  intro x
+  let f (y : ℝ) := ‖Z y‖^2
+  by_cases hx : 0 ≤ x
+  · let n := ⌊x⌋₊
+    have h1 : (n:ℝ) ≤ x := Nat.floor_le hx
+    have h2 : x < (n:ℝ)+1 := Nat.lt_floor_add_one x
+    let A := Ioc (n:ℝ) (n+1)
+    let B := Ioc ((n:ℝ)+1) (n+1+1)
+    have hAB : Disjoint A B := Set.disjoint_left.mpr fun y hy hy' => hy'.1.not_ge hy.2
+    have hsub : Ioc x (x+1) ⊆ A ∪ B := by
+      intro y hy
+      rcases le_or_gt y ((n:ℝ)+1) with h|h
+      · exact Or.inl ⟨h1.trans_lt hy.1,h⟩
+      exact Or.inr ⟨h,hy.2.trans (by linarith)⟩
+    obtain ⟨ha,hA⟩ := hl n
+    have h := hl (n+1)
+    rw [Nat.cast_add,Nat.cast_one] at h
+    have hi : IntegrableOn f (A ∪ B) := ha.union h.1
+    refine ⟨hi.mono_set hsub,?_⟩
+    refine (setIntegral_mono_set hi (ae_of_all _ fun t => sq_nonneg _) (Eventually.of_forall (fun _ h => hsub h))).trans ?_
+    rw [setIntegral_union hAB measurableSet_Ioc ha h.1,two_mul]
+    exact add_le_add hA h.2
+  let A := Ioc x 0
+  let B := Ioc (0:ℝ) 1
+  have hAB : Disjoint A B := Set.disjoint_left.mpr fun y hy hy' => hy'.1.not_ge hy.2
+  have hsub : Ioc x (x+1) ⊆ A ∪ B := by
+    intro y hy
+    rcases le_or_gt y 0 with h|h
+    · exact Or.inl ⟨hy.1,h⟩
+    exact Or.inr ⟨h,hy.2.trans (by linarith)⟩
+  have he : f =ᵐ[volume.restrict A] (fun _ => 0) := by
+    filter_upwards [ae_restrict_mem (show MeasurableSet A from measurableSet_Ioc),
+      Measure.ae_ne _ (0:ℝ)] with y hy hy'
+    simp [f,hz y (lt_of_le_of_ne hy.2 hy')]
+  have ha : IntegrableOn f A := (integrable_zero _ _ _).congr he.symm
+  have h := hl 0
+  rw [Nat.cast_zero,zero_add] at h
+  have hi : IntegrableOn f (A ∪ B) := ha.union h.1
+  refine ⟨hi.mono_set hsub,?_⟩
+  refine (setIntegral_mono_set hi (ae_of_all _ fun t => sq_nonneg _) (Eventually.of_forall (fun _ h => hsub h))).trans ?_
+  rw [setIntegral_union hAB measurableSet_Ioc ha h.1,integral_congr_ae he,integral_zero,zero_add]
+  exact h.2.trans (by linarith)
+#print axioms local_of_unit
+
+theorem support (n : ℕ) (x : ℝ) (hx : ((n:ℝ)+1)*(3/2) < x) : g 0 n x = 0 := by
+  induction n generalizing x with
+  | zero =>
+    have he : x ∉ cell := by intro h;have := h.2;norm_num at hx;linarith
+    exact indicator_of_notMem he _
+  | succ n ih =>
+    push_cast at hx
+    change (∫ u, g 0 n u * box 0 (x-u)) = 0
+    refine integral_eq_zero_of_ae (ae_of_all _ fun u => ?_)
+    by_cases h : ((n:ℝ)+1)*(3/2) < u
+    · rw [ih u h,zero_mul]
+    have he : x-u ∉ cell := by intro ht; have := ht.2;linarith
+    rw [box,indicator_of_notMem he,mul_zero]
+#print axioms support
+end OrbSmooth
+

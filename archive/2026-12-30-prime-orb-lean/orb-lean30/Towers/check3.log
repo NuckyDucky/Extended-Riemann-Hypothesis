@@ -1,0 +1,53 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:136:8: error: `dsimp` made no progress
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:149:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  n + 1 - i - 1
+in the target expression
+  (coeff i) B *
+          ((coeff (n - i)) Q +
+            ∑ x ∈ range (n - i + 1), (coeff x) X * ((coeff (n - i - x + 1)) Q * (↑(n - i - x) + 1))) +
+        (∑ x ∈ range (i + 1), (coeff x) X * ((coeff (i - x + 1)) B * (↑(i - x) + 1))) * (coeff (n - i)) Q +
+      (∑ x ∈ range (i + 1), (coeff x) X * ((coeff (i - x + 1)) B * (↑(i - x) + 1))) * (coeff (n - i)) Q =
+    ↑(n + 1 + i) * (fun j => (coeff (j - 1)) Q) (n + 1 - i) * (fun j => (coeff j) B) i
+
+A : Type u_2
+inst✝ : CommRing A
+B Q : A⟦X⟧
+h0 : (coeff 0) B = 1
+hr : (1 + X * Q) * (B * B) = 1
+n : ℕ
+hd : (1 + X * Q) * (B * d⁄dX B + B * d⁄dX B) + B * B * (0 + (X * d⁄dX Q + Q * 1)) = 0
+he : d⁄dX B + d⁄dX B = -(B * (Q + X * d⁄dX Q) + X * d⁄dX B * Q + X * d⁄dX B * Q)
+hh :
+  (coeff (n + 1)) B * (↑n + 1) + (coeff (n + 1)) B * (↑n + 1) =
+    -∑ x ∈ range (n + 1),
+        ((coeff x) B *
+              ((coeff (n - x)) Q +
+                ∑ x_1 ∈ range (n - x + 1), (coeff x_1) X * ((coeff (n - x - x_1 + 1)) Q * (↑(n - x - x_1) + 1))) +
+            (∑ x_1 ∈ range (x + 1), (coeff x_1) X * ((coeff (x - x_1 + 1)) B * (↑(x - x_1) + 1))) * (coeff (n - x)) Q +
+          (∑ x_1 ∈ range (x + 1), (coeff x_1) X * ((coeff (x - x_1 + 1)) B * (↑(x - x_1) + 1))) * (coeff (n - x)) Q)
+i : ℕ
+hi : i ∈ range (n + 1)
+hle : i ≤ n
+⊢ (coeff i) B *
+          ((coeff (n - i)) Q +
+            ∑ x ∈ range (n - i + 1), (coeff x) X * ((coeff (n - i - x + 1)) Q * (↑(n - i - x) + 1))) +
+        (∑ x ∈ range (i + 1), (coeff x) X * ((coeff (i - x + 1)) B * (↑(i - x) + 1))) * (coeff (n - i)) Q +
+      (∑ x ∈ range (i + 1), (coeff x) X * ((coeff (i - x + 1)) B * (↑(i - x) + 1))) * (coeff (n - i)) Q =
+    ↑(n + 1 + i) * (fun j => (coeff (j - 1)) Q) (n + 1 - i) * (fun j => (coeff j) B) i
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:141:62: warning: This simp argument is unused:
+  euler
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_neg, map_add, convolution, coeff_derivative, ← sum_add_distrib] at hh
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

@@ -1,0 +1,248 @@
+import RowTransfer
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+open Finset Real Filter Topology OrbWeights30 OrbRows30 OrbQuad30 OrbGroup30
+noncomputable section
+namespace OrbFar30
+
+variable {ι κ : Type*} [DecidableEq ι]
+
+/-- The two types of observation may use disjoint tags in ι. A sampled
+observation has its own weight, recovered by sums over the full grid. -/
+structure Family (ι κ : Type*) [DecidableEq ι] where
+  w : ι → ℝ
+  z : ι → ℝ
+  D : ℕ → Finset ι
+  C : ℕ → Finset ι
+  nodes : ℕ → Finset ι
+  φ : ℕ → ι → ι → ℝ
+  edges : ℕ → Finset κ
+  mesh : ∀ j, Mesh (D j) (nodes j) (φ j) (edges j)
+  transfer : ∀ j, ∀ f : ℝ → ℝ, (∑ i ∈ C j, w i*f (z i)) =
+    ∑ i ∈ nodes j, weights (D j) w (φ j) i * f (z i)
+  positive : ∀ i, 0 < w i
+  hm : ∀ j, 0 < mass (D j) w
+  B : ℕ → ℝ
+  τ : ℕ → ℝ
+  m : ℕ → ℝ
+  R : ℝ
+  L : ℝ
+  hb : ∀ j, 0 < B j
+  ht : ∀ j, 0 < τ j
+  he : ∀ j, OrbMean30.Quad.energy (D j) w
+    (fun i => z i-interp (nodes j) (φ j) z i) ≤ L*B j
+  hc : ∀ j, mass (D j) w * τ j ^ 2 ≤ L*B j
+  hl : 0 ≤ L
+  hr : 1 ≤ R
+  hmin : ∀ j, 0 < m j
+  hratio : ∀ j, ∀ i ∈ D j, m j ≤ w i ∧ w i ≤ R*m j
+
+def Bound (B f : ℕ → ℝ) := ∃ k : ℝ, 0 < k ∧ ∀ j, f j ≤ k*B j
+def SomeLater (F : Family ι κ) := ∃ k : ℝ, 0 < k ∧ ∀ j, ∃ i, j+2 ≤ i ∧
+    T F.w F.z (F.C j) (F.D i) (F.τ j) ≤ k*F.B j
+def EveryLater (F : Family ι κ) := ∃ k : ℝ, 0 < k ∧ ∀ j i, j+2 ≤ i →
+    T F.w F.z (F.C j) (F.D i) (F.τ j) ≤ k*F.B j
+
+variable (F : Family ι κ)
+theorem same_mass (j : ℕ) : mass (F.C j) F.w = mass (F.D j) F.w := by
+  have hh := F.transfer j (fun _ => 1)
+  simp only [mul_one] at hh
+  exact hh.trans (restore _ _ _ _ (F.mesh j))
+
+theorem sample_pos (j : ℕ) : 0 < mass (F.C j) F.w := by rw [same_mass]; exact F.hm j
+
+theorem elementary {u v e : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (he : 0 ≤ e)
+    (hh : |√u-√v| ≤ √e) : u ≤ 2*v+2*e ∧ v ≤ 2*u+2*e := by
+  have hs := pow_le_pow_left₀ (abs_nonneg _) hh 2
+  rw [sq_abs,Real.sq_sqrt he] at hs
+  constructor <;> nlinarith [Real.sq_sqrt hu,Real.sq_sqrt hv,
+    sq_nonneg (√u-2*√v),sq_nonneg (√v-2*√u)]
+
+theorem compare (j : ℕ) (t : ℝ) :
+    loss (F.D j) F.w F.z t ≤ 2*loss (F.C j) F.w F.z t+2*F.L*F.B j ∧
+    loss (F.C j) F.w F.z t ≤ 6*F.R*(loss (F.D j) F.w F.z t+F.L*F.B j) := by
+  have hw := fun i => (F.positive i).le
+  have h := OrbQuad30.quadrature _ _ _ F.z _ (F.mesh j) hw (F.hmin j) F.hr (F.hratio j) t
+  dsimp only at h
+  have eq : loss (F.C j) F.w F.z t =
+      loss (F.nodes j) (weights (F.D j) F.w (F.φ j)) F.z t := F.transfer j (fun x => (x-t)^2)
+  rw [← eq] at h
+  have hh := elementary (nonneg _ _ hw _ _) (nonneg _ _ hw _ _)
+    (by exact sum_nonneg fun i _ => mul_nonneg (hw i) (sq_nonneg _)) h.2.2
+  constructor
+  · linarith only [h.1,hh.1,F.he j]
+  · refine h.2.1.trans ?_
+    have hR : 0 ≤ F.R := by linarith [F.hr]
+    linarith only [mul_le_mul_of_nonneg_left hh.2 hR,mul_le_mul_of_nonneg_left (F.he j) hR]
+
+theorem mesh_iff :
+    Bound F.B (fun j => V F.w F.z (F.D j)) ↔ Bound F.B (fun j => V F.w F.z (F.C j)) := by
+  have hR : 0 < F.R := by linarith [F.hr]
+  have hL := F.hl
+  constructor
+  · rintro ⟨k,hk,h⟩
+    refine ⟨6*F.R*(k+F.L),by positivity,fun j => ?_⟩
+    refine (minimal _ _ _ (sample_pos F j) (fit (F.D j) F.w F.z)).trans
+      ((compare F j _).2.trans ?_)
+    have hv : loss (F.D j) F.w F.z (fit (F.D j) F.w F.z) ≤ k*F.B j := h j
+    linarith only [mul_le_mul_of_nonneg_left hv hR.le]
+  · rintro ⟨k,hk,h⟩
+    refine ⟨2*k+2*F.L,by positivity,fun j => ?_⟩
+    refine (minimal _ _ _ (F.hm j) (fit (F.C j) F.w F.z)).trans ((compare F j _).1.trans ?_)
+    have hv : loss (F.C j) F.w F.z (fit (F.C j) F.w F.z) ≤ k*F.B j := h j
+    linarith
+
+theorem local_iff :
+    Bound F.B (fun j => V F.w F.z (F.C j)) ↔
+    Bound F.B (fun j => T F.w F.z (F.C j) (F.C j) (F.τ j)) := by
+  have hL := F.hl
+  constructor
+  · rintro ⟨k,hk,h⟩
+    refine ⟨2*k,by positivity,fun j => ?_⟩
+    exact (self_bound _ _ _ (F.ht j) F.positive (sample_pos F j)).2.trans (by linarith [h j])
+  · rintro ⟨k,hk,h⟩
+    refine ⟨9/8*k+F.L,by positivity,fun j => ?_⟩
+    have hn := F.hc j
+    rw [← same_mass F j] at hn
+    exact (self_bound _ _ _ (F.ht j) F.positive (sample_pos F j)).1.trans (by linarith [h j])
+
+theorem from_later (h : SomeLater F) :
+    Bound F.B (fun j => V F.w F.z (F.C j)) := by
+  obtain ⟨k,hk,h⟩ := h
+  have hL := F.hl
+  refine ⟨9/8*k+F.L,by positivity,fun j => ?_⟩
+  obtain ⟨i,_,hi⟩ := h j
+  have hn := F.hc j
+  rw [← same_mass F j] at hn
+  exact (minimal _ _ _ (sample_pos F j) _).trans
+    ((actual_groups _ _ _ _ (F.ht j) F.positive (F.hm i)).1.trans (by linarith))
+
+structure Growth (F : Family ι κ) (c : ℝ) where
+  η : ℝ
+  γ : ℝ
+  l : ℝ
+  he : 0 < η
+  hg : 0 < γ
+  hl : γ < l
+  overlap : ∀ j, η*mass (F.D j) F.w ≤ mass (F.D j ∩ F.D (j+1)) F.w
+  growth : ∀ j, l*mass (F.D j) F.w ≤ mass (F.D (j+1)) F.w
+  budget : ∀ j, F.B (j+1) ≤ γ*F.B j
+  uniform : ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop, ∀ i ∈ F.D j, |F.z i-c| ≤ ε
+
+variable {c : ℝ}
+
+theorem identify (G : Growth F c) : Tendsto (fun j => fit (F.D j) F.w F.z) atTop (𝓝 c) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  filter_upwards [G.uniform (ε/2) (by positivity)] with j hj
+  rw [Real.dist_eq]
+  refine lt_of_le_of_lt (rho_lower _ _ _ (fun i _ => (F.positive i).le) (F.hm j) c) ?_
+  unfold rho
+  rw [div_lt_iff₀ (F.hm j)]
+  have h0 := F.hm j
+  refine lt_of_le_of_lt ?_ (show ε/2*mass (F.D j) F.w < ε*mass (F.D j) F.w by nlinarith)
+  unfold mass
+  rw [mul_sum]
+  exact sum_le_sum fun i hi => (mul_le_mul_of_nonneg_left (hj i hi) (F.positive i).le).trans_eq (mul_comm _ _)
+
+theorem centered (G : Growth F c) (h : Bound F.B (fun j => V F.w F.z (F.D j))) :
+    Bound F.B (fun j => loss (F.D j) F.w F.z c) := by
+  obtain ⟨k,hk,h⟩ := h
+  have hm (s : Finset ι) : OrbChain30.H F.w (fun _ => 1) s = mass s F.w := by
+    simp [OrbChain30.H,mass]
+  have hf (s : Finset ι) : OrbChain30.fit F.w (fun _ => 1) F.z s = fit s F.w F.z := by
+    simp [OrbChain30.fit,hm,fit]
+  have he (s : Finset ι) (u : ℝ) :
+      OrbChain30.loss F.w (fun _ => 1) F.z s u = loss s F.w F.z u := by
+    simp [OrbChain30.loss,loss]
+  obtain ⟨a,ha,hl⟩ := OrbChain30.chain F.w (fun _ => 1) F.z (fun i => (F.positive i).le)
+    F.D (fun j => k*F.B j) G.η G.γ G.l G.he G.hg G.hl
+    (by simpa only [hm] using F.hm)
+    (by simpa only [hm] using G.overlap)
+    (by simpa only [hm] using G.growth)
+    (fun j => mul_pos hk (F.hb j))
+    (fun j => by linarith only [mul_le_mul_of_nonneg_left (G.budget j) hk.le])
+    (by simpa only [he,hf,V] using h)
+  simp only [hf] at ha
+  simp only [he,tendsto_nhds_unique ha (identify F G)] at hl
+  let C := 1+(1+√G.γ)^2/(G.η*(1-√(G.γ/G.l))^2)
+  have hp : 0 < C := by have := G.he; unfold C; positivity
+  refine ⟨C*k,mul_pos hp hk,fun j => ?_⟩
+  rw [mul_assoc]
+  exact hl j
+
+theorem ratio (G : Growth F c) :
+    Antitone (fun j => F.B j / mass (F.D j) F.w) := by
+  apply antitone_nat_of_succ_le
+  intro j
+  rw [div_le_div_iff₀ (F.hm _) (F.hm _)]
+  have ht := (mul_le_mul_of_nonneg_right G.hl.le (F.hm j).le).trans (G.growth j)
+  linarith only [mul_le_mul_of_nonneg_right (G.budget j) (F.hm j).le,
+    mul_le_mul_of_nonneg_left ht (F.hb j).le]
+
+theorem all_later (G : Growth F c) (h : Bound F.B (fun j => loss (F.D j) F.w F.z c)) :
+    EveryLater F := by
+  obtain ⟨k,hk,h⟩ := h
+  let A := 12*F.R*(k+F.L)+2*k
+  have hR : 0 < F.R := by linarith [F.hr]
+  have hA : 0 < A := by have := F.hl; unfold A; positivity
+  refine ⟨A+√(A*k),by positivity,?_⟩
+  intro j i hij
+  let p := F.D i
+  let q := F.C j
+  let u := fit p F.w F.z
+  have hp : 0 < mass p F.w := F.hm i
+  have hq : 0 < mass q F.w := sample_pos F j
+  have hh := ratio F G (show j ≤ i by omega)
+  change F.B i / mass p F.w ≤ F.B j / mass (F.D j) F.w at hh
+  rw [← same_mass F j,div_le_div_iff₀ hp hq] at hh
+  have cross : mass q F.w * loss p F.w F.z c ≤ k*F.B j*mass p F.w := by
+    linarith only [mul_le_mul_of_nonneg_left (h i) hq.le,mul_le_mul_of_nonneg_left hh hk.le]
+  have hv : 0 ≤ V F.w F.z p := nonneg _ _ (fun i => (F.positive i).le) _ _
+  have hshift : mass q F.w * (c-u)^2 ≤ k*F.B j := by
+    rw [linear_fit _ _ _ hp] at cross
+    apply le_of_mul_le_mul_right _ hp
+    unfold u
+    linarith only [cross,mul_nonneg hq.le hv]
+  have hb : loss q F.w F.z u ≤ A*F.B j := by
+    refine (move _ _ (fun i => (F.positive i).le) q c u).trans ?_
+    unfold A q
+    linarith only [hshift,(compare F j c).2,mul_le_mul_of_nonneg_left (h j) hR.le]
+  have hv' : mass q F.w * V F.w F.z p / mass p F.w ≤ k*F.B j := by
+    rw [div_le_iff₀ hp]
+    exact (mul_le_mul_of_nonneg_left (minimal _ _ p hp c) hq.le).trans cross
+  refine (actual_groups _ _ q p (F.ht j) F.positive hp).2.trans ?_
+  rw [add_mul]
+  refine add_le_add hb ?_
+  rw [show loss q F.w F.z u * mass q F.w * V F.w F.z p / mass p F.w =
+      loss q F.w F.z u * (mass q F.w * V F.w F.z p / mass p F.w) by ring]
+  have hj := F.hb j
+  have hsq := mul_le_mul hb hv' (div_nonneg (mul_nonneg hq.le hv) hp.le) (by positivity)
+  refine (Real.sqrt_le_sqrt hsq).trans_eq ?_
+  rw [show A*F.B j*(k*F.B j) = A*k*(F.B j)^2 by ring,Real.sqrt_mul (by positivity),
+    Real.sqrt_sq hj.le]
+
+theorem rows_far (G : Growth F c) :
+    let v := Bound F.B (fun j => V F.w F.z (F.D j))
+    (v ↔ Bound F.B (fun j => V F.w F.z (F.C j))) ∧
+    (v ↔ Bound F.B (fun j => T F.w F.z (F.C j) (F.C j) (F.τ j))) ∧
+    (v ↔ Bound F.B (fun j => loss (F.D j) F.w F.z c)) ∧
+    (v ↔ SomeLater F) ∧ (v ↔ EveryLater F) := by
+  intro v
+  have ha : v → EveryLater F := fun h => all_later F G (centered F G h)
+  have hb : EveryLater F → SomeLater F := by
+    rintro ⟨k,hk,h⟩
+    exact ⟨k,hk,fun j => ⟨j+2,le_rfl,h j (j+2) le_rfl⟩⟩
+  have hc : SomeLater F → v := fun h => (mesh_iff F).mpr (from_later F h)
+  refine ⟨mesh_iff F,(mesh_iff F).trans (local_iff F),⟨centered F G,?_⟩,
+    ⟨hb ∘ ha,hc⟩,⟨ha,hc ∘ hb⟩⟩
+  rintro ⟨k,hk,h⟩
+  exact ⟨k,hk,fun j => (minimal _ _ _ (F.hm j) c).trans (h j)⟩
+#print axioms compare
+#print axioms mesh_iff
+#print axioms local_iff
+#print axioms centered
+#print axioms all_later
+#print axioms rows_far
+end OrbFar30

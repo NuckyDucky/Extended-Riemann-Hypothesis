@@ -1,0 +1,46 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:19:2: error: Type mismatch: After simplification, term
+  single_le_sum (fun i x => div_nonneg (Even.pow_nonneg (even_two_mul 1) (m i)) (Nat.cast_nonneg' i))
+    (have this :=
+      of_eq_true
+        (Eq.trans mem_Icc._simp_1
+          (Eq.trans (congr (congrArg And (Std.le_refl._simp_1 1)) (eq_true hz)) (and_self True)));
+    this)
+ has type
+  1 ^ 2 / 1 ≤ ∑ x ∈ S z, ↑(moebius x) ^ 2 / ↑x
+but is expected to have type
+  1 ≤ ∑ d ∈ S z, ↑(moebius d) ^ 2 / ↑d
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:105:8: error: mod_cast has type
+  ∑ i ∈ (k / l).divisors, moebius i = 1 (k / l)
+but is expected to have type
+  ∑ x ∈ (k / l).divisors, moebius x = ↑(if k = l then 1 else 0)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:109:25: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:103:38: warning: This simp argument is unused:
+  one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coe_mul_zeta_apply, hh] at t
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:103:48: warning: This simp argument is unused:
+  hh
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coe_mul_zeta_apply, one_apply] at t
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Sieve.lean:114:11: error: `simp` made no progress
+Finset.ite_sum_zero.{u_1, u_3} {ι : Type u_1} {M : Type u_3} [AddCommMonoid M] (p : Prop) [Decidable p] (s : Finset ι)
+  (f : ι → M) : (if p then ∑ x ∈ s, f x else 0) = ∑ x ∈ s, if p then f x else 0
+Finset.sum_ite_irrel.{u_1, u_3} {ι : Type u_1} {M : Type u_3} [AddCommMonoid M] (p : Prop) [Decidable p] (s : Finset ι)
+  (f g : ι → M) : (∑ x ∈ s, if p then f x else g x) = if p then ∑ x ∈ s, f x else ∑ x ∈ s, g x
+Nat.totient_le (n : ℕ) : n.totient ≤ n
+Nat.gcd_mul_lcm (m n : ℕ) : m.gcd n * m.lcm n = m * n
+Nat.dvd_gcd_iff {k : ℕ} {m n : ℕ} : k ∣ m.gcd n ↔ k ∣ m ∧ k ∣ n
+'OrbSieve30.log_G' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbSieve30.invert' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1 Lean check failed

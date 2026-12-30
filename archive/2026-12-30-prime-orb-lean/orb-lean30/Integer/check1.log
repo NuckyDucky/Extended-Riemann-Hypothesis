@@ -1,0 +1,110 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:3:0: warning: 
+'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:38:44: warning: `MvPolynomial.monomial_mul` has been deprecated: Use `MvPolynomial.monomial_mul_monomial` instead
+
+Hint: Replace the deprecated name:
+  monomial_mul_̲m̲o̲n̲o̲m̲i̲a̲l̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:43:22: error(lean.unknownIdentifier): Unknown constant `Polynomial.C_apply`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:59:14: error: Function expected at
+  coeff
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  e
+
+Hint: The identifier `coeff` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:63:37: error(lean.unknownIdentifier): Unknown identifier `coeff_add`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:73:34: error: unsolved goals
+J : Type
+p : Series J
+a : ℝ
+x✝ : Sort u_1
+coeff : x✝
+e : J →₀ ℕ
+t : ℝ
+ht : 0 ≤ t
+ht' : t ≤ 1
+k : ℕ
+s : Finset ℕ
+hs : ∀ i ∈ s, k ≤ i
+n : ℕ
+f : J →₀ ℕ
+x : ℝ
+hn : n ∉ s
+j : ℕ
+hj : j ∈ s
+h : j ≠ n
+⊢ sorry () = 0 ∨ t = 0 ∧ ¬j = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:63:15: warning: This simp argument is unused:
+  Polynomial.coeff_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_add, add_mul, sum_add_distrib]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:63:57: warning: This simp argument is unused:
+  sum_add_distrib
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Polynomial.coeff_add, coeff_add, add_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:75:14: warning: This simp argument is unused:
+  Polynomial.coeff_monomial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, Ne.symm h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:75:41: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, Ne.symm h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:75:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+MvPolynomial.as_sum.{u, u_1} {R : Type u} {σ : Type u_1} [CommSemiring R] (p : MvPolynomial σ R) :
+  p = ∑ v ∈ p.support, (monomial v) (p.coeff v)
+MvPolynomial.le_totalDegree.{u, u_1} {R : Type u} {σ : Type u_1} [CommSemiring R] {p : MvPolynomial σ R} {s : σ →₀ ℕ}
+  (h : s ∈ p.support) : (s.sum fun x e => e) ≤ p.totalDegree
+Polynomial.eval_eq_sum_range.{u} {R : Type u} [Semiring R] {p : Polynomial R} (x : R) :
+  Polynomial.eval x p = ∑ i ∈ range (p.natDegree + 1), p.coeff i * x ^ i
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:82:7: error(lean.unknownIdentifier): Unknown constant `MvPolynomial.eval₂_at_apply`
+MvPolynomial.map_eval₂Hom.{u, v, w, u_1} {R : Type u} {S₁ : Type v} {S₂ : Type w} {σ : Type u_1} [CommSemiring R]
+  [CommSemiring S₁] [CommSemiring S₂] (f : R →+* S₁) (g : σ → S₁) (φ : S₁ →+* S₂) (p : MvPolynomial σ R) :
+  φ ((eval₂Hom f g) p) = (eval₂Hom (φ.comp f) fun i => φ (g i)) p
+MvPolynomial.eval₂Hom_congr.{u, v, u_1} {R : Type u} {S₁ : Type v} {σ : Type u_1} [CommSemiring R] [CommSemiring S₁]
+  {f₁ f₂ : R →+* S₁} {g₁ g₂ : σ → S₁} {p₁ p₂ : MvPolynomial σ R} :
+  f₁ = f₂ → g₁ = g₂ → p₁ = p₂ → (eval₂Hom f₁ g₁) p₁ = (eval₂Hom f₂ g₂) p₂
+MvPolynomial.eval₂Hom_comp_C.{u_1, u_3, u_4} {σ : Type u_1} {R : Type u_3} {S : Type u_4} [CommSemiring R]
+  [CommSemiring S] (f : R →+* S) (g : σ → S) : (eval₂Hom f g).comp C = f
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:86:7: error(lean.unknownIdentifier): Unknown constant `MvPolynomial.eval₂Hom_map`
+MvPolynomial.map_eval₂.{u, v, w, x} {R : Type u} {S₁ : Type v} {S₂ : Type w} {S₃ : Type x} [CommSemiring R]
+  [CommSemiring S₁] (f : R →+* S₁) (g : S₂ → MvPolynomial S₃ R) (p : MvPolynomial S₂ R) :
+  (MvPolynomial.map f) (eval₂ C g p) = eval₂ C (⇑(MvPolynomial.map f) ∘ g) ((MvPolynomial.map f) p)
+Polynomial.eval₂_at_apply.{u, u_1} {R : Type u} [Semiring R] {p : Polynomial R} {S : Type u_1} [Semiring S]
+  (f : R →+* S) (r : R) : Polynomial.eval₂ f (f r) p = f (Polynomial.eval r p)
+Module.finrank_pi.{u, v} (R : Type u) [Semiring R] [StrongRankCondition R] {ι : Type v} [Fintype ι] :
+  Module.finrank R (ι → R) = Fintype.card ι
+exists_linearIndependent.{u, u_3} (K : Type u_3) {V : Type u} [DivisionRing K] [AddCommGroup V] [Module K V]
+  (t : Set V) : ∃ b ⊆ t, Submodule.span K b = Submodule.span K t ∧ LinearIndependent K Subtype.val
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:91:7: error(lean.unknownIdentifier): Unknown constant `Submodule.exists_finset_span_eq`
+Submodule.mem_span_range_iff_exists_fun.{u_1, u_2, u_3} {α : Type u_1} {M : Type u_2} (R : Type u_3) [Fintype α]
+  [Semiring R] [AddCommMonoid M] [Module R M] {v : α → M} {x : M} :
+  x ∈ Submodule.span R (Set.range v) ↔ ∃ c, ∑ i, c i • v i = x
+LinearIndependent.fintype_card_le_finrank.{u, v, u_1} {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid M]
+  [Module R M] [StrongRankCondition R] [Module.Finite R M] {ι : Type u_1} [Fintype ι] {b : ι → M}
+  (h : LinearIndependent R b) : Fintype.card ι ≤ Module.finrank R M
+exit=1

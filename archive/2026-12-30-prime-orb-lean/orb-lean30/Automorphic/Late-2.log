@@ -1,0 +1,75 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbBlock.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbBlock.residue_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbBlock.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbBlock.block_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPaired.collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPaired.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Late.lean:289:18: error: unsolved goals
+case isTrue
+n : ℕ
+r : Fin n → ℕ
+p q : ℚ[X]
+j : Fin n
+h✝ : r j = 0
+⊢ p.coeff 0 + q.coeff 0 =
+    (if r j = 0 then p.coeff 0 else ((taylor 1) p).coeff (2 * (r j - 1))) +
+      if r j = 0 then q.coeff 0 else ((taylor 1) q).coeff (2 * (r j - 1))
+
+case isFalse
+n : ℕ
+r : Fin n → ℕ
+p q : ℚ[X]
+j : Fin n
+h✝ : ¬r j = 0
+⊢ ((taylor 1) p).coeff (2 * (r j - 1)) + ((taylor 1) q).coeff (2 * (r j - 1)) =
+    (if r j = 0 then p.coeff 0 else ((taylor 1) p).coeff (2 * (r j - 1))) +
+      if r j = 0 then q.coeff 0 else ((taylor 1) q).coeff (2 * (r j - 1))
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Late.lean:296:20: warning: `Polynomial.coeff_smul` has been deprecated: Use `AddMonoidAlgebra.coeff_smul_apply` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {A : Type u_8} [inst_1 : SMulZeroClass A R] (a : A)
+    (x : AddMonoidAlgebra R M) (m : M), (a • x).coeff m = a • x.coeff m
+instead of
+  ∀ {R : Type u} {S : Type v} [inst : Semiring R] [inst_1 : SMulZeroClass S R] (r : S) (p : R[X]) (n : ℕ),
+    (r • p).coeff n = r • p.coeff n
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_smul` to `AddMonoidAlgebra.coeff_smul_apply x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Late.lean:296:20: warning: `Polynomial.coeff_smul` has been deprecated: Use `AddMonoidAlgebra.coeff_smul_apply` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] {A : Type u_8} [inst_1 : SMulZeroClass A R] (a : A)
+    (x : AddMonoidAlgebra R M) (m : M), (a • x).coeff m = a • x.coeff m
+instead of
+  ∀ {R : Type u} {S : Type v} [inst : Semiring R] [inst_1 : SMulZeroClass S R] (r : S) (p : R[X]) (n : ℕ),
+    (r • p).coeff n = r • p.coeff n
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_smul` to `AddMonoidAlgebra.coeff_smul_apply x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Late.lean:293:19: error: unsolved goals
+case isTrue
+n : ℕ
+r : Fin n → ℕ
+c : ℚ
+p : ℚ[X]
+j : Fin n
+h✝ : r j = 0
+⊢ ¬r j = 0 → p.coeff 0 = ((taylor 1) p).coeff (2 * (r j - 1)) ∨ c = 0
+
+case isFalse
+n : ℕ
+r : Fin n → ℕ
+c : ℚ
+p : ℚ[X]
+j : Fin n
+h✝ : ¬r j = 0
+⊢ r j = 0 → ((taylor 1) p).coeff (2 * (r j - 1)) = p.coeff 0 ∨ c = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Late.lean:296:20: warning: This simp argument is unused:
+  Polynomial.coeff_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OrbPaired.minority_independent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

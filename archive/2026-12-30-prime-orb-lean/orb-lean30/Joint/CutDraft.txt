@@ -1,0 +1,189 @@
+namespace PrimeOrb.Mesh30
+open Real Finset
+open scoped Classical
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 7000
+
+/-- All residues of a finite jump set, with the period seam. -/
+theorem cuts (Q : ℝ) (qp : 0 < Q) (S : Finset ℝ) :
+    ∃ (n : ℕ) (c : ℕ → ℝ), n ≤ S.card+1 ∧ c 0 = 0 ∧ c n = Q ∧
+       (∀ i j, i < j → j ≤ n → c i < c j) ∧
+       ∀ (i : Fin n) (j : ℤ) (x : ℝ), x ∈ Set.Ioo (c i) (c (i.val+1)) → x+j*Q ∉ S := by
+  let ρ := fun x : ℝ => x - ⌊x/Q⌋*Q
+  let T := insert 0 (insert Q (S.image ρ))
+  have t0 : 0 ∈ T := by simp [T]
+  have tq : Q ∈ T := by simp [T]
+  have span (x) (h : x ∈ T) : 0 ≤ x ∧ x ≤ Q := by
+    simp only [T,mem_insert,mem_image] at h
+    rcases h with rfl|rfl|⟨y,_,rfl⟩
+    · exact ⟨le_rfl,qp.le⟩
+    · exact ⟨qp.le,le_rfl⟩
+    · unfold ρ
+      have a := (le_div_iff₀ qp).mp (Int.floor_le (y/Q))
+      have b := (div_lt_iff₀ qp).mp (Int.lt_floor_add_one (y/Q))
+      constructor <;> linarith
+  let n := T.card-1
+  have hT : T.card = n+1 := by
+    have := Finset.card_pos.mpr (show T.Nonempty from ⟨0,t0⟩)
+    unfold n; omega
+  let e := T.orderEmbOfFin hT
+  let c := fun i : ℕ => if hi : i ≤ n then e ⟨i,by omega⟩ else 0
+  have cc (i : Fin (n+1)) : c i = e i := by
+    simp [c,show i.val ≤ n by omega]
+  have onto (x) (h : x ∈ T) : ∃ i : Fin (n+1), c i = x := by
+    have hr : x ∈ Set.range e := by rw [show Set.range e = T from range_orderEmbOfFin _ hT]; exact h
+    obtain ⟨i,hi⟩ := hr
+    exact ⟨i,(cc i).trans hi⟩
+  have mono (i j : ℕ) (ij : i < j) (jn : j ≤ n) : c i < c j := by
+    simp only [c,dif_pos (show i ≤ n by omega),dif_pos jn]
+    exact e.strictMono ij
+  have weak (i j : ℕ) (ij : i ≤ j) (jn : j ≤ n) : c i ≤ c j := by
+    rcases ij.eq_or_lt with eq|eq
+    · rw [eq]
+    · exact (mono _ _ eq jn).le
+  have bound (i : ℕ) (hi : i ≤ n) : 0 ≤ c i ∧ c i ≤ Q := by
+    apply span
+    rw [show c i = e ⟨i,by omega⟩ from cc ⟨i,by omega⟩]
+    exact orderEmbOfFin_mem _ _ _
+  have count : n ≤ S.card+1 := by
+    have h := card_insert_le 0 (insert Q (S.image ρ))
+    have g := card_insert_le Q (S.image ρ)
+    have f : (S.image ρ).card ≤ S.card := card_image_le
+    change T.card ≤ _ at h
+    omega
+  refine ⟨n,c,count,?_,?_,mono,?_⟩
+  · obtain ⟨i,eq⟩ := onto _ t0
+    exact le_antisymm ((weak _ _ (Nat.zero_le i.val) (by omega)).trans_eq eq) (bound 0 (by omega)).1
+  · obtain ⟨i,eq⟩ := onto _ tq
+    exact le_antisymm (bound n le_rfl).2 (eq.symm.trans_le (weak _ _ (by omega) le_rfl))
+  · intro i j x hx jump
+    have xp := (bound i i.isLt.le).1.trans_lt hx.1
+    have xq := hx.2.trans_le (bound (i.val+1) i.isLt).2
+    have fl : ⌊(x+j*Q)/Q⌋ = j := by
+      rw [Int.floor_eq_iff,le_div_iff₀ qp,div_lt_iff₀ qp]
+      constructor <;> linarith
+    have hxT : x ∈ T := by
+      apply mem_insert_of_mem
+      apply mem_insert_of_mem
+      exact mem_image.mpr ⟨_,jump,by unfold ρ; rw [fl]; ring⟩
+    obtain ⟨t,ht⟩ := onto x hxT
+    by_cases a : t.val ≤ i.val
+    · exact hx.1.not_ge (ht.symm.trans_le (weak _ _ a i.isLt.le))
+    · exact hx.2.not_ge ((weak (i.val+1) t.val (by omega) (by omega)).trans_eq ht)
+#print axioms cuts
+end PrimeOrb.Mesh30
+namespace PrimeOrb.Mesh30
+open Real Finset MeasureTheory
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.TurnMean PrimeOrb.Trim30
+open scoped Classical
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 7500
+
+def jumps (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) (R l r : ℝ) :=
+  insert (-R) (insert R ((P.image fun p => d p+l) ∪ (P.image fun p => d p+r)))
+
+theorem jumps_count (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) (R l r : ℝ) :
+    (jumps P d R l r).card ≤ 2*P.card + 2 := by
+  let A := P.image fun p => d p+l
+  let B := P.image fun p => d p+r
+  have a : A.card ≤ P.card := card_image_le
+  have b : B.card ≤ P.card := card_image_le
+  have u := card_union_le A B
+  have x := card_insert_le R (A ∪ B)
+  have y := card_insert_le (-R) (insert R (A ∪ B))
+  change (insert (-R) (insert R (A ∪ B))).card ≤ _
+  omega
+
+theorem addr (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) (l r a b : ℝ)
+    (clean : ∀ p ∈ P, d p+l ∉ Set.Ioo a b ∧ d p+r ∉ Set.Ioo a b)
+    (x y : ℝ) (hx : x ∈ Set.Ioo a b) (hy : y ∈ Set.Ioo a b) :
+    readMass P turn (fun p => -d p) (Set.Ioc l r) x =
+    readMass P turn (fun p => -d p) (Set.Ioc l r) y := by
+  rw [read_eq,read_eq]
+  refine sum_congr ?_ fun _ _ => rfl
+  ext p
+  simp only [mem_filter,Set.mem_Ioc]
+  apply and_congr_right
+  intro hp
+  obtain ⟨hl,hr⟩ := clean p hp
+  constructor
+  · rintro ⟨lo,hi⟩
+    constructor
+    · by_contra! h
+      exact hl ⟨by linarith [hy.1],by linarith [hx.2]⟩
+    · by_contra! h
+      exact hr ⟨by linarith [hx.1],by linarith [hy.2]⟩
+  · rintro ⟨lo,hi⟩
+    constructor
+    · by_contra! h
+      exact hl ⟨by linarith [hx.1],by linarith [hy.2]⟩
+    · by_contra! h
+      exact hr ⟨by linarith [hy.1],by linarith [hx.2]⟩
+
+theorem legal_point {Q R : ℝ} (qp : 0 < Q) (wide : Q ≤ 2*R) (g : ℝ → ℝ) (x : ℝ) :
+    ∃ k : ℤ, x+k*Q ∈ Set.Icc (-R) R ∧
+      ∀ j : ℤ, x+j*Q ∈ Set.Icc (-R) R → g (x+j*Q) ≤ g (x+k*Q) := by
+  let K := Finset.Icc ⌈(-R-x)/Q⌉ ⌊(R-x)/Q⌋
+  have crit (j : ℤ) : j ∈ K ↔ x+j*Q ∈ Set.Icc (-R) R := by
+    unfold K
+    rw [Finset.mem_Icc,Int.ceil_le,Int.le_floor,div_le_iff₀ qp,le_div_iff₀ qp,Set.mem_Icc]
+    constructor <;> rintro ⟨a,b⟩ <;> constructor <;> linarith
+  have ne : K.Nonempty := by
+    let k := ⌈(-R-x)/Q⌉
+    have low := (div_le_iff₀ qp).mp (Int.le_ceil ((-R-x)/Q))
+    have hi := mul_lt_mul_of_pos_right (Int.ceil_lt_add_one ((-R-x)/Q)) qp
+    rw [add_mul,div_mul_cancel₀ _ qp.ne'] at hi
+    exact ⟨k,(crit k).mpr (by unfold k; constructor <;> linarith)⟩
+  obtain ⟨k,hk,h⟩ := exists_max_image K (fun j : ℤ => g (x+j*Q)) ne
+  exact ⟨k,(crit k).mp hk,fun j hj => h j ((crit j).mpr hj)⟩
+#print axioms addr
+#print axioms legal_point
+end PrimeOrb.Mesh30
+namespace PrimeOrb.Mesh30
+open Real Finset MeasureTheory
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.TurnMean PrimeOrb.Trim30
+open scoped Classical
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 7500
+
+theorem winner (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) (l r Q R a b : ℝ)
+    (qp : 0 < Q) (wide : Q ≤ 2*R) (ab : a < b)
+    (clean : ∀ (j : ℤ) x, x ∈ Set.Ioo a b → x+j*Q ∉ jumps P d R l r) :
+    let g := readMass P turn (fun p => -d p) (Set.Ioc l r)
+    ∃ k : ℤ, (-R ≤ a + k*Q ∧ b+k*Q ≤ R) ∧
+    ∀ x ∈ Set.Ioo a b, g (x+k*Q) = g ((a+b)/2+k*Q) ∧
+      ∀ j : ℤ, x+j*Q ∈ Set.Icc (-R) R → g (x+j*Q) ≤ g (x+k*Q) := by
+  intro g
+  have gap (j : ℤ) (y) (hy : y ∈ jumps P d R l r) : y ∉ Set.Ioo (a+j*Q) (b+j*Q) := by
+    intro mem
+    exact clean j (y-j*Q) ⟨by linarith [mem.1],by linarith [mem.2]⟩ (by rw [sub_add_cancel]; exact hy)
+  have inside (x : ℝ) (hx : x ∈ Set.Ioo a b) (j : ℤ) (hj : x+j*Q ∈ Set.Icc (-R) R) :
+      -R ≤ a+j*Q ∧ b+j*Q ≤ R := by
+    constructor
+    · by_contra! h
+      exact gap j (-R) (by simp [jumps]) ⟨h,by linarith [hx.2,hj.1]⟩
+    · by_contra! h
+      exact gap j R (by simp [jumps]) ⟨by linarith [hx.1,hj.2],h⟩
+  let mid := (a+b)/2
+  have center : mid ∈ Set.Ioo a b := by unfold mid; constructor <;> linarith
+  have const (x : ℝ) (hx : x ∈ Set.Ioo a b) (j : ℤ) : g (x+j*Q) = g (mid+j*Q) := by
+    refine addr P d l r (a+j*Q) (b+j*Q) ?_ _ _ ⟨by linarith [hx.1],by linarith [hx.2]⟩
+      ⟨by linarith [center.1],by linarith [center.2]⟩
+    intro p hp
+    constructor
+    · apply gap j
+      exact mem_insert_of_mem (mem_insert_of_mem (mem_union.mpr (Or.inl (mem_image.mpr ⟨p,hp,rfl⟩))))
+    · apply gap j
+      exact mem_insert_of_mem (mem_insert_of_mem (mem_union.mpr (Or.inr (mem_image.mpr ⟨p,hp,rfl⟩))))
+  obtain ⟨k,ok,best⟩ := legal_point qp wide g mid
+  refine ⟨k,inside mid center k ok,fun x hx => ⟨const x hx k,?_⟩⟩
+  intro j hj
+  obtain ⟨s,t⟩ := inside x hx j hj
+  rw [const x hx j,const x hx k]
+  exact best j ⟨by linarith [center.1],by linarith [center.2]⟩
+#print axioms winner
+end PrimeOrb.Mesh30

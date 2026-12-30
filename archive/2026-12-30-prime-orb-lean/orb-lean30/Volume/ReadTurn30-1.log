@@ -1,0 +1,52 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\ReadTurn30.lean:50:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+'PrimeOrb.Paper.noise30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Paper.one30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Paper.b30_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Paper.factor30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Paper.read30' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\ReadTurn30.lean:196:30: error: failed to prove strict positivity, but it would be possible to prove nonnegativity if desired
+'PrimeOrb.Paper.price30' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Paper.cap30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.TurnEstimate.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Compare30.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Compare30.varying30' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\ReadTurn30.lean:468:41: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\ReadTurn30.lean:468:37: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\ReadTurn30.lean:468:41: warning: Unused tactic linter: `ring` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Orb30.Debit.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\ReadTurn30.lean:492:35: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  η * b ^ 49 * (2 / (η * b ^ 49))
+in the target expression
+  η * b ^ 49 * volume.real {y | y ∈ Y ∧ Q + (6 * F + η) / M ≤ R y} <
+    η * b ^ 49 * 4 * L + η * b ^ 49 * (2 / (η * b ^ 49) * W)
+
+Y : Set ℝ
+R T : ℝ → ℝ
+η M b F Q L W : ℝ
+he : 0 < η
+hm : 0 < M
+hb : 0 < b
+hY : volume Y ≠ ⊤
+ha : MeasurableSet {y | y ∈ Y ∧ Q + (6 * F + η) / M ≤ R y}
+hc : MeasurableSet {y | y ∈ Y ∧ Q + 6 * F / M ≤ T y}
+hi : IntegrableOn (fun y => max (R y - T y) 0) Y volume
+htr : ∫ (y : ℝ) in Y, max (R y - T y) 0 ≤ 2 / (M * b ^ 49) * W
+hs : volume {y | y ∈ Y ∧ Q + 6 * F / M ≤ T y} < ENNReal.ofReal (4 * L)
+h : volume.real {y | y ∈ Y ∧ Q + (6 * F + η) / M ≤ R y} < 4 * L + 2 / (η * b ^ 49) * W
+e :
+  η * b ^ 49 * volume.real {y | y ∈ Y ∧ Q + (6 * F + η) / M ≤ R y} <
+    η * b ^ 49 * 4 * L + η * b ^ 49 * (2 / (η * b ^ 49) * W)
+⊢ 1 / 2 * η * b ^ 49 * (volume.real {y | y ∈ Y ∧ Q + (6 * F + η) / M ≤ R y} - 4 * L) < W
+'Orb30.Debit.debit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

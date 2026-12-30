@@ -1,0 +1,68 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbUnramified30.lean:36:63: error: Tactic `decide` failed to reduce
+  @decide (∀ (g : Equiv.Perm (Fin 3)), g ^ 3 = 1 ∨ g ^ 2 = 1) Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbUnramified30.lean:132:82: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a =>
+    ((if ((fun p => Ideal.span {↑p}) p).inertiaDegIn (𝓞 L23) ∣ k then 6 else 0) + if _a ∧ ¬3 ∣ k then 6 else 0) =
+      3 * if ((fun p => Ideal.span {↑p}) p).inertiaDegIn (𝓞 ↥discriminant23QuadraticSubfield) ∣ k then 2 else 0
+Error: Application type mismatch: The argument
+  Classical.decEq ClassRows.Tag (Sextic.tag23 p) 2
+has type
+  Decidable (Sextic.tag23 p = 2)
+but is expected to have type
+  Decidable _a
+in the application
+  @instDecidableAnd _a (¬3 ∣ k) (Classical.decEq ClassRows.Tag (Sextic.tag23 p) 2)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+p : ℕ
+hp : Nat.Prime p
+h23 : p ≠ 23
+k : ℕ
+this✝⁴ : Algebra.IsQuadraticExtension ℚ ↥discriminant23QuadraticSubfield :=
+  { toFree := Module.Free.of_divisionRing ℚ ↥discriminant23QuadraticSubfield,
+    finrank_eq_two' := discriminant23QuadraticSubfield_finrank }
+q : HeightOneSpectrum (𝓞 ℚ) := cutoffRationalPrime hp
+hNorm : Ideal.absNorm q.asIdeal = p
+this✝³ : q.asIdeal.IsMaximal := HeightOneSpectrum.isMaximal q
+Q₀ : ↑(q.asIdeal.primesOver (𝓞 ↥discriminant23QuadraticSubfield))
+Q : HeightOneSpectrum (𝓞 ↥discriminant23QuadraticSubfield) := { asIdeal := ↑Q₀, isPrime := ⋯, ne_bot := ⋯ }
+hQ : Q.asIdeal.LiesOver q.asIdeal := Q₀.property.right
+this✝² : Q.asIdeal.LiesOver q.asIdeal := hQ
+this✝¹ : Q.asIdeal.IsMaximal := HeightOneSpectrum.isMaximal Q
+P₀ : ↑(Q.asIdeal.primesOver (𝓞 L23))
+P : HeightOneSpectrum (𝓞 L23) := { asIdeal := ↑P₀, isPrime := ⋯, ne_bot := ⋯ }
+hP : P.asIdeal.LiesOver Q.asIdeal := P₀.property.right
+this✝ : P.asIdeal.LiesOver Q.asIdeal := hP
+hOver : P.asIdeal.LiesOver q.asIdeal := Ideal.LiesOver.trans P.asIdeal Q.asIdeal q.asIdeal
+this : P.asIdeal.LiesOver q.asIdeal := hOver
+σ : Gal(L23/ℚ) := discriminant23RationalFrobenius P
+hσ : IsArithFrobAt (𝓞 ℚ) (discriminant23RationalFrobenius P) P.asIdeal
+hDisc : ¬↑p ∣ discr ↥discriminant23QuadraticSubfield ∧ ¬↑p ∣ discr L23
+hOrder : orderOf σ = P.asIdeal.inertiaDeg (𝓞 ℚ)
+hTop : σ = 1 ↔ rationalPrimeSplitsCompletely L23 p
+hBot :
+  σ ∈ discriminant23QuadraticSubfield.fixingSubgroup ↔
+    rationalPrimeSplitsCompletely (↥discriminant23QuadraticSubfield) p
+I : Ideal ℤ := Ideal.span {↑p}
+top : I.inertiaDegIn (𝓞 L23) ∣ k ↔ σ ^ k = 1
+bot : I.inertiaDegIn (𝓞 ↥discriminant23QuadraticSubfield) ∣ k ↔ (σ ^ k) ^ 3 = 1
+tag : Sextic.tag23 p = 2 ↔ σ ≠ 1 ∧ σ ^ 3 = 1
+⊢ ((if ((fun p => Ideal.span {↑p}) p).inertiaDegIn (𝓞 L23) ∣ k then 6 else 0) +
+      if Sextic.tag23 p = 2 ∧ ¬3 ∣ k then 6 else 0) =
+    3 * if ((fun p => Ideal.span {↑p}) p).inertiaDegIn (𝓞 ↥discriminant23QuadraticSubfield) ∣ k then 2 else 0
+'PrimeOrb.Continuous.fixes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.two_or_three' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.six_power' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.unramified_mass' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Lean check failed

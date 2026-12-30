@@ -1,0 +1,201 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbContinuous.Moments.prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Moments.peak_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Moments.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:209:26: error: Application type mismatch: The argument
+  hc
+has type
+  ↑(#T) ≤ A * V
+but is expected to have type
+  0 ≤ A * V
+in the application
+  div_le_div₀ hc
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:209:33: error: not a positivity goal
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:211:6: error: linarith failed to find a contradiction
+ι : Type u_1
+T : Finset ι
+K P : ι → ℝ
+A V M : ℝ
+ha : 0 ≤ A
+hv : 0 < V
+hm : 1 ≤ M
+hvm : V ≤ M ^ 2
+hc : ↑(#T) ≤ A * V
+hp : ∑ i ∈ T, P i ^ 4 ≤ A * (V + (V / M) ^ 2) * (V / M) ^ 2
+h : ∀ i ∈ T, |K i| ≤ P i / √V + 1 / M
+hm' : 0 < M
+hs : √V ^ 4 = V ^ 2
+hv' : (V / M) ^ 2 ≤ V
+h₁ : (∑ i ∈ T, P i ^ 4) / V ^ 2 ≤ 2 * A * V / M ^ 2
+h₂ : ↑(#T) * (1 / M ^ 4) ≤ A * V / M ^ 2
+a✝ : 24 * A * V / M ^ 2 < 8 * ((∑ i ∈ T, P i ^ 4) / V ^ 2 + ↑(#T) * (1 / M ^ 4))
+⊢ False
+failed
+'OrbContinuous.Moments.abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Moments.plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Moments.dual_fourth' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Exponents.line_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Exponents.explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Exponents.root_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Exponents.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Exponents.third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Exponents.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:336:68: error: unsolved goals
+J K : ℕ
+ε L H : ℝ
+he : 0 ≤ ε
+hl : 0 ≤ L
+hh : 0 ≤ H
+N : ℕ
+h₁ : ∑ j ∈ range N, 3 * ε * (1 / 2) ^ j ≤ 6 * ε
+h₂ : (∑ j ∈ range N, if j < K then L else 0) ≤ ↑K * L
+f : ℕ → ℝ := fun j => if J < j then L * H * (1 / 2) ^ j else 0
+hf : ∀ (j : ℕ), 0 ≤ f j
+hfirst : ∑ j ∈ range (J + 1), f j = 0
+j : ℕ
+⊢ L * (H * ((1 / 2) ^ (J + 1) * (1 / 2) ^ j)) = L * H * (1 / 2) ^ (J + 1) * (1 / 2) ^ j
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:405:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'OrbContinuous.Variation.major_sum' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Variation.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Variation.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Variation.total' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.CoprimeLoss.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.CoprimeLoss.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:577:59: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a ≤ sup' ?m.47 ?H ?f
+in the target expression
+  ((1 - c) * ↑v - 1 ≤ (Icc 1 r).sup' ⋯ fun e => (↑e - 1) * ↑(v / e)) ↔ Feasible r v c
+
+r : ℕ
+c : ℝ
+hr : 1 ≤ r
+v : ℕ
+hv : 0 < v
+hpos : 0 < ↑v
+⊢ ((1 - c) * ↑v - 1 ≤ (Icc 1 r).sup' ⋯ fun e => (↑e - 1) * ↑(v / e)) ↔ Feasible r v c
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    point._proof_1 r hr
+  has type
+    ∃ x, x ∈ Icc 1 r
+  but is expected to have type
+    (Icc 1 r).Nonempty
+  in the application
+    (Icc 1 r).sup' ⋯
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:607:4: error: linarith failed to find a contradiction
+case pos
+r : ℕ
+hr : 3 ≤ r
+v : ℕ
+hv : 0 < v
+m : ℕ := v / r
+t : ℕ := v % r
+hr' : 3 ≤ ↑r
+ht : t < r
+heq : v = r * m + t
+he : ↑v = ↑r * ↑m + ↑t
+hd : 0 < ↑r ^ 2 - ↑r - 1
+ht' : ↑t + 1 ≤ ↑r
+hb : 0 ≤ ↑r ^ 2 - 3 * ↑r + 1
+h : t ≤ m
+hm : ↑t ≤ ↑m
+a✝ : 1 + (↑r - 1) * ↑m < (1 - 2 * (↑r - 2) / (↑r * (↑r - 1) - 1)) * (↑r * ↑m + ↑t)
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:610:26: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≤ -1
+  c ≥ 0
+  b ≥ 0
+  b - d ≥ 1
+  b + c ≥ 1
+  a ≥ 3
+  a - b ≥ 1
+where
+ a := ↑r
+ b := ↑v % ↑r
+ c := ↑r * ↑m
+ d := ↑v / ↑r
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:628:4: error: linarith failed to find a contradiction
+case neg
+r : ℕ
+hr : 3 ≤ r
+v : ℕ
+hv : 0 < v
+m : ℕ := v / r
+t : ℕ := v % r
+hr' : 3 ≤ ↑r
+ht : t < r
+heq : v = r * m + t
+he : ↑v = ↑r * ↑m + ↑t
+hd : 0 < ↑r ^ 2 - ↑r - 1
+ht' : ↑t + 1 ≤ ↑r
+hb : 0 ≤ ↑r ^ 2 - 3 * ↑r + 1
+h : ¬t ≤ m
+s : ℕ := m + 1
+e : ℕ := v / s
+hs : 0 < s
+he₁ : 1 ≤ e
+he₂ : e ≤ r
+hm : ↑m + 1 ≤ ↑t
+hm' : ↑m + 2 ≤ ↑r
+hg : v < (e + 1) * s
+hg' : ↑v + 1 ≤ (↑e + 1) * ↑s
+hs' : ↑s = ↑m + 1
+hsav : ↑v - 2 * ↑m ≤ 1 + (↑e - 1) * ↑s
+a✝ : ↑r * ↑m + ↑t - 2 * ↑m < (1 - 2 * (↑r - 2) / (↑r * (↑r - 1) - 1)) * (↑r * ↑m + ↑t)
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:672:2: error: linarith failed to find a contradiction
+r : ℕ
+c : ℝ
+hr : 4 ≤ r
+v : ℕ
+hv : cut r < v
+hc : 2 / (↑r + 3) ≤ c
+hr' : 4 ≤ ↑r
+hv' : ↑(cut r) < ↑v
+hcut : ↑r * (↑r + 3) * (↑r - 2) < ↑v * (↑r - 3)
+hd : v + 1 ≤ r * (v / r + 1)
+hd' : ↑v + 1 ≤ ↑r * (↑(v / r) + 1)
+a✝ : (↑r + 3) * (1 + (↑r - 1) * ↑(v / r)) < (↑r + 3 - 2) * ↑v
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Moments.lean:694:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  sup' ?m.20 ?H ?f ≤ ?a
+in the target expression
+  (Icc 1 (cut r)).sup' ⋯ (point r ⋯) ≤ c
+
+case mp
+r : ℕ
+c : ℝ
+hr : 4 ≤ r
+h : Uniform r c
+⊢ (Icc 1 (cut r)).sup' ⋯ (point r ⋯) ≤ c
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    optimum._proof_3 r hr
+  has type
+    ∃ x, x ∈ Icc 1 (cut r)
+  but is expected to have type
+    (Icc 1 (cut r)).Nonempty
+  in the application
+    (Icc 1 (cut r)).sup' ⋯
+'OrbContinuous.CoprimeLoss.adjacent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.CoprimeLoss.sharp' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.CoprimeLoss.both_bounds' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.CoprimeLoss.small_values' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.CoprimeLoss.optimum_isLeast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

@@ -1,0 +1,99 @@
+namespace OrbThetaEval
+open Real OrbThetaFull30
+noncomputable section
+set_option maxHeartbeats 800000
+
+def key (r : Bool) : ℤ := if r then 3 else 0
+
+theorem code_eq (r : Bool) {k : ℕ} (hk : k < 24) :
+    code r k = if key r = 3 then (coeffs ((k:ℤ)+1)).1 else (coeffs ((k:ℤ)+1)).2 := by
+  have ht : tab = ((List.range 24).map fun i : ℕ => coeffs ((i:ℤ)+1)) :=
+    coefficient_table.symm
+  unfold code
+  rw [ht,List.getElem?_eq_getElem (by simp [hk]),List.getElem_map,List.getElem_range]
+  cases r <;> norm_num [key]
+
+theorem math_eq (r : Bool) (i t : ℕ) :
+    mathematical r i t = Quad.integrand t (key r) (X i) := by
+  unfold mathematical Quad.integrand Cx poly
+  push_cast
+  refine congrArg (fun u => exp (X i/2)*cos ((t:ℝ)/10^8*X i)*u) ?_
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [code_eq r (Finset.mem_range.mp hk),exactQ,← Real.exp_mul_natCast]
+  push_cast
+  unfold α₀ alpha
+  rw [show -(2*π/√23)*exp (X i)*((k:ℝ)+1) = -(2*π/√23)*((k:ℝ)+1)*exp (X i) by ring]
+
+theorem word_sound (r : Bool) {t : ℕ} (ht : t ≤ 900000000)
+    (n i v : ℕ) (hi : i + 15*n ≤ 3855) (h : word i t r v n = true) :
+    Quad.block n v (fun k => 10^21 * mathematical r (i+15*k) t) := by
+  induction n generalizing i v with
+  | zero => trivial
+  | succ n ih =>
+    rw [word,Bool.and_eq_true] at h
+    rw [Quad.block]
+    refine ⟨?_,?_⟩
+    · simpa only [Nat.mul_zero,Nat.add_zero] using test_ok (by omega) ht h.1
+    · convert ih (i+15) (v/10^23) (by omega) h.2 using 1
+      funext k
+      rw [show i+15*(k+1)=i+15+15*k by omega]
+
+def sweep (i t : ℕ) (r : Bool) : List ℕ → Bool
+  | [] => true
+  | w::ws => word i t r w 16 && sweep (i+240) t r ws
+
+theorem sweep_sound (r : Bool) {t : ℕ} (ht : t ≤ 900000000)
+    (i : ℕ) (ws : List ℕ) (hi : i+240*ws.length ≤ 3855)
+    (h : sweep i t r ws = true) :
+    Quad.blocks ws (fun k => 10^21 * mathematical r (i+15*k) t) := by
+  induction ws generalizing i with
+  | nil => trivial
+  | cons w ws ih =>
+    rw [List.length_cons] at hi
+    rw [sweep,Bool.and_eq_true] at h
+    rw [Quad.blocks]
+    refine ⟨word_sound r ht 16 i w (by omega) h.1,?_⟩
+    convert ih (i+240) (by omega) h.2 using 1
+    funext k
+    rw [show i+15*(16+k)=i+240+15*k by omega]
+
+def ok (j t : ℕ) (r : Bool) (ws : List ℕ) :=
+  (j + 240*ws.length).ble 3855 && sweep j t r ws
+
+def table (j t : ℕ) (r : Bool) : List (List ℕ) → Bool
+  | [] => true
+  | ws::ys => ok j t r ws && table (j+1) t r ys
+
+theorem table_get (t : ℕ) (r : Bool) (xs : List (List ℕ))
+    (j : ℕ) (h : table j t r xs = true) (k : ℕ) (hk : k < xs.length) :
+    ok (j+k) t r xs[k] = true := by
+  induction xs generalizing j k with
+  | nil => simp at hk
+  | cons ws xs ih =>
+    rw [table,Bool.and_eq_true] at h
+    cases k with
+    | zero => simpa using h.1
+    | succ k =>
+      rw [show j+k.succ=j+1+k by omega,List.getElem_cons_succ]
+      exact ih (j+1) h.2 k (by simpa using hk)
+
+theorem table_sound (r : Bool) {t : ℕ} (ht : t ≤ 900000000)
+    (xs : List (List ℕ)) (h : table 0 t r xs = true) :
+    Quad.cells xs t (key r) := by
+  intro j hj
+  have he := table_get t r xs 0 h j hj
+  rw [Nat.zero_add,ok,Bool.and_eq_true,Nat.ble_eq] at he
+  convert sweep_sound r ht j xs[j] he.1 he.2 using 1
+  funext k
+  rw [math_eq,X]
+  push_cast
+  rw [add_comm (j:ℝ)]
+
+#print axioms code_eq
+#print axioms math_eq
+#print axioms word_sound
+#print axioms sweep_sound
+#print axioms table_get
+#print axioms table_sound
+end
+end OrbThetaEval

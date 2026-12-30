@@ -1,0 +1,77 @@
+/- Exact fixed point evaluations for Appendix B. For the circular branch
+the stored value represents (1 + cos x)/2. This keeps all iteration on
+[0,1]. The other branch represents exp (-x). -/
+namespace OrbThetaEval
+def S : ℕ := 3*10^82
+def V : ℕ := S*2^38
+def A0 : ℕ := 13101347027385727772685113367482242767531173191 * (S/10^46)
+
+def polE (x : ℕ) : ℕ :=
+  (5040*V^7+2520*x^2*V^5+210*x^4*V^3+7*x^6*V -
+  (5040*x*V^6+840*x^3*V^4+42*x^5*V^2+x^7))*S / (5040*V^7)
+def polC (x : ℕ) : ℕ :=
+  (1440*V^6+30*x^4*V^2 - (360*x^2*V^4+x^6))*S / (1440*V^6)
+
+def step (circ : Bool) (v : ℕ) : ℕ :=
+  if circ then (4*v^2 + S^2 - 4*v*S)/S else v^2/S
+
+def iter (circ : Bool) (x : ℕ) : ℕ → ℕ
+  | 0 => min S (if circ then polC x else polE x)
+  | n+1 => min S (step circ (iter circ x n))
+
+def damp (i : ℕ) : ℕ := iter false (i*(S/1920)) 38
+def base (i : ℕ) : ℕ := iter false (A0*S^2 / (damp i)^2) 38
+def angle (i t : ℕ) : ℕ := iter true (i*t*(S/96000000000)) 38
+def fpos (y : ℕ) : ℕ :=
+  2*y^1*S^23 +
+  4*y^2*S^22 +
+  4*y^3*S^21 +
+  6*y^4*S^20 +
+  8*y^6*S^18 +
+  8*y^8*S^16 +
+  6*y^9*S^15 +
+  12*y^12*S^12 +
+  4*y^13*S^11 +
+  10*y^16*S^8 +
+  12*y^18*S^6 +
+  2*y^23*S^1 +
+  16*y^24*S^0
+def dpos (y : ℕ) : ℕ :=
+  2*y^1*S^23 +
+  2*y^6*S^18 +
+  2*y^8*S^16 +
+  2*y^23*S^1
+def dneg (y : ℕ) : ℕ :=
+  2*y^2*S^22 +
+  2*y^3*S^21 +
+  2*y^13*S^11 +
+  2*y^16*S^8 +
+  2*y^24*S^0
+
+def pos (row : Bool) (y : ℕ) := if row then fpos y else dpos y
+def neg (row : Bool) (y : ℕ) := if row then 0 else dneg y
+
+def chk (den p n c v : ℕ) : Bool :=
+  let x := 10^33*(2*c*p + S*n + 2*den)
+  let y := 10^33*(S*p + 2*c*n)
+  (v*10^12*den+den+y).ble x && (x+den).ble ((v+1)*10^12*den+y)
+
+def test (i t : ℕ) (row : Bool) (v : ℕ) :=
+  chk (damp i * S^24) (pos row (base i)) (neg row (base i)) (angle i t) v
+
+def word (i t : ℕ) (row : Bool) (v : ℕ) : ℕ → Bool
+ | 0 => true
+ | k+1 => test i t row (v%10^23) && word (i+15) t row (v/10^23) k
+
+end OrbThetaEval
+
+namespace OrbThetaEval
+set_option maxRecDepth 10000
+set_option maxHeartbeats 2000000
+theorem checkFA : word 0 287133975 true 2495554208120345478251025275241412918204438960255968065036394911792502591926070322766559190026241579721418587362140265626933385791913846602688148735042609842536027196805747850421895900275074531320503715725202781219736418602199130028109772447741946596140283988816407182536741102867820079367448429556028946381908530039082370292020569118860292964602944384163548391400530 16 = true := by
+  decide +kernel
+#print axioms checkFA
+theorem checkDThree : word 3600 861401955 false 1999999999999999999999019999999999999999999990199999999999999999999901999999999999999999999019999999999999999999990199999999999999999999901999999999999999999999019999999999999999999990199999999999999999999901999999999999999999999020000000000000000000000200000000000000000000002000000000000000000000020000000000000000000000200000000000000000000002000000000000000000000 16 = true := by
+  decide +kernel
+#print axioms checkDThree
+end OrbThetaEval

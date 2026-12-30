@@ -1,0 +1,151 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:64:10: error(lean.unknownIdentifier): Unknown identifier `le_iff_lt_of_ne`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:72:20: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:72:20: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (if _a then w else 0) = (if p ≤ up t then w else 0) - if p ≤ lo t then w else 0
+Error: Application type mismatch: The argument
+  Classical.decPred (fun x => x ∈ {t | t ≤ tent (1 / p)}) t
+has type
+  Decidable ((fun x => x ∈ {t | t ≤ tent (1 / p)}) t)
+but is expected to have type
+  Decidable _a
+in the application
+  @ite ℝ _a (Classical.decPred (fun x => x ∈ {t | t ≤ tent (1 / p)}) t)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+p w t : ℝ
+hp : 0 < p
+ht : t ∈ Ioc 0 d
+hne : t ≠ 1 - r * (1 / p)
+h0 : 0 < t
+h1 : t ≤ d
+h2 : 0 < 1 - t
+h3 : 0 < r + t
+hu : p ≤ up t ↔ t ≤ 1 / p - r
+hl : p ≤ lo t ↔ 1 - r * (1 / p) < t
+hsub : lo t ≤ up t
+he : t ≤ tent (1 / p) ↔ p ≤ up t ∧ ¬p ≤ lo t
+⊢ (if t ∈ {t | t ≤ tent (1 / p)} then w else 0) = (if p ≤ up t then w else 0) - if p ≤ lo t then w else 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:81:43: error: Tactic `unfold` failed to unfold `r` in
+  { cauchy := ↑15 * (↑16)⁻¹ + t.cauchy } ≠ 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:85:54: error: linarith failed to find a contradiction
+h1 : IntervalIntegrable up volume 0 d
+t : ℝ
+ht : t ∈ Icc 0 d
+this : t ≤ 1 / 16
+a✝ : { cauchy := 1 + -t.cauchy } = 0
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:118:4: error: Type mismatch: After simplification, term
+  IntervalIntegrable.sum s hI
+ has type
+  IntervalIntegrable (∑ i ∈ s, layer (p i) (w i)) volume 0 d
+but is expected to have type
+  IntervalIntegrable (fun t => ∑ i ∈ s, layer (p i) (w i) t) volume 0 d
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:125:45: error: Tactic `unfold` failed to unfold `r` in
+  { cauchy := ↑15 * (↑16)⁻¹ + t.cauchy } ≠ 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:127:56: error: linarith failed to find a contradiction
+ι : Type u_1
+s : Finset ι
+p w : ι → ℝ
+hp : ∀ i ∈ s, 0 < p i
+ε : ℝ
+hc : ∀ v ∈ Icc r (16 / 15), |cdf s p w v - v / 6| ≤ ε
+hd : 0 ≤ d
+hI : ∀ i ∈ s, IntervalIntegrable (layer (p i) (w i)) volume 0 d
+f : ℝ → ℝ := fun t => ∑ i ∈ s, layer (p i) (w i) t
+hf : IntervalIntegrable f volume 0 d
+t : ℝ
+ht : t ∈ Icc 0 d
+this : t ≤ 1 / 16
+a✝ : { cauchy := 1 + -t.cauchy } = 0
+⊢ False
+failed
+'OrbMean30.price' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbMean30.int_target' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:181:10: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (if _a then (fun i => w i / X) i else 0) = (if p i ≤ X * v then w i else 0) / X
+Error: Application type mismatch: The argument
+  ((fun i => p i / X) i).decidableLE v
+has type
+  Decidable ((fun i => p i / X) i ≤ v)
+but is expected to have type
+  Decidable _a
+in the application
+  @ite ℝ _a (((fun i => p i / X) i).decidableLE v)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+ι : Type u_1
+θ : ℝ → ℝ
+s : ℝ → Finset ι
+p w : ι → ℝ
+hp : ∀ (i : ι), 0 < p i
+hid : ∀ (X : ℝ), 0 < X → ∀ v ∈ Icc r (16 / 15), (∑ i ∈ s X, if p i ≤ X * v then w i else 0) = θ (X * v)
+hθ : ∀ ε > 0, ∃ N, ∀ n ≥ N, dist (θ n / n) (1 / 6) < ε
+ε : ℝ
+he : ε > 0
+N : ℝ
+hN : ∀ n ≥ N, dist (θ n / n) (1 / 6) < ε
+X : ℝ
+hX : X ≥ max 1 (2 * N)
+hx : 0 < X
+hn : 2 * N ≤ X
+v : ℝ
+hv : v ∈ Icc r (16 / 15)
+hvl : 15 / 16 ≤ v
+hvp : 0 < v
+hi : |θ (X * v) / (X * v) - 1 / 6| < ε
+i : ι
+x✝ : i ∈ s X
+⊢ (if (fun i => p i / X) i ≤ v then (fun i => w i / X) i else 0) = (if p i ≤ X * v then w i else 0) / X
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:183:72: error: No goals to be solved
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:195:2: error: `dsimp` made no progress
+'OrbMean30.mean_of_count' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbMean30.Quad.quadrature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbMean30.Quad.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:297:26: error: Application type mismatch: The argument
+  (hb l le_rfl).right
+has type
+  h l ≤ M
+but is expected to have type
+  m ≤ ?m.152
+in the application
+  LT.lt.trans_le hm (hb l le_rfl).right
+'OrbMean30.Quad.weighted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:349:5: warning: Variable name `hx` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hx
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:378:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  mean fun y => id y - ?m.14
+in the target expression
+  (mean fun t => t - 1 / 2) = 0
+
+⊢ (mean fun t => t - 1 / 2) = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Mean.lean:387:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  mean fun y => ?m.139 y - id y
+in the target expression
+  ((mean fun t => t ^ 2 - t) - mean fun x => -(1 / 4)) = 1 / 12
+
+he : (fun t => X t ^ 2) = fun t => t ^ 2 - t - -(1 / 4)
+⊢ ((mean fun t => t ^ 2 - t) - mean fun x => -(1 / 4)) = 1 / 12
+'OrbMean30.Crossing.defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbMean30.Crossing.covariance' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbMean30.Crossing.reconstruction' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbMean30.Crossing.crossing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbMean30.Cells.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbMean30.Cells.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbMean30.Cells.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1 Lean check failed

@@ -1,0 +1,78 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Sparse.lean:26:4: error: 'change' tactic failed, pattern
+  (eval x) ((aeval y) P) = 0
+is not definitionally equal to target
+  (eval x) ((killCompl hf) P) = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Sparse.lean:41:39: error: Application type mismatch: The argument
+  e
+has type
+  I →₀ ℕ
+of sort `Type` but is expected to have type
+  Function.Injective ?m.163
+of sort `Prop` in the application
+  Finsupp.mapDomain_comapDomain ?m.163 e
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Sparse.lean:17:21: error: unsolved goals
+I : Type
+k : ℕ
+P : MvPolynomial I ℝ
+h : ∀ (s : Finset I), #s < k → ∀ (x : I → ℝ), (∀ i ∉ s, x i = 0) → (eval x) P = 0
+e : I →₀ ℕ
+he : #e.support < k
+f : ↥e.support → I := Subtype.val
+hf : Function.Injective f
+hz : (killCompl hf) P = 0
+he' : ↑e.support ⊆ Set.range f
+H : ((killCompl hf) P).coeff (Finsupp.comapDomain f e ⋯) = P.coeff (Finsupp.mapDomain f (Finsupp.comapDomain f e ⋯))
+⊢ P.coeff e = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Sparse.lean:59:53: error(lean.unknownIdentifier): Unknown identifier `pow_sum`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Sparse.lean:60:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p * Polynomial.X ^ ?n).coeff ?d
+in the target expression
+  ((Polynomial.C (P.coeff e) * ∏ x ∈ e.support, Polynomial.C (v x) ^ e x) * ∏ x ∈ e.support, Polynomial.X ^ e x).coeff
+      n =
+    0
+
+I : Type
+k : ℕ
+P : MvPolynomial I ℝ
+h : ∀ (s : Finset I), #s < k → ∀ (x : I → ℝ), (∀ i ∉ s, x i = 0) → (eval x) P = 0
+v : I → ℝ
+n : ℕ
+hn : n < k
+e : I →₀ ℕ
+he : e ∈ P.support
+H : k ≤ #e.support
+hd : n < ∑ i ∈ e.support, e i
+⊢ ((Polynomial.C (P.coeff e) * ∏ x ∈ e.support, Polynomial.C (v x) ^ e x) * ∏ x ∈ e.support, Polynomial.X ^ e x).coeff
+      n =
+    0
+'Orb30.support_cut' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.support_order' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.ordersupport' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Sparse.lean:143:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  i ≥ 0
+  g ≥ 0
+  f ≥ 0
+  d ≥ 0
+  10*d - i ≤ -6
+  10*d + g - i ≤ -6
+  c ≥ 0
+  b ≥ 0
+  b + c - d ≥ 1
+  a ≥ 0
+  a + 10*d - i ≤ -6
+where
+ a := ↑(u + v) * ↑(horiz 1 1 L L)
+ b := ↑u
+ c := ↑v
+ d := ↑k
+ f := ↑(horiz 1 1 L L)
+ g := ↑k.succ * ↑(horiz 1 1 L L)
+ i := ↑(k + 1) * ↑(horiz 1 1 L L)
+'Orb30.Energy.gaps' depends on axioms: [propext]
+'Orb30.Energy.decrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Energy.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Energy.placement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

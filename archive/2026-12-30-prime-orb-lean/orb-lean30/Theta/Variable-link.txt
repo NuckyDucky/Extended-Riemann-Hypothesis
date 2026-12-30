@@ -1,0 +1,33 @@
+namespace OrbTheta30
+open Real Set MeasureTheory
+open scoped Interval
+
+/-- Substitution for any one of the 24 summands on the compact remainder. -/
+theorem compact_substitution (t b c : ℝ) :
+    (∫ y in (1:ℝ)..exp 4, wave t y * c * exp (b*y)) =
+    ∫ x in (0:ℝ)..4, exp (x/2)*Real.cos (t*x)*(c*exp (b*exp x)) := by
+  let g := fun y => wave t y * c * exp (b*y)
+  have hg : ContinuousOn g (exp '' [[(0:ℝ), 4]]) := by
+    rintro _ ⟨x,_,rfl⟩
+    have hp := exp_pos x
+    apply ContinuousAt.continuousWithinAt
+    unfold g wave
+    have hz := (Real.sqrt_pos.mpr hp).ne'
+    have ht := hp.ne'
+    fun_prop (disch := assumption)
+  have he := intervalIntegral.integral_comp_mul_deriv' (a:=(0:ℝ)) (b:=4)
+    (f:=exp) (f':=exp) (g:=g) (fun x _ => Real.hasDerivAt_exp x) continuous_exp.continuousOn hg
+  rw [Real.exp_zero] at he
+  change (∫ y in (1:ℝ)..exp 4, g y) = _
+  rw [← he]
+  apply intervalIntegral.integral_congr
+  intro x _
+  simp only [Function.comp_apply,g,wave,Real.log_exp,Real.exp_half]
+  have hp : 0 < √(exp x) := by positivity
+  field_simp
+  ring_nf
+  simp [Real.sq_sqrt (Real.exp_pos x).le]
+#print axioms compact_substitution
+end OrbTheta30
+
+

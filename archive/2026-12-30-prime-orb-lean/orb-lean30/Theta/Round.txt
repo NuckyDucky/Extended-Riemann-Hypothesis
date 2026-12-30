@@ -1,0 +1,219 @@
+namespace OrbThetaEval
+noncomputable section
+open Real
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 10000
+
+def R (n : ℕ) : ℝ := n / (S : ℝ)
+theorem sp : 0 < (S:ℝ) := by norm_num [S]
+theorem V_eq : V = S*2^38 := by decide +kernel
+theorem vp : 0 < (V:ℝ) := by norm_num [V,S]
+theorem R_nonneg (n : ℕ) : 0 ≤ R n := div_nonneg (Nat.cast_nonneg _) sp.le
+
+theorem quotient (a d : ℕ) (hd : 0 < d) :
+    R (a/d) ≤ (a:ℝ)/((d:ℝ)*S) ∧
+    (a:ℝ)/((d:ℝ)*S) ≤ R (a/d) + 1/S := by
+  have hh : 0 < (d:ℝ) := by exact_mod_cast hd
+  have hs := sp
+  have h : (((a/d:ℕ):ℝ))*d ≤ a := by exact_mod_cast Nat.div_mul_le_self a d
+  have h' : (a:ℝ) < (((a/d:ℕ):ℝ)+1)*d := by
+    have ht : a < (a/d+1)*d := by
+      rw [Nat.add_mul,Nat.one_mul,Nat.mul_comm (a/d)]
+      have hm := Nat.mod_lt a hd
+      have he := Nat.div_add_mod a d
+      omega
+    exact_mod_cast ht
+  unfold R
+  constructor <;> field_simp <;> linarith
+
+theorem rounding (a b d : ℕ) (hd : 0 < d) {z e : ℝ}
+    (hz : 0 ≤ z) (hz' : z ≤ 1)
+    (h : |((a:ℝ)-b)/((d:ℝ)*S) - z| ≤ e) :
+    |R (min S ((a-b)/d)) - z| ≤ e + 1/S := by
+  have hs := sp
+  have he := (abs_nonneg _).trans h
+  have hδ : 0 < 1/(S:ℝ) := by positivity
+  obtain ⟨h1,h2⟩ := abs_le.mp h
+  have hm : R S = 1 := div_self hs.ne'
+  rcases le_total b a with hab|hab
+  · have hq := quotient (a-b) d hd
+    rw [Nat.cast_sub hab] at hq
+    rcases le_total S ((a-b)/d) with hk | hk
+    · rw [min_eq_left hk,hm]
+      have hu : 1 ≤ R ((a-b)/d) := by
+        rw [← hm]
+        exact div_le_div_of_nonneg_right (by exact_mod_cast hk) hs.le
+      exact abs_le.mpr (by constructor <;> linarith [hq.1])
+    · rw [min_eq_right hk]
+      exact abs_le.mpr (by constructor <;> linarith [hq.1,hq.2])
+  · have hlo : ((a:ℝ)-b)/((d:ℝ)*S) ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (by exact_mod_cast hab)) (by positivity)
+    rw [Nat.sub_eq_zero_of_le hab,Nat.zero_div,min_eq_right (Nat.zero_le _)]
+    simp only [R,Nat.cast_zero,zero_div,zero_sub,abs_neg,abs_of_nonneg hz]
+    linarith
+
+def E (x : ℝ) := 1-x+x^2/2-x^3/6+x^4/24-x^5/120+x^6/720-x^7/5040
+def C (x : ℝ) := (1+(1-x^2/2+x^4/24-x^6/720))/2
+def value (c : Bool) (x : ℝ) := if c then (1+cos x)/2 else exp (-x)
+
+theorem unit_value (c : Bool) (x : ℝ) (hx : 0 ≤ x) :
+    0 ≤ value c x ∧ value c x ≤ 1 := by
+  cases c
+  · exact ⟨(Real.exp_pos _).le,Real.exp_le_one_iff.mpr (by linarith)⟩
+  · change 0 ≤ (1+cos x)/2 ∧ (1+cos x)/2 ≤ 1
+    exact ⟨by linarith [Real.neg_one_le_cos x],by linarith [Real.cos_le_one x]⟩
+
+def Tsin (x : ℝ) := x-x^3/6+x^5/120-x^7/5040
+
+theorem exp_seed {x : ℝ} (hx : |x| ≤ 1) : |E x - exp (-x)| ≤ |x|^8 := by
+  have h := Real.exp_bound (n:=8) (show |-x| ≤ 1 by rwa [abs_neg]) (by decide)
+  rw [abs_neg] at h
+  have he : (∑ i ∈ Finset.range 8, (-x)^i / (i.factorial:ℝ)) = E x := by
+    norm_num [Finset.sum_range_succ,Nat.factorial,E]
+    ring
+  rw [he] at h
+  rw [abs_sub_comm]
+  exact h.trans (mul_le_of_le_one_right (by positivity) (by norm_num [Nat.factorial]))
+
+theorem trig_seed {x : ℝ} (hx : |x| ≤ 1) :
+    |C x - (1+cos x)/2| ≤ |x|^8 ∧ |Tsin x - sin x| ≤ |x|^8 := by
+  have hn : ‖(x:ℂ)*Complex.I‖ = |x| := by simp
+  have h := Complex.exp_bound (n:=8) (hn.trans_le hx) (by decide)
+  rw [hn] at h
+  have he : (∑ i ∈ Finset.range 8, ((x:ℂ)*Complex.I)^i / (i.factorial:ℂ)) =
+      ((2*C x - 1:ℝ):ℂ)+(Tsin x:ℂ)*Complex.I := by
+    norm_num [Finset.sum_range_succ,Nat.factorial,C,Tsin,mul_pow,
+      show Complex.I^3 = -Complex.I by rw [pow_succ,Complex.I_sq]; ring,
+      show Complex.I^4 = 1 by rw [show 4=2*2 by decide,pow_mul,Complex.I_sq]; norm_num,
+      show Complex.I^5 = Complex.I by rw [pow_succ,show 4=2*2 by decide,pow_mul,Complex.I_sq]; ring,
+      show Complex.I^6 = -1 by rw [show 6=2*3 by decide,pow_mul,Complex.I_sq]; norm_num,
+      show Complex.I^7 = -Complex.I by rw [pow_succ,show 6=2*3 by decide,pow_mul,Complex.I_sq]; ring]
+    ring
+  rw [he] at h
+  have ht := h.trans (mul_le_of_le_one_right (by positivity) (by norm_num [Nat.factorial]))
+  have hr := (Complex.abs_re_le_norm _).trans ht
+  have hi := (Complex.abs_im_le_norm _).trans ht
+  simp only [Complex.sub_re,Complex.sub_im,Complex.exp_ofReal_mul_I_re,
+    Complex.exp_ofReal_mul_I_im,Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im,
+    Complex.mul_re,Complex.mul_im,Complex.I_re,Complex.I_im,mul_zero,mul_one,sub_zero,
+    add_zero,zero_add] at hr hi
+  refine ⟨abs_le.mpr ?_,by rw [abs_sub_comm]; exact hi⟩
+  constructor <;> linarith [(abs_le.mp hr).1,(abs_le.mp hr).2,show 0 ≤ |x|^8 by positivity]
+
+theorem seed_ok (c : Bool) (x : ℕ) (hx : R x ≤ 100) :
+    |R (iter c x 0) - value c ((x:ℝ)/V)| ≤ 1/10^74 := by
+  have hv := vp
+  have hs := sp
+  have hz : 0 ≤ (x:ℝ)/V := by positivity
+  have ht : |(x:ℝ)/V| ≤ 1/10^9 := by
+    rw [abs_of_nonneg hz,div_le_iff₀ hv,V_eq,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat]
+    unfold R at hx
+    have h' := (div_le_iff₀ hs).mp hx
+    linarith
+  have hb := ht.trans (show (1:ℝ)/10^9 ≤ 1 by norm_num)
+  have he : |(x:ℝ)/V|^8 + 1/(S:ℝ) ≤ 1/10^74 := by
+    have h' : |(x:ℝ)/V| ≤ 4/10^10 := by
+      rw [abs_of_nonneg hz,div_le_iff₀ hv,V_eq,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat]
+      unfold R at hx
+      have hu := (div_le_iff₀ hs).mp hx
+      linarith
+    refine (add_le_add_left (pow_le_pow_left₀ (abs_nonneg _) h' 8) _).trans ?_
+    norm_num [S]
+  have hu := unit_value c _ hz
+  refine le_trans ?_ he
+  cases c
+  · simp only [iter, Bool.false_eq_true, ite_false]
+    unfold polE
+    rw [Nat.mul_sub_right_distrib]
+    have hv' : 0 < V := by exact_mod_cast vp
+    refine rounding _ _ _ (by positivity) hu.1 hu.2 ?_
+    rw [show value false ((x:ℝ)/V) = exp (-((x:ℝ)/V)) from rfl]
+    convert exp_seed hb using 3
+    push_cast
+    unfold E
+    field_simp
+    ring
+  · simp only [iter, ite_true]
+    unfold polC
+    rw [Nat.mul_sub_right_distrib]
+    have hv' : 0 < V := by exact_mod_cast vp
+    refine rounding _ _ _ (by positivity) hu.1 hu.2 ?_
+    rw [show value true ((x:ℝ)/V) = (1+cos ((x:ℝ)/V))/2 from rfl]
+    convert (trig_seed hb).1 using 3
+    push_cast
+    unfold C
+    field_simp
+    ring
+
+theorem step_ok (c : Bool) (x : ℕ) {z e : ℝ} (hx : R x ≤ 1) (hz : 0 ≤ z)
+    (he : |R x - value c z| ≤ e) :
+    |R (min S (step c x)) - value c (2*z)| ≤ 4*e + 1/(S:ℝ) := by
+  have hs := sp
+  have hs' : 0 < S := by exact_mod_cast sp
+  have hu := unit_value c z hz
+  have hw := unit_value c (2*z) (by positivity)
+  have h0 := R_nonneg x
+  have h1 := (abs_nonneg _).trans he
+  have hf : |(R x)^2 - (value c z)^2| ≤ 2*e := by
+    rw [sq_sub_sq,abs_mul]
+    have ha : |R x + value c z| ≤ 2 := abs_le.mpr ⟨by linarith [hu.1],by linarith [hu.2]⟩
+    exact mul_le_mul ha he (abs_nonneg _) (by norm_num)
+  cases c
+  · simp only [step, Bool.false_eq_true, ite_false]
+    rw [show x^2/S=(x^2-0)/S by simp]
+    refine rounding _ _ _ hs' hw.1 hw.2 ?_
+    have hv : value false (2*z) = (value false z)^2 := by
+      change exp (-(2*z)) = exp (-z)^2
+      rw [sq,← Real.exp_add]; congr 1; ring
+    rw [hv,Nat.cast_zero,sub_zero,Nat.cast_pow,← sq (S:ℝ),← div_pow]
+    exact hf.trans (by linarith)
+  · simp only [step, ite_true]
+    refine rounding _ _ _ hs' hw.1 hw.2 ?_
+    have hv : value true (2*z) = (2*value true z-1)^2 := by
+      change (1+cos (2*z))/2 = (2*((1+cos z)/2)-1)^2
+      rw [Real.cos_two_mul]; ring
+    rw [hv,show ((↑(4*x^2+S^2:ℕ):ℝ)-↑(4*x*S:ℕ))/((S:ℝ)*S) = (2*R x-1)^2 by
+      unfold R; push_cast; field_simp; ring]
+    rw [show (2*R x-1)^2 - (2*value true z-1)^2 =
+      4*(R x-value true z)*(R x+value true z-1) by ring,abs_mul,abs_mul,
+      abs_of_pos (by norm_num : (0:ℝ)<4)]
+    refine (mul_le_of_le_one_right (by positivity) (abs_le.mpr ⟨by linarith [hu.1],by linarith [hu.2]⟩)).trans ?_
+    exact mul_le_mul_of_nonneg_left he (by norm_num)
+
+theorem iter_unit (c : Bool) (x n : ℕ) : R (iter c x n) ≤ 1 := by
+  unfold R
+  apply (div_le_iff₀ sp).mpr
+  rw [one_mul]
+  exact_mod_cast (show iter c x n ≤ S by cases n <;> rw [iter] <;> exact min_le_left _ _)
+
+theorem iter_ok (c : Bool) (x n : ℕ) (hx : R x ≤ 100) :
+    |R (iter c x n) - value c (2^n*((x:ℝ)/V))| ≤ 5^n/10^74 := by
+  induction n with
+  | zero => simpa using seed_ok c x hx
+  | succ n ih =>
+    rw [iter,pow_succ',mul_assoc]
+    have hv := vp
+    refine (step_ok c _ (iter_unit c x n) (by positivity) ih).trans ?_
+    have hp : (1:ℝ) ≤ 5^n := one_le_pow₀ (by norm_num)
+    rw [pow_succ (5:ℝ) n]
+    norm_num [S]
+    linarith
+
+theorem approx (c : Bool) (x : ℕ) (hx : R x ≤ 100) :
+    |R (iter c x 38) - value c (R x)| ≤ 1/10^47 := by
+  have h := iter_ok c x 38 hx
+  rw [show (2:ℝ)^38*((x:ℝ)/V) = R x by
+    unfold R; rw [V_eq]; push_cast; have := sp; field_simp; ring] at h
+  exact h.trans (by norm_num)
+
+#print axioms V_eq
+#print axioms quotient
+#print axioms rounding
+#print axioms exp_seed
+#print axioms trig_seed
+#print axioms seed_ok
+#print axioms step_ok
+#print axioms iter_unit
+#print axioms approx
+end
+end OrbThetaEval

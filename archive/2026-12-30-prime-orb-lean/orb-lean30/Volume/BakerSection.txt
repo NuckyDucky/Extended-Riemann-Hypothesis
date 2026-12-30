@@ -1,0 +1,65 @@
+namespace Orb30.BakerTransfer
+open Finset Weighted Real
+
+/-- Statement of Matveev.Baker.baker, kept explicit until linked. -/
+def Input : Prop :=
+  ∀ {n : ℕ} (α ℓ : Fin n → ℂ), (∀ i, IsAlgebraic ℚ (α i)) →
+    (∀ i, Complex.exp (ℓ i) = α i) → LinearIndependent ℚ ℓ →
+    ∀ (β₀ : ℂ) (β : Fin n → ℂ), IsAlgebraic ℚ β₀ → (∀ i, IsAlgebraic ℚ (β i)) →
+    β₀ + ∑ i, β i * ℓ i = 0 → β₀ = 0 ∧ β = 0
+
+lemma alg_sep (B : Input) {S : Finset ℕ} (hs : ∀ q ∈ S, Nat.Prime q)
+    (c : ℕ → ℝ) (hc : ∀ q, IsAlgebraic ℚ (c q))
+    (hz : ∑ q ∈ S, c q * log q = 0) (p : ℕ) (hp : p ∈ S) : c p = 0 := by
+  classical
+  let e := S.equivFin.symm
+  let ℓ (i : Fin S.card) : ℂ := (log ((e i).val:ℝ) : ℂ)
+  have rewriteSum (f : ℕ → ℝ) :
+      ∑ i, (f (e i).val : ℂ) * ℓ i = ((∑ q ∈ S, f q * log q:ℝ):ℂ) := by
+    rw [← S.sum_attach (fun q => f q * log q),← univ_eq_attach,
+      ← Equiv.sum_comp e (fun j : S => f j.val * log j.val)]
+    simp [ℓ]
+  have hi : LinearIndependent ℚ ℓ := by
+    apply Fintype.linearIndependent_iff.mpr
+    intro g h i
+    let f (q : ℕ) := if hq : q ∈ S then g (e.symm ⟨q,hq⟩) else 0
+    have hf (j : Fin S.card) : f (e j).val = g j := by simp [f,(e j).property]
+    have hh : ∑ q ∈ S, (f q : ℝ) * log q = 0 := by
+      apply Complex.ofReal_injective
+      rw [Complex.ofReal_zero,← rewriteSum (fun q => (f q:ℝ))]
+      simpa [hf,Rat.smul_def] using h
+    rw [← hf i]
+    exact rational_sep hs (e i).property f hh
+  have he (i : Fin S.card) : Complex.exp (ℓ i) = ((e i).val:ℂ) := by
+    have hx : 0 < ((e i).val:ℝ) := by exact_mod_cast (hs _ (e i).property).pos
+    unfold ℓ
+    rw [← Complex.ofReal_exp,exp_log hx,Complex.ofReal_natCast]
+  have hc' (i : Fin S.card) : IsAlgebraic ℚ (c (e i).val:ℂ) :=
+    (IsIntegral.map (IsScalarTower.toAlgHom ℚ ℝ ℂ) (hc (e i).val).isIntegral).isAlgebraic
+  have h := (B (fun i => ((e i).val:ℂ)) ℓ (fun i => isAlgebraic_natCast _) he hi
+    0 (fun i => (c (e i).val:ℂ)) (isAlgebraic_zero) hc'
+      (by rw [zero_add,rewriteSum c,hz,Complex.ofReal_zero])).2
+  simpa using congrFun h (e.symm ⟨p,hp⟩)
+
+theorem identify14 (B : Input) {a d : ℕ} (ha : 2 ≤ a) (had : a < d) {m n : ℕ → ℤ}
+    (hm : ∀ p ∈ primes a d, mark (m p)) (hn : ∀ p ∈ primes a d, mark (n p)) :
+    (U a d m = U a d n ↔ UW a d m = UW a d n) ∧
+    (UW a d m = UW a d n ↔ ∀ p : ℕ, p.Prime → p ≠ 23 → a < 2*p → p < d → m p = n p) := by
+  have hw := weighted_iff ha had hm hn
+  refine ⟨⟨?_,?_⟩,hw⟩
+  · intro he
+    apply hw.mpr
+    intro p hp h23 h1 h2
+    have hp' : p ∈ primes a d := mem_filter.mpr ⟨mem_range.mpr h2,hp,h23,h1⟩
+    by_contra hn'
+    obtain ⟨c,hc,hne,hz⟩ := Supplement.collision ha had hm hn he hp' hn'
+    exact hne (alg_sep B (fun _ h => (mem_filter.mp h).2.1) c hc hz p hp')
+  intro hw'
+  apply ordinary_of_agree ha had
+  intro p hp
+  obtain ⟨h2,hp,h23,h1⟩ := mem_filter.mp hp
+  exact hw.mp hw' p hp h23 h1 (mem_range.mp h2)
+
+#print axioms alg_sep
+#print axioms identify14
+end Orb30.BakerTransfer

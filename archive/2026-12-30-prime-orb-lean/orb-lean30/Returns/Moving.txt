@@ -1,0 +1,43 @@
+noncomputable section
+open Real
+def A (J : Param → ℝ) (u : Param) := fderiv ℝ J u (0,1)
+def B (J : Param → ℝ) (u : Param) := fderiv ℝ J u (1,0)
+def H (J : Param → ℝ) (θ : ℝ) := fderiv ℝ (A J) (0,θ) (0,1)
+def W (J : Param → ℝ) (θ : ℝ) := fderiv ℝ (A J) (0,θ) (1,0)
+
+/-- No Taylor data required beyond C³ regularity of J. -/
+theorem moving_v {ι : Type} {l : Filter ι} (J : Param → ℝ) (θ : ℝ)
+    (cj : ContDiffAt ℝ 3 J (0,θ)) (zero : A J (0,θ) = 0) (pos : 0 < H J θ)
+    (v x : ι → ℝ) (hv : Tendsto v l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (station : ∀ᶠ i in l, A J (v i ^ 2,x i) + v i ^ 3 / π * B J (v i ^ 2,x i) = 0) :
+    (fun i => x i - θ + W J θ / H J θ * v i ^ 2 +
+      B J (0,θ) / (π * H J θ) * v i ^ 3) =O[l] (fun i => v i ^ 4) := by
+  have dc : ContDiffAt ℝ 2 (fderiv ℝ J) (0,θ) := cj.fderiv_right (by norm_num)
+  have ca : ContDiffAt ℝ 2 (A J) (0,θ) := dc.clm_apply contDiffAt_const
+  have cb : ContDiffAt ℝ 2 (B J) (0,θ) := dc.clm_apply contDiffAt_const
+  obtain ⟨C,hC,hb⟩ := branch_bound _ _ θ ca cb zero pos.ne'
+  have tv : Tendsto (fun i => v i ^ 2) l (𝓝 0) := by simpa using hv.pow 2
+  have tz : Tendsto (fun i => v i ^ 3 / π) l (𝓝 0) := by simpa using (hv.pow 3).div_const π
+  have tt : Tendsto (fun i => ((v i ^ 2,v i ^ 3 / π),x i)) l (𝓝 ((0:Param),θ)) :=
+    (tv.prodMk_nhds tz).prodMk_nhds hx
+  refine isBigO_iff.mpr ⟨C, ?_⟩
+  filter_upwards [tt.eventually hb, station, hv.norm.eventually (gt_mem_nhds (by simpa using pi_pos : ‖(0:ℝ)‖ < π))] with i hi hs hv'
+  have bd := hi hs
+  have sm : ‖v i ^ 3 / π‖ ≤ ‖v i ^ 2‖ := by
+    rw [norm_div, Real.norm_of_nonneg pi_pos.le, div_le_iff₀ pi_pos, pow_succ, norm_mul]
+    exact mul_le_mul_of_nonneg_left hv'.le (norm_nonneg _)
+  have ne : ‖(v i ^ 2,v i ^ 3 / π)‖^2 = ‖v i ^ 4‖ := by
+    rw [Prod.norm_def, max_eq_left sm, norm_pow, norm_pow, ← pow_mul]
+  change ‖x i - θ + (v i ^ 2 * W J θ + (v i ^ 3 / π)*B J (0,θ))/H J θ‖ ≤
+    C * ‖(v i ^ 2,v i ^ 3 / π)‖^2 at bd
+  rw [ne] at bd
+  have he : x i - θ + W J θ / H J θ * v i ^ 2 +
+      B J (0,θ) / (π * H J θ) * v i ^ 3 =
+      x i - θ + (v i ^ 2 * W J θ + (v i ^ 3 / π)*B J (0,θ))/H J θ := by
+    have hp := Real.pi_pos
+    field_simp
+    ring
+  rw [he]
+  exact bd
+end
+#print axioms moving_v

@@ -1,0 +1,82 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbTowers30.residue_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTowers30.fold_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTowers30.seed_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Seeds.lean:312:30: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  i ≥ 8
+  g ≥ 0
+  f ≥ 0
+  f + g ≤ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b + c + d - e ≥ 0
+  a ≥ 2
+  a - 2*i ≤ -1
+where
+ a := ↑k
+ b := ↑(multiplicity 2 (n.choose k))
+ c := ↑(ell k)
+ d := ↑(ell (n - k + 1))
+ e := ↑(ell (n + 1))
+ f := ↑(if 8 ≤ k ∧ k ≠ 9 then 1 else 0)
+ g := ↑(if 8 ≤ n - k + 1 ∧ n - k + 1 ≠ 9 then 1 else 0)
+ i := ↑(n + 1) / 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Seeds.lean:315:2: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q ≥ 8
+  p ≥ 1
+  p - 2*q ≤ -3
+  o ≥ 0
+  m ≥ 0
+  1 ≤ 2*l - p ≤ 2
+  j ≥ 0
+  i ≥ 0
+  -1 ≤ 2*g + p - 2*q ≤ 0
+  f ≥ 0
+  e ≥ 0
+  e + f ≤ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a + g + i + j + l + m + o - q ≤ 0
+  a + b + c - d ≥ 0
+where
+ a := ↑(multiplicity 2 (n.choose k))
+ b := ↑(ell k)
+ c := ↑(ell (n - k + 1))
+ d := ↑(ell (n + 1))
+ e := ↑(if 8 ≤ k ∧ k ≠ 9 then 1 else 0)
+ f := ↑(if 8 ≤ n - k + 1 ∧ n - k + 1 ≠ 9 then 1 else 0)
+ g := ↑(k + 1) / 2
+ i := ↑(if k % 2 = 1 then multiplicity 2 (k / 2) else 0)
+ j := ↑(bonus k)
+ l := ↑(n - k + 1 + 1) / 2
+ m := ↑(if (n - k + 1) % 2 = 1 then multiplicity 2 ((n - k + 1) / 2) else 0)
+ o := ↑(bonus (n - k + 1))
+ p := ↑(n - k)
+ q := ↑(n + 1) / 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Seeds.lean:319:12: error: Function expected at
+  Ico
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  2
+
+Hint: The identifier `Ico` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Seeds.lean:343:26: error(lean.unknownIdentifier): Unknown identifier `mem_Ico.mp`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Seeds.lean:343:15: error: Tactic `rcases` failed: `x✝ : ?m.331` is not an inductive datatype
+'OrbTowers30.fold_residues' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

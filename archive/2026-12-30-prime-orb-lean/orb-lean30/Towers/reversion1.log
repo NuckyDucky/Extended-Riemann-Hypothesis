@@ -1,0 +1,40 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Reversion.lean:63:60: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  2 ^ (k - 1)
+in the target expression
+  ↑m * (2 ^ wt n * 2 ^ 1) ∣ (-1) ^ k * ↑((m + k - 1).choose k) * (2 ^ (wt n + 1 + (k - 1)) * z)
+
+A : Type u_1
+inst✝ : CommRing A
+units : ∀ (u : ℕ), ¬2 ∣ u → IsUnit ↑u
+D : A⟦X⟧
+h : Weighted D
+m : ℕ
+hm : 0 < m
+n k : ℕ
+hk : k ∈ Icc 1 n
+hpos : 1 ≤ k
+z : A
+hz : (coeff n) (D ^ k) = 2 ^ (wt n + k) * z
+x : A
+hx : 2 ^ (k - 1) = ↑k * x
+u : ℕ
+hu : (m + k - 1).choose k * k = m * u
+hu' : ↑((m + k - 1).choose k) * ↑k = ↑m * ↑u
+⊢ ↑m * (2 ^ wt n * 2 ^ 1) ∣ (-1) ^ k * ↑((m + k - 1).choose k) * (2 ^ (wt n + 1 + (k - 1)) * z)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Reversion.lean:71:0: warning: automatically included section variable(s) unused in theorem `OrbTowers30.Reversion.cancel`:
+  [CharZero A]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CharZero A] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'OrbTowers30.Reversion.inverse_branches' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

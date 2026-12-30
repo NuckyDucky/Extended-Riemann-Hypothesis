@@ -1,0 +1,39 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbNoPole30.lean:83:30: error: Type mismatch
+  i - 3 * j
+has type
+  ℤ
+of sort `Type` but is expected to have type
+  ↑?m.676 = ⊤
+of sort `Prop`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbNoPole30.lean:93:63: error(lean.unknownIdentifier): Unknown identifier `meromorphicAt_const`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbNoPole30.lean:47:61: error: unsolved goals
+K23 L23 : Type
+inst✝³ : Field K23
+inst✝² : NumberField K23
+inst✝¹ : Field L23
+inst✝ : NumberField L23
+f F : ℂ → ℂ
+z : ℂ
+hf : IsContinuation L23 f
+hF : IsContinuation K23 F
+hz : z ≠ 1
+u : ℂ → ℂ := meromorphicZeta f
+v : ℂ → ℂ := meromorphicZeta F
+a : AnalyticAt ℂ u z
+b : AnalyticAt ℂ v z
+hu : meromorphicOrderAt u z ≠ ⊤
+hv : meromorphicOrderAt v z ≠ ⊤
+nz : ∀ {g : ℂ → ℂ}, AnalyticAt ℂ g z → meromorphicOrderAt g z ≠ ⊤ → ∀ᶠ (y : ℂ) in 𝓝[≠] z, g y ≠ 0
+Q : ℂ → ℂ := u / v ^ 3
+hm : MeromorphicAt Q z
+hr : MeromorphicAt (logDeriv Q) z
+eq : combined f F =ᶠ[𝓝[≠] z] (fun x => 1 / 2) * logDeriv Q
+ho : meromorphicOrderAt Q z = meromorphicOrderAt f z - 3 * meromorphicOrderAt F z
+hn : meromorphicOrderAt Q z ≠ ⊤
+iff : meromorphicOrderAt Q z = 0 ↔ meromorphicOrderAt f z = 3 * meromorphicOrderAt F z
+⊢ 0 ≤ meromorphicOrderAt ((fun x => 1 / 2) * logDeriv Q) z ↔ meromorphicOrderAt Q z = 0
+'PrimeOrb.Continuous.joint_order' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.no_pole_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Lean check failed

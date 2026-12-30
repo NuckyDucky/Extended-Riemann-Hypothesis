@@ -1,0 +1,182 @@
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+namespace OrbTheta30.Panel
+open MeasureTheory Set
+open scoped ContDiff
+noncomputable section
+set_option maxHeartbeats 800000
+set_option maxRecDepth 4096
+
+def wi (j : ℕ) : ℤ :=
+  ([176550115,1327769325,-1164680325,5238887925,-7814203425,12309423345,
+   -10001664025,5094038025,5094038025,-10001664025,12309423345,
+   -7814203425,5238887925,-1164680325,1327769325,176550115] : List ℤ)[j]?.getD 0
+
+def weight (j : ℕ) : ℝ := wi j / 661263482880
+
+theorem moments : ∀ k : Fin 16, 960 * ((k.val:ℤ)+1) *
+    (∑ j ∈ Finset.range 16, wi j * (j:ℤ)^k.val) = 661263482880 * 15^(k.val+1) := by
+  decide +kernel
+
+theorem total_variation : (∑ j ∈ Finset.range 16, |weight j|) ≤ 1 := by
+  have h : (∑ j ∈ Finset.range 16, |wi j|) = 86254433020 := by decide +kernel
+  have he : (∑ j ∈ Finset.range 16, |(wi j:ℝ)|) = 86254433020 := by exact_mod_cast h
+  simp only [weight,abs_div,abs_of_pos (by norm_num : (0:ℝ)<661263482880),
+    ← Finset.sum_div, he]
+  norm_num
+
+theorem monomial (a : ℝ) {k : ℕ} (hk : k < 16) :
+    (∫ x in a..a+1/64, (x-a)^k) =
+      ∑ j ∈ Finset.range 16, weight j * ((a+j/960)-a)^k := by
+  have h : (960:ℝ)*(k+1) * (∑ j ∈ Finset.range 16, (wi j:ℝ)*(j:ℝ)^k) =
+      661263482880 * 15^(k+1) := by exact_mod_cast (moments ⟨k,hk⟩)
+  have h' := intervalIntegral.integral_comp_sub_right (a:=a) (b:=a+1/64)
+    (f:=fun x : ℝ => x^k) a
+  rw [h',sub_self,add_sub_cancel_left,integral_pow,zero_pow (Nat.succ_ne_zero _),sub_zero]
+  rw [show (1/64:ℝ) = 15/960 by norm_num]
+  simp_rw [add_sub_cancel_left,weight,div_pow,div_mul_div_comm,← Finset.sum_div]
+  rw [pow_succ (960:ℝ)]
+  field_simp
+  linarith only [h]
+
+def evaluate (a : ℝ) (f : ℝ → ℝ) :=
+  ∑ j ∈ Finset.range 16, weight j * f (a+j/960)
+
+theorem polynomial (a : ℝ) (c : ℕ → ℝ) :
+    (∫ x in a..a+1/64, ∑ k ∈ Finset.range 16, c k * (x-a)^k) =
+    evaluate a (fun x => ∑ k ∈ Finset.range 16, c k * (x-a)^k) := by
+  rw [intervalIntegral.integral_finsetSum]
+  · unfold evaluate
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [intervalIntegral.integral_const_mul, monomial a (Finset.mem_range.mp hk),
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  · exact fun k _ => Continuous.intervalIntegrable (by fun_prop) _ _
+
+def approx (f : ℝ → ℝ) (a : ℝ) (x : ℝ) :=
+  taylorWithinEval f 15 (Icc a (a+1/64)) a x
+
+theorem exact_approx (a : ℝ) (f : ℝ → ℝ) :
+    (∫ x in a..a+1/64, approx f a x) = evaluate a (approx f a) := by
+  let c := fun k : ℕ => (k.factorial:ℝ)⁻¹ * iteratedDerivWithin k f (Icc a (a+1/64)) a
+  have h : approx f a = fun x => ∑ k ∈ Finset.range 16, c k * (x-a)^k := by
+    funext x
+    rw [approx,taylor_within_apply]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [smul_eq_mul,c]
+    ring
+  rw [h]
+  exact polynomial a c
+
+def maj : ℝ := ((Nat.factorial 16):ℝ) * 5000 * 2^16
+
+theorem remainder {a : ℝ} {f : ℝ → ℝ} (hf : ContDiff ℝ 16 f)
+    (hb : ∀ y ∈ Icc a (a+1/64), ‖iteratedDeriv 16 f y‖ ≤ maj)
+    {x : ℝ} (hx : x ∈ Icc a (a+1/64)) :
+    |f x - approx f a x| ≤ 1/10^19 := by
+  have h : ∀ y ∈ Icc a (a+1/64), ‖iteratedDerivWithin 16 f (Icc a (a+1/64)) y‖ ≤ maj := by
+    intro y hy
+    rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc (by linarith))
+      (hf.contDiffAt.of_le (by norm_num)) hy]
+    exact hb y hy
+  have hi := taylor_mean_remainder_bound (n:=15) (hf.contDiffOn.of_le (by norm_num)) hx h
+  rw [Real.norm_eq_abs] at hi
+  refine hi.trans ?_
+  have he : x-a ≤ 1/64 := by linarith [hx.2]
+  have hu := pow_le_pow_left₀ (sub_nonneg.mpr hx.1) he 16
+  have hv := mul_le_mul_of_nonneg_left hu (show 0 ≤ maj by unfold maj; positivity)
+  exact (div_le_div_of_nonneg_right hv (by positivity)).trans (by norm_num [maj,Nat.factorial])
+
+theorem panel_error {a : ℝ} {f : ℝ → ℝ} (hf : ContDiff ℝ 16 f)
+    (hb : ∀ y ∈ Icc a (a+1/64), ‖iteratedDeriv 16 f y‖ ≤ maj) :
+    |(∫ x in a..a+1/64, f x) - evaluate a f| ≤ 2/10^19 := by
+  let p := approx f a
+  have hp : Continuous p := by
+    change Continuous (fun x => approx f a x)
+    simp only [approx,taylor_within_apply,smul_eq_mul]
+    fun_prop
+  have hle : a ≤ a+1/64 := by linarith
+  have hi : |(∫ x in a..a+1/64, f x) - evaluate a p| ≤ 1/10^19 := by
+    rw [show evaluate a p = ∫ x in a..a+1/64, p x from (exact_approx a f).symm,
+      ← intervalIntegral.integral_sub (hf.continuous.intervalIntegrable _ _)
+        (hp.intervalIntegrable _ _), ← Real.norm_eq_abs]
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C:=(1:ℝ)/10^19) ?_).trans ?_
+    · intro x hx
+      rw [uIoc_of_le hle] at hx
+      rw [Real.norm_eq_abs]
+      exact remainder hf hb (Ioc_subset_Icc_self hx)
+    · rw [add_sub_cancel_left,abs_of_pos (by norm_num : (0:ℝ)<1/64)]
+      norm_num
+  have he : |evaluate a p - evaluate a f| ≤ 1/10^19 := by
+    unfold evaluate
+    rw [← Finset.sum_sub_distrib]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      _ ≤ ∑ j ∈ Finset.range 16, |weight j| * (1/10^19) := by
+        refine Finset.sum_le_sum fun j hj => ?_
+        rw [← mul_sub, abs_mul,abs_sub_comm]
+        have hj' : (j:ℝ) ≤ 15 := by exact_mod_cast Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+        exact mul_le_mul_of_nonneg_left (remainder hf hb (x:=a+j/960)
+          ⟨le_add_of_nonneg_right (by positivity), by linarith⟩) (abs_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.sum_mul]
+        simpa using mul_le_mul_of_nonneg_right total_variation
+          (by norm_num : (0:ℝ) ≤ 1/10^19)
+  exact (abs_sub_le _ (evaluate a p) _).trans ((add_le_add hi he).trans (by norm_num))
+
+theorem composite_error {f : ℝ → ℝ} (hf : ContDiff ℝ 16 f)
+    (hb : ∀ y ∈ Icc (0:ℝ) 4, ‖iteratedDeriv 16 f y‖ ≤ maj) :
+    |(∫ x in (0:ℝ)..4, f x) -
+      ∑ i ∈ Finset.range 256, evaluate (i/64) f| ≤ 1/10^15 := by
+  have he := intervalIntegral.sum_integral_adjacent_intervals
+    (a:=fun i : ℕ => (i:ℝ)/64) (f:=f) (μ:=volume) (n:=256)
+    (fun _ _ => hf.continuous.intervalIntegrable _ _)
+  simp only [Nat.cast_zero,zero_div,Nat.cast_ofNat,show (256:ℝ)/64 = 4 by norm_num] at he
+  rw [← he,← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _i ∈ Finset.range 256, (2:ℝ)/10^19 := by
+      refine Finset.sum_le_sum fun i hi => ?_
+      simp only [Nat.cast_add,Nat.cast_one,add_div]
+      refine panel_error hf fun y hy => hb y ⟨le_trans (by positivity) hy.1, ?_⟩
+      have hi' : (i:ℝ) ≤ 255 := by exact_mod_cast Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+      linarith [hy.2]
+    _ ≤ _ := by norm_num
+
+theorem iterated_real {g : ℂ → ℂ} (hg : ContDiff ℂ ∞ g) (k : ℕ) :
+    iteratedDeriv k (fun x : ℝ => (g x).re) =
+      fun x : ℝ => (iteratedDeriv k g x).re := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [iteratedDeriv_succ,ih,iteratedDeriv_succ]
+    funext x
+    exact (hg.differentiable_iteratedDeriv k (by simp) (x:ℂ)).hasDerivAt.real_of_complex.deriv
+
+#print axioms moments
+#print axioms total_variation
+#print axioms monomial
+#print axioms polynomial
+#print axioms exact_approx
+#print axioms remainder
+#print axioms panel_error
+#print axioms composite_error
+#print axioms iterated_real
+end
+end OrbTheta30.Panel
+
+
+
+
+

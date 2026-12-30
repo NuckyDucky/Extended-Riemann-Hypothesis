@@ -1,0 +1,21 @@
+namespace OrbTowerRate
+def cost (j : ℕ) := (1/2:ℝ)^j * ((j:ℝ)+1)^2 * (Real.log ((j:ℝ)+4))^2
+
+theorem cost_summable : Summable cost := by
+  have hr : ‖(1/2:ℝ)‖ < 1 := by norm_num
+  have h := summable_pow_mul_geometric_of_norm_lt_one 4 hr
+  have hs : Summable (fun j : ℕ => ((↑(j+4:ℕ):ℝ)^4 * (1/2:ℝ)^(j+4))) :=
+    (summable_nat_add_iff 4).mpr h
+  apply Summable.of_nonneg_of_le (fun j => by unfold cost; positivity) _ (hs.mul_left 16)
+  intro j
+  unfold cost
+  have hj : 0 ≤ (j:ℝ) := by positivity
+  have h1 : ((j:ℝ)+1)^2 ≤ ((j:ℝ)+4)^2 := by nlinarith
+  have h2 : (Real.log ((j:ℝ)+4))^2 ≤ ((j:ℝ)+4)^2 := by
+    apply pow_le_pow_left₀ (Real.log_nonneg (by linarith))
+    linarith [Real.log_le_sub_one_of_pos (show 0 < (j:ℝ)+4 by positivity)]
+  calc
+    _ ≤ (1/2:ℝ)^j * ((j:ℝ)+4)^2 * ((j:ℝ)+4)^2 := by gcongr
+    _ = _ := by rw [pow_add]; push_cast; ring
+#print axioms cost_summable
+end OrbTowerRate

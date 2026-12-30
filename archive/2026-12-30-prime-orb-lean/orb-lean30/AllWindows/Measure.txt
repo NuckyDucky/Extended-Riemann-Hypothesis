@@ -1,0 +1,26 @@
+/-- A uniform contact-measure bound. p = exp(-t/2) cancels. -/
+theorem contact_measure {s : Set ℝ} {f : ℝ → ℝ} {c C p : ℝ}
+    (hs : MeasurableSet s) (fin : volume s ≠ ⊤)
+    (hc : 0 < c) (hC : 0 < C) (hp : 0 < p)
+    (i : IntegrableOn (fun x => |f x|) s)
+    (j : IntegrableOn (fun x => f x ^ 2) s)
+    (mass : c*p ≤ ∫ x in s, |f x|)
+    (energy : (∫ x in s, f x ^ 2) ≤ C*p^2) :
+    c^2/C ≤ volume.real s := by
+  have k : IntegrableOn (fun _ : ℝ => C^2*p^2) s := integrableOn_const fin
+  have e : (∫ x in s, (2*c*C*p)*|f x|) ≤
+      ∫ x in s, c^2*f x^2 + C^2*p^2 := by
+    apply setIntegral_mono_on (i.const_mul _) ((j.const_mul _).add k) hs
+    intro x _
+    change (2*c*C*p)*|f x| ≤ c^2*f x^2 + C^2*p^2
+    have b := sq_nonneg (c*|f x|-C*p)
+    rw [sub_sq,mul_pow,sq_abs] at b
+    linarith
+  rw [integral_const_mul,integral_add (j.const_mul _) k, integral_const_mul,
+    setIntegral_const, smul_eq_mul] at e
+  rw [div_le_iff₀ hC]
+  apply le_of_mul_le_mul_left _ (show 0 < C*p^2 by positivity)
+  linarith [mul_le_mul_of_nonneg_left mass (show 0 ≤ 2*c*C*p by positivity),
+    mul_le_mul_of_nonneg_left energy (sq_nonneg c)]
+
+#print axioms contact_measure

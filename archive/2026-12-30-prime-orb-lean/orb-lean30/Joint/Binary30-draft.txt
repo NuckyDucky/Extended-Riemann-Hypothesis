@@ -1,0 +1,104 @@
+import Mathlib.Data.List.Sort
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+
+noncomputable section
+namespace PrimeOrb.Dyadic30
+open Real
+open scoped Classical
+
+def digit (j : ℕ) : ℝ := 1/(2:ℝ)^j
+
+theorem binary (k n : ℕ) (cap : n ≤ 2^k) :
+    ∃ js : List ℕ, js.Nodup ∧ (∀ j ∈ js, j ≤ k) ∧
+      (js.map digit).sum = (n:ℝ)/(2:ℝ)^k := by
+  induction k generalizing n with
+  | zero =>
+    norm_num at cap
+    rcases (show n=0 ∨ n=1 by omega) with h|h
+    · exact ⟨[],by simp [h]⟩
+    · exact ⟨[0],by simp [digit,h]⟩
+  | succ k ih =>
+    rw [pow_succ] at cap
+    obtain ⟨js,nd,le,e⟩ := ih (n/2) (by omega)
+    have h : ∀ j ∈ js, j ≤ k+1 := fun j hj => (le j hj).trans (Nat.le_succ _)
+    by_cases even : n%2=0
+    · have eq : (n:ℝ) = ((n/2:ℕ):ℝ)*2 := by exact_mod_cast (show n = n/2*2 by omega)
+      refine ⟨js,nd,h,?_⟩
+      rw [e,pow_succ,eq]
+      field_simp
+    · have eq : (n:ℝ) = ((n/2:ℕ):ℝ)*2 + 1 := by exact_mod_cast (show n = n/2*2+1 by omega)
+      have notin : k+1 ∉ js := fun hj => (Nat.not_succ_le_self k) (le _ hj)
+      refine ⟨(k+1)::js,List.nodup_cons.mpr ⟨notin,nd⟩,?_,?_⟩
+      · intro j hj
+        rcases List.mem_cons.mp hj with rfl|mem
+        · exact le_rfl
+        · exact h j mem
+      · rw [List.map_cons,List.sum_cons,e,eq,digit,pow_succ]
+        field_simp
+        ring
+
+def rest (k : ℕ) (h : ℝ) := h - (⌊(2:ℝ)^k*h⌋₊:ℝ)/(2:ℝ)^k
+
+theorem expansion (k : ℕ) (h : ℝ) (hp : 0 < h) (cap : h ≤ 1) :
+    0 ≤ rest k h ∧ rest k h < digit k ∧
+    ∃ js : List ℕ, js.Nodup ∧ (∀ j ∈ js, j ≤ k) ∧
+      (js.map digit).sum + rest k h = h := by
+  have p : 0 < (2:ℝ)^k := by positivity
+  have lo := Nat.floor_le (mul_pos p hp).le
+  have hi := Nat.lt_floor_add_one ((2:ℝ)^k*h)
+  have hc : ⌊(2:ℝ)^k*h⌋₊ ≤ 2^k := by
+    exact_mod_cast (show (⌊(2:ℝ)^k*h⌋₊:ℝ) ≤ (2:ℝ)^k by
+      linarith [mul_le_mul_of_nonneg_left cap p.le])
+  obtain ⟨js,nd,hj,e⟩ := binary k _ hc
+  unfold rest digit
+  refine ⟨sub_nonneg.mpr ((div_le_iff₀ p).mpr (by linarith)),?_,js,nd,hj,?_⟩
+  · rw [sub_lt_iff_lt_add,← add_div,lt_div_iff₀ p]
+    linarith
+  · rw [← e]; ring
+
+def key (p : ℝ × ℝ) := p.2 / (1 - exp (-p.1/2))
+def cheaper (p q : ℝ × ℝ) := key p ≤ key q
+instance : DecidableRel cheaper := fun p q => inferInstanceAs (Decidable (key p ≤ key q))
+instance : IsTrans (ℝ × ℝ) cheaper := ⟨fun _ _ _ a b => le_trans a b⟩
+instance : Std.Total cheaper := ⟨fun p q => le_total (key p) (key q)⟩
+
+def bill : List (ℝ × ℝ) → ℝ
+  | [] => 0
+  | p :: ps => p.2 + exp (-p.1/2) * bill ps
+
+theorem move_front (p : ℝ × ℝ) (xs ys : List (ℝ × ℝ)) (pp : 0 < p.1)
+    (low : ∀ q ∈ xs, 0 < q.1 ∧ cheaper p q) :
+    bill (p :: (xs ++ ys)) ≤ bill (xs ++ p :: ys) := by
+  induction xs with
+  | nil => exact le_rfl
+  | cons q xs ih =>
+    obtain ⟨qp,c⟩ := low q (by simp)
+    have a : 0 < 1-exp (-p.1/2) := sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))
+    have b : 0 < 1-exp (-q.1/2) := sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))
+    have cc := (div_le_div_iff₀ a b).mp c
+    have rem := mul_le_mul_of_nonneg_left (ih (fun j hj => low j (by simp [hj])))
+      (exp_pos (-q.1/2)).le
+    simp only [List.cons_append,bill] at rem ⊢
+    linarith only [cc,rem]
+
+theorem min_order (xs ys : List (ℝ × ℝ)) (sort : xs.Pairwise cheaper)
+    (pos : ∀ p ∈ xs, 0 < p.1) (perm : xs.Perm ys) : bill xs ≤ bill ys := by
+  induction xs generalizing ys with
+  | nil =>
+    have h := perm.symm.eq_nil
+    rw [h]
+  | cons p xs ih =>
+    obtain ⟨l,r,rfl⟩ := List.mem_iff_append.mp (perm.mem_iff.mp (show p ∈ p::xs by simp))
+    have tail : xs.Perm (l ++ r) := (perm.trans List.perm_middle).cons_inv
+    obtain ⟨low,ss⟩ := List.pairwise_cons.mp sort
+    have pp := pos p (by simp)
+    have px : ∀ q ∈ xs, 0 < q.1 := fun q hq => pos q (by simp [hq])
+    refine le_trans ?_ (move_front p l r pp (fun q hq => ?_))
+    · exact add_le_add_right (mul_le_mul_of_nonneg_left (ih _ ss px tail) (exp_pos _).le) _
+    · have mem := tail.mem_iff.mpr (List.mem_append.mpr (Or.inl hq))
+      exact ⟨px q mem,low q mem⟩
+#print axioms expansion
+#print axioms min_order
+end PrimeOrb.Dyadic30

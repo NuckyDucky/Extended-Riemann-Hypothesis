@@ -1,0 +1,67 @@
+namespace OrbSmooth
+open Real MeasureTheory Filter Set Function OrbTilt OrbPrefix
+def Local (Y : ℝ → ℂ) (C : ℝ) :=
+  ∀ x, IntegrableOn (fun t => ‖Y t‖^2) (Ioc x (x+1)) ∧
+        (∫ t in Ioc x (x+1), ‖Y t‖^2) ≤ C
+theorem shift {Y : ℝ → ℂ} {C : ℝ} (hl : Local Y C) (d : ℝ) :
+    Local (fun t => Y (t+d)) C := by
+  intro x
+  obtain ⟨hi,hh⟩ := hl (x+d)
+  rw [show x+d+1=x+1+d by ring] at hi hh
+  have hi' := (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mpr hi
+  have h := hi'.comp_add_right d
+  rw [add_sub_cancel_right,add_sub_cancel_right] at h
+  refine ⟨h.1,?_⟩
+  have e := intervalIntegral.integral_comp_add_right (a:=x) (b:=x+1) (fun t => ‖Y t‖^2) d
+  rw [intervalIntegral.integral_of_le (by linarith),intervalIntegral.integral_of_le (by linarith)] at e
+  exact e.trans_le hh
+
+theorem averageW (b : ℝ) (hb : 0 ≤ b) (hu : b ≤ 1/2) (n : ℕ)
+    (Y : ℝ → ℂ) (hm : Measurable Y) (C : ℝ) (hl : Local Y C) :
+    Integrable (fun u => g b (n+1) u * (W Y u+C)) ∧
+    (∫ u, g b (n+1) u * (W Y u+C)) ≤ (2*Real.exp 1+1)*C := by
+  have hl' (x : ℝ) : IntegrableOn (W Y) (Ioc x (x+1)) ∧
+      (∫ t in Ioc x (x+1), W Y t) ≤ 2*C := by
+    obtain ⟨ha,ha'⟩ := shift hl (1/2) x
+    obtain ⟨he,he'⟩ := shift hl (3/2) x
+    refine ⟨ha.add he,?_⟩
+    unfold W L R
+    rw [integral_add ha he,two_mul]
+    exact add_le_add ha' he'
+  obtain ⟨hi,ha⟩ := average b hb hu n (W Y) (by unfold W L R;fun_prop)
+    (fun u => by unfold W; positivity) _ hl'
+  simp_rw [mul_add (g b (n+1) _) (W Y _) C]
+  have hj := (g_int b (n+1)).mul_const C
+  refine ⟨hi.add hj,?_⟩
+  rw [integral_add hi hj,integral_mul_const,probability _ hb]
+  linarith
+
+def fmax (n : ℕ) := Real.sqrt 96 / (2*Real.sqrt (↑(n+2:ℕ):ℝ))
+theorem smooth (b : ℝ) (hb : 0 ≤ b) (hu : b ≤ 1/2) (n : ℕ)
+    (Y : ℝ → ℂ) (hm : Measurable Y) (C : ℝ) (hl : Local Y C)
+    (F : ℝ → ℝ → ℂ)
+    (h : ∀ t u c, 0 ≤ c → 2*c*‖F t u‖ ≤ c^2*row (g b (n+1)) t u+
+        2*Real.exp 2^2*(g b (n+1) u * side Y t u)) :
+    (∫ t, ‖∫ u, F t u‖^2) ≤ fmax n * (2*Real.exp 2^2*((2*Real.exp 1+1)*C)) := by
+  let G := g b (n+1)
+  have hg : Measurable G := (g_cont b hb hu n).measurable
+  have hp : ∀ u, 0 ≤ G u := g_nonneg b hb _
+  have hM : 0 < fmax n := by unfold fmax;positivity
+  have hr := row_bound G (fmax n) hg hp (fun x => uniform_box b x hb hu n)
+  obtain ⟨hi,ha⟩ := averageW b hb hu n Y hm C hl
+  let q := 2*Real.exp 2^2
+  have hq : 0 ≤ q := by unfold q; positivity
+  have hs := side_bound Y C hl
+  refine (integrate_bound F (row G) (fun t u => q*(G u*side Y t u)) (fmax n)
+    (fun u => q*(G u*(W Y u+C))) hM (hi.const_mul _) (fun t => (hr t).1)
+    (fun t => (hr t).2) ?_ ?_ ?_ ?_ h).trans ?_
+  · exact measurable_const.mul ((hg.comp measurable_snd).mul (side_meas Y hm))
+  · exact fun t u => mul_nonneg hq (mul_nonneg (hp _) (side_nonneg _ _ _))
+  · exact fun u => ((hs u).1.const_mul _).const_mul _
+  · intro u
+    rw [integral_const_mul,integral_const_mul]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hs u).2 (hp _)) hq
+  rw [integral_const_mul]
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ha hq) hM.le
+#print axioms smooth
+end OrbSmooth

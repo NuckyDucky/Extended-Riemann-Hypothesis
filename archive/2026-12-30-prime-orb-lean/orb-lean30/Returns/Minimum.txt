@@ -1,0 +1,56 @@
+/-- The first coordinate change follows already from a bounded linear
+clock correction. No separate estimate on the phase is required. -/
+theorem coordinate {ι : Type} {l : Filter ι} (v t : ι → ℝ)
+    (ht : Tendsto t l (𝓝 0)) (nz : ∀ᶠ i in l, v i ≠ 0 ∧ t i ≠ 0)
+    (clock : (fun i => 2*π/v i - 2*π/t i) =O[l] t) :
+    v =O[l] t ∧ (fun i => v i - t i) =O[l] (fun i => t i ^ 3) := by
+  have hp := Real.pi_pos
+  have ratio : Tendsto (fun i => t i/v i) l (𝓝 1) := by
+    have h := (tendsto_const_nhds (x := (1:ℝ))).add
+      ((ht.mul (clock.trans_tendsto ht)).div_const (2*π))
+    rw [zero_mul, zero_div, add_zero] at h
+    apply h.congr'
+    filter_upwards [nz] with i hi
+    obtain ⟨hv,ht'⟩ := hi
+    field_simp
+    ring
+  have vt : v =O[l] t := isBigO_of_div_tendsto_nhds_of_ne_zero ratio one_ne_zero
+  refine ⟨vt, ?_⟩
+  apply (((vt.mul (isBigO_refl t l)).mul clock).const_mul_left (-1/(2*π))).congr'
+  · filter_upwards [nz] with i hi
+    obtain ⟨hv,ht'⟩ := hi
+    field_simp
+    ring
+  · exact Eventually.of_forall (fun i => by ring)
+
+/-- Moving minimum (421) for a C³ reduced return along any family of
+fixed-period chambers approaching the nondegenerate limiting phase. -/
+theorem minimum {ι : Type} {l : Filter ι} (J : Param → ℝ) (θ b₁ b₃ : ℝ)
+    (cj : ContDiffAt ℝ 3 J (0,θ)) (zero : A J (0,θ) = 0) (pos : 0 < H J θ)
+    (p t x : ι → ℝ) (ht : Tendsto t l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (nz : ∀ᶠ i in l, p i - x i ≠ 0 ∧ t i ≠ 0)
+    (clock : (fun i => 2*π/(2*π/(p i-x i)) - 2*π/t i - (b₁*t i+b₃*t i^3)) =O[l] (fun i => t i^4))
+    (loc : ∀ᶠ i in l, IsLocalMin (fun y => J ((2*π/(p i-y))^2,y)) (x i)) :
+    (fun i => p i - 2*π/t i - (θ + b₁*t i - W J θ / H J θ * t i ^ 2 +
+      (b₃ - B J (0,θ)/(π*H J θ)) * t i ^ 3)) =O[l] (fun i => t i ^ 4) := by
+  let v i := 2*π/(p i-x i)
+  have hp := Real.pi_pos
+  have small : ∀ n : ℕ, 1 < n → (fun i => t i ^ n) =O[l] t := by
+    intro n hn
+    simpa using ((isLittleO_pow_pow (𝕜 := ℝ) hn).isBigO.comp_tendsto ht)
+  have cc : (fun i => 2*π/v i - 2*π/t i) =O[l] t := by
+    have leading := ((isBigO_refl t l).const_mul_left b₁).add ((small 3 (by decide)).const_mul_left b₃)
+    exact ((clock.trans (small 4 (by decide))).add leading).congr_left (fun i => sub_add_cancel _ _)
+  obtain ⟨vt,dv⟩ := coordinate v t ht (nz.mono fun i hi =>
+    ⟨div_ne_zero (by positivity) hi.1, hi.2⟩) cc
+  apply shift J θ b₁ b₃ cj zero pos v t x (fun i => p i - 2*π/t i) ht hx dv
+  · apply clock.congr_left
+    intro i
+    rw [div_div_cancel₀ (by positivity : 2*π ≠ 0)]
+    ring
+  · have tv : Tendsto (fun i => v i ^ 2) l (𝓝 0) := by simpa using (vt.trans_tendsto ht).pow 2
+    filter_upwards [loc, nz, (tv.prodMk_nhds hx).eventually (cj.eventually (by simp))] with i hi hn hc
+    exact critical (p i) (x i) hn.1 J _ (hc.differentiableAt (by norm_num)).hasFDerivAt hi
+
+#print axioms coordinate
+#print axioms minimum

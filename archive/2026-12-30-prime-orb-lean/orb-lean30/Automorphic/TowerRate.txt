@@ -1,0 +1,70 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Topology.Order.IsLUB
+import Mathlib.Tactic
+
+noncomputable section
+open Filter Topology Real
+namespace OrbTowerRate
+
+/-- P includes the dyadic weight for its positive degree. -/
+def rate (T : ℕ → ℝ) (N : ℕ) := log (1+√(T N))/(N:ℝ)
+
+theorem mono {T U : ℕ → ℝ} (N : ℕ) (h : T N ≤ U N) : rate T N ≤ rate U N :=
+  div_le_div_of_nonneg_right (Real.log_le_log (by positivity)
+    (add_le_add_right (Real.sqrt_le_sqrt h) _)) (by positivity)
+
+theorem cap {T : ℕ → ℝ} {A x : ℝ} (ha : 0 ≤ A) (hx : 1 ≤ x)
+    (h : ∀ᶠ N : ℕ in atTop, T N ≤ A * x^(2*N)) :
+    ∀ᶠ N : ℕ in atTop, rate T N ≤ log (1+√A)/(N:ℝ)+ log x := by
+  filter_upwards [h,eventually_gt_atTop (0:ℕ)] with N hN hpos
+  have hv : 0 < (N:ℝ) := by positivity
+  have hp : 0 < x := by linarith
+  have he : 1 + √(T N) ≤ (1+√A)*x^N := by
+    have hh := Real.sqrt_le_sqrt hN
+    rw [mul_comm 2 N,pow_mul,Real.sqrt_mul ha,Real.sqrt_sq (by positivity)] at hh
+    nlinarith [one_le_pow₀ hx (n := N)]
+  have hh := Real.log_le_log (by positivity) he
+  rw [Real.log_mul (by positivity) (by positivity),Real.log_pow] at hh
+  unfold rate
+  apply (div_le_iff₀ hv).mpr
+  rw [add_mul,div_mul_cancel₀ _ hv.ne',mul_comm (log x)]
+  exact hh
+
+theorem tower {ι : Type*} [Nonempty ι] (T : ℕ → ℝ) (P : ι → ℕ → ℝ)
+    (b : ι → ℝ) (B : ℝ) (H : ℝ → ℝ)
+    (hs : ∀ N, HasSum (fun i => P i N) (T N)) (hp : ∀ i N, 0 ≤ P i N)
+    (hB : IsLUB (Set.range b) B) (hb : ∀ i, 0 ≤ b i)
+    (h0 : H 0 = 1) (h1 : 1 ≤ H B) (hc : ContinuousAt H B)
+    (upper : ∃ A : ι → ℝ, Summable A ∧ (∀ i, 0 ≤ A i) ∧
+      ∀ᶠ N : ℕ in atTop, ∀ i, P i N ≤ A i * H B ^ (2*N))
+    (lower : ∀ i, 0 < b i → Tendsto (rate (P i)) atTop (𝓝 (log (H (b i))))) :
+    Tendsto (rate T) atTop (𝓝 (log (H B))) := by
+  apply tendsto_order.mpr
+  constructor
+  · intro a ha
+    have hl : Tendsto (fun t => log (H t)) (𝓝 B) (𝓝 (log (H B))) :=
+      hc.tendsto.log (by linarith)
+    obtain ⟨_,⟨i,rfl⟩,hi⟩ := ((hB.frequently_nhds_mem (Set.range_nonempty b)).and_eventually
+      (hl.eventually (lt_mem_nhds ha))).exists
+    rcases (hb i).eq_or_lt with h|h
+    · rw [← h,h0,Real.log_one] at hi
+      exact Eventually.of_forall fun N => hi.trans_le
+        (div_nonneg (Real.log_nonneg (le_add_of_nonneg_right (Real.sqrt_nonneg _))) (by positivity))
+    filter_upwards [(lower i h).eventually (lt_mem_nhds hi)] with N hN
+    exact hN.trans_le (mono N (le_hasSum (hs N) i fun j _ => hp j N))
+  · intro a ha
+    obtain ⟨A,hA,hpA,h⟩ := upper
+    have hcap : ∀ᶠ N : ℕ in atTop, T N ≤ (∑' i, A i) * H B ^ (2*N) := by
+      filter_upwards [h] with N hN
+      exact hasSum_le (fun i => hN i) (hs N) (hA.hasSum.mul_right _)
+    have ht : Tendsto (fun N : ℕ => log (1+√(∑' i, A i))/(N:ℝ)+ log (H B))
+        atTop (𝓝 (log (H B))) := by
+      simpa only [zero_add] using
+        ((tendsto_const_nhds (x := log (1+√(∑' i, A i)))).div_atTop
+          (tendsto_natCast_atTop_atTop (R := ℝ))).add_const (log (H B))
+    filter_upwards [cap (tsum_nonneg hpA) h1 hcap,ht.eventually (gt_mem_nhds ha)] with N hn hu
+    exact hn.trans_lt hu
+#print axioms tower
+end OrbTowerRate

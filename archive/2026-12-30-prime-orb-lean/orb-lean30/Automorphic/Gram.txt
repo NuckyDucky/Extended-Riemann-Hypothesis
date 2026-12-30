@@ -1,0 +1,65 @@
+namespace OrbPrefix
+open Function
+variable {α : Type*} [MeasurableSpace α] (μ : Measure α) [SFinite μ]
+  (a : α → ℂ) (y : α → ℝ)
+
+def gram (k : ℝ → ℝ → ℂ) (V : ℝ → ℝ) (u v t : ℝ) :=
+  k t u * conj (k t v) * (V t : ℂ)
+
+def energy := ∫ p : α × α,
+  a p.1 * conj (a p.2) * (↑(Real.exp (-|y p.1-y p.2|)) : ℂ) ∂μ.prod μ
+
+def read (k : ℝ → ℝ → ℂ) (t : ℝ) := ∫ u, k t (y u) * a u ∂μ
+
+/-- The two transforms are factorizations of the same positive kernel.
+The density can have either sign and need not be real. -/
+theorem integrate (ha : Measurable a) (hi : Integrable a μ) (hy : Measurable y)
+    (k : ℝ → ℝ → ℂ) (V : ℝ → ℝ) (hk : Measurable (uncurry k)) (hv : Measurable V)
+    (hint : ∀ u v, Integrable (gram k V u v))
+    (hb : ∀ u v, (∫ t, ‖gram k V u v t‖) ≤ 1)
+    (he : ∀ u v, (∫ t, gram k V u v t) = (↑(Real.exp (-|u-v|)) : ℂ)) :
+    (↑(∫ t : ℝ, ‖read μ a y k t‖^2 * V t) : ℂ) = energy μ a y := by
+  let b (p : α × α) := a p.1 * conj (a p.2)
+  let f (p : α × α) (t : ℝ) := b p * gram k V (y p.1) (y p.2) t
+  have hm : Measurable (uncurry f) := by
+    have h1 : Measurable (fun p : (α × α) × ℝ => k p.2 (y p.1.1)) :=
+      hk.comp (measurable_snd.prodMk (hy.comp (measurable_fst.comp measurable_fst)))
+    have h2 : Measurable (fun p : (α × α) × ℝ => k p.2 (y p.1.2)) :=
+      hk.comp (measurable_snd.prodMk (hy.comp (measurable_snd.comp measurable_fst)))
+    simp only [uncurry,f,b,gram]
+    fun_prop
+  have hfi : Integrable (uncurry f) ((μ.prod μ).prod volume) := by
+    apply (integrable_prod_iff hm.aestronglyMeasurable).mpr
+    refine ⟨ae_of_all _ fun p => (hint _ _).const_mul (b p),?_⟩
+    apply (hi.norm.mul_prod hi.norm).mono' hm.aestronglyMeasurable.norm.integral_prod_right'
+    apply ae_of_all
+    intro p
+    simp only [uncurry,f,norm_mul,integral_const_mul,Real.norm_eq_abs]
+    rw [abs_of_nonneg (integral_nonneg (fun t => norm_nonneg _))]
+    calc
+      _ ≤ ‖b p‖ * 1 := mul_le_mul_of_nonneg_left (hb _ _) (norm_nonneg _)
+      _ = _ := by simp [b]
+  rw [← integral_complex_ofReal]
+  calc
+    _ = ∫ t : ℝ, ∫ p, f p t ∂μ.prod μ := by
+      apply integral_congr_ae
+      apply ae_of_all
+      intro t
+      change (↑(‖read μ a y k t‖^2 * V t) : ℂ) = _
+      rw [Complex.ofReal_mul,Complex.ofReal_pow,← Complex.mul_conj']
+      unfold read
+      rw [← integral_conj,← integral_prod_mul,← integral_mul_const]
+      apply integral_congr_ae
+      apply ae_of_all
+      intro p
+      simp only [f,b,gram,map_mul]
+      ring
+    _ = _ := by
+      rw [← integral_integral_swap hfi]
+      unfold energy
+      apply integral_congr_ae
+      apply ae_of_all
+      intro p
+      simp only [f,b,integral_const_mul,he]
+#print axioms integrate
+end OrbPrefix

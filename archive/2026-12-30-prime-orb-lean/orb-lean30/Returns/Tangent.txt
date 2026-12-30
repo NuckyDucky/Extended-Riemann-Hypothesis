@@ -1,0 +1,67 @@
+section Tangents
+variable {X ι : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {l : Filter ι}
+
+/-- Simultaneous transport of a point and one tangent. e is either
+coordinate direction (or any linear combination of them). -/
+theorem tangent {R : Param × X → X} {J : Param × X → ℝ}
+    {u : Param × X} (e : Param) (cr : ContDiffAt ℝ 2 R u) (cj : ContDiffAt ℝ 2 J u)
+    (inv : (fderiv ℝ R u ∘L .inr ℝ Param X).IsInvertible)
+    (p : ι → Param) (x y dx dy : ι → X) (d : X) (g : ι → ℝ)
+    (hp : Tendsto p l (𝓝 u.1)) (hx : Tendsto x l (𝓝 u.2)) (hy : Tendsto y l (𝓝 u.2))
+    (hdx : Tendsto dx l (𝓝 d)) (hdy : Tendsto dy l (𝓝 d))
+    (err : (fun i => R (p i,x i) - R (p i,y i)) =O[l] g)
+    (derr : (fun i => fderiv ℝ R (p i,x i) (e,dx i) - fderiv ℝ R (p i,y i) (e,dy i)) =O[l] g) :
+    (fun i => dx i - dy i) =O[l] g ∧
+    (fun i => fderiv ℝ J (p i,x i) (e,dx i) - fderiv ℝ J (p i,y i) (e,dy i)) =O[l] g := by
+  let a i := (p i,x i)
+  let b i := (p i,y i)
+  have ta : Tendsto a l (𝓝 u) := hp.prodMk_nhds hx
+  have tb : Tendsto b l (𝓝 u) := hp.prodMk_nhds hy
+  have pt := (stability (cr.hasStrictFDerivAt_fderiv (by norm_num)) inv p x y hp hx hy).trans err
+  have ab : (fun i => a i - b i) =O[l] g := by
+    apply IsBigO.trans _ pt
+    apply IsBigO.of_bound'
+    exact Eventually.of_forall fun i => by simp [a,b,Prod.norm_def]
+  let T (q : (Param × X) × X) := fderiv ℝ R q.1 (e,q.2)
+  let U (q : (Param × X) × X) := fderiv ℝ J q.1 (e,q.2)
+  have cT : ContDiffAt ℝ 1 T (u,d) :=
+    ((cr.fderiv_right (by norm_num : (1:ℕ∞ω)+1 ≤ 2)).comp (u,d) contDiffAt_fst).clm_apply
+      (contDiffAt_const.prodMk contDiffAt_snd)
+  have cU : ContDiffAt ℝ 1 U (u,d) :=
+    ((cj.fderiv_right (by norm_num : (1:ℕ∞ω)+1 ≤ 2)).comp (u,d) contDiffAt_fst).clm_apply
+      (contDiffAt_const.prodMk contDiffAt_snd)
+  have hv (c : Param × X) :
+      HasFDerivAt (fun w : X => (c,w)) (ContinuousLinearMap.inr ℝ (Param × X) X) d :=
+    (hasFDerivAt_const c d).prodMk (hasFDerivAt_id d)
+  have hT : (fderiv ℝ T (u,d) ∘L .inr ℝ (Param × X) X).IsInvertible := by
+    have h1 := cT.differentiableAt_one.hasFDerivAt.comp d (hv u)
+    have h2 : HasFDerivAt (fun w : X => fderiv ℝ R u (e,w))
+        (fderiv ℝ R u ∘L .inr ℝ Param X) d :=
+      (fderiv ℝ R u).hasFDerivAt.comp d ((hasFDerivAt_const e d).prodMk (hasFDerivAt_id d))
+    have eq : (fderiv ℝ T (u,d) ∘L .inr ℝ (Param × X) X) = (fderiv ℝ R u ∘L .inr ℝ Param X) := h1.unique h2
+    rw [eq]
+    exact inv
+  have diff := cT.hasStrictFDerivAt_fderiv one_ne_zero
+  have hcross : (fun i => T (b i,dy i) - T (a i,dy i)) =O[l] g := by
+    apply (diff.isBigO_sub.comp_tendsto ((tb.prodMk_nhds hdy).prodMk_nhds (ta.prodMk_nhds hdy))).trans
+    apply IsBigO.trans _ ab
+    apply IsBigO.of_bound'
+    exact Eventually.of_forall fun i => by simp [Prod.norm_def,norm_sub_rev]
+  have tt : (fun i => dx i - dy i) =O[l] g := by
+    apply (stability diff hT a dx dy ta hdx hdy).trans
+    change (fun i => T (a i,dx i) - T (b i,dy i)) =O[l] g at derr
+    exact (derr.add hcross).congr_left fun i => sub_add_sub_cancel _ _ _
+  refine ⟨tt, ?_⟩
+  apply ((cU.hasStrictFDerivAt_fderiv one_ne_zero).isBigO_sub.comp_tendsto
+    ((ta.prodMk_nhds hdx).prodMk_nhds (tb.prodMk_nhds hdy))).trans
+  obtain ⟨K,hK⟩ := isBigO_iff.mp ab
+  obtain ⟨L,hL⟩ := isBigO_iff.mp tt
+  apply IsBigO.of_bound (max K L)
+  filter_upwards [hK,hL] with i hk hl
+  change ‖(a i,dx i) - (b i,dy i)‖ ≤ _
+  rw [Prod.norm_def]
+  exact max_le (hk.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)))
+    (hl.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)))
+#print axioms tangent
+end Tangents
+

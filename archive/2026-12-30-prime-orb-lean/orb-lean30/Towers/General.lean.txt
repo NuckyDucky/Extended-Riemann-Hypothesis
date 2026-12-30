@@ -1,0 +1,39 @@
+
+namespace OrbTowers30.Formula
+open PowerSeries Direct
+
+theorem general_channel {R A F : Type*} [CommRing R] [CommRing A] [CommRing F]
+    [CharP F 2] [IsDomain F]
+    (f : R →+* A) (hf : Function.Injective f) (g : R →+* F)
+    (hu : OddUnits R) (ha : IsUnit (2:A)) (Q : A⟦X⟧)
+    (h : ∀ i, ∃ q, f q=2^i * coeff i Q)
+    (h1 : ∀ q, f q=coeff 0 Q → g q≠0) :
+    ∃! B : A⟦X⟧, coeff 0 B=1 ∧ (1+X*Q)*(B*B)=1 ∧
+      ∀ m : ℕ, 1≤m →
+        (∃ t : R, f t=2^d m * gamma B m ∧ g t ≠ 0 ∧
+          ∀ q : R, f q=coeff 0 Q → g t=(g q)^m) ∧
+        ¬∃ y : R, f (2*y)=2^d m * gamma B m := by
+  obtain ⟨v,hv⟩ := ha.exists_right_inv
+  obtain ⟨B,hb,hr⟩ := has_root v hv Q
+  choose q hq using h
+  have hh : f (q 0)=coeff 0 Q := by simpa using hq 0
+  refine ⟨B,⟨hb,hr,?_⟩,?_⟩
+  · intro m hm
+    obtain ⟨⟨t,ht,hg,hn⟩,hy⟩ := channel_exact f hf g hu B Q hb hr q hq (h1 _ hh) m hm
+    exact ⟨⟨t,ht,hn,fun u eu => by rw [hf (eu.trans hh.symm),hg]⟩,hy⟩
+  · rintro W ⟨hw,he,_⟩
+    have hz : IsUnit (1+X*Q) := PowerSeries.isUnit_iff_constantCoeff.mpr (by simp)
+    have hw' : IsUnit (W+B) := by
+      rw [coeff_zero_eq_constantCoeff] at hw hb
+      apply PowerSeries.isUnit_iff_constantCoeff.mpr
+      rw [map_add,hw,hb,one_add_one_eq_two]
+      exact ha
+    have eq : W*W=B*B := hz.mul_right_inj.mp (he.trans hr.symm)
+    apply sub_eq_zero.mp
+    apply hw'.mul_right_inj.mp
+    rw [mul_zero]
+    linear_combination eq
+
+#print axioms general_channel
+end OrbTowers30.Formula
+

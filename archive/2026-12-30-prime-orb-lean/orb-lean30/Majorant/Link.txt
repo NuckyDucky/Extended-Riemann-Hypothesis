@@ -1,0 +1,122 @@
+noncomputable section
+namespace PrimeOrb.Continuous.Majorant
+open Real Filter Finset FieldTarget NumberField
+open OAI.NumberTheory.ExtendedRiemannHypothesis
+open scoped Classical Topology
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 6200
+local notation "L23" => Discriminant23GaloisField
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+variable {f F : ℂ → ℂ}
+
+theorem unit_bound (hf : IsContinuation L23 f) (hF : IsContinuation F23 F) :
+    UnitBound f F := by
+  obtain ⟨A,ha,fa⟩ := weighted_level hf
+  obtain ⟨B,hb,fb⟩ := weighted_level hF
+  refine ⟨A+2*B,by positivity,?_⟩
+  intro k hk n hn S hs
+  have m (z : ℂ) : |residue f F z| ≤ mass f z + 2*mass F z := by
+    have eq : residue f F z = (mass f z - 3*mass F z)/2 := by
+      unfold residue mass
+      push_cast
+      ring
+    rw [eq,abs_le]
+    constructor <;> linarith [mass_nonneg hf z,mass_nonneg hF z]
+  calc
+    _ ≤ ∑ z ∈ S, (mass f z / ‖z‖ + 2 * (mass F z / ‖z‖)) := by
+      refine sum_le_sum fun z _ => ?_
+      exact (div_le_div_of_nonneg_right (m z) (norm_nonneg z)).trans_eq (by ring)
+    _ ≤ _ := by
+      rw [sum_add_distrib,← mul_sum]
+      linarith only [fa k hk n hn S hs,fb k hk n hn S hs]
+
+theorem sharp_of_truncation (hf : IsContinuation L23 f) (hF : IsContinuation F23 F)
+    (ht : Truncated f F) (hp : noPole f F (1/2)) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ k : ℕ in atTop, |D coeff k| ≤ C*√k*(1+log k)^2 :=
+  sharp_prefix ((no_pole_iff hf hF).mp hp) ht (unit_bound hf hF)
+
+theorem iff_of_truncation (hf : IsContinuation L23 f) (hF : IsContinuation F23 F)
+    (ht : Truncated f F) :
+    (noPole f F (1/2) ↔ PrefixBound) ∧ (PrefixBound ↔ SeriesBound) ∧
+    (SeriesBound ↔ ∃ q : ℕ, 1 < q ∧ Plus q) :=
+  majorant_iff hf hF ht (unit_bound hf hF)
+
+/-- S is allowed to contain other points in the open strip. All added
+regular points contribute exactly zero. -/
+def valid (k : ℕ) (z : ℂ) := 0 < z.re ∧ z.re < 1 ∧ |z.im| < k
+
+def atom (f : ℂ → ℂ) (k : ℕ) (z : ℂ) : ℂ :=
+  ((mass f z : ℂ) / z) * ((k:ℝ):ℂ) ^ z
+
+def FieldFormula (K : Type) [Field K] [NumberField K] (f : ℂ → ℂ) : Prop :=
+  ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ k : ℕ in atTop, ∃ S : Finset ℂ,
+    (∀ z ∈ S, valid k z) ∧ (∀ z, valid k z → mass f z ≠ 0 → z ∈ S) ∧
+    ‖(D (numberFieldMangoldt K) k : ℂ) + ∑ z ∈ S, atom f k z‖ ≤ A*(1+log k)^2
+
+theorem enlarge {k : ℕ} {S T : Finset ℂ} (sub : S ⊆ T)
+    (good : ∀ z ∈ T, valid k z) (cover : ∀ z, valid k z → mass f z ≠ 0 → z ∈ S) :
+    ∑ z ∈ S, atom f k z = ∑ z ∈ T, atom f k z := by
+  apply sum_subset sub
+  intro z hz out
+  have m : mass f z = 0 := Classical.byContradiction fun h => out (cover z (good z hz) h)
+  simp [atom,m]
+
+theorem combine_D (k : ℕ) :
+    D coeff k = 3/2*D (numberFieldMangoldt F23) k - 1/2*D (numberFieldMangoldt L23) k := by
+  unfold D
+  simp_rw [coefficient_identity]
+  rw [sum_sub_distrib,← mul_sum,← mul_sum]
+  ring
+
+theorem combine_atom (k : ℕ) (z : ℂ) :
+    contribution f F k z = (1/2:ℂ)*atom f k z - (3/2:ℂ)*atom F k z := by
+  unfold contribution residue atom mass
+  push_cast
+  ring
+
+theorem truncated_of_fields (hf : FieldFormula L23 f) (hF : FieldFormula F23 F) :
+    Truncated f F := by
+  obtain ⟨A,ha,ta⟩ := hf
+  obtain ⟨B,hb,tb⟩ := hF
+  refine ⟨A+2*B,by positivity,?_⟩
+  filter_upwards [ta,tb] with k he hE
+  obtain ⟨S,hs,cs,es⟩ := he
+  obtain ⟨T,ht,ct,et⟩ := hE
+  have good : ∀ z ∈ S ∪ T, valid k z := fun z hz =>
+    (mem_union.mp hz).elim (hs z) (ht z)
+  refine ⟨S ∪ T,good,?_⟩
+  rw [enlarge (subset_union_left ..) good cs] at es
+  rw [enlarge (subset_union_right ..) good ct] at et
+  let x := (D (numberFieldMangoldt L23) k : ℂ) + ∑ z ∈ S ∪ T, atom f k z
+  let y := (D (numberFieldMangoldt F23) k : ℂ) + ∑ z ∈ S ∪ T, atom F k z
+  have eq : (D coeff k : ℂ) - ∑ z ∈ S ∪ T, contribution f F k z =
+      (3/2:ℂ)*y - (1/2:ℂ)*x := by
+    unfold x y
+    simp_rw [combine_D,combine_atom]
+    rw [sum_sub_distrib,← mul_sum,← mul_sum]
+    push_cast
+    ring
+  rw [eq]
+  apply (norm_sub_le _ _).trans
+  rw [norm_mul,norm_mul]
+  norm_num
+  change ‖x‖ ≤ _ at es
+  change ‖y‖ ≤ _ at et
+  linarith only [es,et,mul_nonneg ha (sq_nonneg (1+log k)),mul_nonneg hb (sq_nonneg (1+log k))]
+
+theorem iff_of_fields (hf : IsContinuation L23 f) (hF : IsContinuation F23 F)
+    (hx : FieldFormula L23 f) (hy : FieldFormula F23 F) :
+    (noPole f F (1/2) ↔ PrefixBound) ∧ (PrefixBound ↔ SeriesBound) ∧
+    (SeriesBound ↔ ∃ q : ℕ, 1 < q ∧ Plus q) :=
+  iff_of_truncation hf hF (truncated_of_fields hx hy)
+
+#print axioms unit_bound
+#print axioms sharp_of_truncation
+#print axioms iff_of_truncation
+#print axioms enlarge
+#print axioms combine_D
+#print axioms combine_atom
+#print axioms truncated_of_fields
+#print axioms iff_of_fields
+end PrimeOrb.Continuous.Majorant
+

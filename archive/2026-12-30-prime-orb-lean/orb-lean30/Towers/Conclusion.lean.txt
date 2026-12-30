@@ -1,0 +1,86 @@
+
+namespace OrbTowers30.Jets
+open PowerSeries Filter Direct Realization ComplexFold
+open scoped Topology
+noncomputable section
+
+def normalizedRoot (c : ℂ) (D G : ℂ → ℂ) (t : ℂ) := 2 / regularClock c D G t
+
+structure Germ (a c : ℂ) (T D G : ℂ → ℂ) : Prop where
+  cne : c≠0
+  ad : AnalyticAt ℂ D 0
+  d0 : D 0=1
+  ag : AnalyticAt ℂ G 0
+  g0 : G 0=0
+  left : ∀ᶠ z in 𝓝 0, fold a T z=(z*D z)^2 ∧ G (z*D z)=z
+  right : ∀ᶠ t in 𝓝 0, G t * D (G t)=t ∧ fold a T (G t)=t^2 ∧ fold a T (G (-t))=t^2
+
+theorem canonical {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G) :
+    AnalyticAt ℂ (regularClock c D G) 0 ∧ regularClock c D G 0=2 ∧
+    AnalyticAt ℂ (normalizedRoot c D G) 0 ∧ normalizedRoot c D G 0=1 ∧
+    ∀ᶠ t in 𝓝 0, t≠0 →
+      (t*normalizedRoot c D G t)^2=invE c G t ∧
+      2/(t*normalizedRoot c D G t) = regularClock c D G t / t := by
+  have hi := h.right.mono fun _ e => e.1
+  have ac := (clock_identity D G h.ad h.ag h.g0 hi).1
+  have ar : AnalyticAt ℂ (regularClock c D G) 0 :=
+    (show AnalyticAt ℂ (clock D G) (argumentScale c*0) by simpa using ac).comp
+      (show AnalyticAt ℂ (fun t => argumentScale c*t) 0 from analyticAt_const.mul analyticAt_id)
+  have r0 : regularClock c D G 0=2 := by simp [regularClock,clock,h.g0,h.d0]; norm_num
+  have rn : regularClock c D G 0≠0 := by rw [r0]; norm_num
+  refine ⟨ar,r0,analyticAt_const.div ar rn,by simp [normalizedRoot,r0],?_⟩
+  filter_upwards [ar.continuousAt.eventually_ne rn,normalized c h.cne D G h.ag h.g0 hi]
+    with t hr he ht
+  let q := (lambda c G t)⁻¹-(lambda c G (-t))⁻¹
+  have e : regularClock c D G t = -2*Complex.I*t*q := he ht
+  have nq : q≠0 := by
+    intro hq
+    rw [e,hq,mul_zero] at hr
+    exact hr rfl
+  constructor
+  · change (t*(2/regularClock c D G t))^2 = -(q⁻¹^2)
+    rw [e,mul_pow,div_pow,mul_pow,mul_pow,mul_pow,Complex.I_sq]
+    field_simp
+    <;> ring
+  · unfold normalizedRoot
+    field_simp
+
+def coefficient (c : ℂ) (D G : ℂ → ℂ) (m : ℕ) :=
+  iteratedDeriv (2*m) (regularClock c D G) 0 / ((2*m).factorial:ℂ)
+
+/-- The same formal polynomial and rational series work at all orders,
+and agree with the normalized analytic clocks of both folds. -/
+theorem realized_111 (d₀ : ℂ) (hd : Complex.cos d₀=d₀) :
+    let s := Complex.sin d₀
+    let a := 1+s
+    ∃ (B : QP⟦X⟧) (R : ℚ⟦X⟧) (x T D G U V : ℂ → ℂ),
+    PolyClock B ∧ OrdinaryClock R ∧
+    AnalyticAt ℂ x 0 ∧ x 0=d₀ ∧ AnalyticAt ℂ T 0 ∧ T 0=0 ∧
+    (∀ᶠ z in 𝓝 0, x (a*z) = Complex.exp (a*z) * Complex.cos (x (a*z)) ∧
+        a*T z = x (a*z) * Complex.tan (x (a*z)) - s - a*z ∧
+        (1+z+T z)*deriv T z=(Complex.exp (2*a*z)-1)/a) ∧
+    Germ a a T D G ∧ Germ 2 1 ordinaryT U V ∧ ∀ m : ℕ, 1 ≤ m →
+    a^(2*m)*coefficient a D G m =
+       Polynomial.eval₂ (algebraMap ℚ ℂ) s (gamma B m) ∧
+    coefficient 1 U V m = algebraMap ℚ ℂ (gamma R m) ∧
+    (gamma B m).eval 1 = gamma R m ∧
+    ∃ M : ℕ, ∃ N : ZP, LeastDen (gamma B m) M N ∧
+      (gamma R m).den ∣ M ∧ M / (gamma R m).den = M.gcd (N.eval 1).natAbs ∧
+      multiplicity 2 M = d m ∧ multiplicity 2 (gamma R m).den = d m ∧
+      red N = Polynomial.X^m := by
+  obtain ⟨h0,ha⟩ := simple d₀ hd
+  obtain ⟨B,R,hb,hr,h⟩ := all_orders
+  obtain ⟨x,T,D,G,ax,xd,at0,ht,he,ad,d0,ag,g0,ed,eg,ac,ec⟩ :=
+    physical_coefficients d₀ hd h0 ha B hb
+  obtain ⟨U,V,au,u0,av,v0,eu,ev,ac',ec'⟩ := ordinary_coefficients R hr
+  refine ⟨B,R,x,T,D,G,U,V,hb,hr,ax,xd,at0,ht,he,
+    ⟨ha,ad,d0,ag,g0,ed,eg⟩,⟨one_ne_zero,au,u0,av,v0,eu,ev⟩,?_⟩
+  intro m hm
+  refine ⟨beta _ ha _ _ ac m _ (ec m),?_,h m hm⟩
+  simpa [coefficient] using beta 1 one_ne_zero _ _ ac' m _ (ec' m)
+
+#print axioms canonical
+#print axioms realized_111
+end
+end OrbTowers30.Jets
+

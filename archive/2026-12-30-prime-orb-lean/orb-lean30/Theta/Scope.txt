@@ -1,0 +1,8 @@
+## How the analytic transfer and integer sums connect
+
+Read the combined source in this order.
+
+1. `Quad.integrand` specifies the two 24-term real integrands using the enumerated forms, α and the scaled height. `Quad.panels` evaluates them at the 4,096 actual panel/node positions, collecting the j-th nodes before weighting. No nodes lie outside [0,4].
+2. `Quad.Close` is the outstanding column enclosure at scale 10²¹. The allowable discrepancy is 256 units per column. The integer arithmetic theorem `Quad.error_propagation` yields the weighted error bound for signed weights. `Quad.numerical_sound` clears positive denominators to turn the eight exact integer checks into real intervals.
+3. `Quad.Accurate` couples those column enclosures with the independent integral truncation error ≤10⁻¹² for the true 24-term interpolant. `Quad.to_input` combines the eight instances and two derivative bounds into the hypotheses accepted by `theta_transfer`. These statements do not assume a zero, an odd order, a Laurent coefficient, or exclusions of harmonics.
+4. `theta_transfer` uses `Reading` for the complex analytic identity and `Input` for the real samples. The residue conclusion is given as an analytic remainder identity near the point, valid off the point, with principal part −n/(s−s₀), 0 < n odd.

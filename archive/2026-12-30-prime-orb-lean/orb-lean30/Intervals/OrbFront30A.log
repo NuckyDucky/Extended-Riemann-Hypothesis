@@ -1,0 +1,36 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbFront30.lean:104:4: error: Tactic `apply` failed: could not unify the conclusion of `(dip_iff s).mp`
+  ¬BandExcess s.b s.m q s.H s.core 6 (derivedAverage K₀)
+with the goal
+  ¬BandExcess s.b s.m q s.H s.core (Module.finrank ℚ K₀) (derivedAverage K₀)
+
+Note: The full type of `(dip_iff s).mp` is
+  dip s (6 * ↑s.b / ↑s.m) → ¬BandExcess s.b s.m q s.H s.core 6 (derivedAverage K₀)
+
+q : ℕ
+hq : 1 < q
+h : ∀ (J : ℕ), 100000 ≤ J → test q J (original J)
+P : ScaleParams
+s : Scale q P
+low : dip s (original P.J s.b)
+⊢ ¬BandExcess s.b s.m q s.H s.core (Module.finrank ℚ K₀) (derivedAverage K₀)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Intervals\OrbFront30.lean:111:30: error: Application type mismatch: The argument
+  low
+has type
+  ¬BandExcess s.b s.m q s.H s.core (Module.finrank ℚ K₀) (derivedAverage K₀)
+but is expected to have type
+  ¬BandExcess s.b s.m q s.H s.core 6 (derivedAverage K₀)
+in the application
+  (dip_iff s).mpr low
+'PrimeOrb.Continuous.mean_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.interior_of_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.dip_of_front' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.dip_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.test_of_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.all_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.dip_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.all_exponents_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.reduced_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.converse_allJ' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Lean check failed

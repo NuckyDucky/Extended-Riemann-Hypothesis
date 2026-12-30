@@ -1,0 +1,126 @@
+
+noncomputable section
+namespace OrbProfile
+open Finset
+open scoped Classical
+set_option maxHeartbeats 1800000
+variable {M : ℕ}
+
+/-- A short interval hits at most one sample plus the interval length
+    times the reciprocal spacing. -/
+theorem short {u B : ℝ} (hu : 0 < u) (hb : 0 ≤ B) (t : Fin M → ℝ)
+    (S : Finset (Fin M)) (spacing : ∀ i ∈ S, ∀ j ∈ S, (i.val:ℝ) - j.val ≤ B*|t i - t j|)
+    (diam : ∀ i ∈ S, ∀ j ∈ S, |t i - t j| ≤ 1/u) :
+    (S.card:ℝ) ≤ 1+B/u := by
+  rcases S.eq_empty_or_nonempty with h|h
+  · rw [h,card_empty,Nat.cast_zero]; positivity
+  let a := S.min' h
+  have ma : a ∈ S := min'_mem S h
+  have bound (i) (hi : i ∈ S) : ((i.val:ℝ)-a.val) ≤ B/u :=
+    (spacing i hi a ma).trans ((mul_le_mul_of_nonneg_left (diam i hi a ma) hb).trans_eq (by ring))
+  have key (i) (hi : i ∈ S) : a.val ≤ i.val := min'_le S i hi
+  have cap : S.card ≤ (range (⌊B/u⌋₊+1)).card := by
+    apply card_le_card_of_injOn (fun i : Fin M => i.val - a.val)
+    · intro i hi
+      refine mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor ?_))
+      rw [Nat.cast_sub (key i hi)]
+      exact bound i hi
+    · intro i hi j hj he
+      have := key i hi
+      have := key j hj
+      exact Fin.ext (by dsimp at he; omega)
+  rw [card_range] at cap
+  exact (Nat.cast_le.mpr cap).trans (by push_cast; linarith [Nat.floor_le (by positivity : 0 ≤ B/u)])
+
+def shell (u a : ℝ) (t : Fin M → ℝ) (i : Fin M) := ⌊u*|a-t i|⌋₊
+
+theorem shell_size {u B : ℝ} (hu : 0 < u) (hb : 0 ≤ B) (t : Fin M → ℝ)
+    (S : Finset (Fin M)) (spacing : ∀ i ∈ S, ∀ j ∈ S, (i.val:ℝ) - j.val ≤ B*|t i - t j|)
+    (a : ℝ) (k : ℕ) :
+    ((S.filter (fun i => shell u a t i = k)).card:ℝ) ≤ 2*(1+B/u) := by
+  let A := S.filter (fun i => shell u a t i = k)
+  have mem (i) (hi : i ∈ A) : i ∈ S ∧ (k:ℝ) ≤ u*|a-t i| ∧ u*|a-t i| < k+1 := by
+    obtain ⟨h,e⟩ := mem_filter.mp hi
+    rw [← e]
+    exact ⟨h,Nat.floor_le (by positivity),Nat.lt_floor_add_one _⟩
+  have side (p : Fin M → Prop) [DecidablePred p]
+      (same : ∀ i j, p i → p j → (t i ≤ a ∧ t j ≤ a) ∨ (a ≤ t i ∧ a ≤ t j)) :
+      ((A.filter p).card:ℝ) ≤ 1+B/u := by
+    refine short hu hb t _ (fun i hi j hj =>
+      spacing i (mem i (mem_filter.mp hi).1).1 j (mem j (mem_filter.mp hj).1).1) ?_
+    intro i hi j hj
+    obtain ⟨ii,pi⟩ := mem_filter.mp hi
+    obtain ⟨jj,pj⟩ := mem_filter.mp hj
+    obtain ⟨_,li,ri⟩ := mem i ii
+    obtain ⟨_,lj,rj⟩ := mem j jj
+    rw [le_div_iff₀ hu,show |t i-t j|*u = |(t i-t j)*u| by rw [abs_mul,abs_of_pos hu],abs_le]
+    rcases same i j pi pj with ⟨x,y⟩|⟨x,y⟩
+    · rw [abs_of_nonneg (sub_nonneg.mpr x)] at li ri
+      rw [abs_of_nonneg (sub_nonneg.mpr y)] at lj rj
+      constructor <;> linarith
+    · rw [abs_of_nonpos (sub_nonpos.mpr x)] at li ri
+      rw [abs_of_nonpos (sub_nonpos.mpr y)] at lj rj
+      constructor <;> linarith
+  change (A.card:ℝ) ≤ _
+  have eq := card_filter_add_card_filter_not (s:=A) (fun i => t i ≤ a)
+  have e := congrArg (fun x : ℕ => (x:ℝ)) eq
+  rw [Nat.cast_add] at e
+  linarith [side (fun i => t i ≤ a) (fun i j hi hj => Or.inl ⟨hi,hj⟩),
+    side (fun i => ¬ t i ≤ a) (fun i j hi hj => Or.inr ⟨le_of_not_ge hi,le_of_not_ge hj⟩)]
+
+theorem layer (a : ℝ) {u : ℝ} (hu : 0 < u) (t : Fin M → ℝ)
+    (i : Fin M) {n : ℕ} (hn : 8 ≤ n) (hm : u^2 ≤ n) :
+    ‖H (a - t i)^n‖ ≤ 8192*(1/((shell u a t i:ℝ)+1)-1/((shell u a t i:ℝ)+2)) := by
+  let k := (shell u a t i:ℝ)
+  let m := n/4
+  have nn : 4*m ≤ n := by unfold m; omega
+  have lo : u^2 ≤ 8*(m:ℝ) := hm.trans (by exact_mod_cast (by unfold m; omega : n ≤ 8*m))
+  have kp : 0 ≤ k := by unfold k; positivity
+  have h : k ≤ u*|a-t i| := Nat.floor_le (by positivity)
+  have g := pow_le_pow_left₀ kp h 2
+  rw [mul_pow,sq_abs] at g
+  have v := g.trans (mul_le_mul_of_nonneg_right lo (sq_nonneg _))
+  refine (rational_decay _ nn).trans ?_
+  change _ ≤ 8192*(1/(k+1)-1/(k+2))
+  rw [show 1/(k+1)-1/(k+2) = 1/((k+1)*(k+2)) by field_simp; ring,
+    ← mul_div_assoc,mul_one,div_le_div_iff₀ (by positivity) (by positivity)]
+  have c : 0 ≤ (m:ℝ)*(a-t i)^2/256 := by positivity
+  nlinarith [sq_nonneg (k-1),sq_nonneg ((m:ℝ)*(a-t i)^2/256)]
+
+theorem sample_bound {u B : ℝ} (hu : 0 < u) (hb : 0 ≤ B) (t : Fin M → ℝ)
+    (S : Finset (Fin M)) (spacing : ∀ i ∈ S, ∀ j ∈ S, (i.val:ℝ) - j.val ≤ B*|t i - t j|)
+    (a : ℝ) (n : Fin M → ℕ) (hn : ∀ i, 8 ≤ n i) (hm : ∀ i, u^2 ≤ n i) :
+    ∑ i ∈ S, ‖H (a-t i)^(n i)‖ ≤ 16384*(1+B/u) := by
+  let L := S.sup (shell u a t)+1
+  have hl : ∀ i ∈ S, shell u a t i ∈ range L :=
+    fun i hi => mem_range.mpr (Nat.lt_succ_of_le (le_sup hi))
+  let w (k : ℕ) := 1/((k:ℝ)+1)
+  have dec (k : ℕ) : 0 ≤ w k - w (k+1) := by
+    unfold w; push_cast
+    exact sub_nonneg.mpr (one_div_le_one_div_of_le (by positivity) (by linarith))
+  rw [← sum_fiberwise_of_maps_to hl]
+  calc
+    _ ≤ ∑ k ∈ range L, (16384*(1+B/u))*(w k - w (k+1)) := by
+      refine sum_le_sum fun k _ => ?_
+      let X := S.filter (fun i => shell u a t i = k)
+      calc
+        _ ≤ ∑ _i ∈ X, 8192*(w k - w (k+1)) := by
+          refine sum_le_sum fun i hi => ?_
+          have g := layer a hu t i (hn i) (hm i)
+          rw [(mem_filter.mp hi).2] at g
+          simpa [w,show (2:ℝ) = 1+1 by norm_num,add_assoc] using g
+        _ ≤ _ := by
+          rw [sum_const,nsmul_eq_mul]
+          exact (mul_le_mul_of_nonneg_right (shell_size hu hb t S spacing a k)
+            (mul_nonneg (by norm_num : (0:ℝ) ≤ 8192) (dec k))).trans_eq (by ring)
+    _ ≤ _ := by
+      rw [← mul_sum,sum_range_sub']
+      apply mul_le_of_le_one_right (by positivity)
+      have : 0 ≤ w L := by unfold w; positivity
+      simpa [w] using (sub_le_self (w 0) this)
+#print axioms short
+#print axioms shell_size
+#print axioms layer
+#print axioms sample_bound
+end OrbProfile
+end

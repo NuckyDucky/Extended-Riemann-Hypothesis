@@ -1,0 +1,14 @@
+# Arithmetic interfaces used for Appendix B
+
+These references describe a possible integration with the earlier history. The analytic comparison in ThetaFull uses Mathlib and local definitions. It does not import those historical proofs.
+
+The historical sources below are relative to work/price-publish23/validation/dottie-score/dedekind-mixed-theta. See EarlierSHA.txt for source digests. The historical algebra must respect the factor two from the complex place.
+
+1. Discriminant23ThetaEnvelope.lean:13,15,48,291 specifies the same two forms (written with powers), decay parameter and centered lattice sum. At y ≥ 1 the summand for (m,n) ≠ (0,0) is exp(−αy) raised to Q(m,n). In the earlier branch the lattice sum includes both signs of a nonzero pair.
+2. DedekindDiscriminant23ThetaProfiles.lean:63–70 identifies the principal-class kernel with the first such lattice sum and either nonprincipal kernel with the second. The field symbol alpha in the class-pair constant calculation at line 58 equals one. It differs from Appendix B's α=2π/√23.
+3. DedekindDiscriminant23CompletedProduct.lean:24,33,50 proves integrability and equality of the individual Λ₀ to the integral of the class kernel times y^(w−1)+y^(−w), on y>1. Lines 76 and 80 give respectively the combinations J₀+2J₁ and J₀−J₁. Write these as T and H. The paper's two folded completions are (T−3/[w(1−w)])/2 and H/2 away from w=0,1. The historical character real-part integral is also recorded at DedekindDiscriminant23CharacterIntegral.lean:77.
+4. The vendored DedekindZetaZeroFree/LFunctions/Dedekind/GammaFactors.lean:11–14 uses |disc|^(w/2) Γℝ(w)^r₁ Γℂ(w)^r₂. For the quadratic field this becomes G=23^(w/2) Γℂ(w)=2 α^(−w) Γ(w). The equality of the sextic factor with G³ appears in the private lemma gamma_eq_base_cube at DedekindDiscriminant23CompletedProduct.lean:163. Mathlib's Gammaℂ includes a factor two.
+5. CompletedProduct:195 and 246 supply the continued identities for w(1−w) times the completed functions minus the indicated constant terms. Algebraically these correspond to w(1−w)G F=w(1−w)T−3 and w(1−w)G³ K=(w(1−w)T−3)H². Passing to uncompleted germs requires accounting for the historical meromorphic continuation definitions. The right-half-plane formulas on lines 141 and 151 are only for Re w>1.
+6. Discriminant23ClassLogDerivative.lean:26–48 defines the entire character function by reciprocal gamma times H and proves the Dirichlet-series equality in the same right half-plane. Its log-derivative HasSum at line 100 is on Re w>1. The right-half-plane derivative result alone gives no equality on the target vertical segment.
+
+All use in this branch is as a source comparison. A complete import needs evidence that the older library and its entire import order are available for the pinned toolchain, then a specialization equating all three functions and the two forms in Lean. Source matches and historical receipts are not this integration.

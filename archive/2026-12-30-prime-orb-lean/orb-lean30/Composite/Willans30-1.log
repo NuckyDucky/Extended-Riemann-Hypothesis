@@ -1,0 +1,62 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:48:6: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => ⌊Real.cos t ^ 2⌋₊ = if _a then 1 else 0
+Error: Application type mismatch: The argument
+  instDecidableOr
+has type
+  Decidable (j = 1 ∨ Nat.Prime j)
+but is expected to have type
+  Decidable _a
+in the application
+  @ite ℕ _a instDecidableOr
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+j : ℕ
+hj : 0 < j
+a : ℕ := (j - 1)! + 1
+t : ℝ := π * (↑a / ↑j)
+hp : 0 < ↑j
+hz : Real.sin t = 0 ↔ j ∣ a
+hw : j ∣ a ↔ j = 1 ∨ Nat.Prime j
+⊢ ⌊Real.cos t ^ 2⌋₊ = if j = 1 ∨ Nat.Prime j then 1 else 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:63:4: error: unsolved goals
+case succ.zero
+ih : 0 < 0 → ∑ j ∈ range 0, score (j + 1) = 1 + primeCounting 0
+hm : 0 < 0 + 1
+⊢ ¬Nat.Prime 0 ∧ ¬Nat.Prime 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:93:23: error: Function expected at
+  Nat.lt_two_pow_self
+but this term has type
+  ?m.186 < 2 ^ ?m.186
+
+Note: Expected a function because this term is being applied to the argument
+  (n + 1)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:99:39: error: Application type mismatch: The argument
+  LT.lt.le hn
+has type
+  0 ≤ (↑(n + 1))⁻¹
+but is expected to have type
+  0 ≤ (↑n + 1)⁻¹
+in the application
+  Real.one_le_rpow (h.mpr he) (LT.lt.le hn)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:99:45: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:77:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Willans30.lean:103:8: error: (kernel) unknown constant 'OrbWillans30.term'
+'OrbWillans30.detector' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWillans30.cumulative' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWillans30.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWillans30.term' does not depend on any axioms
+'OrbWillans30.willans' depends on axioms: [propext, Classical.choice, willans, Quot.sound]
+exit=1

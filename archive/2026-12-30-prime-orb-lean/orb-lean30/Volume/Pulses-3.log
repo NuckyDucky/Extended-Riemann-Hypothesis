@@ -1,0 +1,168 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'Orb30.Pulses.covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.finite_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.trace_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.observed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.support_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.observed_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.section18' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:217:98: error: No goals to be solved
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:301:65: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:301:65: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Orb30.Pulses.saw_step' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Pulses.rising' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.falling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.lambda_fall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.band_error' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:358:4: error: expected no space before
+'Orb30.Pulses.pointwise' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:439:7: error: failed to infer `have` declaration type
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:429:57: error: unsolved goals
+S : Finset ℕ
+X : ℕ
+hx : 23 < X
+hs : S ⊆ band X
+v : ℝ → ℝ
+hv : Continuous v
+hn : ∀ u ∈ window X, 0 ≤ v u
+hgood : ∀ p ∈ S, good p
+h1 : IntegrableOn (fun u => v u * |trace (A S) u|) (window X) volume
+h2 : IntegrableOn (fun u => v u * |trace (B S) u|) (window X) volume
+u : ℝ
+hu : u ∈ window X
+⊢ |((fun u => v u * |trace (A S) u|) - fun u => v u * |trace (B S) u|) u| ≤ 2 * log (2 * ↑X) * (v u * rexp (-u / 2))
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:438:30: warning: This simp argument is unused:
+  ← mul_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hn u hu)]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:438:40: warning: This simp argument is unused:
+  abs_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Real.norm_eq_abs, ← mul_sub, abs_of_nonneg (hn u hu)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:438:48: warning: This simp argument is unused:
+  abs_of_nonneg (hn u hu)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Real.norm_eq_abs, ← mul_sub, abs_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:452:19: warning: Possibly looping simp theorem: `show ∀ u : ℝ, -u / 2 = (-1 / 2) * u by intro u; ring`
+
+Hint: You can disable a simp theorem from the default simp set by passing `- theoremName` to `simp`.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:452:19: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+'Orb30.Pulses.total_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Pulses.ordinary_kernel' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Pulses.weighted_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.construction' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:517:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  W u * max ?m.141 ?m.142
+in the target expression
+  (fun x => W x * max (trace m x) 0) u = (fun x => max (g x) 0) u
+
+m : ℕ → ℤ
+X : ℕ
+hx : 23 < X
+hm : ∀ p ∈ band X, mark (m p)
+hz : ∀ p ∉ band X, m p = 0
+hg : ∀ p ∈ band X, good p
+g : ℝ → ℝ := fun u => ∑ p ∈ band X, ↑(m p) * pulse p u
+he : ∀ (u : ℝ), W u * trace m u = g u
+u : ℝ
+hu : u ∈ Set.Ioc (log ↑X) (log (4 * ↑X))
+⊢ (fun x => W x * max (trace m x) 0) u = (fun x => max (g x) 0) u
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:521:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  W u * max ?m.196 ?m.197
+in the target expression
+  (fun x => W x * max (-trace m x) 0) u = (fun x => max (-g x) 0) u
+
+m : ℕ → ℤ
+X : ℕ
+hx : 23 < X
+hm : ∀ p ∈ band X, mark (m p)
+hz : ∀ p ∉ band X, m p = 0
+hg : ∀ p ∈ band X, good p
+g : ℝ → ℝ := fun u => ∑ p ∈ band X, ↑(m p) * pulse p u
+he : ∀ (u : ℝ), W u * trace m u = g u
+hp : positive (window X) m = ∫ (u : ℝ) in window X, max (g u) 0
+u : ℝ
+hu : u ∈ Set.Ioc (log ↑X) (log (4 * ↑X))
+⊢ (fun x => W x * max (-trace m x) 0) u = (fun x => max (-g x) 0) u
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:558:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  W u * max ?m.316 ?m.317
+in the target expression
+  (fun x => W x * max (trace m x) 0) u = (fun x => max (W x * trace m x) 0) u
+
+m : ℕ → ℤ
+X : ℕ
+hx : 23 < X
+hz : ∀ p ∉ band X, m p = 0
+hg : ∀ p ∈ band X, good p
+hi : Integrable (fun u => W u * trace m u) volume
+hW : ∀ u ∈ window X, 0 ≤ W u
+u : ℝ
+hu : u ∈ Set.Ioc (log ↑X) (log (4 * ↑X))
+⊢ (fun x => W x * max (trace m x) 0) u = (fun x => max (W x * trace m x) 0) u
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:562:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  W u * max ?m.369 ?m.370
+in the target expression
+  (fun x => W x * max (-trace m x) 0) u = (fun x => max (-(W x * trace m x)) 0) u
+
+m : ℕ → ℤ
+X : ℕ
+hx : 23 < X
+hz : ∀ p ∉ band X, m p = 0
+hg : ∀ p ∈ band X, good p
+hi : Integrable (fun u => W u * trace m u) volume
+hW : ∀ u ∈ window X, 0 ≤ W u
+hp : positive (window X) m = ∫ (u : ℝ) in window X, max (W u * trace m u) 0
+u : ℝ
+hu : u ∈ Set.Ioc (log ↑X) (log (4 * ↑X))
+⊢ (fun x => W x * max (-trace m x) 0) u = (fun x => max (-(W x * trace m x)) 0) u
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:566:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  W u * |trace m u|
+in the target expression
+  (fun x => W x * |trace m x|) u = (fun x => max (W x * trace m x) 0 + max (-(W x * trace m x)) 0) u
+
+m : ℕ → ℤ
+X : ℕ
+hx : 23 < X
+hz : ∀ p ∉ band X, m p = 0
+hg : ∀ p ∈ band X, good p
+hi : Integrable (fun u => W u * trace m u) volume
+hW : ∀ u ∈ window X, 0 ≤ W u
+hp : positive (window X) m = ∫ (u : ℝ) in window X, max (W u * trace m u) 0
+hn : negative (window X) m = ∫ (u : ℝ) in window X, max (-(W u * trace m u)) 0
+u : ℝ
+hu : u ∈ Set.Ioc (log ↑X) (log (4 * ↑X))
+⊢ (fun x => W x * |trace m x|) u = (fun x => max (W x * trace m x) 0 + max (-(W x * trace m x)) 0) u
+'Orb30.Pulses.universal' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:634:24: error: Application type mismatch: The argument
+  LT.lt.le hb
+has type
+  |θratio i - 1| ≤ ε / 2
+but is expected to have type
+  0 ≤ ε / 2
+in the application
+  div_le_div₀ (LT.lt.le hb)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Pulses.lean:634:34: error: not a positivity goal
+'Orb30.Pulses.raw_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Pulses.price_limit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Pulses.all_even' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

@@ -1,0 +1,70 @@
+
+theorem geom_budget {r : ℝ} (rp : 0 ≤ r) (rh : r ≤ 1/2) (n : ℕ) :
+    (∑ i ∈ Finset.range n, r^(n-1-i)) ≤ 2 := by
+  induction n with
+  | zero => simp
+  | succ n h =>
+    rw [sum_range_succ]
+    have f : (∑ i ∈ Finset.range n, r^(n+1-1-i)) =
+        r * (∑ i ∈ Finset.range n, r^(n-1-i)) := by
+      rw [Finset.mul_sum]
+      refine sum_congr rfl fun i hi => ?_
+      have l := mem_range.mp hi
+      rw [show n+1-1-i = n-1-i+1 by omega,pow_succ',mul_comm]
+      <;> ring
+    rw [f,show n+1-1-n = 0 by omega,pow_zero]
+    linarith [mul_le_mul_of_nonneg_left h rp]
+
+theorem subadd (n : ℕ) (G : ℕ → Set ℝ) :
+    s.mass (⋃ i ∈ Finset.range n, G i) ≤ ∑ i ∈ Finset.range n, s.mass (G i) := by
+  unfold mass
+  rw [sum_comm (s:=Finset.range n)]
+  refine sum_le_sum fun p hp => ?_
+  have w := s.pos p hp
+  split
+  next h =>
+    obtain ⟨i,hi,m⟩ := mem_iUnion₂.mp h
+    exact le_trans (by rw [if_pos m]) (single_le_sum
+      (f:=fun j => if s.x p ∈ G j then s.w p else 0)
+      (fun j _ => by split <;> assumption <;> exact le_rfl) hi)
+  next => exact sum_nonneg fun i hi => by split <;> first | exact w | exact le_rfl
+
+/-- Addresses lost at the ends of shells form D. The other exceptional
+    sets are grouped by the two shell indices in the pair sieve. -/
+def Deletions (r M : ℝ) := ∀ l : ℕ, 2 ≤ l → l ≤ 2*s.n →
+    4*s.c*s.Z*exp ((l:ℝ)*s.W) ≤ (⌊log s.Z⌋₊:ℝ) →
+    ∃ E H D (G : ℕ → ℕ → Set ℝ), s.reg E H ∧ s.mass D ≤ M ∧
+      (∀ j < l, ∀ i < j, s.mass (G j i) ≤ M*r^(l-1-j)*r^(j-1-i)) ∧
+      ∀ h ∈ H, ∀ z ∈ Ico 0 ((l:ℝ)*s.W), z ∉ D →
+        (∀ j < l, ∀ i < j, z ∉ G j i) → z-h ∈ E
+
+theorem all_from_deletions {r M : ℝ} (rp : 0 ≤ r) (rh : r ≤ 1/2) (mp : 0 ≤ M)
+    (floor : s.B ≤ (⌊log s.Z⌋₊:ℝ)) (del : s.Deletions r M) : s.AllShells (5*M) := by
+  intro l lp ln fit
+  obtain ⟨E,H,D,G,g,dm,m,h⟩ := del l lp ln (fit.trans floor)
+  let A (j : ℕ) := ⋃ i ∈ Finset.range j, G j i
+  let S := ⋃ j ∈ Finset.range l, A j
+  refine ⟨E,H,D ∪ S,g,?_,?_⟩
+  · have b (j) (hj : j ∈ Finset.range l) : s.mass (A j) ≤ (2*M)*r^(l-1-j) := by
+      refine (s.subadd j (G j)).trans ((sum_le_sum (s:=Finset.range j)
+        fun i hi => m j (mem_range.mp hj) i (mem_range.mp hi)).trans ?_)
+      rw [← Finset.mul_sum]
+      linarith [mul_le_mul_of_nonneg_left (geom_budget rp rh j)
+        (by positivity : 0 ≤ M*r^(l-1-j))]
+    have a : s.mass S ≤ 4*M := by
+      refine (s.subadd l A).trans ((sum_le_sum b).trans ?_)
+      rw [← Finset.mul_sum]
+      linarith [mul_le_mul_of_nonneg_left (geom_budget rp rh l) mp]
+    refine le_trans (b:=s.mass D + s.mass S) ?_ (by linarith)
+    unfold mass
+    rw [← sum_add_distrib]
+    refine sum_le_sum fun p hp => ?_
+    simp only [mem_union]
+    have w := s.pos p hp
+    split_ifs <;> first | linarith | tauto
+  · intro u hu z hz ex
+    exact h u hu z hz (fun e => ex (.inl e)) fun j hj i hi e =>
+      ex (.inr (mem_iUnion₂.mpr ⟨j,mem_range.mpr hj,mem_iUnion₂.mpr ⟨i,mem_range.mpr hi,e⟩⟩))
+
+#print axioms geom_budget
+#print axioms all_from_deletions

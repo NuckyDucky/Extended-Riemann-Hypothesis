@@ -1,0 +1,154 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:67:37: warning: `MvPolynomial.coeff_add` has been deprecated: Use `AddMonoidAlgebra.coeff_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] (x y : AddMonoidAlgebra R M), (x + y).coeff = x.coeff + y.coeff
+instead of
+  ∀ {R : Type u} {σ : Type u_1} [inst : CommSemiring R] (m : σ →₀ ℕ) (p q : MvPolynomial σ R),
+    (p + q).coeff m = p.coeff m + q.coeff m
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_add` to `AddMonoidAlgebra.coeff_add x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:76:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:79:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:193:0: warning: automatically included section variable(s) unused in theorem `Orb30.bounded`:
+  [Fintype I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype I] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:213:19: warning: This simp argument is unused:
+  sum_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lift, Z]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:221:0: warning: automatically included section variable(s) unused in theorem `Orb30.row`:
+  [Fintype I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype I] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:262:42: warning: `Finsupp.zero_apply` has been deprecated: Use `zero_apply` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_1} {α : outParam (Type u_2)} {β : outParam (α → Type u_3)} {inst : DFunLike F α β}
+    {inst_1 : (a : α) → Zero (β a)} {inst_2 : Zero F} [self : IsZeroApply F] (x : α), 0 x = 0
+instead of
+  ∀ {α : Type u_1} {M : Type u_4} [inst : Zero M] {a : α}, 0 a = 0
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.zero_apply` to `zero_apply x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:280:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:285:13: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:295:13: warning: `Finsupp.finsetSum_apply` has been deprecated: Use `sum_apply` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_8} {α : Type u_9} {ι : Type u_10} {β : α → Type u_11} [inst : DFunLike F α β]
+    [inst_1 : (a : α) → AddCommMonoid (β a)] [inst_2 : AddCommMonoid F] [IsZeroApply F] [IsAddApply F] (s : Finset ι)
+    (f : ι → F) (x : α), (∑ i ∈ s, f i) x = ∑ i ∈ s, (f i) x
+instead of
+  ∀ {α : Type u_1} {ι : Type u_2} {N : Type u_10} [inst : AddCommMonoid N] (S : Finset ι) (f : ι → α →₀ N) (a : α),
+    (∑ i ∈ S, f i) a = ∑ i ∈ S, (f i) a
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.finsetSum_apply` to `sum_apply x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:295:2: error: `simp` made no progress
+'PrimeOrb.IntegerWalk.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.IntegerWalk.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.IntegerWalk.kill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.bound_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.vanishing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.detector' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.cofinal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.polycof' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:532:11: warning: `Finsupp.finsetSum_apply` has been deprecated: Use `sum_apply` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_8} {α : Type u_9} {ι : Type u_10} {β : α → Type u_11} [inst : DFunLike F α β]
+    [inst_1 : (a : α) → AddCommMonoid (β a)] [inst_2 : AddCommMonoid F] [IsZeroApply F] [IsAddApply F] (s : Finset ι)
+    (f : ι → F) (x : α), (∑ i ∈ s, f i) x = ∑ i ∈ s, (f i) x
+instead of
+  ∀ {α : Type u_1} {ι : Type u_2} {N : Type u_10} [inst : AddCommMonoid N] (S : Finset ι) (f : ι → α →₀ N) (a : α),
+    (∑ i ∈ S, f i) a = ∑ i ∈ S, (f i) a
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.finsetSum_apply` to `sum_apply x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:534:24: warning: This simp argument is unused:
+  Finsupp.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:547:30: warning: This simp argument is unused:
+  map_intCast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.of_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:556:28: warning: This simp argument is unused:
+  Ne.symm he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [coeff_monomial, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:570:25: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [coeff_monomial, Ne.symm he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:601:8: warning: This simp argument is unused:
+  eval₂Hom_X'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Orb30.Cut.exact_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.exact_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.specialize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.mixed_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:700:80: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:700:10: warning: Unused tactic linter: `exact
+  mul_le_mul (ht.2.2.1 _ _ _) (ht.2.2.2 _ _ _) (abs_nonneg _) (by decide)` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Determinant.lean:726:73: error: unsolved goals
+w : ℕ
+i j : Pair w
+⊢ (if i.1 = j.1 ∧ i.2 = j.2 then 1 else 0) = if i = j then 1 else 0
+'Orb30.Cut.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.span_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Cut.target_det' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Cut.vanish_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

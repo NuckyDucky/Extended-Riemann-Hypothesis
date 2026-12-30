@@ -1,0 +1,390 @@
+namespace OrbThetaEval
+open OrbThetaFull30
+set_option maxRecDepth 12000
+set_option maxHeartbeats 5000000
+
+theorem cols (xs : List (List ℕ)) (len : xs.length = 16)
+    (r : Bool) (t : ℕ) (ht : t ≤ 900000000)
+    (h0 : ok 0 t r (xs[0]?.getD []) = true)
+    (h1 : ok 1 t r (xs[1]?.getD []) = true)
+    (h2 : ok 2 t r (xs[2]?.getD []) = true)
+    (h3 : ok 3 t r (xs[3]?.getD []) = true)
+    (h4 : ok 4 t r (xs[4]?.getD []) = true)
+    (h5 : ok 5 t r (xs[5]?.getD []) = true)
+    (h6 : ok 6 t r (xs[6]?.getD []) = true)
+    (h7 : ok 7 t r (xs[7]?.getD []) = true)
+    (h8 : ok 8 t r (xs[8]?.getD []) = true)
+    (h9 : ok 9 t r (xs[9]?.getD []) = true)
+    (h10 : ok 10 t r (xs[10]?.getD []) = true)
+    (h11 : ok 11 t r (xs[11]?.getD []) = true)
+    (h12 : ok 12 t r (xs[12]?.getD []) = true)
+    (h13 : ok 13 t r (xs[13]?.getD []) = true)
+    (h14 : ok 14 t r (xs[14]?.getD []) = true)
+    (h15 : ok 15 t r (xs[15]?.getD []) = true)
+
+    : Quad.cells xs t (key r) := by
+  intro j hj
+  have hh : ok j t r (xs[j]?.getD []) = true := by
+    have hu : j < 16 := by omega
+    interval_cases j <;> assumption
+  rw [List.getElem?_eq_getElem hj] at hh
+  change ok j t r xs[j] = true at hh
+  rw [ok,Bool.and_eq_true,Nat.ble_eq] at hh
+  convert sweep_sound r ht j xs[j] hh.1 hh.2 using 1
+  funext k
+  rw [math_eq,X]
+  push_cast
+  rw [add_comm (j:ℝ)]
+
+#print axioms cols
+
+theorem line0 :
+    ok 0 287133975 true (Quad.gridFA[0]?.getD []) = true ∧
+    ok 0 287133975 false (Quad.gridDA[0]?.getD []) = true ∧
+    ok 0 287133995 true (Quad.gridFB[0]?.getD []) = true ∧
+    ok 0 287133995 false (Quad.gridDB[0]?.getD []) = true ∧
+    ok 0 574267970 true (Quad.gridFTwo[0]?.getD []) = true ∧
+    ok 0 574267970 false (Quad.gridDTwo[0]?.getD []) = true ∧
+    ok 0 861401955 true (Quad.gridFThree[0]?.getD []) = true ∧
+    ok 0 861401955 false (Quad.gridDThree[0]?.getD []) = true := by
+  have h : (ok 0 287133975 true (Quad.gridFA[0]?.getD []) &&
+    (ok 0 287133975 false (Quad.gridDA[0]?.getD []) &&
+    (ok 0 287133995 true (Quad.gridFB[0]?.getD []) &&
+    (ok 0 287133995 false (Quad.gridDB[0]?.getD []) &&
+    (ok 0 574267970 true (Quad.gridFTwo[0]?.getD []) &&
+    (ok 0 574267970 false (Quad.gridDTwo[0]?.getD []) &&
+    (ok 0 861401955 true (Quad.gridFThree[0]?.getD []) &&
+    (ok 0 861401955 false (Quad.gridDThree[0]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line0
+
+theorem line1 :
+    ok 1 287133975 true (Quad.gridFA[1]?.getD []) = true ∧
+    ok 1 287133975 false (Quad.gridDA[1]?.getD []) = true ∧
+    ok 1 287133995 true (Quad.gridFB[1]?.getD []) = true ∧
+    ok 1 287133995 false (Quad.gridDB[1]?.getD []) = true ∧
+    ok 1 574267970 true (Quad.gridFTwo[1]?.getD []) = true ∧
+    ok 1 574267970 false (Quad.gridDTwo[1]?.getD []) = true ∧
+    ok 1 861401955 true (Quad.gridFThree[1]?.getD []) = true ∧
+    ok 1 861401955 false (Quad.gridDThree[1]?.getD []) = true := by
+  have h : (ok 1 287133975 true (Quad.gridFA[1]?.getD []) &&
+    (ok 1 287133975 false (Quad.gridDA[1]?.getD []) &&
+    (ok 1 287133995 true (Quad.gridFB[1]?.getD []) &&
+    (ok 1 287133995 false (Quad.gridDB[1]?.getD []) &&
+    (ok 1 574267970 true (Quad.gridFTwo[1]?.getD []) &&
+    (ok 1 574267970 false (Quad.gridDTwo[1]?.getD []) &&
+    (ok 1 861401955 true (Quad.gridFThree[1]?.getD []) &&
+    (ok 1 861401955 false (Quad.gridDThree[1]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line1
+
+theorem line2 :
+    ok 2 287133975 true (Quad.gridFA[2]?.getD []) = true ∧
+    ok 2 287133975 false (Quad.gridDA[2]?.getD []) = true ∧
+    ok 2 287133995 true (Quad.gridFB[2]?.getD []) = true ∧
+    ok 2 287133995 false (Quad.gridDB[2]?.getD []) = true ∧
+    ok 2 574267970 true (Quad.gridFTwo[2]?.getD []) = true ∧
+    ok 2 574267970 false (Quad.gridDTwo[2]?.getD []) = true ∧
+    ok 2 861401955 true (Quad.gridFThree[2]?.getD []) = true ∧
+    ok 2 861401955 false (Quad.gridDThree[2]?.getD []) = true := by
+  have h : (ok 2 287133975 true (Quad.gridFA[2]?.getD []) &&
+    (ok 2 287133975 false (Quad.gridDA[2]?.getD []) &&
+    (ok 2 287133995 true (Quad.gridFB[2]?.getD []) &&
+    (ok 2 287133995 false (Quad.gridDB[2]?.getD []) &&
+    (ok 2 574267970 true (Quad.gridFTwo[2]?.getD []) &&
+    (ok 2 574267970 false (Quad.gridDTwo[2]?.getD []) &&
+    (ok 2 861401955 true (Quad.gridFThree[2]?.getD []) &&
+    (ok 2 861401955 false (Quad.gridDThree[2]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line2
+
+theorem line3 :
+    ok 3 287133975 true (Quad.gridFA[3]?.getD []) = true ∧
+    ok 3 287133975 false (Quad.gridDA[3]?.getD []) = true ∧
+    ok 3 287133995 true (Quad.gridFB[3]?.getD []) = true ∧
+    ok 3 287133995 false (Quad.gridDB[3]?.getD []) = true ∧
+    ok 3 574267970 true (Quad.gridFTwo[3]?.getD []) = true ∧
+    ok 3 574267970 false (Quad.gridDTwo[3]?.getD []) = true ∧
+    ok 3 861401955 true (Quad.gridFThree[3]?.getD []) = true ∧
+    ok 3 861401955 false (Quad.gridDThree[3]?.getD []) = true := by
+  have h : (ok 3 287133975 true (Quad.gridFA[3]?.getD []) &&
+    (ok 3 287133975 false (Quad.gridDA[3]?.getD []) &&
+    (ok 3 287133995 true (Quad.gridFB[3]?.getD []) &&
+    (ok 3 287133995 false (Quad.gridDB[3]?.getD []) &&
+    (ok 3 574267970 true (Quad.gridFTwo[3]?.getD []) &&
+    (ok 3 574267970 false (Quad.gridDTwo[3]?.getD []) &&
+    (ok 3 861401955 true (Quad.gridFThree[3]?.getD []) &&
+    (ok 3 861401955 false (Quad.gridDThree[3]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line3
+
+theorem line4 :
+    ok 4 287133975 true (Quad.gridFA[4]?.getD []) = true ∧
+    ok 4 287133975 false (Quad.gridDA[4]?.getD []) = true ∧
+    ok 4 287133995 true (Quad.gridFB[4]?.getD []) = true ∧
+    ok 4 287133995 false (Quad.gridDB[4]?.getD []) = true ∧
+    ok 4 574267970 true (Quad.gridFTwo[4]?.getD []) = true ∧
+    ok 4 574267970 false (Quad.gridDTwo[4]?.getD []) = true ∧
+    ok 4 861401955 true (Quad.gridFThree[4]?.getD []) = true ∧
+    ok 4 861401955 false (Quad.gridDThree[4]?.getD []) = true := by
+  have h : (ok 4 287133975 true (Quad.gridFA[4]?.getD []) &&
+    (ok 4 287133975 false (Quad.gridDA[4]?.getD []) &&
+    (ok 4 287133995 true (Quad.gridFB[4]?.getD []) &&
+    (ok 4 287133995 false (Quad.gridDB[4]?.getD []) &&
+    (ok 4 574267970 true (Quad.gridFTwo[4]?.getD []) &&
+    (ok 4 574267970 false (Quad.gridDTwo[4]?.getD []) &&
+    (ok 4 861401955 true (Quad.gridFThree[4]?.getD []) &&
+    (ok 4 861401955 false (Quad.gridDThree[4]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line4
+
+theorem line5 :
+    ok 5 287133975 true (Quad.gridFA[5]?.getD []) = true ∧
+    ok 5 287133975 false (Quad.gridDA[5]?.getD []) = true ∧
+    ok 5 287133995 true (Quad.gridFB[5]?.getD []) = true ∧
+    ok 5 287133995 false (Quad.gridDB[5]?.getD []) = true ∧
+    ok 5 574267970 true (Quad.gridFTwo[5]?.getD []) = true ∧
+    ok 5 574267970 false (Quad.gridDTwo[5]?.getD []) = true ∧
+    ok 5 861401955 true (Quad.gridFThree[5]?.getD []) = true ∧
+    ok 5 861401955 false (Quad.gridDThree[5]?.getD []) = true := by
+  have h : (ok 5 287133975 true (Quad.gridFA[5]?.getD []) &&
+    (ok 5 287133975 false (Quad.gridDA[5]?.getD []) &&
+    (ok 5 287133995 true (Quad.gridFB[5]?.getD []) &&
+    (ok 5 287133995 false (Quad.gridDB[5]?.getD []) &&
+    (ok 5 574267970 true (Quad.gridFTwo[5]?.getD []) &&
+    (ok 5 574267970 false (Quad.gridDTwo[5]?.getD []) &&
+    (ok 5 861401955 true (Quad.gridFThree[5]?.getD []) &&
+    (ok 5 861401955 false (Quad.gridDThree[5]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line5
+
+theorem line6 :
+    ok 6 287133975 true (Quad.gridFA[6]?.getD []) = true ∧
+    ok 6 287133975 false (Quad.gridDA[6]?.getD []) = true ∧
+    ok 6 287133995 true (Quad.gridFB[6]?.getD []) = true ∧
+    ok 6 287133995 false (Quad.gridDB[6]?.getD []) = true ∧
+    ok 6 574267970 true (Quad.gridFTwo[6]?.getD []) = true ∧
+    ok 6 574267970 false (Quad.gridDTwo[6]?.getD []) = true ∧
+    ok 6 861401955 true (Quad.gridFThree[6]?.getD []) = true ∧
+    ok 6 861401955 false (Quad.gridDThree[6]?.getD []) = true := by
+  have h : (ok 6 287133975 true (Quad.gridFA[6]?.getD []) &&
+    (ok 6 287133975 false (Quad.gridDA[6]?.getD []) &&
+    (ok 6 287133995 true (Quad.gridFB[6]?.getD []) &&
+    (ok 6 287133995 false (Quad.gridDB[6]?.getD []) &&
+    (ok 6 574267970 true (Quad.gridFTwo[6]?.getD []) &&
+    (ok 6 574267970 false (Quad.gridDTwo[6]?.getD []) &&
+    (ok 6 861401955 true (Quad.gridFThree[6]?.getD []) &&
+    (ok 6 861401955 false (Quad.gridDThree[6]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line6
+
+theorem line7 :
+    ok 7 287133975 true (Quad.gridFA[7]?.getD []) = true ∧
+    ok 7 287133975 false (Quad.gridDA[7]?.getD []) = true ∧
+    ok 7 287133995 true (Quad.gridFB[7]?.getD []) = true ∧
+    ok 7 287133995 false (Quad.gridDB[7]?.getD []) = true ∧
+    ok 7 574267970 true (Quad.gridFTwo[7]?.getD []) = true ∧
+    ok 7 574267970 false (Quad.gridDTwo[7]?.getD []) = true ∧
+    ok 7 861401955 true (Quad.gridFThree[7]?.getD []) = true ∧
+    ok 7 861401955 false (Quad.gridDThree[7]?.getD []) = true := by
+  have h : (ok 7 287133975 true (Quad.gridFA[7]?.getD []) &&
+    (ok 7 287133975 false (Quad.gridDA[7]?.getD []) &&
+    (ok 7 287133995 true (Quad.gridFB[7]?.getD []) &&
+    (ok 7 287133995 false (Quad.gridDB[7]?.getD []) &&
+    (ok 7 574267970 true (Quad.gridFTwo[7]?.getD []) &&
+    (ok 7 574267970 false (Quad.gridDTwo[7]?.getD []) &&
+    (ok 7 861401955 true (Quad.gridFThree[7]?.getD []) &&
+    (ok 7 861401955 false (Quad.gridDThree[7]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line7
+
+theorem line8 :
+    ok 8 287133975 true (Quad.gridFA[8]?.getD []) = true ∧
+    ok 8 287133975 false (Quad.gridDA[8]?.getD []) = true ∧
+    ok 8 287133995 true (Quad.gridFB[8]?.getD []) = true ∧
+    ok 8 287133995 false (Quad.gridDB[8]?.getD []) = true ∧
+    ok 8 574267970 true (Quad.gridFTwo[8]?.getD []) = true ∧
+    ok 8 574267970 false (Quad.gridDTwo[8]?.getD []) = true ∧
+    ok 8 861401955 true (Quad.gridFThree[8]?.getD []) = true ∧
+    ok 8 861401955 false (Quad.gridDThree[8]?.getD []) = true := by
+  have h : (ok 8 287133975 true (Quad.gridFA[8]?.getD []) &&
+    (ok 8 287133975 false (Quad.gridDA[8]?.getD []) &&
+    (ok 8 287133995 true (Quad.gridFB[8]?.getD []) &&
+    (ok 8 287133995 false (Quad.gridDB[8]?.getD []) &&
+    (ok 8 574267970 true (Quad.gridFTwo[8]?.getD []) &&
+    (ok 8 574267970 false (Quad.gridDTwo[8]?.getD []) &&
+    (ok 8 861401955 true (Quad.gridFThree[8]?.getD []) &&
+    (ok 8 861401955 false (Quad.gridDThree[8]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line8
+
+theorem line9 :
+    ok 9 287133975 true (Quad.gridFA[9]?.getD []) = true ∧
+    ok 9 287133975 false (Quad.gridDA[9]?.getD []) = true ∧
+    ok 9 287133995 true (Quad.gridFB[9]?.getD []) = true ∧
+    ok 9 287133995 false (Quad.gridDB[9]?.getD []) = true ∧
+    ok 9 574267970 true (Quad.gridFTwo[9]?.getD []) = true ∧
+    ok 9 574267970 false (Quad.gridDTwo[9]?.getD []) = true ∧
+    ok 9 861401955 true (Quad.gridFThree[9]?.getD []) = true ∧
+    ok 9 861401955 false (Quad.gridDThree[9]?.getD []) = true := by
+  have h : (ok 9 287133975 true (Quad.gridFA[9]?.getD []) &&
+    (ok 9 287133975 false (Quad.gridDA[9]?.getD []) &&
+    (ok 9 287133995 true (Quad.gridFB[9]?.getD []) &&
+    (ok 9 287133995 false (Quad.gridDB[9]?.getD []) &&
+    (ok 9 574267970 true (Quad.gridFTwo[9]?.getD []) &&
+    (ok 9 574267970 false (Quad.gridDTwo[9]?.getD []) &&
+    (ok 9 861401955 true (Quad.gridFThree[9]?.getD []) &&
+    (ok 9 861401955 false (Quad.gridDThree[9]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line9
+
+theorem line10 :
+    ok 10 287133975 true (Quad.gridFA[10]?.getD []) = true ∧
+    ok 10 287133975 false (Quad.gridDA[10]?.getD []) = true ∧
+    ok 10 287133995 true (Quad.gridFB[10]?.getD []) = true ∧
+    ok 10 287133995 false (Quad.gridDB[10]?.getD []) = true ∧
+    ok 10 574267970 true (Quad.gridFTwo[10]?.getD []) = true ∧
+    ok 10 574267970 false (Quad.gridDTwo[10]?.getD []) = true ∧
+    ok 10 861401955 true (Quad.gridFThree[10]?.getD []) = true ∧
+    ok 10 861401955 false (Quad.gridDThree[10]?.getD []) = true := by
+  have h : (ok 10 287133975 true (Quad.gridFA[10]?.getD []) &&
+    (ok 10 287133975 false (Quad.gridDA[10]?.getD []) &&
+    (ok 10 287133995 true (Quad.gridFB[10]?.getD []) &&
+    (ok 10 287133995 false (Quad.gridDB[10]?.getD []) &&
+    (ok 10 574267970 true (Quad.gridFTwo[10]?.getD []) &&
+    (ok 10 574267970 false (Quad.gridDTwo[10]?.getD []) &&
+    (ok 10 861401955 true (Quad.gridFThree[10]?.getD []) &&
+    (ok 10 861401955 false (Quad.gridDThree[10]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line10
+
+theorem line11 :
+    ok 11 287133975 true (Quad.gridFA[11]?.getD []) = true ∧
+    ok 11 287133975 false (Quad.gridDA[11]?.getD []) = true ∧
+    ok 11 287133995 true (Quad.gridFB[11]?.getD []) = true ∧
+    ok 11 287133995 false (Quad.gridDB[11]?.getD []) = true ∧
+    ok 11 574267970 true (Quad.gridFTwo[11]?.getD []) = true ∧
+    ok 11 574267970 false (Quad.gridDTwo[11]?.getD []) = true ∧
+    ok 11 861401955 true (Quad.gridFThree[11]?.getD []) = true ∧
+    ok 11 861401955 false (Quad.gridDThree[11]?.getD []) = true := by
+  have h : (ok 11 287133975 true (Quad.gridFA[11]?.getD []) &&
+    (ok 11 287133975 false (Quad.gridDA[11]?.getD []) &&
+    (ok 11 287133995 true (Quad.gridFB[11]?.getD []) &&
+    (ok 11 287133995 false (Quad.gridDB[11]?.getD []) &&
+    (ok 11 574267970 true (Quad.gridFTwo[11]?.getD []) &&
+    (ok 11 574267970 false (Quad.gridDTwo[11]?.getD []) &&
+    (ok 11 861401955 true (Quad.gridFThree[11]?.getD []) &&
+    (ok 11 861401955 false (Quad.gridDThree[11]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line11
+
+theorem line12 :
+    ok 12 287133975 true (Quad.gridFA[12]?.getD []) = true ∧
+    ok 12 287133975 false (Quad.gridDA[12]?.getD []) = true ∧
+    ok 12 287133995 true (Quad.gridFB[12]?.getD []) = true ∧
+    ok 12 287133995 false (Quad.gridDB[12]?.getD []) = true ∧
+    ok 12 574267970 true (Quad.gridFTwo[12]?.getD []) = true ∧
+    ok 12 574267970 false (Quad.gridDTwo[12]?.getD []) = true ∧
+    ok 12 861401955 true (Quad.gridFThree[12]?.getD []) = true ∧
+    ok 12 861401955 false (Quad.gridDThree[12]?.getD []) = true := by
+  have h : (ok 12 287133975 true (Quad.gridFA[12]?.getD []) &&
+    (ok 12 287133975 false (Quad.gridDA[12]?.getD []) &&
+    (ok 12 287133995 true (Quad.gridFB[12]?.getD []) &&
+    (ok 12 287133995 false (Quad.gridDB[12]?.getD []) &&
+    (ok 12 574267970 true (Quad.gridFTwo[12]?.getD []) &&
+    (ok 12 574267970 false (Quad.gridDTwo[12]?.getD []) &&
+    (ok 12 861401955 true (Quad.gridFThree[12]?.getD []) &&
+    (ok 12 861401955 false (Quad.gridDThree[12]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line12
+
+theorem line13 :
+    ok 13 287133975 true (Quad.gridFA[13]?.getD []) = true ∧
+    ok 13 287133975 false (Quad.gridDA[13]?.getD []) = true ∧
+    ok 13 287133995 true (Quad.gridFB[13]?.getD []) = true ∧
+    ok 13 287133995 false (Quad.gridDB[13]?.getD []) = true ∧
+    ok 13 574267970 true (Quad.gridFTwo[13]?.getD []) = true ∧
+    ok 13 574267970 false (Quad.gridDTwo[13]?.getD []) = true ∧
+    ok 13 861401955 true (Quad.gridFThree[13]?.getD []) = true ∧
+    ok 13 861401955 false (Quad.gridDThree[13]?.getD []) = true := by
+  have h : (ok 13 287133975 true (Quad.gridFA[13]?.getD []) &&
+    (ok 13 287133975 false (Quad.gridDA[13]?.getD []) &&
+    (ok 13 287133995 true (Quad.gridFB[13]?.getD []) &&
+    (ok 13 287133995 false (Quad.gridDB[13]?.getD []) &&
+    (ok 13 574267970 true (Quad.gridFTwo[13]?.getD []) &&
+    (ok 13 574267970 false (Quad.gridDTwo[13]?.getD []) &&
+    (ok 13 861401955 true (Quad.gridFThree[13]?.getD []) &&
+    (ok 13 861401955 false (Quad.gridDThree[13]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line13
+
+theorem line14 :
+    ok 14 287133975 true (Quad.gridFA[14]?.getD []) = true ∧
+    ok 14 287133975 false (Quad.gridDA[14]?.getD []) = true ∧
+    ok 14 287133995 true (Quad.gridFB[14]?.getD []) = true ∧
+    ok 14 287133995 false (Quad.gridDB[14]?.getD []) = true ∧
+    ok 14 574267970 true (Quad.gridFTwo[14]?.getD []) = true ∧
+    ok 14 574267970 false (Quad.gridDTwo[14]?.getD []) = true ∧
+    ok 14 861401955 true (Quad.gridFThree[14]?.getD []) = true ∧
+    ok 14 861401955 false (Quad.gridDThree[14]?.getD []) = true := by
+  have h : (ok 14 287133975 true (Quad.gridFA[14]?.getD []) &&
+    (ok 14 287133975 false (Quad.gridDA[14]?.getD []) &&
+    (ok 14 287133995 true (Quad.gridFB[14]?.getD []) &&
+    (ok 14 287133995 false (Quad.gridDB[14]?.getD []) &&
+    (ok 14 574267970 true (Quad.gridFTwo[14]?.getD []) &&
+    (ok 14 574267970 false (Quad.gridDTwo[14]?.getD []) &&
+    (ok 14 861401955 true (Quad.gridFThree[14]?.getD []) &&
+    (ok 14 861401955 false (Quad.gridDThree[14]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line14
+
+theorem line15 :
+    ok 15 287133975 true (Quad.gridFA[15]?.getD []) = true ∧
+    ok 15 287133975 false (Quad.gridDA[15]?.getD []) = true ∧
+    ok 15 287133995 true (Quad.gridFB[15]?.getD []) = true ∧
+    ok 15 287133995 false (Quad.gridDB[15]?.getD []) = true ∧
+    ok 15 574267970 true (Quad.gridFTwo[15]?.getD []) = true ∧
+    ok 15 574267970 false (Quad.gridDTwo[15]?.getD []) = true ∧
+    ok 15 861401955 true (Quad.gridFThree[15]?.getD []) = true ∧
+    ok 15 861401955 false (Quad.gridDThree[15]?.getD []) = true := by
+  have h : (ok 15 287133975 true (Quad.gridFA[15]?.getD []) &&
+    (ok 15 287133975 false (Quad.gridDA[15]?.getD []) &&
+    (ok 15 287133995 true (Quad.gridFB[15]?.getD []) &&
+    (ok 15 287133995 false (Quad.gridDB[15]?.getD []) &&
+    (ok 15 574267970 true (Quad.gridFTwo[15]?.getD []) &&
+    (ok 15 574267970 false (Quad.gridDTwo[15]?.getD []) &&
+    (ok 15 861401955 true (Quad.gridFThree[15]?.getD []) &&
+    (ok 15 861401955 false (Quad.gridDThree[15]?.getD []))))))))) = true := by decide +kernel
+  simp only [Bool.and_eq_true] at h
+  exact h
+#print axioms line15
+
+theorem certified : Cells where
+  fa := cols Quad.gridFA rfl true 287133975 (by decide) line0.1 line1.1 line2.1 line3.1 line4.1 line5.1 line6.1 line7.1 line8.1 line9.1 line10.1 line11.1 line12.1 line13.1 line14.1 line15.1
+  da := cols Quad.gridDA rfl false 287133975 (by decide) line0.2.1 line1.2.1 line2.2.1 line3.2.1 line4.2.1 line5.2.1 line6.2.1 line7.2.1 line8.2.1 line9.2.1 line10.2.1 line11.2.1 line12.2.1 line13.2.1 line14.2.1 line15.2.1
+  fb := cols Quad.gridFB rfl true 287133995 (by decide) line0.2.2.1 line1.2.2.1 line2.2.2.1 line3.2.2.1 line4.2.2.1 line5.2.2.1 line6.2.2.1 line7.2.2.1 line8.2.2.1 line9.2.2.1 line10.2.2.1 line11.2.2.1 line12.2.2.1 line13.2.2.1 line14.2.2.1 line15.2.2.1
+  db := cols Quad.gridDB rfl false 287133995 (by decide) line0.2.2.2.1 line1.2.2.2.1 line2.2.2.2.1 line3.2.2.2.1 line4.2.2.2.1 line5.2.2.2.1 line6.2.2.2.1 line7.2.2.2.1 line8.2.2.2.1 line9.2.2.2.1 line10.2.2.2.1 line11.2.2.2.1 line12.2.2.2.1 line13.2.2.2.1 line14.2.2.2.1 line15.2.2.2.1
+  ftwo := cols Quad.gridFTwo rfl true 574267970 (by decide) line0.2.2.2.2.1 line1.2.2.2.2.1 line2.2.2.2.2.1 line3.2.2.2.2.1 line4.2.2.2.2.1 line5.2.2.2.2.1 line6.2.2.2.2.1 line7.2.2.2.2.1 line8.2.2.2.2.1 line9.2.2.2.2.1 line10.2.2.2.2.1 line11.2.2.2.2.1 line12.2.2.2.2.1 line13.2.2.2.2.1 line14.2.2.2.2.1 line15.2.2.2.2.1
+  dtwo := cols Quad.gridDTwo rfl false 574267970 (by decide) line0.2.2.2.2.2.1 line1.2.2.2.2.2.1 line2.2.2.2.2.2.1 line3.2.2.2.2.2.1 line4.2.2.2.2.2.1 line5.2.2.2.2.2.1 line6.2.2.2.2.2.1 line7.2.2.2.2.2.1 line8.2.2.2.2.2.1 line9.2.2.2.2.2.1 line10.2.2.2.2.2.1 line11.2.2.2.2.2.1 line12.2.2.2.2.2.1 line13.2.2.2.2.2.1 line14.2.2.2.2.2.1 line15.2.2.2.2.2.1
+  fthree := cols Quad.gridFThree rfl true 861401955 (by decide) line0.2.2.2.2.2.2.1 line1.2.2.2.2.2.2.1 line2.2.2.2.2.2.2.1 line3.2.2.2.2.2.2.1 line4.2.2.2.2.2.2.1 line5.2.2.2.2.2.2.1 line6.2.2.2.2.2.2.1 line7.2.2.2.2.2.2.1 line8.2.2.2.2.2.2.1 line9.2.2.2.2.2.2.1 line10.2.2.2.2.2.2.1 line11.2.2.2.2.2.2.1 line12.2.2.2.2.2.2.1 line13.2.2.2.2.2.2.1 line14.2.2.2.2.2.2.1 line15.2.2.2.2.2.2.1
+  dthree := cols Quad.gridDThree rfl false 861401955 (by decide) line0.2.2.2.2.2.2.2 line1.2.2.2.2.2.2.2 line2.2.2.2.2.2.2.2 line3.2.2.2.2.2.2.2 line4.2.2.2.2.2.2.2 line5.2.2.2.2.2.2.2 line6.2.2.2.2.2.2.2 line7.2.2.2.2.2.2.2 line8.2.2.2.2.2.2.2 line9.2.2.2.2.2.2.2 line10.2.2.2.2.2.2.2 line11.2.2.2.2.2.2.2 line12.2.2.2.2.2.2.2 line13.2.2.2.2.2.2.2 line14.2.2.2.2.2.2.2 line15.2.2.2.2.2.2.2
+
+theorem nodes : Nodes := certified.nodes
+#print axioms certified
+#print axioms nodes
+end OrbThetaEval

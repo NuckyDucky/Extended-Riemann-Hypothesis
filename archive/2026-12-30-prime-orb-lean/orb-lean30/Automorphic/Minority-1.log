@@ -1,0 +1,197 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbRows.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRows.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRows.pairedRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.minority_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.odd_atZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.independence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbRowsAux.balanced_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:530:28: error: Goal was closed before the tactic could be applied at ⊢
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:530:28: error: Goal was closed before the tactic could be applied at ⊢
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:538:64: error: Type mismatch
+  rfl
+has type
+  ?m.85 = ?m.85
+but is expected to have type
+  tr s atOrigin = trace (OrbRowsAux.order U (-U) s)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:562:10: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => Polynomial.map red 2 = 0
+Error: Application type mismatch: The argument
+  Nat.fact_prime_two
+has type
+  Fact (Nat.Prime 2)
+but is expected to have type
+  Fact (Nat.Prime _a)
+in the application
+  @ZMod.instField _a ⋯
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+⊢ Polynomial.map red 2 = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:566:29: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => Polynomial.map red 2 = 0
+Error: Application type mismatch: The argument
+  Nat.fact_prime_two
+has type
+  Fact (Nat.Prime 2)
+but is expected to have type
+  Fact (Nat.Prime _a)
+in the application
+  @ZMod.instField _a ⋯
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+case zero
+⊢ Polynomial.map red 2 = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:612:38: error: Application type mismatch: The argument
+  Shape.add hp hp
+has type
+  Shape n (p + p)
+but is expected to have type
+  Shape n (2 * p)
+in the application
+  Shape.add (Shape.neg ?m.327) (Shape.add hp hp)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:614:6: error: Type mismatch: The rewritten hypothesis
+  hh
+has type
+  Shape n (D ^ j * luc (n - 2 * j))
+but is expected to have type
+  Shape n (D ^ j * luc (n - (j + j)))
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:619:12: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => Polynomial.map red 2 = 0
+Error: Application type mismatch: The argument
+  Nat.fact_prime_two
+has type
+  Fact (Nat.Prime 2)
+but is expected to have type
+  Fact (Nat.Prime _a)
+in the application
+  @ZMod.instField _a ⋯
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+s : List Bool
+n j : ℕ
+hn : 0 < n
+hl : s.length = n
+hj : min (List.count true s) (List.count false s) = j
+hc : List.count true s + List.count false s = n
+p : P
+hp : Shape n p
+h : ∀ (x : Frame), -tr s x - tr s (swap x) = (val x) (-(D ^ j * luc (n - 2 * j)) + 2 * p)
+he : ¬2 * j = n
+q : P := -(D ^ j * luc (n - 2 * j)) + 2 * p
+hq : Shape n q
+⊢ Polynomial.map red 2 = 0
+'OrbRows.normalize' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:641:55: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  d ≥ 0
+  d + 2*e ≥ 0
+  c - e ≥ 0
+  -1 ≤ 2*c - d - 2*e ≤ 0
+  b - c ≤ 0
+  b - c + e ≥ 1
+  2*b - 2*c + d + 2*e ≥ 0
+where
+ b := ↑k / 2
+ c := ↑n / 2
+ d := ↑(n - 2 * ↑⟨(n - k) / 2, ⋯⟩)
+ e := ↑↑⟨(n - k) / 2, ⋯⟩
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:659:16: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  b ≥ 0
+  b ≥ 0
+where
+ b := ↑n / 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:659:16: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 1
+  b ≥ 0
+  b ≥ 0
+  b - c ≥ 0
+where
+ b := ↑n / 2
+ c := ↑↑i
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:659:16: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 1
+  c ≥ 1
+  c - d ≤ 0
+  b ≥ 0
+  b - c ≥ 0
+  b - d ≥ 0
+where
+ b := ↑n / 2
+ c := ↑↑j
+ d := ↑↑i
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:659:16: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≤ 0
+  c - d ≤ 0
+  b ≥ 0
+  b - c ≥ 0
+  b - d ≤ 0
+  b - d ≤ 0
+where
+ b := ↑↑i
+ c := ↑↑j
+ d := ↑n / 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:671:39: error: unsolved goals
+case isTrue
+n : ℕ
+p : Idx n → P
+ht : ∀ (i : Idx n), Test (index n ↑i) (p i)
+hi : LinearIndependent ℚ fun i => rational (p i)
+c : Idx n → ℚ := fun i => if 2 * ↑i = n then 2 else 1
+hc : ∀ (i : Idx n), IsRightRegular (c i)
+i : Idx n
+h✝ : 2 * ↑i = n
+⊢ ¬2 * ↑i = n → Polynomial.map (Int.castRingHom ℚ) (p i) = 0
+
+case isFalse
+n : ℕ
+p : Idx n → P
+ht : ∀ (i : Idx n), Test (index n ↑i) (p i)
+hi : LinearIndependent ℚ fun i => rational (p i)
+c : Idx n → ℚ := fun i => if 2 * ↑i = n then 2 else 1
+hc : ∀ (i : Idx n), IsRightRegular (c i)
+i : Idx n
+h✝ : ¬2 * ↑i = n
+⊢ 2 * ↑i = n → Polynomial.map (Int.castRingHom ℚ) (p i) = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:673:22: warning: This simp argument is unused:
+  Pi.smul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [scaled, c, rational]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:687:2: error: failed to synthesize
+  FiniteDimensional ℚ ↥(span ℚ (Set.range (powers n)))
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'OrbRows.basis' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:829:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Minority.lean:829:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'OrbWhite.parseval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWhite.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWhite.white' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWhite.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTowerRate.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

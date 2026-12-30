@@ -1,0 +1,90 @@
+namespace PrimeOrb.Mesh30
+open MeasureTheory Real Finset
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.TurnMean PrimeOrb.Trim30
+open scoped Classical
+set_option maxHeartbeats 1700000
+set_option maxRecDepth 7600
+
+/-- Count nonnegative deficits instead of invoking almost-everywhere uniqueness.
+Coverage supplies one lift for each residue, and extra copies only add cost. -/
+theorem upper {q : ℕ} (q1 : 1 < (q:ℝ)) (R : ℝ)
+    (L : Band) (fund : L.Fundamental q) (slab : logs L ⊆ Set.Icc (-R) R)
+    (g u : ℝ → ℝ) (W : ℝ) (cap : ∀ x ∈ logs L, g x ≤ W)
+    (gi : IntegrableOn g (logs L)) (ui : IntegrableOn u (Set.Ioc 0 (log q)))
+    (best : ∀ x ∈ Set.Ioc 0 (log q), ∀ k : ℤ, x+k*log q ∈ Set.Icc (-R) R →
+      g (x+k*log q) ≤ u x) :
+    (∫ x in logs L, g x) ≤ (∫ x in Set.Ioc 0 (log q), u x) := by
+  let Q := log q
+  have qp : 0 < Q := log_pos q1
+  let D := (logs L).indicator (fun x => W-g x)
+  have di : Integrable D :=
+    (integrable_indicator_iff (logs_measurable L)).mpr
+      ((integrableOn_const (C := W) (finite_logs L)).sub gi)
+  have dp (x) : 0 ≤ D x := by
+    unfold D
+    by_cases hx : x ∈ logs L
+    · rw [Set.indicator_of_mem hx]; exact sub_nonneg.mpr (cap x hx)
+    · rw [Set.indicator_of_notMem hx]
+  let K := Finset.Icc ⌊(-R-Q)/Q⌋ ⌈R/Q⌉
+  let I := fun k : ℤ => Set.Ioc (0+k*Q) (Q+k*Q)
+  have dis : (K : Set ℤ).PairwiseDisjoint I := by
+    intro k _ j _ ne
+    apply Set.disjoint_left.mpr
+    intro x hx hy
+    have h (a b : ℤ) (lt : a < b) : Q + a*Q ≤ 0 + b*Q := by
+      have ord : (a:ℝ)+1 ≤ b := by exact_mod_cast (show a+1 ≤ b by omega)
+      linarith only [mul_le_mul_of_nonneg_right ord qp.le]
+    rcases lt_or_gt_of_ne ne with lt|lt
+    · exact hy.1.not_ge (hx.2.trans (h k j lt))
+    · exact hx.1.not_ge (hy.2.trans (h j k lt))
+  have it (k : ℤ) : IntegrableOn (fun x => D (x+k*Q)) (Set.Ioc 0 Q) := by
+    apply (intervalIntegrable_iff_integrableOn_Ioc_of_le qp.le).mp
+    exact (IntervalIntegrable.comp_add_right_iff (f := D) (c := (k:ℝ)*Q)).mpr
+      (di.intervalIntegrable _ _)
+  obtain ⟨cover,len⟩ := fund
+  have point (x) (hx : x ∈ Set.Ioc 0 Q) : W-u x ≤ ∑ k ∈ K, D (x+k*Q) := by
+    obtain ⟨k,hk⟩ := cover _ (exp_pos x)
+    have qq := zero_lt_one.trans q1
+    have mem : x + k*Q ∈ logs L := by
+      change exp (x + k*log q) ∈ L.carrier
+      rw [exp_add,← log_zpow,exp_log (zpow_pos qq _)]
+      exact hk
+    obtain ⟨a,b⟩ := slab mem
+    have kk : k ∈ K := by
+      apply Finset.mem_Icc.mpr
+      constructor
+      · have low : (-R-Q)/Q ≤ (k:ℝ) := (div_le_iff₀ qp).mpr (by linarith [hx.2])
+        exact_mod_cast ((Int.floor_le _).trans low)
+      · have high : (k:ℝ) ≤ R/Q := (le_div_iff₀ qp).mpr (by linarith [hx.1])
+        exact_mod_cast (high.trans (Int.le_ceil _))
+    refine le_trans ?_ (Finset.single_le_sum (f := fun j : ℤ => D (x+j*Q))
+      (fun j _ => dp _) kk)
+    unfold D
+    rw [Set.indicator_of_mem mem]
+    exact sub_le_sub_left (best x hx k (slab mem)) _
+  have h := setIntegral_mono_on
+    ((integrableOn_const (C := W) (by simp : volume (Set.Ioc 0 Q) ≠ ⊤)).sub ui)
+    (integrable_finsetSum K (fun k _ => it k)) measurableSet_Ioc point
+  have full : (∫ x in ⋃ k ∈ K, I k, D x) ≤ ∫ x, D x :=
+    setIntegral_le_integral di (Filter.Eventually.of_forall dp)
+  rw [integral_biUnion_finset K (fun k _ => show MeasurableSet (I k) from measurableSet_Ioc)
+        dis (fun _ _ => di.integrableOn)] at full
+  have shift (k : ℤ) : (∫ x in Set.Ioc 0 Q, D (x+k*Q)) = ∫ y in I k, D y := by
+    rw [← intervalIntegral.integral_of_le qp.le,intervalIntegral.integral_comp_add_right,
+      intervalIntegral.integral_of_le (show 0+k*Q ≤ Q+k*Q by linarith)]
+  change (∫ x in Set.Ioc 0 Q, W-u x) ≤ ∫ x in Set.Ioc 0 Q, ∑ k ∈ K, D (x+k*Q) at h
+  rw [integral_finsetSum K (fun k _ => it k)] at h
+  simp_rw [shift] at h
+  have final := h.trans full
+  unfold D at final
+  rw [integral_indicator (logs_measurable L),
+      integral_sub (integrableOn_const (C := W) (by simp : volume (Set.Ioc 0 Q) ≠ ⊤)) ui,
+      integral_sub (integrableOn_const (C := W) (finite_logs L)) gi,
+      setIntegral_const,setIntegral_const,smul_eq_mul,smul_eq_mul,
+      Real.volume_real_Ioc_of_le qp.le,real_logs,len,sub_zero] at final
+  dsimp [Q] at final
+  linarith only [final]
+#print axioms upper
+end PrimeOrb.Mesh30

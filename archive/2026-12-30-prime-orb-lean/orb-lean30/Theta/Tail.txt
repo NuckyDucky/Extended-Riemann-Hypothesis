@@ -1,0 +1,36 @@
+
+namespace OrbTheta30
+open Real Set MeasureTheory
+
+theorem log_weight {y : ℝ} (hy : 1 ≤ y) : log y / √y ≤ 2 / exp 1 := by
+  have h : 0 < y := by linarith
+  have hp : 0 < √y := by positivity
+  have hq := Real.log_le_sub_one_of_pos (div_pos hp (Real.exp_pos 1))
+  rw [Real.log_div hp.ne' (Real.exp_pos 1).ne', Real.log_exp, Real.log_sqrt h.le] at hq
+  field_simp at hq ⊢
+  linarith
+
+/-- Absolute envelope after y = exp x. Set (m,u) to (25,1),
+(1,exp 4) and (1,1) for the two tails and the motion estimate. -/
+theorem envelope_integrals {u : ℝ} (hu : 0 < u) {m : ℕ} (hm : 0 < m) :
+    HasSum (fun k : ℕ => 2*((m:ℝ)+k) *
+      ∫ y in Ioi u, exp ((-alpha*((m:ℝ)+k))*y))
+      (2/alpha * (exp ((-alpha*m)*u)/(1-exp (-alpha*u)))) := by
+  have ha : 0 < alpha := by linarith [alpha_gt]
+  have hr : exp (-alpha*u) < 1 :=
+    Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos ha) hu)
+  have hs := (hasSum_geometric_of_lt_one (Real.exp_pos _).le hr).mul_left
+    (2/alpha * exp ((-alpha*m)*u))
+  rw [div_eq_mul_inv (exp _) _, ← mul_assoc]
+  refine hs.congr_fun fun k => ?_
+  have hk : 0 < (m:ℝ)+k := by positivity
+  rw [integral_exp_mul_Ioi (mul_neg_of_neg_of_pos (neg_neg_of_pos ha) hk),
+    ← Real.exp_mul_natCast, mul_assoc (2/alpha) (exp _) (exp _), ← Real.exp_add,
+    show -alpha * m * u + -alpha * u * k = -alpha * ((m:ℝ)+k) * u by ring]
+  field_simp
+  <;> ring
+
+#print axioms log_weight
+#print axioms envelope_integrals
+end OrbTheta30
+

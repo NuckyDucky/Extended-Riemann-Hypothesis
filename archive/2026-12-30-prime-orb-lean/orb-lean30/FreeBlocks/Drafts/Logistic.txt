@@ -1,0 +1,105 @@
+
+noncomputable section
+namespace OrbFree
+open OrbJoint Finset
+open scoped Classical
+set_option maxHeartbeats 1300000
+
+def logit {M : ℕ} (i : Fin M) := Real.log (mid i / (1-mid i))
+theorem invert {M : ℕ} (i : Fin M) : logistic (logit i) = mid i := by
+  have pos : 0 < M := Nat.zero_lt_of_lt i.isLt
+  have h : (0:ℝ) < mid i := by unfold mid; positivity
+  have l : mid i < 1 := by
+    rw [mid,div_lt_iff₀ (by positivity : 0 < (M:ℝ))]
+    linarith [show (i.val:ℝ)+1 ≤ M by exact_mod_cast i.isLt]
+  have e : 0 < 1-mid i := by linarith
+  rw [logistic,logit,Real.exp_neg,Real.exp_log (by positivity)]
+  field_simp
+  <;> ring
+
+def weight (a : ℝ) := Real.exp (-a) / (2*(1+Real.exp (-a))^2)
+
+theorem increment (a h : ℝ) (hh : 0 < h) (ht : h ≤ 1) :
+    weight a*h ≤ logistic (a+h) - logistic a := by
+  have ha : 0 < Real.exp (-a) := Real.exp_pos _
+  have ht' : Real.exp (-h) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have he := (decay hh).1
+  rw [min_eq_right ht] at he
+  let r := Real.exp (-a)
+  let s := Real.exp (-h)
+  have sr : 0 < r := ha
+  have ss : 0 < s := Real.exp_pos _
+  have g : h/2 ≤ 1-s := he
+  have less : 1+r*s ≤ 1+r := by nlinarith [show s ≤ 1 from ht']
+  unfold weight logistic
+  rw [neg_add,Real.exp_add]
+  change r/(2*(1+r)^2)*h ≤ 1/(1+r*s)-1/(1+r)
+  calc
+    _ = r*(h/2)/((1+r)*(1+r)) := by ring
+    _ ≤ r*(1-s)/((1+r*s)*(1+r)) :=
+      div_le_div₀ (mul_le_mul_of_nonneg_left g sr.le)
+        (by have : 0 ≤ 1-s := by linarith; positivity)
+        (mul_le_mul_of_nonneg_right less (by positivity)) (by positivity)
+    _ = _ := by field_simp; ring
+
+theorem logistic_count {M : ℕ} (a : ℝ) (hM : 0 < M) :
+    weight a*Real.sqrt M ≤
+      ((univ.filter (fun i : Fin M => a ≤ logit i ∧ logit i ≤ a+1/Real.sqrt M)).card:ℝ)+2 := by
+  have hu : 1 ≤ Real.sqrt M := Real.one_le_sqrt.mpr (by exact_mod_cast hM)
+  have hu0 : 0 < Real.sqrt M := by linarith
+  have le : ∀ x, logistic x ≤ 1 := fun x =>
+    div_le_self zero_le_one (by linarith [Real.exp_pos (-x)])
+  have h := hit_count hM logit logistic logStrict.monotone invert
+    (show 0 ≤ logistic a by unfold logistic; positivity) (le (a+1/Real.sqrt M))
+  refine le_trans ?_ h
+  have eq : weight a*Real.sqrt M = M*(weight a*(1/Real.sqrt M)) := by
+    field_simp
+    nlinarith [congrArg (fun x => weight a*x) (Real.sq_sqrt (Nat.cast_nonneg (α:=ℝ) M))]
+  rw [eq]
+  exact mul_le_mul_of_nonneg_left (increment a _ (by positivity) (div_le_self zero_le_one hu))
+    (by positivity)
+
+/-- Uniform in all natural budgets. For fixed B and ordinate a the threshold
+    is independent of the readings and of the budget. -/
+theorem logistic_block {M : ℕ} {d : Fin M → ℂ} {B a : ℝ} (hM : 0 < M) (hb : 1 ≤ B)
+    (large : 2 ≤ Real.sqrt M / B) (hw : 2 ≤ B * weight a)
+    (h1 : ∑ i, ‖d i‖ ≤ B*Real.sqrt M)
+    (h2 : ∑ i, ‖d i‖^2 ≤ B*Real.sqrt M)
+    (strong : ∀ i : Fin M, |logit i - a| ≤ 1/Real.sqrt M → 1 ≤ B*‖d i‖)
+    (K : ℕ) :
+    rate M K / (8*(B^2)^3*(1+charge (|a|+1))) ≤ Q logit d K ∧
+      Q logit d K ≤ 6*((B^2)^2+B^2)*rate M K := by
+  let X := univ.filter (fun i : Fin M => a ≤ logit i ∧ logit i ≤ a+1/Real.sqrt M)
+  have bp : 0 < B := by linarith
+  have hu : 1 ≤ Real.sqrt M := Real.one_le_sqrt.mpr (by exact_mod_cast hM)
+  have close (i : Fin M) (hi : i ∈ X) : |logit i-a| ≤ 1/Real.sqrt M := by
+    have ht := (mem_filter.mp hi).2
+    rw [abs_of_nonneg (sub_nonneg.mpr ht.1)]
+    linarith [ht.2]
+  have ct : (X.card:ℝ) ≤ B*∑ i ∈ X, ‖d i‖ := by
+    rw [mul_sum]
+    simpa using sum_le_sum (s:=X) fun i hi => strong i (close i hi)
+  have hh : (X.card:ℝ) ≤ B^2 * Real.sqrt M := by
+    rw [sq,mul_assoc]
+    exact ct.trans (mul_le_mul_of_nonneg_left
+      ((sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => norm_nonneg _)).trans h1) bp.le)
+  have hd : Real.sqrt M ≤ B^2*∑ i ∈ X, ‖d i‖ := by
+    have H : weight a * Real.sqrt M ≤ (X.card:ℝ)+2 := logistic_count a hM
+    have g := (le_div_iff₀ bp).mp large
+    have ub : Real.sqrt M ≤ B*(X.card:ℝ) := by
+      linarith [mul_le_mul_of_nonneg_right hw (Real.sqrt_nonneg M),mul_le_mul_of_nonneg_left H bp.le]
+    rw [sq,mul_assoc]
+    exact ub.trans (mul_le_mul_of_nonneg_left ct bp.le)
+  have mono := mul_le_mul_of_nonneg_right (show B ≤ B^2 by nlinarith) (Real.sqrt_nonneg M)
+  refine block hM (by nlinarith : 1 ≤ B^2) (h1.trans mono) (h2.trans mono) X hh hd ?_ K
+  intro i hi
+  have g := (close i hi).trans (div_le_self zero_le_one hu)
+  have j := abs_add_le (logit i-a) a
+  rw [sub_add_cancel] at j
+  linarith
+
+#print axioms invert
+#print axioms logistic_count
+#print axioms logistic_block
+end OrbFree
+end

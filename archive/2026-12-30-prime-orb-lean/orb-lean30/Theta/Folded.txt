@@ -1,0 +1,64 @@
+
+namespace OrbTheta30
+open Real Set MeasureTheory
+noncomputable section
+
+/-- A folded theta tail in the y variable. The choice w(y)=cos(t log y)/√y
+bounds a reading, and w(y)=−sin(t log y) log y/√y controls the
+derivative integrand. -/
+def foldedTail (c : ℕ → ℝ) (w : ℝ → ℝ) (u : ℝ) (m : ℕ) :=
+  ∫ y in Ioi u, ∑' k : ℕ,
+    w y * c (m+k) * exp ((-alpha * ((m:ℝ)+k))*y)
+
+theorem folded_bound {c : ℕ → ℝ} {w : ℝ → ℝ} {u : ℝ} {m : ℕ}
+    (hu : 0 < u) (hm : 0 < m) (hw : Measurable w)
+    (hb : ∀ y ∈ Ioi u, |w y| ≤ 1)
+    (hc : ∀ n ≥ m, |c n| ≤ 2*n) :
+    |foldedTail c w u m| ≤ 2/alpha * (exp ((-alpha*m)*u)/(1-exp (-alpha*u))) := by
+  let μ := volume.restrict (Ioi u)
+  let F := fun (k : ℕ) (y : ℝ) => w y * c (m+k) * exp ((-alpha*((m:ℝ)+k))*y)
+  let G := fun (k : ℕ) (y : ℝ) => 2*((m:ℝ)+k) * exp ((-alpha*((m:ℝ)+k))*y)
+  have hG : ∀ k, Integrable (G k) μ := by
+    intro k
+    have ha : 0 < alpha := by linarith [alpha_gt]
+    have hn : 0 < (m:ℝ)+k := by positivity
+    exact (integrableOn_exp_mul_Ioi (mul_neg_of_neg_of_pos (neg_neg_of_pos ha) hn) u).const_mul _
+  have hmaj (k : ℕ) : ∀ᵐ y ∂μ, ‖F k y‖ ≤ G k y := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
+    dsimp [F,G]
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (Real.exp_pos _)]
+    refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+    have he := hc (m+k) (Nat.le_add_right _ _)
+    rw [Nat.cast_add] at he
+    exact (mul_le_mul_of_nonneg_right (hb y hy) (abs_nonneg _)).trans (by simpa using he)
+  have hF (k : ℕ) : Integrable (F k) μ :=
+    (hG k).mono' ((show Measurable (F k) by dsimp [F]; fun_prop).aestronglyMeasurable) (hmaj k)
+  have hs : HasSum (fun k => ∫ y, G k y ∂μ)
+      (2/alpha * (exp ((-alpha*m)*u)/(1-exp (-alpha*u)))) := by
+    refine (envelope_integrals hu hm).congr_fun fun k => ?_
+    dsimp [μ,G]
+    rw [integral_const_mul]
+  have hle (k : ℕ) : ∫ y, ‖F k y‖ ∂μ ≤ ∫ y, G k y ∂μ :=
+    integral_mono_ae (hF k).norm (hG k) (hmaj k)
+  have hsF : Summable fun k => ∫ y, ‖F k y‖ ∂μ :=
+    Summable.of_nonneg_of_le (fun _ => integral_nonneg fun _ => norm_nonneg _) hle hs.summable
+  have hsum := hasSum_integral_of_summable_integral_norm hF hsF
+  change |∫ y, ∑' k, F k y ∂μ| ≤ _
+  rw [← hsum.tsum_eq, ← Real.norm_eq_abs, ← hs.tsum_eq]
+  exact (norm_tsum_le_tsum_norm hsum.summable.norm).trans
+    (hsum.summable.norm.tsum_le_tsum (fun k => (norm_integral_le_integral_norm _).trans
+      (hle k)) hs.summable)
+
+theorem derivative_weight (t : ℝ) {y : ℝ} (hy : 1 ≤ y) :
+    | -Real.sin (t * log y) * (log y / √y)| ≤ 1 := by
+  have hp := Real.log_nonneg hy
+  rw [abs_mul, abs_neg, abs_of_nonneg (div_nonneg hp (Real.sqrt_nonneg _))]
+  refine (mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _)
+    (div_nonneg hp (Real.sqrt_nonneg _))).trans ?_
+  rw [one_mul]
+  exact (log_weight hy).trans ((div_le_one (exp_pos 1)).mpr Real.exp_one_gt_two.le)
+
+#print axioms folded_bound
+#print axioms derivative_weight
+end
+end OrbTheta30

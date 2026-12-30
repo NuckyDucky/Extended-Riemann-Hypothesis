@@ -1,0 +1,18 @@
+theorem frozen {ι : Type} {l : Filter ι} (J : Param → ℝ) (θ : ℝ)
+    (cj : ContDiffAt ℝ 3 J (0,θ)) (zero : A J (0,θ) = 0) (pos : 0 < H J θ)
+    (E x : ι → ℝ) (he : Tendsto E l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (stat : ∀ᶠ i in l, A J (E i,x i) = 0) :
+    (fun i => x i - θ + W J θ/H J θ*E i) =O[l] (fun i => E i ^ 2) := by
+  have dc : ContDiffAt ℝ 2 (fderiv ℝ J) (0,θ) := cj.fderiv_right (by norm_num)
+  obtain ⟨C,hC,hb⟩ := branch_bound (A J) (B J) θ (dc.clm_apply contDiffAt_const)
+    (dc.clm_apply contDiffAt_const) zero pos.ne'
+  have tt : Tendsto (fun i => ((E i,(0:ℝ)),x i)) l (𝓝 ((0:Param),θ)) :=
+    (he.prodMk_nhds tendsto_const_nhds).prodMk_nhds hx
+  refine isBigO_iff.mpr ⟨C, ?_⟩
+  filter_upwards [tt.eventually hb, stat] with i hi hs
+  have h := hi (by change A J (E i,x i) + 0 * B J (E i,x i) = 0; simp [hs])
+  change ‖x i-θ+(E i * W J θ+0*B J (0,θ))/H J θ‖ ≤ C * ‖(E i,(0:ℝ))‖^2 at h
+  rw [zero_mul,add_zero,mul_comm (E i),mul_div_right_comm] at h
+  simpa [norm_pow,Prod.norm_def] using h
+
+#print axioms frozen

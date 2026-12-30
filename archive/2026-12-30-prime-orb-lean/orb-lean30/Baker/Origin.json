@@ -1,0 +1,180 @@
+{
+  "upstream": "jcobosmeta/lean-matveev-theorem",
+  "commit": "e1f0405f50f71fe1b4ae419440ca6bba956c4dd1",
+  "upstream_toolchain": "leanprover/lean4:v4.37.1",
+  "thm": "Matveev.Baker.baker",
+  "order": [
+    {
+      "module": "Matveev.Baker.AuxFunction",
+      "file": "Matveev/Baker/AuxFunction.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Baker.QFormula",
+      "file": "Matveev/Baker/QFormula.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.UpperBound",
+      "file": "Matveev/Baker/UpperBound.lean",
+      "imports": [
+        "Matveev.Baker.QFormula"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.SizeBox",
+      "file": "Matveev/Baker/SizeBox.lean",
+      "imports": [
+        "Matveev.Baker.UpperBound"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.Values",
+      "file": "Matveev/Baker/Values.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.IntegralTerms",
+      "file": "Matveev/Baker/IntegralTerms.lean",
+      "imports": [
+        "Matveev.Baker.QFormula",
+        "Matveev.Baker.SizeBox",
+        "Matveev.Baker.Values"
+      ]
+    },
+    {
+      "module": "Matveev.OrderOfVanishing",
+      "file": "Matveev/OrderOfVanishing.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Schwarz",
+      "file": "Matveev/Schwarz.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Baker.Extrapolation",
+      "file": "Matveev/Baker/Extrapolation.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction",
+        "Matveev.OrderOfVanishing",
+        "Matveev.Schwarz"
+      ]
+    },
+    {
+      "module": "Matveev.HeightArith",
+      "file": "Matveev/HeightArith.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Liouville",
+      "file": "Matveev/Liouville.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Baker.ValuesHeight",
+      "file": "Matveev/Baker/ValuesHeight.lean",
+      "imports": [
+        "Matveev.Baker.QFormula",
+        "Matveev.Baker.Values",
+        "Matveev.HeightArith",
+        "Matveev.Liouville"
+      ]
+    },
+    {
+      "module": "Matveev.PolynomialHeight",
+      "file": "Matveev/PolynomialHeight.lean",
+      "imports": [
+        "Matveev.Liouville"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.ValuesPlaces",
+      "file": "Matveev/Baker/ValuesPlaces.lean",
+      "imports": [
+        "Matveev.Baker.QFormula",
+        "Matveev.Baker.Values",
+        "Matveev.PolynomialHeight"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.LiouvilleBox",
+      "file": "Matveev/Baker/LiouvilleBox.lean",
+      "imports": [
+        "Matveev.Baker.SizeBox",
+        "Matveev.Baker.ValuesHeight",
+        "Matveev.Baker.ValuesPlaces"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.Lemma4",
+      "file": "Matveev/Baker/Lemma4.lean",
+      "imports": [
+        "Matveev.Baker.Extrapolation",
+        "Matveev.Baker.LiouvilleBox"
+      ]
+    },
+    {
+      "module": "Matveev.Siegel",
+      "file": "Matveev/Siegel.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Baker.Lemma2",
+      "file": "Matveev/Baker/Lemma2.lean",
+      "imports": [
+        "Matveev.Baker.IntegralTerms",
+        "Matveev.Baker.Lemma4",
+        "Matveev.Siegel"
+      ]
+    },
+    {
+      "module": "Matveev.ExpPoly",
+      "file": "Matveev/ExpPoly.lean",
+      "imports": []
+    },
+    {
+      "module": "Matveev.Baker.Lemma5",
+      "file": "Matveev/Baker/Lemma5.lean",
+      "imports": [
+        "Matveev.Baker.Lemma2",
+        "Matveev.ExpPoly"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.Extraction",
+      "file": "Matveev/Baker/Extraction.lean",
+      "imports": [
+        "Matveev.Baker.AuxFunction",
+        "Matveev.Baker.QFormula"
+      ]
+    },
+    {
+      "module": "Matveev.IndependentLogs",
+      "file": "Matveev/IndependentLogs.lean",
+      "imports": [
+        "Matveev.Liouville"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.Lemma8",
+      "file": "Matveev/Baker/Lemma8.lean",
+      "imports": [
+        "Matveev.Baker.Lemma5",
+        "Matveev.Baker.Extraction",
+        "Matveev.IndependentLogs"
+      ]
+    },
+    {
+      "module": "Matveev.Baker.Theorem21",
+      "file": "Matveev/Baker/Theorem21.lean",
+      "imports": [
+        "Matveev.Baker.Lemma8"
+      ]
+    }
+  ]
+}

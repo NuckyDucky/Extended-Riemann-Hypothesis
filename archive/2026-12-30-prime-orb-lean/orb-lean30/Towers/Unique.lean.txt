@@ -1,0 +1,68 @@
+
+namespace OrbTowers30.Realization
+open PowerSeries Direct
+variable {A : Type*} [CommRing A] [CharZero A] [IsDomain A] [Algebra ℚ A]
+
+lemma branch_unique {a : A} (ha : a ≠ 0) {τ : ℕ → A} {B B' : A⟦X⟧}
+    (h : BranchClock a τ B) (h' : BranchClock a τ B') : B=B' := by
+  obtain ⟨D,G,d0,g0,g1,i,j,e,c⟩ := h
+  obtain ⟨D',G',d0',g0',_,i',_,e',c'⟩ := h'
+  have ne : C (4*a) ≠ (0:A⟦X⟧) := by
+    intro hx
+    have hx' := congrArg constantCoeff hx
+    simp [ha] at hx'
+  have he := mul_left_cancel₀ ne (e.symm.trans e')
+  rw [mul_pow,mul_pow] at he
+  have dd : D=D' := by
+    rcases eq_or_eq_neg_of_sq_eq_sq _ _ (mul_left_cancel₀ (pow_ne_zero 2 X_ne_zero) he) with h|h
+    · exact h
+    have hn := congrArg constantCoeff h
+    rw [map_neg,d0,d0'] at hn
+    norm_num at hn
+  subst D'
+  have gg : G=G' := by
+    have hd : constantCoeff (X*D)=0 := by simp
+    have hv := subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' hd)
+      (HasSubst.of_constantCoeff_zero' g0') G
+    rw [i',j,subst_X (HasSubst.of_constantCoeff_zero' g0'),X_subst] at hv
+    exact hv.symm
+  subst G'
+  have ng : G ≠ 0 := by intro hg; simp [hg] at g1
+  have nr : rescale (-1:A) G ≠ 0 := by
+    intro hr
+    have h1 := congrArg (coeff 1) hr
+    rw [coeff_rescale,g1,map_zero] at h1
+    norm_num at h1
+  have hh := mul_left_cancel₀ (show (2:A⟦X⟧) ≠ 0 by
+    intro h2
+    have he := congrArg constantCoeff h2
+    rw [map_ofNat,map_zero] at he
+    norm_num at he)
+    (mul_right_cancel₀ (mul_ne_zero ng nr) (c.trans c'.symm))
+  apply PowerSeries.ext
+  intro n
+  have hc := congrArg (coeff (2*n)) hh
+  simp only [coeff_subst_X_pow (by decide : 2 ≠ 0),ite_eq_left (dvd_mul_right 2 n),
+    Nat.mul_div_cancel_left _ (by decide : 0 < 2),Algebra.algebraMap_self_apply,coeff_rescale] at hc
+  exact mul_left_cancel₀ (pow_ne_zero n (show (-4:A) ≠ 0 by norm_num)) hc
+
+theorem branch_111 {B : QP⟦X⟧} {T : ℚ⟦X⟧}
+    (hB : BranchClock (1+Polynomial.X : QP) (foldedTau (1+Polynomial.X)) B)
+    (hT : BranchClock (2:ℚ) ordinaryTau T) (m : ℕ) (hm : 1 ≤ m) :
+    (gamma B m).eval 1 = gamma T m ∧
+    ∃ D : ℕ, ∃ N : ZP, LeastDen (gamma B m) D N ∧
+      (gamma T m).den ∣ D ∧ D / (gamma T m).den = D.gcd (N.eval 1).natAbs ∧
+      multiplicity 2 D = d m ∧ multiplicity 2 (gamma T m).den = d m ∧
+      red N = Polynomial.X^m := by
+  obtain ⟨P,R,_,_,hp,hr,h⟩ := paper_clocks
+  have ha : (1+Polynomial.X : QP) ≠ 0 := by
+    intro hx
+    have hh := congrArg evOne hx
+    norm_num [evOne] at hh
+  rw [branch_unique ha hB hp,branch_unique (by norm_num : (2:ℚ) ≠ 0) hT hr]
+  exact h m hm
+
+#print axioms branch_unique
+#print axioms branch_111
+end OrbTowers30.Realization
+

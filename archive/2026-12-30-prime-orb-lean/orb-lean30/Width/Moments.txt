@@ -1,0 +1,83 @@
+
+namespace Frame
+variable (s : Frame)
+
+/-- The tangent inequality for integral powers avoids division by the mean. -/
+theorem tangent {x y : ℝ} (xp : 0 ≤ x) (yp : 0 ≤ y) (k : ℕ) :
+    x^k + (k:ℝ)*x^(k-1)*(y-x) ≤ y^k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rcases k with _|n
+    · simp
+    have g := mul_le_mul_of_nonneg_left ih yp
+    have h := mul_nonneg (by positivity : 0 ≤ ((n:ℝ)+1)*x^n) (sq_nonneg (y-x))
+    simp only [Nat.succ_sub_one,Nat.cast_succ,pow_succ] at g ⊢
+    linarith
+
+theorem jensen {H : Set ℝ} (m : Mean H) (f : ℝ → ℝ) (fp : ∀ t ∈ H, 0 ≤ f t) (k : ℕ) :
+    (m.A f)^k ≤ m.A (fun t => (f t)^k) := by
+  let x := m.A f
+  have p : 0 ≤ x := by
+    have a := m.mono (fun _ => 0) f fp
+    rwa [m.const] at a
+  have b := m.mono ((fun _ => x^k) + ((k:ℝ)*x^(k-1)) • (f - fun _ => x))
+    (fun t => (f t)^k) (fun t ht => tangent p (fp t ht) k)
+  rw [map_add,m.const,map_smul,map_sub,m.const,show m.A f = x from rfl,
+    sub_self,smul_zero,add_zero] at b
+  exact b
+
+/-- The translated local averages may be normalized by padding the core
+    to length max(1,W) with zero values. Only their first and kth moments
+    are needed. The underlying row is a finite step function. -/
+def Slabs (R C v : ℝ) := ∃ (G : Set ℝ) (m : Mean G) (f : ℝ → ℝ),
+    (∀ t ∈ G, 0 ≤ f t) ∧ v = max 1 s.W * m.A f ∧
+    m.A (fun t => (f t)^⌈log R⌉₊) ≤ R * (C*⌈log R⌉₊)^⌈log R⌉₊
+
+theorem moment_of_slabs {R C v : ℝ} (a : s.Slabs R C v) :
+    Moment R (max 1 s.W*C) v := by
+  obtain ⟨G,m,f,h,rfl,b⟩ := a
+  let k := ⌈log R⌉₊
+  change (max 1 s.W * m.A f)^k ≤ R * (max 1 s.W*C*k)^k
+  rw [mul_pow,mul_assoc (max 1 s.W) C (k:ℝ),mul_pow (max 1 s.W),mul_left_comm R]
+  exact mul_le_mul_of_nonneg_left ((jensen m f h k).trans b)
+    (pow_nonneg ((by norm_num : (0:ℝ) ≤ 1).trans (le_max_left _ _)) _)
+
+def restricted (E : Set ℝ) (a h : ℝ) :=
+  s.mass {z | z-h ∈ E ∧ a ≤ z-h}
+
+def Square {H : Set ℝ} (m : Mean H) (E : Set ℝ) (C j : ℝ) :=
+  let a := max 0 (s.U+2*log s.B-j-1)
+  (∀ h ∈ H, h ≤ j+1) ∧
+  s.c * m.A (fun h => (max 0 (s.restricted E a h-s.W/s.D))^2) *
+    (s.Z*exp (j+a)) ≤ C^2*s.B^2
+
+theorem tail_of_square {E H G : Set ℝ} {j C : ℝ} (r : s.reg E H)
+    (m : Mean G) (sub : G ⊆ H) (sq : s.Square m E C j) :
+    s.Tail j C (m.A (s.high E (s.U+2*log s.B))) := by
+  let t := s.U+2*log s.B
+  let a := max 0 (t-j-1)
+  let f := fun h => max 0 (s.restricted E a h-s.W/s.D)
+  have p : ∀ h ∈ G, 0 ≤ f h := fun _ _ => le_max_left _ _
+  have l : m.A (s.high E t - fun _ => s.W/s.D) ≤ m.A f := by
+    apply m.mono
+    intro h hh
+    refine le_trans (sub_le_sub (a:=s.high E t h) (b:=s.restricted E a h) ?_ le_rfl) (le_max_right _ _)
+    apply s.mass_mono
+    rintro z ⟨e,b⟩
+    exact ⟨e,max_le ((s.support E H r).1 e).1 (by linarith [sq.1 h hh])⟩
+  rw [map_sub,m.const] at l
+  have q := m.mono (fun _ => 0) f p
+  rw [m.const] at q
+  have y := (pow_le_pow_left₀ (le_max_left _ _) (max_le q l) 2).trans (jensen m f p 2)
+  have c := s.cp
+  have z := s.zp
+  have b := mul_le_mul_of_nonneg_right y (by positivity : 0 ≤ s.c*s.Z*exp (j+a))
+  refine b.trans ?_
+  rw [mul_assoc s.c s.Z,mul_left_comm _ s.c,← mul_assoc]
+  exact sq.2
+
+#print axioms jensen
+#print axioms moment_of_slabs
+#print axioms tail_of_square
+end Frame

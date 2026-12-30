@@ -1,0 +1,97 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+intervalIntegral.norm_integral_le_of_norm_le.{u_5} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : ℝ}
+  {f : ℝ → E} {μ : Measure ℝ} {g : ℝ → ℝ} (hab : a ≤ b) (h : ∀ᵐ (t : ℝ) ∂μ, t ∈ Ioc a b → ‖f t‖ ≤ g t)
+  (hbound : IntervalIntegrable g μ a b) : ‖∫ (t : ℝ) in a..b, f t ∂μ‖ ≤ ∫ (t : ℝ) in a..b, g t ∂μ
+intervalIntegral.norm_integral_le_of_norm_le_const.{u_5} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {a b C : ℝ} {f : ℝ → E} (h : ∀ x ∈ uIoc a b, ‖f x‖ ≤ C) : ‖∫ (x : ℝ) in a..b, f x‖ ≤ C * |b - a|
+intervalIntegral.integral_const_mul.{u_2} {𝕜 : Type u_2} {a b : ℝ} {μ : Measure ℝ} [NormedDivisionRing 𝕜]
+  [NormedAlgebra ℝ 𝕜] (r : 𝕜) (f : ℝ → 𝕜) : ∫ (x : ℝ) in a..b, r * f x ∂μ = r * ∫ (x : ℝ) in a..b, f x ∂μ
+intervalIntegral.integral_smul.{u_2, u_5} {𝕜 : Type u_2} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {a b : ℝ} {μ : Measure ℝ} [NormedDivisionRing 𝕜] [Module 𝕜 E] [NormSMulClass 𝕜 E] [SMulCommClass ℝ 𝕜 E] (r : 𝕜)
+  (f : ℝ → E) : ∫ (x : ℝ) in a..b, r • f x ∂μ = r • ∫ (x : ℝ) in a..b, f x ∂μ
+intervalIntegral.integral_finsetSum.{u_5, u_8} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : ℝ}
+  {μ : Measure ℝ} {ι : Type u_8} {s : Finset ι} {f : ι → ℝ → E} (h : ∀ i ∈ s, IntervalIntegrable (f i) μ a b) :
+  ∫ (x : ℝ) in a..b, ∑ i ∈ s, f i x ∂μ = ∑ i ∈ s, ∫ (x : ℝ) in a..b, f i x ∂μ
+intervalIntegral.integral_mul_const.{u_8} {a b : ℝ} {μ : Measure ℝ} {𝕜 : Type u_8} [RCLike 𝕜] (r : 𝕜) (f : ℝ → 𝕜) :
+  ∫ (x : ℝ) in a..b, f x * r ∂μ = (∫ (x : ℝ) in a..b, f x ∂μ) * r
+intervalIntegral.integral_hasDerivAt_right.{u_3} {E : Type u_3} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [CompleteSpace E] {f : ℝ → E} {a b : ℝ} (hf : IntervalIntegrable f volume a b)
+  (hmeas : StronglyMeasurableAtFilter f (𝓝 b) volume) (hb : ContinuousAt f b) :
+  HasDerivAt (fun u => ∫ (x : ℝ) in a..u, f x) (f b) b
+intervalIntegral.integral_hasDerivWithinAt_right.{u_3} {E : Type u_3} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [CompleteSpace E] {f : ℝ → E} {a b : ℝ} (hf : IntervalIntegrable f volume a b) {s t : Set ℝ}
+  [intervalIntegral.FTCFilter b (𝓝[s] b) (𝓝[t] b)] (hmeas : StronglyMeasurableAtFilter f (𝓝[t] b) volume)
+  (hb : ContinuousWithinAt f t b) : HasDerivWithinAt (fun u => ∫ (x : ℝ) in a..u, f x) (f b) s b
+intervalIntegral.integral_add_adjacent_intervals.{u_5} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {a b c : ℝ} {f : ℝ → E} {μ : Measure ℝ} (hab : IntervalIntegrable f μ a b) (hbc : IntervalIntegrable f μ b c) :
+  ∫ (x : ℝ) in a..b, f x ∂μ + ∫ (x : ℝ) in b..c, f x ∂μ = ∫ (x : ℝ) in a..c, f x ∂μ
+intervalIntegral.integral_sub.{u_5} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : ℝ} {f g : ℝ → E}
+  {μ : Measure ℝ} (hf : IntervalIntegrable f μ a b) (hg : IntervalIntegrable g μ a b) :
+  ∫ (x : ℝ) in a..b, f x - g x ∂μ = ∫ (x : ℝ) in a..b, f x ∂μ - ∫ (x : ℝ) in a..b, g x ∂μ
+intervalIntegral.integral_congr.{u_5} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E] {f g : ℝ → E}
+  {μ : Measure ℝ} {a b : ℝ} (h : EqOn f g (uIcc a b)) : ∫ (x : ℝ) in a..b, f x ∂μ = ∫ (x : ℝ) in a..b, g x ∂μ
+integral_pow {a b : ℝ} (n : ℕ) : ∫ (x : ℝ) in a..b, x ^ n = (b ^ (n + 1) - a ^ (n + 1)) / (↑n + 1)
+Real.summable_pow_div_factorial (x : ℝ) : Summable fun n => x ^ n / ↑n.factorial
+Real.exp_eq_exp_ℝ : Real.exp = NormedSpace.exp
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:29:7: error(lean.unknownIdentifier): Unknown constant `Real.exp_eq_tsum_div`
+Real.exp_bound_div_one_sub_of_interval {x : ℝ} (h1 : 0 ≤ x) (h2 : x < 1) : Real.exp x ≤ 1 / (1 - x)
+continuousOn_tsum.{u_1, u_2, u_3} {α : Type u_1} {β : Type u_2} {F : Type u_3} [NormedAddCommGroup F] [CompleteSpace F]
+  {u : α → ℝ} [TopologicalSpace β] {f : α → β → F} {s : Set β} (hf : ∀ (i : α), ContinuousOn (f i) s) (hu : Summable u)
+  (hfu : ∀ (n : α), ∀ x ∈ s, ‖f n x‖ ≤ u n) : ContinuousOn (fun x => ∑' (n : α), f n x) s
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:32:7: error(lean.unknownIdentifier): Unknown identifier `continuousOn_tsum_of_nonneg`
+tendstoUniformlyOn_tsum.{u_1, u_2, u_3} {α : Type u_1} {β : Type u_2} {F : Type u_3} [NormedAddCommGroup F]
+  [CompleteSpace F] {u : α → ℝ} {f : α → β → F} (hu : Summable u) {s : Set β}
+  (hfu : ∀ (n : α), ∀ x ∈ s, ‖f n x‖ ≤ u n) :
+  TendstoUniformlyOn (fun t x => ∑ n ∈ t, f n x) (fun x => ∑' (n : α), f n x) atTop s
+MeasureTheory.hasSum_integral_of_dominated_convergence.{u_1, u_3, u_4} {α : Type u_1} {G : Type u_3}
+  [NormedAddCommGroup G] [NormedSpace ℝ G] {m : MeasurableSpace α} {μ : Measure α} {ι : Type u_4} [Countable ι]
+  {F : ι → α → G} {f : α → G} (bound : ι → α → ℝ) (hF_meas : ∀ (n : ι), AEStronglyMeasurable (F n) μ)
+  (h_bound : ∀ (n : ι), ∀ᵐ (a : α) ∂μ, ‖F n a‖ ≤ bound n a)
+  (bound_summable : ∀ᵐ (a : α) ∂μ, Summable fun n => bound n a)
+  (bound_integrable : Integrable (fun a => ∑' (n : ι), bound n a) μ)
+  (h_lim : ∀ᵐ (a : α) ∂μ, HasSum (fun n => F n a) (f a)) : HasSum (fun n => ∫ (a : α), F n a ∂μ) (∫ (a : α), f a ∂μ)
+MeasureTheory.hasSum_integral_of_dominated_convergence.{u_1, u_3, u_4} {α : Type u_1} {G : Type u_3}
+  [NormedAddCommGroup G] [NormedSpace ℝ G] {m : MeasurableSpace α} {μ : Measure α} {ι : Type u_4} [Countable ι]
+  {F : ι → α → G} {f : α → G} (bound : ι → α → ℝ) (hF_meas : ∀ (n : ι), AEStronglyMeasurable (F n) μ)
+  (h_bound : ∀ (n : ι), ∀ᵐ (a : α) ∂μ, ‖F n a‖ ≤ bound n a)
+  (bound_summable : ∀ᵐ (a : α) ∂μ, Summable fun n => bound n a)
+  (bound_integrable : Integrable (fun a => ∑' (n : ι), bound n a) μ)
+  (h_lim : ∀ᵐ (a : α) ∂μ, HasSum (fun n => F n a) (f a)) : HasSum (fun n => ∫ (a : α), F n a ∂μ) (∫ (a : α), f a ∂μ)
+MeasureTheory.integral_tsum.{u_1, u_3, u_4} {α : Type u_1} {G : Type u_3} [NormedAddCommGroup G] [NormedSpace ℝ G]
+  {m : MeasurableSpace α} {μ : Measure α} {ι : Type u_4} [Countable ι] {f : ι → α → G}
+  (hf : ∀ (i : ι), AEStronglyMeasurable (f i) μ) (hf' : ∑' (i : ι), ∫⁻ (a : α), ‖f i a‖ₑ ∂μ ≠ ⊤) :
+  ∫ (a : α), ∑' (i : ι), f i a ∂μ = ∑' (i : ι), ∫ (a : α), f i a ∂μ
+MeasureTheory.integral_tsum_of_summable_integral_norm.{u_1, u_2, u_4} {α : Type u_1} {E : Type u_2}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {m : MeasurableSpace α} {μ : Measure α} {ι : Type u_4} [Countable ι]
+  {F : ι → α → E} (hF_int : ∀ (i : ι), Integrable (F i) μ) (hF_sum : Summable fun i => ∫ (a : α), ‖F i a‖ ∂μ) :
+  ∑' (i : ι), ∫ (a : α), F i a ∂μ = ∫ (a : α), ∑' (i : ι), F i a ∂μ
+intervalIntegral.integral_of_le.{u_5} {E : Type u_5} [NormedAddCommGroup E] [NormedSpace ℝ E] {a b : ℝ} {f : ℝ → E}
+  {μ : Measure ℝ} (h : a ≤ b) : ∫ (x : ℝ) in a..b, f x ∂μ = ∫ (x : ℝ) in Ioc a b, f x ∂μ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:39:7: error(lean.unknownIdentifier): Unknown constant `intervalIntegral.integral_of_le_of_le`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:40:7: error(lean.unknownIdentifier): Unknown constant `Continuous.intervalIntegral`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:41:7: error(lean.unknownIdentifier): Unknown constant `Continuous.intervalIntegral_apply`
+ContinuousOn.intervalIntegrable.{u_5} {E : Type u_5} [NormedAddCommGroup E] {μ : Measure ℝ} [IsLocallyFiniteMeasure μ]
+  {u : ℝ → E} {a b : ℝ} (hu : ContinuousOn u (uIcc a b)) : IntervalIntegrable u μ a b
+ContinuousOn.aestronglyMeasurable.{u_1, u_2} {α : Type u_1} {β : Type u_2} {mα : MeasurableSpace α} [TopologicalSpace α]
+  [TopologicalSpace β] [h : SecondCountableTopologyEither α β] [OpensMeasurableSpace α]
+  [TopologicalSpace.PseudoMetrizableSpace β] {f : α → β} {s : Set α} {μ : Measure α} (hf : ContinuousOn f s)
+  (hs : MeasurableSet s) : AEStronglyMeasurable f (μ.restrict s)
+Continuous.intervalIntegrable.{u_5} {E : Type u_5} [NormedAddCommGroup E] {μ : Measure ℝ} [IsLocallyFiniteMeasure μ]
+  {u : ℝ → E} (hu : Continuous u) (a b : ℝ) : IntervalIntegrable u μ a b
+IsCompact.uniformContinuousOn_of_continuous.{u_1, u_2} {α : Type u_1} {β : Type u_2} [UniformSpace α] [UniformSpace β]
+  {s : Set α} {f : α → β} (hs : IsCompact s) (hf : ContinuousOn f s) : UniformContinuousOn f s
+IsCompact.exists_bound_of_continuousOn.{u_1, u_2} {α : Type u_1} {E : Type u_2} [SeminormedAddGroup E]
+  [TopologicalSpace α] {s : Set α} (hs : IsCompact s) {f : α → E} (hf : ContinuousOn f s) : ∃ C, ∀ x ∈ s, ‖f x‖ ≤ C
+Metric.uniformContinuousOn_iff.{u, v} {α : Type u} {β : Type v} [PseudoMetricSpace α] [PseudoMetricSpace β] {f : α → β}
+  {s : Set α} : UniformContinuousOn f s ↔ ∀ ε > 0, ∃ δ > 0, ∀ x ∈ s, ∀ y ∈ s, dist x y < δ → dist (f x) (f y) < ε
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:48:7: error(lean.unknownIdentifier): Unknown constant `Quaternion.continuous_mk`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:49:7: error(lean.unknownIdentifier): Unknown constant `Quaternion.normSq_eq_norm_sq`
+HasDerivWithinAt.const_add.{u, v} {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v} [NormedAddCommGroup F]
+  [NormedSpace 𝕜 F] {f : 𝕜 → F} {f' : F} {x : 𝕜} {s : Set 𝕜} (c : F) :
+  HasDerivWithinAt f f' s x → HasDerivWithinAt (fun x => c + f x) f' s x
+Summable.tsum_eq_zero_add.{u_2} {G : Type u_2} [AddCommGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G]
+  [T2Space G] {f : ℕ → G} (hf : Summable f) : ∑' (b : ℕ), f b = f 0 + ∑' (b : ℕ), f (b + 1)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:52:7: error(lean.unknownIdentifier): Unknown identifier `tsum_eq_zero_add`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Quaternion\Probe.lean:53:7: error(lean.unknownIdentifier): Unknown identifier `summable_pow_div_factorial`
+exit=1 Lean check failed
