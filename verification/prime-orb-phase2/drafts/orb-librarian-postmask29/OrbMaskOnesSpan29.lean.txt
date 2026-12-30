@@ -1,0 +1,175 @@
+import OrbMaskOnesGrid29
+
+noncomputable section
+namespace PrimeOrb.PostMask29.Grid.Ones
+open PrimeOrb.Flags PrimeOrb.Fibres
+open Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+attribute [local instance 2000] instDecidableEqFin
+set_option linter.concreteInstances false
+set_option maxHeartbeats 2100000
+
+variable {w : ℕ}
+def basisRow (z : Row w) (p : Pair w) : ℤ :=
+  match z with
+  | none => 1
+  | some ij => colBit (some ij) p.2 * rowBit (some ij) p.1
+
+def loc (w : ℕ) (i : Fin (2^w-1)) : Label w := ⟨i.val+1,by omega⟩
+
+theorem unit_entry (ij kl : Interior w) :
+    basisRow (some ij) (loc w kl.1,loc w kl.2) = if ij = kl then 1 else 0 := by
+  by_cases hi : kl.1.val = ij.1.val
+  · by_cases hj : kl.2.val = ij.2.val
+    · have he : ij = kl := Prod.ext (Fin.ext hi.symm) (Fin.ext hj.symm)
+      subst ij
+      simp [basisRow,loc,rowBit,colBit]
+    · have he : ij ≠ kl := by intro h; subst ij; exact hj rfl
+      simp [basisRow,loc,rowBit,colBit,hj,he]
+  · have he : ij ≠ kl := by intro h; subst ij; exact hi rfl
+    simp [basisRow,loc,rowBit,colBit,hi,he]
+
+variable (hw : 3 ≤ w)
+def raw (i : I hw) : Pair w → ℤ := whole (ordinary (terms hw) (S w)) i
+
+theorem base : raw hw (idx hw none) = basisRow none := by
+  funext p
+  change ordinary (terms hw) (S w) (idx hw none) p.1 p.2 = 1
+  rw [ordinary_at hw _ none rfl]
+  simp [cell,colBit]
+
+theorem difference (ij : Interior w) :
+    raw hw (idx hw (some ij)) - raw hw (idx hw none) = basisRow (some ij) := by
+  rw [base]
+  funext p
+  change ordinary (terms hw) (S w) (idx hw (some ij)) p.1 p.2 - 1 = _
+  rw [ordinary_at hw _ (some ij) rfl]
+  simp [cell,basisRow]
+
+theorem integer_span :
+    Submodule.span ℤ (Set.range (raw hw)) = Submodule.span ℤ (Set.range (basisRow (w := w))) := by
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    obtain ⟨z,_,hz⟩ := mem_image.mp
+      (show i.1.1 ∈ univ.image (fun r : Row w => code w (some r)) from i.1.2)
+    have he : raw hw i = raw hw (idx hw z) := by
+      funext p
+      exact (ordinary_at hw i z hz.symm p.1 p.2).trans
+        (ordinary_at hw (idx hw z) z rfl p.1 p.2).symm
+    rw [he]
+    have mem (y : Row w) : basisRow y ∈ Submodule.span ℤ (Set.range (basisRow (w := w))) :=
+      Submodule.subset_span ⟨y,rfl⟩
+    cases z with
+    | none => rw [base]; exact mem none
+    | some ij =>
+      rw [← sub_add_cancel (raw hw (idx hw (some ij))) (raw hw (idx hw none)),difference,base]
+      exact Submodule.add_mem _ (mem (some ij)) (mem none)
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨z,rfl⟩
+    have mem (y : Row w) : raw hw (idx hw y) ∈ Submodule.span ℤ (Set.range (raw hw)) :=
+      Submodule.subset_span ⟨idx hw y,rfl⟩
+    cases z with
+    | none => rw [← base hw]; exact mem none
+    | some ij =>
+      rw [← difference hw ij]
+      exact Submodule.sub_mem _ (mem (some ij)) (mem none)
+
+def castRow (z : Row w) (p : Pair w) : ℚ := basisRow z p
+def castRaw (i : I hw) (p : Pair w) : ℚ := raw hw i p
+
+theorem rational_span :
+    Submodule.span ℚ (Set.range (castRaw hw)) =
+      Submodule.span ℚ (Set.range (castRow (w := w))) := by
+  have h0 : castRaw hw (idx hw none) = castRow none := by
+    funext p
+    simp only [castRaw,castRow,base]
+  have hd (ij : Interior w) :
+      castRaw hw (idx hw (some ij)) - castRaw hw (idx hw none) = castRow (some ij) := by
+    funext p
+    simp only [Pi.sub_apply,castRaw,castRow,← difference hw ij,Int.cast_sub]
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    obtain ⟨z,_,hz⟩ := mem_image.mp
+      (show i.1.1 ∈ univ.image (fun r : Row w => code w (some r)) from i.1.2)
+    have he : castRaw hw i = castRaw hw (idx hw z) := by
+      funext p
+      exact congrArg (fun a : ℤ => (a : ℚ)) ((ordinary_at hw i z hz.symm p.1 p.2).trans
+        (ordinary_at hw (idx hw z) z rfl p.1 p.2).symm)
+    rw [he]
+    have mem (y : Row w) : castRow y ∈ Submodule.span ℚ (Set.range (castRow (w := w))) :=
+      Submodule.subset_span ⟨y,rfl⟩
+    cases z with
+    | none => rw [h0]; exact mem none
+    | some ij =>
+      rw [← sub_add_cancel (castRaw hw (idx hw (some ij))) (castRaw hw (idx hw none)),hd,h0]
+      exact Submodule.add_mem _ (mem (some ij)) (mem none)
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨z,rfl⟩
+    have mem (y : Row w) : castRaw hw (idx hw y) ∈ Submodule.span ℚ (Set.range (castRaw hw)) :=
+      Submodule.subset_span ⟨idx hw y,rfl⟩
+    cases z with
+    | none => rw [← h0]; exact mem none
+    | some ij =>
+      rw [← hd ij]
+      exact Submodule.sub_mem _ (mem (some ij)) (mem none)
+
+theorem basis_independent (w : ℕ) : LinearIndependent ℚ (castRow (w := w)) := by
+  rw [Fintype.linearIndependent_iff]
+  intro g hg
+  have h0 : g none = 0 := by
+    have h := congrFun hg (zeroL w,zeroL w)
+    simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply] at h
+    rw [sum_eq_single_of_mem (none : Row w) (mem_univ _)] at h
+    · simpa [castRow,basisRow] using h
+    · intro z _ hz
+      cases z with
+      | none => exact (hz rfl).elim
+      | some ij => simp [castRow,basisRow,colBit,zeroL]
+  intro z
+  cases z with
+  | none => exact h0
+  | some ij =>
+    have h := congrFun hg (loc w ij.1,loc w ij.2)
+    simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply] at h
+    rw [sum_eq_single_of_mem (some ij) (mem_univ _)] at h
+    · simpa [castRow,unit_entry] using h
+    · intro y _ hy
+      cases y with
+      | none => rw [h0,zero_mul]
+      | some kl =>
+        have hn : kl ≠ ij := fun he => hy (congrArg some he)
+        simp [castRow,unit_entry,hn]
+
+theorem whole_rank :
+    rank (whole (ordinary (terms hw) (S w))) = (2^w-1)^2+1 := by
+  change Module.finrank ℚ (Submodule.span ℚ (Set.range (castRaw hw))) = _
+  rw [rational_span,finrank_span_eq_card (basis_independent w)]
+  simp [Row,Interior,pow_two]
+
+theorem gap (b h n s : ℕ) (hs : rank (whole (ordinary (terms hw) (S w))) ≤ s) :
+    ¬ Room w 1 b h n s := by
+  rw [whole_rank] at hs
+  have hN : 8 ≤ 2^w := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hw
+  have hm := Nat.mul_le_mul_right (2^w-1) (show 3 ≤ 2^w-1 by omega)
+  rw [pow_two] at hs
+  intro room
+  have he : 2 * 2^w ≤ s + n*1*(1+1) + 1*1 := by omega
+  have hp : 0 < s + n*1*(1+1) + 1*1 := by omega
+  have hlt := Nat.mul_lt_mul_of_pos_right (show h < h+b+5 by omega) hp
+  have hle := Nat.mul_le_mul_left h he
+  have hr := room.2
+  rw [Nat.mul_one (2 * 2^w)] at hr
+  exact (not_lt_of_ge (hr.trans hle)) hlt
+
+#print axioms unit_entry
+#print axioms base
+#print axioms difference
+#print axioms integer_span
+#print axioms rational_span
+#print axioms basis_independent
+#print axioms whole_rank
+#print axioms gap
+end PrimeOrb.PostMask29.Grid.Ones
+end

@@ -42,12 +42,14 @@ verification/lean437/check.py
 verification/liu-cylinder/ReplayLiu.lean
 verification/liu-cylinder/independence/Trace.lean
 verification/liu-cylinder/independence/verify.py
+verification/liu-cylinder/independence/test_guard.py
 verification/liu-cylinder/independence/claims.txt
 verification/liu-cylinder/independence/imports.txt
 verification/liu-cylinder/independence/sources.json
 verification/liu-cylinder/independence/review.json
 verification/liu-cylinder/independence/statements.txt
 verification/liu-cylinder/research/hankel/FullTurn.md
+verification/liu-cylinder/research/hankel/TurnListBoundary.md
 verification/liu-cylinder/research/hankel/HelixTorus.md
 verification/liu-cylinder/research/hankel/Frame.md
 verification/liu-cylinder/research/hankel/QuaternionPaint.md
@@ -216,6 +218,7 @@ On Windows you can use `python` in place of `python3`.
 ```sh
 python3 -I -B verification/combined-437/build.py --project --plan
 python3 -I -B verification/liu-cylinder/independence/verify.py --plan
+python3 -I -B verification/liu-cylinder/independence/test_guard.py
 ```
 
 The first command checks the version pins, import graph and source overlaps. Compare

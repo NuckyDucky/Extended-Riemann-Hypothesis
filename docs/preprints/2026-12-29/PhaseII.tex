@@ -1,0 +1,570 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.97in,right=0.97in,top=0.95in,bottom=0.93in,headsep=20pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier,microtype,xcolor,booktabs,array,tikz,fancyhdr,hyperref}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{162F3F}
+\definecolor{deep}{HTML}{103E51}
+\definecolor{sea}{HTML}{02675C}
+\definecolor{rust}{HTML}{A43C19}
+\definecolor{mist}{HTML}{E8F4EF}
+\definecolor{mute}{HTML}{445D69}
+\definecolor{hair}{HTML}{A2BBBC}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | Where do the integer tests come from?},
+pdfauthor={Nick Scott},pdfsubject={Phase II working notes on exact integer tests, cofinal failure and polygon expansions}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\badge}[1]{{\sffamily\bfseries\fontsize{8.7}{10.7}\selectfont #1}}
+\fancyhead[L]{\color{deep}\badge{THE PRIME ORB\quad /\quad PHASE II}}
+\fancyhead[R]{\color{mute}\badge{NICK SCOTT\quad\textperiodcentered\quad 29 DECEMBER 2026}}
+\fancyfoot[L]{\color{mute}\small\sffamily Where do the integer tests come from?}
+\fancyfoot[R]{\color{deep}\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{24pt}
+\addtolength{\topmargin}{-9pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\baselinestretch}{1.027}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\G}{\mathcal G}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\rate}{\mathcal P}
+\newcommand{\acts}[1]{\textcolor{deep}{\textbf{#1}}}
+\newcommand{\spot}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{7.5pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-15pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\pageh}[3]{\clearpage\pdfbookmark[1]{#3}{part#1}\textcolor{rust}{\badge{#1\quad /\quad #2}}\par\vspace{2pt}{\color{deep}\fontsize{22}{25}\selectfont\bfseries #3\par}\vspace{4pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.1}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\pr}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fe4b594f1b26f1713821b6e79b5ebea09c88bc47/verification/liu-cylinder/research/prime-orb/#1}{#2}}
+\newcommand{\old}[2]{\pr{orb-arithmetic27/#1.lean}{#2}}
+\newcommand{\newm}[2]{\pr{orb-reinforce28/#1.lean}{#2}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.2}{11.2}\selectfont\sffamily\color{mute}#1\par}}
+\newcommand{\liu}[1]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=75}{#1}}
+\newcommand{\scottref}[1]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=39}{#1}}
+\newcommand{\oai}[1]{\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1}{#1}}
+\newcommand{\sm}[1]{{\fontsize{9.5}{11.8}\selectfont\sffamily\color{mute}#1\par}}
+\newcommand{\cmp}[2]{\pr{comparison/#1.lean}{#2}}
+\newcommand{\up}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/#1.lean}{#2}}
+\newcommand{\ut}[2]{\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/#1.lean}{#2}}
+\raggedbottom
+\newcommand{\ev}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/fe4b594f1b26f1713821b6e79b5ebea09c88bc47/docs/preprints/2026-12-28/#1}{#2}}
+\newcommand{\bit}[2]{\par\textcolor{sea}{\sffamily\bfseries #1}\quad #2\par}
+\newcommand{\titleh}[3]{\pdfbookmark[1]{#2}{start}\textcolor{rust}{\badge{#1}}\par\vspace{6pt}{\color{deep}\fontsize{28}{31}\selectfont\bfseries #2\par}\vspace{4pt}{\color{mute}\large #3\par}\vspace{8pt}}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\src}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/33109f93cfcc88a13c5d8e797a1ceb4c0ddc4609/verification/prime-orb-phase2/work/#1}{#2}}
+\newcommand{\phase}[2]{\src{orb-phase2-29/#1}{#2}}
+\newcommand{\cyl}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/33109f93cfcc88a13c5d8e797a1ceb4c0ddc4609/verification/orb-cylinder/proofs/#1.lean}{#2}}
+\newcommand{\entry}[2]{\src{orb-librarian-web-audit29/#1}{#2}}
+\newcommand{\cross}{\mathbf{X}}
+\newcommand{\tabs}{\mathcal Y}
+\newcommand{\sn}{\operatorname{span}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\arch}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/33109f93cfcc88a13c5d8e797a1ceb4c0ddc4609/verification/prime-orb-phase2/#1}{#2}}
+\begin{document}\color{ink}
+
+\titleh{WORKING PAPER\quad /\quad NICK SCOTT\quad /\quad 29 DECEMBER 2026}{Where do the integer tests\texorpdfstring{\\}{ }come from?}{The Prime Orb, Phase II \quad$\cdot$\quad Separation and polygon expansions}
+
+\acts{The price proof needs one integer test for each list.}
+I proved two equivalent ways to state the full test problem. One asks whether
+nearby integer arrays can span the target. The other asks whether a polygon
+always admits a particular expansion. For short lists I can build tests directly.
+The open step is to reach exponential length independently of the old construction.
+
+\subh{One test for a whole list}
+Put $N=2^w$. The labels $a,b,c,d$ each have $N$ values. The target is the
+crossed equality $\cross(a,b,c,d)=[a=c][b=d]$. Each legal reading has the form
+\[
+ W(a,b,c,d)=\sum_{i,j,s,t} A(a,i,t)B(b,i,s)C(c,j,s)D(d,j,t).
+\]
+Here $i,j$ each have $2^u$ choices and $s,t$ each have $2^v$ choices.
+The four tables take values in $\{-1,0,1\}$. Each reading may use different
+tables and widths, subject to $u+v\le w$.
+
+For a list $W_1,\ldots,W_r$, I want a single integer array $f$ satisfying
+\spot{\|f\|_\infty\le N^C,\qquad \pair f{W_j}=0\quad(1\le j\le r),\qquad
+      \pair f{\cross}\ne0.}
+The brackets denote the sum of entrywise products. \acts{Separation} asks
+for fixed natural numbers $C,D$, with $D>0$, such that at arbitrarily large
+$w$ every list of length $r\le 2^{\lfloor w/D\rfloor}$ admits such a test.
+
+\subh{Where the old proof enters}
+The December 28 proof gives prices over $\overline{\Q}$ and $\mathbb F_q$ with the
+product formula and the inequality under reduction. I checked the same
+contract through a polygon obstruction I call \emph{HardWeb}.
+
+\includegraphics[width=\linewidth]{PricePaths.pdf}
+
+\record{Start with the \ev{PrimeOrb.pdf}{December 28 paper} and
+\old{OrbInput}{price contract}. Compare \pr{width/PrimeOrbEnergy29.lean}{the energy proof},
+\phase{PrimeOrbFlatten29.lean}{the conditional argument} and
+\phase{PrimeOrbWebControl29.lean}{the construction}. The project links lead to
+fixed source revisions. The counts refer to the original missing-patch dependency set.}
+
+
+\pageh{02}{INTEGER SEPARATION\quad / \quad LEAN CHECKED}{What happens when a test fails?}
+
+Let $W$ have $r$ integer columns $W_j$ on a finite set $I$.
+Write $Wc=\sum_j c_jW_j$ and take an integer target $X$ with
+$\|X\|_\infty\le1$. Choose integers $p\ge0$ and $m\ge1$ with $4^p>|I|$.
+Suppose every integer functional of height at most $(2p+1)m$ that kills
+the columns also kills $X$.
+
+\subh{Round a sequence of fractions}
+There are integer arrays $Z_h$ and real vectors $a_h\in[0,1)^r$ with
+$Z_0=0$, $Z_m=X$, $a_0=a_m=0$ and
+\spot{\left\|\frac{h}{m}X-Wa_h-Z_h\right\|_\infty\le\frac1m
+       \qquad(0\le h\le m).}
+Here is why the same list works throughout. Choose a common positive
+integer $D'$ so that $mD'>(2p+1)m\|W_j\|_1$ for every $j$.
+In this range a short relation modulo $mD'$ on the columns is exact.
+It therefore kills $X$ and every multiple $hX$. The repeated
+Fej\'er kernel selection on the finite grid now puts all coordinates of
+$hX/m-Wa_h$ within $1/m$ of integers at once. I choose the two endpoints
+exactly.
+
+Set $Y_h=Z_h-Z_{h-1}$, $c_h=a_{h-1}-a_h$. Subtraction and telescoping give
+\[
+ \sum_{h=1}^mY_h=X,\quad \sum_{h=1}^m c_h=0,\quad
+ \|c_h\|_\infty\le1,\quad \|Y_h-Wc_h\|_\infty\le 3/m .
+\]
+Two rounding errors cost $2/m$. The remaining $1/m$ pays for $X/m$.
+
+\subh{A real span detects the integer test}
+Enlarge the set of possible increments by dropping the coefficient bound.
+Put
+\[
+ U_m(W)=\sn_{\R}\{Y\in\Z^I:\ \exists c\in\R^r,\
+                  \|Y-Wc\|_\infty\le3/m\}.
+\]
+If $f$ is integral, kills $W$ and satisfies $3\|f\|_1<m$, then
+$|\pair fY|<1$ for each generator. This integer is zero. Hence $f$ kills
+the entire real span. The generators must still be integral.
+
+On the square, $|I|=N^4$. A separator at height $N^C$ therefore puts
+$\cross$ outside $U_{N^{C+5}}(W)$ for $w\ge2$. Conversely, exclusion at
+$m=N^A$ rules out the sum above. Take $p=2w+1$. For $w\ge5$ the height
+$(4w+3)N^A$ is at most $N^{A+1}$. \acts{The divisor $D$ is unchanged.}
+The same equivalence holds if I only rule out the displayed decomposition.
+
+\subh{Why take a span?}
+The forward argument lets every generator choose its own real coefficients.
+Only the original list must stay fixed. In the other direction, a failed
+test gives exactly $m$ increments with bounded coefficients summing to
+zero, a stronger conclusion than mere membership. This asymmetry is useful
+when estimating a polynomial on the generators.
+
+\record{Proofs in \phase{PrimeOrbGrid29.lean}{Grid},
+\phase{PrimeOrbWalk29.lean}{IntegerWalk.chain and walk} and
+\phase{PrimeOrbNear29.lean}{outside\_iff and no\_walk\_iff}.
+The last two are equivalences after choosing fixed exponents and discarding a finite initial range.}
+
+
+\pageh{03}{A POLYNOMIAL CRITERION\quad / \quad WRITTEN ARGUMENT}{Vanishing to high order can pay for height}
+
+The preceding proof controls the coefficients of each increment even
+though the span theorem can dispense with that bound. I use this extra
+information here. Write $U=\sn_{\R}\{W_j\}$, $M=|I|\ge1$ and
+$S=\max_i\sum_j|W_j(i)|$. Let $\tabs_m$ consist of the integer arrays $Y$
+within $3/m$ of some $Wc$ with $\|c\|_\infty\le1$.
+
+Take an integer polynomial $P$ in the $M$ entries, of degree $d\ge1$ and
+absolute coefficient sum $L$, with $P(X)\ne0$. Suppose the coefficients
+of $z^j$ in $P(u+zv)$ vanish for every $j<k$, $u\in U$ and $v\in\R^I$,
+where $1\le k\le d$. Then a separator of height $(2p+1)m$ exists if
+\spot{m\ge3,\qquad L\,[M(S+1)]^d\,(3/m)^k<1.}
+
+\subh{Why integrality matters twice}
+Choose a basis $Y_1,\ldots,Y_s$ of the real span of $\tabs_m$ among its
+generators. If $s=0$, the assertion that $P$ vanishes on this span is just
+$P(0)=0$. Otherwise put $Y_i=A_i+E_i$ with $A_i\in U$,
+$\|A_i\|_\infty\le S$ and $\|E_i\|_\infty\le3/m$. Form
+\[
+             P\left(\sum_{i=1}^s t_i(A_i+zE_i)\right).
+\]
+Every power of $z$ below $k$ vanishes identically in $t$. A monomial
+of degree $b\le d$ and unit coefficient contributes at most
+\[
+ s^b\sum_{j=k}^b \binom bj S^{b-j}(3/m)^j
+       \ \le\ [s(S+1)]^d(3/m)^k
+\]
+to the absolute coefficient sum of the remaining powers. This follows
+by expanding each factor into its two linear forms in $t$.
+At $z=1$ the inputs are integer linear forms. All the resulting
+coefficients are integers, and their absolute sum is less than one since
+$s\le M$. They all vanish. Thus $X$ lies outside this span, which rules
+out the integer sum on page 2.
+
+\subh{A quantitative target for the paper}
+On our square, $M=N^4$, $r\le N$ and each reading is bounded by $N^2$, so
+$S\le N^3$. With fixed $B\ge0$ and $0<\delta\le1$, it suffices to find
+$L\le N^{Bd}$ and $k\ge\delta d$. We may take
+$A=1+\lceil(B+8)/\delta\rceil$, $m=N^A$ and $C=A+1$ for $w\ge5$.
+The degree may grow. The open question is how to obtain the required
+relative order and size together for exponentially long lists.
+
+\subh{A possible source of order}
+Suppose one equation vanishes on all sums of $R$ scalar multiples of
+legal columns, $R\ge r$. At a point of our $r$-column span we may perturb
+any $R-r$ coordinates freely, because every coordinate indicator is legal
+at $u=v=0$. Each monomial of degree at most $R-r$ occurs on such a support.
+Thus the order is at least $R-r+1$. Finding the equation with controlled
+degree and coefficients remains the substantive step.
+
+\record{See \phase{IntegerSums.md}{Integer sums, including the coordinate perturbation argument}.
+The estimate on this page is a written derivation. The underlying integer decomposition
+and the implication from exclusion to a bounded test have Lean proofs.}
+
+
+\pageh{04}{DIRECT CONSTRUCTIONS\quad / \quad LEAN CHECKED}{Two strips and one surviving entry}
+
+For each reading I choose one of two expansions. Fixing $s,t$ gives at
+most $4^v$ factors $U_i(a,b)V_i(c,d)$, and fixing $i,j$ gives at most
+$4^u$ factors $A_i(a,d)B_i(b,c)$. Write $q,p$ for the respective totals.
+This choice uses the actual widths of each reading.
+
+\subh{The equal-length calculation}
+Choose distinct letters $d_1,\ldots,d_m$. In descending order choose
+nonzero integer vectors $x_l(a)$ orthogonal to all $A_i(\cdot,d_k)$,
+zero at the previously chosen pivots $c_j$ for $j>l$. Choose $c_l$ with
+$x_l(c_l)\ne0$. Now seek integer vectors $Y_k,G_l$ and form
+\[
+ F(a,b)=\sum_kY_k(a)[b=d_k]+\sum_l x_l(a)G_l(b).
+\]
+Require $G_l(d_k)=0$, $F\perp U_i$, $Y_j\perp A_i(\cdot,d_k)$ for
+$j\le k$, and $G_j\perp B_i(\cdot,c_l)$ for $j\le l$. This gives
+$q+p\,m(m+1)+m^2$ equations in $2Nm$ variables. A pair of integer
+counting arguments, first for the $x_l$ and then for $Y,G$, controls
+the height of a nonzero solution. For heights $N^b,N^h$ respectively,
+with $b,h>0$, sufficient bounds in this version are
+\[
+ (b+2)(pm+m)\le bN,\qquad
+ (h+b+5)\big(q+p\,m(m+1)+m^2\big)\le 2hNm.
+\]
+
+If $Y_k$ is the last nonzero $Y$, choose $c$ with $Y_k(c)\ne0$ and
+place $F$ on the single output slice $(c,d_k)$. The crossed target
+reads $Y_k(c)$. Otherwise use the last nonzero $G_l$ and a $d$ with
+$G_l(d)\ne0$. The slice $(c_l,d)$ reads $x_l(c_l)G_l(d)$. In each case
+the triangular equations kill every reflected factor and the other
+$q$ equations kill the ordinary ones. The resulting exponent is $h+b+2$.
+
+\subh{What the unequal strips buy}
+Each row is a separate sufficient condition for every legal signed list.
+The last column gives the largest integer $r$ at $w=1{,}000$.
+\begin{center}
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\badge{LENGTH CONDITION}&\badge{HEIGHT EXPONENT $C$}&\badge{MAXIMUM $r$}\\
+\midrule
+$2r+25\le3w$ & 37 & 1,487\\
+$2r+52\le3w$ & 27 & 1,474\\
+$5r+97\le8w$ & 7,286 & 1,580\\
+$5r+161\le8w$ & 749 & 1,567\\
+$11r+361\le18w$ & 65,132 & 1,603\\
+$11r+451\le18w$ & 22,775 & 1,595\\
+\bottomrule
+\end{tabular*}
+\end{center}
+At small widths I can use $r\le w+2$ with $C=33$ for every $w\ge3$.
+Each unconditional range here grows linearly in $w$.
+
+\record{The field argument in \href{https://hexagonmath.org/pdf/2612.00814v3\#page=46}{Bulgaru, \S11.1}
+suggested \phase{TwoFlags.md}{two strips}. See \phase{simultaneous/unequal/PrimeOrbUnequalHeight29.lean}{the six bounds},
+\phase{simultaneous/unequal/Review.md}{the checks} and
+\src{orb-det-main29/PrimeOrbTwoExtra29.lean}{TwoExtra.through}.}
+
+
+\pageh{05}{COFINAL FAILURE\quad / \quad LEAN CHECKED}{How little failure does the price need?}
+
+A patch has local states, integer weights and prescribed boundary legs.
+An exact expansion represents its entire boundary table by a list of disk
+evaluations within the allowed budgets. I use $\mathrm{CanExpand}(K,M,L,H,w)$
+for the original assertion with vertex cap $K$, width $w$ and expansion
+parameters $M,L,H$. The following input suffices.
+\spot{\exists K,L,H\in\N\ \ \forall t\in\N\ \ \exists w\ge t,\quad
+      \neg\mathrm{CanExpand}(K,12000K+3,L,H,w).}
+
+\subh{Why sparse widths work}
+The energy argument fixes $c,d$ with $d>0$ and, at every sufficiently late
+failure, supplies the tests at $\lfloor w/J\rfloor$, $J=(4K)^2+1$.
+For any desired lower bound $b$ I can insist on $w\ge Jb$.
+This proves Separation. The quotient can skip widths and repeat values.
+Even a finite menu of parameter triples is enough. At least one triple
+must recur arbitrarily late.
+
+In the historical construction two compression requests compete at
+each scale. At every scale at least one request must fail, by the pointwise
+obstruction. Either the wider host request or the recut request therefore
+fails at arbitrarily late scales. I fix that phase before choosing the rate,
+separator and patch budgets. The argument leaves its identity undecided.
+
+\subh{What an actual failure must contain}
+Consider the last level reached before a gap. The transition argument
+gives one patch descriptor that cannot be expanded.
+The existing rules handle positive temperature and terminals. A cold,
+terminal-free descriptor can stay in place if $V\le3s$, where $V$ counts
+vertices and $s$ counts legs. Failure thus forces $V>3s$.
+A separate rank argument fixes one boundary cut along an unbounded
+sequence. At grammar width $g$ the patch width is $W=2g$ and
+\spot{\operatorname{rank}_{\Q} > 2^{664g}=2^{332W},\qquad
+       s\ge1{,}330,\qquad V\ge3{,}991.}
+Indeed each side needs 665 incident vertices since each vertex admits
+at most $2^g$ states. The two vertex sets may overlap. The leg sets are
+disjoint, so their sizes add.
+
+\subh{A direct check in the other direction}
+A chain of disk nodes can transmit a $1000w$-bit state label, with
+another $2w$ bits available from the list index. This proves exact
+expansion through $K=1002$. Grouping equal boundary words first also
+forces more than $2^{1001w}$ words of nonzero net weight in a late
+failing witness at the stated price. Large support alone proves no failure.
+
+\subh{What I keep from the longer argument}
+The \phase{schedules/Grids.lean}{simultaneous interval theorem} supplies
+one pair $C,D$ and arbitrarily large $B=2^k$ for which every integer
+width in $[B,128B]$, $[B^2,128B^2]$ and $[B^3,128B^3]$ works at once.
+It uses the earlier schedules. The price proof needs only the much
+sparser conclusion above.
+
+\record{See \phase{PrimeOrbCofinal29.lean}{Cofinal.Failure and menu},
+\phase{schedules/alternate/OnePhase.md}{one phase and the fixed rank cut},
+\phase{depth/fixedleg/broadcast/Broadcast.md}{the transmission argument} and
+\phase{depth/fixedleg/FixedLeg.md}{the separate fixed-leg energy bound $10K^3w$}.
+The construction of the failing phase still invokes the historical host and grammar.}
+
+
+\pageh{06}{POLYGONS\quad / \quad LEAN CHECKED}{An equivalent obstruction on four sites}
+
+A web records how many bits travel along each edge of a polygon.
+A polygon also specifies integer weights and auxiliary states. Its
+evaluation sums the weights of the compatible states. Write
+$\mathrm{Small}(C)$ when both the state count and absolute weights are
+at most $2^{Cw}$ and each site has incident load at most $32w$.
+Loops count twice.
+
+\subh{Two kinds of expansion}
+A \emph{flat} expansion with parameters $(k,n,d,H)$ has at most $2^d$
+output polygons. Each is small at $H$, with no two crossing edges both
+of width at least $k$. Its coefficient is $2^e$ for an integer $|e|\le Hw$.
+At every input the error is at most $2^{-n}$ after subtracting an
+integer multiple of $2^n$. Each output must have a record of width moves.
+One move spends $k$ on both diagonals and puts $u$ and $v$ on opposite
+side pairs, with $u+v\le k$. The identity holds for every edge cost.
+
+A \emph{loose} expansion allows arbitrary real coefficients. It replaces
+the move record by the requirement that no site's load increases.
+Every flat expansion is loose. For HardWeb I fix the number of sites,
+an input height rate $C$, precision rate $A$ and two positive divisors $D,J$.
+For each $H$ I require arbitrarily late widths with some $\mathrm{Small}(C)$ input
+having no flat expansion at $(\lfloor w/J\rfloor,Aw,\lfloor w/D\rfloor,H)$.
+LooseWeb makes the same demand for loose expansions.
+\spot{\mathrm{Separation}\ \Longleftrightarrow\ \mathrm{HardWeb}
+       \ \Longleftrightarrow\ \mathrm{LooseWeb}
+       \ \Longleftrightarrow\ \mathrm{Square.Uniform}.}
+
+\subh{Why every reciprocal scale fits}
+A failed test at the quotient width lets me resolve a crossing.
+Each resolution lowers energy by at least $2k$. Iterating to obtain
+a flat expansion contradicts HardWeb. For the converse begin with a
+square whose only initial edges are the width-$w$ diagonals and whose
+evaluation on the specified inputs is $\cross$. Routing a loose expansion
+and expanding its digits costs at most $2^{d+k}(2Hw+1)^4$ signed readings.
+
+Now let $C,D$ be the constants from Separation. Put $T=2D(D+1)$, $d=\lfloor w/(D+1)\rfloor$ and $n=(\max(C,1)+4)w$.
+At sufficiently late good widths every such square resists loose expansions
+for $k\le\lfloor w/T\rfloor$ and flat expansions for \emph{every} $J>0$,
+simultaneously for $H\le2^{\lfloor w/(8T)\rfloor}$. Indeed, if $J<T$
+and $w\ge T^2$, the recorded moves leave diagonal width
+$w\bmod\lfloor w/J\rfloor=w\bmod J<J$. Raising that remainder by one
+gives a loose threshold within budget. For $J\ge T$ the quotient already fits.
+
+\subh{The list budget}
+For $t=\lfloor w/(8T)\rfloor$, eventually $2w+1\le2^t$. Then
+$H\le2^t$ gives $(2Hw+1)^4\le 2^{8t}$. The remaining inequality is
+$d+\lfloor w/T\rfloor+8t\le\lfloor w/D\rfloor$. This is why the same
+width works for every allowed height and for all the stated scales.
+
+\record{See \phase{PrimeOrbFlat29.lean}{the definitions}, \phase{PrimeOrbFlatten29.lean}{the descent},
+\phase{PrimeOrbWebList29.lean}{routing}, \phase{PrimeOrbEvery29.lean}{the budget}
+and \phase{PrimeOrbEquivalent29.lean}{the equivalences}. The proof retains the width
+constraint when routing a square to a legal list.}
+
+
+\pageh{07}{QUATERNION INTEGRATION\quad / \quad LEAN CHECKED}{A signed area and a costly pivot}
+
+Write a planar step as $q_i=u_i\mathbf j+v_i\mathbf k$. Multiply the strokes
+in walking order with earlier factors on the left. The quadratic term is
+$I=\sum_{i<j}q_iq_j$. Hamilton multiplication gives
+\spot{I_{\mathbf i}=\sum_{i<j}(u_iv_j-v_iu_j)=2\,\mathrm{Area}.}
+For an open path I close by a straight chord. If $S=\sum_iq_i$, this
+changes $I$ by $S(-S)=|S|^2$, leaving the indicated component intact.
+The stored mixed coefficient is twice this reading, hence four times the
+area. For a unit horizontal step followed by a unit vertical step the
+three readings are $1/2,1,2$ respectively. Reversing the order reverses
+all three signs.
+
+\subh{Two uses inside an actual price proof}
+The closure identity passes through the cylinder planimeter and returns
+to an exact rational identity. I used it in routing and in the grafting
+argument for exact expansion. Lean rechecked the 29 affected consumers
+after two substitutions. The new theorem \texttt{QuaternionPrice.pair}
+has the original price type. Its separate audit reaches 93,844 declarations
+including the root. This is a concrete use of the integral inside the
+proof. The remaining historical construction still supplies other inputs.
+
+\subh{Why testing one column can be harder}
+Fix a pivot $p$. For an integer mark $f$ killing the other columns put
+$a_f=\pair f{W_p}$, $b_f=\pair f{\cross}$. Two such marks $f,g$ give
+the ordered reading $a_f b_g-a_g b_f$. Once $g$ separates the entire
+list, this becomes $a_f b_g$. We still need a mark detecting the pivot.
+
+For $w\ge3$ there is a legal cycle of $w+2$ columns with split $(w-1,1)$.
+With $P_j=((j,0),(0,0))$ and $B=2^{2(w-1)}$ its response is
+\[
+           \pair f{W_j}=f(P_j)-B f(P_{j-1})
+            \qquad(j\bmod (w+2)).
+\]
+The unit mark at $((1,0),(1,0))$ separates the target from the whole
+list. Yet killing all columns except $p$ forces
+$f(P_{p+t})=B^tf(P_p)$ for $0\le t\le w+1$. Detection requires
+$|f(P_p)|\ge1$, and equality is attainable. Thus the least height is
+$B^{w+1}$ at every pivot, giving \acts{exactly $C=2w$} in integer
+exponents. At $w=17$ this means $2^{576}$ against the $2^{561}$ allowed
+by $C=33$. A direct separator can avoid this cost altogether.
+
+\record{See \phase{area/Quaternion.md}{normalizations and audit},
+\phase{area/PrimeOrbQuaternionPrice29.lean}{the price substitution},
+\src{orb-det-main29/README.md}{the determinant criterion} and
+\src{orb-det-main29/PrimeOrbCycleArea29.lean}{the exact cycle cost}.
+These measurements concern the ordered quadratic term.}
+
+
+\pageh{08}{BEYOND FOUR SITES\quad / \quad CYLINDER RESULTS}{What can a small set of readings recover?}
+
+\subh{Eight labelled triangles}
+For a centred triple $a=(x,y,z)$ with $x+y+z=0$, let $R$ be cyclic
+rotation. Choose a nonzero reference $a$ among the eight triples. Its
+two cubic readings are $\sum_i a_i^3$ and $\sum_i a_i^2a_{i+1}$.
+For each other triple $p$ use $\pair pa$ and $\pair p{Ra}$. These
+sixteen real numbers recover the entire centred configuration up to
+one common rotation. The other seven triples may vanish. A suitable
+extra scalar determines the turn. The eight means must be supplied
+separately for uncentred data.
+
+\subh{A sharp count for signed prime weights}
+Fix $1\le r\le k$ and a finite set of primes $2^{k-r}<p\le2^k$ with
+real weights $x_p$. Let $t_p$ be the number of ones in the binary expansion
+of $\lfloor2^k/p\rfloor$. Then $1\le t_p\le r$. The transverse quaternion
+probe gives a squared sine. For each frequency put
+\[
+    F_j=\sum_p x_p\sin^2\!\left(\frac{j\pi t_p}{r+1}\right),
+       \qquad 1\le j\le r.
+\]
+The sine squares sum to $(r+1)/2$ for each $t_p$, so
+$\sum_p x_p=2\sum_{j=1}^r F_j/(r+1)$. Reflection gives $F_j=F_{r+1-j}$.
+Only $\lceil r/2\rceil$ readings are needed. Errors at most $\epsilon>0$
+in each reading change the estimate by less than $2\epsilon$.
+
+This count is sharp for mixtures $\sum_j w_j\sin^2(a_j t)$ approximating
+one at all $t=1,\ldots,r$ with uniform error $e\ge0$ and $re<1$.
+Reading bit $j$ from the central binomial valuation additionally requires
+$2^k<p^2$ and $0\le j<k$. The mask identity alone makes no estimate
+of prime mass.
+
+\subh{Other exact costs}
+For integer polynomial processing of the specified cylinder rows, the
+smallest positive multiple of equality on two independent words of length
+$w$ is $72^w$ over the full twelve-letter alphabet. Restricting to the
+selected binary pair brings it down to $2^w$.
+
+For the ellipse traces at height $12$ with at least two independent
+prime axes, twelve fixed visits tolerate one erased answer precisely
+through 132 axes. With adaptive forward visits, $e$ erroneous answers
+and $s$ recognized erasures, the exact minimum is $2e+s+2$ visits.
+The object recovered is the entire scalar trace.
+
+\subh{A separate analytic question}
+For the signed pair recurrence, \cyl{OrbPairResponse29}{the perturbation bound}
+is $2MEK^n+E^2B^n$. Here $M,E$ bound the reference and error moment
+functionals on their respective sets, and $K,B$ bound the kernel on mixed
+and error pairs. The two terms let us keep different rates. Applying
+\cyl{OrbPairEnvelope29}{the disk criterion} still requires its moment
+approximation. The \phase{review/strip/Handoff.md}{marked strip} also has
+two remaining boundary inequalities.
+
+\record{See \cyl{CornerCube}{cyclic recovery}, \cyl{PrimeOrbRotation29}{rotation masks},
+\cyl{PrimeOrbRotationLimits29}{the frequency lower bound}, \cyl{TracePrice29}{equality costs},
+\cyl{LibrarianHelixSteiner29}{fixed visits} and \cyl{LibrarianHelixExact29}{adaptive visits}.
+These results concern the specified measurement models.}
+
+
+\pageh{09}{DEPENDENCY AUDIT\quad / \quad NEXT STEPS}{Where the 3,833 names enter}
+
+I traced both types and proof values in a common Lean 4.37.0 environment.
+The graph contains 94,380 declarations and 2,653,442 edges. The table
+counts each root once. The Tensor column counts declarations by source
+module. The old set counts exact names from the published missing-patch
+construction. The last column tracks its 55 declarations singled out
+outside the original eight assembly sets.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\badge{THEOREM IN PRIMEORB} & \badge{ALL} & \badge{TENSOR} & \badge{OLD SET} & \badge{OF 55}\\
+\midrule
+\texttt{Direct.pair\_by\_energy}&93,629&5,130&3,849&55\\
+\texttt{Fast.pair}&88,986&1,354&101&1\\
+\texttt{HardWeb.separation}&28,803&209&0&0\\
+\texttt{HardWeb.pair}&88,504&1,021&0&0\\
+\texttt{HardWeb.control}&93,530&5,100&3,833&55\\
+\texttt{Fast.closed}&93,515&5,104&3,833&55\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\texttt{Fast.pair} assumes cofinal failure. The next two rows assume
+HardWeb. The last two rows supply their own inputs. The old set used
+by \texttt{HardWeb.control} agrees name for name with that used by
+\texttt{Barrier.fixed\_price}. The 16 departures include the old catalogue,
+its alternatives argument and several budget estimates.
+
+\subh{How to work through the dependencies}
+Starting at \texttt{HardWeb.control}, I followed every path until it first
+entered the old set. There are \acts{2,045 entering edges from 235 callers
+to 544 distinct suppliers}. A supplier can lead to many more names.
+The fixed-phase proof has 2,059 entering edges, with 2,027 shared.
+Both proofs ultimately reach exactly the same 3,833 names.
+
+Three replacement proofs already match the types for a unique valid
+bit assignment, configuration equality and injectivity of the records. For the
+first and third alone the recorded downstream list has 55 further
+declarations, including seven definitions. A change of proof can require
+rechecking definitions and their callers. I count a replacement only
+after checking the resulting price theorem and tracing it again.
+
+\subh{What I would put at the centre of the next paper}
+The test problem now has two equivalent formulations and a quantitative
+polynomial criterion. I would try to exclude the integer sums on page 2
+at exponential list length. An independent proof there would feed the
+existing price argument directly. The fixed-phase construction remains
+the comparison case while that question is open.
+
+\record{Inspect the \entry{WebTensor.tsv}{joined comparison},
+\entry{FirstExits29.tsv}{first entries}, \entry{OldOnly16.tsv}{16 departures},
+\phase{schedules/Records.lean}{record proofs} and \phase{install/RecordPaths.tsv}{callers}.
+The \arch{Sources.tsv}{source table} separates local checks, hosted work and drafts.
+The \arch{Check.py}{offline verifier} checks saved evidence. The graph is a traversal
+of loaded objects, separate from the hosted cylinder replay.}
+
+\end{document}

@@ -1,0 +1,369 @@
+\section{The joint gain and the measure of exceptional dilations}\label{estimate}
+
+\subsection{The regular scale}
+Use the digit data $Q$ of \sref{prices} for $K$.
+I give the \pp{Scale}{scale hypotheses of \cite{OAI}} explicitly.
+Take $J\ge100000$, $b\ge2$, $u\ge0$ integers and $c>0$, and put
+\[
+              M=b^J=q^u,\qquad X_0=M^2b^{100}.
+\]
+A band is a finite family of closed intervals of positive endpoints
+and positive length, with disjoint interiors. Membership is in the
+union. Write $\ell$ for logarithmic length, the sum of the logarithms
+of the endpoint ratios.
+\begin{enumerate}
+\item The fundamental band $L\subset[1/b,b]$ has at most $M^{100}$
+intervals and $\ell(L)=\log q$. For every $x>0$ some integer $k$
+satisfies $xq^k\in L$.
+\item The core $T\subset L$ has $\ell(T)\ge\log q-M^{-3}$.
+If $x\in T$ and $|y-x|\le M^{-100}$, then $y$ lies in the interior of $L$.
+\item The dilation band $H\subset[1/b,b]$ has between $c\log M$ and
+$c^{-1}\log M$ intervals, each of logarithmic length at least $c$.
+\end{enumerate}
+In particular the core may have many short components.
+
+For $t\in H$ put $S_t=\{p\text{ prime}\mid tp/X_0\in T\}$. I have
+$M^2 b^{98}\le p\le M^2 b^{102}$ for each such $p$. The lower bound
+exceeds $23$. By \Prop{one} and \Th{read}, for one fixed turn $\sigma$,
+\begin{align}
+ \mathcal T(t)
+ &=\sum_{p\in S_t}\lambda_p\nu(g_p^2)
+ =\frac16\sum_{p\in S_t}\lambda_p\mathcal E(g_p^2)
+ =6\sum_{p\in S_t} w_\sigma(p) \label{turnsum}\\
+ &=\sum_{p\in S_t}\frac{3(p-1)}{p^2}(Z_p-Z_{p-1})_+ .\label{volsum}
+\end{align}
+The last line uses the volumes on successive cells. A common endpoint
+of two core intervals is counted once. In \Th{identify} I prove that one
+exact unsigned volume on a longer interval also determines all these
+sums. For estimates I use the two volumes separately.
+
+\subsection{The price of a function of the observations}
+I recall the part of the finite comparison needed below. I use
+the \oai{ExtendedRiemannHypothesis/Price/View/Defs.lean}{views},
+\oai{ExtendedRiemannHypothesis/Comparison/LowSignal.lean}{low signals}
+and \oai{ExtendedRiemannHypothesis/Comparison/Gain.lean}{admissibility}
+of \cite{OAI} with their original normalizations.
+
+Let $D$ be a finite nonempty set of labels. A view $V$ assigns a
+partition of $D$ to each site of the plane. Only finitely many sites
+carry a nontrivial partition. A copy of $f$ at $a$ is the partition
+by its values at that site. The join $\vee$ refines the partitions
+by recording both values. The centered view adds the full label at
+the origin. I write $P^\circ(V)$ for the price of its label tensor,
+obtained by putting coefficient one on the tuples prescribed by
+the labels and zero elsewhere in the product layout.
+
+For a compatible pair put $\mathcal H_i=\mathcal H|_i$. There are
+$n\ge1$ output maps $y_j:D\to\mathcal O_K$ and a finite list
+$\mathfrak a$ of low signals. The latter include maps $x_i$ into
+$\mathcal O_K$, holding polytopes $B_i$, width bounds $h_i\ge0$,
+fundamental frequency bands $S_i$ with lower bounds $s_i>0$ and
+destination depths $v_i>0$. With $e_1=(1,0)$ the enlarged view
+$V_{\mathfrak a}$ includes the copies of $\rho x_i$ at $v_i e_1$.
+For $h_{B_i}$ the support function and $d\gamma$ half arc length on
+the unit circle, put
+\[
+ \operatorname{ch}(\mathfrak a)
+  =(\log q)\sum_i\int(v_i z_1-h_{B_i}(z))_+\,d\gamma(z).
+\]
+For $f$ on $D$ define the \orb{orb-arithmetic27/OrbJoint.lean}{joint gain}
+\begin{equation}\label{gain}
+ \mathfrak g(f)=
+ \frac{\mathcal J^\circ(V_{\mathfrak a}\vee
+          \operatorname{copy}_{e_1/100} f)
+       -\mathcal H_i^\circ(V)-\operatorname{ch}(\mathfrak a)}{n}.
+\end{equation}
+Thus a bound on $\mathfrak g(f)$ is a comparison of two specified
+price evaluations.
+
+I retain the full admissibility hypothesis with size parameter $C$.
+This requires the centered view to hold $x_i$ on $B_i$ in the sense of
+\oai{ExtendedRiemannHypothesis/Label/Holds.lean}{the holding relation}.
+I require $| \mathfrak a |\le nM^C$, $v_i,s_i^{-1},\# S_i\le M^C$
+(where $\#S_i$ counts intervals), and
+\[
+ \sum_i\frac{1+h_i}{s_i v_i}
+    \int(2v_i z_1-h_{B_i}(z))_+\,d\gamma(z)
+                         \le n M^2 b^{50}.
+\]
+Each $x_i$ has log width at most $h_i$. Every output has log width
+at most $M\log q/6+C\sqrt{\log M}$, meaning this bound holds for
+the logarithm of the modulus under every embedding, with zero allowed.
+The \oai{ExtendedRiemannHypothesis/Comparison/TagTest.lean}{tag test}
+in the definition of admissibility is imposed for every auxiliary
+field, spectral algebra, good test, output and momentum of scale one.
+I refer to the cited definition for this universal condition, which
+is independent of the numerical width check. I also require
+\begin{equation}\label{narrow}
+ |\iota(y_j(l))|\le \exp(M\log q/6+E)\quad(\text{all }\iota,j,l),
+ \qquad y(l)=y(l')\ \Longrightarrow\ f(l)=f(l').
+\end{equation}
+Here $y(l)$ denotes the entire tuple and the codomain of $f$ is arbitrary.
+
+\input{Endpoint}
+\subsection{A bound for the joint gain from the cylinder volumes}
+Let $C,j\in\N$, $E,\tau\ge0$ and define
+\begin{align}
+ D_j&=(3(C+j)+1)\log M,\qquad L_\tau=6(E+70+2\tau),\label{masslen}\\
+ F_\tau&=E+1+\tau+\log(8000(L_\tau+1))+2D_j,\label{offset}\\
+ B_{j,\tau}&=M^{-j}+b^{-39}+\tfrac32 e^{-\tau}.\label{boundg}
+\end{align}
+For $F\in\R$ put
+\[
+  Y=\log H,\qquad
+  \mathcal B(F)=\{y\in Y\mid
+       \mathcal T(e^y)\ge\log q+6F/M\}.
+\]
+Here and below $|\,\cdot\,|$ on sets of real numbers is Lebesgue measure.
+
+\begin{theorem}\label{pricefromvolume}
+Let $q\ge10^6$. Suppose that
+\begin{equation}\label{ready}
+ M\ge100,\quad M\ge16\log q+100,\quad
+ b\ge12(\log q+8),\quad D_j\le b.
+\end{equation}
+Take $F\ge F_\tau$. If $|\mathcal B(F)|\ge4L_\tau$, then for every
+compatible pair, every admissible configuration with parameter $C$
+and every $f$ satisfying \eqref{narrow},
+\begin{equation}\label{bound}
+ \mathcal J^\circ(V_{\mathfrak a}\vee\operatorname{copy}_{e_1/100} f)
+  \le\mathcal H_i^\circ(V)+\operatorname{ch}(\mathfrak a)+nB_{j,\tau}.
+\end{equation}
+In particular the hypothesis on the prime sum can be tested using
+\eqref{volsum}.
+\end{theorem}
+
+I specify the arithmetic input in the proof. In the notation of
+\orb{orb-arithmetic27/ArcSupply.lean}{the point supply argument}, put
+$\varrho=e^{-2D_j}/1000$, $N_0=L_\tau/\varrho$. For
+$g\in\Gal(K/\Q)$ define
+\[
+ \mathcal A_g(F)=\left\{z\in\R\ \middle|\
+ e^z\le b/X_0,\quad
+ \sum_{e^zp\in T}w_g(p)\ge\frac{\log q}{6}+\frac FM\right\}.
+\]
+
+\begin{inputthm}[Point estimates of the arithmetic comparison]\label{point}
+Under \eqref{ready} and the field and price hypotheses of
+\Th{pricefromvolume}, suppose $\mathcal A_g(F)$ contains at least
+$N_0$ points at pairwise distances at least $2\varrho$ and $F\ge F_\tau$.
+For every admissible configuration and $f$ as in that theorem, and every
+$v\ge1$, the comparison gives
+\begin{equation}\label{beforelim}
+ \mathfrak g(f)\le B_{j,\tau}+5e^{-v}+\tfrac1{50}e^{-v}.
+\end{equation}
+\end{inputthm}
+
+\noindent
+For clarity I describe the use of the earlier results in this input.
+The \orb{orb-arithmetic27/ArcMass.lean}{allowance for the separated points}
+uses $8\cdot6+20+2\tau$ before adding $E+2$ and multiplying by $6$.
+The cost of replacing the required height at those points is at most
+$F_\tau$ by the same calculation. For the lower estimate required in
+\orb{orb-arithmetic27/ArcReceiver.lean}{the installation at $g^{-1}$},
+form the digit circuits with $\mathcal H_i$ and $\mathcal J$.
+The \orb{orb-arithmetic27/OrbCore.lean}{blocking argument} uses
+\eqref{product} and \eqref{reduction} for these witnesses.
+The \orb{orb-arithmetic27/OrbRecovery.lean}{recovery argument}
+then gives the required estimate at $(g^{-1})^{-1}=g$.
+It is important here that the prices in the circuits are the ones in
+\eqref{gain}. The \orb{orb-arithmetic27/OrbCluster.lean}{resulting bound}
+is $B_{j,\tau}+5e^{-v}$ before the last observation. The
+\orb{orb-arithmetic27/OrbJoint.lean}{joint observation} adds
+$e^{-v}/50$, since equality of the output tuple implies equality of $f$.
+
+\begin{proof}[Proof of \Th{pricefromvolume}]
+Choose the turn $\sigma$ of \Prop{one}. By \eqref{turnsum} I have
+\[
+                   \mathcal B(F)-\log X_0\subseteq\mathcal A_\sigma(F).
+\]
+In fact $t=e^y\in H$ implies $e^{y-\log X_0}=t/X_0\le b/X_0$.
+Translation preserves measure. If there were no separated set of
+the required size in $\mathcal A_\sigma(F)$, a maximal such packing
+would have fewer than $N_0$ points. The intervals of radius
+$2\varrho$ about them cover the set and have total length less than
+$4\varrho N_0=4L_\tau$. This contradicts the measure hypothesis.
+Apply \Inp{point} and let $v$ tend to infinity in \eqref{beforelim}.
+The left member is independent of $v$. Since $n>0$, \eqref{gain}
+gives \eqref{bound}.
+\end{proof}
+
+The price comparison in \eqref{bound} is one-sided. In particular a
+lower bound for the final price and the volume hypothesis give a
+lower bound for the initial price. They do not specify the values of
+the two prices on arbitrary tensors.
+
+\subsection{A sufficient condition using the two total volumes}\label{twototals}
+There is a quantitative use of the volumes which does not require
+recovering the individual jumps. It uses a second sum available from
+the parity of Frobenius. Put
+\[
+ a=\log(X_0/b^2),\quad d=\log(X_0 b^2),\quad I=[\log 2,d],\quad
+ P_+=P(I),\quad P_-=N(I),
+\]
+and let $r$ be the number of components of $\log T$ after joining
+touching intervals. Write $l=\min(\ell(T),\ell(H))$ and
+\[
+ \mathcal R(y)=2\!\sum_{\substack{p\in S_{e^y}\\\sgn(g_p)=1}}\lambda_p,
+ \qquad S(y)=\mathcal T(e^y)-\mathcal R(y).
+\]
+By \eqref{squared}, $S(y)=\sum_{p\in S_{e^y}}\mu(g_p)\lambda_p$.
+The parity test asks only whether $-23$ is a square modulo $p$.
+Indeed the product of the three root differences is a square root of
+$-23$, on which Frobenius acts by the sign of the permutation. All
+primes here exceed $23$.
+
+\begin{proposition}\label{transfer}
+For either sign, with $S_+=\max(S,0)$ and $S_-=\max(-S,0)$, I have
+\begin{equation}\label{pricevol}
+  \int_Y S_\pm(y)\,dy
+  \le \frac{2}{M b^{49}}\big((r+l)P_\pm+rP_\mp\big).
+\end{equation}
+For $\pm\int_Y S$ in place of the left side one may replace $r$
+on the right by the smaller of $r$ and the number of components of $Y$.
+\end{proposition}
+\begin{proof}
+Put
+\[
+ A(v)=e^{-v}\sum_{p<e^v} b_p,\qquad h(v)=e^{-v/2}G(v).
+\]
+The half-open endpoints in \eqref{cyl} give
+$h(v)=A(v)-\tfrac12A(v-\log2)$. Hence
+\[
+ A(v)=\sum_{j\ge0}2^{-j}h(v-j\log2).
+\]
+The sum stops when the cutoff is at most $2$. For $a\le v\le d$
+integrate the two parts separately, using subadditivity of the
+positive part. After translation, the coefficient of $h_\pm(u)$
+is at most
+\[
+ \sum_{\substack{j\ge0\\a\le u+j\log2\le d}}2^{-j}
+        \le2\min(1,e^{u-a}).
+\]
+Multiplication by $e^{-u/2}$ gives $2e^{-a/2}e^{-|u-a|/2}$.
+Consequently
+\begin{equation}\label{local}
+ U_\pm=\int_a^d A_\pm(v)\,dv
+ \le\frac{2}{Mb^{49}}\int_I e^{-|u-a|/2}G_\pm(u)\,du
+ \le\frac{2P_\pm}{Mb^{49}} .
+\end{equation}
+
+Write $C_0=\log(X_0T)=\bigcup_i[\alpha_i,\beta_i]$ in disjoint
+components. Partial summation of $(x^{-1}-x^{-2})b_p$ at $x=p$
+gives for almost every $y\in Y$
+\begin{align}
+ S(y)&=\sum_i\big[(1-e^{-v})A(v)\big]_{\alpha_i-y}^{\beta_i-y}
+            +\int_{C_0-y}(1-2e^{-v})A(v)\,dv. \label{partials}
+\end{align}
+Only finitely many $y$ place a prime at an endpoint. The two factors
+of $A$ in \eqref{partials} are between zero and one on $[a,d]$.
+The upper endpoints therefore cost at most $rU_+$ for the integral
+of $S_+$ and the lower ones at most $rU_-$. For fixed $v$ the
+measure of $\{y\in Y\mid v+y\in C_0\}$ is at most $l$. The integral
+term costs at most $lU_+$ by Fubini. Interchanging signs proves both
+inequalities by \eqref{local}.
+
+For the signed integral, the endpoint coefficient of $(1-e^{-v})A(v)$ is
+\[
+        \sum_i\big([\,\beta_i\in Y+v\,]-[\,\alpha_i\in Y+v\,]\big).
+\]
+Its absolute value is at most $r$. Since left and right endpoints
+alternate, each component of $Y+v$ contributes at most one in
+absolute value. This gives the last assertion.
+\end{proof}
+
+\begin{corollary}\label{volumeprice}
+Use the hypotheses of \Th{pricefromvolume} up to the condition on
+$|\mathcal B(F)|$. For any $\eta>0$ put
+\[
+ Y_\eta=\{y\in Y\mid\mathcal R(y)\ge\log q+(6F+\eta)/M\}.
+\]
+A sufficient condition for \eqref{bound} is
+\begin{equation}\label{certificate}
+ |Y_\eta|\ge4L_\tau+\frac{2}{\eta b^{49}}
+                  \big((r+l)N(I)+rP(I)\big).
+\end{equation}
+Conversely, an admissible observation as in \eqref{narrow} with
+$\mathfrak g(f)>B_{j,\tau}$ forces
+\begin{equation}\label{debit}
+ (r+l)N(I)+rP(I)>\tfrac12\eta b^{49}(|Y_\eta|-4L_\tau).
+\end{equation}
+\end{corollary}
+\begin{proof}
+On $Y_\eta\setminus\mathcal B(F)$ I have $S_->\eta/M$.
+Apply \eqref{pricevol} with the minus sign and then
+\Th{pricefromvolume}. Taking the contrapositive gives \eqref{debit}.
+\end{proof}
+
+The extra coefficient of $N(I)$ in \eqref{certificate} comes from the
+integral in \eqref{partials}. The two sorts of endpoints use both
+volumes. In particular the smaller volume alone cannot be substituted
+in this proof. The bound \eqref{debit} is informative when
+$|Y_\eta|>4L_\tau$. I have made no assumption that this inequality
+holds on a given scale.
+
+For the mean I can remove the component count of the core. Indeed
+$|Y|\ge c$ times the number of components of $Y$, and $l\le|Y|$.
+The last part of \Prop{transfer} gives some $t\in H$ with
+\begin{equation}\label{mean}
+ \mathcal T(t)\le\frac1{|Y|}\int_Y\mathcal R(y)\,dy+
+       \frac{2}{M b^{49}}\left(P(I)+\frac{P(I)+N(I)}{c}\right).
+\end{equation}
+Estimating the parity sum on these scales is a further arithmetic
+question. The signed-mean calculation does not control arbitrary
+subsets of $Y$ with the same component bound.
+
+\subsection{A strict bound uniform in the scale parameters}
+I return to the implication from integer separation. I use the
+following earlier lower estimate for \eqref{gain}.
+
+\begin{inputthm}[Signed observations, \cite{Orb,Archive}]\label{signed}
+Fix $Q$ as above with $q\ge10^6$, and fix the two cold prices.
+There exist $C\in\N$, $E>0$ and $B,d_0\in\N$ such that at every
+regular scale with $b\ge B$ and $(\log M)^{d_0}\le b$ there is an
+admissible configuration of parameter $C$ and a function $f$ as
+in \eqref{narrow} with $\mathfrak g(f)\ge10$.
+\end{inputthm}
+
+\noindent
+This is the \orb{orb-arithmetic27/ArcWord.lean}{fixed word estimate}
+with requested lower bound $10$, followed by a packing with parameter
+$3$. Its report is a function of the words and therefore of the
+output tuple. The uniformity is that of the
+\orb{orb-arithmetic27/ArcHorizon.lean}{varying-parameter estimate}.
+In particular $C,E$ are fixed before $J,c$.
+
+\begin{theorem}\label{cap}
+Suppose \eqref{sep} holds. For every sextic digit datum $Q$ as above
+with $q\ge10^6$ there are $C,B,d_0\in\N$ and $E>0$ such that, with
+\[
+ L_0=6(E+70),\quad
+ A_0=E+1+\log(8000(L_0+1))+2(3C+1),
+\]
+every regular scale satisfying $b\ge B$ and $(\log M)^{d_0}\le b$
+has
+\begin{equation}\label{strict}
+ \left|\left\{y\in\log H\ \middle|\ 
+ \mathcal T(e^y)\ge\log q+\frac{6A_0\log M}{M}\right\}\right|<4L_0 .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Take the compatible pair furnished by \Th{price} and apply
+\Inp{signed}. Increase $B,d_0$ if necessary so that \eqref{ready}
+holds with $j=0$. For instance $d_0\ge2$ and $\log M\ge3C+1$
+suffice for the last inequality. Take $j=\tau=0$. Since $\log M\ge1$,
+$A_0\log M\ge F_0$ in \eqref{offset}. If the left side of
+\eqref{strict} were at least $4L_0$, \Th{pricefromvolume} would give
+\[
+             10\le\mathfrak g(f)\le1+b^{-39}+3/2<10 .
+\]
+\end{proof}
+
+Taking the union of six sets of high points yields the earlier
+allowance $24L_0$. The identity with a single direction in
+\eqref{turnsum} gives the strict bound $4L_0$ directly. Since
+$|Y|\ge c^2\log M$, the exceptional proportion is strictly less
+than $4L_0/(c^2\log M)$. Equality $c^2\log M=4L_0$ already suffices
+to give a $t$ below the displayed threshold.
+
+\input{Moving}

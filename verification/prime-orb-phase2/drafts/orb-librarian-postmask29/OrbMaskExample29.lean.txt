@@ -1,0 +1,140 @@
+import OrbPostMask29
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
+/- Generic integer forms only. No binary-channel realization is assumed. -/
+noncomputable section
+namespace PrimeOrb.PostMask29.Gap
+open PrimeOrb.Flags PrimeOrb.Fibres
+open Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+attribute [local instance 2000] instDecidableEqFin
+set_option linter.concreteInstances false
+set_option maxHeartbeats 1900000
+
+def d : Fin 1 → Label 3 := fun _ => ⟨0,by decide⟩
+def x : Columns 3 1 := fun _ a => if a.val = 0 then 1 else 0
+def A : Unit → Form 3 := fun _ a u => if a.val = 1 ∧ u.val = 0 then 1 else 0
+def base : Form 3 := fun a u =>
+  if (a.val = 0 ∧ (u.val = 0 ∨ u.val = 2)) ∨ (a.val = 3 ∧ u.val = 0) then 1 else 0
+def U : Fin 2 → Form 3 := fun i a u =>
+  if i.val = 0 then base a u else
+    -2 * base a u + (if a.val = 1 ∧ u.val = 1 then 1 else 0)
+
+theorem valid : Function.Injective d ∧ Frame A d x d 1 := by
+  refine ⟨fun _ _ _ => Subsingleton.elim _ _,?_,?_,?_,?_⟩
+  · intro j a
+    unfold x
+    split <;> norm_num
+  · intro j
+    simp [x,d]
+  · intro i j hij
+    exact (ne_of_lt hij (Subsingleton.elim i j)).elim
+  · intro j p k
+    apply sum_eq_zero
+    intro a _
+    by_cases ha : a.val = 0
+    · simp [A,ha]
+    · simp [x,ha]
+
+theorem reflected (k : Fin 1) : rank (atLetter A (d k)) = 1 := by
+  let v : Label 3 → ℚ := fun a => A () a (d k)
+  have hv : v ≠ 0 := by
+    intro h
+    have e := congrFun h ⟨1,by decide⟩
+    norm_num [v,A,d] at e
+  change Module.finrank ℚ (Submodule.span ℚ (Set.range (fun _ : Unit => v))) = 1
+  rw [Set.range_const]
+  exact finrank_span_singleton hv
+
+theorem ordinary_rank : rank (whole U) = 2 := by
+  let v : Fin 2 → Pair 3 → ℚ := fun i p => whole U i p
+  have li : LinearIndependent ℚ v := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    rw [Fin.sum_univ_two] at hg
+    have e := congrFun hg (⟨1,by decide⟩,⟨1,by decide⟩)
+    have f := congrFun hg (⟨0,by decide⟩,⟨0,by decide⟩)
+    norm_num [v,whole,U,base] at e f
+    intro i
+    have hi : i = 0 ∨ i = 1 := by omega
+    rcases hi with rfl|rfl
+    · simpa [e] using f
+    · exact e
+  change Module.finrank ℚ (Submodule.span ℚ (Set.range v)) = 2
+  rw [finrank_span_eq_card li,Fintype.card_fin]
+
+theorem proportional (v : Var 3 1) :
+    rows d x U 1 v = -2 * rows d x U 0 v := by
+  rcases v with t|t
+  · simp [rows,coeff,d,U]
+  · change (∑ a, x t.1 a * U 1 a t.2) = -2 * ∑ a, x t.1 a * U 0 a t.2
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro a _
+    by_cases ha : a.val = 0
+    · simp [x,U,ha]
+    · simp [x,ha]
+
+theorem projected_rank : rank (rows d x U) = 1 := by
+  let v : Fin 2 → Var 3 1 → ℚ := fun i a => rows d x U i a
+  have hv : v 0 ≠ 0 := by
+    intro h
+    have e := congrFun h (.inl (0,⟨0,by decide⟩))
+    norm_num [v,rows,coeff,d,U,base] at e
+  have h1 : v 1 = (-2 : ℚ) • v 0 := by
+    funext a
+    change (rows d x U 1 a : ℚ) = -2 * (rows d x U 0 a : ℚ)
+    rw [proportional]
+    norm_num
+  have sp : Submodule.span ℚ (Set.range v) = Submodule.span ℚ {v 0} := by
+    apply le_antisymm
+    · apply Submodule.span_le.mpr
+      rintro _ ⟨i,rfl⟩
+      have h0 : v 0 ∈ Submodule.span ℚ {v 0} := Submodule.subset_span (by simp)
+      have hi : i = 0 ∨ i = 1 := by omega
+      rcases hi with rfl|rfl
+      · exact h0
+      · change v 1 ∈ _
+        rw [h1]
+        exact Submodule.smul_mem _ _ h0
+    · apply Submodule.span_mono
+      exact Set.singleton_subset_iff.mpr ⟨0,rfl⟩
+  change Module.finrank ℚ (Submodule.span ℚ (Set.range v)) = 1
+  rw [sp]
+  exact finrank_span_singleton hv
+
+theorem gap : Room 3 1 1 2 1 (rank (rows d x U)) ∧
+    ∀ s, rank (whole U) ≤ s → ¬ Room 3 1 1 2 1 s := by
+  rw [ordinary_rank,projected_rank]
+  constructor
+  · unfold Room
+    decide
+  · intro s hs hr
+    have h := hr.2
+    norm_num at h
+    omega
+
+theorem applied :
+    ∃ (F : Pair 3 → ℤ) (q : Pair 3), (∀ p, |F p| ≤ 2^15) ∧ F q ≠ 0 ∧
+      (∀ i, ∑ p, F p * U i p.1 p.2 = 0) ∧ Vanish A A F q := by
+  have ha : ∀ i a u, |A i a u| ≤ 2^3 := by
+    intro i a u
+    unfold A
+    split <;> norm_num
+  have hu : ∀ i a u, |U i a u| ≤ 2^3 := by
+    intro i a u
+    unfold U base
+    split_ifs <;> norm_num
+  exact PostMask29.fixed (h := 2) (n := 1) A A U (by decide) (by decide) (by decide)
+    (by decide) ha ha hu d d x valid.1 valid.2 (fun k => (reflected k).le)
+    (fun k => (reflected k).le) gap.1.2
+
+#print axioms valid
+#print axioms reflected
+#print axioms ordinary_rank
+#print axioms proportional
+#print axioms projected_rank
+#print axioms gap
+#print axioms applied
+end PrimeOrb.PostMask29.Gap
+end

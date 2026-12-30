@@ -1,0 +1,12 @@
+def ArtinPrimitiveRootsConjecture.DedekindZetaRH.{u_1} : (K : Type u_1) → [inst : Field K] → [NumberField K] → Prop :=
+fun K [Field K] [NumberField K] =>
+  ∀ (Z : ℂ → ℂ), IsDedekindZeta K Z → ∀ (s : ℂ), 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2
+def ExtendedRiemannHypothesis.Statement : Prop :=
+∀ (F : Type) [inst : Field F] [inst_1 : NumberField F],
+  ∃ Z,
+    Differentiable ℂ Z ∧
+      (∀ (s : ℂ), 1 < s.re → Z s = (s - 1) * dedekindZeta F s) ∧ ∀ (s : ℂ), 0 < s.re → Z s = 0 → s.re = 1 / 2
+'OrbArithmetic.Downstream.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Downstream.field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Downstream.reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbArithmetic.Downstream.statement' depends on axioms: [propext, Classical.choice, Quot.sound]

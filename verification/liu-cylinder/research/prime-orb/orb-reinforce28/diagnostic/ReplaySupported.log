@@ -1,0 +1,18 @@
+LOCAL_SCOPE 544 modules, 7437 declarations
+REPEATED_NAMES 330
+GRAPH 78807 nodes, 150 partial or unsafe
+UPSTREAM_SHARED 11701 modules
+UPSTREAM_CONSTANTS 25916 referenced directly, all present
+ReplaySupported.lean:43:0: error: while replaying declaration 'OrbArithmetic.Half.add_mirror':
+(kernel) application type mismatch
+  @OrbArithmetic.Sectors.held K inst✝⁸ inst✝⁷
+argument has type
+  NumberField K
+but function has type
+  ∀ {E : Type} {n : Nat}
+    {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane E}
+    {y : Fin n → E → NumberField.RingOfIntegers K} {r : OAI.NumberTheory.ExtendedRiemannHypothesis.ReadFrame},
+    (∀ (i : Fin n) (u : OAI.NumberTheory.Transcendence.Tensor.Plane),
+        SetLike.instMembership.mem r.anchors u → V.center.Has u (y i)) →
+      ∀ (i : Fin n),
+        V.center.HoldsOn (OAI.NumberTheory.ExtendedRiemannHypothesis.Cell.instSetLikePlane.coe r.cell) (y i)

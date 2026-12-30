@@ -1,0 +1,731 @@
+\begingroup
+\newcommand{\ii}{\mathbf i}
+\newcommand{\jj}{\mathbf j}
+\newcommand{\kk}{\mathbf k}
+\newcommand{\avg}[2]{\frac{1}{#1}\sum_{#2}}
+\newcommand{\Mell}{\widehat P}
+
+\section{The tent sum between consecutive powers}\label{partCells}
+
+I keep the split primes $\mathcal P$, the tent $P$ and the sum
+$U$ of \eqref{Rows-tent}. Put
+\begin{equation}\label{Cells-tent}
+ r=15/16,\qquad \beta=\log(1/r),\qquad
+ c=\frac{\beta(1-r)}6,\qquad g(t)=e^{-t/2}U(e^t).
+\end{equation}
+
+In \cite[\S\S3.1, 3.4, 7.1]{Signed} I studied the same split
+primes using values at individual powers and rows of increasing
+logarithmic length. Here I use the integrals between consecutive
+powers. The rows have fixed logarithmic length. I recover an exponent
+from a limsup by taking a bilateral Laplace transform of a signed
+difference. This proof uses no lower estimate on a long row.
+
+\subsection{The cell means}
+
+Fix \(s>0\) and let
+\[
+ t_m=s\log m,\quad I_m=[t_m,t_{m+1}],\quad
+ \delta_m=s\log(1+1/m),\quad h=s\log 2,\quad A=2^{s/2}.
+\]
+For \(m\ge1\) use the two means
+\begin{equation}\label{Cells-means}
+ \bar x_m=\frac{2((m+1)^{s/2}-m^{s/2})}{\delta_m},\qquad
+ \bar y_m=\frac{1}{\delta_m}\int_{I_m}g(t)\,dt .
+\end{equation}
+The first is the mean of \(e^{t/2}\). The second can also be
+calculated by endpoint differences. Put
+\[
+ G_{a,b}(t)=2e^{-t/2}(ae^{t/2}-b)_+^2,\qquad x_+=\max(x,0).
+\]
+A primitive of \(e^{-t/2}P(e^t/p)\) is
+\begin{equation}\label{Cells-primitive}
+ G_{\sqrt{r/p},1}(t)-(1+r)G_{1/\sqrt p,1}(t)
+                         +G_{1/\sqrt p,\sqrt r}(t).
+\end{equation}
+Indeed \(G'_{a,b}=e^{-t/2}(a^2 e^t-b^2)_+\) for \(a,b>0\).
+The three terms give the successive changes of slope of \(P\).
+
+For \(M=2^j\) put \(D_M=[M,4M)\cap\mathbb N\) and
+\begin{equation}\label{Cells-definition}
+ \begin{split}
+ B_m&=\sum_{k=2m}^{4m-1}\delta_k\bar y_k
+               -A\sum_{k=m}^{2m-1}\delta_k\bar y_k,\qquad
+ Q_M=\frac1M\sum_{m=M}^{2M-1}|B_m|,\\
+ L_M(b)&=\sum_{m\in D_M}\frac{(\bar y_m-b\bar x_m)^2}{m},
+ \qquad V_M=\min_{b\in\R}L_M(b).
+ \end{split}
+\end{equation}
+The width \(\delta_m\) multiplies the mean in the integral. The
+squared loss uses \(1/m\). At \(s=6\) the multiplier \(A\) is eight.
+
+For nonnegative numbers \(C_M\) on the dyadic starts write
+\[
+ \lambda(C)=\limsup_{j\to\infty}
+     \frac{\log(1+C_{2^j})}{j\log2},\qquad
+ \alpha=\sup_{\substack{\zeta_K(\rho)=0\\0<\Re\rho<1}}
+             (\Re\rho-1/2).
+\]
+The functional equation gives \(0\le\alpha\le1/2\).
+All constants below may depend on \(s\) and the fixed field.
+
+\begin{theorem}\label{Cells-main}
+For every fixed \(s>0\),
+\[
+ \lambda(Q)=s\alpha,\qquad \lambda(V)=2s\alpha .
+\]
+More precisely,
+\(Q_M\ll M^{s\alpha}\) and \(V_M\le L_M(c)\ll M^{2s\alpha}\).
+\end{theorem}
+
+The first formula holds with the maximum in place of the mean in
+\eqref{Cells-definition}. In \S\ref{Cells-few} I reduce the number of translates
+in the mean. In \S\ref{Cells-prefix} I apply the same argument to signed
+prefixes of the cell integrals. The estimates in Theorem~\ref{Cells-main}
+are in terms of the unknown \(\alpha\). The lower bounds implicit
+in the two equalities apply to a limsup over dyadic starts.
+
+\section{The Mellin transform of the tent}
+
+I record the analytic facts needed in both directions. Write \(w\)
+for a complex variable and put
+\[
+ D(w)=\sum_{p\in\mathcal P}(\log p)p^{-w},\qquad \Re w>1.
+\]
+Two integrations on the linear pieces of the tent give
+\begin{equation}\label{Cells-Mellin}
+ \Mell(w)=\int_0^\infty P(v)v^{-w-1}\,dv
+       =\frac{(1-r^w)(1-r^{1-w})}{w(1-w)}.
+\end{equation}
+The singularities at \(0,1\) are removable and \(\Mell(1)=6c\).
+
+\begin{lemma}\label{Cells-upper}
+There is a function \(E\) holomorphic for \(\Re w>1/2\) such that
+\begin{equation}\label{Cells-Euler}
+ -\frac{\zeta_K'}{\zeta_K}(w)=6D(w)+E(w),\qquad \Re w>1 .
+\end{equation}
+For \(X\ge1\),
+\begin{equation}\label{Cells-point}
+ |U(X)-cX|\ll X^{1/2+\alpha}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The polynomial is irreducible by the rational root test and has
+discriminant \(-23\). Its Galois group is \(S_3\). At \(p>23\)
+the identity Frobenius is characterized by the three distinct roots
+modulo \(p\). In the Euler expansion the coefficient of a first
+power \(p>23\) is \(6\log p\) for \(p\in\mathcal P\) and zero otherwise.
+The coefficient of each higher power \(p^k\) is bounded by
+\(6\log p\) in absolute value. Those terms converge absolutely for
+\(\Re w>1/2\), as do the terms of the finitely many omitted primes.
+This proves \eqref{Cells-Euler}.
+
+For clarity I give the contour argument for the upper estimate.
+Denote the coefficients on the left of \eqref{Cells-Euler} by \(\Lambda_K(n)\).
+Since \(\Mell(w)\ll(1+|\Im w|)^{-2}\) in any fixed vertical strip,
+Mellin inversion gives
+\[
+ \sum_n\Lambda_K(n)P(X/n)=
+ \frac1{2\pi i}\int_{2-i\infty}^{2+i\infty}
+ -\frac{\zeta_K'}{\zeta_K}(w)\Mell(w)X^w\,dw
+\]
+with absolute convergence. I move the line to \(\Re w=-1/4\).
+
+I use the Euler expansion, functional equation and order-one
+Hadamard product in \cite[\S2, (2.1)--(2.6)]{GM}. Their logarithmic
+derivative formula at \(2+it\), Stirling's formula and absolute
+convergence of the Euler expansion give
+\[
+ \sum_{\rho=\sigma_\rho+i\gamma}
+        \frac1{1+(t-\gamma)^2}\ll\log(2+|t|),
+\]
+since \(1<2-\sigma_\rho<2\). In the difference of the two completed
+logarithmic derivatives at \(w=\sigma+it\) and \(2+it\), the constant
+and the \(1/\rho\) terms cancel. For \(-1/4\le\sigma\le2\) and
+distance at least \(d\le1\) from the zeros, the difference contributed
+by one zero is \(O(d^{-1}/(1+(t-\gamma)^2))\). For large \(|t|\)
+the gamma and rational terms contribute \(O(\log(2+|t|))\).
+The new vertical line permits \(d=1/4\). For each large integer
+\(n\), only \(O(\log n)\) ordinates occur in \([n-1,n+2]\).
+Deleting intervals of radius a sufficiently small constant times
+\(1/\log n\) about them leaves a height in \([n,n+1]\). At this
+height and its negative the horizontal integrals tend to zero.
+The integral on the new line is \(O(X^{-1/4})\).
+
+The residue at one is \(X\Mell(1)\) and the contribution at zero
+is \(O(1)\). Counting nontrivial zeros with multiplicity gives
+\[
+ \sum_n\Lambda_K(n)P(X/n)=X\Mell(1)
+                         -\sum_\rho\Mell(\rho)X^\rho+O(1).
+\]
+The weights in the zero sum are absolutely summable by the preceding
+bound. The higher prime powers contribute
+\[
+ \ll\sum_{2\le k\le\log_2(X/r)}
+            \vartheta((X/r)^{1/k})\ll\sqrt X,
+ \qquad \vartheta(y)=\sum_{p\le y}\log p,
+\]
+by Chebyshev's estimate, separating \(k=2\). The omitted first powers
+cost \(O(1)\). Divide by six to get \eqref{Cells-point}.
+\end{proof}
+
+
+\section{The signed difference}
+
+Let
+\[
+ \mathcal I_h g(t)=\int_0^h g(t+u)\,du,\qquad
+ B(t)=\mathcal I_h g(t+h)-A\mathcal I_h g(t).
+\]
+Thus \(B(t_m)=B_m\). Since \(e^{h/2}=A\), the function \(b e^{t/2}\)
+contributes zero for every \(b\). In particular in \eqref{Cells-definition}
+one can replace \(\bar y_k\) by \(\bar y_k-b\bar x_k\) at one common
+slope.
+
+\begin{lemma}\label{Cells-overlap}
+For every dyadic start,
+\begin{equation}\label{Cells-maximum}
+ Q_M\le\max_{M\le m<2M}|B_m|\ll\sqrt{V_M+V_{2M}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let \(b_M\) minimize \(L_M\). The mass \(\sum \bar x_k^2/k\)
+is comparable to \(M^s\) on either of the two rows \(D_M,D_{2M}\)
+and on their intersection \([2M,4M)\), since \(\bar x_k\asymp k^{s/2}\).
+Subtract the two residuals on the intersection to obtain
+\(M^s(b_M-b_{2M})^2\ll V_M+V_{2M}\). Completing the square gives
+\(L_{2M}(b_M)\ll V_M+V_{2M}\). All cells in every \(B_m\) in the
+maximum belong to \([M,8M)\). Use the common slope \(b_M\) and
+Cauchy--Schwarz with \(\sum_{M\le k<8M} k\delta_k^2\ll1\).
+\end{proof}
+
+\subsection{The integral between samples}
+
+Write
+\[
+ F(t)=g(t)-c e^{t/2},\qquad
+ J_M=\int_{t_M}^{t_{2M}}|B(t)|\,dt .
+\]
+Lemma~\ref{Cells-upper} gives \(|F(t)|\ll e^{\alpha t}\) for \(t\ge0\).
+The same cancellation applies after differentiating the moving
+integrals. Thus
+\begin{equation}\label{Cells-derivative}
+ B'(t)=F(t+2h)-(1+A)F(t+h)+AF(t).
+\end{equation}
+For \(t_M\le t\le t_{2M}\) this gives
+\(|B(t)|+|B'(t)|\ll M^{s\alpha}\). Integrating from the left
+endpoint of each cell of length \(\asymp1/M\), I obtain
+\begin{equation}\label{Cells-sample}
+ J_M\ll Q_M+M^{s\alpha-1}.
+\end{equation}
+The exponent of the last term is strictly less than the exponent I
+seek. This strict inequality lets me use every fixed \(s>0\).
+
+\begin{lemma}\label{Cells-poles}
+One has \(\lambda(J)=s\alpha\).
+\end{lemma}
+\begin{proof}
+The upper bound has just been proved. The function \(B\) vanishes
+on a left half-line because \(g\) does. Hence
+\[
+ \mathcal B(z)=\int_{\R} e^{-zt} B(t)\,dt
+\]
+is holomorphic for \(\Re z>\lambda(J)/s\). Indeed on the positive
+dyadic intervals the absolute integral is at most
+\(M^{-s\Re z}J_M\), with a locally uniform geometric majorant in
+that half-plane.
+
+For \(\Re z>1/2\), put \(w=z+1/2\). Absolute convergence permits a
+change of variable in each prime integral and in each translation.
+It gives
+\begin{equation}\label{Cells-bilateral}
+ \mathcal B(z)=(e^{hz}-A)\frac{e^{hz}-1}{z}\Mell(w)D(w).
+\end{equation}
+In \(0<\Re z<1/2\), one has \(1<|e^{hz}|<A\) and
+\(1/2<\Re w<1\), so all factors preceding \(D(w)\) are nonzero.
+By \eqref{Cells-Euler} the right side continues meromorphically to
+\(\Re z>0\). Every nontrivial zero \(\rho\) with
+\(\Re\rho>1/2+\lambda(J)/s\) would give a pole at
+\(z=\rho-1/2\) in the region of holomorphy. This proves
+\(s\alpha\le\lambda(J)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{Cells-main}]
+The centered cell mean \(\bar y_m-c\bar x_m\) is the mean of \(F\)
+on \(I_m\), so \(V_M\le L_M(c)\ll M^{2s\alpha}\).
+Equations \eqref{Cells-maximum} and \eqref{Cells-sample} now give
+\[
+ s\alpha=\lambda(J)\le\max(\lambda(Q),s\alpha-1)
+ \quad\text{and}\quad \lambda(Q)\le\tfrac12\lambda(V)\le s\alpha.
+\]
+The term \(s\alpha-1\) drops out. This also proves the formula for
+the maximum in \eqref{Cells-maximum}.
+\end{proof}
+
+For comparison, the fixed-field prime ideal theorem
+\cite[Theorem~3.1]{SerreLectures} yields, for some \(a>0\),
+\[
+ Q_M\ll M^{s/2}e^{-a\sqrt{\log M}},\qquad
+ V_M\ll M^s e^{-a\sqrt{\log M}} .
+\]
+Indeed, degree at least two contributes \(O(\sqrt X)\) prime ideals
+of norm at most \(X\), and the split primes give six of degree one
+each apart from finitely many exceptions. Partial summation first
+with \(\log p\) and then with the bounded variation weight \(P(X/p)\)
+gives \(U(X)=cX+O(Xe^{-a'\sqrt{\log X}})\) for some \(a'>0\).
+Average at the center as above.
+
+\section{Fewer translates}\label{Cells-few}
+
+A translate of \(B\) at an arbitrary \(t\) can cut a cell at \(t\),
+\(t+h\) or \(t+2h\). To use only the means I put
+\[
+ g_*(u)=\frac{\bar y_k}{\bar x_k}e^{u/2}\quad(t_k\le u<t_{k+1}),
+ \qquad B_*(t)=\mathcal I_hg_*(t+h)-A\mathcal I_hg_*(t).
+\]
+The integral of \(g_*\) over a whole cell agrees with that of \(g\).
+This choice reproduces \(b e^{u/2}\) on every part of a cell.
+
+\begin{theorem}\label{Cells-sparse}
+Fix \(\epsilon>0\). Divide \([t_M,t_{2M}]\) into
+\(n_M=\lceil M^\epsilon\rceil\) equal subintervals and choose one
+point \(u_l\) from each. For
+\[
+ Q_M^*=\frac1{n_M}\sum_{l=1}^{n_M}|B_*(u_l)|
+\]
+one has \(\lambda(Q^*)=s\alpha\), uniformly in the sense that
+every such sequence of choices gives the same exponent.
+\end{theorem}
+\begin{proof}
+On a cell in \([t_M,t_{8M}]\) the difference
+\(g_*(u)-c e^{u/2}\) equals
+\((\bar y_k-c\bar x_k)e^{u/2}/\bar x_k\), of size \(O(M^{s\alpha})\)
+by \eqref{Cells-point}. Thus \(|g-g_*|\ll M^{s\alpha}\) there.
+Only the parts of the at most three cut cells contribute to
+\(B-B_*\). Their widths are \(O(M^{-1})\). It follows that
+\[
+ \sup_{t_M\le t\le t_{2M}}|B(t)-B_*(t)|\ll M^{s\alpha-1}.
+\]
+Using \eqref{Cells-derivative} on the subintervals gives
+\[
+ \left|J_M-hQ_M^*\right|
+ \ll M^{s\alpha-1}+M^{s\alpha}/n_M.
+\]
+Both exponents on the right are strictly below \(s\alpha\).
+Lemma~\ref{Cells-poles} proves the result.
+\end{proof}
+
+This theorem counts evaluations of translated differences. Their
+calculation can use all the means on \(M\le k<8M\). I make no
+corresponding reduction in the number of cell means.
+
+\subsection{An absolute remainder at the sixth powers}
+
+The use of \(\alpha\) in \eqref{Cells-sample} can be avoided at the sixth
+powers. Here the integrated interpolation error is bounded even
+before estimating \(Q_M\).
+
+\begin{proposition}\label{Cells-six}
+For \(0<s\le6\),
+\[
+ J_M\ll Q_M+Q_{2M}+M^{s/2-3}.
+\]
+\end{proposition}
+\begin{proof}
+On any fixed enlargement of \([t_M,t_{2M}]\) the variation of the
+right derivative of \(g\) is \(O(M^{s/2})\). Each contributing
+prime has size comparable to \(M^s\). Its three possible corners
+give jumps of size \(O(M^{-s/2}\log p)\) and the integral of the
+absolute second derivative off the corners has the same bound.
+Sum by Chebyshev's estimate. The derivative formula
+\eqref{Cells-derivative}, equally valid with \(g\) in place of \(F\),
+therefore gives \(\operatorname{Var} B''_+\ll M^{s/2}\) on the
+enlarged interval, where \(B''_+\) denotes the right derivative of
+\(B'\).
+
+On \(I_m\) interpolate \(B\) at \(t_m,t_{m+1},t_{m+2}\) by a
+quadratic. Subtract first its Taylor polynomial using
+\(B(t_m), B'(t_m), B''_+(t_m)\). Two integrations bound the
+remainder on both cells by
+\[
+ O\left(M^{-2}\operatorname{Var}_{[t_m,t_{m+2}]}B''_+\right).
+\]
+The interpolation operator reproduces the polynomial and has
+bounded norm since adjacent spacings are comparable. This gives
+the same bound for the interpolation error. Integration costs a
+further \(O(M^{-1})\), and each point belongs to at most three
+of the interpolation intervals. Thus the total error is
+\(O(M^{s/2-3})\). The integrals of the absolute interpolants are
+bounded by \(O(1/M)\) times the sum of their absolute node values.
+The two possible extra nodes \(2M,2M+1\) belong to the next
+dyadic block. The stated estimate follows.
+\end{proof}
+
+
+\subsection{Repeated integration}
+
+For the sixth powers there is also a way to keep a bounded remainder
+while reducing the number of translates. Fix an integer \(l\ge2\) and
+put
+\[
+ B_l(t)=\mathcal I_h^l g(t+h)-8\mathcal I_h^l g(t),\qquad
+ n=\max(l+1,\lceil M^{3/(l+2)}\rceil).
+\]
+Take the \(n+1\) equally spaced points \(u_i\) of
+\([t_M,t_{2M}]\), including the two ends. In each cell replace \(g\)
+by the line through the two means \(\bar y_k,\bar y_{k+1}\)
+at the midpoints of \(I_k,I_{k+1}\). Use that line only on \(I_k\).
+Let \(\widetilde B_l\) be calculated with this replacement, and put
+\(\widetilde Q_M=(n+1)^{-1}\sum_{i=0}^n|\widetilde B_l(u_i)|\).
+
+\begin{proposition}
+For \(s=6\) and fixed \(l\ge2\),
+\[
+ \int_{t_M}^{t_{2M}}|B_l(t)|\,dt\ll_l1+\widetilde Q_M,\qquad
+ \lambda(\widetilde Q)=6\alpha .
+\]
+\end{proposition}
+\begin{proof}
+Differentiating \(l\) times gives finite differences of
+\(g(t+h)-8g(t)\). One further right derivative has variation
+\(O_l(M^3)\) by the argument of Proposition~\ref{Cells-six}. On each
+subinterval interpolate through \(l+2\) consecutive nodes including
+its ends, shifting the group of nodes inside the interval at either
+boundary. Subtract the Taylor polynomial of degree \(l+1\) at the
+first node, using the right derivative for its last coefficient.
+Integrating the variation bound \(l+1\) times on the corresponding
+span bounds the error by \(O_l(n^{-l-1})\) times that local variation.
+The interpolation operator has bounded norm for these equally spaced
+nodes. After integration and summation the total error is
+\(O_l(n^{-l-2}M^3)=O_l(1)\) by bounded overlap. The absolute
+integrals of the interpolants are bounded by a constant times the
+mean of the absolute node values.
+
+The replacement line has exactly the integral of \(g\) on \(I_k\).
+Because this construction reproduces affine functions, subtracting
+the tangent at the left endpoint shows that its uniform error on
+\(I_k\) is
+\(O(\delta_k\operatorname{Var}_{I_k\cup I_{k+1}}g'_+)\).
+The kernel of the \(l\)-fold integral is the \(l\)-fold convolution
+of an interval indicator. For \(l\ge2\) it is Lipschitz, as is
+seen first for the triangular kernel and then by integration.
+Subtract its value at the left endpoint of each cell. The error
+on that cell is now
+\(O_l(\delta_k^3\operatorname{Var}_{I_k\cup I_{k+1}}g'_+)\).
+Summing on the fixed enlargement of \([t_M,t_{2M}]\) costs
+\(O_l(M^{-3}M^3)=O_l(1)\) at each node. This proves the integral
+estimate.
+
+The exact translated difference still cancels \(c e^{t/2}\).
+Thus \(\widetilde Q_M\ll_l1+M^{6\alpha}\). The transform of \(B_l\)
+in \eqref{Cells-bilateral} replaces \((e^{hz}-1)/z\) by its \(l\)-th
+power, with no new zero in \(0<\Re z<1/2\). Lemma~\ref{Cells-poles}
+applied to this difference gives the reverse inequality for
+the exponent by the integral estimate just proved.
+\end{proof}
+
+\section{Signed prefixes}\label{Cells-prefix}
+
+The signed difference also gives a short proof for a different
+normalization of the integrals. It suffices to keep one coordinate.
+I include the others because they allow a calculation inside a
+single cell in Section~\ref{Cells-cross}.
+
+Put \(x_m=m^s,\ Y=e^u,\ v=x_m/Y\) on \(I_m\). For a real slope
+\(b\) write
+\[
+ G_{m,b}(u)=\frac{U(Y)-bY}{\sqrt{x_m}},\qquad
+ C_{m,k}(b)=\int_{I_m} v^k G_{m,b}(u)\,du .
+\]
+Choose any subset \(\mathcal J\subseteq\{0,2,3,4\}\) containing \(0\), and set
+\begin{equation}\label{Cells-budget}
+ P_M(\mathcal J)=\min_{b\in\R}\,
+    \max_{M\le n\le4M}
+    \left\|\left(\sum_{m=M}^{n-1} C_{m,k}(b)\right)_{k\in\mathcal J}\right\|_2 .
+\end{equation}
+There is one slope for the entire row. The minimum exists by
+continuity and growth of the full zeroth coordinate as \(|b|\to\infty\).
+
+\begin{corollary}\label{Cells-prefixexp}
+For every fixed \(s>0\), \(\lambda(P(\mathcal J))=s\alpha\).
+\end{corollary}
+\begin{proof}
+Write \(P_M=P_M(\mathcal J)\). At the center \(c\),
+\(G_{m,c}(u)=e^{(u-t_m)/2}F(u)\). Thus \(P_M\ll M^{s\alpha}\)
+by absolute summation at that slope. Let \(b\) and \(b'\) minimize
+\eqref{Cells-budget} on \(D_M,D_{2M}\). The mass of the zeroth coordinate
+is
+\[
+ \mu_m=\frac{x_{m+1}-x_m}{\sqrt{x_m}}\asymp m^{s/2-1}.
+\]
+Comparing the full zeroth coordinate at \(b,c\) gives
+\(|b-c|M^{s/2}\ll M^{s\alpha}\). On \([2M,4M)\) comparison at the
+two minimizers yields
+\[
+ |b-b'|M^{s/2}\ll P_M+P_{2M},
+\]
+since a consecutive sum is a difference of two prefixes. Changing
+the slope on the second row to \(b\) therefore bounds every
+consecutive zeroth sum on \([M,8M)\) by \(O(P_M+P_{2M})\),
+splitting at \(4M\) if necessary.
+
+Finally,
+\[
+ \delta_k(\bar y_k-b\bar x_k)
+      =\int_{I_k} e^{-(u-t_k)/2}G_{k,b}(u)\,du .
+\]
+On \([M,8M)\) the integrand factor \(e^{-(u-t_k)/2}\) differs from
+one by \(O(M^{-1})\), and \(G_{k,b}=O(M^{s\alpha})\) by the bound
+on \(|b-c|\). The total width is bounded. Use the common slope in
+\(B_m\) to obtain
+\[
+ Q_M\ll P_M+P_{2M}+M^{s\alpha-1}.
+\]
+Theorem~\ref{Cells-main} gives \(s\alpha\le\lambda(P(\mathcal J))\) as required.
+\end{proof}
+
+The exponent is unchanged for the maximum norm on the retained
+coordinates, by equivalence of the two norms in dimension at most four.
+This proof concerns dyadic rows of ratio four. It uses neither
+a choice of good starts on longer rows nor a sign change theorem
+for a prime sum.
+
+\section{Fourth-degree comparisons}
+
+For completeness I give the finite comparison that converts
+Theorem~\ref{Cells-main} to a fourth-degree statement. In this section
+write \(z_m=\bar y_m/\bar x_m,\ h_m=\bar x_m^2/m\).
+For a nonempty list \(S\) put
+\[
+ H_S=\sum_{m\in S}h_m,\qquad
+ b_S=\frac{\sum_{m\in S}h_m z_m}{H_S},\qquad
+ \rho_S(t)=\frac{\sum_{m\in S}h_m|z_m-t|}{H_S}.
+\]
+For one observation let \(x=\sqrt{h_m}\), \(y=x(z_m-t)\).
+Take the four pure quaternion steps
+\[
+ p=x\ii,\qquad q=(\sqrt3\,y\jj+|y|\kk)/2,\qquad -p,\qquad -q .
+\]
+In the product of \(1+\xi w\) over the steps \(w\), the coefficient
+of \(\xi\) vanishes. The vector part of the quadratic coefficient is
+\(-x|y|\jj+\sqrt3\,xy\kk\) as in \cite[\S7.2]{Signed}.
+
+For two lists \(S,D\) form the two orders \(SD,DS\) of the complete
+rectangles and subtract in that order. The fourth difference is
+the commutator of the quadratic coefficients since the linear terms
+vanish. The two vector parts on \(S,D\) are
+\(-H_S\rho_S(t)\jj+\sqrt3 H_S(b_S-t)\kk\) and its counterpart on
+\(D\). Thus the \(\ii\)-coordinate at \(t=(b_S+b_D)/2\), divided
+by \(\sqrt3 H_SH_D\), equals
+\[
+ K(S,D)=(b_S-b_D)(\rho_S(t)+\rho_D(t)).
+\]
+Keep each observation once in each list containing it, including
+when \(S\subseteq D\).
+
+Take \(D=D_M\). For \(\tau_M>0\) group the indices with
+\(|z_m-b_D|\ge\tau_M\) by sign of \(z_m-b_D\) and by magnitude in
+\([2^k\tau_M,2^{k+1}\tau_M)\), \(k\ge0\). Define
+\(T_M=\sum_S H_S|K(S,D)|\) over nonempty groups. The reference
+list still contains the entire row.
+
+\begin{corollary}
+If \(0<\tau_M\ll M^{-s/2}\), then \(\lambda(T)=2s\alpha\).
+\end{corollary}
+\begin{proof}
+Put \(d=|b_S-b_D|\). On a group with magnitudes in \([a,2a)\)
+every magnitude is at least \(d/2\), so \(\rho_S(t)=d/2\).
+Also \(d/2\le\rho_D(t)\le d/2+\sqrt{V_M/H_D}\).
+The mean square magnitude on \(S\) lies between \(d^2\) and
+\(3ad-2a^2\le9d^2/8\), by averaging \(x^2\le3ax-2a^2\)
+on \([a,2a]\). Consequently
+\begin{equation}\label{Cells-fourth}
+ T_M\le2V_M,\qquad V_M\le\tfrac98 T_M+H_D\tau_M^2 .
+\end{equation}
+For the first inequality use Cauchy--Schwarz on \(\sum_S H_S d\).
+For the second, the omitted magnitudes contribute at most the last
+term, which is \(O(1)\) by \(H_D\asymp M^s\). Apply Theorem~\ref{Cells-main}.
+\end{proof}
+
+
+\section{The first 31 cells at the sixth powers}
+
+I computed the two means on \(I_1,\ldots,I_{31}\) at \(s=6\).
+The prime list contains 9,638,382 primes \(23<p\le1\,145\,324\,612\),
+enough for \(32^6/r\). For each prime the test is divisibility of
+\(T^p-T\) by the cubic in \(\mathbb F_p[T]\).
+
+For the following table I used \(\tau_M=2^{-12}M^{-6}\).
+The last column replaces the means by values at the left endpoints,
+so \(z_m=U(m^6)/m^6\) and \(h_m=m^5\). All three numerical columns
+give enclosing intervals in millionths.
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+\(M\)& Cells & \(10^6 V_M\)& \(10^6 T_M\)& \(10^6 T_M\) at left ends\\
+\midrule
+1&3&\([4.389,4.390]\)&\([2.691,2.692]\)&\([8.489,8.490]\)\\
+2&6&\([3.615,3.616]\)&\([4.083,4.084]\)&\([99.977,99.978]\)\\
+4&12&\([3.244,3.245]\)&\([3.444,3.445]\)&\([140.266,140.267]\)\\
+8&24&\([17.722,17.723]\)&\([21.812,21.813]\)&\([174.457,174.458]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The cell calculation gives a smaller fourth-degree sum on each
+of these rows. The comparison persists at \(\tau_M=2^{-24}M^{-6}\).
+The first row is sensitive to the threshold. Its \(10^6T_M\)
+increases to a value between \(5.211\) and \(5.212\).
+
+For the signed differences I obtain, in the original units,
+\[
+ \begin{aligned}
+ Q_1&\in[0.052507631155,0.052507631156],\\
+ Q_2&\in[0.039251903863,0.039251903864],\\
+ Q_4&\in[0.042097981946,0.042097981947].
+ \end{aligned}
+\]
+The calculation of \(Q_8\) would require further cells.
+
+The accompanying program \texttt{checks/Cells/check\_sixth.py} uses
+Python~3.10 or later and PowerShell~7. For \(x=\sqrt X\) the
+integral of \(e^{-t/2}P(e^t/p)\) through \(t=\log X\) contains the
+full contribution \(4(1-\sqrt r)^2/\sqrt p\) for \(p\le X\) after
+the following corrections. Subtract
+\(2(1/x+rx/p-2\sqrt{r/p})\) for \(rX<p\le X\), and add
+\(2(x/p+r/x-2\sqrt{r/p})\) for \(X<p<X/r\). These expressions
+follow by expanding \eqref{Cells-primitive}. Multiplication by \(\log p\)
+allows prefix summation of three weights. I check the first five
+cell integrals again with \eqref{Cells-primitive}. The program uses
+integer square roots, outward rounding at scale \(10^{36}\) and
+a positive series with geometric tail for the range-reduced logarithm.
+It evaluates the two concatenation orders separately.
+
+I also compared the projections in Section~\ref{Cells-cross} at 18
+endpoints and 9 interior points with direct piecewise integration.
+The program \texttt{checks/Cells/check\_moments.py} uses 55-digit decimal
+arithmetic for this comparison. In its prefix tests I set the full
+zeroth sum to zero, so the printed norms are values at a chosen
+slope. This calculation is a numerical check. The enclosures above
+come from the integer interval calculation.
+
+\section{A projection inside one cell}\label{Cells-cross}
+
+I give a use of the coordinates in \eqref{Cells-budget} where the
+calculation has to distinguish a query inside a cell from one
+at an endpoint. The weight in the proof of Liu's Lemma~115.A
+\cite[p.~1223]{LiuD} can be written as
+\[
+ \int_0^\infty\kappa(v)(1-v/y)_+\,dv=
+ \begin{cases}
+ 3y-4y^2/3+y^3/4,&0<y\le1,\\
+ 4-(\log y+25/12)/y,&y\ge1,
+ \end{cases}
+ \]
+ \[
+ \kappa(v)=\begin{cases}
+ 6-8v+3v^2,&0<v\le1,\\ v^{-2},&v>1 .
+ \end{cases}
+\]
+This identity follows by integration on the two pieces. Replacing
+\(y\) by \(y/r,y,ry\) in the three ramps and taking coefficients
+\(1,-(1+r),r\) gives \(P(v/y)\) under the integral.
+
+Set \(\Phi(t)=e^{3t/2}\kappa(e^t)\), \(w(z)=z^2\kappa(z)\).
+For \(X>0,\ x=x_m,\ d=X/x\), suppress \(b=c\) in \(G_{m,b}\)
+and \(C_{m,k}\). The contribution of \(I_m\) to the convolution
+of \(\Phi\) with \(F\) at \(\log X\) is
+\begin{equation}\label{Cells-projection}
+ \int_{I_m}\Phi(\log X-u)F(u)\,du
+       =d^{-1/2}\int_{I_m} w(dv) G_m(u)\,du,\qquad v=x/e^u .
+\end{equation}
+Here \(dv\) in the argument of \(w\) means the product \(d\cdot v\).
+For \(X\ge x_{m+1}\) the answer is \(d^{-1/2}C_{m,0}\). For
+\(X\le x_m\) it is
+\(6d^{3/2}C_{m,2}-8d^{5/2}C_{m,3}+3d^{7/2}C_{m,4}\).
+Only a strict crossing \(x_m<X<x_{m+1}\) requires a remainder.
+
+\begin{proposition}
+For a strict crossing and \(\delta=\delta_m\le1\), the error of using
+\(d^{-1/2}C_{m,0}\) in \eqref{Cells-projection} is
+\begin{equation}\label{Cells-crossbound}
+ \ll_s \delta^3|C_{m,0}|+\delta^2|C_{m,0}-C_{m,2}|
+                 +\delta^4 E_m,
+ \qquad
+ E_m=\begin{cases}
+  m^{s/2-2},&s\ge2,\\
+  1,&0<s<2.
+ \end{cases}
+\end{equation}
+In particular the last term is bounded through \(s=12\).
+Both coordinates used in this bound come from the same cell.
+\end{proposition}
+\begin{proof}
+For \(0<z\le1\), \(1-w(z)=(1-z)^3(1+3z)\). For \(z\ge1\)
+the defect vanishes. At a crossing \(1-z\le\delta\) wherever
+the defect is nonzero and \(d^{-1/2}\le1\). Thus the error is at most
+\(4\delta^4\sup_{I_m}|G_m|\).
+
+I first show, uniformly for \(0\le y\le1\), that
+\begin{equation}\label{Cells-local}
+ G_m(t_m+\delta y)=a_0+a_1 y+O_s(E_m)
+\end{equation}
+for suitable real \(a_0,a_1\). Continue the first affine piece in
+\(Y=e^u\) of each contributing term across the cell. Only primes
+in the three ranges swept by \(rY,Y,Y/r\) can give a discrepancy.
+They lie in intervals of length \(O_s(x/m)\) at size comparable
+to \(x\). The discrepancy after division by \(\sqrt x\) is at most
+a constant times \(\delta/\sqrt x\) times their logarithmic weight.
+
+For \(s\ge2\) this weight is \(O_s(x/m)\). Here is a short proof.
+Set \(Z=\lfloor x^{1/16}\rfloor\),
+\(G=\sum_{k\le Z}\mu(k)^2/\varphi(k)\), with the M\"obius and Euler
+functions, and put
+\[
+ y_k=\frac{\mu(k)}{\varphi(k)G},\qquad
+ \lambda_e=e\sum_{\substack{k\le Z\\e\mid k}}\mu(k/e)y_k .
+\]
+Then \(\lambda_1=1,\ |\lambda_e|\le e\).
+On an interval of length \(H\asymp_s x/m\) the sum of
+\((\sum_{e\mid n,\,e\le Z}\lambda_e)^2\) counts each prime there
+with weight one for large \(m\), and dominates the prime count.
+Counting multiples gives \(H/G+O(Z^4)\), since inversion gives
+\[
+ \sum_{e,f\le Z}\frac{\lambda_e\lambda_f}{\operatorname{lcm}(e,f)}
+  =\sum_{k\le Z}\varphi(k)
+       \left(\sum_{\substack{e\le Z\\k\mid e}}\lambda_e/e\right)^2
+  =\sum_{k\le Z}\varphi(k)y_k^2=1/G .
+\]
+Grouping \(\sum_{n\le Z}1/n\) by the product of the distinct primes
+dividing \(n\) bounds it by \(G\), since the unrestricted reciprocal
+sum at squarefree product \(k\) is \(1/\varphi(k)\). Thus
+\(G\gg\log x\), and \(H\gg\sqrt x\) absorbs \(Z^4\log x\).
+For \(s<2\) the integer count gives \(O_s((1+x/m)\log(2x))\)
+instead. After multiplication by \(\delta/\sqrt x\) these estimates
+give the stated \(O_s(E_m)\). The continued affine expression has
+slope \(O(1)\) in \(Y\) before division by \(\sqrt x\), by
+\(\sum_{p\asymp x}(\log p)/p\ll1\). Expanding
+\(Y=xe^{\delta y}\) therefore adds \(O(\sqrt x\,\delta^2)\),
+also \(O_s(E_m)\). This proves \eqref{Cells-local}.
+
+Now take expectation on \(0\le y\le1\) with uniform measure.
+Put \(G_0(y)=G_m(t_m+\delta y)\) and
+\(w_0(y)=(1-e^{-2\delta y})/\delta\). Directly,
+\[
+ \mathbb E G_0=C_{m,0}/\delta,\qquad
+ \mathbb E(w_0G_0)=(C_{m,0}-C_{m,2})/\delta^2 .
+\]
+Since \(0\le w_0\le2\) and \(w'_0\ge2e^{-2}\),
+\[
+ \operatorname{Cov}(y,w_0)=
+ \frac12\int_0^1\int_0^1(y-v)(w_0(y)-w_0(v))\,dy\,dv
+ \ge 2e^{-2}\operatorname{Var}(y)=e^{-2}/6 .
+\]
+Taking covariance with \(w_0\) in \eqref{Cells-local} bounds \(|a_1|\)
+by a constant times
+\(|C_{m,0}|/\delta+|C_{m,0}-C_{m,2}|/\delta^2+E_m\).
+Taking expectations then gives the same bound for \(|a_0|\).
+Multiply by \(4\delta^4\) to obtain \eqref{Cells-crossbound}.
+\end{proof}
+\clearpage
+\endgroup

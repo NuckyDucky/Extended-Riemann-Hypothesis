@@ -1,0 +1,73 @@
+import CylinderPairPaint
+import DedekindDiscriminant23Hilbert
+
+noncomputable section
+namespace FieldTarget.CylinderThesis.Ellipse.HelixSign29
+open NumberField IsDedekindDomain ClassFieldTheory S3Windows TurnPulse.Pair
+open scoped NumberField nonZeroDivisors
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+
+theorem first_shell {p : ℕ} (hp : p.Prime) (h : p ≠ 23) :
+    byPaint p = e ↔ ∃ x y : ℤ, x^2 + x*y + 6*y^2 = (p:ℤ) := by
+  rw [first_mark hp h]
+  have hh : 0 < diff p ↔ 0 < reps A p := by
+    rcases prime_decomposition hp h with ⟨_,ha,hb⟩|⟨_,ha,hb⟩|⟨_,ha,hb⟩ <;>
+      rw [diff,ha,hb] <;> decide
+  rw [hh,reps,Int.natCast_pos,Set.ncard_pos (finA _)]
+  constructor
+  · rintro ⟨⟨x,y⟩,hv⟩
+    exact ⟨x,y,hv⟩
+  · rintro ⟨x,y,hv⟩
+    exact ⟨(x,y),hv⟩
+
+theorem paint_norm {p : ℕ} (hp : p.Prime) (h : p ≠ 23) :
+    byPaint p = e ↔ ∃ z : 𝓞 F23, (Algebra.norm ℤ z).natAbs = p := by
+  rw [first_shell hp h]
+  constructor
+  · rintro ⟨x,y,hxy⟩
+    refine ⟨(x : 𝓞 F23) + y * discriminant23Omega,?_⟩
+    rw [discriminant23_quadratic_norm,hxy,Int.natAbs_natCast]
+  · rintro ⟨z,hz⟩
+    obtain ⟨x,y,he⟩ : ∃ x y : ℤ, z = (x : 𝓞 F23) + y * discriminant23Omega :=
+      ⟨_,_,discriminant23Integers_coordinates z⟩
+    rw [he,discriminant23_quadratic_norm] at hz
+    have hn : 0 ≤ x^2+x*y+6*y^2 := by nlinarith [sq_nonneg (2*x+y),sq_nonneg y]
+    exact ⟨x,y,by rw [← hz,Int.natCast_natAbs,abs_of_nonneg hn]⟩
+
+theorem class_principal (v : HeightOneSpectrum (𝓞 F23)) :
+    ClassGroup.mk F23 (finitePrimeFractionalIdeal v) = 1 ↔ v.asIdeal.IsPrincipal := by
+  have hn : v.asIdeal ∈ (Ideal (𝓞 F23))⁰ := mem_nonZeroDivisors_of_ne_zero v.ne_bot
+  have eq : finitePrimeFractionalIdeal v = FractionalIdeal.mk0 F23 ⟨v.asIdeal,hn⟩ :=
+    Units.ext (by rfl)
+  rw [eq,ClassGroup.mk_mk0]
+  exact ClassGroup.mk0_eq_one_iff hn
+
+theorem paint_ideal {p : ℕ} (hp : p.Prime) (h : p ≠ 23) :
+    byPaint p = e ↔ ∃ v : HeightOneSpectrum (𝓞 F23), v.asIdeal.absNorm = p ∧
+      ClassGroup.mk F23 (finitePrimeFractionalIdeal v) = 1 := by
+  rw [paint_norm hp h]
+  constructor
+  · rintro ⟨z,hz⟩
+    let I : Ideal (𝓞 F23) := Ideal.span {z}
+    have hn : I.absNorm = p := (Ideal.absNorm_span_singleton z).trans hz
+    have hI : I.IsPrime := Ideal.isPrime_of_irreducible_absNorm
+      (by rw [hn]; exact (Nat.prime_iff.mp hp).irreducible)
+    have hne : I ≠ ⊥ := by
+      intro he
+      rw [he,Ideal.absNorm_bot] at hn
+      exact hp.ne_zero hn.symm
+    let v : HeightOneSpectrum (𝓞 F23) := ⟨I,hI,hne⟩
+    refine ⟨v,hn,(class_principal v).mpr ?_⟩
+    exact ⟨⟨z,rfl⟩⟩
+  · rintro ⟨v,hn,hc⟩
+    letI : v.asIdeal.IsPrincipal := (class_principal v).mp hc
+    obtain ⟨z,hz⟩ := Submodule.IsPrincipal.principal v.asIdeal
+    refine ⟨z,?_⟩
+    rwa [hz,Ideal.absNorm_span_singleton] at hn
+
+#print axioms first_shell
+#print axioms paint_norm
+#print axioms class_principal
+#print axioms paint_ideal
+end FieldTarget.CylinderThesis.Ellipse.HelixSign29
+end

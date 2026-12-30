@@ -1,0 +1,961 @@
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.Excess : {K : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      {q : ℕ} →
+        {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} →
+          OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P → Gal(K/ℚ) → Prop :=
+fun {K} [Field K] [NumberField K] {q} {P} s h =>
+  OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.BandExcess s.b s.m q s.H s.core (Module.finrank ℚ K)
+    (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight h⁻¹)
+def OrbArithmetic.Points.required : ℕ → ℝ → ℝ → ℝ :=
+fun d E τ => (E + (Windows.ask d 0 τ / 2 + 1) + 2) * ↑d
+def OrbArithmetic.Points.slack : {q : ℕ} →
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} →
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P → ℕ → ℝ → ℝ :=
+fun {q} {P} s d E => s.H.logLength / ↑d - E - 4 * ↑d - 13
+def OrbArithmetic.Points.demand : {q : ℕ} →
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} →
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P → ℕ → ℕ → ℝ :=
+fun {q} {P} s d k => s.H.logLength / ↑d + Real.log (16000 * (s.H.logLength + 1)) + 2 * Points.depth k ↑s.m
+def OrbArithmetic.Layers.BandExcess : {K : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] →
+      {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} →
+        {q : ℕ} → OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q sa → Gal(K/ℚ) → ℝ → Prop :=
+fun {K} [Field K] [NumberField K] {sa} {q} s g F =>
+  ∀ u ∈ s.H.carrier,
+    Real.log ↑q / ↑(Module.finrank ℚ K) + F / ↑s.m ≤
+      s.core.weight (u / s.X) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹)
+def OrbArithmetic.Layers.capacity : {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} →
+  (K : Type) →
+    [inst : Field K] →
+      [inst_1 : NumberField K] →
+        [IsGalois ℚ K] → {q : ℕ} → OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q sa → ℝ → ℝ → ℝ :=
+fun {sa} K [Field K] [NumberField K] [IsGalois ℚ K] {q} s E F =>
+  min (Points.slack s (Module.finrank ℚ K) E - 1 / ↑(Module.finrank ℚ K)) (F - E - Layers.overhead K sa)
+def OrbArithmetic.Layers.marginAt : (K : Type) →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → [IsGalois ℚ K] → OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams → ℝ → ℝ :=
+fun K [Field K] [NumberField K] [IsGalois ℚ K] sa ε => Layers.overhead K sa + Real.log (1 + 9 / ε)
+def OrbArithmetic.Layers.overhead : (K : Type) →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → [IsGalois ℚ K] → OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams → ℝ :=
+fun K [Field K] [NumberField K] [IsGalois ℚ K] sa => Layers.toll sa.c (Module.finrank ℚ K) ⋯.choose
+def OrbArithmetic.Directions.rotations : {K L : Type} →
+  [inst : Field K] →
+    [inst_1 : NumberField K] → {n : ℕ} → Finset Gal(K/ℚ) → (Fin n → L → NumberField.RingOfIntegers K) → ℕ → Prop :=
+fun {K L} [Field K] [NumberField K] {n} Γ y k =>
+  ∀ (j : Fin n), ∃ Λ, Λ.card = k ∧ ∀ a ∈ Λ, ∃ b ∈ Γ, ∃ i, a • y j = b • y i
+def OrbArithmetic.Directions.orbit : {K : Type} →
+  [inst : Field K] → [inst_1 : NumberField K] → Gal(K/ℚ) → Finset Gal(K/ℚ) :=
+fun {K} [Field K] [NumberField K] g => Finset.image (fun a => a * g * a⁻¹) Finset.univ
+def OrbArithmetic.Directions.Stable : {K : Type} →
+  [inst : Field K] → [NumberField K] → {n : ℕ} → {L : Type} → (Fin n → L → NumberField.RingOfIntegers K) → Prop :=
+fun {K} [Field K] [NumberField K] {n} {L} y => ∀ (j : Fin n) (a : Gal(K/ℚ)), ∃ i, a • y j = y i
+OrbArithmetic.Points.Tiles.select {S : Set ℝ} {δ L : ℝ} (hd : 0 < δ) (_hL : 0 < L)
+  (big : ENNReal.ofReal L ≤ MeasureTheory.volume S) :
+  ∃ Z B, Z.card = ⌈L / δ⌉₊ ∧ (∀ z ∈ Z, z ∈ S) ∧ L ≤ B.logLength ∧ ∀ x ∈ B.carrier, ∃ z ∈ Z, |Real.log x - z| ≤ δ
+'OrbArithmetic.Points.Tiles.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.area_install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} (C j : ℕ) (ok : Points.Ready Q (C + j) s) :
+  have r := Points.fineRadius (C + j) ↑s.m ⋯;
+  ∀ (g : Gal(K/ℚ)),
+    FieldTarget.AxisGrowth.Base s (Module.finrank ℚ K)
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹) →
+      ∀ (E τ : ℝ),
+        0 ≤ E →
+          0 ≤ τ →
+            ENNReal.ofReal (Points.required (Module.finrank ℚ K) E τ) ≤
+                MeasureTheory.volume
+                  (Points.spike s (Module.finrank ℚ K)
+                    (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹)
+                    (E + Windows.reserve (Points.tiles r (Module.finrank ℚ K) E τ) τ)) →
+              ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+                (i : K →+* A),
+                H.ProductFormulaAt i →
+                  ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+                    {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+                    {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+                    {y : Fin n → L → NumberField.RingOfIntegers K},
+                    OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                      (∀ (j : Fin n) (l : L),
+                          OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) →
+                        ∀ (t : ℝ),
+                          1 ≤ t →
+                            Nonempty
+                              (Receiver Q H i V lows y g
+                                (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s
+                                  (Module.finrank ℚ K) ↑C)
+                                t (Windows.priceBound s j τ t))
+'OrbArithmetic.Points.area_install' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.measured {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K) (hq : 1000000 ≤ Q.q)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C j : ℕ} (ok : Points.Ready Q (C + j) s)
+  (g : Gal(K/ℚ)) {E τ F : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (hf : E + Windows.reserve (Points.tiles (Points.fineRadius (C + j) ↑s.m ⋯) (Module.finrank ℚ K) E τ) τ ≤ F)
+  (high :
+    ENNReal.ofReal (Points.required (Module.finrank ℚ K) E τ) ≤
+      MeasureTheory.volume
+        (Points.spike s (Module.finrank ℚ K) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹) F))
+  {A : Type} [Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) (t : ℝ)
+  (ht' : 1 ≤ t) :
+  Nonempty
+    (Receiver Q H i V lows y g
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) t
+      (Windows.priceBound s j τ t))
+'OrbArithmetic.Points.measured' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.ordinary_install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K) (hq : 1000000 ≤ Q.q)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C j : ℕ} (ok : Points.Ready Q (C + j) s)
+  (g : Gal(K/ℚ)) {E τ F : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (hf : Points.thresholdArea (Module.finrank ℚ K) E τ + 2 * Points.depth (C + j) ↑s.m + 2 ≤ F)
+  (high :
+    ENNReal.ofReal (Points.required (Module.finrank ℚ K) E τ + 2) < MeasureTheory.volume (Points.highFull s g⁻¹ F))
+  {A : Type} [Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) (t : ℝ)
+  (ht' : 1 ≤ t) :
+  Nonempty
+    (Receiver Q H i V lows y g
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) t
+      (Windows.priceBound s j τ t))
+'OrbArithmetic.Points.ordinary_install' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.TestAt.tighter {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K}
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} {C : ℕ} {E F : ℝ}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} (test : Points.TestAt Q s C E)
+  (hq : 1000000 ≤ Q.q) (ok : Points.Ready Q (C + 0) s) (he : 0 ≤ E)
+  (hf : Points.thresholdArea (Module.finrank ℚ K) E 0 + 2 * Points.depth (C + 0) ↑s.m ≤ F) (g : Gal(K/ℚ)) :
+  MeasureTheory.volume
+      (Points.spike s (Module.finrank ℚ K) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g) F) <
+    ENNReal.ofReal (Points.required (Module.finrank ℚ K) E 0)
+'OrbArithmetic.Points.TestAt.tighter' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.TestAt.ordinary {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K}
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} {C : ℕ} {E F : ℝ}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} (test : Points.TestAt Q s C E)
+  (hq : 1000000 ≤ Q.q) (ok : Points.Ready Q (C + 0) s) (he : 0 ≤ E)
+  (hf : Points.thresholdArea (Module.finrank ℚ K) E 0 + 2 * Points.depth (C + 0) ↑s.m + 2 ≤ F) (g : Gal(K/ℚ)) :
+  MeasureTheory.volume (Points.highFull s g F) ≤ ENNReal.ofReal (Points.required (Module.finrank ℚ K) E 0 + 2)
+'OrbArithmetic.Points.TestAt.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.length_install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K) (hq : 1000000 ≤ Q.q)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C : ℕ} (ok : Points.Ready Q (C + 1) s)
+  (g : Gal(K/ℚ)) {E F : ℝ} (he : 0 ≤ E) (ht : 0 ≤ Points.slack s (Module.finrank ℚ K) E)
+  (hf : Points.demand s (Module.finrank ℚ K) (C + 1) ≤ F)
+  (high :
+    ∀ u ∈ s.H.carrier,
+      Real.log ↑Q.q / ↑(Module.finrank ℚ K) + F / ↑s.m ≤
+        s.core.weight (u / s.X) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹))
+  {A : Type} [Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) :
+  ∃ B,
+    B + 1 / 50 * Real.exp (-↑s.m) ≤ 9 * Real.exp (-Points.slack s (Module.finrank ℚ K) E) ∧
+      Nonempty
+        (Receiver Q H i V lows y g
+          (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) (↑s.m) B)
+'OrbArithmetic.Points.length_install' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.power_receiver {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K) (hq : 1000000 ≤ Q.q)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                ∃ B,
+                  B + 1 / 50 * Real.exp (-↑s.m) ≤ ↑s.m ^ (-α) ∧
+                    Nonempty
+                      (Receiver Q H i V lows y g
+                        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C)
+                        (↑s.m) B)
+'OrbArithmetic.Points.power_receiver' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.power_joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K) (hq : 1000000 ≤ Q.q)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                ∀ (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)),
+                  OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J →
+                    ∀ {β : Type} (f : L → β),
+                      (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                        jointGain (H.restrict i) J V lows n f ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Points.power_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Cylinders.power_paid {K A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A]
+  {Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)} [IsGalois ℚ K] (hq : 1000000 ≤ Q.q)
+  (hPF : H.ProductFormulaAt i)
+  (hred : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {E : Type} [inst : Finite E] [Nonempty E] {ι : Type} [inst_2 : Fintype ι] {n : ℕ} [NeZero n]
+          {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane E}
+          {a : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q E} {y : Fin n → E → NumberField.RingOfIntegers K},
+          OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V a y →
+            ∀ (P R : Type) [inst_4 : Field P] [inst_5 : Field R] [IsAlgClosed P] [IsAlgClosed R] [CharP P 277]
+              [CharP R 139] (d : ℕ)
+              (e : Signed.Packing d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m))
+              (t : Cylinders.Choices d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m) n),
+              have G := H.restrict i;
+              FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) =
+                  OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) =
+                    OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                  FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) ≤ ↑s.m ^ (-α) ∧
+                    FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) ≤ ↑s.m ^ (-α) ∧
+                      FieldTarget.WordTrial.observedGain G J V a y (Cylinders.first P R e t) ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Cylinders.power_paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.qualitative (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (g : Gal(K/ℚ)) :
+  OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Density (Module.finrank ℚ K)
+    (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g)
+'OrbArithmetic.Points.qualitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.analytic_area {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C j : ℕ} (ok : Points.Ready Q (C + j) s)
+  (g : Gal(K/ℚ)) {E τ F : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (hf : E + Windows.reserve (Points.tiles (Points.fineRadius (C + j) ↑s.m ⋯) (Module.finrank ℚ K) E τ) τ ≤ F)
+  (high :
+    ENNReal.ofReal (Points.required (Module.finrank ℚ K) E τ) ≤
+      MeasureTheory.volume
+        (Points.spike s (Module.finrank ℚ K) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹) F))
+  {A : Type} [Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) (t : ℝ)
+  (ht' : 1 ≤ t) :
+  Nonempty
+    (Receiver Q H i V lows y g
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) t
+      (Windows.priceBound s j τ t))
+'OrbArithmetic.Points.analytic_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.analytic_receiver {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                ∃ B,
+                  B + 1 / 50 * Real.exp (-↑s.m) ≤ ↑s.m ^ (-α) ∧
+                    Nonempty
+                      (Receiver Q H i V lows y g
+                        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C)
+                        (↑s.m) B)
+'OrbArithmetic.Points.analytic_receiver' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Points.analytic_joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                ∀ (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)),
+                  OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J →
+                    ∀ {β : Type} (f : L → β),
+                      (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                        jointGain (H.restrict i) J V lows n f ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Points.analytic_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Cylinders.analytic_paid {K A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A]
+  {Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)} [IsGalois ℚ K] (hPF : H.ProductFormulaAt i)
+  (hred : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {E : Type} [inst : Finite E] [Nonempty E] {ι : Type} [inst_2 : Fintype ι] {n : ℕ} [NeZero n]
+          {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane E}
+          {a : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q E} {y : Fin n → E → NumberField.RingOfIntegers K},
+          OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V a y →
+            ∀ (P R : Type) [inst_4 : Field P] [inst_5 : Field R] [IsAlgClosed P] [IsAlgClosed R] [CharP P 277]
+              [CharP R 139] (d : ℕ)
+              (e : Signed.Packing d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m))
+              (t : Cylinders.Choices d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m) n),
+              have G := H.restrict i;
+              FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) =
+                  OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) =
+                    OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                  FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) ≤ ↑s.m ^ (-α) ∧
+                    FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) ≤ ↑s.m ^ (-α) ∧
+                      FieldTarget.WordTrial.observedGain G J V a y (Cylinders.first P R e t) ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Cylinders.analytic_paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Simultaneous.separate [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] {K A L : Type} [Field K]
+  [NumberField K] [Field A] [Finite L] [Nonempty L] {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A}
+  {i : K →+* A} (hPF : H.ProductFormulaAt i)
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S T : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L} {U h M c : ℝ}
+  {R d : T.I → ℝ} {D : Finset (OAI.NumberTheory.Transcendence.Arith.FinPlace K)} {B : ↥D → ℝ}
+  (old : S.Charged V (H.global i) U) (hh : 0 ≤ h) (hR : ∀ (j : T.I), 0 ≤ R j)
+  (hw : ∀ (j : T.I) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (T.z j l) h)
+  (cut : ∀ (j : T.I), (T.tent j).ValidCut (d j)) (hm : M = ∑ v, (↑v).place.weight) (hM : 0 < M) (hc : 0 < c)
+  (hb :
+    ∀ ε > 0,
+      ∀ᶠ (t : ℝ) in OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.barFilter,
+        ∀ (v : ↥D) (p : H.Sample i (c / t) ↑v) (ht : 0 ≤ c / t), (S ++ T).price V (p.pricing ht) t ≤ B v + ε) :
+  M * (S ++ T.lower fun j => c / M * (h + R j)).bar V (H.global i) ≤
+    ∑ v, (↑v).place.weight * B v + c * (U + 4 * ∑ j, Real.exp (-R j) / d j)
+'OrbArithmetic.Simultaneous.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Simultaneous.thermal {K L : Type} [Field K] [NumberField K]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S T : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L} {peak ε : ℝ}
+  {d : T.I → ℝ} {Y : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] [Finite L] [Nonempty L] {A : Type} [Field A] [IsAlgClosed A]
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) (hy : Simultaneous.Supported Y T)
+  {goal : T.I → ℝ} (f : Simultaneous.Panel (S ++ Y) T V d peak goal ε) {θ φ : f.Knob → ℝ} (hθ : θ ∈ f.region)
+  (hφ : φ ∈ f.region) (v : OAI.NumberTheory.Transcendence.Arith.FinPlace K) {c : ℝ} (hc : 0 < c)
+  (step : φ = θ - c • f.dir v) (δ : ℝ) :
+  δ > 0 →
+    ∀ᶠ (t : ℝ) in OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.barFilter,
+      ∀ (p : H.Sample i (c / t) v) (ht : 0 ≤ c / t),
+        (S ++ { I := T.I, fin := T.fin, tent := f.tent θ, z := T.z }).price V (p.pricing ht) t ≤
+          (S ++ { I := T.I, fin := T.fin, tent := f.tent φ, z := T.z }).bar V (H.global i) + δ
+'OrbArithmetic.Simultaneous.thermal' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Simultaneous.joint {K L : Type} [Field K] [NumberField K]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S T : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L} {peak : ℝ}
+  {d u : T.I → ℝ} [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] [Finite L] [Nonempty L] {A : Type} [Field A] [IsAlgClosed A]
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A} {U h : ℝ} {r p : T.I → ℝ}
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) (hPF : H.ProductFormulaAt i)
+  (old : S.Charged V (H.global i) U) (hU : 0 ≤ U) (hh : 0 ≤ h) (hr : ∀ (j : T.I), 1 ≤ r j) (hp : 0 < peak)
+  (hw : ∀ (j : T.I) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (T.z j l) h)
+  (window : ∀ (j : T.I), (T.tent j).Window (d j) (u j) (p j))
+  (gain :
+    ∀ (x : ℝ),
+      0 ≤ x →
+        ∀ (j : T.I),
+          OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Gains (S ++ T.lower fun x_1 => x) V (T.z j)
+            ((T.tent j).lower x) (d j) (u j) (h + r j))
+  (top : ∀ (j : T.I), p j ≤ peak) (pos : ∀ (j : T.I), 0 ≤ p j) :
+  (S ++ T).bar V (H.global i) ≤ S.bar V (H.global i) + peak * U + 4 * ∑ j, Real.exp (-(r j - 1)) * (p j / d j)
+'OrbArithmetic.Simultaneous.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.supports {c : ℝ} {d : ℕ} {w : Nat.Primes → ℝ} (hc : 0 < c) (hd : 0 < d)
+  (den : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Density d w) (hw : ∀ (p : Nat.Primes), 0 ≤ w p) :
+  ∃ D, 2 ≤ D ∧ Layers.Supports c d w D
+'OrbArithmetic.Layers.supports' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.Row.bill {c : ℝ} {d D N : ℕ} (R : Layers.Row c N) (hd : 0 < d) (hD : 2 ≤ D) (τ : ℝ) :
+  8 * ∑ i, ↑(R.size i) * Real.exp (-(Layers.toll c d D + τ + Layers.credit c d * ↑(↑i / D) - 1)) ≤ Real.exp (-τ)
+'OrbArithmetic.Layers.Row.bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.Row.gain {c : ℝ} {N : ℕ} (R : Layers.Row c N) {K L : Type} [Field K] [NumberField K] {n q d : ℕ}
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {g : Gal(K/ℚ)} {C E τ : ℝ} {D : ℕ} (hD : 2 ≤ D)
+  (sup : Layers.Supports c d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight 1) D)
+  (hot : R.Runs (Points.HighPoint s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g) (E + τ)))
+  (heq : C * √(Real.log ↑s.m) = E) {l : Fin n}
+  (he : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s g V S (z l)) (i : Fin N)
+  (k : Fin (R.size i)) {t : ℝ} (ht : 0 ≤ t) :
+  have b := R.batch i k;
+  have r := Layers.rad ⋯ ↑i;
+  OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Gains (S ++ (R.panel z).lower fun x => t) V (z l)
+    ((Layers.roof r b ↑i).lower t) (b.left r) (b.right r)
+    (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C + Layers.Row.fee c d D τ i)
+'OrbArithmetic.Layers.Row.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.Row.cost {c : ℝ} {N : ℕ} (R : Layers.Row c N) {K L : Type} [Field K] [NumberField K] {n q d : ℕ}
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {g : Gal(K/ℚ)} {C E τ : ℝ} {D : ℕ} [Finite L] [Nonempty L]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] {A : Type} [Field A] [IsAlgClosed A]
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {φ : K →+* A}
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) (hPF : H.ProductFormulaAt φ) (hd : 0 < d)
+  (hD : 2 ≤ D) (ht : 0 ≤ τ)
+  (sup : Layers.Supports c d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight 1) D)
+  (hot :
+    R.Runs
+      (Points.HighPoint s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g)
+        (E + (Layers.toll c d D + τ))))
+  (hh : 0 ≤ OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C)
+  (width :
+    ∀ (j : Fin n) (l : L),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (z j l)
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C))
+  (ch : S.Charged V (H.global φ) (↑n * OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.budget s))
+  (eligible : ∀ (l : Fin n), OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s g V S (z l))
+  (heq : C * √(Real.log ↑s.m) = E) :
+  (S ++ R.panel z).bar V (H.global φ) ≤ S.bar V (H.global φ) + (1 / ↑s.b ^ 39 + Real.exp (-τ)) * ↑n
+'OrbArithmetic.Layers.Row.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.supply {K L A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A] {n q d : ℕ}
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {τ E : ℝ} [Finite L] [Nonempty L] [NeZero n]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] {g : Gal(K/ℚ)} {C : ℝ}
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) (hPF : H.ProductFormulaAt i) (hd : 0 < d)
+  (hτ : 0 ≤ τ) (ha : FieldTarget.AxisGrowth.Base s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (den :
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Density d
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight 1))
+  (hh : 0 ≤ OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C)
+  (width :
+    ∀ (j : Fin n) (l : L),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (z j l)
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C))
+  (ch : S.Charged V (H.global i) (↑n * OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.budget s))
+  (eligible : ∀ (l : Fin n), OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s g V S (z l))
+  (heq : C * √(Real.log ↑s.m) = E) {D : ℕ} (hD : 2 ≤ D)
+  (sup : Layers.Supports P.c d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight 1) D)
+  (len : Points.required d E τ + 1 ≤ s.H.logLength)
+  (high :
+    ∀ u ∈ s.H.carrier,
+      Real.log ↑q / ↑d + (E + (Layers.toll P.c d D + τ)) / ↑s.m ≤
+        s.core.weight (u / s.X) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (target : ℝ) :
+  ∃ U D j,
+    Windows.Preserves S U ∧
+      Windows.Backs U z D j ∧
+        target < D.logLength / ↑d ∧
+          U.bar V (H.global i) ≤ S.bar V (H.global i) + (1 / ↑s.b ^ 39 + 3 / 2 * Real.exp (-τ)) * ↑n
+'OrbArithmetic.Layers.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.stacked_install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} (C j : ℕ) (ok : Points.Ready Q (C + j) s)
+  (g : Gal(K/ℚ)) :
+  FieldTarget.AxisGrowth.Base s (Module.finrank ℚ K)
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹) →
+    ∀ (E τ : ℝ),
+      0 ≤ E →
+        0 ≤ τ →
+          Points.required (Module.finrank ℚ K) E τ + 1 ≤ s.H.logLength →
+            Layers.BandExcess s g (E + τ + Layers.overhead K sa) →
+              ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+                (i : K →+* A),
+                H.ProductFormulaAt i →
+                  ∀ {L ι : Type} [inst✝ : Finite L] [Nonempty L] [inst✝¹ : Fintype ι] {n : ℕ} [NeZero n]
+                    {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+                    {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+                    {y : Fin n → L → NumberField.RingOfIntegers K},
+                    OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                      (∀ (j : Fin n) (l : L),
+                          OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) →
+                        ∀ (t : ℝ),
+                          1 ≤ t →
+                            Nonempty
+                              (Receiver Q H i V lows y g
+                                (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s
+                                  (Module.finrank ℚ K) ↑C)
+                                t (Windows.priceBound s j τ t))
+'OrbArithmetic.Layers.stacked_install' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.capacity_iff {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} {q : ℕ}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q sa} {E F τ : ℝ} :
+  τ ≤ Layers.capacity K s E F ↔
+    Points.required (Module.finrank ℚ K) E τ + 1 ≤ s.H.logLength ∧ E + τ + Layers.overhead K sa ≤ F
+'OrbArithmetic.Layers.capacity_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.receiver {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} {E F τ : ℝ}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C : ℕ} (ok : Points.Ready Q (C + 1) s)
+  (g : Gal(K/ℚ))
+  (base :
+    FieldTarget.AxisGrowth.Base s (Module.finrank ℚ K)
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹))
+  (he : 0 ≤ E) (ht : 0 ≤ τ) (cap : τ ≤ Layers.capacity K s E F) (high : Layers.BandExcess s g F) {A : Type} [Field A]
+  [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) :
+  ∃ B,
+    B + 1 / 50 * Real.exp (-↑s.m) ≤ 9 * Real.exp (-τ) ∧
+      Nonempty
+        (Receiver Q H i V lows y g
+          (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) (↑s.m) B)
+'OrbArithmetic.Layers.receiver' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams} {E F τ : ℝ}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C : ℕ} (ok : Points.Ready Q (C + 1) s)
+  (g : Gal(K/ℚ))
+  (base :
+    FieldTarget.AxisGrowth.Base s (Module.finrank ℚ K)
+      (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g⁻¹))
+  (he : 0 ≤ E) (ht : 0 ≤ τ) (cap : τ ≤ Layers.capacity K s E F) (high : Layers.BandExcess s g F) {A : Type} [Field A]
+  [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E))
+  (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q))
+  (hred : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J) {β : Type}
+  (f : L → β) (hf : ∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') :
+  jointGain (H.restrict i) J V lows n f ≤ 9 * Real.exp (-τ)
+'OrbArithmetic.Layers.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.fixed_receiver {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      Layers.BandExcess s g (↑C * √(Real.log ↑s.m) + Layers.marginAt K sa ε) →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                ∃ B,
+                  B + 1 / 50 * Real.exp (-↑s.m) ≤ ε ∧
+                    Nonempty
+                      (Receiver Q H i V lows y g
+                        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C)
+                        (↑s.m) B)
+'OrbArithmetic.Layers.fixed_receiver' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Layers.fixed_joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      Layers.BandExcess s g (↑C * √(Real.log ↑s.m) + Layers.marginAt K sa ε) →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                ∀ (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)),
+                  OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J →
+                    ∀ {β : Type} (f : L → β),
+                      (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                        jointGain (H.restrict i) J V lows n f ≤ ε
+'OrbArithmetic.Layers.fixed_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Cylinders.stacked_paid {K A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A]
+  {Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K}
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)} [IsGalois ℚ K] (hPF : H.ProductFormulaAt i)
+  (hred : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C : ℕ} (ok : Points.Ready Q (C + 1) s)
+  (g : Gal(K/ℚ)) {w F τ : ℝ} (hw : 0 ≤ w) (ht : 0 ≤ τ) (cap : τ ≤ Layers.capacity K s w F)
+  (high : Layers.BandExcess s g F) {E : Type} [Finite E] [Nonempty E] {ι : Type} [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane E}
+  {a : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q E} {y : Fin n → E → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V a y)
+  (narrow : ∀ (j : Fin n) (l : E), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + w))
+  (P R : Type) [Field P] [Field R] [IsAlgClosed P] [IsAlgClosed R] [CharP P 277] [CharP R 139] (d : ℕ)
+  (e : Signed.Packing d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m))
+  (t : Cylinders.Choices d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m) n) :
+  have G := H.restrict i;
+  FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) =
+      OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+    FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) =
+        OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+      FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) ≤ 9 * Real.exp (-τ) ∧
+        FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) ≤ 9 * Real.exp (-τ) ∧
+          FieldTarget.WordTrial.observedGain G J V a y (Cylinders.first P R e t) ≤ 9 * Real.exp (-τ)
+'OrbArithmetic.Cylinders.stacked_paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.select {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (core boost : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band) (hd : Disjoint core.carrier boost.carrier)
+  (g : Gal(K/ℚ)) (Ω : Finset Gal(K/ℚ)) (m : ℕ) (x : ℝ) :
+  ∃ D tag,
+    ∑ v ∈ D, v.place.weight * (↑(tag v) * OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.dLog v.resPrime) =
+        ↑m * core.weight x (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g) +
+          ∑ a ∈ Ω, boost.weight x (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight a) ∧
+      ∀ v ∈ D,
+        tag v = m ∧ v.resPrime ∈ core.primes x ∧ OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.IsFrob v g ∨
+          tag v = 1 ∧
+            v.resPrime ∈ boost.primes x ∧ ∃ a ∈ Ω, OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.IsFrob v a
+'OrbArithmetic.Directions.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.lower_all {K : Type} [Field K] [NumberField K] {d k : ℕ} (hk : 0 < k)
+  (den :
+    ∀ (g : Gal(K/ℚ)),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Density d
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (B : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band) :
+  ∀ᶠ (x : ℝ) in nhdsWithin 0 (Set.Ioi 0),
+    ∀ (Ω : Finset Gal(K/ℚ)),
+      Ω.card = k →
+        ↑k * (B.logLength / ↑d) - 1 ≤
+          ∑ u ∈ Ω, B.weight x (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight u)
+'OrbArithmetic.Directions.lower_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.gain {K L : Type} [Field K] [NumberField K] [IsGalois ℚ K] {n q : ℕ}
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S T : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {B : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band}
+  {a b h : ℝ} {j : ℕ} {g : Gal(K/ℚ)} {gain : ℝ} (ha : 0 < a) (hb : 0 < b) (back : Windows.Backs T z B j)
+  (keep : Windows.Preserves S T) {Ω : Finset Gal(K/ℚ)} {l : Fin n} (avail : ∀ u ∈ Ω, ∃ l', u • z l = z l')
+  (dis : Disjoint s.core.carrier B.carrier)
+  (enough :
+    ∀ x ∈ Set.Icc a (9 * b),
+      h + gain ≤
+          ↑s.m * s.core.weight x (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g) +
+            ∑ u ∈ Ω, B.weight x (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight u) ∧
+        ∀ p ∈ s.core.primes x, s.m < ↑p)
+  (he : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s g V S (z l)) :
+  OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Gains T V (z l) (Windows.strip j ha hb) a (9 * b)
+    (h + gain)
+'OrbArithmetic.Directions.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.extend {K L A : Type} [Field K] [NumberField K] [IsGalois ℚ K] [Field A] [IsAlgClosed A]
+  {n q d : ℕ} {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S T : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {B : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Band} {τ : ℝ}
+  [Finite L] [Nonempty L] [NeZero n] [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law] {C : ℝ}
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) {k : ℕ} (hk : 0 < k)
+  (hPF : H.ProductFormulaAt i) (hd : 0 < d) (hτ : 0 ≤ τ)
+  (ha :
+    ∀ (g : Gal(K/ℚ)), FieldTarget.AxisGrowth.Base s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (den :
+    ∀ (g : Gal(K/ℚ)),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Density d
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (hh : 0 ≤ OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C)
+  (width :
+    ∀ (j : Fin n) (l : L),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (z j l)
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C))
+  (eligible : ∀ (l : Fin n), ∃ g, OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s g V S (z l))
+  (available : ∀ (l : Fin n), ∃ Ω, Ω.card = k ∧ ∀ u ∈ Ω, ∃ l', u • z l = z l') (keep : Windows.Preserves S T)
+  (back : Windows.Backs T z B 0) (below : ∀ x ∈ B.carrier, x < 1 / ↑s.b)
+  (len : C * √(Real.log ↑s.m) + (Windows.ask d 0 τ / 2 + 1) + 2 ≤ ↑k * (B.logLength / ↑d)) (target : ℝ) :
+  ∃ W D j,
+    Windows.Preserves S W ∧
+      Windows.Backs W z D j ∧
+        target < D.logLength / ↑d ∧ W.bar V (H.global i) ≤ T.bar V (H.global i) + Real.exp (-τ) * ↑n / 2
+'OrbArithmetic.Directions.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.cost {c : ℝ} {N : ℕ} (R : Layers.Row c N) {K L : Type} [Field K] [NumberField K] {n q d : ℕ}
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {g : Gal(K/ℚ)} {C E τ : ℝ} {D : ℕ} [Finite L] [Nonempty L]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] {A : Type} [Field A] [IsAlgClosed A]
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {φ : K →+* A} {n₀ : ℕ}
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) (hPF : H.ProductFormulaAt φ) (hd : 0 < d)
+  (hD : 2 ≤ D) (ht : 0 ≤ τ)
+  (sup : Layers.Supports c d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight 1) D)
+  (hot :
+    R.Runs
+      (Points.HighPoint s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g)
+        (E + (Layers.toll c d D + τ))))
+  (hh : 0 ≤ OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C)
+  (width :
+    ∀ (j : Fin n) (l : L),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (z j l)
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C))
+  (ch : S.Charged V (H.global φ) (↑n₀ * OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.budget s))
+  (eligible :
+    ∀ (l : Fin n),
+      ∃ u,
+        OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s u V S (z l) ∧
+          R.Runs
+            (Points.HighPoint s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight u)
+              (E + (Layers.toll c d D + τ))))
+  (heq : C * √(Real.log ↑s.m) = E) :
+  (S ++ R.panel z).bar V (H.global φ) ≤ S.bar V (H.global φ) + 1 / ↑s.b ^ 39 * ↑n₀ + Real.exp (-τ) * ↑n
+'OrbArithmetic.Directions.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.supply {K L A : Type} [Field K] [NumberField K] [IsGalois ℚ K] [Field A] [IsAlgClosed A]
+  {n q d : ℕ} {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {S : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors (NumberField.RingOfIntegers K) L}
+  {z : Fin n → L → NumberField.RingOfIntegers K} {τ E : ℝ} [Finite L] [Nonempty L] [NeZero n]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Sensors.Law]
+  [OAI.NumberTheory.ExtendedRiemannHypothesis.Mask.Law] {g : Gal(K/ℚ)} {n₀ k : ℕ} {C : ℝ} {D : ℕ} (hk : 0 < k)
+  (heat : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Gain.Thermal) (hPF : H.ProductFormulaAt i) (hd : 0 < d)
+  (hτ : 0 ≤ τ)
+  (ha :
+    ∀ (g : Gal(K/ℚ)), FieldTarget.AxisGrowth.Base s d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (den :
+    ∀ (g : Gal(K/ℚ)),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Density d
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (hh : 0 ≤ OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C)
+  (width :
+    ∀ (j : Fin n) (l : L),
+      OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (z j l)
+        (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s d C))
+  (ch : S.Charged V (H.global i) (↑n₀ * OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.budget s))
+  (active :
+    ∀ (l : Fin n),
+      ∃ u,
+        OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.Eligible s u V S (z l) ∧
+          ∀ v ∈ s.H.carrier,
+            Real.log ↑q / ↑d + (E + (Layers.toll P.c d D + τ)) / ↑s.m ≤
+              s.core.weight (v / s.X) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight u))
+  (available : ∀ (l : Fin n), ∃ Ω, Ω.card = k ∧ ∀ u ∈ Ω, ∃ l', u • z l = z l') (heq : C * √(Real.log ↑s.m) = E)
+  (hD : 2 ≤ D) (sup : Layers.Supports P.c d (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight 1) D)
+  (len : Points.required d E τ ≤ ↑k * (s.H.logLength - 1))
+  (high :
+    ∀ u ∈ s.H.carrier,
+      Real.log ↑q / ↑d + (E + (Layers.toll P.c d D + τ)) / ↑s.m ≤
+        s.core.weight (u / s.X) (OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeWeight g))
+  (target : ℝ) :
+  ∃ U D j,
+    Windows.Preserves S U ∧
+      Windows.Backs U z D j ∧
+        target < D.logLength / ↑d ∧
+          U.bar V (H.global i) ≤ S.bar V (H.global i) + 1 / ↑s.b ^ 39 * ↑n₀ + 3 / 2 * Real.exp (-τ) * ↑n
+'OrbArithmetic.Directions.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.hot_orbit {K : Type} [Field K] [NumberField K] {g : Gal(K/ℚ)} {q : ℕ}
+  {P : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale q P} {F : ℝ} (h : Layers.BandExcess s g F)
+  (a : Gal(K/ℚ)) : a ∈ Directions.orbit g → Layers.BandExcess s a F
+'OrbArithmetic.Directions.hot_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.install {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} (C j : ℕ) (ok : Points.Ready Q (C + j) s)
+  (g : Gal(K/ℚ)) {Γ : Finset Gal(K/ℚ)} (hg : g ∈ Γ) {k : ℕ} (hk : 0 < k) {E τ : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (length : Points.required (Module.finrank ℚ K) E (τ + Real.log ↑Γ.card) ≤ ↑k * (s.H.logLength - 1))
+  (hot : ∀ u ∈ Γ, Layers.BandExcess s u (E + τ + Real.log ↑Γ.card + Layers.overhead K sa)) {A : Type} [Field A]
+  [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A) :
+  H.ProductFormulaAt i →
+    ∀ {L ι : Type} [inst : Finite L] [Nonempty L] [inst✝ : Fintype ι] {n : ℕ} [NeZero n]
+      {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+      {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K},
+      OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+        Directions.rotations Γ y k →
+          (∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E)) →
+            ∀ (t : ℝ),
+              1 ≤ t →
+                Nonempty
+                  (Receiver Q H i V lows y g
+                    (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) t
+                    (Windows.priceBound s j τ t))
+'OrbArithmetic.Directions.install' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.receiver {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C : ℕ} (ok : Points.Ready Q (C + 1) s)
+  (g : Gal(K/ℚ)) {Γ : Finset Gal(K/ℚ)} (hg : g ∈ Γ) {k : ℕ} (hk : 0 < k) {E τ : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (length : Points.required (Module.finrank ℚ K) E (τ + Real.log ↑Γ.card) ≤ ↑k * (s.H.logLength - 1))
+  (hot : ∀ u ∈ Γ, Layers.BandExcess s u (E + τ + Real.log ↑Γ.card + Layers.overhead K sa)) {A : Type} [Field A]
+  [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E))
+  (rot : Directions.rotations Γ y k) :
+  ∃ B,
+    B + 1 / 50 * Real.exp (-↑s.m) ≤ 9 * Real.exp (-τ) ∧
+      Nonempty
+        (Receiver Q H i V lows y g
+          (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C) (↑s.m) B)
+'OrbArithmetic.Directions.receiver' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  {sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams}
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  {s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa} {C : ℕ} (ok : Points.Ready Q (C + 1) s)
+  (g : Gal(K/ℚ)) {Γ : Finset Gal(K/ℚ)} (hg : g ∈ Γ) {k : ℕ} (hk : 0 < k) {E τ : ℝ} (he : 0 ≤ E) (ht : 0 ≤ τ)
+  (length : Points.required (Module.finrank ℚ K) E (τ + Real.log ↑Γ.card) ≤ ↑k * (s.H.logLength - 1))
+  (hot : ∀ u ∈ Γ, Layers.BandExcess s u (E + τ + Real.log ↑Γ.card + Layers.overhead K sa)) {A : Type} [Field A]
+  [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A) (i : K →+* A)
+  (hPF : H.ProductFormulaAt i) {L ι : Type} [Finite L] [Nonempty L] [Fintype ι] {n : ℕ} [NeZero n]
+  {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+  {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L} {y : Fin n → L → NumberField.RingOfIntegers K}
+  (adm : OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y)
+  (narrow : ∀ (j : Fin n) (l : L), OAI.NumberTheory.ExtendedRiemannHypothesis.WidthLE (y j l) (↑s.m * Q.c + E))
+  (rot : Directions.rotations Γ y k) (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q))
+  (hred : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J) {β : Type}
+  (f : L → β) (hf : ∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') :
+  jointGain (H.restrict i) J V lows n f ≤ 9 * Real.exp (-τ)
+'OrbArithmetic.Directions.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.powered {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {k : ℕ} (hk : 0 < k) {α : ℝ} (ha : 0 < α)
+  (cap : α < ↑k * sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                Directions.rotations (Directions.orbit g) y k →
+                  ∃ B,
+                    B + 1 / 50 * Real.exp (-↑s.m) ≤ ↑s.m ^ (-α) ∧
+                      Nonempty
+                        (Receiver Q H i V lows y g
+                          (OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.High.height s (Module.finrank ℚ K) ↑C)
+                          (↑s.m) B)
+'OrbArithmetic.Directions.powered' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.powered_joint {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {k : ℕ} (hk : 0 < k) {α : ℝ} (ha : 0 < α)
+  (cap : α < ↑k * sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                Directions.rotations (Directions.orbit g) y k →
+                  ∀ (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)),
+                    OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J →
+                      ∀ {β : Type} (f : L → β),
+                        (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                          jointGain (H.restrict i) J V lows n f ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Directions.powered_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.conjugacy {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) (g : Gal(K/ℚ)) {α : ℝ} (ha : 0 < α)
+  (cap : α < ↑(Directions.orbit g).card * sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    s.Excess g →
+      ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+        (i : K →+* A),
+        H.ProductFormulaAt i →
+          ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+            {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+            {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+            {y : Fin n → L → NumberField.RingOfIntegers K},
+            OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+              ∀ (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)),
+                OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J →
+                  ∀ {β : Type} (f : L → β),
+                    (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                      jointGain (H.restrict i) J V lows n f ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Directions.conjugacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Directions.full {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+  (Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < sa.c ^ 2) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    ∀ (g : Gal(K/ℚ)),
+      s.Excess g →
+        ∀ {A : Type} [inst : Field A] [IsAlgClosed A] (H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A)
+          (i : K →+* A),
+          H.ProductFormulaAt i →
+            ∀ {L ι : Type} [inst_2 : Finite L] [Nonempty L] [inst_4 : Fintype ι] {n : ℕ} [NeZero n]
+              {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane L}
+              {lows : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q L}
+              {y : Fin n → L → NumberField.RingOfIntegers K},
+              OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V lows y →
+                Directions.Stable y →
+                  ∀ (J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)),
+                    OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J →
+                      ∀ {β : Type} (f : L → β),
+                        (∀ (l l' : L), (∀ (j : Fin n), y j l = y j l') → f l = f l') →
+                          jointGain (H.restrict i) J V lows n f ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Directions.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Cylinders.orbit_paid {K A : Type} [Field K] [NumberField K] [Field A] [IsAlgClosed A]
+  {Q : OAI.NumberTheory.ExtendedRiemannHypothesis.DigitPrime K}
+  {H : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice A} {i : K →+* A}
+  {J : OAI.NumberTheory.ExtendedRiemannHypothesis.ColdPrice (ZMod Q.q)} [IsGalois ℚ K] (g : Gal(K/ℚ))
+  (hPF : H.ProductFormulaAt i)
+  (hred : OAI.NumberTheory.ExtendedRiemannHypothesis.Activation.Extraction.IsReduction (H.global i) Q.res J)
+  (sa : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.ScaleParams) (C : ℕ) {α : ℝ} (ha : 0 < α)
+  (cap : α < ↑(Directions.orbit g).card * sa.c ^ 2 / ↑(Module.finrank ℚ K)) :
+  ∀ᶠ (s : OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale Q.q sa) in
+    OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Scale.large Q.q sa,
+    s.Excess g →
+      ∀ {E : Type} [inst : Finite E] [Nonempty E] {ι : Type} [inst_2 : Fintype ι] {n : ℕ} [NeZero n]
+        {V : OAI.NumberTheory.ExtendedRiemannHypothesis.View OAI.NumberTheory.Transcendence.Tensor.Plane E}
+        {a : ι → OAI.NumberTheory.ExtendedRiemannHypothesis.Low Q E} {y : Fin n → E → NumberField.RingOfIntegers K},
+        OAI.NumberTheory.ExtendedRiemannHypothesis.Admissible Q s C V a y →
+          ∀ (P R : Type) [inst_4 : Field P] [inst_5 : Field R] [IsAlgClosed P] [IsAlgClosed R] [CharP P 277]
+            [CharP R 139] (d : ℕ) (e : Signed.Packing d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m))
+            (t : Cylinders.Choices d (OAI.NumberTheory.ExtendedRiemannHypothesis.DigitSum.extra s.m) n),
+            have G := H.restrict i;
+            FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) =
+                OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+              FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) =
+                  OAI.NumberTheory.ExtendedRiemannHypothesis.gain G J V a (FieldTarget.WordTrial.visible Q s.m y) ∧
+                FieldTarget.WordTrial.observedGain G J V a y (Cylinders.before P R e t) ≤ ↑s.m ^ (-α) ∧
+                  FieldTarget.WordTrial.observedGain G J V a y (Cylinders.totals P R e t) ≤ ↑s.m ^ (-α) ∧
+                    FieldTarget.WordTrial.observedGain G J V a y (Cylinders.first P R e t) ≤ ↑s.m ^ (-α)
+'OrbArithmetic.Cylinders.orbit_paid' depends on axioms: [propext, Classical.choice, Quot.sound]

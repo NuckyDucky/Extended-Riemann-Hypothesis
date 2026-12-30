@@ -1,10 +1,34 @@
 # Extended Riemann Hypothesis
 
+## The Prime Orb
+
+**Tensor prices, prime cylinders and complex power towers** · Nick Scott · 30 December 2026
+
+[Read the paper](docs/preprints/2026-12-30/ThePrimeOrb.pdf) · [Reproduce the results](docs/preprints/2026-12-30/README.md) · [Download the complete archive](docs/preprints/2026-12-30/ThePrimeOrb-Complete.zip) · [pdfLaTeX sources](docs/preprints/2026-12-30/ThePrimeOrb-Source.zip) · [Lean proof files](verification/orb-turn-free/README.md)
+
+The paper opens with the primes 5, 13 and 59. I use their Frobenius permutations to compare the signed cylinder with the turn sum. The main paper occupies pages 1–204. Page 205 links to the eight revised manuscripts.
+
+From the repository root, run `python -B docs/preprints/2026-12-30/Check.py` with Python 3.11 or later to verify the archives, check the saved Lean evidence and run 17 finite calculations. The [verification guide](docs/preprints/2026-12-30/README.md) gives the additional calculations, historical comparisons and the commands for a fresh Lean build.
+
+## The prime cylinder
+
 [![Blue, amber and green strands wind through seven measured levels of the prime cylinder.](site/widgets/triple-helix/preview.jpg)](verification/liu-cylinder/research/hankel/FullTurn.md)
 
 **The triple helix.** Start at 59. Three doublings bring the colors back to their starting positions. Each ellipse has gained four points.
 
 [Follow a full turn](verification/liu-cylinder/research/hankel/FullTurn.md) · [Explore the 18 crossings](verification/liu-cylinder/research/hankel/HelixTorus.md) · [One color remembers π](verification/liu-cylinder/research/hankel/HelixColorPi.md) · [Check the rotation in Lean](verification/liu-cylinder/research/hankel/EllipseHelix.lean)
+
+## Prime Orb and tensor prices
+
+[Eight-page paper](docs/preprints/2026-12-28/PrimeOrb.pdf) · [Four-site obstruction](docs/preprints/2026-12-28/Obstruction.md) · [Interactive width map](docs/preprints/2026-12-28/WidthMap.html) · [Lean Research Engine review](docs/preprints/2026-12-28/EngineReview.pdf) · [Proofs and evidence](docs/preprints/2026-12-28/README.md)
+
+Tests on four sites give a different proof that compatible prices exist. Constructing the tests still uses the original tensor geometry. The [energy proof](docs/preprints/2026-12-28/Energy.md) doubles the guaranteed decrease at a crossing and lowers the initial energy bound. The [dependency audit](docs/preprints/2026-12-28/Retained.md) shows which parts of the construction survive.
+
+## Grand Riemann Hypothesis
+
+[Prime cylinders for automorphic L-functions, 34-page preprint](docs/preprints/2026-12-26/PrimeCylinder.pdf) · [Source and review](docs/preprints/2026-12-26/README.md) · [Proofs and calculations](verification/grand-rh/README.md)
+
+I recover the coefficients from prime powers at every finite cutoff and compare the prices of preserving a late prime reading. The critical-line equivalences leave the arithmetic bounds open.
 
 ## Lean 4.37 revision
 

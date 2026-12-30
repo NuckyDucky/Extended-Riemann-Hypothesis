@@ -1,0 +1,305 @@
+\section{Several intervals with one fundamental band}\label{mix}
+
+I now require the same core to give large readings on every
+interval of a family. The individual maxima in \Th{envelope}
+may use different lifts of the same residue. I first take a
+weighted sum of the readings, and only then choose the lift.
+
+Let $\mathcal I$ be a nonempty family of intervals $I_i\subset[-R,R]$
+of lengths $h_i>0$. Assign to each interval a real number $t_i$ and
+a divisor $d_i>0$. Suppose that the $t_i$ are bounded and
+$g=\inf_i h_i d_i>0$. Put
+\[
+ V=\sup_{L,T}\inf_i\frac{\overline S_{I_i}-t_i}{d_i}.
+\]
+For instance, take $t_i=Q$, $d_i=6b/(MU_i)$. A value $V>1$
+then means that a single core exceeds all the prescribed
+thresholds by a common positive fraction of the allowances.
+For a probability vector $\pi$ of finite support on the family put
+\begin{align}
+ B(\pi)&=\int_0^Q\max_{k:\, -R\le x+kQ\le R}
+       \sum_i\frac{\pi_i f_{I_i}(x+kQ)}{h_i d_i}\,dx
+                   -\sum_i\frac{\pi_i t_i}{d_i},\label{dualread}\\
+ B&=\inf_\pi B(\pi).\notag
+\end{align}
+The maximum is over integers. I use $f_I$ and $W$ of
+\sref{finitecalc}, restricting the prime list to $[Z_0,Z_1]$.
+
+\begin{theorem}\label{mixtures}
+Suppose $Q\le2R$. For all sufficiently large scales,
+\begin{equation}\label{manyerror}
+      0\le B-V\ll \frac{W\sqrt{bR}}{gM^{50}} .
+\end{equation}
+For a finite family of $n$ intervals form the common partition of
+$[0,Q]$ at the residues of all the jumps and of $\pm R$, and let
+$m$ be its number of open cells. If
+$m+n\le M^{100}$ and $4b(m+n)M^{-100}< M^{-3}$, then
+\begin{equation}\label{manyfinite}
+     0\le B-V\le\frac{4b(m+n)W}{gM^{100}}.
+\end{equation}
+In this case the corresponding untrimmed maximum is $B$.
+\end{theorem}
+
+\begin{proof}
+By positivity one may enlarge $T$ to $L$ for an upper bound.
+Average the resulting inequalities with $\pi$. At almost every
+residue $L$ uses just one lift. This gives $V\le B$.
+
+\pfstep{The finite problem}
+On each open cell allow a vector of nonnegative fractions summing to
+one on the legal lifts. Integrate the readings on the whole cell,
+using these fractions as weights. The vector of normalized
+readings lies in a compact convex subset $P$ of $\R^n$. Its largest
+minimum coordinate equals the infimum over probability vectors of
+the corresponding maximum weighted sum. Indeed, if $a$ is larger
+than this minimum at every point of $P$, the closed orthant
+$[a,\infty)^n$ is disjoint from $P$. The line between a nearest
+pair of points gives a strictly separating linear functional.
+Its coefficients are nonnegative, since the functional is bounded
+below on the orthant. Normalize their sum to one and let $a$
+decrease to the largest minimum. The reverse inequality follows
+by taking a weighted average.
+
+On the common partition each reading is constant on each lifted
+open cell. The maximum weighted sum is therefore $B(\pi)$.
+Within each cell cut consecutive subintervals in the fractions
+just obtained and use the corresponding lifts. This preserves
+every integral exactly. One can do this with at most $m+n$ pieces.
+Indeed keep the $m$ sums of the fractions and the $n$ readings
+fixed. If more than $m+n$ fractions are positive, a nonzero
+linear dependence of their columns permits a displacement until
+at least one becomes zero with the rest nonnegative. Repeat.
+Closing the lifted pieces gives a fundamental band. Trimming as in
+\Th{envelope} costs at most $4b(m+n)M^{-100}$ in logarithmic
+length. Multiplying by $W/g$ proves \eqref{manyfinite}.
+
+\pfstep{Arbitrary families}
+Use $\lceil Q/s\rceil$ equal cells of one period and insert the
+residues of $\pm R$, where $s=\sqrt{bR}\,M^{-50}$. The legal lifts
+are constant on each open cell. For a given finite mixture choose
+a maximizing lift in \eqref{dualread} and average its proportions
+on each cell. For a fixed prime and interval the set of addresses
+in the slab is an interval. Only its first and last cells can be
+cut partially, even if it goes several times round the period.
+The change in its unnormalized integral is at most $2s w(p)$.
+The maximum weighted sum for the grid thus falls short of $B(\pi)$
+by at most $2sW/g$.
+
+Every finite list of tests can consequently be met at the common
+level $B-2sW/g$. The product of the finitely many simplices is
+compact. Each test gives a closed set in this product. The finite
+intersection property gives one choice meeting all the tests.
+Subdivide each cell according to that choice. The same argument
+with the two partial cells costs at most $2sW/g$ once more.
+The number $N$ of pieces satisfies
+\[
+ N\le(\lceil Q/s\rceil+2)(1+2R/Q)\ll R/s.
+\]
+Thus $N\le M^{100}$ and $4bNM^{-100}<M^{-3}$ for sufficiently
+large $M$. Including the trim, the total cost is at most
+$(4s+4bNM^{-100})W/g$, as required.
+\end{proof}
+
+\subsection{Individual dilations, including the endpoints}
+
+For the comparison on $D=\log H$ I give a finite test. The cost
+of passing from averages to points for a constant allowance
+is $o(6b/M)$ at each fixed $J$. I also allow the comparison
+value to vary with the point. The argument keeps the original
+closed intervals of $D$.
+
+Let $q,c$ be fixed, and let $\Delta$ be a continuous function on
+$D$ with $\sup\Delta-\inf\Delta\le Q/12$. A constant is allowed.
+Write
+\[
+ P_D=\sup_{L,T}\inf_{v\in D}\{S(v)-Q-\Delta(v)\},\quad
+ a=M^{-10},\qquad \eta=M^{-15}.
+\]
+Put $\omega_a=\sup\{|\Delta(v)-\Delta(v')|\mid v,v'\in D,\
+|v-v'|\le a\}$. For each listed interval $[l,r]$ in $D$ take
+the intervals of length $a$ starting at $l+j\eta$ for integers
+$j\ge0$ with $l+j\eta\le r-a$, and also the one starting at $r-a$.
+In \eqref{dualread} take just this finite family with
+\[
+      d_i=1,\qquad t_i=Q+\frac1a\int_{I_i}\Delta(v)\,dv .
+\]
+Denote the minimum of \eqref{dualread} by $B_D$.
+
+\begin{theorem}\label{pointmin}
+For all sufficiently large regular scales,
+\begin{equation}\label{pmerror}
+          0\le B_D-P_D
+             \le\omega_a+O_{q,c}\left(\frac{\log M}{\sqrt{Z_0}}\right).
+\end{equation}
+For constant $\Delta$, division of the last error by $6b/(MU)$
+gives $O_{q,c}(U b^{-50}\log M)$.
+\end{theorem}
+
+\begin{proof}
+The upper bound for $P_D$ follows by averaging and
+\eqref{dualread}. The number of tests is $O_c(RM^{15}+\log M)$
+and $m\le 2n\pi(Z_1)+3$ in \Th{mixtures}. The two size conditions
+hold. Hence a single untrimmed $L^*$ attains $B_D$ for the
+minimum over this list.
+
+\pfstep{Interior points}
+Write $z_p=\log(p/X_0)$ and
+\[
+       f(x)=\frac1a\int_{-a/2}^{a/2}1_{\log L^*}(x+w)\,dw .
+\]
+The translates by multiples of $Q$ sum to one, $0\le f\le1$,
+and $f$ is $2/a$-Lipschitz. If the centred interval of length
+$a$ at $v$ lies inside a listed interval, it differs by a
+translation of at most $\eta$ from one of the tests in that
+interval. Hence
+\begin{equation}\label{pmcent}
+    \sum_{Z_0\le p\le Z_1} w(p) f(z_p+v)
+       \ge Q+\Delta(v)+B_D-\omega_a-2W\eta/a .
+\end{equation}
+Every point of the nearby test is within $a$ of $v$.
+Also $B_D+\inf\Delta\le o(1)$ uniformly. To see this, take the
+first $\lfloor c/a\rfloor$ adjacent tests in a listed interval.
+They occur in the grid since $a/\eta$ is an integer. Their union
+has length at least $c/2$, so \eqref{PNT3} integrated on
+$\log L^*$ gives average $Q+o(1)$. In particular,
+\begin{equation}\label{needslack}
+        Q+B_D+\Delta(v)\le 13Q/12+o(1).
+\end{equation}
+
+\pfstep{A distribution for the endpoints}
+At an endpoint the centred average may go outside $D$. I use
+a different choice of lifts there. For a prime $p$ and residue $x$
+choose uniformly among its lifts $x'$ in $[-R,R]$ with
+\[
+                       |x'-z_p|\le R+1.
+\]
+If there is none use any legal lift. The number in the indicated
+intersection is at most $1+(2R+1-|z_p|)/Q$, by intersecting the
+two intervals and using $|z_p|\le 2R$. When $v\in[-R,R]$ and
+$-R\le z_p+v\le R$, the lift $z_p+v$ is eligible at its own
+residue. The total visible weight is $2R+o(1)$, and the part with
+$|z_p|\ge R/2$ has weight at least $R-o(1)$, by \eqref{PNT3}.
+If each visible prime could use its own distribution, the
+expected score would consequently be at least
+\begin{equation}\label{endpointmargin}
+ (2R+o(1))\frac{Q}{2R+1+Q}
+ +(R-o(1))\left(\frac{Q}{3R/2+1+Q}-\frac{Q}{2R+1+Q}\right)
+                =\frac{7Q}{6}+o(1).
+\end{equation}
+This exceeds \eqref{needslack}. The choice works at either end
+of an interval, even when a left end and a right end have the
+same residue.
+
+\pfstep{One distribution on each cell}
+Use the rational partition in \Lem{rational} with $D_0=M^{20}$.
+Allow all lifts of a whole cell into $[1/b,b]$. There is always
+at least the lift with $k=0$. I use residues $x=\log y-R$ modulo
+$Q$ for $1\le y<q$, with the left end as cell representative.
+The logarithmic mesh width is at most $s_0=2M^{-20}$.
+At a given $v$, discarding the primes whose address $z_p+v$
+lies within $2s_0$ of either edge of the slab costs
+$O((\log M)/Z(v))$. There are at most two such primes for large
+$M$, since $s_0 Z_1=o(1)$. For every remaining visible prime
+the whole addressed cell fits in the slab.
+
+At the representative $x$, give each legal lift $x'$ the mass
+$f(x')$ and give any remaining probability to one legal lift.
+Call this the interior distribution. Let $\mathcal E$ be the set
+of listed endpoints of $D$. For each $p$ put
+\[
+   \chi_p(x)=\psi\big(\operatorname{dist}
+                 (x-z_p,\mathcal E+Q\Z)/a\big),\qquad
+   \psi(t)=\min(1,\max(0,2-t)).
+\]
+If any $\chi_p(x)>0$, take the least such prime from the list
+$[Z_0,Z_1]$. Mix its endpoint distribution, restricted at the
+outset to lifts of whole cells, with the interior distribution
+in proportions $\chi_p(x)$ and $1-\chi_p(x)$. Otherwise
+use the interior distribution alone.
+
+Fix $v\in D$. A visible prime $p$ may use the endpoint
+distribution of a different prime $p'$. This requires
+\[
+       \operatorname{dist}(\log(p/p')+v-e,Q\Z)\le 3a
+                    \quad\text{for some }e\in\mathcal E.
+\]
+For fixed $e$ at most one ordered pair of distinct primes can do
+this. Indeed two pairs give, after reversal if necessary,
+\[
+   \left|\log\frac{p_1p'_2}{p'_1p_2}-kQ\right|\le 6a
+                       \qquad(k\ge0).
+\]
+The integers $p_1p'_2$ and $p'_1p_2 q^k$ must be equal, since
+otherwise their logarithms differ by at least $1/(Z_1^2+1)>6a$.
+All these primes exceed $q$, so $k=0$ and unique factorization
+identifies the two pairs. The total weight lost at $v$ by
+discarding these exceptions is $O_c(\log^2 M/Z(v))$.
+
+For all the remaining visible primes the proportion of the
+endpoint distribution differs by at most $s_0/a$ from the
+common number
+\[
+            \chi(v)=\psi(\operatorname{dist}(v,\mathcal E+Q\Z)/a).
+\]
+For the intended prime the current lift is eligible at the cell
+representative since $s_0<1$. The interior probability is at
+least $f(z_p+v)-2s_0/a$. If $\chi(v)<1$, the centred interval
+is contained in the listed interval through $v$, so
+\eqref{pmcent} applies. Only primes within $a$ of the edges
+in the address coordinate can contribute there without being
+visible. They cost $O((\log M)/Z(v))$ since $aZ_1=o(1)$.
+If $\chi(v)=1$ no interior estimate is needed.
+
+By \eqref{pmcent}, \eqref{needslack} and \eqref{endpointmargin},
+the expected untrimmed reading with half-open cells is at least
+\[
+    Q+\Delta(v)+B_D-\omega_a
+       -O_c\left(W\frac{\eta+s_0}{a}+\frac{\log^2 M}{Z(v)}\right).
+\]
+
+\pfstep{Simultaneous choice}
+Choose the lifts independently according to these distributions.
+Apply the argument of \Lem{rational} with $q^k\le b^2$ in
+place of $q^k\le b$. Indeed $b^2 Z_1<D_0/4$, so the same cell
+cannot serve two primes at one position, and the congruences for
+two trimmed endpoints again force a contradiction. We have
+$4bZ_1 M^{-100}<D_0^{-2}$, and the number of cells is
+$(q-1)M^{20}$. The total trimming cost in length is less than
+$M^{-3}$. The number of tests including right limits remains
+polynomial in $M$. Thus one choice realizes the expectation at
+every $v$ to within $O_q((\log M)/\sqrt{Z(v)})$ after trimming.
+Since $W\ll\log M$ and $Z(v)\le Z_1=M^2 b^{102}$, this also
+absorbs the two errors in the preceding display. Taking the
+infimum proves \eqref{pmerror}.
+\end{proof}
+
+For example use the constant $\Delta(v)=6b/M$. A negative
+$B_D$ gives a strict inequality at some point of $D$ for every
+admissible core. More concretely a minimizing mixture of the finite
+windows gives an average below $Q+6b/M$ for every core, so one of
+its windows works. If $B_D$ exceeds the error in \eqref{pmerror},
+one core has $S(v)>Q+6b/M$ throughout $D$. Equality in either of
+these tests needs separate care.
+
+\begin{corollary}\label{gridiff}
+At fixed $q,J$ and $\Delta(b)$ as in \Th{main}, the assertion
+$\mathcal A_J(q,\Delta)$ is equivalent to the following finite
+test at each prescribed $H$. For every fixed $c>0$, eventually
+for every admissible $b,H$ one has $B_D<0$ with the constant
+allowance $\Delta(b)$.
+\end{corollary}
+\begin{proof}
+The reverse implication follows from the upper test. In the forward
+direction take $\kappa=\theta/(2J+98)$ by \Th{main}. Use the
+uniform mixture on the $\lfloor c/a\rfloor$ adjacent tests at
+the beginning of the leftmost listed interval. Their union has
+length at least $c/2$ and ends at $r\le R-c^2J R+c$. For this
+mixture the maximum is the untrimmed maximum for that union,
+less $Q+\Delta(b)$. By \eqref{eachwindow} and \eqref{uniformtrim},
+the excess of the untrimmed maximum over $Q$ is at most
+\[
+        O_{q,c,J,\theta}\big(b^{-\theta-\kappa c^2J}
+                          +(\log M)/Z_0\big)=o(\Delta(b)).
+\]
+This proves the strict test even at $\theta=J+49$.
+\end{proof}

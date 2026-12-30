@@ -1,0 +1,212 @@
+import PrimeOrbFibreBasis29
+import PrimeOrbWidthBudget29
+
+/-!
+# A bounded linear matrix test for signed lists
+
+The independent columns and the independent equations are selected
+over the rationals. The small kernel uses entries of the original
+integer equations. No denominators enter the final test.
+-/
+noncomputable section
+namespace PrimeOrb.MatrixTest
+
+open Finset FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+open scoped Classical
+
+set_option maxHeartbeats 2200000
+set_option maxRecDepth 6500
+
+variable {Q I J L : Type} {w h b s E B r : ℕ}
+
+def rational (M : Matrix I J ℤ) : Matrix I J ℚ :=
+  Matrix.of fun i j => (M i j : ℚ)
+
+def rank (M : Matrix I J ℤ) : ℕ := (rational M).rank
+
+def stack (A : L → Matrix I J ℤ) : Matrix (L × I) J ℤ :=
+  Matrix.of fun p j => A p.1 p.2 j
+
+/-- There is no finiteness assumption on the column type. -/
+theorem stack_le [Fintype I] [Fintype L] (A : L → Matrix I J ℤ) :
+    rank (stack A) ≤ ∑ l, rank (A l) := by
+  let S := Submodule.span ℚ (Set.range (rational (stack A)).col)
+  let V (l : L) := Submodule.span ℚ (Set.range (rational (A l)).col)
+  let p (l : L) : (L × I → ℚ) →ₗ[ℚ] (I → ℚ) :=
+    { toFun := fun x i => x (l,i)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have sub (l : L) : S ≤ (V l).comap (p l) := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨j,rfl⟩
+    change (rational (A l)).col j ∈ V l
+    exact Submodule.subset_span (Set.mem_range_self j)
+  let e : S →ₗ[ℚ] ((l : L) → V l) :=
+    { toFun := fun x l => ⟨p l x, sub l x.property⟩
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have inj : Function.Injective e := by
+    intro x y eq
+    apply Subtype.ext
+    funext a
+    exact congrFun (congrArg Subtype.val (congrFun eq a.1)) a.2
+  have u := LinearMap.finrank_le_finrank_of_injective inj
+  rw [Module.finrank_pi_fintype] at u
+  exact u
+
+/-- Selecting source columns cannot increase the rank of the equations.
+On a finite selection the row span computes the same rank. -/
+theorem restricted [Fintype L] (U : Matrix L J ℤ) (c : Fin s → J) :
+    Fibres.rank (fun l k => U l (c k)) ≤ rank U := by
+  let W := Matrix.of fun l k => U l (c k)
+  have eq : Fibres.rank (fun l k => U l (c k)) = (rational W).rank :=
+    (rational W).finrank_span_range_row
+  rw [eq, rank, ← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
+  exact Submodule.finrank_mono (Submodule.span_mono (fun _ ⟨k,hk⟩ => ⟨c k,hk⟩))
+
+/-- Select exactly s independent columns of the matrix seen at the target. -/
+theorem select [Fintype I] (X : Matrix I J ℤ) (hs : s ≤ rank X) :
+    ∃ c : Fin s → J, LinearIndependent ℚ (fun k i => (X i (c k) : ℚ)) := by
+  let v := (rational X).col
+  obtain ⟨K,a,_,sp,li⟩ := exists_linearIndependent' ℚ v
+  letI : Finite K := li.finite
+  letI : Fintype K := Fintype.ofFinite K
+  have card : Fintype.card K = rank X := by
+    rw [← finrank_span_eq_card li, sp]
+    rfl
+  let e : Fin s → K := fun i => (Fintype.equivFin K).symm
+    ⟨i.val,lt_of_lt_of_le i.isLt (hs.trans card.ge)⟩
+  have he : Function.Injective e := by
+    intro i j eq
+    exact Fin.ext (congrArg Fin.val ((Fintype.equivFin K).symm.injective eq))
+  exact ⟨fun i => a (e i), li.comp e he⟩
+
+/-- An integer vector in the common kernel that survives at the target.
+The index sets of the target rows and of the equations can differ. -/
+theorem survives [Fintype I] [Fintype L]
+    (X : Matrix I J ℤ) (U : Matrix L J ℤ)
+    (hw : 0 < w) (hh : 0 < h) (hp : 0 < b+B)
+    (positive : 0 < s) (hs : s ≤ rank X) (cap : s ≤ 2^(b*w))
+    (entries : ∀ l j, |U l j| ≤ 2^(B*w))
+    (room : (h+(b+B))*rank U ≤ h*s) :
+    ∃ (c : Fin s → J) (z : Fin s → ℤ), (∀ k, |z k| ≤ 2^(h*w)) ∧
+      (∀ l, ∑ k, z k * U l (c k) = 0) ∧ ∃ i, ∑ k, z k * X i (c k) ≠ 0 := by
+  obtain ⟨c,li⟩ := select X hs
+  let W := fun l k => U l (c k)
+  let n := Fibres.rank W
+  have le : n ≤ rank U := restricted U c
+  obtain ⟨V,small,restore⟩ := Fibres.choose_rows W (fun l k => entries l (c k)) n
+  have ker : Box.SmallKernel V (2^(h*w)) := by
+    refine Box.kernel V (p := (b+B)*w) (Nat.mul_pos hp hw) (by simpa using positive)
+      (Nat.mul_pos hh hw) (Nat.le_succ _) ?_ ?_
+    · intro l
+      refine (sum_le_sum (s := univ) (fun k _ => small l k)).trans ?_
+      rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,add_mul,pow_add]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast cap) (by positivity)
+    · rw [Fintype.card_fin,Fintype.card_fin,← add_mul,mul_right_comm (h+(b+B)),
+        mul_right_comm h w]
+      exact Nat.mul_le_mul_right w ((Nat.mul_le_mul_left _ le).trans room)
+  obtain ⟨z,bound,kill,k,nz⟩ := ker
+  refine ⟨c,z,bound,restore le_rfl z kill,?_⟩
+  by_contra! zero
+  have rel : ∑ a, (z a : ℚ) • (fun i => (X i (c a) : ℚ)) = 0 := by
+    funext i
+    simp only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul,Pi.zero_apply]
+    exact_mod_cast zero i
+  exact nz (Int.cast_eq_zero.mp ((Fintype.linearIndependent_iff.mp li) _ rel k))
+
+/-- Coefficients of a linear test, indexed by matrix row, column and input. -/
+def project [Fintype Q] (A : I → J → Q → ℤ) (x : Q → ℤ) : Matrix I J ℤ :=
+  Matrix.of fun i j => ∑ q, A i j q * x q
+
+/-- The same calculation applies to any finite feature set and any
+finite family of readings with controlled projected entries. -/
+theorem lift [Fintype Q] [Fintype I] [Fintype L] (A : I → J → Q → ℤ)
+    (X : Q → ℤ) (g : L → Q → ℤ)
+    (hw : 0 < w) (hh : 0 < h) (hp : 0 < b+B)
+    (positive : 0 < s) (hs : s ≤ rank (project A X)) (cap : s ≤ 2^(b*w))
+    (coeff : ∀ i j q, |A i j q| ≤ 2^(E*w))
+    (entries : ∀ l i j, |project A (g l) i j| ≤ 2^(B*w))
+    (room : (h+(b+B))*rank (stack (fun l => project A (g l))) ≤ h*s) :
+    ∃ f : Q → ℤ, (∀ q, |f q| ≤ 2^((h+b+E)*w)) ∧
+      (∀ l, ∑ q, f q * g l q = 0) ∧ ∑ q, f q * X q ≠ 0 := by
+  obtain ⟨c,z,bound,kill,i,see⟩ :=
+    survives (project A X) (stack (fun l => project A (g l))) hw hh hp positive hs cap
+      (fun a j => entries a.1 a.2 j) room
+  let f (q : Q) := ∑ k, z k * A i (c k) q
+  have dot (x : Q → ℤ) : (∑ q, f q * x q) = ∑ k, z k * project A x i (c k) := by
+    simp only [f,project,Matrix.of_apply,sum_mul,mul_sum,mul_assoc]
+    rw [sum_comm]
+  refine ⟨f,fun q => ?_,fun l => (dot (g l)).trans (kill (l,i)),fun e => see ((dot X).symm.trans e)⟩
+  apply (abs_sum_le_sum_abs ..).trans
+  calc
+    _ ≤ ∑ _ : Fin s, (2:ℤ)^(h*w) * 2^(E*w) := by
+      refine sum_le_sum fun k _ => ?_
+      rw [abs_mul]
+      exact mul_le_mul (bound k) (coeff i (c k) q) (abs_nonneg _) (by positivity)
+    _ = (s:ℤ) * (2^(h*w) * 2^(E*w)) := by rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
+    _ ≤ (2:ℤ)^(b*w) * (2^(h*w) * 2^(E*w)) :=
+      mul_le_mul_of_nonneg_right (by exact_mod_cast cap) (by positivity)
+    _ = 2^((h+b+E)*w) := by rw [← pow_add,← pow_add]; congr 1; ring
+
+theorem entry_bound (A : I → J → Quad w → ℤ) (coeff : ∀ i j q, |A i j q| ≤ 2^(E*w))
+    {t : Term w} (ht : Binary t) (i : I) (j : J) :
+    |project A (read t) i j| ≤ 2^((E+6)*w) := by
+  apply (abs_sum_le_sum_abs ..).trans
+  calc
+    _ ≤ ∑ _ : Quad w, (2:ℤ)^(E*w) * 2^(2*w) := by
+      refine sum_le_sum fun q _ => ?_
+      rw [abs_mul]
+      exact mul_le_mul (coeff i j q) (column_by_budget ht ((q.1.1,q.2.1),(q.1.2,q.2.2)))
+        (abs_nonneg _) (by positivity)
+    _ = 2^((E+6)*w) := by
+      rw [sum_const,card_univ,card_quad,nsmul_eq_mul]
+      push_cast
+      rw [← pow_add,← pow_add]
+      congr 1
+      ring
+
+/-- A positive gap between the target rank and the stacked rank suffices
+with the displayed rate. The number of test columns may be arbitrary. -/
+theorem separate [Fintype I] (A : I → J → Quad w → ℤ)
+    (t : Fin r → Term w) (ht : ∀ l, Binary (t l))
+    (hw : 0 < w) (hh : 0 < h)
+    (positive : 0 < s) (hs : s ≤ rank (project A target)) (cap : s ≤ 2^(b*w))
+    (coeff : ∀ i j q, |A i j q| ≤ 2^(E*w))
+    (room : (h+b+E+6)*rank (stack (fun l => project A (read (t l)))) ≤ h*s) :
+    Separates (h+b+E) t := by
+  refine lift (B := E+6) A target (fun l => read (t l)) hw hh (by omega)
+    positive hs cap coeff (fun l => entry_bound A coeff (ht l)) ?_
+  simpa only [add_assoc] using room
+
+theorem separate_sum [Fintype I] (A : I → J → Quad w → ℤ)
+    (t : Fin r → Term w) (ht : ∀ l, Binary (t l))
+    (hw : 0 < w) (hh : 0 < h)
+    (positive : 0 < s) (hs : s ≤ rank (project A target)) (cap : s ≤ 2^(b*w))
+    (coeff : ∀ i j q, |A i j q| ≤ 2^(E*w))
+    (room : (h+b+E+6)*(∑ l, rank (project A (read (t l)))) ≤ h*s) :
+    Separates (h+b+E) t :=
+  separate A t ht hw hh positive hs cap coeff
+    ((Nat.mul_le_mul_left _ (stack_le (fun l => project A (read (t l))))).trans room)
+
+/-- Fixed fractional rank loss gives a fixed height exponent. -/
+theorem fraction [Fintype I] (A : I → J → Quad w → ℤ)
+    (t : Fin r → Term w) (ht : ∀ l, Binary (t l))
+    (hw : 0 < w) {d : ℕ} (hd : 0 < d)
+    (positive : 0 < s) (hs : s ≤ rank (project A target)) (cap : s ≤ 2^(b*w))
+    (coeff : ∀ i j q, |A i j q| ≤ 2^(E*w))
+    (gap : (d+1)*rank (stack (fun l => project A (read (t l)))) ≤ d*s) :
+    Separates (d*(b+E+6)+b+E) t := by
+  refine separate A t ht hw (Nat.mul_pos hd (by omega)) positive hs cap coeff ?_
+  convert Nat.mul_le_mul_left (b+E+6) gap using 1 <;> ring
+
+end PrimeOrb.MatrixTest
+end
+#print axioms PrimeOrb.MatrixTest.stack_le
+#print axioms PrimeOrb.MatrixTest.survives
+#print axioms PrimeOrb.MatrixTest.lift
+#print axioms PrimeOrb.MatrixTest.separate
+#print axioms PrimeOrb.MatrixTest.separate_sum
+#print axioms PrimeOrb.MatrixTest.fraction
+

@@ -1,0 +1,159 @@
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.IsFrob.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → OAI.NumberTheory.Transcendence.Arith.FinPlace K → Gal(K/ℚ) → Prop :=
+fun {K} [Field K] [NumberField K] v g =>
+  v.e = 1 ∧ ∀ (x : NumberField.RingOfIntegers K), g • x - x ^ ↑v.resPrime ∈ v.asIdeal
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.mass.{u_1} : {K : Type u_1} →
+  [inst : Field K] → [inst_1 : NumberField K] → Gal(K/ℚ) → Nat.Primes → ℝ :=
+fun {K} [Field K] [NumberField K] g p => ∑ v ∈ Primes.frobPlaces g p, v.place.weight
+def OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.Splits.{u_1} : (K : Type u_1) →
+  [inst : Field K] → [NumberField K] → Nat.Primes → Prop :=
+fun K [Field K] [NumberField K] p => ∀ (v : OAI.NumberTheory.Transcendence.Arith.FinPlace K), v.resPrime = p → v.deg = 1
+def OrbArithmetic.Sharp.Stable : {K : Type} → [inst : Field K] → [inst_1 : NumberField K] → Finset Gal(K/ℚ) → Prop :=
+fun {K} [Field K] [NumberField K] C => ∀ g ∈ C, ∀ (u : Gal(K/ℚ)), u * g * u⁻¹ ∈ C
+def OrbArithmetic.Sharp.event : {K : Type} →
+  [inst : Field K] → [inst_1 : NumberField K] → Finset Gal(K/ℚ) → Sharp.Prime → Prop :=
+fun {K} [Field K] [NumberField K] C p => ∃ v, v.resPrime = p ∧ ∃ g ∈ C, Primes.IsFrob v g
+def OrbArithmetic.Sharp.selected : {K : Type} →
+  [inst : Field K] → [inst_1 : NumberField K] → Finset Gal(K/ℚ) → Finset Sharp.Prime → Finset Sharp.Prime :=
+fun {K} [Field K] [NumberField K] C S => Finset.filter (event C) S
+def OrbArithmetic.Sharp.betweenPrimes : ℝ → ℝ → Finset Sharp.Prime :=
+fun X Y => lower (Real.log Y) \ lower (Real.log X)
+def OrbArithmetic.Sharp.through : ℝ → Finset Sharp.Prime :=
+fun Y => upTo (Real.log Y)
+def OrbArithmetic.Sharp.Li : ℝ → ℝ :=
+fun Y => ∫ (v : ℝ) in 2..Y, 1 / Real.log v
+def OrbArithmetic.Sharp.Both : (K : Type) → [inst : Field K] → [NumberField K] → ℕ → ℝ → ℝ → ℝ → Prop :=
+fun K [Field K] [NumberField K] M C X Y =>
+  ∀ (g : Gal(K/ℚ)),
+    |∑ p ∈ betweenPrimes X Y, thetaWeight g p - (Y - X) / ↑(Module.finrank ℚ K)| ≤ C * √Y * Real.log Y ^ M ∧
+      |∑ p ∈ betweenPrimes X Y, Primes.mass g p - (∫ (v : ℝ) in X..Y, 1 / Real.log v) / ↑(Module.finrank ℚ K)| ≤
+        C * √Y * Real.log Y ^ (M - 1)
+def OrbArithmetic.Sharp.ClassEstimate : (K : Type) →
+  [inst : Field K] → [NumberField K] → Finset Sharp.Prime → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun K [Field K] [NumberField K] S v L E F =>
+  ∀ (C : Finset Gal(K/ℚ)),
+    Stable C →
+      |∑ p ∈ selected C S, Real.log ↑↑p - ↑C.card * (v / ↑(Module.finrank ℚ K))| ≤ ↑C.card * E ∧
+        |↑(selected C S).card - ↑C.card * (L / ↑(Module.finrank ℚ K))| ≤ ↑C.card * F ∧
+          |↑(Module.finrank ℚ K) * ↑(selected C S).card - ↑C.card * ↑(selected Finset.univ S).card| ≤
+            2 * ↑C.card * ↑Cᶜ.card * F
+def OrbArithmetic.Sharp.intervalsAt : (K : Type) → [inst : Field K] → [NumberField K] → ℕ → ℝ → ℝ → Prop :=
+fun K [Field K] [NumberField K] M B x =>
+  ∀ y ≥ x,
+    ∀ (g : Gal(K/ℚ)),
+      |cut (Points.ordinary g) y - cut (Points.ordinary g) x - (y - x) / ↑(Module.finrank ℚ K)| ≤ B * loss M x
+def OrbArithmetic.Sharp.control : (K : Type) → [inst : Field K] → [NumberField K] → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun K [Field K] [NumberField K] h T R W ε =>
+  ∀ (f : ℝ → ℝ),
+    ShortTest h T f →
+      MeasureTheory.volume
+          {t | t ∈ Set.Icc (T - R) (T + R) ∧ ∃ g, center K h + ε < score (strip T) (Points.ordinary g) t f} ≤
+        ENNReal.ofReal W
+def OrbArithmetic.Sharp.windowRate : (K : Type) → [inst : Field K] → [NumberField K] → ℕ → ℝ → ℝ → ℝ → Prop :=
+fun K [Field K] [NumberField K] P h Z T =>
+  ∀ (g : Gal(K/ℚ)), |inc (Points.ordinary g) T h - center K h| ≤ Z * envelope P T
+OrbArithmetic.Varying.bands_wide {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (N : ℕ) (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) :
+  ∃ D A W,
+    N ≤ D ∧
+      0 < D ∧
+        0 < A ∧
+          0 < W ∧
+            ∀ᶠ (T : ℝ) in Filter.atTop,
+              ∀ (L : Primes.Band),
+                L.Fundamental ↑Q.q →
+                  L.carrier ⊆ Set.Icc (1 / T ^ D) (T ^ D) →
+                    ↑L.card ≤ Real.exp (30 * T) →
+                      MeasureTheory.volume (Varying.excessSet K Q.q L T (A * T ^ (D * 51 + 1) / Real.exp (T / 2))) ≤
+                        ENNReal.ofReal W
+'OrbArithmetic.Varying.bands_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.transfer {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) :
+  ∃ P W,
+    100 ≤ P ∧ 0 < W ∧ ∀ (R : ℝ), 0 ≤ R → ∀ᶠ (T : ℝ) in Filter.atTop, Sharp.control K (Real.log ↑Q.q) T R W (loss P T)
+'OrbArithmetic.Sharp.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.pointwise {K : Type} [Field K] [NumberField K] {h T R c W ε U : ℝ} {B : ℝ → ℝ} [IsGalois ℚ K]
+  (s : Late h T) (p : BaseTest h T R c B) (r : R ≤ Real.log T) (hr : h ≤ R) (he : 0 < ε) (hu : 0 ≤ U) (hw : 0 < W)
+  (room : 4 * W < R) (upper : Sharp.control K h T R W ε) (anchor : anchored K h T R U B) (g : Gal(K/ℚ)) :
+  |inc (Points.ordinary g) T h - center K h| ≤ 5 * T ^ 2 * size K c ε U + loss 44 T
+'OrbArithmetic.Sharp.pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.parity_lower (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∀ᶠ (x : ℝ) in Filter.atTop, Real.log 2 - 6 * x / floorScale x ≤ parityScore (pooled K) x
+'OrbArithmetic.Sharp.parity_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.anchor {T h R A Z : ℝ} {P N : ℕ} {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (s : Late h T)
+  (d : Width h R A N) (hp : 1 ≤ P) (al : A ≤ Real.log T) (ok : valid K (T - R - A)) (hZ : 1 ≤ Z)
+  (past : earlier K (P + 3) h Z T) : anchored K h T R (expense K N R A * Z * loss P T) (blend N A (reach T))
+'OrbArithmetic.Sharp.anchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.delayed {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) :
+  ∃ M,
+    100 ≤ M ∧
+      ∀ᶠ (T : ℝ) in Filter.atTop,
+        ∀ (Z : ℝ), 1 ≤ Z → earlier K M (Real.log ↑Q.q) Z T → windowRate K M (Real.log ↑Q.q) Z T
+'OrbArithmetic.Sharp.delayed' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.sharp_window {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] (Q : DigitPrime K)
+  (hq : 1000000 ≤ Q.q) : ∃ M Z, 100 ≤ M ∧ 1 ≤ Z ∧ ∀ (t : ℝ), windowRate K M (Real.log ↑Q.q) Z t
+'OrbArithmetic.Sharp.sharp_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.sharp_all (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M B,
+    100 ≤ M ∧
+      1 ≤ B ∧
+        ∀ᶠ (T : ℝ) in Filter.atTop,
+          ∀ a ≥ 0,
+            ∀ (g : Gal(K/ℚ)), |inc (Points.ordinary g) T a - a / ↑(Module.finrank ℚ K)| ≤ B * T ^ M / Real.exp (T / 2)
+'OrbArithmetic.Sharp.sharp_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.all_intervals (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M B, 100 ≤ M ∧ 1 ≤ B ∧ ∀ x ≥ beginAt M, intervalsAt K M B x
+'OrbArithmetic.Sharp.all_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.global_intervals (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M C, 100 ≤ M ∧ 1 ≤ C ∧ ∀ x ≥ 1 / 2, intervalsAt K M C x
+'OrbArithmetic.Sharp.global_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.mertens (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M C,
+    100 ≤ M ∧
+      1 ≤ C ∧
+        ∀ (g : Gal(K/ℚ)),
+          ∃ L,
+            Filter.Tendsto (Sharp.residual g) Filter.atTop (nhds L) ∧
+              ∀ x ≥ 1 / 2, |cut (Points.ordinary g) x - x / ↑(Module.finrank ℚ K) - L| ≤ C * x ^ M / Real.exp (x / 2)
+'OrbArithmetic.Sharp.mertens' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.prime_intervals (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M C, 100 ≤ M ∧ 1 ≤ C ∧ ∀ X ≥ 2, ∀ Y ≥ X, Both K M C X Y
+'OrbArithmetic.Sharp.prime_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.closed_primes (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M C, 100 ≤ M ∧ 1 ≤ C ∧ ∀ Y ≥ 3, ClosedBoth K M C Y
+'OrbArithmetic.Sharp.closed_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.indicator {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {C : Finset Gal(K/ℚ)} (hC : Stable C)
+  (p : Sharp.Prime) : ∑ g ∈ C, Primes.mass g p = if event C p then 1 else 0
+'OrbArithmetic.Sharp.indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.full_event (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (p : Sharp.Prime) :
+  event Finset.univ p ↔ ∀ (v : OAI.NumberTheory.Transcendence.Arith.FinPlace K), v.resPrime = p → v.e = 1
+'OrbArithmetic.Sharp.full_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.split_event (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (p : Sharp.Prime) :
+  event {1} p ↔ Primes.Splits K p
+'OrbArithmetic.Sharp.split_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.relative {K : Type} [Field K] [NumberField K] [IsGalois ℚ K] {C : Finset Gal(K/ℚ)}
+  {S : Finset Sharp.Prime} {w : Weight} {m E : ℝ} (hC : Stable C) (a : individual K S w m E) :
+  |↑(Module.finrank ℚ K) * total C S w - ↑C.card * total Finset.univ S w| ≤ 2 * ↑C.card * ↑Cᶜ.card * E
+'OrbArithmetic.Sharp.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.chebotarev (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M A,
+    100 ≤ M ∧
+      1 ≤ A ∧
+        (∀ X ≥ 2,
+            ∀ Y ≥ X,
+              ClassEstimate K (betweenPrimes X Y) (Y - X) (∫ (v : ℝ) in X..Y, 1 / Real.log v) (A * √Y * Real.log Y ^ M)
+                (A * √Y * Real.log Y ^ (M - 1))) ∧
+          ∀ Y ≥ 3,
+            ClassEstimate K (through Y) Y (Li Y) ((A + 3) * √Y * Real.log Y ^ M) ((A + 3) * √Y * Real.log Y ^ (M - 1))
+'OrbArithmetic.Sharp.chebotarev' depends on axioms: [propext, Classical.choice, Quot.sound]
+OrbArithmetic.Sharp.split_interval (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] :
+  ∃ M A,
+    100 ≤ M ∧
+      1 ≤ A ∧
+        ∀ X ≥ 2,
+          ∀ Y ≥ X,
+            |↑(Finset.filter (Primes.Splits K) (betweenPrimes X Y)).card -
+                  (∫ (v : ℝ) in X..Y, 1 / Real.log v) / ↑(Module.finrank ℚ K)| ≤
+              A * √Y * Real.log Y ^ (M - 1)
+'OrbArithmetic.Sharp.split_interval' depends on axioms: [propext, Classical.choice, Quot.sound]

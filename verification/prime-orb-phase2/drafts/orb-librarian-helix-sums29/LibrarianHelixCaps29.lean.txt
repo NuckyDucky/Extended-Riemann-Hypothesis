@@ -1,0 +1,134 @@
+import LibrarianHelixRepair29
+
+noncomputable section
+namespace PrimeOrb.HelixSums29
+open Finset FieldTarget.CylinderThesis.Ellipse
+variable {d N : ℕ} {ps : List ℕ}
+
+abbrev Visits (d N : ℕ) := ↥(ends d N) ⊕ ↥(overlap d N)
+
+def query (N : ℕ) (hd : 0 < d) : Visits d N → Point d
+  | .inl e => vertex e.val
+  | .inr e => repair hd e.val
+
+def cap (d N : ℕ) := if cost false N + cost true N < d then 1
+  else if cost true N < d then 2 else 3
+
+theorem query_count (d N : ℕ) : Fintype.card (Visits d N) =
+    D d (cost false N) + D d (cost true N) := by
+  simpa [Visits] using row_count d N
+
+theorem query_cap (hd : 0 < d) (v : Visits d N) (i : Fin d) :
+    query N hd v i ≤ cap d N := by
+  cases v with
+  | inl e =>
+    have hb := Bool.toNat_le (e.val i)
+    change (e.val i).toNat ≤ _
+    unfold cap
+    split_ifs <;> omega
+  | inr e =>
+    have hK := (mem_filter.mp (mem_inter.mp e.property).1).2
+    have hL := (mem_filter.mp (mem_inter.mp e.property).2).2
+    rw [changes_false] at hK
+    have hcard := changes_true e.val
+    have h : ¬ cost false N + cost true N < d := by omega
+    rw [cap, ite_eq_right h]
+    change repair hd e.val i ≤ _
+    by_cases he : i = pick hd e.val
+    · rw [he,repair,visit,Function.update_self]
+      by_cases hl : cost true N < d
+      · have hne : ∃ j, e.val j = true := by
+          by_contra hn
+          have hz : size e.val = 0 := by
+            unfold size
+            rw [filter_eq_empty_iff.mpr (fun j _ hj => hn ⟨j,hj⟩),card_empty]
+          omega
+        simp [hl,pick_spec hd e.val hne]
+      · rw [ite_eq_right hl]
+        split <;> decide
+    · rw [repair,visit,Function.update_of_ne he]
+      have hb := Bool.toNat_le (e.val i)
+      change (e.val i).toNat ≤ _
+      split <;> omega
+
+theorem query_injective (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length) :
+    Set.InjOn (fun f : Reading ps.length => fun v => f (query N hd v))
+      (mixtures ps N : Set (Reading ps.length)) := by
+  intro f hf g hg h
+  exact schedule hi hn hd hf hg
+    (fun e he => congrFun h (.inl ⟨e,he⟩)) (fun e he => congrFun h (.inr ⟨e,he⟩))
+
+theorem reading_lower (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    {ι : Type*} [Fintype ι] (q : ι → Point ps.length)
+    (h : ∀ f ∈ mixtures ps N, (∀ i, f (q i) = 0) → f = 0) :
+    D ps.length (cost false N) + D ps.length (cost true N) ≤ Fintype.card ι := by
+  let L : mixtures ps N →ₗ[ℝ] (ι → ℝ) :=
+    { toFun := fun f i => f.val (q i)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have inj : Function.Injective L := by
+    intro f g he
+    apply Subtype.ext
+    exact sub_eq_zero.mp (h _ ((mixtures ps N).sub_mem f.property g.property)
+      fun i => sub_eq_zero.mpr (congrFun he i))
+  simpa only [rank_total hi hn hd, Module.finrank_pi] using
+    LinearMap.finrank_le_finrank_of_injective inj
+
+/-- The product with binary row (1,0), extended in two different channels. -/
+def needle (p : Bool) (j : Point d) : ℝ :=
+  ∏ i, ∑ t : Bool, dual t false * row p t (j i)
+
+theorem needle_mem (hi : independent ps) (hn : 0 < N)
+    (p : Bool) (hc : ps.length ≤ cost p N) :
+    needle p ∈ mixtures ps N := by
+  have he : (needle p : Reading ps.length) =
+      ∑ t : Mask ps.length, (∏ i, dual (t i) false) • column p t := by
+    funext j
+    rw [needle,Fintype.prod_sum,Finset.sum_apply]
+    apply sum_congr rfl
+    intro t _
+    rw [prod_mul_distrib] <;> rfl
+  rw [he]
+  apply (mixtures ps N).sum_mem
+  intro t _
+  exact (mixtures ps N).smul_mem _ (column_mem hi hn p t
+    ((show (changes p t).card ≤ ps.length by simpa using card_le_univ (changes p t)).trans hc))
+
+theorem needle_three (p : Bool) (i : Fin d) :
+    needle p (fun j => if j = i then 3 else 0) = if p then 1 else -2 := by
+  unfold needle
+  rw [prod_eq_single_of_mem i (mem_univ i)]
+  · cases p <;> norm_num [row,dual,Fintype.sum_bool]
+  · intro j _ hji
+    cases p <;> norm_num [row,dual,Fintype.sum_bool,hji]
+
+theorem ternary_obstruction (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    (h : ps.length ≤ cost true N) :
+    ∃ f ∈ mixtures ps N, ∃ g ∈ mixtures ps N, f ≠ g ∧
+      ∀ j : Point ps.length, (∀ i, j i ≤ 2) → f j = g j := by
+  have hk : cost true N ≤ cost false N := by
+    have he : factors false N = N.primeFactorsList := List.filter_eq_self.mpr fun _ _ => rfl
+    unfold cost
+    rw [he]
+    exact List.length_filter_le _ _
+  refine ⟨_,needle_mem hi hn false (h.trans hk),_,needle_mem hi hn true h,?_,?_⟩
+  · intro eq
+    let i : Fin ps.length := ⟨0,hd⟩
+    have he := congrFun eq (fun j => if j = i then 3 else 0)
+    rw [needle_three,needle_three] at he
+    norm_num at he
+  · intro j hj
+    unfold needle
+    apply prod_congr rfl
+    intro i _
+    have h' := hj i
+    rcases (show j i = 0 ∨ j i = 1 ∨ j i = 2 by omega) with h0|h0|h0 <;>
+      norm_num [row,dual,Fintype.sum_bool,h0]
+
+#print axioms query_count
+#print axioms query_cap
+#print axioms query_injective
+#print axioms reading_lower
+#print axioms ternary_obstruction
+end PrimeOrb.HelixSums29
+end

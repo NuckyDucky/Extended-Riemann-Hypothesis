@@ -1,0 +1,439 @@
+import OrbStripSupport29
+
+/-! Seven horizontal subintervals from 1/20 to 17/5. Each endpoint
+certificate brackets the unique minimum of three real projections.
+All trigonometric and exponential comparisons use kernel reduction. -/
+
+noncomputable section
+namespace OrbStrip
+open Set Metric Real
+
+set_option maxHeartbeats 1800000
+
+theorem verify01 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.785, 1.095, 0.9832, 0.77, -0.341⟩ y 0.5 (-0.0742) 0.71412 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 1.49681 1.49694 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.8218 1.82193 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.24004 1.24017 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+
+theorem verify10 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.854, 1.439, 0.8746, 0.46, 0.251⟩ y 0.5 (-0.0742) 0.71412 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 1.49681 1.49694 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.8218 1.82193 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.24004 1.24017 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem verify11 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.854, 1.439, 0.8746, 0.46, 0.251⟩ y 1.4 0.5777 1.48996 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.02786 2.02799 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.83938 2.83951 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.64195 1.64208 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+
+theorem verify20 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.753, 1.631, 0.8482, 0.198, 0.732⟩ y 1.4 0.5777 1.48996 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.02786 2.02799 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.83938 2.83951 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.64195 1.64208 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem verify21 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.753, 1.631, 0.8482, 0.198, 0.732⟩ y 1.9 0.8867 1.96723 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.18148 2.18161 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.89618 2.89631 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.73889 1.73902 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+
+theorem verify30 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.677, 1.724, 0.8137, 0.077, 0.961⟩ y 1.9 0.8867 1.96723 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.18148 2.18161 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.89618 2.89631 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.73889 1.73902 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem verify31 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.677, 1.724, 0.8137, 0.077, 0.961⟩ y 2.15 1.0363 2.20963 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.24122 2.24135 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.74386 2.74399 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.77369 1.77382 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+
+theorem verify40 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.578, 1.836, 0.788, -0.062, 1.124⟩ y 2.15 1.0363 2.20963 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.24122 2.24135 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.74386 2.74399 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.77369 1.77382 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem verify41 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.578, 1.836, 0.788, -0.062, 1.124⟩ y 2.45 1.2132 2.5025 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.30263 2.30276 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.62651 2.62664 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.80767 1.8078 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+
+theorem verify50 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.459, 1.965, 0.7489, -0.215, 1.315⟩ y 2.45 1.2132 2.5025 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.30263 2.30276 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.62651 2.62664 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.80767 1.8078 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem verify51 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.459, 1.965, 0.7489, -0.215, 1.315⟩ y 2.8 1.4168 2.84605 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.36349 2.36362 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.53653 2.53666 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.83951 1.83964 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+
+theorem verify60 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.251, 2.182, 0.7027, -0.449, 1.589⟩ y 2.8 1.4168 2.84605 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.36349 2.36362 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.53653 2.53666 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.83951 1.83964 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem verify61 {y R : ℝ} (h₁ : 0.509863 ≤ y) (h₂ : y ≤ 0.509864)
+    (h₃ : 0.851876 ≤ R) (h₄ : R ≤ 0.851877)
+    {z : ℂ} (hz : z ∈ Metric.sphere centerPoint R) :
+    Row ⟨0.251, 2.182, 0.7027, -0.449, 1.589⟩ y 3.4 1.7613 3.43802 z := by
+  apply row_cert
+  · dsimp only
+    dyadic_interval [prec := 30]
+  · apply proj_cert 2.44832 2.44845 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dyadic_interval [prec := 30]
+  · apply proj_cert 2.43995 2.44008 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+  · apply proj_cert 1.88082 1.88095 hz
+    · unfold projSign phi
+      dyadic_interval [prec := 30]
+    · intro u hu hu'
+      unfold projVal
+      dsimp only
+      dyadic_interval [prec := 30]
+
+theorem windows {d x : ℝ} (hd : d ∈ Ioo 0 (π/2)) (he : d = Real.cos d)
+    (hx : 0.05 ≤ x) (hu : x ≤ 3.4) {z : ℂ} (hz : z ∈ sphere centerPoint (diskRadius d)) :
+    traceDist (horiz (radius d) x) z < diskRadius d := by
+  obtain ⟨h₁,h₂,h₃,h₄,hC⟩ := strip_ranges hd he
+  have hy : 0 < radius d := exp_pos _
+  have row0 := between_rows he hC hy
+    (w := ⟨0.785, 1.095, 0.9832, 0.77, -0.341⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify00 h₁ h₂ h₃ h₄ hz) (verify01 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  rcases le_or_gt x 0.5 with h0 | h0
+  · exact row0 hx h0
+  have row1 := between_rows he hC hy
+    (w := ⟨0.854, 1.439, 0.8746, 0.46, 0.251⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify10 h₁ h₂ h₃ h₄ hz) (verify11 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  rcases le_or_gt x 1.4 with h1 | h1
+  · exact row1 h0.le h1
+  have row2 := between_rows he hC hy
+    (w := ⟨0.753, 1.631, 0.8482, 0.198, 0.732⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify20 h₁ h₂ h₃ h₄ hz) (verify21 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  rcases le_or_gt x 1.9 with h2 | h2
+  · exact row2 h1.le h2
+  have row3 := between_rows he hC hy
+    (w := ⟨0.677, 1.724, 0.8137, 0.077, 0.961⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify30 h₁ h₂ h₃ h₄ hz) (verify31 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  rcases le_or_gt x 2.15 with h3 | h3
+  · exact row3 h2.le h3
+  have row4 := between_rows he hC hy
+    (w := ⟨0.578, 1.836, 0.788, -0.062, 1.124⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify40 h₁ h₂ h₃ h₄ hz) (verify41 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  rcases le_or_gt x 2.45 with h4 | h4
+  · exact row4 h3.le h4
+  have row5 := between_rows he hC hy
+    (w := ⟨0.459, 1.965, 0.7489, -0.215, 1.315⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify50 h₁ h₂ h₃ h₄ hz) (verify51 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  rcases le_or_gt x 2.8 with h5 | h5
+  · exact row5 h4.le h5
+  have row6 := between_rows he hC hy
+    (w := ⟨0.251, 2.182, 0.7027, -0.449, 1.589⟩)
+    (by norm_num [Window.ok]; linarith [Real.pi_gt_three])
+    (verify60 h₁ h₂ h₃ h₄ hz) (verify61 h₁ h₂ h₃ h₄ hz) (by norm_num) (u := x)
+  exact row6 h5.le hu
+
+theorem large_project {d : ℝ} (hd : d ∈ Ioo 0 (π/2)) (he : d = Real.cos d)
+    {z : ℂ} (hz : z ∈ sphere centerPoint (diskRadius d)) :
+    1.7613 ≤ project 3.4 (radius d) z := by
+  obtain ⟨h₁,h₂,h₃,h₄,_⟩ := strip_ranges hd he
+  exact (verify61 h₁ h₂ h₃ h₄ hz).2.2.2.2.1
+
+end OrbStrip
+
+#print axioms OrbStrip.windows
+#print axioms OrbStrip.large_project

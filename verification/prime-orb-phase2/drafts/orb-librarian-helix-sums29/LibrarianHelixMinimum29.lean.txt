@@ -1,0 +1,93 @@
+import LibrarianHelixCaps29
+
+noncomputable section
+namespace PrimeOrb.HelixSums29
+open Finset FieldTarget.CylinderThesis.Ellipse
+variable {d N n : ℕ} {ps : List ℕ}
+
+theorem zero_obstruction (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length) :
+    ∃ f ∈ mixtures ps N, ∃ g ∈ mixtures ps N, f ≠ g ∧ f 0 = g 0 := by
+  let t := fun p : Bool => (fun _ : Fin ps.length => p)
+  have mem (p : Bool) : column p (t p) ∈ mixtures ps N :=
+    column_mem hi hn p _ (by simp [changes,t])
+  refine ⟨_,mem false,_,mem true,?_,?_⟩
+  · intro eq
+    let i : Fin ps.length := ⟨0,hd⟩
+    have h := congrFun eq (fun j => if j = i then 3 else 0)
+    rw [at_three,at_three] at h
+    norm_num [t,row] at h
+  · simp [column,t,row]
+
+theorem below_cap (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    {m : ℕ} (hm : m < cap ps.length N) :
+    ∃ f ∈ mixtures ps N, ∃ g ∈ mixtures ps N, f ≠ g ∧
+      ∀ j : Point ps.length, (∀ i, j i ≤ m) → f j = g j := by
+  unfold cap at hm
+  split_ifs at hm with h hl
+  · obtain ⟨f,hf,g,hg,hne,he⟩ := zero_obstruction hi hn hd
+    refine ⟨f,hf,g,hg,hne,?_⟩
+    intro j hj
+    have hz : j = 0 := funext fun i => by
+      have := hj i
+      change j i = 0
+      omega
+    rw [hz,he]
+  · obtain ⟨f,hf,g,hg,hne,he⟩ := binary_obstruction hi hn hd (le_of_not_gt h)
+    refine ⟨f,hf,g,hg,hne,?_⟩
+    intro j hj
+    let e : Mask ps.length := fun i => decide (j i = 1)
+    have hv : vertex e = j := by
+      funext i
+      have := hj i
+      rcases (show j i = 0 ∨ j i = 1 by omega) with h0|h0 <;> simp [vertex,e,h0]
+    exact hv ▸ he e
+  · obtain ⟨f,hf,g,hg,hne,he⟩ := ternary_obstruction hi hn hd (le_of_not_gt hl)
+    exact ⟨f,hf,g,hg,hne,fun j hj => he j fun i => (hj i).trans (by omega)⟩
+
+/-- The location of each reading may depend on all earlier answers. -/
+abbrev Strategy (d n : ℕ) := (i : Fin n) → (Fin i.val → ℝ) → Point d
+
+def consistent (q : Strategy d n) (f : Reading d) (a : Fin n → ℝ) : Prop :=
+  ∀ i : Fin n, f (q i (fun j => a ⟨j.val,j.isLt.trans i.isLt⟩)) = a i
+
+def identifies (ps : List ℕ) (N : ℕ) (q : Strategy ps.length n) : Prop :=
+  ∀ f ∈ mixtures ps N, ∀ g ∈ mixtures ps N, ∀ a : Fin n → ℝ,
+    consistent q f a → consistent q g a → f = g
+
+theorem zero_unique {q : Strategy ps.length n} (hq : identifies ps N q)
+    {f : Reading ps.length} (hf : f ∈ mixtures ps N) (hz : ∀ i, f (q i 0) = 0) : f = 0 :=
+  hq f hf 0 (mixtures ps N).zero_mem 0 (fun i => hz i) (fun _ => rfl)
+
+theorem adaptive_lower (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    {q : Strategy ps.length n} (hq : identifies ps N q) :
+    D ps.length (cost false N) + D ps.length (cost true N) ≤ n := by
+  simpa only [Fintype.card_fin] using reading_lower hi hn hd (fun i => q i 0)
+    (fun _ hf hz => zero_unique hq hf hz)
+
+theorem cap_lower (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    {q : Strategy ps.length n} (hq : identifies ps N q) {m : ℕ}
+    (hc : ∀ i k, q i 0 k ≤ m) : cap ps.length N ≤ m := by
+  by_contra h
+  obtain ⟨f,hf,g,hg,hne,he⟩ := below_cap hi hn hd (lt_of_not_ge h)
+  exact hne (sub_eq_zero.mp (zero_unique hq ((mixtures ps N).sub_mem hf hg)
+    (fun i => sub_eq_zero.mpr (he _ (hc i)))))
+
+theorem fixed_optimum (hi : independent ps) (hn : 0 < N) (hd : 0 < ps.length)
+    (hcount : D ps.length (cost false N) + D ps.length (cost true N) = n) :
+    ∃ q : Fin n → Point ps.length, identifies ps N (fun i _ => q i) ∧
+      ∀ i k, q i k ≤ cap ps.length N := by
+  let e := Fintype.equivFinOfCardEq ((query_count ps.length N).trans hcount)
+  refine ⟨fun i => query N hd (e.symm i),?_,fun i k => query_cap hd _ k⟩
+  intro f hf g hg a ha hb
+  apply query_injective hi hn hd hf hg
+  funext v
+  have h := (ha (e v)).trans (hb (e v)).symm
+  change f (query N hd (e.symm (e v))) = g (query N hd (e.symm (e v))) at h
+  rwa [e.symm_apply_apply] at h
+
+#print axioms below_cap
+#print axioms adaptive_lower
+#print axioms cap_lower
+#print axioms fixed_optimum
+end PrimeOrb.HelixSums29
+end

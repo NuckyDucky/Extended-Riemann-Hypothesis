@@ -1,0 +1,57 @@
+import OrbCurrent29
+
+/-! Translating any symmetric site filter to the current coordinates. -/
+namespace PrimeOrb.Current29
+variable {w : ℕ}
+
+private theorem abs_pair (x y : ℤ) :
+    max (x+y).natAbs (y-x).natAbs = x.natAbs + y.natAbs ∧
+    min (x+y).natAbs (y-x).natAbs = ((x.natAbs:ℤ) - (y.natAbs:ℤ)).natAbs := by
+  by_cases hx : 0 ≤ x <;> by_cases hy : 0 ≤ y <;> omega
+
+theorem charge_max (a b : Site w) :
+    max (l a).natAbs (k b).natAbs = w - 2*t a b := by
+  rw [← div_left a b, ← div_right a b, (abs_pair (A a b) (B a b)).1]
+  change u a b + v a b = _
+  have h := slack_eq a b
+  omega
+
+theorem charge_min (a b : Site w) :
+    min (l a).natAbs (k b).natAbs = (2*(U a b:ℤ) - w).natAbs := by
+  rw [← div_left a b, ← div_right a b, (abs_pair (A a b) (B a b)).2]
+  have e : (u a b:ℤ) - (v a b:ℤ) = 2*(U a b:ℤ) - w := by
+    have h := slack_eq a b
+    unfold U
+    omega
+  exact congrArg Int.natAbs e
+
+theorem charge_filter_iff (F : ℕ → Prop) (a b : Site w) :
+    F (l a).natAbs ∧ F (k b).natAbs ↔
+      F (w - 2*t a b) ∧ F (2*(U a b:ℤ) - w).natAbs := by
+  rw [← charge_max a b, ← charge_min a b]
+  rcases le_total (l a).natAbs (k b).natAbs with h|h
+  · rw [max_eq_right h, min_eq_left h]
+    exact and_comm
+  · rw [max_eq_left h, min_eq_right h]
+
+def Coarse (w n : ℕ) : Prop :=
+  (n ≤ w-2 ∧ n%4 = (w-2)%4) ∨ ((w-2)%4 = 3 ∧ n = 1)
+
+theorem coarse_iff (a b : Site w) :
+    Coarse w (l a).natAbs ∧ Coarse w (k b).natAbs ↔
+      Coarse w (w - 2*t a b) ∧ Coarse w (2*(U a b:ℤ) - w).natAbs :=
+  charge_filter_iff (Coarse w) a b
+
+theorem coarse_slack_pos (hw : 2 ≤ w) (a b : Site w)
+    (h : Coarse w (l a).natAbs ∧ Coarse w (k b).natAbs) : 0 < t a b := by
+  have hmax := ((coarse_iff a b).mp h).1
+  unfold Coarse at hmax
+  omega
+
+#print axioms abs_pair
+#print axioms charge_max
+#print axioms charge_min
+#print axioms charge_filter_iff
+#print axioms coarse_iff
+#print axioms coarse_slack_pos
+end PrimeOrb.Current29

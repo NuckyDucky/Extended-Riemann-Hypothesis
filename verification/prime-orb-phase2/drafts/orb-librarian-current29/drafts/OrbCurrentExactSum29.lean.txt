@@ -1,0 +1,51 @@
+import OrbCurrent29
+
+/-! Exact sum profile with the multiplicity calculation isolated. -/
+namespace PrimeOrb.Current29
+open Finset
+
+theorem exact_profile {S : Type*} [AddCommMonoid S]
+    (w : ℕ) (μ : ℕ → ℕ → ℕ) (R : ℕ → ℕ → S)
+    (hm : ∀ j ≤ w, ∀ r ≤ min j (w-j),
+      (univ.filter (fun p : Grid w => U p.1 p.2 = j ∧ t p.1 p.2 = r)).card =
+        μ (j-r) (w-j-r)) :
+    (∑ p : Grid w, R (u p.1 p.2) (v p.1 p.2)) =
+      ∑ j ∈ range (w+1), ∑ r ∈ range (min j (w-j)+1),
+        μ (j-r) (w-j-r) • R (j-r) (w-j-r) := by
+  let f := fun p : Grid w => R (u p.1 p.2) (v p.1 p.2)
+  let width := fun p : Grid w => U p.1 p.2
+  let slack := fun p : Grid w => t p.1 p.2
+  have hwidth : ∀ p ∈ (univ : Finset (Grid w)), width p ∈ range (w+1) :=
+    fun p _ => mem_range.mpr (Nat.lt_succ_of_le (width_le p.1 p.2))
+  change (∑ p, f p) = _
+  rw [← sum_fiberwise_of_maps_to (g := width) hwidth f]
+  refine sum_congr rfl ?_
+  intro j hj
+  have jw := Nat.le_of_lt_succ (mem_range.mp hj)
+  let J := univ.filter (fun p => width p = j)
+  have hslack : ∀ p ∈ J, slack p ∈ range (min j (w-j)+1) := by
+    intro p hp
+    have ej : U p.1 p.2 = j := (mem_filter.mp hp).2
+    have h := slack_le p.1 p.2
+    rw [ej] at h
+    exact mem_range.mpr (Nat.lt_succ_of_le h)
+  change (∑ p ∈ J, f p) = _
+  rw [← sum_fiberwise_of_maps_to (g := slack) hslack f]
+  refine sum_congr rfl ?_
+  intro r hr
+  have hcard : (J.filter (fun p => slack p = r)).card = μ (j-r) (w-j-r) := by
+    rw [show J = univ.filter (fun p => width p = j) from rfl, filter_filter]
+    exact hm j jw r (Nat.le_of_lt_succ (mem_range.mp hr))
+  calc
+    _ = ∑ _p ∈ J.filter (fun p => slack p = r), R (j-r) (w-j-r) := by
+      refine sum_congr rfl ?_
+      intro p hp
+      obtain ⟨pj,pr⟩ := mem_filter.mp hp
+      have ej : U p.1 p.2 = j := (mem_filter.mp pj).2
+      have er : t p.1 p.2 = r := pr
+      unfold f
+      rw [← first_load p.1 p.2, ← second_load p.1 p.2, ej, er]
+    _ = _ := by rw [sum_const, hcard]
+
+#print axioms exact_profile
+end PrimeOrb.Current29

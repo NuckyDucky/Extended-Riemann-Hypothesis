@@ -1,0 +1,146 @@
+\section{Compatible prices}\label{prices}
+
+The separation assertion supplies both price inequalities. I use
+natural logarithms here and in the prime sums below.
+
+\subsection{Normalization of the prices}
+For convenience I recall the
+\oai{Transcendence/Tensor/Layout.lean}{layout} and
+\oai{ExtendedRiemannHypothesis/Price/Defs.lean}{price} conventions of
+\cite{OAI}. A layout $\mathcal L$ on a finite set $I$ assigns to each
+site $a$ of the Euclidean plane an equivalence relation $\sim_a$ on $I$.
+These relations separate points, and if $I$ is nonempty one can
+prescribe a class at each site simultaneously. The support consists of
+the sites at which the relation has more than one class. A pure tensor
+is a scalar times a finite product of functions, each depending only on
+the class at one site. For a nonempty finite set $S$ in the plane put
+\begin{equation}\label{width}
+  \omega(S)=\sqrt{2\pi}\,\mathbb E\max_{a\in S}\ip Ga,\qquad
+              G\sim\mathcal N(0,I_2).
+\end{equation}
+I put $\omega(\varnothing)=0$.
+
+For a field $F$ with nonarchimedean absolute value $v$, a plane price
+assigns $P_{\mathcal L}(T)\in\R\cup\{-\infty\}$ to $T:I\to F$.
+Its value is $-\infty$ exactly at zero. It is additive under tensor
+products and satisfies $P_{\mathcal L}(cT)=\log v(c)+P_{\mathcal L}(T)$,
+where $\log 0=-\infty$. If $U(y)=\sum_xT(x)f(x,y)$ with $f$ pure on
+the product layout and $v(f(x,y))\le1$, the price of $U$ is at most
+the price of $T$. Finally suppose $S$ is nonempty and contains the
+support. A finite family $(T_j)$ is in separate blocks if, at each
+$a\in S$, $x\sim_a y$ and $T_j(x)T_k(y)\ne0$ imply $j=k$. Writing
+$w_0=\omega(S)$ and $p_j=P_{\mathcal L}(T_j)$, one requires
+\[
+ P_{\mathcal L}\Big(\sum_j T_j\Big)=
+ \begin{cases}
+ w_0\log\sum_j\exp(p_j/w_0),&w_0>0,\\
+ \max_j p_j,&w_0=0 .
+ \end{cases}
+\]
+Here $\exp(-\infty)=0$ and the empty maximum is $-\infty$.
+A \emph{cold price} uses the trivial absolute value and satisfies
+$P_{a\mathcal L}(T)=aP_{\mathcal L}(T)$ for each dilation $a>0$ of
+the sites.
+
+\subsection{The two inequalities}
+Let $F$ be a number field of degree $d_F$. Digit data $Q$ consist of
+a rational prime $q$, a nonzero prime ideal $\mathfrak p$ of
+$\mathcal O_F$, a constant $C_Q>0$, and, for $j\ge0$, generators
+$(\beta_j)=\mathfrak p^j$ with $\beta_0=1$, maps and sections
+\[
+ \rho_j:\mathcal O_F\longrightarrow\Z/q^j\Z,\qquad
+ \ker\rho_j=\mathfrak p^j,\qquad \rho_j r_j=\mathrm{id},
+\]
+where $\rho_j$ are unital ring homomorphisms. For every embedding
+$\sigma:F\to\mathbb C$ and every residue $x$ the bounds are
+\[
+ e^{-C_Q}q^{j/d_F}\le|\sigma\beta_j|\le e^{C_Q}q^{j/d_F},
+ \qquad |\sigma r_j(x)|\le e^{C_Q}q^{j/d_F}.
+\]
+There is no requirement that $\beta_j=\beta_1^j$. Write $\rho=\rho_1$.
+I use the weights $\omega_v=[F_v:\Q_{v|_{\Q}}]/d_F$, with multiplicity
+two at a complex place, and the absolute values extending the usual
+ones on $\Q$.
+
+\begin{definition}\label{pair}
+The compatible pair assertion is that for every $F,Q$ as above there
+are a cold price $\mathcal H$ over $\overline{\Q}$, an embedding
+$i:F\hookrightarrow\overline{\Q}$ and a cold price $\mathcal J$ over
+$\F_q$ with the following two properties.
+\begin{enumerate}
+\item For every finite planar layout $\mathcal L$, every nonzero
+integral tensor $T$, every finite set $V$ of finite places and every
+$t>0$, there are samples $(v',P_v)_{v\in V}$ satisfying
+\begin{equation}\label{product}
+ 0\le\sum_{v\in V}\omega_v
+ \big(P_{v,\mathcal L}(i\circ T)-\mathcal H_{\mathcal L}(i\circ T)\big)
+ +t\sum_{v\mid\infty}\omega_v\log
+       \left(\sum_x |T(x)|_v^2\right)^{1/2}.
+\end{equation}
+Here $v'$ is an absolute value on $\overline{\Q}$ with
+$v'(i(a))=|a|_v^t$, and $P_v$ is a plane price for $v'$. On every
+finite layout and every tensor with entries of $v'$-absolute value
+at most $1$ it is bounded above by $\mathcal H$.
+\item For every finite planar layout $\mathcal L$ and every
+$T:I\to\mathcal O_F$, including zero,
+\begin{equation}\label{reduction}
+       \mathcal J_{\mathcal L}(\rho\circ T)
+           \le\mathcal H_{\mathcal L}(i\circ T).
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+Only the samples in (i) are chosen after $T,V,t$. The same
+$\mathcal H,i,\mathcal J$ work throughout. In particular the right
+side of \eqref{reduction} uses the global inclusion of the integers
+of $F$ by $i$. No lower bound on the rational prime $q$ occurs here.
+
+\subsection{The comparison at four sites}
+Consider the following assertion $\mathcal D$. For every $C,D\in\N$
+with $D>0$, at all sufficiently large $w$ there is a list of at most
+$2^{w/(2D)}$ legal columns such that every integer form of height
+at most $2^{(C+1)w}$ annihilating this list also annihilates $X_w$.
+
+\begin{inputthm}[Four-site price comparison, \cite{OAI,Orb}]\label{dualprice}
+If $\mathcal D$ fails, the compatible pair of Definition~\ref{pair}
+exists.
+\end{inputthm}
+
+\noindent
+I recall how this input follows from the earlier comparison.
+The asymptotic order of the unit crossing relative to the two
+uncrossed pairings implies the corresponding asymptotic span.
+Its \orb{comparison/OrbDirectPair.lean}{dual bound}, with rates
+$C+1$ and $1/(2D)$, implies $\mathcal D$. The words for the bound
+give the tables in \eqref{legal} after interchanging the two middle
+coordinates of the fourfold product. An integer entry of modulus at
+most $2^{(C+1)w}$ is admissible in the rational test of this bound.
+Failure of the order gives a
+\orb{comparison/OrbFour.lean}{rational price violating the tree inequality}.
+In the square normalization the costs of the three pairings are
+$4,2\sqrt2,2\sqrt2$, with the first cost belonging to the crossing.
+The \orb{comparison/OrbFourSupply.lean}{geometric extension, local product formula, global descent and
+reduction} in \cite{Orb} give \eqref{product} and \eqref{reduction}.
+
+\begin{theorem}\label{price}
+Each assertion of \Th{cofinal} for some $D\ge1$, and each of the
+polygon obstructions of \Th{square}, implies the compatible pair
+assertion.
+\end{theorem}
+\begin{proof}
+By Theorems~\ref{cofinal} and~\ref{square} it suffices to assume
+\eqref{sep}. Take the $C,D$ of that assertion. If $\mathcal D$ held,
+I could choose a good width $w\ge2D$ large enough for its conclusion.
+Since $w/(2D)\le\floor{w/D}$, the list has a test of height at most
+$2^{Cw}$ detecting $X_w$. This contradicts $\mathcal D$. Apply
+\Inp{dualprice}.
+\end{proof}
+
+The pair in \Th{price} has the quantifiers of the original
+\orb{orb-arithmetic27/OrbInput.lean}{price-pair theorem}. In fact
+\orb{comparison/OrbFourSupply.lean}{the universal construction}
+first gives a single $\mathcal H$ with the product formula for
+every number field and embedding. For each $F,Q,i$ it then gives
+$\mathcal J$ satisfying \eqref{reduction}. Applying \Inp{dense}
+recovers the pair without assuming a new separation result. I have
+no converse from the two price inequalities to \eqref{sep}.

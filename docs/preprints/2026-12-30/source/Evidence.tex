@@ -1,0 +1,168 @@
+\section{Dependence on the original separation argument}\label{audit}
+
+Three statements enter the comparison in different ways. The direct
+constructions of Sections~\ref{onecut} and~\ref{strips} give tests
+in their stated ranges. Theorems~\ref{cofinal} and~\ref{square}
+identify equivalent conditions for \eqref{sep}. The existence of
+tests in the unrestricted exponential range in this work still comes
+from the historical construction in \cite{OAI,Orb,Archive}.
+
+\subsection{The comparison of the December proofs}
+I replaced eight of the original proofs. Seven concern centering,
+sums on views and layouts, sampling, scaling, residues and geometric
+generation. The eighth supplies the numerical separation estimate.
+In the \gitref{docs/preprints/2026-12-28/Replay.md}{joint replay} I
+kept the same eight replacement proofs and the same 29 stopping
+declarations for the project comparison. I counted each declaration
+once, including definitions and generated helpers. The counts below
+are restricted to the Tensor modules. The last two columns refer to
+the first row.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Proof of the pair & Tensor & Omitted & Added\\
+\midrule
+Original & $5\,250$ & 0 & 0\\
+Scheduled compression & $5\,200$ & 54 & 4\\
+Integer separation & $5\,179$ & 72 & 1\\
+Direct test over $\Q$ & $5\,138$ & 112 & 0\\
+Opening the width constraint & $5\,129$ & 123 & 2\\
+Energy descent & $5\,115$ & 137 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The original matrix obstruction uses $4\,460$ Tensor declarations,
+and the local product formula uses $822$. The two lists have $32$
+in common. Thus $4\,460+822-32=5\,250$. The direct rational test
+retains $4\,348$ of the obstruction list and the entire local
+product list, with the same intersection. All $112$ omissions at
+this step occur on the obstruction side.
+
+The first four rows are compared in the 488-target replay. The
+\gitref{docs/preprints/2026-12-28/Width.md}{width} and
+\gitref{docs/preprints/2026-12-28/Energy.md}{energy} comparisons
+extend it to 495 and 530 targets, respectively. In the last row
+$5\,113$ names from the first row remain. The count for the whole
+project increases from $8\,455$ to $8\,575$.
+In the \gitref{docs/preprints/2026-12-28/Retained.md}{last proof}
+$3\,849$ Tensor declarations enter through finding the interval of
+failures and a further $476$ through descent. Thus $4\,325$ enter
+before the application of the test. These counts measure the
+dependence of specified proofs. They do not imply that each retained
+declaration is necessary.
+
+\subsection{The later dependency graphs}
+The following counts use the import groups of \cite{Archive} and
+the present manuscript. In particular the row with $5\,130$ uses a
+different comparison from the preceding count of $5\,115$.
+
+The table gives counts for the proofs used here, including the root of
+each dependency graph. The third column counts declarations owned by
+the tensor library. The last two count intersections with the fixed
+reference set of $3{,}849$ names in \cite{Archive} and its distinguished
+subset of $55$. I take these intersections by declaration name.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Proof & All & Tensor & Reference & Subset\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Phase II}}\\
+Energy construction of the pair & $93{,}629$ & $5{,}130$ & $3{,}849$ & $55$\\
+Separation given the polygon obstruction & $28{,}803$ & $209$ & $0$ & $0$\\
+Pair given the polygon obstruction & $88{,}504$ & $1{,}021$ & $0$ & $0$\\
+Pair given cofinal failure of patch expansions & $88{,}986$ & $1{,}354$ & $101$ & $1$\\
+Pair using the historical obstruction & $93{,}530$ & $5{,}100$ & $3{,}833$ & $55$\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Present manuscript}}\\
+Bounded generators in Lemma~\ref{bounded} & $9{,}262$ & $0$ & $0$ & $0$\\
+Pair given the real-span hypothesis & $88{,}862$ & $1{,}039$ & $0$ & $0$\\
+Band identity \eqref{turnsum} & $73{,}660$ & $0$ & $0$ & $0$\\
+First proof using the six directions & $121{,}958$ & $5{,}278$ & $3{,}849$ & $55$\\
+Six directions using the supplied prices & $117{,}154$ & $1{,}043$ & $0$ & $0$\\
+Single direction in Theorem~\ref{cap} & $117{,}286$ & $1{,}043$ & $0$ & $0$\\
+Gain from the volumes given prices & $155{,}140$ & $360$ & $0$ & $0$\\
+Earlier moving example & $137{,}192$ & $5{,}269$ & $3{,}849$ & $55$\\
+Moving example by fixed intervals & $91{,}119$ & $0$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last two rows have the same statement. I replaced the call to
+the price estimate by a lower estimate for the primes of a fixed
+band. The checked statement gives the strict inequality of
+\Prop{moving} and maximality for nonnegative weights when $q$ is
+prime and $\log q\ge1$. I prove the extension to integer $q\ge2$
+with $b=q^n$, the exact interval, the asymptotic formula and the
+longer intervals of Remark~\ref{lastband} in the text.
+The count in the last row refers to the first check of this proof,
+before extracting the smaller import list in \cite{TurnProofs}.
+
+The first proof of the exceptional-set estimate called the price
+existence theorem a second time inside the recovery of the lower
+estimate. I replaced that call by the construction in \Inp{point}
+using the supplied witnesses. The revised estimates at one direction
+and at the union of directions were checked against the original types.
+This change preserves the arithmetic inputs. Vanishing of a reference
+count under a hypothesis does not give a construction of that hypothesis.
+
+The local checks of the new files use Lean 4.37.0 with the shared libraries.
+They include the two cell volumes, \eqref{recover}, \eqref{volsum},
+the gain inequality of \Th{pricefromvolume} and the strict cap in
+\Th{cap}. The polynomial proof, the deductions in
+Proposition~\ref{transfer} and Corollary~\ref{volumeprice}, and the
+sharpness by mixtures are written arguments. The graph counts in the second table come from
+complete traversals,
+including two checks of the volume estimate. The private extraction
+and the subsequent library traversal give the same count. I use the
+parity argument in \Lem{parityend} to include $C=0$ with $A=C+4$
+in the written proof of \Th{square}. The archived formulation uses
+$A=\max(C,1)+4$. The
+recorded axioms are propositional extensionality, classical choice
+and quotient soundness. I give a separate source list for the commutator calculation, the
+band identity, the cell volumes, the bounded generators and the
+moving example in \cite{TurnProofs}. That list contains 77 modules
+from \cite{OAI}. None belongs to the tensor or price module families.
+The price comparison of \Th{cap} uses the dependencies shown in the
+table.
+
+\subsection{Volumes on the prime cylinder}
+The integral formulas \eqref{kernel} and \eqref{pulse}, nonnegativity
+of $W$ for $e^u\ge2$, and the separation of the three residue sets
+given the endpoint congruence for $p>20$ have been checked in Lean.
+The cell integration and the prime jump in \eqref{recover} have also
+been checked. The proof of \Th{identify} for the two volumes, the
+comparison of the sums on partial intervals and the asymptotic
+estimates are written proofs. In the nine-prime example I tested
+all $19{,}683$ assignments by exact integer and rational arithmetic
+on the coefficients. Separate interval calculations give the two
+numerical inequalities in \sref{accuracy}. I used rational interval
+arithmetic for the bounds in \sref{optimal}.
+
+The proofs of the volume kernel, the cell formulas and the
+turn weight are included in \cite{TurnProofs}.
+
+
+\subsection{Sums on regular bands}
+
+I give the algebraic representation test, the identity with the
+sextic average and the signed integral comparison in \cite{TurnProofs}.
+The files also include the fixed-error mean estimate, the shifted
+integrals, \Prop{flatbound} and the packing comparison for arbitrary
+bands and for their listed intervals. The mesh comparison in
+\Th{packing}, the prime-power estimates, the analytic arguments in
+\sref{mesh}, \Lem{rational}, Theorems~\ref{main}, \ref{runbound}
+and \ref{uniformsquare}, and Corollary~\ref{allJ} are written proofs.
+The file \texttt{TurnSlack.lean} gives the implication from a
+positive unit-interval square estimate to the all-length comparison
+with \eqref{explicitu} at $r=R$, $h=a\le1/2$, on intervals in
+$\log H$. It also gives the transfer to the sextic comparison
+under the fixed-length square estimates. The estimates supplying
+these hypotheses, the sharp rates, the maximal bounds, the lower
+constructions and the finite optimization are written arguments.
+I give the closed interval argument in \sref{coefficienttest} by
+partial summation and integration over the first interval.
+The earlier formal theorem in \cite{Single} has a different
+fixed-$J$ threshold and different hypotheses.

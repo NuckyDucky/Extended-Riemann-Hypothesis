@@ -1,0 +1,11 @@
+--- a/OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevel.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Local/FiniteLevel.lean
+@@ -75,7 +75,7 @@
+   intro x
+   have id := placeIdentification K ι
+   have e : resCard K ι = Nat.card (𝓞 K ⧸ (finPlace L ι).asIdeal.under (𝓞 K)) := by
+-    rw [id.residue.1, ← comap_finPlace ι h]; rfl
++    rw [id.residue.1, ← comap_finPlace ι h, Ideal.absNorm_apply, Submodule.cardQuot_apply]; rfl
+   rw [← e, ← FinPlace.abv_lt_one_iff, abv_finPlace]
+   change ‖ι (inclAlg L (restrictRel h σ x - (x:L) ^ resCard K ι))‖ < 1
+   have hx := ((id.frobenius _).mp hσ).2 _ (incl_le ι (restrictRel h σ • x))

@@ -1,0 +1,14 @@
+import PrimeOrbRowBridge29
+import PrimeOrbEdge29
+
+namespace PrimeOrb.RowPeak
+open FieldTarget FieldTarget.AxisTables FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+
+/-- The full signed-table separation estimate at two columns beyond width. -/
+theorem two_more {w : ℕ} (hw : 13 ≤ w) (t : Fin (w+2) → Term w)
+    (ht : ∀ j, Binary (t j)) : Separates 33 t :=
+  by_ends hw (Sides.edge hw) t ht
+
+end PrimeOrb.RowPeak
+#print axioms PrimeOrb.RowPeak.two_more

@@ -1,0 +1,511 @@
+import PrimeOrbToomNear29
+import Mathlib.Combinatorics.Hall.Basic
+
+/-!
+# Matching after interpolation and further erasures
+
+The cell, tile transport, row partition and Hall argument are adapted
+from the Prime Orb comparison files OrbErasure, OrbTile, OrbRowCover
+and OrbMatching. Here the lift is by a single Toom.Plan, the deleted
+entries are appended afterwards, and the detected modulus uses the
+exact size of a trimmed rectangle. Restriction uses AxisTables.capacity.
+-/
+
+noncomputable section
+namespace PrimeOrb.ToomMatch
+open Finset FieldTarget FieldTarget.CylinderTest FieldTarget.AxisTables
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing
+open scoped Classical
+set_option maxHeartbeats 2200000
+set_option maxRecDepth 7000
+
+variable {C D w k n r m s B : ℕ}
+
+namespace Erasure
+
+def cell (a : Quad w) : Term w :=
+  ⟨0,0,Nat.zero_le _,fun x _ _ => if x=a.1.1 then 1 else 0,
+    fun x _ _ => if x=a.1.2 then 1 else 0,fun x _ _ => if x=a.2.1 then 1 else 0,
+    fun x _ _ => if x=a.2.2 then 1 else 0,0⟩
+
+theorem signs (a : Quad w) : Binary (cell a) := by
+  simp only [Binary,cell]
+  refine ⟨?_,?_,?_,?_⟩ <;> intro x i j <;> split <;> norm_num
+
+theorem delta (x a : Quad w) : read (cell a) x = if x = a then 1 else 0 := by
+  simp [CylinderTest.read,cell,Term.contract,Prod.ext_iff,mul_ite,ite_and]
+  split_ifs <;> rfl
+
+/-- No polynomial cost on erased entries. -/
+theorem avoid {ι : Type} [Fintype ι] (tests : Tests C D w) (t : ι → Term w)
+    (ht : ∀ i, Binary (t i)) (S : Finset (Quad w))
+    (bound : Fintype.card ι + S.card ≤ 2^(w/D)) :
+    ∃ f : Quad w → ℤ, (∀ x, |f x| ≤ 2^(C*w)) ∧
+      (∀ j, ∑ x, f x * read (t j) x = 0) ∧
+      (∀ x ∈ S, f x = 0) ∧ ∑ x, f x * target x ≠ 0 := by
+  let I := ι ⊕ ↥S
+  let σ := (Fintype.equivFin I).symm
+  let u : I → Term w := Sum.elim t (fun a => cell a.val)
+  have hu (k : I) : Binary (u k) := by
+    cases k with
+    | inl j => exact ht j
+    | inr a => exact signs _
+  have cap : Fintype.card I ≤ 2^(w/D) := by simpa [I] using bound
+  obtain ⟨f,box,z,ne⟩ := tests _ (fun j => u (σ j)) cap (fun _ => hu _)
+  have kill (a : I) : ∑ x, f x * read (u a) x = 0 := by
+    obtain ⟨j,eq⟩ := σ.surjective a
+    rw [← eq]
+    exact z j
+  refine ⟨f,box,fun j => kill (.inl j),?_,ne⟩
+  intro x hx
+  have h : ∑ y, f y * read (cell x) y = 0 := kill (.inr ⟨x,hx⟩)
+  simpa [delta,mul_ite] using h
+
+end Erasure
+
+namespace Tile
+variable {l : ℕ}
+
+structure Code (w k : ℕ) where
+  tag : Label w → Fin k
+  val : Label w → Label w
+  inj : ∀ ⦃x y⦄, tag x = tag y → val x = val y → x = y
+
+theorem encode (A : Finset (Label w)) (h : 2^w ≤ k*A.card) :
+    ∃ a : Code w k, ∀ x, a.val x ∈ A := by
+  have n : Fintype.card (Label w) ≤ Fintype.card (Fin k × ↥A) := by
+    simpa [Label] using h
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le n
+  refine ⟨⟨fun x => (e x).1,fun x => (e x).2.val,?_⟩,fun x => (e x).2.property⟩
+  intro x y ht hv
+  exact e.injective (Prod.ext ht (Subtype.ext hv))
+
+variable (a : Code w k) (b : Code w l)
+
+abbrev Index (k l : ℕ) := Fin k × Fin l
+
+def tag (p : Pair w) : Index k l := (a.tag p.1,b.tag p.2)
+def val (p : Pair w) : Pair w := (a.val p.1,b.val p.2)
+def dest (x : Quad w) : Quad w := (val a b x.1,val a b x.2)
+def onTile (i : Index k l) (x : Quad w) : Prop := tag a b x.1 = i ∧ tag a b x.2 = i
+
+theorem same {p q : Pair w} (h : tag a b p = tag a b q) :
+    val a b p = val a b q ↔ p = q := by
+  constructor
+  · intro e
+    exact Prod.ext (a.inj (congrArg Prod.fst h) (congrArg Prod.fst e))
+      (b.inj (congrArg Prod.snd h) (congrArg Prod.snd e))
+  · rintro rfl; rfl
+
+theorem inject {i : Index k l} {x y : Quad w}
+    (hx : onTile a b i x) (hy : onTile a b i y) (e : dest a b x = dest a b y) : x = y :=
+  Prod.ext ((same a b (hx.1.trans hy.1.symm)).mp (congrArg Prod.fst e))
+    ((same a b (hx.2.trans hy.2.symm)).mp (congrArg Prod.snd e))
+
+theorem diagonal (x : Quad w) : target x =
+    ∑ i, if onTile a b i x then target (dest a b x) else 0 := by
+  have test (y : Quad w) : target y = if y.1 = y.2 then 1 else 0 := by
+    simp [target,Prod.ext_iff]
+  by_cases h : tag a b x.1 = tag a b x.2
+  · simp [onTile,← h,test,dest,same a b h]
+  · have n : x.1 ≠ x.2 := fun e => h (congrArg (tag a b) e)
+    have z (i) : ¬ onTile a b i x := fun p => h (p.1.trans p.2.symm)
+    simp [z,test,n]
+
+def restrict (t : Term w) (i : Index k l) : Term w :=
+  ⟨t.u,t.v,AxisTables.capacity t,
+    fun x p q => if a.tag x = i.1 then t.t₁ (a.val x) p q else 0,
+    fun x p q => if b.tag x = i.2 then t.t₂ (b.val x) p q else 0,
+    fun x p q => if a.tag x = i.1 then t.t₃ (a.val x) p q else 0,
+    fun x p q => if b.tag x = i.2 then t.t₄ (b.val x) p q else 0,t.e⟩
+
+theorem signed (t : Term w) (ht : Binary t) (i : Index k l) :
+    Binary (restrict a b t i) := by
+  rcases ht with ⟨h₁,h₂,h₃,h₄⟩
+  simp only [Binary,restrict]
+  refine ⟨?_,?_,?_,?_⟩ <;> intro x p q <;> split <;>
+    first | apply h₁ | apply h₂ | apply h₃ | apply h₄ | norm_num
+
+theorem column (t : Term w) (i : Index k l) (x : Quad w) :
+    read (restrict a b t i) x = if onTile a b i x then read t (dest a b x) else 0 := by
+  by_cases h₁ : a.tag x.1.1 = i.1
+  · by_cases h₂ : b.tag x.1.2 = i.2
+    · by_cases h₃ : a.tag x.2.1 = i.1
+      · by_cases h₄ : b.tag x.2.2 = i.2 <;>
+          simp [CylinderTest.read,restrict,Term.contract,onTile,tag,dest,val,Prod.ext_iff,h₁,h₂,h₃,h₄]
+        rfl
+      · simp [CylinderTest.read,restrict,Term.contract,onTile,tag,Prod.ext_iff,h₃]
+    · simp [CylinderTest.read,restrict,Term.contract,onTile,tag,Prod.ext_iff,h₂]
+  · simp [CylinderTest.read,restrict,Term.contract,onTile,tag,Prod.ext_iff,h₁]
+
+def send (i : Index k l) (f : Quad w → ℤ) (y : Quad w) : ℤ :=
+  ∑ x, if onTile a b i x ∧ dest a b x = y then f x else 0
+
+theorem height (i : Index k l) (f : Quad w → ℤ) (hf : ∀ x, |f x| ≤ 2^(C*w))
+    (y : Quad w) : |send a b i f y| ≤ 2^(C*w) := by
+  unfold send
+  by_cases h : ∃ x, onTile a b i x ∧ dest a b x = y
+  · obtain ⟨x,hx,rfl⟩ := h
+    rw [sum_eq_single x]
+    · simpa [hx] using hf x
+    · intro z _ ne
+      exact ite_eq_right fun p => ne (inject a b p.1 hx p.2)
+    · simp
+  · push Not at h
+    have z (x) : ¬ (onTile a b i x ∧ dest a b x = y) := fun p => h x p.1 p.2
+    simp [z]
+
+theorem pair (i : Index k l) (f Y : Quad w → ℤ) :
+    ∑ y, send a b i f y * Y y =
+      ∑ x, f x * (if onTile a b i x then Y (dest a b x) else 0) := by
+  simp only [send,sum_mul,ite_mul,zero_mul]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro x _
+  by_cases h : onTile a b i x <;> simp [h]
+
+def inside (A B : Finset (Label w)) (x : Quad w) : Prop :=
+  x.1.1 ∈ A ∧ x.1.2 ∈ B ∧ x.2.1 ∈ A ∧ x.2.2 ∈ B
+
+theorem rectangle {ι : Type} [Fintype ι] (tests : Tests C D w)
+    (A B : Finset (Label w)) (ha : 2^w ≤ k*A.card) (hb : 2^w ≤ l*B.card)
+    (t : ι → Term w) (ht : ∀ j, Binary (t j))
+    (cap : Fintype.card ι * (k*l) ≤ 2^(w/D)) :
+    ∃ g : Quad w → ℤ, (∀ x, |g x| ≤ 2^(C*w)) ∧
+      (∀ j, ∑ x, g x * read (t j) x = 0) ∧
+      (∀ x, ¬ inside A B x → g x = 0) ∧ ∑ x, g x * target x ≠ 0 := by
+  obtain ⟨a,va⟩ := encode A ha
+  obtain ⟨b,vb⟩ := encode B hb
+  let J := ι × Index k l
+  have bound : Fintype.card J + (∅ : Finset (Quad w)).card ≤ 2^(w/D) := by
+    simpa [J,Index] using cap
+  obtain ⟨f,hf,hz,_,ne⟩ := Erasure.avoid tests
+    (fun j : J => restrict a b (t j.1) j.2) (fun j => signed a b _ (ht j.1) _) ∅ bound
+  have pos : ∃ i, ∑ x, send a b i f x * target x ≠ 0 := by
+    by_contra! h
+    apply ne
+    calc
+      _ = ∑ i, ∑ x, send a b i f x * target x := by
+        simp_rw [pair]
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro x _
+        rw [← mul_sum,← diagonal]
+      _ = 0 := sum_eq_zero fun i _ => h i
+  obtain ⟨i,hi⟩ := pos
+  refine ⟨send a b i f,height a b i f hf,?_,?_,hi⟩
+  · intro j
+    rw [pair]
+    simpa only [column] using hz (j,i)
+  · intro y hy
+    apply sum_eq_zero
+    intro x _
+    apply ite_eq_right
+    rintro ⟨_,rfl⟩
+    exact hy ⟨va _,vb _,va _,vb _⟩
+
+end Tile
+
+theorem hall {α : Type} [Fintype α] (X : Finset (α × α)) (h : ℕ)
+    (cover : ∀ S : Finset α, (∀ x ∈ X, x.1 ∈ S ∨ x.2 ∈ S) → h < 2*S.card) :
+    ∃ M : Finset (α × α), M ⊆ X ∧ h < 2*M.card ∧
+      Set.InjOn Prod.fst (M : Set (α × α)) ∧ Set.InjOn Prod.snd (M : Set (α × α)) := by
+  let d := Fintype.card α - (h/2+1)
+  have top := cover univ (fun _ _ => Or.inl (mem_univ _))
+  rw [card_univ] at top
+  let rel (x : α) : α ⊕ Fin d → Prop := Sum.elim (fun y => (x,y) ∈ X) (fun _ => True)
+  have cond : ∀ A : Finset α, A.card ≤ (univ.filter fun y => ∃ x ∈ A, rel x y).card := by
+    intro A
+    by_cases ha : A.Nonempty
+    · let N := univ.filter (fun y => ∃ x ∈ A, (x,y) ∈ X)
+      have c := cover (Aᶜ ∪ N) (by
+        intro x hx
+        by_cases l : x.1 ∈ A
+        · exact Or.inr (mem_union_right _ (mem_filter.mpr ⟨mem_univ _,x.1,l,hx⟩))
+        · exact Or.inl (mem_union_left _ (mem_compl.mpr l)))
+      have u := card_union_le Aᶜ N
+      rw [card_compl] at u
+      have sub : N.disjSum (univ : Finset (Fin d)) ⊆
+          (univ.filter fun y => ∃ x ∈ A, rel x y) := by
+        intro z hz
+        apply mem_filter.mpr
+        refine ⟨mem_univ _,?_⟩
+        cases z with
+        | inl y => exact (mem_filter.mp (inl_mem_disjSum.mp hz)).2
+        | inr i =>
+          obtain ⟨x,hx⟩ := ha
+          exact ⟨x,hx,True.intro⟩
+      apply le_trans _ (card_le_card sub)
+      rw [card_disjSum,card_univ,Fintype.card_fin]
+      have := A.card_le_univ
+      unfold d
+      omega
+    · simp [not_nonempty_iff_eq_empty.mp ha]
+  obtain ⟨f,inj,edge⟩ := (Fintype.all_card_le_filter_rel_iff_exists_injective rel).mp cond
+  let M := univ.filter (fun x : α × α => f x.1 = Sum.inl x.2)
+  have sub : univ.image f ⊆ (M.image Prod.snd).disjSum (univ : Finset (Fin d)) := by
+    intro z hz
+    obtain ⟨x,_,rfl⟩ := mem_image.mp hz
+    cases eq : f x with
+    | inl y =>
+      exact inl_mem_disjSum.mpr (mem_image.mpr ⟨(x,y),mem_filter.mpr ⟨mem_univ _,eq⟩,rfl⟩)
+    | inr i => exact inr_mem_disjSum.mpr (mem_univ _)
+  have big := card_le_card sub
+  rw [card_image_of_injective _ inj,card_univ,card_disjSum,card_univ,Fintype.card_fin] at big
+  have img : (M.image Prod.snd).card ≤ M.card := card_image_le
+  have m {x : α × α} (hx : x ∈ M) : f x.1 = Sum.inl x.2 := (mem_filter.mp hx).2
+  refine ⟨M,?_,by unfold d at big; omega,?_,?_⟩
+  · intro x hx
+    have e := edge x.1
+    rw [m hx] at e
+    exact e
+  · intro x hx y hy eq
+    exact Prod.ext eq (Sum.inl.inj ((m hx).symm.trans ((congrArg f eq).trans (m hy))))
+  · intro x hx y hy eq
+    exact Prod.ext (inj ((m hx).trans ((congrArg Sum.inl eq).trans (m hy).symm))) eq
+
+theorem clean (hw : 0 < w) (eq : 2^w = k*n) (S : Finset (Pair w)) (small : 2*S.card ≤ k*2^w) :
+    ∃ A F : Finset (Label w), A.card = n ∧ F.card = 2^(w-1) ∧
+      ∀ x ∈ S, ¬ (x.1 ∈ A ∧ x.2 ∈ F) := by
+  have hk : 0 < k := Nat.pos_of_mul_pos_right (eq ▸ (show 0 < (2:ℕ)^w by positivity) : 0 < k*n)
+  let : NeZero k := ⟨hk.ne'⟩
+  let e : Label w ≃ Fin k × Fin n := Fintype.equivOfCardEq (by simpa [Label] using eq)
+  let c (x : Pair w) := (e x.1).1
+  let rows (i) := S.filter (fun x => c x = i)
+  have total : S.card = ∑ i, (rows i).card :=
+    Finset.card_eq_sum_card_fiberwise (f := c) (fun _ _ => mem_univ _)
+  have good : ∃ i, 2 * (rows i).card ≤ 2^w := by
+    by_contra! bad
+    have h : ∑ _i : Fin k, (2:ℕ)^w < ∑ i, 2*(rows i).card :=
+      sum_lt_sum_of_nonempty univ_nonempty (fun i _ => bad i)
+    rw [← mul_sum,← total,sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at h
+    exact h.not_ge small
+  obtain ⟨i,hi⟩ := good
+  let g (j : Fin n) := e.symm (i,j)
+  let A := univ.image g
+  let ban := (rows i).image Prod.snd
+  have ca : A.card = n := by
+    have ig : Function.Injective g := by
+      intro x y h
+      exact congrArg Prod.snd (e.symm.injective h)
+    rw [show A = univ.image g from rfl,card_image_of_injective _ ig,card_univ,Fintype.card_fin]
+  have half : 2^w = 2 * (2:ℕ)^(w-1) := by
+    rw [← pow_succ', Nat.sub_add_cancel hw]
+  have room : 2^(w-1) ≤ (banᶜ).card := by
+    have p : ban.card ≤ (rows i).card := card_image_le
+    rw [Finset.card_compl, show Fintype.card (Label w) = 2^w by simp [Label]]
+    omega
+  obtain ⟨F,sub,cf⟩ := Finset.exists_subset_card_eq room
+  refine ⟨A,F,ca,cf,?_⟩
+  rintro x hx ⟨ha,hb⟩
+  obtain ⟨j,_,he⟩ := mem_image.mp ha
+  have hr : x ∈ rows i := mem_filter.mpr ⟨hx,by simp [c,← he,g]⟩
+  exact (mem_compl.mp (sub hb)) (mem_image_of_mem Prod.snd hr)
+
+/-- Only the support rectangle enters the absolute mass of the mark. -/
+theorem mass (A F : Finset (Label w)) (ca : A.card = n) (cf : F.card = 2^(w-1))
+    (f : Quad w → ℤ) (hf : ∀ x, |f x| ≤ 2^(C*w))
+    (off : ∀ x, ¬ Tile.inside A F x → f x = 0) :
+    ∑ x, |f x| ≤ 2^(C*w) * ((n:ℤ)*2^(w-1))^2 := by
+  let T : Finset (Quad w) := (A ×ˢ F) ×ˢ (A ×ˢ F)
+  have support : ∑ x, |f x| = ∑ x ∈ T, |f x| := by
+    symm
+    refine sum_subset (subset_univ _) ?_
+    intro x _ hx
+    have no : ¬ Tile.inside A F x := by
+      rintro ⟨u,v,y,z⟩
+      exact hx (mem_product.mpr ⟨mem_product.mpr ⟨u,v⟩,mem_product.mpr ⟨y,z⟩⟩)
+    rw [off x no,abs_zero]
+  rw [support]
+  refine (sum_le_sum fun x _ => hf x).trans ?_
+  rw [sum_const,nsmul_eq_mul]
+  simp only [T,card_product,ca,cf,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat]
+  exact le_of_eq (by ring)
+
+/-- Simultaneously avoid covered rows, covered columns and the displayed
+individual cells. Only the r large terms pay the factor m. -/
+theorem survive (hw : 0 < w) (tests : Tests C D w) (plan : Toom.Plan s m)
+    (eq : 2^w = k*n) (t : Fin r → Term w) (ht : ∀ j, Toom.Fits (t j) s)
+    (E : Finset (Quad w)) (bound : (r*m+E.card)*(k*2) ≤ 2^(w/D))
+    (S : Finset (Pair w)) (small : 2*S.card ≤ k*2^w) :
+    ∃ f : Quad w → ℤ, (∀ x, |f x| ≤ 2^(C*w)) ∧
+      (∀ j, ∑ x, f x * read (t j) x = 0) ∧
+      (∀ x : Quad w, x ∈ E ∨ x.1 ∈ S ∨ x.2 ∈ S → f x = 0) ∧
+      (∑ x, |f x| ≤ 2^(C*w) * ((n:ℤ)*2^(w-1))^2) ∧
+      ∑ x, f x * target x ≠ 0 := by
+  obtain ⟨A,F,ca,cf,away⟩ := clean hw eq S small
+  have ha : 2^w ≤ k*A.card := by rw [ca,← eq]
+  have hb : 2^w ≤ 2*F.card := by rw [cf,← pow_succ',Nat.sub_add_cancel hw]
+  choose R binary _dims recover using fun j => plan (t j) (ht j)
+  let I := (Fin r × Fin m) ⊕ ↥E
+  let u : I → Term w := Sum.elim (fun a => R a.1 a.2) (fun x => Erasure.cell x.val)
+  have hu (i : I) : Binary (u i) := by
+    cases i with
+    | inl j => exact binary j.1 j.2
+    | inr x => exact Erasure.signs x.val
+  have cap : Fintype.card I * (k*2) ≤ 2^(w/D) := by simpa [I] using bound
+  obtain ⟨f,box,z,off,ne⟩ := Tile.rectangle tests A F ha hb u hu cap
+  refine ⟨f,box,fun j => recover j f (fun i => z (.inl (j,i))),?_,mass A F ca cf f box off,ne⟩
+  rintro x (hx|hx|hx)
+  · have e : ∑ y, f y * read (Erasure.cell x) y = 0 := z (.inr ⟨x,hx⟩)
+    simpa [Erasure.delta,mul_ite] using e
+  · apply off
+    rintro ⟨u₁,u₂,_,_⟩
+    exact away _ hx ⟨u₁,u₂⟩
+  · apply off
+    rintro ⟨_,_,u₁,u₂⟩
+    exact away _ hx ⟨u₁,u₂⟩
+
+def good (Q : ℤ) (t : Fin r → Term w) (b : Fin r → ℝ) (x : Quad w) : Prop :=
+  ∃ z : ℤ, |(target x:ℝ) - ∑ j, b j * (read (t j) x:ℝ) -
+    (Q:ℝ) * (z:ℝ)| ≤ (Q:ℝ)⁻¹
+
+def errors (Q : ℤ) (t : Fin r → Term w) (b : Fin r → ℝ) : Finset (Quad w) :=
+  univ.filter fun x => ¬ good Q t b x
+
+/-- Mask the target and all listed readings on the same set before
+applying the strict integer test. -/
+theorem reject (Q : ℤ) (t : Fin r → Term w) (b : Fin r → ℝ)
+    (f : Quad w → ℤ) (size : ∑ x, |f x| < Q)
+    (kill : ∀ j, ∑ x, f x * read (t j) x = 0)
+    (off : ∀ x ∈ errors Q t b, f x = 0) : ∑ x, f x * target x = 0 := by
+  let cut (X : Quad w → ℤ) (x : Quad w) := if x ∈ errors Q t b then 0 else X x
+  have same (X : Quad w → ℤ) : (∑ x, f x * X x) = ∑ x, f x * cut X x := by
+    apply sum_congr rfl
+    intro x _
+    by_cases hx : x ∈ errors Q t b
+    · rw [off x hx,zero_mul,zero_mul]
+    · simp [cut,hx]
+  rw [same]
+  refine detect (cut target) (fun j => cut (read (t j))) f b Q ?_ size
+    (fun j => (same _).symm.trans (kill j)) ?_
+  · intro x
+    simp only [cut,target]
+    split_ifs <;> norm_num
+  · intro x
+    by_cases hx : x ∈ errors Q t b
+    · refine ⟨0,?_⟩
+      have hQ : (0:ℝ) < Q := by
+        exact_mod_cast (lt_of_le_of_lt (sum_nonneg fun _ _ => abs_nonneg _) size)
+      simp only [cut,hx,ite_true,Int.cast_zero,mul_zero,sum_const_zero,sub_zero,abs_zero]
+      positivity
+    · have yes : good Q t b x := by simpa [errors] using hx
+      simpa only [cut,hx,ite_false,good] using yes
+
+theorem many (hw : 0 < w) (tests : Tests C D w) (plan : Toom.Plan s m)
+    (eq : 2^w = k*n) (t : Fin r → Term w) (ht : ∀ j, Toom.Fits (t j) s)
+    (E : Finset (Quad w)) (bound : (r*m+E.card)*(k*2) ≤ 2^(w/D))
+    (Q : ℤ) (large : 2^(C*w) * ((n:ℤ)*2^(w-1))^2 < Q)
+    (b : Fin r → ℝ) (S : Finset (Pair w))
+    (cover : ∀ x ∈ errors Q t b \ E, x.1 ∈ S ∨ x.2 ∈ S) :
+    k*2^w < 2*S.card := by
+  by_contra! small
+  obtain ⟨f,_,kill,off,size,ne⟩ := survive hw tests plan eq t ht E bound S small
+  refine ne (reject Q t b f (size.trans_lt large) kill ?_)
+  intro x hx
+  by_cases e : x ∈ E
+  · exact off x (Or.inl e)
+  · exact off x (Or.inr (cover x (mem_sdiff.mpr ⟨hx,e⟩)))
+
+theorem matching_plan (hw : 0 < w) (tests : Tests C D w) (plan : Toom.Plan s m)
+    (eq : 2^w = k*n) (t : Fin r → Term w) (ht : ∀ j, Toom.Fits (t j) s)
+    (E : Finset (Quad w)) (bound : (r*m+E.card)*(k*2) ≤ 2^(w/D))
+    (Q : ℤ) (large : 2^(C*w) * ((n:ℤ)*2^(w-1))^2 < Q)
+    (b : Fin r → ℝ) :
+    ∃ M : Finset (Quad w), M ⊆ errors Q t b \ E ∧ k*2^w < 2*M.card ∧
+      Set.InjOn Prod.fst (M : Set (Quad w)) ∧ Set.InjOn Prod.snd (M : Set (Quad w)) :=
+  hall _ _ (many hw tests plan eq t ht E bound Q large b)
+
+theorem enough (hw : 0 < w) (eq : 2^w = k*n) (C : ℕ) :
+    (2:ℤ)^(C*w) * ((n:ℤ)*2^(w-1))^2 < 2^((C+4)*w) := by
+  have hk : 0 < k := Nat.pos_of_mul_pos_right (eq ▸ (show 0 < (2:ℕ)^w by positivity) : 0 < k*n)
+  have hn : n ≤ 2^w := by rw [eq]; exact Nat.le_mul_of_pos_left _ hk
+  have cut : (2:ℤ)^(w-1) < 2^w := pow_lt_pow_right₀ (by norm_num) (by omega)
+  have lt : (n:ℤ)*2^(w-1) < 2^w*2^w :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by exact_mod_cast hn) (by positivity))
+      (mul_lt_mul_of_pos_left cut (by positivity))
+  calc
+    _ < (2:ℤ)^(C*w) * (2^w*2^w)^2 :=
+      mul_lt_mul_of_pos_left (pow_lt_pow_left₀ lt (by positivity) (by decide)) (by positivity)
+    _ = 2^((C+4)*w) := by rw [← pow_add,← pow_mul,← pow_add]; congr 1; ring
+
+/-- The conventional dyadic modulus and no additional deletions. -/
+theorem matching (hw : 0 < w) (tests : Tests C D w) (plan : Toom.Plan s m)
+    (eq : 2^w = k*n) (t : Fin r → Term w) (ht : ∀ j, (t j).Small B)
+    (hs : B*w ≤ s) (bound : r*m*(k*2) ≤ 2^(w/D)) (b : Fin r → ℝ) :
+    ∃ M : Finset (Quad w), M ⊆ errors (2^((C+4)*w)) t b ∧ k*2^w < 2*M.card ∧
+      Set.InjOn Prod.fst (M : Set (Quad w)) ∧ Set.InjOn Prod.snd (M : Set (Quad w)) := by
+  simpa only [sdiff_empty] using matching_plan hw tests plan eq t
+    (fun j => (Toom.fits (ht j)).mono hs) ∅ (by simpa using bound) _ (enough hw eq C) b
+
+/-- Permit tolerance W⁻¹ against the unchanged modulus Q. -/
+def errorsAt (Q W : ℤ) (t : Fin r → Term w) (b : Fin r → ℝ) : Finset (Quad w) :=
+  univ.filter fun x => ¬ ∃ z : ℤ, |(target x:ℝ) - ∑ j, b j * (read (t j) x:ℝ) -
+    (Q:ℝ) * (z:ℝ)| ≤ (W:ℝ)⁻¹
+
+theorem keep_modulus (Q W : ℤ) (h : W ∣ Q) (t : Fin r → Term w) (b : Fin r → ℝ) :
+    errors W t b ⊆ errorsAt Q W t b := by
+  obtain ⟨d,rfl⟩ := h
+  intro x hx
+  obtain ⟨u,no⟩ := mem_filter.mp hx
+  refine mem_filter.mpr ⟨u,?_⟩
+  rintro ⟨z,hz⟩
+  refine no ⟨d*z,?_⟩
+  simpa only [Int.cast_mul,mul_assoc] using hz
+
+def denominator (C w n : ℕ) : ℤ := 2 * (2^(C*w) * ((n:ℤ)*2^(w-1))^2)
+
+/-- The improved tolerance is the original inverse modulus times 2 k². -/
+theorem factor (hw : 0 < w) (eq : 2^w = k*n) (C : ℕ) :
+    (2:ℤ)^((C+4)*w) = denominator C w n * (2*(k:ℤ)^2) := by
+  have u : (2:ℤ)^w = (k:ℤ)*n := by exact_mod_cast eq
+  have v : (2:ℤ)^w = 2*2^(w-1) := by rw [← pow_succ',Nat.sub_add_cancel hw]
+  calc
+    _ = (2:ℤ)^(C*w) * ((2:ℤ)^w)^2 * ((2:ℤ)^w)^2 := by
+      rw [← pow_mul,← pow_add,← pow_add]
+      congr 1
+      ring
+    _ = (2:ℤ)^(C*w) * ((k:ℤ)*n)^2 * (2*2^(w-1))^2 := by
+      exact congrArg₂ (fun x y : ℤ => 2^(C*w)*x^2*y^2) u v
+    _ = _ := by unfold denominator; ring
+
+theorem stronger (hw : 0 < w) (tests : Tests C D w) (plan : Toom.Plan s m)
+    (eq : 2^w = k*n) (t : Fin r → Term w) (ht : ∀ j, Toom.Fits (t j) s)
+    (E : Finset (Quad w)) (bound : (r*m+E.card)*(k*2) ≤ 2^(w/D)) (b : Fin r → ℝ) :
+    ∃ M : Finset (Quad w), M ⊆ errorsAt (2^((C+4)*w)) (denominator C w n) t b \ E ∧
+      k*2^w < 2*M.card ∧ Set.InjOn Prod.fst (M : Set (Quad w)) ∧
+      Set.InjOn Prod.snd (M : Set (Quad w)) := by
+  have hn : 0 < n := Nat.pos_of_mul_pos_left (eq ▸ (show 0 < (2:ℕ)^w by positivity) : 0 < k*n)
+  have big : 2^(C*w) * ((n:ℤ)*2^(w-1))^2 < denominator C w n := by
+    have : 0 < 2^(C*w) * ((n:ℤ)*2^(w-1))^2 := by positivity
+    unfold denominator
+    omega
+  obtain ⟨M,sub,card,u,v⟩ := matching_plan hw tests plan eq t ht E bound _ big b
+  have inc := keep_modulus (2^((C+4)*w)) (denominator C w n) ⟨2*(k:ℤ)^2,factor hw eq C⟩ t b
+  refine ⟨M,?_,card,u,v⟩
+  intro x hx
+  obtain ⟨bad,ok⟩ := mem_sdiff.mp (sub hx)
+  exact mem_sdiff.mpr ⟨inc bad,ok⟩
+
+theorem near {g : ℕ} (hw : 0 < w) (tests : Tests C D w) (eq : 2^w = k*n)
+    (t : Fin r → Term w) (ht : ∀ j, (t j).Small B) (hs : B*w ≤ 2^g)
+    (E : Finset (Quad w))
+    (bound : (r*2^(g+2*Nat.clog 2 g+32)+E.card)*(k*2) ≤ 2^(w/D)) (b : Fin r → ℝ) :
+    ∃ M : Finset (Quad w), M ⊆ errorsAt (2^((C+4)*w)) (denominator C w n) t b \ E ∧
+      k*2^w < 2*M.card ∧ Set.InjOn Prod.fst (M : Set (Quad w)) ∧
+      Set.InjOn Prod.snd (M : Set (Quad w)) := by
+  obtain ⟨m,p,le⟩ := Toom.near g
+  exact stronger hw tests p eq t (fun j => (Toom.fits (ht j)).mono hs) E
+    ((Nat.mul_le_mul_right _ (Nat.add_le_add (Nat.mul_le_mul_left r le) (le_refl E.card))).trans bound) b
+
+end PrimeOrb.ToomMatch
+end
+
+#print axioms PrimeOrb.ToomMatch.survive
+#print axioms PrimeOrb.ToomMatch.many
+#print axioms PrimeOrb.ToomMatch.matching_plan
+#print axioms PrimeOrb.ToomMatch.matching
+#print axioms PrimeOrb.ToomMatch.factor
+#print axioms PrimeOrb.ToomMatch.stronger
+#print axioms PrimeOrb.ToomMatch.near
+

@@ -1,0 +1,47 @@
+import PrimeOrbPainted29
+/-! Reachability checks over both declaration types and values in the
+combined Lean environment. Each root starts with its own visited set. -/
+open Lean
+set_option maxHeartbeats 280000000 in
+run_cmd do
+  let forbidden : List Name := [
+    `sorryAx, `OrbArithmetic.price_pair, `OrbArithmetic.price_exists,
+    `FieldTarget.OrbMatrixInput.matrix_obstruction, `FieldTarget.OrbPriceInput.local_product,
+    `FieldTarget.RootedPrice.obstruction, `PrimeOrb.Direct.pair,
+    `PrimeOrb.Direct.separation, `FieldTarget.CylinderTest.fit]
+  let watch := [`OAI.NumberTheory.Transcendence.Tensor.Diagonal.Crossing.Term.width,
+    `FieldTarget.AxisTables.capacity,`FieldTarget.CylinderTest.read_bound]
+  let cases : Array (Name × List Name) := #[
+    (``PrimeOrb.Knot.recover,[``PrimeOrb.Knot.isolated,``PrimeOrb.Knot.area_sum,``PrimeOrb.Knot.expand]),
+    (``PrimeOrb.Knot.eventual,[``PrimeOrb.Knot.stable,``PrimeOrb.Knot.locate,``PrimeOrb.Knot.transfer,``PrimeOrb.KnotTail.tail]),
+    (``PrimeOrb.Knot.examples,[``PrimeOrb.Knot.all_primes,``PrimeOrb.Knot.weights,``PrimeOrb.Knot.label59]),
+    (``PrimeOrb.Knot.center_positive,[``PrimeOrb.Knot.all_primes,``PrimeOrb.Knot.prime_label]),
+    (``PrimeOrb.Knot.positive_iff,[``PrimeOrb.Knot.area_sum,``PrimeOrb.Knot.kernel_pos]),
+    (``PrimeOrb.Knot.mixed,[``FieldTarget.Spire.Second.jet_mul,``PrimeOrb.Knot.oriented])]
+  let env := (← getEnv).toKernelEnv
+  for (root,required) in cases do
+    let mut seen : Std.HashSet Name := {}
+    seen := seen.insert root
+    let mut todo := #[root]
+    let mut i := 0
+    while i < todo.size do
+      let n := todo[i]!
+      i := i + 1
+      let some ci := env.find? n | throwError "Missing declaration {n}"
+      for dep in ci.getUsedConstantsAsSet do
+        unless seen.contains dep do
+          seen := seen.insert dep
+          todo := todo.push dep
+    for n in forbidden do
+      if seen.contains n then throwError "Forbidden dependency {n}"
+    for n in required do
+      unless seen.contains n do throwError "Missing expected dependency {n}"
+    logInfo m!"{root} including root {seen.size}, missing 0, excluded {forbidden.length}, required {required.length}, observed {watch.filter (fun n => seen.contains n)}"
+
+#print axioms PrimeOrb.Knot.recover
+#print axioms PrimeOrb.Knot.eventual
+#print axioms PrimeOrb.Knot.center_positive
+#print axioms PrimeOrb.Knot.examples
+#print axioms PrimeOrb.Knot.positive_iff
+#print axioms PrimeOrb.Knot.mixed
+

@@ -1,0 +1,93 @@
+name: Prime Orb paper
+on:
+  push:
+    branches: [main, research/prime-orb]
+    paths:
+      - '.github/workflows/prime-orb-paper.yml'
+      - 'docs/preprints/2026-12-30/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PAPER: docs/preprints/2026-12-30
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  records:
+    name: Archives and historical comparisons
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Check the saved kernel reports and comparison graphs
+        run: python3 -B "$PAPER/Check.py" --history
+
+  calculations:
+    name: Main calculations and both prime lists
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/preprints/2026-12-30
+      - name: Run all 22 calculations
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install --only-binary=:all: -r "$PAPER/requirements.txt"
+          "$RUNNER_TEMP/env/bin/python" -B "$PAPER/Check.py" --full
+
+  earlier:
+    name: Earlier manuscripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/preprints/2026-12-30
+      - name: Run the ten checks for the earlier manuscripts
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install --only-binary=:all: -r "$PAPER/requirements.txt"
+          "$RUNNER_TEMP/env/bin/python" -B "$PAPER/Check.py" --earlier
+
+  typeset:
+    name: Typeset the single submission ZIP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/preprints/2026-12-30
+      - name: Verify the archive before typesetting
+        run: python3 -B "$PAPER/Check.py" --only-hashes
+      - name: Install the TeX packages
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends -y texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils
+      - name: Build without shell escape and check the final references
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/article"
+          unzip -q "$PAPER/ThePrimeOrb-Source.zip" -d "$RUNNER_TEMP/article"
+          cd "$RUNNER_TEMP/article"
+          for pass in 1 2 3; do
+            pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error ThePrimeOrb.tex > "pass-$pass.log" || { tail -80 "pass-$pass.log"; exit 1; }
+          done
+          if grep -Ei 'undefined (references|citations)|multiply defined|Rerun to get|Missing character|destination with the same identifier' ThePrimeOrb.log; then exit 1; fi
+          pdfinfo ThePrimeOrb.pdf
+          pdftotext ThePrimeOrb.pdf article.txt
+          grep -Fq 'The Prime Orb' article.txt
+          grep -Fq 'Earlier manuscripts' article.txt
+          grep -Fq 'Dottie point' article.txt
+          echo "The source ZIP compiled in three passes."

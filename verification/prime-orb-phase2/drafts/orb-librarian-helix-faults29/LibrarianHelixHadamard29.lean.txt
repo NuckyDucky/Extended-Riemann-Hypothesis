@@ -1,0 +1,100 @@
+import LibrarianHelixExtreme29
+
+noncomputable section
+namespace FieldTarget.CylinderThesis.Ellipse.Corners.Census.Faults29
+open Finset
+variable {q : ℕ}
+
+theorem incidence_of_visible (hq : 2 ≤ q) {p : Fin (4*q) → Fin (2*(4*q-1)) → ℕ}
+    (h : Visible 6 q p) : HadamardIncidence q := by
+  by_contra hn
+  have hle : 2*(4*q-1) ≤ 2*(4*q-1)-1 := by
+    apply reduce_clean h
+    intro A J _ _ _ hm G hg
+    rw [Fintype.card_fin] at hm ⊢
+    by_cases ha : 1 < Fintype.card A
+    · have hb := binary_bound (by omega : 0 < q) hm hg ha
+      by_contra! hgt
+      exact hn (extreme_incidence hq (by omega) (by omega) hg)
+    · omega
+  omega
+
+def side (H : Fin (4*q-1) → Finset (Fin (4*q))) (x : Fin (4*q-1) × Bool) :=
+  if x.2 then H x.1 else (H x.1)ᶜ
+
+theorem side_gap {H : Fin (4*q-1) → Finset (Fin (4*q))}
+    (size : ∀ i, (H i).card = 2*q) (meet : ∀ i j, i ≠ j → (H i ∩ H j).card = q)
+    (x y : Fin (4*q-1) × Bool) (hne : x ≠ y) :
+    q ≤ (side H x \ side H y).card := by
+  have h₁ (i j) (h : i ≠ j) : q ≤ (H i \ H j).card := by
+    have eq := card_sdiff_add_card_inter (H i) (H j)
+    rw [size,meet i j h] at eq
+    omega
+  have h₂ (i j) : q ≤ (H i \ (H j)ᶜ).card := by
+    have he : H i \ (H j)ᶜ = H i ∩ H j := by ext a; simp
+    rw [he]
+    by_cases hij : i = j
+    · rw [hij,inter_self,size]; omega
+    · exact (meet i j hij).ge
+  have h₃ (i j) : q ≤ ((H i)ᶜ \ H j).card := by
+    have hu := h₂ j i
+    have ha := card_sdiff_add_card_inter (H j) (H i)ᶜ
+    have hb := card_sdiff_add_card_inter (H i)ᶜ (H j)
+    rw [inter_comm,size] at ha
+    rw [card_compl,Fintype.card_fin,size] at hb
+    omega
+  obtain ⟨i,a⟩ := x
+  obtain ⟨j,b⟩ := y
+  cases a <;> cases b
+  · change q ≤ ((H i)ᶜ \ (H j)ᶜ).card
+    have he : (H i)ᶜ \ (H j)ᶜ = H j \ H i := by ext z; simp [and_comm]
+    rw [he]
+    exact h₁ j i (fun h => hne (by rw [h]))
+  · exact h₃ i j
+  · exact h₂ i j
+  · exact h₁ i j (fun h => hne (by rw [h]))
+
+theorem literal_extreme {ps : List ℕ} (hi : independent ps)
+    (hq : 2 ≤ q) (hd : ps.length = 2*(4*q-1)) (h : HadamardIncidence q) :
+    ∃ F : Fin ps.length → Finset (Fin (4*q)), Distance ps 6 q (binaryPlan F) := by
+  obtain ⟨H,size,meet⟩ := h
+  let e : Fin ps.length ≃ Fin (4*q-1) × Bool :=
+    Fintype.equivOfCardEq (by simp [hd,mul_comm])
+  let F (i : Fin ps.length) := side H (e i)
+  have gap : Directed q F :=
+    fun i j hij => side_gap size meet _ _ (fun he => hij (e.injective he))
+  have dense (l : Fin (4*q)) : 4 ≤ (switched (binaryPlan F l)).card := by
+    let S := switched (binaryPlan F l)
+    let pick (i : Fin (4*q-1)) := e.symm (i,decide (l ∈ H i))
+    have hp (i : Fin (4*q-1)) : pick i ∈ S := by
+      by_cases hh : l ∈ H i <;> simp [pick,S,binaryPlan,F,side,hh]
+    let g : Fin (4*q-1) → ↥S := fun i => ⟨_,hp i⟩
+    have hinj : Function.Injective g := by
+      intro i j he
+      have he' : pick i = pick j := congrArg Subtype.val he
+      exact congrArg Prod.fst (e.symm.injective he')
+    have hh := Fintype.card_le_of_injective g hinj
+    rw [Fintype.card_fin,Fintype.card_coe] at hh
+    exact le_trans (by omega : 4 ≤ 4*q-1) hh
+  exact ⟨F,(dense_iff hi (by omega) F dense).mpr gap⟩
+
+theorem extremal_iff {ps : List ℕ} (hi : independent ps)
+    (hq : 2 ≤ q) (hd : ps.length = 2*(4*q-1)) :
+    (∃ p : Fin (4*q) → Fin ps.length → ℕ, Distance ps 6 q p) ↔
+    HadamardIncidence q := by
+  constructor
+  · rintro ⟨p,hp⟩
+    have hv : ∃ p : Fin (4*q) → Fin ps.length → ℕ, Visible 6 q p :=
+      ⟨p,necessary hi (by decide) hp⟩
+    rw [hd] at hv
+    obtain ⟨p',hp'⟩ := hv
+    exact incidence_of_visible hq hp'
+  · intro h
+    obtain ⟨F,hF⟩ := literal_extreme hi hq hd h
+    exact ⟨_,hF⟩
+
+#print axioms incidence_of_visible
+#print axioms side_gap
+#print axioms literal_extreme
+#print axioms extremal_iff
+end FieldTarget.CylinderThesis.Ellipse.Corners.Census.Faults29

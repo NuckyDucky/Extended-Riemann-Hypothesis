@@ -1,0 +1,720 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.91in,right=0.91in,top=0.85in,bottom=0.9in,headsep=19pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{microtype,xcolor,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D38}
+\definecolor{deep}{HTML}{0C4954}
+\definecolor{sea}{HTML}{087061}
+\definecolor{rust}{HTML}{AE4825}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{pale}{HTML}{FCF0E7}
+\definecolor{mute}{HTML}{4D646E}
+\definecolor{hair}{HTML}{A9C2C2}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | The price of one high band and sharp prime counts},
+pdfauthor={Prime Orb research notes},pdfsubject={Arithmetic comparison and Frobenius weights}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont #1}}
+\fancyhead[L]{\textcolor{deep}{\captext{THE PRIME ORB\quad /\quad PRIME COUNTS}}}
+\fancyhead[R]{\textcolor{mute}{\captext{RESEARCH NOTES\quad 28 DEC 2026}}}
+\fancyfoot[L]{\textcolor{mute}{\footnotesize\sffamily The price of one high band and sharp prime counts}}
+\fancyfoot[R]{\textcolor{deep}{\sffamily\bfseries\thepage}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.4pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\baselinestretch}{1.045}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{K/\mathbb Q}
+\newcommand{\G}{\mathcal G}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\markeq}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-16pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\hdr}[3]{\pdfbookmark[1]{#3}{pg#1}{\captext{\textcolor{rust}{#1\quad /\quad #2}}}\par\vspace{1pt}{\color{deep}\fontsize{24}{27}\selectfont\bfseries #3\par}\vspace{2pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.4}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\byline}[1]{\par{\color{mute}\sffamily\small #1\par}}
+\newcommand{\file}[1]{{\color{sea}\ttfamily\small #1}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.4}{11.5}\selectfont\sffamily\raggedright\color{mute}#1\par}}
+\newcommand{\pill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{mist}{\color{sea}\captext{#1}}\endgroup}}
+\newcommand{\warnpill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{pale}{\color{rust}\captext{#1}}\endgroup}}
+\newcommand{\refliu}[2]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=#1}{#2}}
+\newcommand{\refscott}[2]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=#1}{#2}}
+\newcommand{\reflong}[2]{\href{https://hexagonmath.org/pdf/2612.04369v1\#page=#1}{#2}}
+\newcommand{\refdia}[2]{\href{https://hexagonmath.org/pdf/2612.03769v1\#page=#1}{#2}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\mass}{\mathcal M}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\ee}{\mathcal E}
+\newcommand{\pr}{\mathbf P}
+\newcommand{\expect}{\mathbf E}
+\newcommand{\fS}{\mathcal S}
+\newcommand{\im}{\mathop{\rm im}}
+\newcommand{\group}{G}
+\newcommand{\ft}{\mathcal F}
+\newcommand{\core}{L^\circ}
+\newcommand{\Real}{\mathbb R}
+\raggedbottom
+\begin{document}\color{ink}
+
+\pdfbookmark[1]{Results}{results}
+{\sffamily\bfseries\color{rust}\small NICK SCOTT'S PRIME ORB\quad /\quad RESEARCH SUPPLEMENT}\par
+\vspace{6pt}
+{\fontsize{32}{35}\selectfont\bfseries\color{deep}The price of one high band\\[1pt]and sharp prime counts\par}
+\vspace{4pt}
+{\fontsize{14}{18}\selectfont A high band can pay for the separate contributions at 277 and 139. Its logarithmic length controls the price. A second application of the same interpolation argument gives an estimate on every prime interval.\par}
+
+\subh{The price of the receiver}
+Fix a finite Galois extension $\K$ of degree $d$, a project digit prime, regular scale parameters $(J,c)$ and admissibility constant $C$. Let $r$ count the distinct conjugates of the measured element $g$. The original excess on $H$ eventually gives one receiver for the admissible tuple. Each deterministic readout at the same final site satisfies
+\markeq{\G(f)\le m^{-\alpha}\qquad\text{for any fixed }\quad 0<\alpha<r c^2/d .}
+Here $\G$ is the additional tensor price per lane. The installation precedes the choice of $f$. The statement includes the transformed contributions before addition, the pair of totals and the first total on its own. A smaller surplus also works. For any fixed price target, the width allowance needs just a fixed additive margin.
+
+\subh{The count of rational primes}
+Let $D$ be a union of conjugacy classes in $G=\operatorname{Gal}(\K)$. Let $N_D[X,Y)$ count unramified rational primes $X\le p<Y$ whose arithmetic Frobenius is in $D$. There exist a constant $A\ge1$ and an integer $M\ge100$, depending only on the field, such that for all $D$ and all real $2\le X\le Y$,
+\markeq{\left|N_D[X,Y)-\frac{|D|}{d}\int_X^Y\frac{dv}{\log v}\right|
+\le A|D|\sqrt Y\,(\log Y)^{M-1}.}
+The exponent and constant are existential. The error can exceed the main term on short intervals. The proof also gives a bound for $p\le Y$ and a comparison with the actual unramified count.
+
+\subh{What the two results share}
+Both arguments use the historical tensor prices and arithmetic transfer. The class-size improvement uses qualitative Hecke estimates. The prime-count proof uses the digit construction and the general band estimate. Neither derivation needs the final cylinder contradiction or the downstream theorem about zeros.
+
+\record{Part I gives the quantitative receiver. Part II removes the exceptional set, both smooth cutoffs and the restriction on interval length. The last page records the verification. The accompanying \file{Prime-Orb-Arithmetic.pdf} gives the original construction.}
+\clearpage
+\hdr{01}{PART I\quad / \quad PRIME EXCESS}{The arithmetic before the two sums}
+Nick's last-mask rule acts on individual contributions. In a block of 81 addresses the index is $k=u+27a$, $0\le u<27$ and $a=0,1,2$. The final mask is zero precisely for $a=0$. The second cylinder can reverse the sign using that decision alone.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=Stealth]
+\foreach \x/\n/\sign/\col in {0/5/-/rust,3.3/32/+/sea,6.6/59/+/sea}{
+ \draw[hair,fill=mist,rounded corners=2pt] (\x,0) rectangle (\x+2.85,1.95);
+ \node[deep] at (\x+1.42,1.55) {$k=\n$};
+ \node[deep] at (\x+1.42,.99) {$+\,w_{\n}$};
+ \node[\col] at (\x+1.42,.41) {$\sign\,w_{\n}$};
+}
+\draw[deep,->] (9.8,.99)--(10.85,.99);
+\draw[rust,->] (9.8,.41)--(10.85,.41);
+\node[deep,anchor=west] at (11,.99) {277\quad usual display};
+\node[rust,anchor=west] at (11,.41) {139\quad signed display};
+\node[anchor=west,deep] at (11,1.55) {\textbf{Sign before addition}};
+\end{tikzpicture}
+\end{center}
+\byline{One triple at $u=5$. The entries show the sign applied to the measured weight before its display vector is added. Only address 5 has final mask zero. All 27 triples use this rule.}
+
+\subh{The original input}
+Let $a_g(p)$ be the total normalized place weight at arithmetic Frobenius $g$. For a project digit prime $Q$ over $q$ put $h=\log q$. Use $m=b^J=q^v$, $X_0=m^2b^{100}$, and the regular trimmed core $\core$ of a fundamental band $L$. The hypothesis for direction $g$ is
+\markeq{\forall u\in H,\qquad
+ \sum_{p:\,up/X_0\in\core}a_{g^{-1}}(p)\frac{(p-1)\log p}{p^2}
+ \ \ge\ \frac hd+\frac bm.}
+We retain the inverse in the hypothesis. Let $T=\log m$ and $\ell=|\log H|$, the sum of the logarithmic component lengths. The band $H\subset[1/b,b]$ has at least $cT$ components, each of logarithmic length at least $c$. Their interiors are disjoint, giving
+\[
+                 c^2 T\le\ell\le 2\log b,\qquad c^2J\le 2 .
+\]
+The Hecke route to the receiver needs no extra lower cutoff on the digit prime. The signed comparison and Part II use $q\ge10^6$. Throughout, $d$ denotes the field degree, separate from the depth of the cylinder display.
+
+\subh{What is being priced}
+On $n>0$ lanes add lows $a$ to the input view $V$, then copy $f$ to the final site. For the compatible input and reduction prices $H_0,J_0$ this gives
+\[
+ \G(f)=\frac{J_0.\mathrm{center}(V^{\rm lows}\vee\mathrm{copy}(f))
+       -H_0.\mathrm{center}(V)-\mathrm{charge}(a)}{n}.
+\]
+This measures the tensor price. It gives no runtime or storage estimate.
+\record{See \refscott{39}{Scott, \S7.5.2} for the arithmetic comparison. Definitions and normalization in \file{OrbCylinders}, \file{OrbJoint}, \file{OrbDirect} and \file{RateLength}.}
+\clearpage
+\hdr{02}{THE RECEIVER}{One coefficient identifies the answer}
+For an admissible lane, bound the algebraic width by $m h/d+E$ with $E\ge0$. The full admissibility condition allows $E=C\sqrt T$. Let $N_0$ count the entire finite set of algebraic integers in the admissible width box, including nodes that a particular input never uses. The target length depends on $N_0$.
+
+\subh{Keep the nodes until the question is chosen}
+At a characteristic-zero embedding let $S$ be the finite set of distinguishable values. For $x\in S$ write $L_x$ for its Lagrange basis polynomial. Give each desired answer an integer label and write $f(x)$ for the label at $x$. For $k\ge0$ use
+\[
+ P_{j,k}(U)=\sum_{\substack{x\in S\\ f(x)=j}}(x-U)^k L_x(U)^{k+1}.
+\]
+At $z\in S$ the terms with $x\ne z$ have a factor $Y^{k+1}$ after $U=z-Y$. If $x=z$, the remaining factor multiplying $Y^k$ has constant coefficient one. Thus
+\markeq{[Y^r]P_{j,k}(z-Y)=\ind_{\{r=k,\ f(z)=j\}}\qquad (0\le r\le k).}
+An upper bound for the degree is $|S|(k+1)$. The coefficient identity is applied lane by lane, then the final answer can depend on the whole tuple. This adapts the characteristic-zero coefficient calculation in \refliu{75}{Liu, Lemma 10.5}.
+
+\subh{Where the cost goes}
+The terminal sensor uses a small right parameter $b_*$ and left intercept $a_*=b_*e^{-t}/N_0$. The entire width box therefore enters the logarithmic length needed before the final reading. For width bound $H_*$ the construction requests a backed band of logarithmic length greater than
+\[
+                      d\bigl(H_*+2(\log N_0+2t)\bigr).
+\]
+A band is backed if each point, with a common positive log buffer, has an installed sensor whose value is at least the required multiple of its argument. Its new contribution comes from split places below the original core. Pages 4--5 give the first band and the extension to this finite target.
+
+\subh{The two characteristics stay in the observations}
+The labels can describe the actual 277 and 139 contributions. The coefficient extraction uses the characteristic-zero field and the given reduction at $q$. It needs no additional prime chosen to exceed the size of the answer set. The installation fixes all sensors before the labels are requested.
+
+\record{See \file{OrbJet.lean}, \file{OrbWire.lean}, \file{OrbTerminal.lean} and \file{OrbAccess.lean}. The main paper gives the price formula and the admissible terminal choices.}
+\clearpage
+\hdr{03}{THE FIRST INTERVALS}{Keep the full occupied length}
+Write $s$ for the scale data. For a chosen surplus numerator $F$ form the log set
+\[
+ S_F=\left\{z:\ e^z\le b/X_0,\quad
+ \sum_{p:\,e^zp\in\core}a_{g^{-1}}(p)\frac{(p-1)\log p}{p^2}
+            \ge h/d+F/m\right\}.
+\]
+A high point certifies a neighborhood because the low sensor can keep the places selected at that point. With low precision $m^{-j}$ put $D_0=(3(C+j)+1)T$. The available outer radius is $e^{-2D_0}$, the inner radius is $\rho=e^{-2D_0}/1000$, and the cell width is $\delta=\rho/2$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.28cm,y=1cm,>=Stealth,font=\sffamily\small]
+\foreach \k in {0,...,10}{\draw[hair] (\k,.46)--(\k,1.06);}
+\foreach \k/\x in {0/.28,1/1.88,3/3.61,6/6.82,7/7.07,9/9.77}{
+  \fill[mist] (\k,.53) rectangle (\k+1,.99);
+  \draw[sea,line width=1.4pt] (\k,.53)--(\k+1,.53);
+  \fill[rust] (\x,.77) circle[radius=2.2pt];
+}
+\draw[deep,->] (-.16,.35)--(10.49,.35) node[right] {$z$};
+\draw[rust,|<->|] (6.82-1,1.30)--(6.82+1,1.30);
+\node[rust] at (6.82,1.6) {within one point's inner radius};
+\draw[deep,|<->|] (0,1.30)--(1,1.30) node[midway,above] {$\delta$};
+\node[anchor=west,deep] at (.01,-.05) {one selected point per occupied cell};
+\node[anchor=west,deep] at (6.05,-.05) {two nearby points};
+\end{tikzpicture}
+\end{center}
+\byline{Log coordinate $z=\log(u/X_0)$. Dots are selected high points. Green lines are the retained cells. Close points on opposite sides of a boundary can pay for two different cells.}
+
+\subh{Choose cells before enlarging them}
+For a target length $L_0>0$ suppose $|S_F|\ge L_0$. Assign each $z\in S_F$ the integer $\lfloor z/\delta\rfloor$. There are at least $\lceil L_0/\delta\rceil$ occupied cells, since fewer cells could not cover the stated outer measure. Select exactly that many, keeping one high point per cell. This works for an unbounded set, including one of infinite measure.
+
+Close the selected cells and exponentiate. Their interiors remain disjoint, so the logarithmic length of their union is $\delta\lceil L_0/\delta\rceil\ge L_0$. Each point of a closed cell is within $\delta$ of its chosen point in the logarithmic coordinate. Another log displacement of at most $\delta$ stays inside the inner radius. The installed sensor therefore backs the entire closed cell with a common positive buffer.
+
+\subh{What changes}
+The earlier separated-points proof covered the high set with intervals four times the length it could retain. Here the area requirement falls from $4L_0$ to $L_0$ for the same retained length. The finer grid doubles the nominal cell count, which adds at most $\log 2$ to the logarithmic reserve.
+
+\record{See \file{RateCells.lean}, \file{RateBack.lean} and \file{ArcCenter.lean}. The last file proves the price bound without requiring separation of the chosen points.}
+\clearpage
+\hdr{04}{PRICE OF THE STRIPS}{Pay once for each peak}
+For a family of tents with peaks bounded by $p_i$ and left endpoints $a_i$, lower all active tents together. Once the lowering level reaches $p_i$, tent $i$ no longer contributes. If the previous charge is $U$ and the available margin above the width is $r\ge1$, the total price increment satisfies
+\markeq{\Delta\le (\max_i p_i)U+4e^{1-r}\sum_i p_i/a_i.}
+For the first family assume $\tau\ge0$. Here $p_i/a_i\le2$, and the old-charge term is at most $nb^{-39}$. There are $\lceil L_0/\delta\rceil$ cells per lane. Put $r=1+\tau+\log(8(L_0/\delta+1))$. If $F\ge E+r$, their joint price increment per lane is at most $b^{-39}+e^{-\tau}$.
+
+\subh{The next interval}
+At step $i=0,1,\ldots$ let $\lambda_i=e^{-i}$, $a_*=e^{-4d}\lambda_i b_*/32$ and use a tent of slope $1/8+\lambda_i/8$ on the rising side. It backs the added interval $[e^{-4d}b_*, b_*]$. The parameter $b_*>0$ can be chosen after the current charge is known and below all earlier intervals. Choose it small enough to make $b_* U\le n e^{-\tau}\lambda_i/8$.
+
+For each new tent the peak bound is $b_*$. Using the same price inequality with
+\[
+ r_i=4d+11+2i+\tau
+\]
+gives $4e^{1-r_i}b_*/a_*=128e^{-10}e^{-\tau}\lambda_i\le e^{-\tau}\lambda_i/8$. Including the old charge, the price per lane is at most $e^{-\tau}\lambda_i/4$. The sum over all steps is at most $e^{-\tau}/2$.
+
+\subh{Why this continues to work}
+At sufficiently small dilations the original core supplies at least $h/d-1/m$ and the split prime contribution from a backed band of length $L_i$ is at least $L_i/d-1$. After scaling the first term by $m$, we need $L_i/d\ge E+r_i+2$. Thus we may begin at
+\markeq{L_0=d(E+4d+13+\tau).}
+At every step the available length divided by $d$ grows by four. The required margin grows by two. After $j$ extensions the backed length is at least $L_0+4dj$. This exceeds the target on page 3 for some finite $j$, however large the finite box. At a later step the prime $p$ rescales the earlier tent by $W(px)/p$. Its slope still exceeds the new slope. In the last step the backed slope is at least $1/8$, while the terminal sensor needs only $1/100$.
+
+\record{Price in \file{OrbVariablePeak.lean}. Extension in \file{RateStrip.lean} and \file{RateSupply.lean}. The fixed-core lower estimate is obtained separately in \file{OrbSignedCore.lean}.}
+\clearpage
+\hdr{05}{THE RATE}{Put the actual length into the bill}
+Use $j=1$ and $t=m$. The original surplus gives $|S_b|\ge\ell$ simply by translation of $\log H$ by $-\log X_0$. Set
+\[
+ \tau=\ell/d-E-4d-13 .
+\]
+When $\tau\ge0$, the requested length is exactly $\ell$. At precision $j=1$ a ready scale has $m\ge\max(100,16h+100)$ and $b\ge\max(12(h+8),(3(C+1)+1)T)$. The inequality $F\ge E+1+\tau+\log(8(\ell/\delta+1))$ follows from
+\markeq{F\ge\ell/d+\log(16000(\ell+1))+2(3(C+1)+1)T.}
+For the original excess $F=b$. Since $\ell\le 2\log b$ and $T=J\log b$ with $J$ fixed, this condition holds eventually. The finite theorem also accepts any $F$ meeting the displayed inequality at a ready scale.
+
+\subh{The whole price}
+The low readings, old charge, first cells, added strips and terminal readout give
+\[
+ \G(f)\le m^{-1}+b^{-39}+\tfrac32e^{-\tau}
+             +(5+\tfrac1{50})e^{-m}.
+\]
+Since $\tau\le2\log b\le\log m$, the first, second and final exponential factors are each at most $e^{-\tau}$. Hence
+\markeq{\G(f)\le 9\exp\!\left(E+4d+13-\frac{\ell}{d}\right).}
+For $E=C\sqrt T$, any fixed $0<\alpha<c^2/d$ gives $\tau\ge\alpha T+\log9$ eventually. The price falls below $m^{-\alpha}$.
+
+\subh{What the same installed data can answer}
+The bound holds for all $n>0$, all admissible inputs, every compatible characteristic-zero price satisfying the product formula, and every compatible reduction price. A joint transcript is one permitted answer if the lane tuple determines it. The two terminal choices may depend on the entire tuple. A literal tail is retained.
+
+Using the historical word lower bound, the first reading keeps the contribution of 54 bits per full 81-address block, subject to the same additive loss. The paired totals identify all 81 bits. The pre-sum array determines the pair, so both are charged exactly the full word's gain. The upper price comes from the actual excess, before using the contradiction.
+
+\record{Finite statement in \file{RatePower.lean}, \file{length\_install}. The uniform \file{power\_receiver}, \file{power\_joint} and \file{RateAccess.lean} give the rate and its application.}
+\clearpage
+\hdr{06}{THE ORIGINAL BAND}{How the earlier intervals help}
+The fine grid on page 4 works for an arbitrary set of high points. On $\log H-\log X_0$ every point of a whole interval is high. We can spend that information and remove the growing grid cost from the required prime surplus.
+
+\subh{Order the pieces from right to left}
+Divide each interval of length $w$ into $\lfloor w/c\rfloor$ equal parts, including the remainder in that division. Write the ordered parts as $[s_i,s_i+w_i]$, $i=0,\ldots,N-1$. Then $c\le w_i\le2c$, $\sum_i w_i=\ell$ and $s_j-s_i\ge(i-j)c$ for $j\le i$. Remove from each end the distance
+\[
+ \delta_i=\frac{A_0}{(i+1)(i+2)},\qquad A_0=\min(1/4,c/8).
+\]
+The sum of all removals is at most one by telescoping. Each retained interval $[l_i,r_i]$ has length at least $c/2$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\sffamily\small]
+\draw[->,deep] (-.15,0)--(15,0) node[below left] {$\log x$};
+\foreach \a/\b/\idx in {0/2.05/i,2.35/4.46/{i-1},4.7/6.6/{\cdots},7.46/9.58/j,9.92/12.1/1,12.15/14.4/0}{
+ \draw[hair,line width=4pt] (\a,.38)--(\b,.38);
+ \draw[sea,line width=4pt] (\a+.15,.38)--(\b-.15,.38);
+ \node[deep] at ({.5*(\a+\b)},.82) {$\idx$};
+}
+\draw[rust,line width=4pt] (7.61,.38)--(8.48,.38);
+\draw[->,rust,thick] (1.00,1.03) to[out=35,in=145] node[midway,above]{multiply by $p$} (8.1,1.03);
+\end{tikzpicture}
+\end{center}
+\byline{Increasing log coordinate to the right. Green intervals retain a common positive buffer after sampling. The orange segment has length $c/2$. The trims and the gaps are schematic.}
+
+\subh{Use density on just one fixed interval}
+Let $\kappa=c/(4d)$. At sufficiently small dilations the split-prime weight of $[1,e^{c/2}]$ is at least $\kappa$. Choose $D\ge2$ so this holds whenever the log dilation is at most $2c-Dc$. For $j<\lfloor i/D\rfloor$ we have $i-j\ge D$. For $\log x$ in the whole $i$th part,
+\[
+ \log(x/e^{l_j})\le 2c-Dc .
+\]
+So $\log(xp)$ falls in $[l_j,l_j+c/2]$ for a prime set of weight at least $\kappa$. Distinct $j$ give disjoint prime sets. The available extra weight is at least $\kappa\lfloor i/D\rfloor$.
+\record{See \file{LayerPartition}, \file{LayerBand}, \file{LayerSplit} and \file{LayerCredit}. The small dilation cutoff depends only on the field and $c$. No rate for the fixed-band limit is needed.}
+\clearpage
+\hdr{07}{THE PRICE AT ONE LEVEL}{Lower all the sensors together}
+We need a single comparison in which the older intervals remain readable. Installing new sensors one at a time would require controlling the charge afresh at each step.
+
+\subh{Keep a strict gap after rescaling}
+In part $i$ use log mesh $\delta_i/(2000(i+1))$. Start at $l_i$ and include the last grid point at or below $r_i$. At a center $v$ put a tent with value
+\[
+ W_i(x)=t_i x-\frac4{\delta_i}|x-e^v|,\qquad
+ t_i=\frac38+\frac1{8(i+1)},\qquad \gamma_i=\frac1{64(i+1)} .
+\]
+The tent is negative outside its log window of radius $\delta_i$. Within two mesh widths, $W_i(x)\ge(t_i-\gamma_i)x$. One mesh covers the interval and the second provides a buffer. Taking the minimum of finitely many mesh sizes keeps the buffer positive.
+
+If $j<\lfloor i/D\rfloor$, then $2(j+1)\le i+1$ and $t_j-\gamma_j\ge t_i+\gamma_i$. Lower every tent by the same $z\ge0$. At the appropriate earlier sensor,
+\markeq{\frac{W_j(px)-z}{p}\ge(t_i+\gamma_i)x-z
+       \ge W_i(x)-z+\gamma_i a_i ,}
+where $a_i$ is the left endpoint of the current sensor window in the positive coordinate. The prime multiplies the argument and divides the loss. The core still has slope $3/4$. These are the two tag certificates needed at every level.
+
+\subh{Which family pays}
+At level $z$ the thermal comparison may read the whole lowered family in addition to the old sensors. Only sensors with peak bound above $z$ remain active. The perturbed active family dominates the duplicate on the cold side, and exhausted tents are nonpositive. Monotonicity removes that duplicate. Thus the old charge stays the original $U$.
+
+For margins $r_i\ge1$ the product formula uses a separate fee for each perturbation coordinate owned by sensor $i$. If $M$ is the selected place mass, the fee is $(H_*+r_i-1)/M$ for the width $H_*$. The weighted directional gain exceeds $M$ times that fee by at least one. This is the input to the derivative estimate on the next page.
+\record{See \file{LayerTent}, \file{LayerCover}, \file{LayerGain}, \file{MultiHeat} and \file{MultiPanel}. The comparison is carried out for the actual sensor family.}
+\clearpage
+\hdr{08}{THE FIXED MARGIN}{A sum that stays bounded}
+Write $B$ for the price of the perturbed family as a function of the perturbation coordinates. Write $u_v$ for the direction at place $v$, $w_v$ for its weight and $f$ for the fee vector. If $I$ indexes the active sensors at this level, the comparison for sufficiently small $b'>0$ gives
+\[
+ M B(\theta-b'f)\le\sum_v w_v B(\theta-b'u_v)
+    + b'\left(U+4\sum_{\nu\in I}e^{1-r_\nu}/a_\nu\right).
+\]
+Here $a_\nu$ denotes a window endpoint. At a differentiability point the derivative in direction $\sum_vw_vu_v-Mf$ is bounded above by the parenthesis. That direction is at least one coordinatewise. Monotonicity and the lowering estimate bound the unit-direction derivative and hence the price increment. Summing between successive peak levels gives
+\markeq{\Delta\le U\max_\nu p_\nu+4\sum_\nu e^{1-r_\nu}p_\nu/a_\nu.}
+The estimate includes tied peaks. It uses the actual peak bound of each sensor in the sum.
+
+\subh{Count the grid points}
+The number $n_i$ per lane in part $i$ is at most $A_1(i+1)^3$ with $A_1=1+8000c/A_0$. Assign its sensors margin $r_\nu=K_0+\tau+\kappa\lfloor i/D\rfloor$. Each has $p_\nu/a_\nu\le2$. Put
+\[
+ Z=A_1 e^\kappa\sum_{i\ge0}(i+1)^3e^{-\kappa(i+1)/D},\qquad
+ K_0=1+\log(1+8Z).
+\]
+Indeed $(i+1)/D\le\lfloor i/D\rfloor+1$, so the weighted count is at most $Z$. The sum term per lane is bounded by $8Ze^{1-K_0-\tau}\le e^{-\tau}$. The old-charge term is still at most $b^{-39}$ per lane.
+
+\subh{The sufficient prime surplus}
+Let $F/m$ replace $b/m$ in the original excess. At a ready scale with $E,\tau\ge0$ it suffices that
+\markeq{F\ge E+\tau+K_0,\qquad \ell\ge d(E+4d+13+\tau)+1.}
+On the original band the price then satisfies $\G(f)\le9e^{-\tau}$. The fixed constant $K_0$ is independent of $C,J,n,m$ and the number of grid points. Its value uses a qualitative density cutoff. For given $F,\ell,E$ we can therefore take the largest nonnegative $\tau$ allowed by both bounds, if one exists.
+\[
+ \tau_{\max}=\min\{F-E-K_0,\ (\ell-1)/d-E-4d-13\}.
+\]
+\record{See \file{MultiFee}, \file{MultiChange}, \file{MultiLower}, \file{MultiJoint}, \file{LayerBill}, \file{LayerPrice}, \file{LayerInstall} and \file{LayerBound}.}
+\clearpage
+\hdr{09}{THE WHOLE ORBIT}{A gain from each conjugate}
+Suppose one element $g$ is high. For any $a\in G$ the map of finite places induced by $a$ preserves the residue prime, ramification condition and normalized weights. It carries arithmetic Frobenius $g^{-1}$ to $ag^{-1}a^{-1}$. Thus the same inequality holds at every prime for every $v\in\Gamma=\{aga^{-1}:a\in G\}$. Put $r=|\Gamma|$.
+
+\subh{Use the conjugates before addition}
+Install $v\cdot y_j$ for all $v\in\Gamma$ and lanes $j$ at once. Each has the same width. The tag-$m$ core for this signal uses $v^{-1}$. They share the low sensors, whose old charge is paid once. To keep the sum term at the preceding price replace $\tau$ by $\tau+\log r$, since $r e^{-(\tau+\log r)}=e^{-\tau}$.
+
+For a target $v\cdot y_j$, every $u$ with $uv\in\Gamma$ gives the required earlier signal $u\cdot(v\cdot y_j)$. This allows a tag of one from every such $u$. There are $r$ choices, through the bijection $a\mapsto av^{-1}$ from $\Gamma$ to $\Gamma v^{-1}$. Distinct choices contribute disjoint finite places. Uniqueness applies to each unramified place, even when several places share the same rational prime.
+
+\subh{Spend the full mass at each extension}
+Given a backed band of length $L_i$, choose the dilation small enough for all $u\in G$ that each direction contributes at least $L_i/d-1/r$. There are only finitely many directions and the band is fixed when the dilation is chosen. Thus the available contribution is at least
+\[
+                         rL_i/d-1 .
+\]
+Extend the full family at once. Adding a strip increases the normalized available length by $4r$, while the requested margin increases by two. The extension price for each of the $r$ copies is at most $e^{-(\tau+\log r)}/2$ per lane. Their sum per original lane stays at most $e^{-\tau}/2$. Restrict the final backing to $g\cdot y_j$ and apply the terminal interpolation once.
+
+\markeq{\begin{gathered}
+F\ge E+\tau+\log r+K_0,\qquad r(\ell-1)\ge d(E+4d+13+\tau+\log r)\\
+\Longrightarrow\qquad \G(f)\le9e^{-\tau}.
+\end{gathered}}
+\record{The finite proof is \file{Directions.receiver} in \file{ConjBound.lean}. The place sum is in \file{ConjPlaces}. The argument uses \file{FrobeniusConjugacy.primeWeight\_conj} from the verified project imports.}
+\clearpage
+\hdr{10}{THE PRICE IN EXAMPLES}{What the exponent measures}
+Take $\tau=\alpha\log m+\log9$. Then $9e^{-\tau}=m^{-\alpha}$. With $E=C\sqrt{\log m}$, the surplus condition on page 10 holds eventually for $F=b$. The length condition follows from $\ell\ge c^2\log m$ as soon as $\alpha<rc^2/d$. In an abelian group $r=1$. In a nonabelian group it matters which direction we measured.
+
+\subh{An example with six automorphisms}
+In $S_3$ there are three transpositions, two cycles of order three and one identity. The rows show the range of allowed $\alpha$, with the endpoint excluded. The bars give the ratio of that endpoint to $c^2$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.95cm,font=\sffamily\small]
+\foreach \i/\name/\w/\fracname/\n in {3/{identity}/1/{1/6}/1,2/{three-cycle}/2/{1/3}/2,1/{transposition}/3/{1/2}/3,0/{stable tuple}/6/1/6}{
+\node[anchor=west,deep] at (.2,\i) {\name};
+\fill[mist] (5,\i-.21) rectangle (11,\i+.21);
+\fill[sea] (5,\i-.21) rectangle (5+\w,\i+.21);
+\node at (4.1,\i) {$\n$};
+\node[anchor=west,deep] at (11.55,\i) {$\alpha/c^2<\fracname$};
+}
+\node[anchor=west,mute] at (.2,3.72) {input};
+\node[mute] at (4.1,3.72) {directions};
+\node[mute] at (8,3.72) {fraction of the group};
+\node[anchor=west,mute] at (11.55,3.72) {price range};
+\end{tikzpicture}
+\end{center}
+\byline{For example, from $g=(12)$ we also have $(13)$ and $(23)$. On the target $(12)\cdot y_j$ the three tag-one choices are $1,(13)(12),(23)(12)$. The last row uses an extra symmetry of the labels.}
+
+\subh{When all directions can contribute}
+More generally take $k$ directions per lane such that the transformed signals are among the stored lanes. The length inequality then uses $k$ in place of the multiplier $r$ and keeps $\log r$ for the number of stored copies. The directions may vary from lane to lane. If the original tuple is closed under every Galois action, then $k=d$ and every $\alpha<c^2$ with $\alpha>0$ works. Integer-valued lanes satisfy this closure.
+
+\subh{A fixed price instead of a power}
+For any $\varepsilon>0$ the single-direction argument needs only
+$F=C\sqrt T+K_0+\log(1+9/\varepsilon)$ at sufficiently late scales. With this choice the full interpolation box is paid and $\G(f)\le\varepsilon$.
+\record{See \file{ConjPower}, \file{ConjStable}, \file{ConjAccess} and \file{LayerFixed}. The example is direct group arithmetic. These are sufficient ranges. No claim of optimality is used.}
+\clearpage
+\hdr{11}{DEPENDENCIES}{Two ways to supply the fixed core}
+For the extension on page 5 we fix the entire core before choosing the small dilation $x$. Let $B$ be a fixed band. Write $w_g(p)=a_g(p)(p-1)\log p/p^2$. The qualitative estimate used on the Hecke route is the lower limit
+\markeq{\liminf_{x\downarrow0}\;\sum_{xp\in B}w_g(p)
+ \ \ge\ \frac{|\log B|}{d}.}
+Apply it first with $B=\core$, accounting for the trimmed length. Apply it again to the backed bands, with an error chosen after the set of directions is known. There is no demand here for a rate uniform in $B$.
+
+\subh{Hecke and reciprocity}
+The historical sources supply Hecke theory and the required reciprocity statement. Passing through an embedding of $K$ into $\mathbb C$, it expands each Frobenius condition using characters of a cyclic subgroup. The resulting residue statement supplies the fixed-band estimate through \file{OrbitFrob.band\_lower}.
+
+This route has no signed-block lower bound in the dependency path to \file{Cylinders.orbit\_paid}. Thus we can compare its upper price with the separate lower bound for the actual word. The upper price still uses the historical tensor machinery, the given digit data and the product formula.
+
+\subh{Signed comparisons}
+The original construction instead obtains its fixed-core estimate from \file{Windows.signed\_core}. This argument uses the historical expensive digit comparison on a different scale. It uses split-prime density and the total weight of all directions. The finite cell argument on pages 4--6 works with either supplier. The band estimate used in Part II follows the signed construction.
+
+\subh{Which part of the interpolation changed}
+The coefficient identity follows the idea of \refliu{75}{Liu, Lemma 10.5}. We group nodes according to the requested answer and pay for the whole finite box by extending below the core. The auxiliary prime in the \reflong{23}{large-prime comparison} is unnecessary for this reading. The rational prime $q$ defining the digit map is still present. Part II chooses two such fixed primes for a different purpose.
+
+\record{See \file{RateAnalytic.lean}, \file{ClassicReciprocity.lean} and the source inventory in \file{classical/sources.tsv}. For the original alternative see \file{OrbSignedCore.lean}. The imports are checked separately in the two replays.}
+\clearpage
+\hdr{12}{PART II\quad / \quad SHARP PRIME INTERVALS}{An exceptional set for each band}
+For the rest of the note $T$ is a real log location. Put $S(T)=e^{T/2}$ and $\ee_j(T)=T^j/S(T)$. We pass to the ordinary weights
+\[
+ \mu_g=\sum_p a_g(p)\frac{\log p}{p}\,\delta_{\log p},\qquad
+ F_g(t)=\mu_g((-\infty,t)),\qquad
+ D_g(t)=F_g(t+h)-F_g(t)-h/d.
+\]
+The strict cut makes every difference left closed and right open. A prime on the left endpoint belongs to the interval.
+
+\subh{The input from the receiver}
+Take $h=\log q$ for a digit prime with $q\ge10^6$. For some integer $D\ge40$ and positive constants $A,W_0$, at every sufficiently large $T_0$ the following holds. Take any closed fundamental band $L\subset[T_0^{-D},T_0^D]$ with at most $e^{30T_0}$ pieces. Then
+\markeq{\left|\left\{t\in[T_0,2T_0]:\exists g,\quad
+ \mu_g(t+\log L)\ge h/d+A\ee_{51D+1}(T_0)\right\}\right|\le W_0 .}
+Here $|\cdot|$ denotes Lebesgue outer measure. A fundamental band selects a full period modulo $h$ in the logarithmic coordinate. Closed endpoints can meet. The estimate is uniform in the band. Its exceptional set may depend on that band.
+
+The original proof installs a receiver at high points by retaining the places at those centers. The price is then too low for the fixed number of expensive digit blocks. A grid of admissible scales places the band in this range and pays for its endpoints. To obtain $D\ge40$, repeat the grid selection after increasing the lower bound on $D$.
+
+\subh{The difficulty at one prescribed point}
+A bound on exceptional length by itself still allows every band to be exceptional at $T$. The next argument first encodes a signed linear combination of adjacent interval differences into two legal tests. Then we find a shift where every difference is small and use those differences to return to $T$. The count of primes near the endpoints is controlled throughout.
+
+\record{See \file{ArcTrigger}, \file{ArcUniform}, \file{ArcBands}, \file{RayWide} and \file{RayCut}. In particular \file{Varying.bands\_wide} chooses the support exponent before testing the band.}
+\clearpage
+\hdr{13}{THE LIFTED MESH}{One band for every shift of a test}
+Write $P_T=\{p:|\log p-T|\le20\log T\}$. For $0\le f\le1$ supported on $|v|\le14\log T$ set
+\[
+ Q_g(t,f)=\sum_{p\in P_T}a_g(p)\frac{\log p}{p}f(\log p-t).
+\]
+Require $\sum_{|k|\le\lfloor16\log T/h\rfloor}f(v+kh)\le1$ for each $v$. Away from at most $T^2 S(T)$ jumps, require $f(v)\le f(y)+\delta$ when $|v-y|\le\delta$ and $v$ is farther than $\delta$ from the jump set.
+
+\subh{Approximate from above}
+Divide $[0,h)$ into $N=\lceil e^T T^{24}\rceil$ equal cells. For each cell the choices are its translates by the listed $kh$. Use the left-end values of $f$ as weights for these choices. Their sum is at most one. The unused weight can be assigned to any option since the scores are nonnegative.
+
+Take $\delta=e^{-T}T^{-22}$. The cell width is at most $\delta/2$. Distinct prime logs in $P_T$ are separated by more than $2\delta$. Thus each jump can cost at most one prime of weight $\le T^{22}e^{-T}$. The total jump error and the smooth error are each at most $\ee_{100}(T)$.
+
+For each cell and translate, membership of a prime changes only at the two shifted endpoints. These finitely many stops reduce all shifts to at most $2|P_T|N(2\lfloor16\log T/h\rfloor+1)+1$ cases. Let $D_1$ denote that upper bound and $w_*=T^{22}e^{-T}$. The project's simultaneous rounding lemma applies since $S(T)w_*\le1$ and
+\[
+ \log D_1\le S(T)\ee_{100}(T)-N(S(T)w_*)^2 .
+\]
+Indeed the left grows at most linearly in $T$, the positive term is $T^{100}$, and the subtracted term is at most $T^{69}$ for large $T$. Thus one choice per cell loses at most $\ee_{100}(T)$ at every case. Closing the selected cells only increases the score. For fixed $g$ this gives a single fundamental band in $[T^{-18},T^{18}]$.
+
+\subh{Apply the band estimate}
+For fixed $R\ge0$ use $T_0=T-R$ in the preceding estimate. The $3\ee_{100}(T)$ loss fits within the extra power of $T$. Taking a union over $g$ gives $W=dW_0$ and $P=51D+2$ with
+\markeq{\left|\left\{t\in[T-R,T+R]:\exists g,\quad Q_g(t,f)>h/d+\ee_P(T)\right\}\right|\le W.}
+\record{See \file{RayMesh}, \file{RayStops}, \file{RayExpected}, \file{RaySandwich}, \file{RayScale}, \file{RayGrid}, \file{RayWindow} and \file{RayTransfer}. The choices may depend on $g,T,f$. The bound $W$ is chosen before $R$.}
+\clearpage
+\hdr{14}{THE SIGNED TEST}{Read all the interval differences}
+Fix $R=h+4W$, so $R>4W$ and $h\le R$. Subdivide $[0,R)$ by repeated bisection down to depth $n$ with $S(T)\le2^n\le 2S(T)$ and $n+1\le2T$. Keep the parent intervals too. Denote this finite collection by $\mathcal C$. Give each interval its own sign $\sigma_I$ and reserve a separate sign $\sigma_0$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.55cm,y=.67cm,font=\sffamily\small]
+\foreach \i/\d in {0/1,1/2,2/4,3/8}{
+\node[anchor=east,deep] at (-.2,-\i) {level \i};
+\foreach \j in {1,...,\d}{
+\pgfmathtruncatemacro{\t}{mod(\j+\i+floor(\j/3),2)}
+\ifnum\t=1 \def\col{sea}\def\sig{+}\else\def\col{rust}\def\sig{-}\fi
+\draw[\col,fill=\col!10,rounded corners=1pt] ({8*(\j-1)/\d+.03},-\i-.35) rectangle ({8*\j/\d-.03},-\i+.35);
+\node[\col] at ({8*(\j-.5)/\d},-\i) {$\sig$};
+}}
+\node[deep] at (0,-3.85) {$0$};
+\node[deep] at (8,-3.85) {$R$};
+\end{tikzpicture}
+\end{center}
+\byline{One choice of signs through depth three. Each point in the half-open interval belongs to exactly one cell at each level. The normalization below controls the sum at that point.}
+\[
+ f_\sigma(v)=\frac1{n+1}\sum_{I\in\mathcal C}\sigma_I\ind_I(v),\qquad
+ U_\sigma(v)=\sigma_0\ind_{[0,h)}(v)+f_\sigma(v)-f_\sigma(v-h).
+\]
+Thus $|U_\sigma|\le3$ with support in $[0,2R]$. The two translates of $f_\sigma$ have the same period sum. The extra box contributes exactly $\sigma_0$ on a complete period.
+
+\subh{Make both signs legal}
+Suppose $0<c_0\le1/2$ and $B$ is a nonnegative $1/2$-Lipschitz test, supported on $|v|\le14\log T$, with period sums at most one and $B\ge3c_0$ on $[0,2R]$. Use the two tests
+\markeq{f_\pm(v)=\frac{B(v)\pm c_0U_\sigma(v)}{1\pm c_0\sigma_0}.}
+The denominator is at least $1/2$. To bound a finite period sum, enlarge the index set to include the support of the pulse and cancel the two translates. Nonnegativity gives the bound for the original set. There are at most $2+4|\mathcal C|$ jumps, within the allowance on page 14.
+\record{See \file{RayDyadic}, \file{RaySignal}, \file{RayPeriod}, \file{RayTests} and \file{RayResponse}. The symbol $c_0$ controls the size of the signed perturbation.}
+\clearpage
+\hdr{15}{THE COMMON SHIFT}{Move back to the prescribed point}
+For $z\in[T-R,T]$ define a vector by
+\[
+ V_0(z)=D_g(z),\qquad
+ V_I(z)=\frac{D_g(z+l)-D_g(z+r)}{n+1}\quad\text{for } I=[l,r).
+\]
+Subtraction of the two translated boxes gives $Q_g(z,U_\sigma)-\sigma_0h/d=\sigma\cdot V(z)$. This identity retains every endpoint convention.
+
+\subh{One lower estimate suffices}
+Suppose the total score of the reference test satisfies
+$\sum_g Q_g(z,B)\ge h-U$ for $U\ge0$ throughout this range. Write $\varepsilon=\ee_P(T)$. For each fixed $\sigma$, outside two exceptional sets of total length at most $2W$ both tests pass. Clearing their denominators gives
+\[
+ \pm c_0\left(\sigma\cdot V(z)-\sigma_0\varepsilon\right)
+ \le h/d+\varepsilon-Q_g(z,B).
+\]
+Each deficit on the right is nonnegative and their sum is at most $U+d\varepsilon$. Consequently $|\sigma\cdot V(z)|\le B_*=(U+(d+1)\varepsilon)/c_0$.
+
+\subh{Flip just one sign}
+Fix $g$. If some $|V_i(z)|>B_*$ then in every pair of sign vectors differing only at $i$ at least one reading has magnitude greater than $B_*$. Otherwise their difference could not have magnitude $2|V_i(z)|$. Thus at least half of all sign vectors fail there.
+
+If this happened at every $z$, integrating the fraction of failures would give $R/2\le2W$, impossible. One can integrate measurable supersets of the exceptional sets of the same outer measure. We conclude that for this $g$ some $z$ has every component within $B_*$. The argument never requires all the signed tests to pass at one shift.
+
+\subh{Return by a dyadic prefix}
+Decompose $[0,T-z)$ into at most $n$ full cells and a residual piece of length at most $R/2^n$. The full cells telescope at a cost of $(n+1)B_*$ each. Integer spacing bounds the change across the two residual edges by $\ee_{44}(T)$. With the first coordinate this gives
+\markeq{|D_g(T)|\le5T^2\frac{U+(d+1)\ee_P(T)}{c_0}+\ee_{44}(T).}
+\record{See \file{Sharp.find\_shift} in the file \file{RayHalf.lean}, the prefix bound in \file{RayDyadic}, and \file{Sharp.pointwise} in \file{RayTwin.lean}. The shift may depend on $g$.}
+\clearpage
+\hdr{16}{THE TOTAL PRIME WEIGHT}{A lower estimate from parity}
+The missing inequality on page 16 concerns the sum over all directions. It is enough to obtain a lower estimate for a single average with a positive kernel. We use the parity function from the factorial argument in \refliu{177}{Liu, pp.\ 177--181} with its normalization kept outside the kernel.
+
+\subh{The integral of the kernel}
+Let
+\[
+ k(u)=e^{-u}(\lfloor e^u\rfloor\bmod 2),\qquad
+ f(u)=e^{-u}\lfloor e^u\rfloor,\qquad
+ I(L)=\int_0^L k(u)\,du .
+\]
+Both functions vanish for negative $u$. The division algorithm gives $k(u)=f(u)-f(u-\log 2)$. On $u\ge0$ we have $0\le k(u)\le e^{-u}$ and $0\le f(u)\le1$. After integration, only the last interval of length $\log2$ remains. The first interval $[0,\log2)$ has $k(u)=e^{-u}$. In particular
+\markeq{1/4\ \le\ I(L)\ \le\ \log2\qquad (L\ge\log2).}
+
+\subh{The middle binomial coefficient}
+Put $n=\lfloor e^x\rfloor$, $b_n=\binom{n}{\lfloor n/2\rfloor}$. Since a largest term bounds the average, $\log b_n\ge n\log2-\log(n+1)$. Each $p\le\sqrt n$ contributes at most $\log n$ to the factorization sum. For $p>\sqrt n$ the higher prime powers drop out and
+\[
+ \operatorname{ord}_p(b_n)
+ \le \lfloor n/p\rfloor-2\lfloor n/(2p)\rfloor
+ =\lfloor n/p\rfloor\bmod2.
+\]
+Now $\lfloor n/p\rfloor=\lfloor e^x/p\rfloor$. Dividing by $e^x$ turns the corresponding logarithmic contributions into the weights $(\log p)/p$ times $k(x-\log p)$.
+
+Write $\mu=\sum_g\mu_g$. Away from finitely many primes the place weights sum to one. For large $x$ the exceptions lie below $\sqrt n$. The small primes, the floor and the average-term loss together give
+\markeq{\int k(x-y)\,d\mu(y)\ \ge\ \log 2-6x e^{-x/2}.}
+\record{See \file{RayKernel}, \file{RayMass}, \file{RayChoose} and \file{RayPrimeK}. The large-prime valuation bound is one-sided, including for odd $n$.}
+\clearpage
+\hdr{17}{THE REFERENCE TEST}{Average a whole number of periods}
+Choose an integer $N\ge8$ large enough that $2A=Nh$ gives $A>2R+1$. Here $A$ denotes a half-width. Let $c_0=1/(12N)$ and $L=10\log T$. Define
+\markeq{B(v)=\frac1{NI(L)}\int_0^L k(u)\ind_{[-A,A)}(v+u)\,du.}
+A half-open interval of width $Nh$ contains exactly $N$ points of each lattice $v+h\mathbb Z$. This proves the period bound. The numerator is nonnegative and a translation by $\eta$ adds and removes strips of length at most $|\eta|$, each of integral at most $|\eta|$. The net change is at most $|\eta|$ in absolute value. Since $NI(L)\ge2$, $B$ is $1/2$-Lipschitz.
+
+On $[0,2R]$ the first segment $[0,\log2)$ contributes at least $1/4$ to the numerator. The denominator is at most $N$, giving $B\ge 3c_0$. The support lies in $[-A-L,A]$, inside the required test region for large $T$.
+
+\subh{Keep the whole convolution first}
+For $z\in[T-R,T]$ write $H=T+A$ and
+\[
+ V_z(u)=k(u)\mu([z-A-u,z+A-u)).
+\]
+Integrating the preceding parity estimate over $x\in[z-A,z+A]$, and exchanging the finite sum with the integral, gives
+\[
+ \int_0^H V_z(u)\,du
+ \ \ge\ 2A I(H)-24A S(R+A)\ee_P(T).
+\]
+Indeed $x\ge T-R-A$ and $x\le 2T$ for large $T$, and $I(H)\le\log2$. Every contributing prime has positive log, so $u\le H$ suffices.
+
+\subh{Identify precisely what was truncated}
+The score on the strip is exactly
+\[
+ \sum_g Q_g(z,B)=\frac{1}{NI(L)}\int_0^L V_z(u)\,du .
+\]
+All prime logs meeting the shorter integral lie in $[T-20\log T,T+20\log T]$. To use the lower estimate for the whole integral we must subtract the contribution from $L$ to $H$. Positivity alone gives the wrong direction for that subtraction.
+\record{See \file{RaySmooth}, \file{RayBase}, \file{RayConvo}, \file{RayFull} and the equality \file{Sharp.read\_blend} in \file{RayAnchor.lean}. The mass $I(L)$ in the denominator is the actual truncated mass.}
+\clearpage
+\hdr{18}{THE INDUCTION}{The tail uses only earlier windows}
+For $Z\ge1$ and $M=P+3$ assume the one-sided estimate
+\[
+ D_g(y)\le Z\,\max(1,y)^M e^{-y/2}
+ \qquad\text{for all }y\le T-1\text{ and all }g .
+\]
+For $L\le u\le H$ the interval in $V_z(u)$ splits into $N$ consecutive intervals of length $h$. Every start lies between $T-R-A-u$ and $T+A-L\le T-1$ once $T$ is large. The earlier estimate bounds their total by
+\[
+                    2A+Nd\,S(R+A)Z T^M e^{-T/2} e^{u/2}.
+\]
+Multiplication by $k(u)$ leaves $e^{-u/2}$ in the error. Its integral from $L$ onward is $2/T^5$. In particular,
+\[
+ \int_L^H V_z(u)\,du \le
+ 2A\bigl(I(H)-I(L)\bigr)+2Nd\,S(R+A)Z\ee_P(T).
+\]
+Subtract this from the whole integral and divide by $NI(L)\ge2$. Since $2A/N=h$, the lower hypothesis on page 16 holds with
+\markeq{U=K_1Z\ee_P(T),\qquad K_1=(24A+2Nd)S(R+A).}
+
+\subh{Choose the threshold before the starting constant}
+The bound on page 16 is at most $Z T^{P+3} e^{-T/2}$ once $T\ge5(K_1+d+1)/c_0+1$ and the preceding large-$T$ conditions hold. These conditions are independent of $Z$. This proves the two-sided estimate at $T$ using only the upper estimate through $T-1$.
+
+Choose a common threshold $X$ first. Then choose $Z$ large enough for all $t\le X$, using the total prime weight up to $X+h$. The factor $\max(1,t)^M e^{-t/2}$ is bounded below on that half-line. Induct on the integer $j$ in $t\le X+j$. The result for every real $t$ is
+\markeq{\left|\mu_g([t,t+h))-h/d\right|\le Z\max(1,t)^M e^{-t/2}.}
+\record{See \file{RayPast}, \file{RayTail}, \file{RayAnchor}, \file{RayClose} and \file{RayBoot}. The first window length $h$ is fixed here. There is no use of an estimate at a future point in the induction.}
+\clearpage
+\hdr{19}{TWO FIXED PERIODS}{Compare any two endpoints}
+Take two distinct digit primes at least $10^6$, with $h=\log q$ and $k=\log q'$. The ratio $h/k$ is irrational. A rational relation would equate nonzero positive powers of distinct primes. For both estimates choose a common $M,Z$ by enlargement. Put $E_g(x)=F_g(x)-x/d$.
+
+\subh{The error along a forward path is summable}
+For $x\ge1+4M$ and $u\ge0$ we have
+\[
+ (1+u/4)\ee_M(x+u)\le\ee_M(x),
+\]
+since $(1+u/x)^M\le e^{u/4}$ and $1+u/4\le e^{u/4}$. Each step of length $h$ or $k$ is at least one, so the successive costs decrease at least geometrically with ratio $4/5$. For nonnegative integers $n,m$,
+\markeq{|E_g(x+nh+mk)-E_g(x)|\le5Z\ee_M(x).}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth, font=\small\sffamily]
+\draw[hair,->] (0,0)--(14,0) node[midway,below=3pt,deep] {log coordinate};
+\draw[deep,thick,->] (.6,1.30)--(4.6,1.30) node[above,midway] {$nh$}--(12.3,1.30) node[above,midway] {$mk$};
+\draw[sea,thick,->] (2.65,.48)--(7.3,.48) node[above,midway] {$n'h$}--(11.63,.48) node[above,midway] {$m'k$};
+\fill[deep] (4.6,1.30) circle[radius=1.5pt];
+\fill[sea] (7.3,.48) circle[radius=1.5pt];
+\foreach \v/\a/\lab in {.6/1.30/x,2.65/.48/y,11.63/.48/{y'},12.3/1.30/{x'}}{
+\draw[hair,dashed] (\v,0)--(\v,\a);
+\fill[deep] (\v,0) circle[radius=1.75pt] node[below] {$\lab$};}
+\draw[rust,|<->|] (11.63,-.66)--(12.3,-.66) node[right] {$<\delta$};
+\end{tikzpicture}
+\end{center}
+\byline{The two paths can be arbitrarily long. Both advance. Their error bounds depend only on the two starting points.}
+
+\subh{Use monotonicity at the far endpoints}
+The group $\mathbb Zh+\mathbb Zk$ is dense. Split the positive and negative coefficients between two paths so that $y'<x'<y'+\delta$. Monotonicity of $F_g$ gives $E_g(y')-E_g(x')\le\delta$. Let $\delta$ decrease to zero and reverse the roles. For $1+4M\le x\le y$,
+\[
+                  |E_g(y)-E_g(x)|\le 10Z\ee_M(x).
+\]
+\record{See \file{RayDense}, \file{RayWalk}, \file{RayMeet} and \file{RayResult}. No continuity of the prime cut and no quantitative irrationality measure are required.}
+\clearpage
+\hdr{20}{SHARP ENDPOINTS}{Remove the prime weights}
+Enlarge the constant to cover $1/2\le x\le1+4M$. This costs a finite prime sum and a positive lower bound for $\ee_M$ on the compact interval. The result is
+\markeq{|F_g(y)-F_g(x)-(y-x)/d|\le B\ee_M(x),\qquad 1/2\le x\le y.}
+In particular $E_g(x)$ is Cauchy at infinity. There is a real constant $L_g$ for each $g$ with
+\[
+ \left|\sum_{\log p<x}a_g(p)\frac{\log p}{p}-x/d-L_g\right|
+ \le Bx^M e^{-x/2}.
+\]
+This Mertens estimate retains the strict upper endpoint.
+
+\subh{Partial summation with the upper endpoint fixed}
+Put $D(u,y)=F_g(y)-F_g(u)-(y-u)/d$. With $W$ continuously differentiable on the interval, the exact identity is
+\[
+ \int_{[x,y)} W\,d\mu_g-\frac1d\int_x^y W(u)\,du
+   =D(x,y)W(x)+\int_x^y D(u,y)W'(u)\,du .
+\]
+To see the left endpoint term, expand $W(\log p)$ from $W(x)$ to $\log p$ before exchanging the finite prime sum and the integral. A prime at $x$ has an integral of length zero.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$W(u)$ & New prime weight & Main integral over $[x,y]$ & Power $j$\\
+\midrule
+$e^u$ & $a_g(p)\log p$ & $e^y-e^x$ & $M$\\
+$e^u/u$ & $a_g(p)$ & $\displaystyle\int_{e^x}^{e^y}dv/\log v$ & $M-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For both choices $|W'|\le W$ on $u\ge1/2$ and $W(u)\ee_M(u)=S(u)u^j$. Thus the right side in absolute value is at most
+\[
+ By^j\left(S(x)+\int_x^y S(u)\,du\right)\le2B S(y)y^j.
+\]
+Taking $x=\log X$ and $y=\log Y$ is allowed for $2\le X\le Y$. We have kept one fewer power of $\log Y$ in the count.
+\record{See \file{RayExtend}, \file{RayMertens}, \file{RayAbel}, \file{RayChange}, \file{RayWeight} and \file{RayCount}. Both weighted estimates use the same $M$ and the same $B$.}
+\clearpage
+\hdr{21}{ARITHMETIC FROBENIUS}{Which rational primes are counted}
+For a conjugacy-stable set $D\subseteq G$ let $\mathcal A_D(p)$ be the following event. There is a place $v$ above the rational prime $p$, with ramification index one, and $g\in D$ such that for every algebraic integer $x$,
+\[
+                         g(x)\equiv x^p\pmod v .
+\]
+The arithmetic Frobenius convention matters. In Part I we used an inverse when matching the selected direction to a sensor. Here we use the event as written.
+
+\subh{From a weighted place to one rational prime}
+All places over $p$ are conjugate in a Galois extension. If the event holds at one place, transport to every other place gives an element still in $D$. Each such element is unique at that place. Thus the sum over $D$ counts each normalized place weight once, and these weights sum to one. If the event fails, every contribution is zero. This proves the pointwise identity
+\markeq{\sum_{g\in D}a_g(p)=\ind_{\mathcal A_D(p)}.}
+In particular a ramified rational prime is excluded. A single noncentral $g$ by itself generally carries a fractional weight. It is important to add the full class before counting primes.
+
+\subh{An example in the same group as page 11}
+In $S_3$, take $D=\{(12),(13),(23)\}$. At a prime with transposition Frobenius, conjugation makes the three weights equal and the identity above forces their common value to be $1/3$. A prime with three-cycle Frobenius contributes zero to this event. Summing the three slots gives a count of distinct primes with predicted density $3/6$.
+
+\subh{Compare with the actual total}
+Let $r=|D|$, $s=d-r$, and write $N_D,N_{D^c}$ for the two counts among a given set of rational primes. If each element sum differs from $m_0$ by at most $F$, cancellation gives
+\[
+ dN_D-rN_G=s(N_D-rm_0)-r(N_{D^c}-sm_0).
+\]
+Thus the relative-count error is at most $2rsF$. For $D=G$ and $D=\varnothing$ the comparison is exact.
+\record{See \file{Sharp.transport}, \file{Sharp.event\_all}, \file{Sharp.indicator} in \file{RayClass.lean} and \file{Sharp.relative} in \file{RayEvent.lean}. The subscript $G$ counts all unramified primes.}
+\clearpage
+\hdr{22}{THE PRIME ESTIMATE}{Both ends of the interval}
+Fix $\K$ finite and Galois. There exist an integer $M\ge100$ and a real $A\ge1$ depending only on the field such that for every conjugacy-stable $D\subseteq G$, and every $2\le X\le Y$, the following estimates hold. Write
+\[
+ E=A\sqrt Y(\log Y)^M,\qquad
+ F=A\sqrt Y(\log Y)^{M-1},\qquad r=|D|.
+\]
+Let $\theta_D$ sum $\log p$ over the same primes as $N_D$. Applying page 22 to the two weights on page 21 gives
+\markeq{\begin{aligned}
+ \left|\theta_D[X,Y)-\frac rd(Y-X)\right|&\le rE,\\
+ \left|N_D[X,Y)-\frac rd\int_X^Y\frac{dv}{\log v}\right|&\le rF,\\
+ \big|dN_D[X,Y)-rN_G[X,Y)\big|&\le2r(d-r)F .
+\end{aligned}}
+For the identity class this includes the completely split primes with main term $d^{-1}\int_X^Ydv/\log v$. The proof of the full statement proceeds directly from the individual weighted estimates.
+
+\subh{The closed upper endpoint}
+For $Y\ge3$, count $p\le Y$ instead. Replace $Y-X$ by $Y$ and the integral by $\Li(Y)=\int_2^Ydv/\log v$. Replace $A$ by $A+3$ in both errors. The adjustment covers the lower-end constant and the possible single prime at $Y$. There is no continuity assumption at a prime.
+
+\subh{What the estimate says}
+All starting and ending points are allowed. An absolute error on this scale need not imply the existence of a prime in an arbitrary short interval. The assertion is for a fixed field and has no stated uniformity in a growing discriminant. The proof uses neither a prime-count estimate as its starting point nor the final theorem on the zeros of zeta functions.
+
+\subh{Reading alongside HexagonMath}
+For related arguments see \refliu{174}{Liu, Proposition 21.3}, \refliu{178}{Theorem 21.7} and \refdia{138}{Diaconu, step 5}. The transfer by two tests, the sign-flip counting argument and the delayed induction above are the versions used in the accompanying Lean files.
+\record{The precise statements are \file{Sharp.ClassEstimate}, \file{Sharp.chebotarev} and \file{Sharp.split\_interval} in \file{RayChebotarev.lean}. See also \file{RayClosed.lean} for the boundary adjustment.}
+\clearpage
+\hdr{23}{VERIFICATION}{What was replayed}
+The companion archive contains three levels of evidence. Each includes source files, logs, per-file receipts and a dependency graph. The larger rows include the earlier local files. Counts of declarations refer to the project imports and local modules together, after removing repeated names and partial or unsafe compiler entries.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Replay & Local modules & All project modules & Safe names & Roots\\
+\midrule
+Original & 99 & 2,487 & 72,462 & 52\\
+Sharp & 147 & 2,535 & 73,077 & 83\\
+Rate & 242 & 2,650 & 75,440 & 128\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each replay uses Lean 4.37.0 and a verified upstream environment. The safe counts include 28 names already present upstream in the first two runs and 29 in Rate. The 150 partial or unsafe entries in each graph are outside the selected project dependency paths. Every printed axiom report stays within \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
+
+\subh{The receiver and the estimate use different paths}
+The price for the pre-sum display, the pair and the first cylinder is \file{Cylinders.orbit\_paid}. Its project dependencies include the characteristic-zero coefficient calculation and the qualitative reciprocity argument. They exclude the signed lower bound, the final no-excess contradiction and the prime-count theorem.
+
+The \file{Sharp.chebotarev} path uses the signed core and the band transfer. It reaches the same 19,340 names including the root in both graphs. Two repeated lemmas change first module, giving 909 modules in Sharp and 910 in Rate. All project edges agree. The full Sharp audit reached 120,808 other names with zero missing entries. Both axiom policies passed.
+
+\subh{How to check the evidence}
+Read \file{READ-SHARP.md} in the archive. The portable checks recompute the recorded digests and project dependency tests. A fresh kernel replay additionally needs the pinned local imports. The Rate run includes 45 historical analytic modules with 114 warnings across 18 logs. The inventory records the adapted files and source hashes.
+
+\subh{Scope}
+The proofs use the historical OpenAI project and its tensor results. These notes do not claim an independent elementary proof, a running-time bound, or a priority result. The earlier paper records the separate application to the project's statement about zeros.
+\record{Entry points\quad \file{Audit.log}\quad \file{SharpAudit.log}\quad \file{RateAudit.log}\quad \file{RateIndex.lean}\\
+The directory \file{rate/} gives the combined graph, closure counts and the axiom inventory.}
+\end{document}

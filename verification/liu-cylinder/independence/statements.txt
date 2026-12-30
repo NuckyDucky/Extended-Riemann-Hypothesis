@@ -6158,3 +6158,230 @@ Scott.Endpoint.Slice.ramp_cancel : ∀ (a b x h : ℝ), a + b * (x + 2 * h) - 2 
               (Scott.Endpoint.Slice.step q 1 (Scott.Endpoint.Slice.Local q w)) ↔
             Scott.Endpoint.Slice.Uniform (Scott.Endpoint.Slice.budget N) Z c)
 'Scott.Endpoint.Slice.second_polylog' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnCorrelation.atom : ∀ {r : ℝ},
+  0 < r →
+    r ≤ 1 →
+      ∀ (x : ℝ),
+        FieldTarget.CylinderThesis.TurnCorrelation.delta r (max 0 (r * x - 1)) (max 0 (x - 1)) (max 0 (x / r - 1)) =
+          FieldTarget.CylinderThesis.TurnPulse.tent r x
+'FieldTarget.CylinderThesis.TurnCorrelation.atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnCorrelation.row : ∀ {ι : Type u_1} (S : Finset ι) (w z : ι → ℝ) {r : ℝ},
+  0 < r →
+    r ≤ 1 →
+      ∀ (X : ℝ),
+        FieldTarget.CylinderThesis.TurnCorrelation.delta r
+            (FieldTarget.CylinderThesis.TurnCorrelation.raw S w z (r * X))
+            (FieldTarget.CylinderThesis.TurnCorrelation.raw S w z X)
+            (FieldTarget.CylinderThesis.TurnCorrelation.raw S w z (X / r)) =
+          ∑ i ∈ S, w i * FieldTarget.CylinderThesis.TurnPulse.tent r (X * z i)
+'FieldTarget.CylinderThesis.TurnCorrelation.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnCorrelation.mean : ∀ {q : ℝ},
+  0 < q →
+    q < 1 →
+      ∀ (P b L h : ℝ),
+        FieldTarget.CylinderThesis.TurnCorrelation.delta (q ^ 2)
+            (FieldTarget.CylinderThesis.TurnCorrelation.correction P b q (q ^ 2 * h ^ 2) (L - b) (q * h))
+            (FieldTarget.CylinderThesis.TurnCorrelation.correction P b q (h ^ 2) L h)
+            (FieldTarget.CylinderThesis.TurnCorrelation.correction P b q (h ^ 2 / q ^ 2) (L + b) (h / q)) =
+          -(b * (1 - q ^ 2) / 6) * P * (h + 1) ^ 2
+'FieldTarget.CylinderThesis.TurnCorrelation.mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnCorrelation.triangle : ∀ {r : ℝ},
+  0 < r →
+    ∀ (l m h : ℝ),
+      2 * PrimeHorn.Planimeter.closedArea (FieldTarget.CylinderThesis.TurnCorrelation.vertices (1 / r) l m h) 2 =
+        1 / r * (1 / r - 1) * FieldTarget.CylinderThesis.TurnCorrelation.delta r l m h
+'FieldTarget.CylinderThesis.TurnCorrelation.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnCorrelation.exact_area : ∀ {ι : Type u_1} (S : Finset ι) (w z : ι → ℝ) {q : ℝ},
+  0 < q →
+    q < 1 →
+      ∀ (P b L h : ℝ),
+        0 < h →
+          2 * PrimeHorn.Planimeter.closedArea (FieldTarget.CylinderThesis.TurnCorrelation.profile S w z P b q L h) 2 =
+            1 / q ^ 2 * (1 / q ^ 2 - 1) * h * FieldTarget.CylinderThesis.TurnCorrelation.signed S w z P b q h
+'FieldTarget.CylinderThesis.TurnCorrelation.exact_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.TurnCorrelation.paint : ∀ {ι : Type u_1} (S : Finset ι) (w z : ι → ℝ) {q : ℝ},
+  0 < q →
+    q < 1 →
+      ∀ (P b L h : ℝ),
+        0 < h →
+          FieldTarget.Spire.Second.loop (FieldTarget.CylinderThesis.TurnCorrelation.profile S w z P b q L h) 2 =
+            FieldTarget.Spire.Second.jet 1 0
+              {
+                re :=
+                  FieldTarget.Spire.Second.energy (FieldTarget.CylinderThesis.TurnCorrelation.profile S w z P b q L h)
+                      2 /
+                    2,
+                imI :=
+                  1 / q ^ 2 * (1 / q ^ 2 - 1) * h * FieldTarget.CylinderThesis.TurnCorrelation.signed S w z P b q h,
+                imJ := 0, imK := 0 }
+'FieldTarget.CylinderThesis.TurnCorrelation.paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.short : ∀ {I τ : Type} [inst : Fintype I]
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} (g : I → τ) (s b : I → ℝ) {c u : ℝ},
+  0 ≤ u →
+    (∀ (i : I), 0 ≤ b i) →
+      (∀ (a : τ), F a a 0 = -2 * c) →
+        (∀ (a d : τ) (x : ℝ), F a d x ≤ u) →
+          FieldTarget.CylinderThesis.TurnLists.pairSum F g s b ≤ ((↑(Fintype.card I) - 1) * u / 2 - c) * ∑ i, b i ^ 2
+'FieldTarget.CylinderThesis.ListBoundary.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.large_lists : ∀ {I τ : Type} [inst : Fintype I]
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} (a : τ) (s : I → ℝ) {c d : ℝ},
+  F a a 0 = -2 * c →
+    (∀ (i j : I), i ≠ j → d ≤ F a a (s j - s i)) →
+      ↑(Fintype.card I) * ((↑(Fintype.card I) - 1) * d / 2 - c) ≤
+        FieldTarget.CylinderThesis.TurnLists.pairSum F (fun x => a) s fun x => 1
+'FieldTarget.CylinderThesis.ListBoundary.large_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.fits_starts : ∀ {τ : Type} (a : τ) {β : ℝ},
+  β ≤ 1 / 10 →
+    ∀ (n : ℕ),
+      FieldTarget.CylinderThesis.TurnLists.fits β (40 * ↑n) (fun x => a)
+        (FieldTarget.CylinderThesis.ListBoundary.starts n) fun x => 1
+'FieldTarget.CylinderThesis.ListBoundary.fits_starts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.lattice_lower : ∀ {τ : Type}
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} (a : τ) {c d : ℝ},
+  F a a 0 = -2 * c →
+    FieldTarget.CylinderThesis.ListBoundary.coherent F a d →
+      ∀ (n : ℕ),
+        ↑n * ((↑n - 1) * d / 2 - c) ≤
+          FieldTarget.CylinderThesis.TurnLists.pairSum F (fun x => a) (FieldTarget.CylinderThesis.ListBoundary.starts n)
+            fun x => 1
+'FieldTarget.CylinderThesis.ListBoundary.lattice_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.obstruction : ∀ {τ : Type} {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ}
+  (a : τ) {β c d : ℝ},
+  β ≤ 1 / 10 →
+    0 < d →
+      F a a 0 = -2 * c →
+        FieldTarget.CylinderThesis.ListBoundary.coherent F a d → ¬FieldTarget.CylinderThesis.TurnLists.Sublinear F β
+'FieldTarget.CylinderThesis.ListBoundary.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.lattice_positive : ∀ {τ : Type}
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} {c d : ℝ} {n : ℕ} (a : τ),
+  F a a 0 = -2 * c →
+    FieldTarget.CylinderThesis.ListBoundary.coherent F a d →
+      0 < ↑n * ((↑n - 1) * d / 2 - c) →
+        0 <
+          FieldTarget.CylinderThesis.TurnLists.pairSum F (fun x => a) (FieldTarget.CylinderThesis.ListBoundary.starts n)
+            fun x => 1
+'FieldTarget.CylinderThesis.ListBoundary.lattice_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.threshold : ∀ {τ : Type} {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ}
+  {β c : ℝ} (a : τ),
+  β ≤ 1 / 10 →
+    0 < c →
+      (∀ (a : τ), F a a 0 = -2 * c) →
+        (∀ (a d : τ) (x : ℝ), F a d x ≤ 9991 * c / 1000000) →
+          FieldTarget.CylinderThesis.ListBoundary.coherent F a (997 * c / 100000) →
+            FieldTarget.CylinderThesis.ListBoundary.ShortMargin F c ∧
+              ((FieldTarget.CylinderThesis.TurnLists.fits β (40 * 202) (fun x => a)
+                    (FieldTarget.CylinderThesis.ListBoundary.starts 202) fun x => 1) ∧
+                  0 <
+                    FieldTarget.CylinderThesis.TurnLists.pairSum F (fun x => a)
+                      (FieldTarget.CylinderThesis.ListBoundary.starts 202) fun x => 1) ∧
+                ¬FieldTarget.CylinderThesis.TurnLists.Sublinear F β
+'FieldTarget.CylinderThesis.ListBoundary.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.wave_example : ∀ {β c : ℝ},
+  β ≤ 1 / 10 →
+    0 < c →
+      FieldTarget.CylinderThesis.TurnLists.Symmetric (FieldTarget.CylinderThesis.ListBoundary.wave c) ∧
+        FieldTarget.CylinderThesis.ListBoundary.ShortMargin (FieldTarget.CylinderThesis.ListBoundary.wave c) c ∧
+          ((FieldTarget.CylinderThesis.TurnLists.fits β (40 * 202) (fun x => ())
+                (FieldTarget.CylinderThesis.ListBoundary.starts 202) fun x => 1) ∧
+              0 <
+                FieldTarget.CylinderThesis.TurnLists.pairSum (FieldTarget.CylinderThesis.ListBoundary.wave c)
+                  (fun x => ()) (FieldTarget.CylinderThesis.ListBoundary.starts 202) fun x => 1) ∧
+            ¬FieldTarget.CylinderThesis.TurnLists.Sublinear (FieldTarget.CylinderThesis.ListBoundary.wave c) β
+'FieldTarget.CylinderThesis.ListBoundary.wave_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.signed_obstruction : ∀ {τ : Type} [Fintype τ]
+  {w : FieldTarget.CylinderThesis.TurnPulse.Weights τ} {β c d : ℝ} (a : τ),
+  0 < β →
+    β ≤ 1 / 10 →
+      0 < d →
+        FieldTarget.CylinderThesis.TurnPulse.Exchange w →
+          FieldTarget.CylinderThesis.TurnPulse.Density w β c →
+            FieldTarget.CylinderThesis.TurnPulse.field w β c a a 0 = -2 * c →
+              FieldTarget.CylinderThesis.ListBoundary.coherent (FieldTarget.CylinderThesis.TurnPulse.field w β c) a d →
+                ¬FieldTarget.CylinderThesis.TurnLists.Sublinear (FieldTarget.CylinderThesis.TurnPulse.signed w β) β
+'FieldTarget.CylinderThesis.ListBoundary.signed_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.gram_sum : ∀ {I : Type} [inst : Fintype I] {κ : Type} [inst_1 : Fintype κ]
+  (b : I → ℝ) (v : I → κ → ℝ), ∑ i, ∑ j, b i * b j / 2 * ∑ k, v i k * v j k = (∑ k, (∑ i, b i * v i k) ^ 2) / 2
+'FieldTarget.CylinderThesis.ListBoundary.gram_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.subtract_squares : ∀ {I τ : Type} [inst : Fintype I]
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} {κ : Type} [inst_1 : Fintype κ]
+  (R : FieldTarget.CylinderThesis.TurnLists.Kernel τ) (g : I → τ) (s b : I → ℝ) (v : I → κ → ℝ),
+  (∀ (i j : I), F (g i) (g j) (s j - s i) = R (g i) (g j) (s j - s i) - ∑ k, v i k * v j k) →
+    FieldTarget.CylinderThesis.TurnLists.pairSum F g s b =
+      FieldTarget.CylinderThesis.TurnLists.pairSum R g s b - (∑ k, (∑ i, b i * v i k) ^ 2) / 2
+'FieldTarget.CylinderThesis.ListBoundary.subtract_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+FieldTarget.CylinderThesis.ListBoundary.phase : ∀ (x y a b : ℝ),
+  a * b * Real.cos (y - x) = a * Real.cos x * (b * Real.cos y) + a * Real.sin x * (b * Real.sin y)
+'FieldTarget.CylinderThesis.ListBoundary.phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.row_estimate : ∀ {I τ : Type} [inst : Fintype I]
+  (R : FieldTarget.CylinderThesis.TurnLists.Kernel τ) (g : I → τ) (s b : I → ℝ) (A : I → I → ℝ) {B : ℝ},
+  (∀ (i : I), 0 ≤ b i) →
+    (∀ (i j : I), 0 ≤ A i j) →
+      (∀ (i j : I), A i j = A j i) →
+        (∀ (i j : I), b i ≠ 0 → b j ≠ 0 → R (g i) (g j) (s j - s i) ≤ A i j) →
+          (∀ (i : I), ∑ j, A i j ≤ B) → FieldTarget.CylinderThesis.TurnLists.pairSum R g s b ≤ B / 2 * ∑ i, b i ^ 2
+'FieldTarget.CylinderThesis.ListBoundary.row_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.signed_bound : ∀ {I τ : Type} [inst : Fintype I]
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} {κ : Type} [inst_1 : Fintype κ]
+  (R : FieldTarget.CylinderThesis.TurnLists.Kernel τ) (g : I → τ) (s b : I → ℝ) (A : I → I → ℝ) {B : ℝ},
+  (∀ (i : I), 0 ≤ b i) →
+    (∀ (i j : I), 0 ≤ A i j) →
+      (∀ (i j : I), A i j = A j i) →
+        (∀ (i j : I), b i ≠ 0 → b j ≠ 0 → R (g i) (g j) (s j - s i) ≤ A i j) →
+          (∀ (i : I), ∑ j, A i j ≤ B) →
+            ∀ (v : I → κ → ℝ),
+              (∀ (i j : I), F (g i) (g j) (s j - s i) = R (g i) (g j) (s j - s i) - ∑ k, v i k * v j k) →
+                FieldTarget.CylinderThesis.TurnLists.pairSum F g s b ≤ B / 2 * ∑ i, b i ^ 2
+'FieldTarget.CylinderThesis.ListBoundary.signed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.radial_sum : ∀ {I τ : Type} [inst : Fintype I] [inst_1 : Fintype τ] {g : I → τ}
+  {s b : I → ℝ} {β T q : ℝ},
+  0 < β →
+    0 ≤ q →
+      q < 1 →
+        FieldTarget.CylinderThesis.TurnLists.fits β T g s b →
+          (∀ (i : I), b i ≠ 0) →
+            ∀ (i : I),
+              ∑ j, q ^ FieldTarget.CylinderThesis.ListBoundary.band β (s j - s i) ≤ 2 * ↑(Fintype.card τ) / (1 - q)
+'FieldTarget.CylinderThesis.ListBoundary.radial_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.limit_squares : ∀ {τ : Type}
+  {F R : FieldTarget.CylinderThesis.TurnLists.Kernel τ} (v : ℕ → τ → ℝ → ℝ),
+  (∀ (a d : τ) (t u : ℝ),
+      Filter.Tendsto (fun n => R a d (u - t) - ∑ k ∈ Finset.range n, v k a t * v k d u) Filter.atTop
+        (nhds (F a d (u - t)))) →
+    ∀ {J : Type} [inst : Fintype J] (g : J → τ) (s b : J → ℝ),
+      FieldTarget.CylinderThesis.TurnLists.pairSum F g s b ≤ FieldTarget.CylinderThesis.TurnLists.pairSum R g s b
+'FieldTarget.CylinderThesis.ListBoundary.limit_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.diagonal_error : ∀ {I τ : Type} [inst : Fintype I]
+  {R : FieldTarget.CylinderThesis.TurnLists.Kernel τ} {β T D ε : ℝ},
+  0 ≤ D →
+    0 ≤ ε →
+      (∀ (a : τ), R a a 0 ≤ 2 * D + ε) →
+        (∀ (a d : τ) (x : ℝ), a ≠ d ∨ β < |x| → R a d x ≤ ε) →
+          ∀ (g : I → τ) (s b : I → ℝ),
+            FieldTarget.CylinderThesis.TurnLists.fits β T g s b →
+              FieldTarget.CylinderThesis.TurnLists.pairSum R g s b ≤ (D + ↑(Fintype.card I) * ε / 2) * ∑ i, b i ^ 2
+'FieldTarget.CylinderThesis.ListBoundary.diagonal_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.diagonal_cap : ∀ {τ : Type}
+  {F R : FieldTarget.CylinderThesis.TurnLists.Kernel τ} {β D : ℝ},
+  0 ≤ D →
+    (∀ (a : τ), R a a 0 ≤ 2 * D) →
+      (∀ (a d : τ) (x : ℝ), a ≠ d ∨ β < |x| → R a d x ≤ 0) →
+        ∀ (v : ℕ → τ → ℝ → ℝ),
+          (∀ (a d : τ) (t u : ℝ),
+              Filter.Tendsto (fun n => R a d (u - t) - ∑ k ∈ Finset.range n, v k a t * v k d u) Filter.atTop
+                (nhds (F a d (u - t)))) →
+            ∀ (T : ℝ), FieldTarget.CylinderThesis.TurnLists.Cap F β T D
+'FieldTarget.CylinderThesis.ListBoundary.diagonal_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FieldTarget.CylinderThesis.ListBoundary.geometric_cap : ∀ {τ : Type}
+  {F : FieldTarget.CylinderThesis.TurnLists.Kernel τ} [inst : Fintype τ]
+  {R : FieldTarget.CylinderThesis.TurnLists.Kernel τ} {β q C : ℝ},
+  0 < β →
+    0 ≤ q →
+      q < 1 →
+        0 ≤ C →
+          (∀ (a d : τ) (x : ℝ), R a d x ≤ C * q ^ FieldTarget.CylinderThesis.ListBoundary.band β x) →
+            ∀ (v : ℕ → τ → ℝ → ℝ),
+              (∀ (a d : τ) (t u : ℝ),
+                  Filter.Tendsto (fun n => R a d (u - t) - ∑ k ∈ Finset.range n, v k a t * v k d u) Filter.atTop
+                    (nhds (F a d (u - t)))) →
+                ∀ (T : ℝ), FieldTarget.CylinderThesis.TurnLists.Cap F β T (C * ↑(Fintype.card τ) / (1 - q))
+'FieldTarget.CylinderThesis.ListBoundary.geometric_cap' depends on axioms: [propext, Classical.choice, Quot.sound]

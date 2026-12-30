@@ -1,0 +1,209 @@
+\begin{abstract}
+I study the integer linear forms which separate a crossing from a list of
+signed cyclic contractions. I give equivalent conditions in terms
+of integer walks, real spans, vanishing of polynomials and expansions
+of polygons. At width $w$ I construct a form of height at most
+$2^{22775w}$ for every list of length $r$ with $11r+451\le18w$.
+For lists of exponential length I use the earlier separation
+theorem in the four-site comparison of OpenAI.
+
+I apply the two compatible prices to the splitting field $K$ of
+$X^3-X-1$. For integers $2\le a<d$ I recover
+the Frobenius class of every contributing prime from a single
+unsigned volume on the prime cylinder over $(\log a,\log d]$. Put
+$F=\Q(\sqrt{-23})$. Fix an integer $J\ge100000$ and put $M=b^J$.
+At one integer base $q>1$, suppose that for each fixed $c>0$ all
+sufficiently large regular scales admit a dilation with turn sum
+less than $\log q+6b/M$. I prove that this condition is equivalent
+to the absence of poles of $(\zeta_K'/\zeta_K-3\zeta_F'/\zeta_F)/2$
+in $1/2+50/(2J+98)<\Re s<1$. It is also equivalent to the same
+bound for the average over the first interval of length $c$ in
+$\log H$ at every integer base greater than one.
+
+I recover normalized multiplicative functions from the prime-power
+coefficients of their formal negative logarithmic derivatives,
+estimate the three Frobenius sums at fourth powers
+and compare two orders of quaternion integration on the split
+primes. I also give a criterion for the absolute bound on a
+half-weighted composite sum. For reciprocal complex power towers
+I determine the powers of two in the denominators of the normalized
+series at a parabolic fixed point.
+\end{abstract}
+
+\section{Introduction}\label{start}
+
+The polynomial $X^3-X-1$ has one root modulo $5$, no root modulo
+$13$ and three roots modulo $59$. Squaring the Frobenius
+permutation makes $5$ and $59$ agree. Counting representations of
+their squares by $x^2+xy+6y^2$ separates them again.
+
+For $p\ne23$ let $g_p$ be the Frobenius permutation and put
+$m_p=1-\#\Fix(g_p)$. I count both signs in the number $r_0(n)$
+of integral representations by this form.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$p$ & $\#\Fix(g_p)$ & $m_p$ & $\#\Fix(g_p^2)$ &
+ $3(m_p)_+$ & $r_0(p^2)$\\
+\midrule
+ 5 & 1 &  0 & 3 & 0 & 2\\
+13 & 0 &  1 & 0 & 3 & 2\\
+59 & 3 & $-2$ & 3 & 0 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+From $4(x^2+xy+6y^2)=(2x+y)^2+23y^2$ I find the six representations
+of $59^2$, namely $\pm(59,0),\pm(1,24)$ and $\pm(-25,24)$.
+
+\subsection{The two prime sums}
+
+Let $K$ be the splitting field of $X^3-X-1$ and let
+$F=\Q(\sqrt{-23})$. I use the same $m_p$ in
+\begin{equation}\label{start:two}
+ G(\log x)=\frac1{\sqrt x}\sum_{x/2\le p<x}m_p\log p,\qquad
+ \Theta(S)=3\sum_{p\in S}(m_p)_+\,\frac{p-1}{p^2}\log p .
+\end{equation}
+I omit $23$. I take positive and negative parts after summation in
+$G$, and the positive part at each prime in $\Theta$. If $13\in S$,
+it contributes $36\log(13)/169$ whether or not $169\in S$.
+
+Let $\Lambda_L(n)$ denote the coefficient of $n^{-s}$ in
+$-\zeta_L'/\zeta_L$ for a number field $L$. For $p\ne23$ and $j\ge1$
+put
+\[
+ e_j(p)=\frac{\Lambda_K(p^j)}{6\log p},\qquad
+ a_j(p)=\frac{\Lambda_F(p^j)}{2\log p}.
+\]
+The regular action gives $e_j(p)=[g_p^j=1]$ and the quadratic
+action gives $a_j(p)=[g_p^j\in A_3]$. Indeed each cycle of length
+$f$ contributes $f\log p$ precisely when $f\mid j$. Thus
+\begin{equation}\label{start:forms}
+ m_p=a_1(p)-3e_1(p),\qquad
+ 3(m_p)_+=3(a_1(p)-e_1(p)).
+\end{equation}
+In particular the coefficient at $p$ of the logarithmic derivative
+in the abstract is $3(m_p)_+\log p$. At $p^j$ the coefficient is
+$3(a_j(p)-e_j(p))\log p$. I use the first formula for a sum over
+primes and the second for a sum over powers. The cancellation at
+$23$ is proved in Section~\ref{tworows}.
+
+\subsection{Integer separation and the price comparison}
+
+I take the four sites $(1,0),(0,1),(-1,0),(0,-1)$. The two diagonals
+have total length $4$. Two opposite sides have total length $2\sqrt2$.
+I look for one integer linear form which detects the crossing and
+vanishes on an entire list of possible replacements. I fix $C,D$ before choosing the width $w$. The height
+is at most $2^{Cw}$ and the list has length at most
+$2^{\lfloor w/D\rfloor}$. I choose the form after receiving the list.
+
+In \cite{Orb} I changed the induction on the crossing energy.
+In \cite{Phase} I considered the integer forms used in that induction.
+Here I prove that failure of every test of height at most $(4w+3)m$
+gives a sum of $m$ integer arrays equal to the crossing. Each array
+is within $3/m$ in every coordinate of a real combination of the
+columns. The coefficient vectors sum to zero. In Theorem~\ref{cofinal}
+I give the equivalence with integer walks at a fixed divisor.
+Corollary~\ref{polycof} permits polynomials of growing degree.
+
+Theorem~\ref{price} supplies both prices with the same embedding.
+For a sextic digit datum at a prime $q_0\ge10^6$, one Frobenius
+direction suffices in Theorem~\ref{cap}. I obtain the strict bound
+$4L_0$ for the exceptional length in \eqref{strict}. I also prove
+an inverse result for the first sum of \eqref{start:two}. For
+integers $2\le a<d$, the single number
+\[
+             \int_{\log a}^{\log d}|G(u)|\,du
+\]
+determines every mark with $a/2<p<d$, $p\ne23$. I allow arbitrary
+assignments of the three marks in Theorem~\ref{identify}.
+Theorem~\ref{twosharp} gives the sharp discrepancy for errors in
+the two ordinary volumes under the common parity condition.
+
+\subsection{Dilation intervals}
+
+Let $q>1$ be an integer. On a regular scale put $M=b^J=q^u$ and
+\[
+ S(v)=\Theta\{p\mid e^vp/(M^2 b^{100})\in T\},
+\]
+where $T$ is the trimmed core of a fundamental band for multiplication
+by $q$. For each fixed $c>0$ I require the strict inequality
+$S(v)<\log q+6b/M$ at every sufficiently large scale and for every
+regular choice of the bands. I choose $v\in\log H$ last, where $H$ is the set of allowed dilations.
+
+Theorem~\ref{main} gives the equivalence in the abstract and
+allows a general exponent in the error. If this
+condition holds at one base for every fixed $J\ge100000$,
+then at every integer base $q'>1$ the first interval of length $c$
+has average less than $\log q'+\epsilon/(Mb^{49})$ for each
+fixed $\epsilon>0$ and all sufficiently large scales.
+For fixed $0\le s<50$ the bound $\log q'+6b^{1-s}/M$ holds
+for the average and at an interior point of each interval in
+$[-\log b,\log b]$ of length at least $C_{K,s}b^{-100+2s}\log^2 b$.
+An interval in $\log H$ gives an admissible point.
+Corollary~\ref{onebaseprice} obtains these estimates from the
+price comparison at one eligible datum.
+
+Section~\ref{withoutpoles} gives an unconditional average estimate
+down to length $(M^2b^{98})^{-\delta}$, $0<\delta<4/5$. For several
+intervals with different errors and one common band, I give a finite
+linear program at each scale and an eventual criterion
+(Theorem~\ref{pointmin} and Corollary~\ref{gridiff}).
+
+\subsection{Prime powers and completely split primes}
+
+For a normalized multiplicative function the coefficients of its
+formal negative logarithmic derivative at the prime powers through
+$X$ determine every value through $X$. Thus $a(12)=a(4)a(3)$.
+Under the analytic hypotheses of Section~\ref{Automorphic-finite},
+a sequence of Laguerre blocks gives the least disk modulus of a zero
+in $1/2<\Re s<1$, with value one when there is no such zero.
+
+With a new size parameter $M$ I put $X=M^4$ and take intervals
+beginning at $\lambda m^4$ for
+$M\le m<2M$ and a fixed finite set of positive $\lambda$.
+The exponent for the length in Theorem~\ref{Intervals-main} is
+$(167-\sqrt{1489})/240+\epsilon$. At length $X^{7/13}$ the same
+$O(M^{59/60})$ exceptional indices suffice for all three classes.
+For the completely split primes I then use the tent sum
+\eqref{Rows-tent} with $r=15/16$. Interchanging two lists of
+closed quaternion paths first affects the fourth coefficient.
+At the midpoint of the fitted slopes its normalized coordinate
+gives the sign of their difference. For the integrals between
+consecutive powers I remove the common slope by subtraction.
+In Theorem~\ref{Cells-main} the exponents involve all nontrivial
+zeros of $\zeta_K$. In Theorem~\ref{rates} only the poles surviving
+in \eqref{primary} occur.
+
+\subsection{The composite weight and reciprocal iteration}
+
+Let $d\in(0,1)$ satisfy $d=\cos d$. In the composite sum
+\eqref{Composite-eq:target} I write $\delta=d$ and assign the
+weight $1-\delta r_0(n)/4$ to every composite, with a further
+factor $1/2$ on prime squares. For $25$ and $169$ the first
+weight is $1-d/2$, whereas for $3481$ it is $1-3d/2<0$.
+Indeed $\cos(2/3)\ge7/9>2/3$. I apply the two-position
+inequality over $K(i)$ in Theorem~\ref{Composite-th:main}.
+Theorem~\ref{Composite-th:second} gives a criterion using products
+$pk$ with $p$ prime and $k$ a small cofactor.
+
+In \cite[Theorems~2.4 and 2.5]{Cylinder} I obtained the same $d$
+from a neutral fixed pair of reciprocal power towers.
+At $L_*=i e^{-\sin d}$ put $P_*=\exp(\sin d+id)$.
+Since $e^{id}=d+i\sin d$, I have
+\[
+       L_*\overline{P_*}=\sin d+id,\qquad
+       e^{L_*\overline{P_*}}=P_*,\qquad
+       \frac{\Re P_*}{|P_*|}=d .
+\]
+I study this iteration in Part~\ref{partHidden}. I first compare
+the logarithms $-i\pi/2$ and $3i\pi/2$ of $-i$. Starting at
+$1$, the ratio of the second retained value to the second principal
+value is $e^{-2\pi}$. I compute the seventh retained angle and
+the number of digits in the eighth turn count.
+
+For reciprocal bases $e^L,e^{-L}$ two fixed points of the second
+iterate coalesce at $L_*$. The normalized coefficients are polynomials
+in $s$ evaluated at $\sin d$. At $s=1$ I recover the ordinary tower.
+Its reduced denominator divides the polynomial denominator. For
+$m\ge1$ both have $2$-adic valuation $2m-1-s_2(m)$, where $s_2(m)$
+is the binary digit sum (Theorem~\ref{Quantization-main}).

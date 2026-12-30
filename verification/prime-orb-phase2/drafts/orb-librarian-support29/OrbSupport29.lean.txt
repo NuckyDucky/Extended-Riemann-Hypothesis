@@ -1,0 +1,107 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Ring.Int.Defs
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Tactic.ByContra
+
+/-! Integer markings are functions on tuples. Repeated tuples must be
+combined before taking the support. No cardinality bound on the ambient
+coordinate type is needed. -/
+namespace PrimeOrb.Support29
+open Finset
+
+variable {α ι : Type*} (bit : α → ι → Bool) (f : α → ℤ)
+
+def monomial (S : Finset ι) (a : α) : ℤ :=
+  ∏ i ∈ S, if bit a i = true then (1 : ℤ) else 0
+
+def Vanishes (s : Finset α) (t : ℕ) : Prop :=
+  ∀ S : Finset ι, S.card ≤ t → ∑ a ∈ s, f a * monomial bit S a = 0
+
+theorem two_points {s : Finset α} {t : ℕ} (hs : s.Nonempty)
+    (hf : ∀ a ∈ s, f a ≠ 0) (h : Vanishes bit f s t) : 1 < s.card := by
+  classical
+  have hp := card_pos.mpr hs
+  by_contra! hle
+  obtain ⟨a, rfl⟩ := card_eq_one.mp (show s.card = 1 by omega)
+  apply hf a (mem_singleton_self a)
+  simpa [monomial] using h ∅ (by simp)
+
+theorem slices {s : Finset α} {t : ℕ} (h : Vanishes bit f s (t+1)) (i : ι) :
+    Vanishes bit f (s.filter fun a => bit a i = true) t ∧
+    Vanishes bit f (s.filter fun a => ¬ bit a i = true) t := by
+  classical
+  have yes : Vanishes bit f (s.filter fun a => bit a i = true) t := by
+    intro S hS
+    rw [sum_filter]
+    refine Eq.trans ?_ (h (insert i S) ((card_insert_le i S).trans (Nat.succ_le_succ hS)))
+    refine sum_congr rfl fun a _ => ?_
+    by_cases hi : i ∈ S
+    · rw [insert_eq_of_mem hi]
+      by_cases hb : bit a i = true
+      · simp [hb]
+      · have hz : monomial bit S a = 0 := by
+          unfold monomial
+          exact prod_eq_zero hi (by simp [hb])
+        simp [hb,hz]
+    · unfold monomial
+      rw [prod_insert hi]
+      by_cases hb : bit a i = true <;> simp [hb]
+  refine ⟨yes, ?_⟩
+  intro S hS
+  have e := sum_filter_add_sum_filter_not s (fun a => bit a i = true)
+    (fun a => f a * monomial bit S a)
+  rw [yes S hS, zero_add, h S (Nat.le_succ_of_le hS)] at e
+  exact e
+
+theorem support_bound (sep : Function.Injective bit) {s : Finset α} {t : ℕ}
+    (hs : s.Nonempty) (hf : ∀ a ∈ s, f a ≠ 0) (h : Vanishes bit f s t) :
+    2^(t+1) ≤ s.card := by
+  classical
+  induction t generalizing s with
+  | zero =>
+    have ht := two_points bit f hs hf h
+    change 2 ≤ s.card
+    omega
+  | succ t ih =>
+    obtain ⟨a, ha, b, hb, hab⟩ :=
+      one_lt_card_iff_nontrivial.mp (two_points bit f hs hf h)
+    have diff : ∃ i, bit a i ≠ bit b i := by
+      by_contra! he
+      exact hab (sep (funext he))
+    obtain ⟨i, hi⟩ := diff
+    have both : (s.filter fun x => bit x i = true).Nonempty ∧
+        (s.filter fun x => ¬ bit x i = true).Nonempty := by
+      cases h₁ : bit a i <;> cases h₂ : bit b i <;> simp [h₁,h₂] at hi
+      · exact ⟨⟨b, mem_filter.mpr ⟨hb,h₂⟩⟩, ⟨a, mem_filter.mpr ⟨ha, by simp [h₁]⟩⟩⟩
+      · exact ⟨⟨a, mem_filter.mpr ⟨ha,h₁⟩⟩, ⟨b, mem_filter.mpr ⟨hb, by simp [h₂]⟩⟩⟩
+    obtain ⟨yes,no⟩ := slices bit f h i
+    have hy := ih both.1 (fun x hx => hf x (mem_filter.mp hx).1) yes
+    have hn := ih both.2 (fun x hx => hf x (mem_filter.mp hx).1) no
+    rw [pow_succ, mul_two, ← card_filter_add_card_filter_not (s := s) (fun x => bit x i = true)]
+    exact Nat.add_le_add hy hn
+
+theorem marking_bound [Fintype α] (sep : Function.Injective bit) {t : ℕ}
+    (hn : ∃ a, f a ≠ 0) (h : Vanishes bit f univ t) :
+    2^(t+1) ≤ (univ.filter fun a => f a ≠ 0).card := by
+  obtain ⟨a,ha⟩ := hn
+  refine support_bound bit f sep ⟨a, mem_filter.mpr ⟨mem_univ _,ha⟩⟩
+    (fun x hx => (mem_filter.mp hx).2) ?_
+  intro S hS
+  refine Eq.trans ?_ (h S hS)
+  apply sum_filter_of_ne
+  intro x _ hx he
+  exact hx (by simp [he])
+
+/- Proposed grid consumer. Encode (a,b,c,d) by the 4w physical bits.
+The base supplies S = ∅ and each appended product supplies its own S.
+At w = 5, t = 1, the four tuples with b=c=d=0 and a=0,1,2,3 have
+weights 1,-1,-1,1. Each varying bit sees one of each sign. Only a=0
+meets the crossed diagonal. The bound gives four for every separator. -/
+
+#print axioms two_points
+#print axioms slices
+#print axioms support_bound
+#print axioms marking_bound
+end PrimeOrb.Support29

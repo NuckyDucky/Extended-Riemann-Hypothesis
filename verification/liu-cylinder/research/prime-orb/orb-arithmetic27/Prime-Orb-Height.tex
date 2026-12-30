@@ -1,0 +1,136 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.91in,right=0.91in,top=0.85in,bottom=0.9in,headsep=19pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{microtype,xcolor,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D38}
+\definecolor{deep}{HTML}{0C4954}
+\definecolor{sea}{HTML}{087061}
+\definecolor{rust}{HTML}{AE4825}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{pale}{HTML}{FCF0E7}
+\definecolor{mute}{HTML}{4D646E}
+\definecolor{hair}{HTML}{A9C2C2}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | Height and duration},
+pdfauthor={Prime Orb research notes},pdfsubject={An exact construction and a bound for uninterrupted excess}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont #1}}
+\fancyhead[L]{\textcolor{deep}{\captext{THE PRIME ORB\quad /\quad HEIGHT AND DURATION}}}
+\fancyhead[R]{\textcolor{mute}{\captext{RESEARCH NOTES\quad 28 DEC 2026}}}
+\fancyfoot[L]{\textcolor{mute}{\footnotesize\sffamily Height and duration}}
+\fancyfoot[R]{\textcolor{deep}{\sffamily\bfseries\thepage}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.4pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\baselinestretch}{1.045}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{K/\mathbb Q}
+\newcommand{\G}{\mathcal G}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\markeq}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-16pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\hdr}[3]{\pdfbookmark[1]{#3}{pg#1}{\captext{\textcolor{rust}{#1\quad /\quad #2}}}\par\vspace{1pt}{\color{deep}\fontsize{24}{27}\selectfont\bfseries #3\par}\vspace{2pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.4}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\byline}[1]{\par{\color{mute}\sffamily\small #1\par}}
+\newcommand{\file}[1]{{\color{sea}\ttfamily\small #1}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.4}{11.5}\selectfont\sffamily\raggedright\color{mute}#1\par}}
+\newcommand{\pill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{mist}{\color{sea}\captext{#1}}\endgroup}}
+\newcommand{\warnpill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{pale}{\color{rust}\captext{#1}}\endgroup}}
+\newcommand{\refliu}[2]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=#1}{#2}}
+\newcommand{\refscott}[2]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=#1}{#2}}
+\newcommand{\reflong}[2]{\href{https://hexagonmath.org/pdf/2612.04369v1\#page=#1}{#2}}
+\newcommand{\refdia}[2]{\href{https://hexagonmath.org/pdf/2612.03769v1\#page=#1}{#2}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\mass}{\mathcal M}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\ee}{\mathcal E}
+\newcommand{\pr}{\mathbf P}
+\newcommand{\expect}{\mathbf E}
+\newcommand{\fS}{\mathcal S}
+\newcommand{\im}{\mathop{\rm im}}
+\newcommand{\group}{G}
+\newcommand{\ft}{\mathcal F}
+\newcommand{\core}{L^\circ}
+\newcommand{\Real}{\mathbb R}
+\raggedbottom
+\begin{document}\color{ink}
+
+\hdr{01}{THE ANSWER}{A high reading can be expensive}
+I can make the excess at one position as large as I wish and still force every receiver for a particular admissible tuple to exceed any price I name once the readout error is included. I can do this on arbitrarily large scales. The same position works for every Frobenius direction.
+
+\subh{What the receiver needs}
+Fix a Galois field $K/\Q$ of degree $d$, a digit prime $q\ge10^6$, and $m=b^J=q^v$, $X=m^2 b^{100}$. The band $L\subset[1/b,b]$ has logarithmic length $\log q$ and represents the orbits under multiplication by $q$. The trimmed core $C$ keeps away from its outer boundary. At position $u$, the instrument measures
+\[
+ W_g(u)=\sum_{p:\,up/X\in C}\operatorname{mass}_{g^{-1}}(p)\,
+                   \frac{(p-1)\log p}{p^2}.
+\]
+If $W_g$ stays at least $\log q/d+b/m$ throughout the prescribed dilation band $H$, the earlier receiver theorem pays for all deterministic readings at the same final site. Their added tensor price per lane is at most $m^{-\alpha}$ for every fixed $0<\alpha<r c^2/d$ at sufficiently large scales. Here $r$ is the size of the conjugacy class of $g$, and $c$ is the scale's window parameter. This implication uses compatible prices and the product formula.
+
+\subh{What one position can do}
+I fix the price pair and scale parameters first. For arbitrary positive $A$ and $T$, the following two statements hold on the \emph{same} examples, with $H=[1/b,b]$.
+\markeq{W_g(u)>\frac{\log q}{d}+\frac bm+A
+\quad\text{for all }g,\qquad |u-1|\le\frac1{4bX}.}
+The 277 reading with its short tail costs more than $T$. For the same tuple every receiver of budget $B$ and precision $\tau$ satisfies
+\markeq{T< B+\frac1{50}e^{-\tau}.}
+A receiver exists. At fixed precision its budget must grow. The tuple has width at most $m\log(q)/d+\sqrt{\log m}$. Price here means added tensor cost per lane.
+
+\subh{Why the first report suffices}
+The worst case leaves $2^{27}$ choices from $2^{81}$, giving the old credit of $54$ bits. Counting the sizes of all the fibers gives a lower bound worth $74$ bits per complete block in the price inequality. The signed pair keeps the full $81$.
+
+\record{Lean 4.37\quad \file{Peak.peaks} in \file{WidthPeaks} and \file{Spectrum.point\_counterexample} in \file{WidthSeparation}. Both names are in the \file{OrbArithmetic} namespace.\\
+The sustained case uses \file{Cylinders.orbit\_paid}. The arithmetic readout adapts \refliu{75}{Liu's Lemma 10.5}.}
+\clearpage
+\hdr{02}{THE MECHANISM}{Why the peak has to end}
+\textbf{At one position, the band can choose any subset of the primes in $[X/b,bX)$.} The same choice works through the whole short interval on page 1. Both the band and the trimmed core see exactly the requested primes.
+
+\subh{Why each prime gets its own choice}
+Divide each $p/X$ by a suitable power of $q$ to bring it into $[1/b,q/b)$. Two different primes here cannot land at the same point. Equality would make one a power of $q$ times the other. Split the base interval into cells around these points. Lift each cell by the power that keeps its prime, or choose another power to omit that prime. Every lift preserves the cell's log length.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[anchor=west,font=\small\sffamily\bfseries,deep] at (0,2.3) {A small example of the geometry};
+\node[anchor=east,font=\small,deep] at (14.1,2.3) {$q=b=3,\quad X=18$};
+\foreach \x/\p/\i/\a/\s/\col/\word in {0/7/21/1/7/sea/keep,3.6/19/19/1/19/rust/omit,7.2/23/23/3/23/sea/keep,10.8/31/31/1/31/rust/omit}{
+\draw[hair] (\x,0) rectangle (\x+3.3,1.91);
+\node at (\x+1.65,1.56) {$p=\p$};
+\node at (\x+1.65,.99) {$\dfrac{\i}{54}\times\a$};
+\node[\col,font=\small\sffamily\bfseries] at (\x+1.65,.32) {\word};
+}
+\end{tikzpicture}
+\end{center}
+{\small The two available lifts are $1$ and $3$. For $p=7$ the first gives $21/54=7/18$. For $p=23$ the second gives $69/54=23/18$. Keeping the first lift at $19$ misses $19/18$. The example illustrates the cells only. The scale theorem uses $X=m^2b^{100}$.}
+
+\subh{How long the excess can last}
+Write $w$ for the log width of an interval of positions with $0<u\le b$. If the actual weight stays at least $\log q/d+F/m$ throughout, then at all sufficiently large scales
+\markeq{F\,w\,b^{48}\le\log q,\qquad
+           F=b\ \Longrightarrow\ w\le\frac{\log q}{b^{49}}.}
+Averaging in $\log u$ first leaves an ordinary prime interval at each point of the band. Its error is at most $1/(mb^{48})$. Integration multiplies this by $\log q$, regardless of how many pieces the band has. Even a single excess of $F/m$ requires at least $F b^{48}$ pieces.
+
+\subh{The largest reading}
+Choose every prime. One band attains the maximum at every position in the short interval, for every nonnegative weighting. For the actual weights the peak lies between
+\[
+\frac{2\log b}{d}-\frac{2}{m b^{48}}
+\qquad\text{and}\qquad
+\frac{2\log b}{d}+\frac{1}{m b^{48}}.
+\]
+
+\record{Lean evidence\quad \file{Sampling.choose\_primes}\quad \file{Peak.Good.value}\quad \file{Peak.Good.fragmentation}\\
+\file{Peak.Good.average}\quad \file{Peak.Good.duration}\quad \file{Peak.Good.short}\\
+These deductions use the project's square-root prime estimates. The selection itself uses elementary arithmetic.}
+\end{document}

@@ -1,0 +1,70 @@
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+
+namespace PrimeOrb.Current29
+open Finset
+variable {ι S : Type*} [Fintype ι]
+
+theorem fiber_card (U t : ι → ℕ) (signs : ι → Bool × Bool)
+    (hinj : Function.Injective (fun i => (U i, t i, signs i))) (j r : ℕ) :
+    (univ.filter (fun i => U i = j ∧ t i = r)).card ≤ 4 := by
+  calc
+    _ ≤ (univ : Finset (Bool × Bool)).card := by
+      apply card_le_card_of_injOn signs (fun _ _ => mem_univ _)
+      intro x hx y hy hxy
+      obtain ⟨ux,tx⟩ := (mem_filter.mp hx).2
+      obtain ⟨uy,ty⟩ := (mem_filter.mp hy).2
+      apply hinj
+      exact Prod.ext (ux.trans uy.symm) (Prod.ext (tx.trans ty.symm) hxy)
+    _ = 4 := by rw [card_univ, Fintype.card_prod, Fintype.card_bool] <;> rfl
+
+variable [AddCommMonoid S] [PartialOrder S] [IsOrderedAddMonoid S]
+
+theorem current_sum (w : ℕ) (U t : ι → ℕ) (signs : ι → Bool × Bool)
+    (R : ℕ → ℕ → S) (hinj : Function.Injective (fun i => (U i, t i, signs i)))
+    (hu : ∀ i, U i ≤ w) (ht : ∀ i, t i ≤ min (U i) (w - U i))
+    (hR : ∀ j r, 0 ≤ R j r) :
+    (∑ i, R (U i - t i) (w - U i - t i)) ≤
+      4 • ∑ j ∈ range (w+1), (R j (w-j) +
+        ∑ r ∈ Icc 1 (min j (w-j)), R (j-r) (w-j-r)) := by
+  classical
+  let f := fun i => R (U i - t i) (w - U i - t i)
+  have uMap : ∀ i ∈ (univ : Finset ι), U i ∈ range (w+1) :=
+    fun i _ => mem_range.mpr (Nat.lt_succ_of_le (hu i))
+  change (∑ i, f i) ≤ _
+  rw [← sum_fiberwise_of_maps_to (g := U) uMap f, ← sum_nsmul]
+  apply sum_le_sum
+  intro j _
+  let T := Icc 1 (min j (w-j))
+  let J := univ.filter (fun i => U i = j)
+  have tMap : ∀ i ∈ J, t i ∈ insert 0 T := by
+    intro i hi
+    have h := ht i
+    rw [(mem_filter.mp hi).2] at h
+    by_cases he : t i = 0
+    · exact mem_insert.mpr (.inl he)
+    · exact mem_insert.mpr (.inr (mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr he,h⟩))
+  calc
+    _ = ∑ r ∈ insert 0 T, ∑ i ∈ J with t i = r, f i :=
+      (sum_fiberwise_of_maps_to (g := t) tMap f).symm
+    _ ≤ ∑ r ∈ insert 0 T, (4:ℕ) • R (j-r) (w-j-r) := by
+      apply sum_le_sum
+      intro r _
+      have hc : (J.filter (fun i => t i = r)).card ≤ 4 := by
+        simpa only [J,filter_filter] using fiber_card U t signs hinj j r
+      refine (sum_le_card_nsmul _ _ (R (j-r) (w-j-r)) ?_).trans
+        (nsmul_le_nsmul_left (hR _ _) hc)
+      intro i hi
+      obtain ⟨ij,it⟩ := mem_filter.mp hi
+      simp only [f,(mem_filter.mp ij).2,it,le_refl]
+    _ = _ := by
+      rw [sum_nsmul, sum_insert (show 0 ∉ T by simp [T])]
+      simp only [Nat.sub_zero,T]
+
+#print axioms fiber_card
+#print axioms current_sum
+end PrimeOrb.Current29
+

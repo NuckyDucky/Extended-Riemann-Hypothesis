@@ -1,0 +1,136 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.91in,right=0.91in,top=0.85in,bottom=0.9in,headsep=19pt,footskip=31pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{microtype,xcolor,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{132D38}
+\definecolor{deep}{HTML}{0C4954}
+\definecolor{sea}{HTML}{087061}
+\definecolor{rust}{HTML}{AE4825}
+\definecolor{mist}{HTML}{EAF4F0}
+\definecolor{pale}{HTML}{FCF0E7}
+\definecolor{mute}{HTML}{4D646E}
+\definecolor{hair}{HTML}{A9C2C2}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=deep,
+pdftitle={The Prime Orb | What the Prime Orb proves},
+pdfauthor={Prime Orb research notes},pdfsubject={The separate roles of the two readings and the result about primes}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\captext}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont #1}}
+\fancyhead[L]{\textcolor{deep}{\captext{THE PRIME ORB\quad /\quad CONCLUSIONS}}}
+\fancyhead[R]{\textcolor{mute}{\captext{RESEARCH NOTES\quad 28 DEC 2026}}}
+\fancyfoot[L]{\textcolor{mute}{\footnotesize\sffamily What the Prime Orb proves}}
+\fancyfoot[R]{\textcolor{deep}{\sffamily\bfseries\thepage}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.4pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\baselinestretch}{1.045}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{K/\mathbb Q}
+\newcommand{\G}{\mathcal G}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\markeq}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-16pt\relax}{\centering\color{deep}$\displaystyle #1$}}\endgroup\par\smallskip}
+\newcommand{\hdr}[3]{\pdfbookmark[1]{#3}{pg#1}{\captext{\textcolor{rust}{#1\quad /\quad #2}}}\par\vspace{1pt}{\color{deep}\fontsize{24}{27}\selectfont\bfseries #3\par}\vspace{2pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{deep}\fontsize{12.4}{14.5}\selectfont #1}\par\nopagebreak}
+\newcommand{\byline}[1]{\par{\color{mute}\sffamily\small #1\par}}
+\newcommand{\file}[1]{{\color{sea}\ttfamily\small #1}}
+\newcommand{\record}[1]{\vfill{\color{hair}\hrule}\vspace{6pt}{\fontsize{9.4}{11.5}\selectfont\sffamily\raggedright\color{mute}#1\par}}
+\newcommand{\pill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{mist}{\color{sea}\captext{#1}}\endgroup}}
+\newcommand{\warnpill}[1]{{\begingroup\setlength{\fboxsep}{5.1pt}\colorbox{pale}{\color{rust}\captext{#1}}\endgroup}}
+\newcommand{\refliu}[2]{\href{https://hexagonmath.org/pdf/2612.01899v3\#page=#1}{#2}}
+\newcommand{\refscott}[2]{\href{https://hexagonmath.org/pdf/2612.02047v1\#page=#1}{#2}}
+\newcommand{\reflong}[2]{\href{https://hexagonmath.org/pdf/2612.04369v1\#page=#1}{#2}}
+\newcommand{\refdia}[2]{\href{https://hexagonmath.org/pdf/2612.03769v1\#page=#1}{#2}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\mass}{\mathcal M}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\ee}{\mathcal E}
+\newcommand{\pr}{\mathbf P}
+\newcommand{\expect}{\mathbf E}
+\newcommand{\fS}{\mathcal S}
+\newcommand{\im}{\mathop{\rm im}}
+\newcommand{\group}{G}
+\newcommand{\ft}{\mathcal F}
+\newcommand{\core}{L^\circ}
+\newcommand{\Real}{\mathbb R}
+\raggedbottom
+\begin{document}\color{ink}
+
+\hdr{01}{NICK SCOTT'S SIGN RULE}{What the Prime Orb proves}
+\textbf{The weighted prime surplus would pay for the individual contributions before addition.} That was the unanswered question in the first report. Having access at that stage lets the 139 measurement use the final mask it has just read to choose a sign. It does not need to know which input it is looking at.
+
+\subh{Why the order matters}
+Take a block of 81 signs and keep 26 triples fixed. At the all-zero path, the two triples on the left give the same 277 total. The 139 reading flips the first entry before adding. The resulting two triples on the right give different readings.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+\foreach \x/\col/\lab in {0/mist/277,7.5/pale/139}{
+ \fill[rounded corners=3pt,\col] (\x,0) rectangle (\x+5.4,2.25);
+ \node[deep] at (\x+2.7,1.9) {\sffamily\bfseries \lab};
+}
+\node at (1.57,1.18) {$({+},{-},{-})$};
+\node at (1.57,.50) {$({-},{+},{-})$};
+\draw[sea,thick] (2.8,1.18) -- (3.25,.84) -- (2.8,.50);
+\node[sea,align=center,font=\small\sffamily] at (4.25,.84) {same\\total};
+\draw[->,deep,thick] (5.57,.9) -- (7.33,.9);
+\node[deep,font=\small] at (6.45,1.36) {$w_0\mapsto-w_0$};
+\node at (9.04,1.18) {$({-},{-},{-})$};
+\node at (9.04,.50) {$({+},{+},{-})$};
+\node[rust,font=\small\sffamily] at (11.55,1.18) {one total};
+\node[rust,font=\small\sffamily] at (11.55,.50) {another total};
+\end{tikzpicture}
+\end{center}
+\byline{At the distinguished path, differences $(a,-a,0)$ disappear. The first difference is of this form. After the sign change it has the form $(-a,-a,0)$ with $a\ne0$ in $\mathbb F_3$, so it survives.}
+
+\subh{The 277 total loses information in a measurable way}
+One triple has 6 possible reports. Each of the other 26 has 7. This gives exactly $6\cdot 7^{26}$ possible 277 reports from $2^{81}$ inputs. A single report can leave $2^{27}$ possibilities, and that worst case occurs. The two totals together determine all 81 input signs, even if the allowed terminal choices differ between the two inputs.
+
+\subh{Why the first total alone settles the comparison}
+Write $\G$ for added tensor price per lane. The worst-case bound still credits $81-27=54$ bits per complete block. We keep the short tail separately. The digit construction makes this price exceed any fixed bound as the scale grows. A persistent surplus would make the price of the \emph{same reading on the same tuple} at most one. With the lower bound set at two the argument ends with
+\markeq{2\ \le\ \G(\text{277 reading with tail})\ \le\ 1.}
+The single reading suffices to exclude the surplus. The signed pair answers the stronger question of exactly which input was present.
+
+\record{Lean evidence in the Sharp archive\quad \file{OrbSigns}\quad \file{OrbLastMask}\quad \file{OrbCylinders}\\
+\file{Cylinders.one\_cap} uses $B=1$ and $\delta=2/3$. See \file{OrbPrior} at \file{no\_excess\_of\_partial} and the two applications in \file{OrbApplication}.}
+\clearpage
+\hdr{02}{PRIMES AND ZEROS}{What follows for the primes}
+Fix a finite Galois extension $K/\Q$ of degree $d$, the project's digit prime $q\ge10^6$, and regular scale parameters $(J,c)$. Write $m=b^J=q^v$, $X_0=m^2b^{100}$. Let $W_g(u)$ denote the actual trimmed weight at $u/X_0$ in direction $g^{-1}$. It sums $(p-1)\log p/p^2$ times the corresponding normalized place weights over the selected primes.
+
+\subh{The surplus pays for one installation}
+If $W_g(u)\ge\log(q)/d+b/m$ throughout the prescribed dilation band $H$, every admissible tuple at a sufficiently large scale admits one receiver. Fix the width constant and compatible prices satisfying the product formula and reduction hypotheses. For $r$ distinct conjugates of $g$, any fixed exponent in the range below works for all deterministic functions of the tuple at the same final site.
+\markeq{\G(f)\le m^{-\alpha},\qquad 0<\alpha<\frac{r c^2}{d}.}
+The price measures the additional tensor cost per lane. The estimate uses every available conjugate. It gives no computer running time. Grouping the coefficients in \refliu{75}{Liu's Lemma 10.5} by the answer to be reported removes the need for a separate large prime at readout.
+
+\subh{A positive statement about the actual weights}
+There are fixed $F>0$ and an integer $B$ such that, at every sufficiently large scale, all but at most $B$ of the prescribed midpoint windows contain a point with
+\[
+                   W_g(u)<\frac{\log q}{d}+\frac{F}{m}.
+\]
+The same exceptional windows work for all $g$. The point can depend on $g$. As there are at least $c\log m$ windows, the exceptional fraction tends to zero. This leaves individual spikes unrestricted.
+
+\subh{Two separate endpoints}
+Let $N_D$ count unramified rational primes with Frobenius in a union $D$ of conjugacy classes. The field fixes $A,M$ such that for all real $2\le X\le Y$,
+\[
+\left|N_D[X,Y)-\frac{|D|}{d}\int_X^Y\frac{dt}{\log t}\right|\le A|D|\sqrt Y(\log Y)^{M-1}.
+\]
+
+The signed comparison also supplies the input to the historical recovery theorem. For every number field $F$, the resulting entire continuation of $(s-1)\zeta_F(s)$ has all its zeros with positive real part on $\Re s=1/2$. This route uses the earlier OpenAI tensor and analytic work. The prime-count proof bypasses this final recovery step.
+
+\record{Lean evidence\quad \file{Cylinders.orbit\_paid}\quad \file{Windows.uniform\_exceptions}\\
+\file{RayChebotarev}\quad \file{Cylinders.statement}\quad \file{OrbDownstream.log} for the exact type.\\
+The combined Lean 4.37 replay checked 75,440 safe declarations across 2,650 project modules.}
+\end{document}

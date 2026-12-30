@@ -1,0 +1,164 @@
+\subsection{Descent in the crossing energy}
+I use the same grid as in \Lem{grid}, now with an intermediate point
+of the walk chosen to give the modulus in \eqref{almost}.
+
+\begin{lemma}[Dyadic approximation]\label{dyadic}
+Let $k\ge5$, $R\in\N$, $D'\ge1$ and suppose $\Sep(2R+1,D',k)$ fails.
+Put $Q=2^{Rk}$. There is an approximation \eqref{almost} of $X_k$
+with $n=Rk$ by at most $2^{\floor{k/D'}}$ contractions. Their internal
+widths sum to at most $k$, their integer face entries have absolute
+value at most $2^{(2R+7)k}$ and each scalar is $2^{-(R+7)k}$.
+\end{lemma}
+
+\begin{proof}
+Take a list witnessing the failure. In the proof of \Lem{grid} take
+\[
+ m=Q^2,\quad p=2k+1,\quad h=Q,\quad L=Q\,2^{(R+7)k}.
+\]
+Indeed $(4k+3)Q^2<2^{(2R+1)k}$, so the required tests fail.
+Also $m\mid L$ and $\|W_j\|_1\le 2^{6k}$, whence
+$(4k+3)Q^2\|W_j\|_1<L$. Write $a_h=c/L$ with $c_j\in[L]$.
+Multiplication of \eqref{chain} by $Q$ gives
+\[
+ \left\|X_k-2^{-(R+7)k}Wc-QZ_h\right\|_\infty\le Q^{-1}.
+\]
+In each summand multiply one face by $c_j<L=2^{(2R+7)k}$.
+\end{proof}
+
+For an edge $e=(i,j)$ put $\varphi(e)=(j-i)(\ell-j+i)$.
+The energy of $P$ is $D_P(\varphi)$. The sum of all widths is at most
+$16\ell w$ by the load bound. Consequently
+\begin{equation}\label{polygonenergy}
+ D_P(\varphi)\le M_\ell w,\qquad M_\ell=16\ell\floor{\ell^2/4}.
+\end{equation}
+
+\begin{proposition}[The decrease in energy]\label{ascend}
+Let $k>0$. The decrease in one move is at least $2k$, and equality
+is attained. Conversely, for fixed $k$, nonincrease at one specified
+placement, with successive gaps $1,1,2k+1,2k+1$, is equivalent
+to $u+v\le k$.
+\end{proposition}
+\begin{proof}
+For four sites with successive positive gaps $a,b,c,d$, write $X,H,V$
+for the costs per bit of the diagonals and the two pairs of opposite
+sides. Expanding the quadratic costs gives
+\[
+ X-H=2bd,\qquad X-V=2ac,\qquad H+V-X=(a+c)(b+d).
+\]
+Thus $kX-uH-vV\ge2k$ for $u+v\le k$. On the four-site square
+$X=8$, $H=V=6$, with equality in the bound at $u+v=k$.
+
+For the converse put $L=2k+1$ and take gaps $1,1,L,L$ on $4k+4$
+sites. Then $H=V=L^2+4L+1$, $X=H+2L$. If $u+v\ge k+1$, the
+increase is at least
+\[
+                H-2kL=5L+1>0 .
+\]
+Test each proposed column separately at this same placement.
+\end{proof}
+
+For example at $k=6$, a total width of seven saves six on the square
+and costs an extra $66$ at the specified placement. The two rank
+bounds in \sref{matching} also show that an exact single column for
+$X_k$ increases the energy at \emph{every} placement. Indeed
+$u,v\ge k$, so the increase is at least $k(H+V-X)>0$.
+
+
+\begin{inputthm}[Local replacement, \cite{OAI,Archive}]\label{child}
+At a crossing of two edges of width at least $k$, split off $k$ bits
+of each. For a polygon small of height $C$, substitution of one
+contraction of widths $u+v\le k\le w$ and integer face entries of
+modulus at most $2^{Bk}$ gives a polygon small of height $C+4B+4$.
+Its costs are obtained by the move in Definition~\ref{defs}. For each
+terminal word the substitution is a sum over at most $2^{Cw}$ old
+states. Before collecting repeated coordinates, each term is a value
+of the contraction times an integer of modulus at most $2^{Cw}$.
+Substitution of $X_k$ restores the original value.
+\end{inputthm}
+
+\noindent
+For the construction see the \phase{PrimeOrbFlow29.lean}{local replacement lemma}.
+The integer coefficients here are the weights of the old states
+multiplied by the indicators for the remaining comparisons.
+
+\begin{lemma}\label{descend}
+Fix $\ell,C,A,t\in\N$ and $J,D'\ge1$. There are $c,H\in\N$ such that
+for all sufficiently large $w$, if $k=\floor{w/J}$ and $\Sep(c,D',k)$
+fails, every $P$ small of height $C$ with $D_P(\varphi)<2kt$ satisfies
+\[
+                 \Flat(P;k,Aw,t\floor{k/D'},H).
+\]
+This holds for every number of terminals.
+\end{lemma}
+
+\begin{proof}
+I induct on $t$, with all $C,A$ permitted. For $t=0$ the energy
+condition is empty. At the induction step from $t$ to $t+1$, put
+\begin{equation}\label{depthrates}
+ R=(2C+A)J+1,\qquad B=2R+7,\qquad
+ A'=\floor{B/J}+1+A+2.
+\end{equation}
+Apply the induction hypothesis at height $C+4B+4$ and precision
+coefficient $A'$, obtaining $c',H'$. Take
+$c=\max(c',2R+1)$ and $H=\max(C,B+H')$. Failure with the larger
+exponent implies both required failures. I may take $k\ge\max(5,R)$.
+
+If the edges of width at least $k$ have no crossing, retain $P$ with
+coefficient $1$. Otherwise apply \Lem{dyadic} at a crossing and use
+\Inp{child} for each term. The precision of the first substitution
+is at least $Aw+1$ since
+\[
+          Rk\ge(2C+A)w+1 .
+\]
+Indeed $w=Jk+r$ with $r<J$ and $k\ge R$. In \eqref{almost} the
+integer multiples remain divisible by $2^{Aw+1}$, and summing the
+errors costs at most $2^{2Cw}$.
+
+Each new polygon has energy less than $2kt$. Expand it by induction.
+There are at most $2^{\floor{k/D'}}$ such polygons and the exponents
+of their scalars have absolute value at most $Bk$. The inequality
+\[
+ Bk+\floor{k/D'}+Aw+1\le A'w
+\]
+shows that summing these scaled errors costs at most another
+$2^{-(Aw+1)}$, with the modulus still divisible by $2^{Aw+1}$.
+Adding the two errors gives \eqref{almost}. The two list lengths
+multiply, the exponents add and the width moves concatenate.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of \Th{square}]
+Assume $\mathcal P(\Flat)$ with the parameters in \eqref{web}. Take
+\[
+ t=\floor{M_\ell J/2}+1,\qquad D'=\ceil{tD/J}.
+\]
+For all sufficiently large $w$ I have $M_\ell w<2t\floor{w/J}$ and
+$t\floor{\floor{w/J}/D'}\le\floor{w/D}$. Choose $c,H$ by
+\Lem{descend} before using \eqref{web}. At every sufficiently late
+width supplied for this $H$, failure of $\Sep(c,D',\floor{w/J})$
+would give the excluded expansion by \eqref{polygonenergy}. The quotients
+$\floor{w/J}$ are unbounded. This proves \eqref{sep}.
+\end{proof}
+The two integers used above are the least ones for these two eventual
+inequalities, in the order chosen. Taking $w$ through the multiples
+of $J$ in the first inequality gives $2t>M_\ell J$. In the second,
+taking $w$ through the multiples of $JD'$ gives $JD'\ge tD$.
+These observations concern the two estimates in this argument.
+
+For comparison, the \pc{PatchStraighten}{earlier straightening
+argument} used the bound $M_\ell^{\rm old}=32\ell^4$ and the decrease
+$k$. In \eqref{polygonenergy} each strand is counted at both ends,
+including when both ends are at the same site. This gives the factor
+$16\ell$ in place of the previous count. At $\ell=4$, $J=17$ the
+three sufficient depths are
+\[
+\begin{array}{lr}
+ 2M_\ell^{\rm old}J+1 &278\,529\\
+ \floor{M_\ell^{\rm old}J/2}+1 &69\,633\\
+ \floor{M_\ell J/2}+1 &2\,177 .
+\end{array}
+\]
+The last two bounds use the decrease $2k$. The minimum proved here
+concerns the strict ceiling inequality. In the
+\pc{PatchFinish}{decoding argument} $\ell=4K$ and the separate factor
+$2J$ in the precision is retained.
+\input{Patch}

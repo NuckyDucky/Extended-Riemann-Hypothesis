@@ -1,0 +1,817 @@
+\begingroup
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,d}
+\newcommand{\G}{\mathcal G}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Lx}{\mathcal L(X)}
+\newcommand{\Dy}{\mathcal D}
+\newcommand{\Err}{\mathcal E}
+
+\part{Short intervals at fourth powers}\label{partIntervals}
+\section{Prime powers in the three Frobenius classes}\label{Intervals-start}
+
+For ordinary primes Bazzanella \cite[Theorem~1]{B} considered
+intervals beginning at a fixed power of an integer. I ask for
+the logarithmic weight in each Frobenius class of one sextic
+field on such intervals. The corresponding estimate at every
+starting point is available at greater lengths.
+
+I return to the splitting field \(K\) of Section~\ref{turn}.
+For \(p\ne23\) write \(g_p\) for a Frobenius permutation of the three roots of \(X^3-X-1\).
+In \eqref{start:two} the weight obtained from \(g_p^2\) was
+placed at \(p\). Here I give the integer
+\(p^l\), \(l\ge1\), weight \(\log p\) and use the permutation
+\(g_p^l\). Write \(E(I),T(I),Z(I)\) for the sums of these weights
+in \(I\) for the identity, a transposition and a three-cycle,
+respectively. I also use the convention of counting primes alone,
+which amounts to retaining \(l=1\). I keep \(F=\Q(\sqrt{-23})\) for the quadratic subfield of \(K\).
+
+Put $\theta_*=(167-\sqrt{1489})/240=0.5350518\ldots$.
+For \(X>e\) put
+\[
+ \Lx=\left(\frac{\log X}{\log\log X}\right)^{1/3},\qquad
+ J_X=\lfloor\Lx\rfloor .
+\]
+For \(I=(x,x+y]\) write \(I_j=(x/2^j,(x+y)/2^j]\). All statements
+about \(X\) tending to infinity use natural logarithms.
+
+\begin{theorem}\label{Intervals-main}
+Let \(s=4,\ X=M^s\), and let \(\Dy\) be a fixed finite set of
+positive real numbers. Fix \(\eps,B>0\). There are constants
+\(c,\delta>0\) such that, outside \(O(M^{1-\delta})\) integers
+\(M\le m<2M\), one has
+\begin{equation}\label{Intervals-result}
+ \max\{|6E(I_j)-y_j|,\ |2T(I_j)-y_j|,\ |3Z(I_j)-y_j|\}
+ \ll 2^{-j}H e^{-c\Lx},\qquad y_j=2^{-j}y ,
+\end{equation}
+simultaneously for
+\[
+ x=\lambda m^s,\quad \lambda\in\Dy,\quad
+ X^{\theta_*+\eps}\le H\le BX,\quad
+ 0\le y\le H,\quad 0\le j\le J_X,\quad j\in\mathbb Z .
+\]
+The conclusion holds with either counting convention and after
+omitting any fixed finite set of base primes. For \(s=3\) the
+same result holds with \(\theta_*\) replaced by \(1/2\).
+\end{theorem}
+
+\begin{corollary}\label{Intervals-explicit}
+At fourth powers I can take the full range \(X^{7/13}\le H\le BX\)
+and at most \(O(M^{59/60})\) exceptional indices.
+\end{corollary}
+
+The constants may depend on the fixed parameters. The case
+\(y=H,\ j=0\) gives the three asymptotics. In particular every
+such full interval on a retained index contains a split prime
+for all sufficiently large \(M\). For a shorter prefix the error
+in \eqref{Intervals-result} is measured against \(2^{-j}H\). The uniformity
+in \(j\) will be used in \S\ref{Intervals-stopping}.
+
+\subsection{The earlier estimates}
+
+For the identity class the largest abelian subgroup of \(S_3\)
+meeting the class is \(A_3\). The fixed field has degree two.
+Thus at modulus one Thorner's Theorem~1.1 \cite[p.~3]{Th}
+allows lengths \(x^{4/5+\eps}\) and greater. Cossaboom's
+Corollary~10.1 \cite[p.~34]{Coss} gives the class asymptotics at
+every start from \(x^{3/5+\eps}\) and the combined even weight
+from \(x^{17/30+\eps}\). The latter estimate applies to the
+quadratic field. The estimates here concern modulus one.
+
+In \cite[\S10.5, Proposition~10.6]{Signed} I used the quadratic
+subfield to retain Thorner's sum over moduli and his maxima over
+residues and starting points. There I also summed differences of
+a signed mark at the successive half scales. In \S\ref{Intervals-stopping}
+I give the interval of possible split weights after any specified
+number of such differences. Theorem~\ref{Intervals-main} controls all these
+differences together on the retained indices. In \S\ref{Intervals-all}
+I specify what a proof at every start would still require.
+
+\section{The three prime-ideal sums}\label{Intervals-inputs}
+
+For \(L=\Q,F,K\) write \(\Psi_L(I)\) for the sum over prime
+ideal powers of norm in \(I\), with weight the logarithm of
+the underlying prime ideal norm. Initially omit all primes
+above 23. For the prime-power convention,
+\begin{equation}\label{Intervals-fields}
+ \Psi_K(I)=6E(I),\qquad
+ \Psi_F(I)=2(E(I)+Z(I)),\qquad
+ \Psi_\Q(I)=E(I)+T(I)+Z(I).
+\end{equation}
+Indeed a cycle of length \(f\) in the action on embeddings gives
+\(f\log p\) at \(p^l\) when \(f\mid l\), and zero otherwise.
+The regular action on six elements has six fixed points precisely
+at the identity. The action on the quadratic field records the sign.
+
+For \(I=(x,x+y]\) abbreviate \(E(I),T(I),Z(I)\) to \(E,T,Z\) and put
+\[
+ C=E+Z,\qquad D=2E-Z,\qquad P=2C-y .
+\]
+Then \(D=\Psi_K(I)/2-\Psi_F(I)/2\), and
+\begin{equation}\label{Intervals-classes}
+ 6E-y=P+2D,\qquad 3Z-y=P-D,\qquad
+ 2T-y=2(\Psi_\Q(I)-y)-P .
+\end{equation}
+This reduces the theorem to an estimate in each of the three fields.
+
+At size \(Y\) and length at most \(h\ll Y\) the higher powers have
+total weight
+\begin{equation}\label{Intervals-higher}
+ \ll (1+h/\sqrt Y)(\log Y)^2 .
+\end{equation}
+For each exponent \(l\ge2\) the mean value theorem bounds the
+number of possible integer bases by \(O(1+h/\sqrt Y)\).
+There are \(O(\log Y)\) exponents. Removing any fixed finite
+set of base primes costs \(O(\log Y)\). I shall restore the full
+prime-ideal sums while using the explicit formula and make these
+changes at the end.
+
+
+\subsection{Density estimates}
+
+Let \(N_L(\sigma,U)\) count the nontrivial zeros
+\(\rho=\beta+\ii\gamma\) of \(\zeta_L\) with \(\beta\ge\sigma\)
+and \(|\gamma|\le U\), including multiplicities. I use
+\begin{align}
+ N_L(\sigma,U)&\ll U^{(5/2)(1-\sigma)+o(1)}
+                  &&(1/2\le\sigma\le1),\label{Intervals-density}\\
+ N_L(\sigma,U)&\ll_\xi U^{2(1+\xi)(1-\sigma)}
+                       \log^{C_\xi}(2U)
+                  &&(9/10\le\sigma\le1,\ \xi>0).\label{Intervals-near}
+\end{align}
+I give the specialization since near one a loss \(U^{o(1)}\)
+in \eqref{Intervals-density} would be too large.
+
+Let \(K_3\) be the cubic field generated by one root and let \(D_3\)
+denote the Artin function of the standard representation. The
+permutation and regular representations give
+\[
+ \zeta_F=\zeta L(\,\cdot\,,\chi_{-23}),\qquad
+ \zeta_{K_3}=\zeta D_3,\qquad \zeta_K=\zeta_F D_3^2 .
+\]
+The standard representation is induced from a nontrivial character
+of \(A_3\), so \(D_3\) is an entire Hecke function over \(F\).
+See also the generalized dihedral case of \cite[Corollary~10.1]{Coss}.
+Both \(\zeta_F\) and \(D_3\) satisfy the four conditions of
+\cite[\S4.1]{Coss}. Their conductor is 23 and the two real gamma
+parameters are \(0,1\). For \(D_3\) these follow also from
+\(\zeta_{K_3}/\zeta\), since \(K_3\) has signature \((1,1)\) and
+discriminant \(-23\), the polynomial discriminant being squarefree.
+The completed functions satisfy the functional equation and have
+finite order after removal of poles. The simple pole of \(\zeta_F\)
+is allowed. The Euler parameters have modulus at most one and
+both are nonzero away from 23. The coefficients are bounded by
+the divisor function, which gives (14) of \cite{Coss} with \(q=4\).
+
+The exponent function in \cite[Theorem~4.2, (15)]{Coss} is at most
+\(5/2\) throughout the strip. This gives \eqref{Intervals-density} by the
+factorizations, including the Riemann zeta function whose zeros
+in the strip occur in \(\zeta_F\). For any prescribed positive
+power loss a fixed sufficiently fine mesh in \(\sigma\) and
+monotonicity make the bound uniform.
+For \eqref{Intervals-near} one can apply \cite[Lemma~9.1, (53)]{Coss}
+to the same two functions.
+
+There is a second way to obtain \eqref{Intervals-near} in these particular
+fields. Heath-Brown \cite[Theorem~3 and \S5]{HB} gives the estimate
+with exponent \(2+\eta\), for any \(\eta>0\), in the quadratic
+and cubic cases for \(\sigma\ge111/124\). Indeed his choice
+\(\mu=6/37\) gives \(3/(4(1-\mu))=111/124<9/10\).
+His final paragraph on cubic fields permits the use of the
+degree-two factor here. Since
+\(N_K\le N_F+2N_{K_3}\), this proves \eqref{Intervals-near} with \(\eta=2\xi\).
+
+I also use that each interval of ordinates of length one up to
+height \(U\) contains \(O_L(\log(2U))\) zeros. Apply Jensen's
+formula to \((w-1)\zeta_L(w)\) on disks of radii 3 and 4 centered
+at \(2+\ii t\). The Euler product bounds the central modulus
+from below, and the functional equation and the usual strip
+bound give polynomial growth on the larger disk.
+
+\subsection{Truncation at a common height}
+
+Fix \(2/5<t<1/2\) and take
+\[
+ U=X^t e^{\Lx},\qquad Y=2^{-j}X,\qquad h=2^{-j}H,
+ \quad 0\le j\le J_X .
+\]
+Thus \(\log Y=\log X+O(\Lx)\), \(Y=X^{1-o(1)}\), and \(h/Y=H/X\).
+I shall use \(H\ge X^{1-t}\). For \(z\asymp Y\) put
+\(f(z)=\sum_{|\gamma|\le U} z^{\rho-1}\).
+Subtract the two endpoint formulas of Balog and Ono
+\cite[Lemma~3.1, pp.~8--9]{BO} for the trivial extension \(L/L\).
+For \(a\asymp Y,\ 0\le u\le h\le BY\) this gives
+\begin{equation}\label{Intervals-trunc}
+ \Psi_L((a,a+u])-u
+ =-\int_a^{a+u} f(z)\dd z+O(Y(\log X)^2/U).
+\end{equation}
+The constant terms cancel and \(U\le a\) eventually. Subtraction
+at the endpoints requires no lower bound on \(u\). The error divided
+by \(h\) is \(O((\log X)^2e^{-\Lx})\), uniformly in \(j\).
+
+Choose \(\xi>0\) with \(2t(1+\xi)<1\). The part of \(f(z)\) with
+\(\beta\ge9/10\) is \(O(e^{-c\Lx})\) uniformly for \(z\asymp Y\).
+In fact, for a strip of width at most \(1/\log X\) and lower
+edge \(\sigma\), \eqref{Intervals-near} bounds this part up to logarithmic
+factors by
+\[
+ \exp\big(-(1-\sigma)(\log Y-2(1+\xi)\log U)\big).
+\]
+The difference of logarithms is at least a fixed positive multiple
+of \(\log X\), uniformly over these \(j\). The zero-free region
+of \cite[Lemma~3.3, p.~10]{BO} gives
+\(1-\sigma\gg(\log X)^{-2/3}(\log\log X)^{-1/3}\) on nonempty
+strips. Finitely many low zeros stay a fixed distance from one.
+The asserted bound follows on summing the strips and decreasing \(c\).
+
+Divide \(1/2\le\beta<9/10\) into strips of the same width and
+put \(v=1-\sigma\) for each lower edge. Take \(\beta<1/2\)
+as one additional group with \(v=1/2\).
+For any of the resulting multisets \(\G\), uniformly in \(j\),
+\begin{equation}\label{Intervals-strip}
+ 1/10\le v\le1/2,\qquad
+ N=\#\G\ll X^{(5/2)tv+o(1)},\qquad
+ |z^{\rho-1}|\ll Y^{-v}\quad(\rho\in\G).
+\end{equation}
+For the extra group use \(N\ll U\log(2U)\). The replacement of
+\(Y^{-v}\) by \(X^{-v+o(1)}\) is harmless from here on. I have
+already treated the zeros near one.
+
+\section{A fourth moment on the grid}\label{Intervals-moment}
+
+In the next two lemmas a multiset \(\V\) has at most
+\(O(\log(2X))\) members in any interval of length one.
+All the implied constants in this condition are fixed.
+
+\begin{lemma}\label{Intervals-dir}
+Let \(1\le V,L\le X^{O(1)}\) and \(\V\subset[-2V,2V]\).
+For fixed \(s>0\), integer \(k\ge1\) and \(0<c_1<c_2\),
+\[
+ \sum_{\nu\in\V}\max_J\left|\sum_{n\in J}n^{\ii s\nu}\right|^{2k}
+       \ll X^{o(1)}(V+L^k)L^k ,
+\]
+where \(J\) runs over integer subintervals of \([c_1L,c_2L]\).
+\end{lemma}
+\begin{proof}
+On one block of \(l\) terms raise the sum to its \(k\)-th power.
+In the resulting polynomial \(P(u)=\sum b_n n^{\ii s u}\), the
+coefficients count products of \(k\) integers. They sum to \(l^k\),
+their maximum is \(X^{o(1)}\) by the fixed divisor bound and
+\(n\ll L^k\). Hence \(\sum |b_n|^2\ll X^{o(1)}l^k\).
+Integration on \([-2V-1,2V+1]\) gives
+\[
+ \int |P(u)|^2\dd u
+ \ll(V+L^k\log(2L))\sum |b_n|^2 .
+\]
+Off the diagonal use \(1/|\log(n/m)|\ll L^k/|m-n|\) and
+\(2|b_m b_n|\le|b_m|^2+|b_n|^2\). The same argument applies to
+\(P'\) with a further squared logarithm. On a unit interval the
+supremum of \(|P|^2\) is bounded by a constant times the integral
+of \(|P|^2+|P'|^2\) there. Summing using the multiplicity bound
+proves the estimate for one block with \(l^k\) as last factor.
+
+Decompose any \(J\) into \(O(\log(2L))\) blocks of a fixed dyadic
+subdivision. H\"older's inequality costs at most a fixed logarithmic
+power. After taking the maximum, sum over all blocks. At each
+level \(\sum l^k\le(\sum l)^k\ll L^k\). This proves the lemma.
+\end{proof}
+
+Choose a nonnegative smooth real function \(w\) supported in
+\((1/2,3)\) with \(w\ge1\) on \([1,2]\). For \(-2s\le b\le0\) put
+\[
+ K_b(\nu)=\frac1M\sum_{m\ge1}
+       w(m/M)(m/M)^{b+\ii s\nu}.
+\]
+The exponent \(b\) will depend on the two zeros in a pair.
+
+\begin{lemma}\label{Intervals-dual}
+For \(\V\subset[-2U,2U]\) as above and fixed integer \(k\ge1\),
+\begin{align}
+ \sum_{\nu\in\V}\sup_b |K_b(\nu)|^{2k}
+     &\ll X^{o(1)}(1+U/M^k),\label{Intervals-plain}\\
+ \sum_{\substack{\nu\in\V\\|\nu|\ge c_0 M}}\sup_b |K_b(\nu)|^4
+     &\ll X^{o(1)}U/M^2\qquad(U\le M^2),\label{Intervals-fourth}
+\end{align}
+where \(c_0>0\) is sufficiently small in terms of \(s\).
+For \(|\nu|<c_0M\) one has
+\(\sup_b|K_b(\nu)|\ll(1+|\nu|)^{-2}\).
+\end{lemma}
+\begin{proof}
+Partial summation removes \(w(z)z^b\) with uniformly bounded
+variation. Apply Lemma~\ref{Intervals-dir} with \(L=M\) and divide by
+\(M^{2k}\) to prove \eqref{Intervals-plain}.
+
+For \eqref{Intervals-fourth} I apply Poisson summation first,
+\begin{equation}\label{Intervals-poisson}
+ K_b(\nu)=\sum_{n\in\mathbb Z}\int_0^\infty
+ w(z)z^b\exp(\ii s\nu\log z-2\pi\ii nMz)\dd z .
+\end{equation}
+If \(|\nu|<c_0M\), the phase derivative for \(n\ne0\) has
+magnitude \(\gg M|n|\). Two integrations by parts give
+\(O((M|n|)^{-2})\). The term \(n=0\) is
+\(O((1+|\nu|)^{-2})\), by putting \(z=e^u\). This proves the
+small-frequency estimate.
+
+By conjugation it remains to consider \(V\le\nu\le2V\) with
+\(V\gg M\). Outside \(c_1 V/M\le n\le c_2 V/M\), with \(c_1>0\)
+small and \(c_2\) large, the phase derivative has magnitude
+\(\gg V+M|n|\). Two integrations by parts give a total
+\(O(1/(MV))\). In the retained terms let
+\(z_0=s\nu/(2\pi n M)\), in a fixed compact subinterval of
+\((0,\infty)\). Put \(z=z_0 y\). The phase becomes
+\[
+ s\nu(\log z_0-1)+s\nu(\log y-y+1).
+\]
+Uniformly in the retained \(n,b\), the corresponding integral is
+\[
+ e^{\ii s\nu(\log z_0-1)}
+ \{c(\nu)w(z_0)z_0^{b+1}+O(V^{-1})\},\qquad
+ |c(\nu)|\ll V^{-1/2}.
+\]
+Indeed \(u=\sgn(y-1)\sqrt{2(y-1-\log y)}\) is a smooth coordinate
+with derivative one at \(y=1\). The amplitude in \(u\) is smooth
+with uniformly bounded derivatives and fixed compact support.
+Write it as \(a(0)\chi(u)+u b_1(u)\) with a fixed smooth cutoff
+equal to one near zero. One integration by parts in the second
+term gives \(O(V^{-1})\). In the first term the common integral
+of \(\chi(u)e^{-\ii s\nu u^2/2}\) is \(O(V^{-1/2})\) by splitting
+at \(|u|=V^{-1/2}\) and integrating by parts outside.
+
+The errors sum to \(O(M^{-1})\). In the leading phase the entire
+dependence on \(n\) is \(n^{-\ii s\nu}\). The amplitude
+\(w(z_0)z_0^{b+1}\) has uniformly bounded variation as a function
+of \(n\). Hence
+\[
+ \sup_b |K_b(\nu)|\ll
+ V^{-1/2}\max_J\left|\sum_{n\in J} n^{-\ii s\nu}\right|+M^{-1}.
+\]
+Apply Lemma~\ref{Intervals-dir} with \(k=2\) and \(L=\max(1,V/M)\asymp V/M\),
+enlarging the fixed range by constant factors if necessary.
+Since \(V\ll U\le M^2\), one has \(L^2\ll V\). The fourth powers
+on this block sum to
+\[
+ \ll X^{o(1)}\{V^{-2}(V+L^2)L^2+V/M^4\}
+ \ll X^{o(1)}V/M^2.
+\]
+Sum over dyadic \(V\) to obtain \eqref{Intervals-fourth}.
+\end{proof}
+
+
+\section{Two mean square estimates}\label{Intervals-combine}
+
+Fix one of the groups \(\G\) in \eqref{Intervals-strip} and write
+\(f_\G(z)=\sum_{\rho\in\G} z^{\rho-1}\). Put
+\[
+ a_m=\lambda Y(m/M)^s,\qquad
+ \Err_\G(h)=\frac1M\sum_{M\le m<2M}
+  \sup_{0\le u\le h}
+  \left|\frac1h\int_{a_m}^{a_m+u}f_\G(z)\dd z\right|^2.
+\]
+Here \(Y=2^{-j}X\), so \(a_m=\lambda m^s/2^j\).
+Cauchy--Schwarz bounds each squared supremum by
+\(h^{-1}\int_{a_m}^{a_m+h}|f_\G(z)|^2\dd z\).
+
+\subsection{Overlap of the intervals}
+
+Consecutive \(a_m\)'s differ by \(\asymp Y/M\). Thus the integrals
+overlap at most \(O(1+Mh/Y)\) times. On a fixed enlargement of
+the range of \(z/Y\) inside \((0,\infty)\),
+\[
+ \int_{z\asymp Y}|f_\G(z)|^2\dd z
+ \ll Y^{1-2v}\sum_{\rho,\rho'\in\G}
+           \frac1{1+|\gamma-\gamma'|}
+ \ll Y^{1-2v} X^{o(1)}N .
+\]
+For the first estimate integrate each pair in \(z/Y\). For the
+second use the unit interval count with one ordinate fixed.
+It follows that
+\begin{equation}\label{Intervals-overlap}
+ \Err_\G(h)\ll X^{-2v+o(1)}(1+X/(MH))N
+\end{equation}
+since \(Y/h=X/H\).
+
+\subsection{Summation over the starting indices}
+
+In the same integral put \(z=(\lambda+u)Y(m/M)^s\). For
+\(M\le m<2M\) the upper limit for \(u\) is at most \(h/Y\).
+Enlarge the interval before expanding the square. By positivity,
+\[
+ \Err_\G(h)\ll
+ \frac Yh\int_0^{h/Y}\frac1M\sum_{m\ge1}w(m/M)
+ \left|\sum_{\rho\in\G}
+    ((\lambda+u)Y)^{\rho-1}(m/M)^{s(\rho-1)}\right|^2\dd u .
+\]
+The variable \(u\) is now common to every starting index.
+Expanding, I first sum over \(m\). Each pair contributes in absolute
+value at most a constant times
+\(Y^{-2v}|K_b(\gamma-\gamma')|\), with
+\(b=s(\beta+\beta'-2)\in[-2s,0]\).
+For each fixed \(\rho\) the differences \(\gamma-\gamma'\)
+satisfy the unit interval bound. By H\"older and \eqref{Intervals-plain},
+\begin{equation}\label{Intervals-simple}
+ \Err_\G(h)\ll X^{-2v+o(1)}
+          N^{2-1/(2k)}(1+U/M^k)^{1/(2k)}.
+\end{equation}
+For \(U\le M^2\) the small differences contribute \(O(\log X)\)
+per fixed zero by Lemma~\ref{Intervals-dual}. Apply \eqref{Intervals-fourth} to the
+rest, again with H\"older, to obtain
+\begin{equation}\label{Intervals-transform}
+ \Err_\G(h)\ll X^{-2v+o(1)}
+       \{N+N^{7/4}(U/M^2)^{1/4}\}.
+\end{equation}
+Only one ordinate varies in each application of the fourth moment.
+
+\subsection{The exponent}
+
+Write \(d=1/s\) and \(a=5t/2\), so \(N\ll X^{av+o(1)}\).
+At fourth powers the direct estimate \eqref{Intervals-simple} with \(k=2\)
+already saves a power when \(2/5<t<16/35\), since
+\((7a/4-2)v<0\) and \(U<M^2\). This gives the preliminary length
+exponent \(19/35\) with positive slack.
+
+I now take \(16/35<t<1/2\) with \(s=3\) or \(4\).
+Here \(d<t<2d\) and \(U<M^2\) for large \(X\).
+The exponent \((a-2)v\) in the first term of \eqref{Intervals-transform}
+is strictly negative. For the other term and \eqref{Intervals-overlap}
+the two available exponents, up to \(o(1)\), are
+\begin{equation}\label{Intervals-lines}
+ L(v)=t-d-(2-a)v,\qquad
+ R(v)=\frac{t-2d}{4}+\left(\frac{7a}{4}-2\right)v .
+\end{equation}
+Here I used \(X/(MH)\le X^{t-d}\). The first line decreases
+and the second increases. At \(v_0=(t-d)/(2-a)\) one has
+\(L(v_0)=0\). The condition \(R(v_0)<0\) is
+\begin{equation}\label{Intervals-cut}
+ (t-2d)(2-a)+(7a-8)(t-d)<0 .
+\end{equation}
+It makes \(\min(L(v),R(v))\) strictly negative throughout the
+compact interval \([1/10,1/2]\). The left side of \eqref{Intervals-cut} is
+\[
+ \begin{cases}
+ (120t^2-73t+8)/8,&s=4,\\
+ (90t^2-61t+8)/6,&s=3.
+ \end{cases}
+\]
+The respective larger roots are
+\(t_*=(73+\sqrt{1489})/240\) and \(1/2\). Both quadratics
+are negative just to the left of the indicated root.
+This gives \(\theta_*=1-t_*\).
+
+\begin{proof}[Proof of Theorem~\ref{Intervals-main}]
+Choose \(t\) strictly below the corresponding larger root and
+sufficiently close to it that the full range of lengths satisfies
+\(H\ge X^{1-t}\). By \eqref{Intervals-overlap} and \eqref{Intervals-transform} the
+mean square for each group is \(O(X^{-c_1})\) for some \(c_1>0\).
+Indeed one may add the first term of \eqref{Intervals-transform} to the
+minimum of the two other bounds. The margin in \eqref{Intervals-cut}
+is fixed. All the powers \(X^{o(1)}\) are uniform for
+\(0\le j\le J_X\), since \(|\log(Y/X)|\le(\log2)\Lx\).
+
+There are \(O(\log X)\) groups. Squaring the sum costs at most
+a further squared logarithm in the mean square. The zeros near one
+and the truncation in \eqref{Intervals-trunc} have the asserted pointwise
+saving after division by \(h\). Markov's inequality at threshold
+\(e^{-c\Lx}\) for the other normalized terms excludes
+\(O(MX^{-c_2})\) indices for some \(c_2>0\).
+
+Take a geometric progression of lengths with ratio two from the
+required lower endpoint up to the first length at least \(BX\),
+using \(2B\) in the proof. For any intermediate length the next
+larger one bounds every prefix at cost at most a factor two.
+The union over these lengths, the three fields, the fixed dilations
+and \(0\le j\le J_X\) costs \(X^{o(1)}\).
+Finally \eqref{Intervals-higher} and the fixed omissions cost \(o(h e^{-c\Lx})\)
+since \(h\ge 2^{-J_X}X^{1-t}\). Apply \eqref{Intervals-classes} to finish
+the proof.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{Intervals-explicit}]
+Use \(t=6/13\). The factor \(e^{\Lx}\) in \(U\) absorbs the
+truncation even at \(H=X^{7/13}\). For \eqref{Intervals-near} take
+\(\xi=1/20\), since \((21/10)(6/13)<1\). The lines in
+\eqref{Intervals-lines} meet at \(v=23/90\), with common value
+\(-11/2340\). Their minimum nowhere exceeds that value. The
+diagonal exponent is at most \(-(2-15/13)/10\), which is smaller.
+The total number of exceptions is therefore
+\[
+ \ll M X^{-11/2340+o(1)}
+       =M^{1-11/585+o(1)}\ll M^{59/60}.
+\]
+This includes the threshold in Markov's inequality and the union
+over the scales, lengths, fields and dilations.
+\end{proof}
+
+\begin{corollary}\label{Intervals-powers}
+For any fixed real \(s\ge2\) choose an integer \(k\ge2\) with
+\(4k-1\ge8s/5\). Then \eqref{Intervals-result} holds with the lower length
+\(X^{1-8k/(5(4k-1))+\eps}\) and \(O(M^{1-\delta})\) exceptions for
+some \(\delta>0\).
+\end{corollary}
+\begin{proof}
+Take \(t<8k/(5(4k-1))\le k/s\) sufficiently close to the first
+bound. Then \(U<M^k\) and \((2-1/(2k))a<2\).
+Use \eqref{Intervals-simple} in the preceding argument.
+\end{proof}
+
+
+\section{Recovering the split weight}\label{Intervals-stopping}
+
+I now compare two measurements of the same interval \(I=(x,x+y]\).
+In the first I count both even classes together. In the second I
+use the mark of \cite[\S5.1]{Cylinder}, extended to a prime power by
+\[
+ a(p^l)=1-\#\operatorname{Fix}(g_p^l).
+\]
+The values are \(-2,0,1\) for the identity, a transposition and a
+three-cycle respectively. In all formulas in this section the same
+choice of primes or prime powers and the same base exclusions are
+used at every scale.
+
+Let \(R(t)\) be the sum of \(a(p^l)\log p\) for \(p^l\le t\).
+For a moving interval write
+\[
+ S(t)=\sum_{t/2\le p^l<t}a(p^l)\log p,\qquad
+ S^+(t)=\lim_{u\downarrow t} S(u)=R(t)-R(t/2).
+\]
+The superscript denotes the right limit. It includes the upper
+endpoint and excludes the lower endpoint. Put
+\[
+ U_j=Z(I_j)-2E(I_j),\quad C_j=E(I_j)+Z(I_j),\quad
+ \Delta_j=S^+((x+y)/2^j)-S^+(x/2^j),\quad
+ T_N=\sum_{0\le j<N}\Delta_j .
+\]
+The index on \(T_N\) distinguishes this sum of differences from
+the transposition weight \(T(I)\).
+
+\begin{proposition}\label{Intervals-bracket}
+For every nonnegative integer \(N\),
+\begin{equation}\label{Intervals-finite}
+ \frac{C_0-T_N-C_N}{3}\ \le\ E(I)\
+                    \le\ \frac{C_0-T_N+2C_N}{3}.
+\end{equation}
+The width before intersection with earlier bounds is exactly \(C_N\).
+\end{proposition}
+\begin{proof}
+Subtract the two prefixes at each scale, as in
+\cite[Proposition~10.6]{Signed}. Then \(\Delta_j=U_j-U_{j+1}\) and
+\(T_N=U_0-U_N\). Since \(U_j=C_j-3E(I_j)\),
+\[
+ E(I)-E(I_N)=(C_0-C_N-T_N)/3.
+\]
+Use \(0\le E(I_N)\le C_N\).
+\end{proof}
+
+Intersecting \eqref{Intervals-finite} over successive \(N\) and with
+\([0,C_0]\) makes the range decrease, even when \(C_N\) itself
+increases. If \((x+y)/2^N<2\) the last interval has no prime
+power and the formula is exact. It is also exact as soon as
+\(C_N=0\).
+
+\begin{theorem}\label{Intervals-total}
+On the same indices as in Theorem~\ref{Intervals-main} and
+Corollaries~\ref{Intervals-explicit} and \ref{Intervals-powers}, for every allowed
+\(\lambda,H\),
+\begin{equation}\label{Intervals-variation}
+ \sum_{j=0}^{\infty}\ \sup_{0\le y\le H}|\Delta_j|
+       \ll H e^{-c'\Lx}
+\end{equation}
+for some \(c'>0\). In particular the bound holds for \(|T_N|\)
+uniformly in the stopping depth \(N\). For \(0\le N\le J_X\) the
+width in \eqref{Intervals-finite} is
+\[
+ C_N=2^{-N-1}y+O(2^{-N}H e^{-c\Lx}).
+\]
+\end{theorem}
+\begin{proof}
+For \(j\le J_X\) both estimates
+\[
+ U_j=O(2^{-j}H e^{-c\Lx}),\qquad
+ C_j=2^{-j-1}y+O(2^{-j}H e^{-c\Lx})
+\]
+follow by adding or subtracting the two even-class formulas in
+\eqref{Intervals-result}. Take the supremum in the first and sum geometrically.
+For \(j>J_X\) there are at most \(1+2^{-j}H\) integers in any
+prefix interval. Each has absolute weight \(O(\log X)\). Only
+\(O(\log X)\) scales can contain an integer at least two. Hence
+\[
+ \sum_{j>J_X}\sup_{0\le y\le H}|U_j|
+ \ll H 2^{-J_X}\log X+(\log X)^2\ll H e^{-c'\Lx}
+\]
+after decreasing \(c'\). Finally
+\(|\Delta_j|\le|U_j|+|U_{j+1}|\). The same exceptional set
+suffices throughout.
+\end{proof}
+
+This proof explains why I kept the contraction parameter \(j\)
+in the mean square estimates. An estimate with an unspecified
+constant for each fixed list of dilations would not by itself
+justify the sum in \eqref{Intervals-variation}.
+
+\section{The estimate at every starting point}\label{Intervals-all}
+
+Here I drop the assumption that \(x\) lies on a grid and use the
+full length \(y\) as the error scale. For fixed \(\eps>0\) take
+\begin{equation}\label{Intervals-range}
+ x^{17/30+\eps}\le y\le x .
+\end{equation}
+The sign of Frobenius is its restriction to \(F\). Thus
+\cite[Corollary~10.1]{Coss}, with only degree-one factors for
+\(\zeta_F\), yields \(C_0=y/2+o(y)\) uniformly on \eqref{Intervals-range}.
+Indeed \(\log p=\log x+O(1)\) on the interval, and \eqref{Intervals-higher}
+allows the passage to powers. In particular \(P=2C_0-y=o(y)\).
+
+\begin{proposition}\label{Intervals-minimum}
+Uniformly on \eqref{Intervals-range},
+\[
+ \min(6E(I),3Z(I))\le y+o(y).
+\]
+For every fixed nonnegative integer \(N\), the width in
+\eqref{Intervals-finite} is at most \((2^{-N-1}+o(1))y\).
+\end{proposition}
+\begin{proof}
+Set \(A=6E-y\) and \(B_0=3Z-y\).
+Then \eqref{Intervals-classes} gives
+\begin{equation}\label{Intervals-weighted}
+ A+2B_0=3P,\qquad
+ \min(6E,3Z)=y+P-\max(D,-2D).
+\end{equation}
+This proves the first assertion. For fixed \(N\),
+\(y/2^N\ge(x/2^N)^{17/30+\eps/2}\) for large \(x\).
+Apply the quadratic result to \(I_N\) to obtain the second.
+\end{proof}
+
+The smaller class may depend on \(I\). More precisely, if \(P\le L\)
+and \(A\ge L+v\), then \(B_0\le L-v/2\). For a finite family of
+intervals with real coefficients \(w_i\), a bound
+\(\sum_i w_iP_i\le L\) implies
+\[
+ \min\left(\sum_i w_i A_i,\ \sum_i w_i B_{0,i}\right)\le L .
+\]
+This follows by summing \eqref{Intervals-weighted} before choosing a class.
+The bound on the combined sum is required even for signed
+coefficients.
+
+\subsection{The missing signed estimate}
+
+An upper estimate \(f(x,y)\le o(y)\) uniformly in \eqref{Intervals-range}
+means that the upper limit of \(\sup_y f(x,y)/y\) is at most zero.
+
+\begin{proposition}\label{Intervals-conditional}
+Suppose that for each fixed \(\eps>0\), uniformly in \eqref{Intervals-range}
+as \(x\) tends to infinity,
+\begin{equation}\label{Intervals-sign}
+ S^+(x)-S^+(x+y)\le o(y).
+\end{equation}
+Then \(6E(I)-y\le o(y)\) in the same sense. An absolute estimate
+\(|S^+(x)-S^+(x+y)|=o(y)\) for every such \(\eps\) is equivalent
+to \(6E(I)=y+o(y)\) in these ranges.
+\end{proposition}
+\begin{proof}
+Fix \(N\) first. Apply \eqref{Intervals-sign} with \(\eps/2\) at the first
+\(N\) scales, so \(-T_N\le o(y)\). Write \(D_j=-U_j\).
+Then \(D_0=-T_N+D_N\) and \(|D_N|\le2C_N\). Thus
+\[
+ D_0/y\le 2^{-N}+o(1).
+\]
+Take the uniform upper limit and then let \(N\) tend to infinity.
+Use \(6E-y=P+2D_0\). The absolute estimate gives the same
+argument with \(|D_0|\). Conversely the split asymptotic and
+\(P=o(y)\) give \(D_0=o(y)\). Apply this also to \(I_1\) with
+half the slack and use \(S^+(x)-S^+(x+y)=D_0-D_1\).
+\end{proof}
+
+For example, six differences and the two even weights in
+\eqref{Intervals-finite} give width at most \((1/128+o(1))y\) at every start
+in \eqref{Intervals-range}. This counts pairs of measured values of \(S^+\).
+Theorem~\ref{Intervals-total} estimates the signed differences at shorter lengths
+on a restricted set of starts. I have no estimate of the form
+\eqref{Intervals-sign} at every start in \eqref{Intervals-range}.
+
+
+\section{Two applications on the retained indices}
+
+\subsection{The chord of the split-prime sum}
+
+I use the same hinge as in \cite[\S10.3]{Signed}, now at the shorter
+lengths of Theorem~\ref{Intervals-main}. Write
+\[
+ G(Y)=\sum_{\substack{p^l\le Y\\g_p^l=1}}
+  (\log p)(Y/p^l-1),\quad
+ k_z(v)=\min(z,v)-zv\quad(0\le v,z\le1),
+\]
+with the same base exclusions as before.
+
+\begin{corollary}
+On the indices of Theorem~\ref{Intervals-main} and for all the indicated
+\(x,H\), uniformly in \(0\le z\le1\),
+\begin{align*}
+ &(1-z)G(x)+zG(x+H)-G(x+zH)\\
+ &\hspace{12mm}=\frac{H^2}{6}\int_0^1\frac{k_z(v)}{x+Hv}\dd v
+             + O\left(\frac{H^2}{X}e^{-c\Lx}\right).
+\end{align*}
+For \(H=o(X)\) the main term is
+\(H^2 z(1-z)/(12x)+O(H^3/X^2)\).
+\end{corollary}
+\begin{proof}
+The hinge at \(n=p^l\) contributes only for \(x<n<x+H\).
+Its contribution is \(Hk_z((n-x)/H)(\log p)/n\).
+The kernel vanishes at both ends and has variation \(2z(1-z)\).
+Partial summation with the bound for all prefixes gives the error
+since \(1/(x+Hv)\) has size and variation \(O(1/X)\). Finally
+\(\int_0^1 k_z(v)\dd v=z(1-z)/2\).
+\end{proof}
+
+For example, take \(u=41/39,\ r=200/221\) and the at most
+69 dilations \(r^a u^{2k}\) with \(a=-1,0,1\) and
+\(-11\le k\le11\). A single exceptional set works for this list.
+For scaled lengths \(\lambda H\) in the theorem with positive slack,
+halve the slack and enlarge the upper constant. Consecutive fourth
+powers are separated by \(\asymp X^{3/4}\), already in the range
+of the every-start result. The shorter lengths allow a finer
+measurement at selected fourth powers.
+
+\subsection{Removing exceptional indices from a run}
+
+Suppose a real sequence takes values above \(b(M)\) on one run
+and below \(-b(M)\) on another, each of length at least \(M^{1-\nu}\)
+in \([M,M\log M]\), for every fixed \(0<\nu<1\) and all sufficiently
+large \(M\). Choose \(0<\delta<1\) as in Theorem~\ref{Intervals-main},
+decreasing it if necessary. Applying the theorem on the successive
+dyadic blocks up to \(M\log M\) removes
+\(O((M\log M)^{1-\delta})\) indices. For fixed \(\nu<\delta/2\)
+the proportion removed in either run tends to zero.
+
+One can select representatives without knowing the signs. At fourth
+powers and length \(X^{7/13}\), using the scale \(X\) of each
+dyadic block, Corollary~\ref{Intervals-explicit} removes
+\(O((M\log M)^{59/60})=o(M^{99/100})\) indices. Partition the
+whole range into consecutive groups of \(\lfloor M^{99/100}\rfloor\)
+indices, omitting the last incomplete group. Each full group
+contains a retained index. Every run of length at least
+\(M^{199/200}\) contains a full group for large \(M\). Thus
+\(O(M^{1/100}\log M)\) selected indices suffice under the stated
+run hypothesis. Finding them can require more tests. This argument
+assumes the runs.
+
+\section{Finite examples}
+
+I use primes alone here, excluding 23. The roots at 829 are
+\(82,218,529\). The prime enters \(S(t)\) when \(829<t\le1658\).
+No prime leaves at the other endpoint between 829 and 830. I obtain
+\[
+ S(829)\in[11.601762,11.601763],\qquad
+ S(830)\in[-1.838678,-1.838677].
+\]
+The jump is \(-2\log829\). In \((821,848]\) one has
+\(E=\log829,\ Z=\log823\). The two primes in \((410.5,424]\)
+are 419 and 421, both transpositions. Thus \(\Delta_0=U_0\)
+in this example.
+
+The first difference can even have the wrong sign. For \(I=(50,75]\)
+the turns at 29 and 31 contribute to \(U_1\). Restoring this
+correction changes a negative first difference into the positive
+\(U_0\). The entries below are rounded to four decimal places.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+\(N\)&\(T_N\)&\(C_N\)& Lower endpoint of \eqref{Intervals-finite}& Upper endpoint\\
+\midrule
+0&0&12.6307&0&12.6307\\
+1&\(-6.4032\)&6.8013&4.0775&10.8788\\
+2&\(-2.1669\)&2.5649&4.0775&6.6425\\
+3&0.3981&0&4.0775&4.0775\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the third step both endpoints equal \(\log59\). On
+\((193,225]\) the two errors \(A,B_0\) of \eqref{Intervals-weighted}
+are approximately \(32.5542,-16.1504\), while \(P\) is only
+\(0.08447\).
+
+The signed errors can also be read as areas. With
+\(v=P\mathbf j+D\mathbf k,\ u=b\mathbf j+c\mathbf k\), the
+coefficient of \(w^2\) in the ordered product of \(1+wq\) over
+\(q=u,v,-u,-v\), with \(w\) central, is
+\[
+ -u^2-v^2+uv-vu=b^2+c^2+P^2+D^2+2(bD-cP)\mathbf i .
+\]
+Half its \(\mathbf i\)-coordinate for \((b,c)=(2,-1)\)
+and \((-1,-1)\) gives \(A\) and \(B_0\) respectively.
+The corresponding squared errors satisfy
+\[
+ 6(E-y/6)^2+3(Z-y/3)^2=P^2/2+D^2.
+\]
+Thus the simultaneous bounds control these two areas and the
+quadratic expression at once.
+
+I include two programs in \texttt{checks/Intervals}.
+I use \texttt{AuditPowers.py} for the rational exponents and
+\texttt{CheckIntervals.py} to test the finite identities in 184 cases and at 1,572 stopping depths
+using integer coefficients of the logarithms of primes. The latter program encloses
+the printed values by range reduction and the positive series for
+\(2\operatorname{arctanh}\) with a geometric tail. Both programs
+run with Python~3.10 or later. The density estimates and the
+asymptotic arguments use no numerical zero tables.
+\clearpage
+\endgroup

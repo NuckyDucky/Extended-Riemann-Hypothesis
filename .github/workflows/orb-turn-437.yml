@@ -1,0 +1,91 @@
+name: Prime Orb turn weights
+on:
+  push:
+    branches: ['ci/prime-orb-turn-29', 'research/prime-orb']
+    paths:
+      - '.github/workflows/orb-turn-437.yml'
+      - 'verification/orb-turn-free/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: orb-turn-437-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  TURN: verification/orb-turn-free
+  PORT: verification/liu-cylinder/research/prime-orb
+  MATHLIB_CACHE_GET_URL: https://cache.mathlib.org/mathlib4
+  LEAN_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    name: Fresh project sources and kernel replay
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: OpenAI sources at the port revision
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: inputs/openai
+          sparse-checkout: lean/OAI
+          persist-credentials: false
+      - name: Landau sources at the port revision
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          repository: Deicyde/riemann-hypothesis
+          ref: ba2a065656ec7c638baa601994de3e0245ff6665
+          path: inputs/landau
+          sparse-checkout: src/Development
+          persist-credentials: false
+      - name: Verify input pins and the import closure
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C inputs/openai rev-parse HEAD)" = 0a7d702ba75db81ba09de7600adeefcd637588c1
+          test "$(git -C inputs/landau rev-parse HEAD)" = ba2a065656ec7c638baa601994de3e0245ff6665
+          python3 -I -B "$TURN/Verify.py" --plan --openai inputs/openai/lean --landau inputs/landau/src
+      - name: Install the pinned compiler
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.3.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '0c71472fa3ac34871dc1e2539993cca222d7656b42a1469f8f8c97c22f9adab2  elan.tar.gz' | sha256sum --check
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.37.0" >> "$GITHUB_ENV"
+      - name: Resolve locked packages in the temporary runner directory
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          python3 -I -B -u "$PORT/Actions.py" packages --openai inputs/openai/lean \
+            --landau inputs/landau/src --work "$RUNNER_TEMP/turn"
+      - name: Compile all project inputs and replay the kernel
+        run: |
+          set -euo pipefail
+          ulimit -Sn "$(ulimit -Hn)"
+          ulimit -s 65536
+          python3 -I -B -u "$TURN/Verify.py" --openai inputs/openai/lean \
+            --landau inputs/landau/src --out "$RUNNER_TEMP/turn/build" \
+            --package-root "$RUNNER_TEMP/turn/packages" --workers 2
+      - name: Retain the module inventory, axiom reports and dependency graph
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prime-orb-turn-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/turn/build/build.tsv
+            ${{ runner.temp }}/turn/build/logs/*.log
+            ${{ runner.temp }}/turn/build/work/orb-reinforce28/supported/**

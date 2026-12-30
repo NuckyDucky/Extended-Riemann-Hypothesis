@@ -1,0 +1,129 @@
+\section{The integer separation problem}\label{intro}
+
+Let $w\in\N$, $N=2^w$ and $[N]=\{0,\ldots,N-1\}$. The crossing on
+four letters is the integer array
+\begin{equation}\label{crossing}
+ X_w(a,b,c,d)=[a=c][b=d]\qquad (a,b,c,d\in[N]).
+\end{equation}
+Here and below $[E]$ is the indicator of a statement $E$, and $0\in\N$.
+I separate \eqref{crossing} from a list of arrays
+\begin{equation}\label{legal}
+ W(a,b,c,d)=\sum_{i,j\in[2^u]}\ \sum_{s,t\in[2^v]}
+ A(a,i,t)B(b,i,s)C(c,j,s)D(d,j,t).
+\end{equation}
+The tables take values in $\{-1,0,1\}$ and $u,v\in\N$ satisfy $u+v\le w$.
+I call \eqref{legal} a legal column. The tables and the two widths can
+vary with the column. The two opposite edges of each width are important
+in this definition. The bound $\|W\|_\infty\le N^2$ alone does not express
+the required factorization.
+
+For a finite set $I$ let $W$ also denote a matrix with columns
+$W_1,\ldots,W_r\in\Z^I$. I write $Wc=\sum_{j=1}^r c_jW_j$ and use
+the unnormalized pairing $\ip fY=\sum_{i\in I}f_iY_i$. An integer test
+for $X\in\Z^I$ of height at most $B$ is a vector $f\in\Z^I$ satisfying
+\begin{equation}\label{test}
+ \|f\|_\infty\le B,\qquad W^{\mathsf T}f=0,\qquad \ip fX\ne0 .
+\end{equation}
+I first give a consequence of the failure of \eqref{test}. It holds
+without any restriction on the entries of the integer matrix $W$.
+
+\begin{theorem}[Integer steps]\label{walk}
+Let $m\ge1$ and $p\ge0$ be integers, $|I|<4^p$ and
+$\|X\|_\infty\le1$. If there is no test of height at most $(2p+1)m$,
+there are $Y_h\in\Z^I$ and $c_h\in[-1,1]^r$, $1\le h\le m$, such that
+\begin{equation}\label{steps}
+ \sum_{h=1}^mY_h=X,\qquad \sum_{h=1}^mc_h=0,\qquad
+ \|Y_h-Wc_h\|_\infty\le3/m\quad(1\le h\le m).
+\end{equation}
+Conversely, if $f\in\Z^I$, $W^{\mathsf T}f=0$ and $3\|f\|_1<m$, then
+$f$ vanishes on the real vector space
+\begin{equation}\label{near}
+ \cU_m(W)=\spn\{Y\in\Z^I\mid \exists c\in\R^r,\ 
+                  \|Y-Wc\|_\infty\le3/m\}.
+\end{equation}
+\end{theorem}
+
+I call \eqref{steps} a walk of length $m$. The same matrix occurs at
+every step. The second equality is a condition on the coefficients
+themselves, including when the columns are linearly dependent. In
+\eqref{near} there is no restriction on the size of $c$. Lemma~\ref{bounded} shows that
+imposing $\|c\|_\infty\le1$ leaves the space unchanged for each $m$.
+
+\subsection{Separation at arbitrarily large widths}\label{normalization}
+I now take $I=[N]^4$, $X=X_w$ and $p=2w+1$. Then $|I|=N^4<4^p$.
+For a positive integer $D$ write
+\[
+   R_D(w)=2^{\floor{w/D}} .
+\]
+Let $\Sep(C,D,w)$ mean that every list of $r\le R_D(w)$ legal columns
+has a test \eqref{test} with $B=N^C$. The order of the quantifiers in
+the separation assertion is
+\begin{equation}\label{sep}
+ \exists C,D\in\N,\quad D>0,\qquad
+ \forall w_0\in\N\quad\exists w\ge w_0\quad \Sep(C,D,w).
+\end{equation}
+In particular the width precedes the list and the test follows the list.
+
+\begin{theorem}[Separation at a fixed divisor]\label{cofinal}
+Fix $D\ge1$. Each of the following assertions is equivalent to the other
+two. In each assertion the exponent is a natural number independent of
+$w$ and of the list.
+\begin{enumerate}
+\item\label{equiv1} For some $C$, $\Sep(C,D,w)$ holds at arbitrarily large $w$.
+\item\label{equiv2} For some $A$, at arbitrarily large $w$, every legal list of
+length at most $R_D(w)$ satisfies $X_w\notin\cU_{N^A}(W)$.
+\item\label{equiv3} For some $A$, at arbitrarily large $w$, no legal list of
+length at most $R_D(w)$ admits a walk \eqref{steps} to $X_w$ of length $N^A$.
+\end{enumerate}
+In passing from \textup{(i)} to \textup{(ii)} I may take $A=C+5$.
+In passing from \textup{(iii)} to \textup{(i)} I may take $C=A+1$.
+\end{theorem}
+
+The distinction between $W\R^r$ and $\cU_m(W)$ is already present for
+one column in two coordinates. With $W_1=(1,32)$ and $X=(1,0)$,
+linear independence holds, whereas the least height of a test is $32$.
+At $m=99$ the space \eqref{near} is all of $\R^2$. At $m=100$ it is
+the line through $W_1$. The calculation in \sref{walk-proof} also gives
+a walk with eight steps for this example.
+
+\subsection{Relation with the price comparison}
+The comparison in \cite{OAI} gives the unrestricted exponential
+range in \eqref{sep} by an obstruction to expansion. I use the
+construction in \cite{Orb,Archive} for this input. The finite
+equivalences below make precise which part of the proof would have
+to be replaced to dispense with that construction.
+
+\pfstep{Finite Fourier approximation}
+I use a finite Fourier average to approximate $hX/m$ simultaneously
+in all coordinates, modulo $\Z^I+W\R^r$. Taking differences proves
+\Th{walk}. The loss of four powers of $N$ in using an integer test
+comes from the number of coordinates. One more power makes the
+inequality in \Th{walk} strict. The proof is given in \sref{walk-proof}.
+
+\pfstep{The polynomial and polygon criteria}
+In \sref{poly} I replace the linear form by a polynomial of degree $d$
+which vanishes to order at least $\delta d$ along $W\R^r$.
+Sections~\ref{onecut} and~\ref{strips} give direct constructions.
+In \sref{matching} I give a lower bound for the number of errors
+one can choose in distinct rows and distinct columns.
+In \sref{polygon} I relate \eqref{sep} to expansions of polygons.
+The forward implication treats all reciprocal widths on the same
+square. The converse uses a bound on the number of replacements.
+The divisor may change in this last comparison.
+
+\pfstep{Arithmetic application}
+Section~\ref{prices} specifies the price pair used in the application.
+For the splitting field of $x^3-x-1$, let $g_p$ be a Frobenius
+permutation at $p\ne23$, and let $\nu(g)$ count the letters moved by
+$g$. In \sref{turn} I express both $\nu(g_p)-2$ and $\nu(g_p^2)$
+in terms of the same matrix commutator sum. Section~\ref{estimate}
+bounds the logarithmic measure of dilations on which the sum with
+weight $(p-1)p^{-2}\log p\,\nu(g_p^2)$ is large. Only one Frobenius
+direction is needed. Theorem~\ref{read} recovers the contribution of
+each prime from two consecutive cells of the prime cylinder.
+Corollary~\ref{volumeprice} uses the two volumes over a single interval
+and a parity sum to bound the price of a function of the observations.
+If I allow the minimum length of the dilation intervals to decrease,
+I can arrange that each dilation selects every prime of
+$[X_0/b,bX_0)$. In \Prop{moving} I evaluate the resulting sum by
+the fixed-field Chebotarev theorem.

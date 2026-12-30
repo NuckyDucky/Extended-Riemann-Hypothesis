@@ -1,0 +1,77 @@
+import PrimeOrbEquivalent29
+import Mathlib.Data.Nat.Sqrt
+
+/-!
+# Uniform reciprocal routing at the square-root scale
+
+The precision, number of leaves, and height need only pay one
+square-root overhead in the *exponent* for every reciprocal chunk at
+the same width.  The example concerns the explicit routing allowance.
+It gives no lower bound on other decompositions.
+-/
+namespace PrimeOrb.Square
+open FieldTarget.CylinderTest
+open OAI.NumberTheory.Transcendence.Tensor.Diagonal.Patch
+variable {w J k H t d C D : ℕ} {P : Polygon 4 w 4}
+
+def bits (w J : ℕ) : ℕ := min (w/J) (w%(w/J)+1)
+
+theorem root (w : ℕ) (hj : 0 < J) : bits w J ≤ Nat.sqrt w := by
+  unfold bits
+  by_cases h : J ≤ Nat.sqrt w
+  · refine (min_le_right _ _).trans ?_
+    rw [Flow.remainder hj (Nat.le_sqrt.mp h)]
+    exact (Nat.mod_lt w hj).trans_le h
+  · refine (min_le_left _ _).trans ?_
+    rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul hj]
+    exact (Nat.lt_succ_sqrt w).trans_le (Nat.mul_le_mul_left _ (by omega))
+
+theorem attains (m : ℕ) (hm : 0 < m) :
+    let w := m*m+(m-1)
+    bits w m = m ∧ m = Nat.sqrt w := by
+  have hlt : m-1 < m := by omega
+  have div : (m*m+(m-1))/m = m := by
+    rw [add_comm, Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hlt, zero_add]
+  dsimp only
+  refine ⟨?_,(Nat.sqrt_add_eq _ (by omega : m-1 ≤ m+m)).symm⟩
+  unfold bits
+  rw [div,add_comm (m*m),Nat.add_mul_mod_self_right,Nat.mod_eq_of_lt hlt]
+  omega
+
+theorem funded (hw : 0 < w) (test : Tests C D w) (p : Input P)
+    (budget : d+k+4*t ≤ w/D) (size : 2*H*w+1 ≤ 2^t) :
+    ¬ Loose P k ((max C 1+4)*w) d H := by
+  refine reject hw test p ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left size 4)).trans ?_)
+  rw [← pow_mul,← pow_add,mul_comm t]
+  exact Nat.pow_le_pow_right (by decide) budget
+
+theorem all_funded (hw : 0 < w) (test : Tests C D w) (p : Input P)
+    (budget : d+Nat.sqrt w+4*t ≤ w/D) (size : 2*H*w+1 ≤ 2^t) :
+    (∀ k ≤ Nat.sqrt w, ¬ Loose P k ((max C 1+4)*w) d H) ∧
+    (∀ J : ℕ, 0 < J → ¬ Flat P (w/J) ((max C 1+4)*w) d H) := by
+  have small (k : ℕ) (hk : k ≤ Nat.sqrt w) :=
+    funded (k := k) (d := d) (t := t) hw test p (by omega) size
+  refine ⟨small,fun J hj f => ?_⟩
+  rcases min_le_iff.mp (root w hj) with h | h
+  · exact small _ h f.loose
+  · exact small _ h (residual p f)
+
+/-- Maximal H for the given t, using this binary digit count. -/
+def height (w t : ℕ) : ℕ := (2^t-1)/(2*w)
+
+theorem size_iff (hw : 0 < w) : 2*H*w+1 ≤ 2^t ↔ H ≤ height w t := by
+  unfold height
+  rw [Nat.le_div_iff_mul_le (by omega), show 2*H*w = H*(2*w) by ring]
+  have := Nat.two_pow_pos t
+  omega
+
+theorem allowance (hw : 0 < w) (test : Tests C D w) (p : Input P)
+    (budget : d+Nat.sqrt w ≤ w/D) (hh : H ≤ height w ((w/D-d-Nat.sqrt w)/4)) :
+    ∀ J : ℕ, 0 < J → ¬ Flat P (w/J) ((max C 1+4)*w) d H := by
+  exact (all_funded (d := d) (t := (w/D-d-Nat.sqrt w)/4) hw test p (by omega) ((size_iff hw).mpr hh)).2
+end PrimeOrb.Square
+
+#print axioms PrimeOrb.Square.root
+#print axioms PrimeOrb.Square.attains
+#print axioms PrimeOrb.Square.all_funded
+#print axioms PrimeOrb.Square.allowance

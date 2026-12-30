@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Prime Orb · The price pair</title>
+<style>
+:root{--ink:#192f33;--muted:#536362;--teal:#11675f;--mint:#e1eeea;--copper:#984826;--line:#d8d6c9;--paper:#fffdf7;--sand:#f5f2e9;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.52 system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:none;border:0;padding:0;text-align:left}button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),a:hover{color:var(--teal)}:focus-visible{outline:3px solid #bc702d;outline-offset:2px}
+a{color:var(--teal);text-underline-offset:3px}h1,h2,h3,p{margin:0}strong,b,button{font-weight:600}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.11}h1{font-size:clamp(36px,4vw,58px);letter-spacing:-.045em}h2{font-size:27px;letter-spacing:-.02em}
+.wrap{max-width:1500px;margin:auto;padding:0 clamp(16px,4vw,68px)}nav,.line,.tools,.row,.tags,footer,.spread{display:flex;align-items:center;gap:12px}
+nav,.spread,.row,footer{justify-content:space-between}nav{padding:18px 0;border-bottom:1px solid var(--line);font-size:13px}nav .line{gap:19px}
+.brand,.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:11px;font-weight:700}.brand{font-size:13px}.brand svg{color:var(--teal)}.eyebrow{color:var(--copper)}
+.intro{padding:27px 0 22px;flex-wrap:wrap;gap:15px}.intro p{color:var(--muted);margin-top:8px}
+.scope{display:flex;background:#e9e7dd;padding:4px;border-radius:9px;gap:3px;font-size:13px}.scope button{padding:9px 13px;border-radius:6px}
+.scope button[aria-pressed=true]{background:var(--ink);color:white}.num{font-variant-numeric:tabular-nums}
+#tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.tile{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px 18px;display:flex;align-items:center;gap:15px;min-width:0}
+.tile svg{color:var(--copper);width:39px;flex:none}.tile b{font:32px/1 var(--serif);letter-spacing:-.04em}.tile span{flex:1;font-size:14px}
+.tile[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--mint)}.tile:hover{border-color:var(--teal)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px;align-items:start}
+.paper{border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
+.controls{padding:18px 20px 13px}.tools{gap:9px;margin-bottom:12px}.search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0 11px}
+.search,select{border:1px solid #bcc6bf;background:#fffefa;border-radius:7px;height:42px;font-size:14px}.search input{outline:none;background:transparent;min-width:0;width:100%;border:0;padding:8px 0}
+.search:focus-within{outline:2px solid var(--teal)}select{padding:0 6px}svg{display:block}.search svg{flex:none;color:var(--muted)}
+.note,small{font-size:13px;color:var(--muted)}.note{margin:8px 0 12px;min-height:39px}
+.link{color:var(--teal);font-size:13px}.tablehead{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.row{width:100%;border-top:1px solid var(--line);padding:12px 20px;gap:13px;font-size:14px;font-weight:500}
+.row:hover,.node:hover,.route button:hover{background:#f1f4ec}.row[aria-current=true]{background:var(--mint);box-shadow:inset 4px 0 var(--teal)}
+.row .text{flex:1;min-width:0}.row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-weight:650}
+.row .value{color:var(--teal);min-width:46px;text-align:right;font-weight:650}.row small{display:block;margin-top:3px;font-size:12px}
+.tag{font-size:11px;background:#efece0;color:#4e5653;border-radius:5px;padding:3px 7px;font-weight:650}.Epic{background:#f6e1d2;color:#8c3c1d}.Novel{background:#d9ece9;color:#135e55}.Chapter{background:#e3e7ef;color:#3b5267}
+.page{padding:14px 20px;border-top:1px solid var(--line);font-size:13px}.page button,.pill{border:1px solid var(--line);padding:6px 11px;border-radius:6px;color:var(--teal);font-size:13px}
+#dossier{padding:clamp(17px,2vw,29px);border-top:4px solid var(--teal);scroll-margin-top:10px}
+#dossier h2,.mono,.node,.route button,.example{overflow-wrap:anywhere}#dossier h2{margin:13px 0 7px;font-size:clamp(23px,2vw,31px)}
+.mono{font:12px/1.6 Consolas,monospace;color:var(--muted);user-select:all}.tags{gap:7px;flex-wrap:wrap}
+.intel{margin-top:15px;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:17px 0 10px;border-block:1px solid var(--line);padding:13px 0;gap:7px}
+.metrics b{display:block;font:26px var(--serif)}.metrics small{font-size:12px}.bars{display:flex;gap:16px;margin:16px 0}.bars>div{flex:1}.bar{height:5px;background:#e5e5dc;border-radius:4px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+details{border-top:1px solid var(--line)}summary{padding:13px 0;font-size:14px;cursor:pointer;font-weight:650}summary::marker{color:var(--copper)}summary:hover{color:var(--teal)}
+details p,details .note{font-size:14px;min-height:0;margin:0 0 13px}details .note{font-size:13px}
+.node,.route button{display:block;width:100%;padding:7px 8px;color:var(--teal);font-size:13px;border-radius:5px}
+.node small,.route small{font-size:11px;color:var(--muted);font-weight:400}.node small{display:block}
+.conn{max-height:290px;overflow:auto;margin-bottom:12px}.route{margin:0 0 13px 7px;border-left:1px solid #b3c7be;padding-left:11px}.route button{position:relative}.route button:before{content:"";position:absolute;left:-15px;top:14px;background:var(--teal);width:7px;height:7px;border-radius:50%}
+.route button:first-child:before{background:var(--copper)}.guide{background:#f6f1e6;margin:16px 0 18px;border-radius:7px;padding:15px;font-size:14px}.guide p{margin:6px 0}.guide .example{font-size:13px;color:var(--teal);margin:6px 0 3px}.guide .eyebrow{font-size:10px}
+footer{padding:22px 0 30px;flex-wrap:wrap;font-size:13px;color:var(--muted)}footer .line{flex-wrap:wrap}#back{display:none}.empty{padding:22px;font-size:14px}
+@media(max-width:1120px){.wrap{padding-inline:22px}.tile{padding:12px;gap:10px}.tile svg{width:30px}.tile b{font-size:28px}.tools{flex-wrap:wrap}.tools .search{flex-basis:100%}.tools select{width:100%;height:36px}.metrics{grid-template-columns:1fr 1fr}.bars{gap:9px}.bars small{font-size:11px}}
+@media(max-width:840px){main{grid-template-columns:1fr}.wrap{padding-inline:15px}#tiers{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:15px}.tile svg{width:25px}.tile b{font-size:24px}.tile span{font-size:13px}.tile{gap:7px;padding:12px 9px}#back{display:inline}nav .line{gap:11px}.row{padding:11px 14px;gap:9px}.controls{padding:14px}.intro{padding:20px 0 15px}.intro p{font-size:14px}.scope{width:100%}.scope button{flex:1;text-align:center;padding-inline:2px;font-size:12px}.brand{font-size:11px}nav{font-size:12px}nav .hide{display:none}.row .tag{font-size:10px}.page{padding:12px}.bars{gap:12px}.bars .spread{display:block}.bars b{display:block}.intro h1{font-size:40px}}
+@media(max-width:380px){.tile svg{display:none}.row .tag{display:none}.page .pill{padding:5px}.scope button{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Reference">
+<div class="line brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="14"/><path d="M16 2 28 23H4ZM16 30 4 9H28Z"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>Prime Orb <span class="hide"> / &nbsp; Proof atlas</span></div>
+<div class="line"><a href="Mapping.md">Proof guide</a><a href="Ranking.md">Method</a><button class="link hide" id="root">Open root ↗</button></div>
+</nav>
+<header class="intro spread">
+<div><h1>The price pair</h1><p>Explore the 3,555 Tensor theorems behind <strong>OrbArithmetic.price_pair</strong>.</p></div>
+<div class="scope" aria-label="Browse scope" role="group"><button id="ranked">Ranked · 3,555</button><button id="all">Full graph · 8,455</button></div>
+</header>
+<div id="tiers" role="group" aria-label="Filter by composite tier"></div>
+<main>
+<section class="paper" id="results" aria-label="Declaration search">
+<div class="controls">
+<div class="tools"><label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="query" placeholder="Name, owner, group or ID" aria-label="Search by name, owner, group or ID" autocomplete="off"></label>
+<select id="order" aria-label="Order results">
+<option value="score">Composite rank</option><option value="cut">Largest cuts</option><option value="users">Direct connections</option><option value="support">Scale</option><option value="impact_pct">Impact</option><option value="name">Name A–Z</option>
+</select></div>
+<div class="spread"><small id="count" aria-live="polite"></small><button class="link" id="reset">Clear filters</button></div>
+<p class="note" id="caption"></p>
+<div class="spread tablehead"><span>Declaration</span><span id="measure"></span></div>
+</div>
+<div id="list"></div>
+<div class="spread page"><button id="previous">← Prev</button><span id="pages"></span><button id="next">Next →</button></div>
+</section>
+<section class="paper" id="dossier" tabindex="-1" aria-label="Selected declaration"></section>
+</main>
+<footer><span>Lean 4.37 &nbsp; · &nbsp; clients-Final &nbsp; · &nbsp; 29 residents excluded</span><div class="line"><a href="Ranking.tsv">Ranking</a><a href="Mapping.tsv">Graph</a><a href="RankOwners.tsv">Owners</a><a href="MappingGuide.tsv">Examples</a><a href="Ranking.py">Scoring code</a><a href="README.md">Appendix</a></div></footer>
+</div>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent), graph=new Map();
+const fmt=n=>n.toLocaleString('en-US'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const short=s=>s.startsWith(data.prefix)?s.slice(data.prefix.length):s;
+const branch={matrix:'Matrix',local:'Local price',both:'Shared',other:'Other route'};
+let prior='';
+for(const [id,length,suffix,m,group,theorem,b,parent,type,extra] of data.entries){
+ const name=prior.slice(0,length)+suffix; prior=name;
+ const owner=data.modules[m],values=data.stats[id];
+ const r=values?Object.fromEntries(data.measures.map((key,i)=>[key,values[i]])):null;
+ graph.set(id,{id,name,m,owner,group,theorem,b,parent,type,extra,r,users:[],search:[name,owner,group,branch[b]].join(' ').toLowerCase()});
+}
+const allRows=[...graph.values()];
+for(const item of allRows) for(const j of [...item.type,...item.extra])graph.get(j).users.push(item.id);
+const ranked=allRows.filter(x=>x.r).sort((a,b)=>a.r.rank-b.r.rank);
+const counts=data.tiers.map(t=>ranked.filter(x=>x.r.tier===t).length);
+const tips={
+ score:['Score','Scale 30%, impact 30% and connection magnitude 40%. Each tier filters the composite ranking.'],
+ cut:['Lost names','Project names lost if only this proof is supplied, keeping its statement. These cuts model graph changes and can overlap.'],
+ users:['Direct users','Distinct declarations directly using this name in a type or body, including callers in other modules.'],
+ support:['Support','Distinct project declarations used directly or indirectly by this theorem, excluding itself.'],
+ impact_pct:['Impact','Average percentile of downstream theorem reach and names lost when only the proof is supplied.'],
+ name:['ID','Alphabetical by full Lean name. Select a declaration to inspect its references.']
+};
+const lead={
+ 58550:'Checks the encoding of a processor identifier, a Boolean and a pin. Five direct callers in five modules use this bound.',
+ 56796:'Bounds the cost of checking the signed encoding at parameter n by 7n + 37.',
+ 70244:'Controls the cost of checking an index among m choices using the ceiling binary logarithm of m.',
+ 3686:'Combines two fast encodings with costs k and l at cost k + l + 1.',
+ 5201:'A pure tensor has a supply at zero cost.',
+ 73244:'Turns the patch rule into compression using panel certificates, routing, sparsity and separators. This proof has the largest individual cut.',
+ 77224:'Turns compression into the second approximation step. This theorem has the largest support in the ranking.',
+ 6647:'Builds a fast host that disagrees by exactly one with each eligible second-stage description on some input.',
+ 36476:'Chooses a global price, an embedding and a compatible residue price for the given digit prime.',
+ 59522:'Proves that some fixed approximation parameters defeat every injective coding at arbitrarily large widths.'
+};
+function book(n){
+ let lines='';
+ for(let i=0;i<n;i++){let x=3+8*i;lines+='<rect x="'+x+'" y="5" width="6" height="27" rx="1"/><path d="M'+x+' 10h6m-6 17h6"/>';}
+ return '<svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4"><g transform="translate('+((4-n)*4)+' 0)">'+lines+'</g></svg>';
+}
+$('tiers').innerHTML=data.tiers.map((t,i)=>'<button class="tile" data-tier="'+t+'">'+book(4-i)+'<span>'+t+'s</span><b>'+fmt(counts[i])+'</b></button>').join('');
+let full=false,tier='',page=0,order='score',matches=[],selected=ranked[0].id;
+const pageSize=10;
+function score(x){
+ if(order==='users')return x.users.length;
+ if(order==='name')return x.id;
+ return x.r?x.r[order]:null;
+}
+function display(x){
+ const v=score(x);
+ return v===null?'—':order==='name'?'#'+v:['score','impact_pct'].includes(order)?v.toFixed(2):fmt(v);
+}
+function tag(x){return x.r?'<span class="tag '+x.r.tier+'">'+x.r.tier+'</span>':'<span class="tag">'+(x.theorem?'Theorem':'Other')+'</span>';}
+function find(){
+ const q=$('query').value.trim().toLowerCase(),terms=q.split(/\s+/),id=/^#?\d+$/.test(q)?Number(q.replace('#','')):null;
+ const pool=id!==null?allRows:full?allRows:ranked;
+ const owner=q.startsWith('owner=')?q.slice(6):null;
+ matches=pool.filter(x=>id!==null?x.id===id:(!tier||x.r?.tier===tier)&&(owner!==null?x.owner.toLowerCase()===owner:terms.every(t=>t==='#'+x.id||t===String(x.id)||x.search.includes(t))));
+ if(order!=='name')matches.sort((a,b)=>((score(b)??-1)-(score(a)??-1))||((a.r?.rank??Infinity)-(b.r?.rank??Infinity))||(a.name<b.name?-1:a.name>b.name?1:0));
+ else matches.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
+ $('ranked').setAttribute('aria-pressed',String(!full&&!tier));$('all').setAttribute('aria-pressed',String(full));
+ for(const el of $('tiers').children)el.setAttribute('aria-pressed',String(tier===el.dataset.tier));
+ $('count').textContent=fmt(matches.length)+(matches.length===1?' result':' results')+(id!==null?' · ID across full graph':tier?' · '+tier+'s':'');
+ $('caption').textContent=tips[order][1]+(full&&!['users','name'].includes(order)?' A dash marks unranked entries.':'');
+ $('measure').textContent=tips[order][0];
+}
+function draw(){
+ const pages=Math.ceil(matches.length/pageSize);
+ page=Math.min(Math.max(0,page),Math.max(0,pages-1));
+ $('list').innerHTML=matches.slice(page*pageSize,(page+1)*pageSize).map(x=>
+ '<button class="row" data-node="'+x.id+'" aria-current="'+(x.id===selected)+'" title="'+esc(x.name)+'"><span class="text"><span class="name">'+esc(short(x.name))+'</span><small>'+ (x.r?'№ '+fmt(x.r.rank)+' · ':'')+esc(x.group)+' · #'+x.id+'</small></span>'+tag(x)+'<span class="num value">'+display(x)+'</span></button>').join('')||'<div class="empty">No matches. Try a shorter name, clear the tier or search the full graph.</div>';
+ $('pages').textContent=pages?'Page '+(page+1)+' of '+pages:'No pages';
+ $('previous').disabled=page===0;$('next').disabled=page+1>=pages;
+}
+function rel(x,id){return x.type.includes(id)?'Type':'Additional';}
+function path(x){
+ const route=[];
+ while(x){route.push(x);x=graph.get(x.parent);}
+ return route;
+}
+function connections(title,arr,x,reverse=false){
+ return '<details><summary>'+title+' · '+fmt(arr.length)+'</summary><div class="conn">'+arr.map(id=>{
+ const y=graph.get(id);
+ return '<button class="node" data-node="'+id+'">'+esc(short(y.name))+'<small>#'+id+' · '+(reverse?rel(y,x.id)+' · ':'')+esc(short(y.owner))+'</small></button>';
+ }).join('')+(arr.length?'':'<small>No links of this kind in the bounded graph.</small>')+'</div></details>';
+}
+function metric(label,n){return '<div><small>'+label+'</small><b class="num">'+fmt(n)+'</b></div>';}
+function bar(label,n){return '<div><div class="spread"><small>'+label+'</small><small><b>'+n.toFixed(1)+'</b></small></div><div class="bar"><i style="width:'+n+'%"></i></div></div>';}
+function guide(x){
+ const g=data.examples[x.m];if(!g)return '';
+ const [id,meaning,statement,imports]=g;
+ const other=graph.get(id);
+ return '<div class="guide"><div class="eyebrow">Module guide</div><p>'+esc(meaning)+'</p><small>'+(x.id===id?'Selected declaration is the guide example':'Representative example from this module')+'</small><br><button class="example" data-node="'+id+'">'+esc(short(other.name))+' ↗</button><p>'+esc(statement)+'</p></div>'+
+ '<details><summary>Direct module importers · '+imports.length+'</summary><p class="note">Among the 94 Tensor modules. An import alone says nothing about which declarations are used.</p>'+imports.map(m=>'<button class="node" data-module="'+m+'">'+esc(short(data.modules[m]))+' ↗</button>').join('')+'</details>';
+}
+function inspect(){
+ const x=graph.get(selected),r=x.r,route=path(x);
+ const graphUse=new Set(x.users.map(i=>graph.get(i).owner));
+ const outside=x.users.filter(i=>graph.get(i).owner!==x.owner).length;
+ const intro='<div class="spread"><div class="tags"><span class="eyebrow">Dossier · #'+x.id+'</span>'+tag(x)+'<small>'+branch[x.b]+'</small></div><button id="back" class="link">↑ Results</button></div>'+
+ '<h2>'+esc(short(x.name))+'</h2><p class="mono">'+esc(x.name)+'</p><div class="tags"><small>Owner</small><button class="link example" data-module="'+x.m+'">'+esc(short(x.owner))+' ↗</button></div>'+
+ (lead[x.id]?'<p class="intel">'+lead[x.id]+'</p>':'');
+ const metrics=r?'<div class="metrics">'+metric('Overall rank',r.rank)+metric('Score',r.score.toFixed(2))+metric('Support',r.support)+metric('Direct users',r.users)+'</div>'+
+ '<div class="bars">'+bar('Scale',r.scale_pct)+bar('Impact',r.impact_pct)+bar('Magnitude',r.magnitude_pct)+'</div>'+
+ '<p class="note">Component scores out of 100. '+fmt(r.downstream)+' downstream theorems use this result. Supplying just its proof removes <b>'+fmt(r.cut)+' project names</b>, including '+fmt(r.tensor_cut)+' Tensor names, in the graph model.</p>'+
+ '<details><summary>Score details and sensitivity</summary>'+
+ '<p>Scale accounts for 30% of the score. Of '+fmt(r.support)+' supporting declarations, '+fmt(r.tensor_support)+' have Tensor owners.</p>'+
+ '<p>Impact accounts for 30%. It averages downstream reach ('+r.downstream_pct.toFixed(2)+') and the proof cut ('+r.cut_pct.toFixed(2)+') by percentile. Of '+fmt(r.downstream)+' downstream theorems, '+fmt(r.tensor_downstream)+' have Tensor owners. The cut ranks '+fmt(r.cut_rank)+' overall.</p>'+
+ '<p>Magnitude accounts for 40%. It combines percentiles for direct users (40%), their owners (20%), users outside this module (20%) and direct module importers (20%).</p>'+
+ '<p>Using only downstream reach for impact gave rank '+fmt(r.original_rank)+' in '+r.original_tier+' with score '+r.original_score.toFixed(2)+'. The current score is '+r.score.toFixed(2)+'.</p></details>':
+ '<p class="note">'+(x.theorem?'This theorem has an owner outside the Tensor ranking.':'The exported theorem flag is off for this declaration.')+' It remains part of the dependency graph.</p>';
+ const links='<details open><summary>Shortest path to price_pair · '+(route.length-1)+' edges</summary><div class="route">'+route.map((y,i)=>
+ '<button data-node="'+y.id+'">'+esc(short(y.name))+' <small>#'+y.id+(i?' · '+rel(y,route[i-1].id)+' use':' · Selected')+'</small></button>').join('')+'</div></details>'+
+ '<div class="note">'+fmt(x.users.length)+' direct users in '+fmt(graphUse.size)+' modules. '+fmt(outside)+' users belong to '+fmt(graphUse.size-Number(graphUse.has(x.owner)))+' other modules. Type links occur in statements. Additional links come from proofs or definitions.</div>'+
+ connections('Consuming declarations',x.users,x,true)+connections('Type suppliers',x.type,x)+connections('Additional suppliers',x.extra,x);
+ $('dossier').innerHTML=intro+metrics+links+guide(x);
+}
+const mobile=()=>window.matchMedia('(max-width:840px)').matches;
+function scrollToElement(id){$(id).scrollIntoView({block:'start',behavior:'instant'});}
+function pick(id,move=false,record=false){
+ if(!graph.has(id))return;
+ selected=id;
+ draw();inspect();
+ if(record&&location.hash!=='#'+id)location.hash=String(id);
+ if(move){
+  $('dossier').focus({preventScroll:true});
+  if(mobile()||$('dossier').getBoundingClientRect().top<0)scrollToElement('dossier');
+ }
+}
+function refresh(choose=true){
+ page=0;find();
+ if(choose&&matches.length)pick(matches[0].id);
+ else draw();
+}
+function scope(isFull,t=''){
+ full=isFull;tier=t;
+ if(!full&&order==='name')order='score';
+ if(full&&order==='score')order='name';
+ $('order').value=order;refresh();
+}
+$('all').onclick=()=>scope(true);
+$('ranked').onclick=()=>scope(false);
+$('tiers').onclick=e=>{
+ const btn=e.target.closest('[data-tier]');if(!btn)return;
+ $('query').value='';scope(false,tier===btn.dataset.tier?'':btn.dataset.tier);
+};
+$('reset').onclick=()=>{$('query').value='';order='score';scope(false);};
+$('order').onchange=()=>{order=$('order').value;refresh();};
+$('query').oninput=()=>refresh();
+$('query').onkeydown=e=>{if(e.key==='Enter'&&matches.length)pick(matches[0].id,true,true);};
+$('root').onclick=()=>pick(data.root,true,true);
+function changePage(offset){
+ page+=offset;draw();
+ if($('results').getBoundingClientRect().top<0)scrollToElement('results');
+}
+$('previous').onclick=()=>changePage(-1);
+$('next').onclick=()=>changePage(1);
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ if(btn.dataset.node){
+  const id=Number(btn.dataset.node);
+  if(!btn.classList.contains('row')){
+   const idx=matches.findIndex(x=>x.id===id);
+   if(idx>=0)page=Math.floor(idx/pageSize);
+  }
+  pick(id,true,true);
+ }else if(btn.dataset.module!==undefined){
+  $('query').value='owner='+data.modules[Number(btn.dataset.module)];order='name';scope(true);scrollToElement('results');
+ }else if(btn.id==='back')scrollToElement('results');
+});
+function fromHash(){
+ const id=Number(location.hash.slice(1));
+ if(!location.hash||!graph.has(id)||id===selected)return;
+ const idx=matches.findIndex(x=>x.id===id);
+ if(idx>=0)page=Math.floor(idx/pageSize);
+ pick(id,true);
+}
+window.addEventListener('hashchange',fromHash);
+refresh();fromHash();
+</script>
+</body>
+</html>
