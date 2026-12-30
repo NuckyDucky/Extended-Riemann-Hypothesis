@@ -6,7 +6,7 @@
 
 [Read the paper](docs/preprints/2026-12-30-integrated/ThePrimeOrb.pdf) · [Reproduce the results](docs/preprints/2026-12-30-integrated/README.md) · [Download the complete archive](docs/preprints/2026-12-30-integrated/ThePrimeOrb-Complete.zip) · [pdfLaTeX sources](docs/preprints/2026-12-30-integrated/ThePrimeOrb-Source.zip) · [Lean proof files](verification/orb-turn-free/README.md)
 
-I begin with the primes 5, 13 and 59. I use their Frobenius permutations to compare the signed cylinder and the turn sum. This 272-page edition incorporates the eight manuscripts into one argument. The [concordance](docs/preprints/2026-12-30-integrated/verification/Coverage.tsv) gives the new locations. The [earlier edition](docs/preprints/2026-12-30/README.md) and its verification files remain available.
+I begin with the primes 5, 13 and 59. I use their Frobenius permutations to compare the signed cylinder and the turn sum. This 272-page edition incorporates the eight manuscripts into one argument. The [concordance](docs/preprints/2026-12-30-integrated/README.md#source-concordance) gives the new locations. The [earlier edition](docs/preprints/2026-12-30/README.md) and its verification files remain available.
 
 From the repository root, run `python -B docs/preprints/2026-12-30-integrated/Check.py` with Python 3.11 or later. The command checks the archives, source concordance and saved Lean evidence, then runs eight comparisons and 17 core calculations. The [verification guide](docs/preprints/2026-12-30-integrated/README.md) gives the full calculations, historical comparisons, typesetting checks and commands for a fresh Lean build.
 

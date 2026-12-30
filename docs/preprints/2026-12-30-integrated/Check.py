@@ -52,6 +52,11 @@ def unpack(dest):
     if REPO and (REPO/'docs/preprints/2026-12-28/CheckReplay.py').is_file():
         for p in comparisons.glob('*.zip'):
             require(p.read_bytes()==(HERE/'verification/comparisons'/p.name).read_bytes(),p.name)
+    def ranges(path):
+        return [s.replace('(pdf/ThePrimeOrb.pdf#page=','(ThePrimeOrb.pdf#page=')
+                for s in path.read_text(encoding='utf8').splitlines() if 'ThePrimeOrb.pdf#page=' in s]
+    a,b=ranges(HERE/'README.md'),ranges(dest/'Coverage.md')
+    require(a==b and len(a)==93,'Published concordance differs from the archived guide')
     run(dest,'CheckPaper.py')
     run(dest,'CheckRefs.py')
     print('The distributed paper, source ZIP and public files match the complete archive.',flush=True)
@@ -94,6 +99,8 @@ def main():
             return
         run(root,'verification/CheckReplay.py')
         run(root,'verification/CheckTurnRerun.py')
+        extra=['--repo',str(opt.repo.resolve())] if (opt.all or opt.history) and opt.repo else []
+        run(root,'verification/CheckCylinderReplay.py',*extra)
         run(root,'Integrated.py')
         if opt.all or opt.full:
             run(root,'Reproduce.py','--full')
