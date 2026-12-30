@@ -1,0 +1,75 @@
+\section{The ordered integral at a pivot}\label{pivot}
+\begingroup
+
+\newcommand{\src}[2]{\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/33109f93cfcc88a13c5d8e797a1ceb4c0ddc4609/verification/prime-orb-phase2/work/#1}{#2}}
+
+Let the successive increments of a planar path be
+$q_i=u_i\mathbf j+v_i\mathbf k$. In $\prod_i(1+tq_i)$ I put
+earlier factors on the left. The coefficient of $t^2$ is
+$I=\sum_{i<j}q_iq_j$. Since $\mathbf j\mathbf k=\mathbf i$ and
+$\mathbf k\mathbf j=-\mathbf i$,
+\begin{equation}\label{areareading}
+ [\mathbf i]I=\sum_{i<j}(u_iv_j-v_iu_j)=2\,\mathrm{Area}.
+\end{equation}
+Indeed, add the signed areas of the triangles from the origin to
+successive vertices, starting the walk at the origin. For an open
+path I add the chord $-S$, $S=\sum_iq_i$. The change in $I$ is
+$S(-S)=|S|^2$. Thus the chord makes no change in \eqref{areareading}.
+The \phase{area/Quaternion.md}{mixed coefficient} used in the price
+calculation is twice \eqref{areareading}. For a horizontal unit step
+followed by a vertical unit step the area, the integral coordinate
+and the mixed coefficient are $1/2,1,2$. Interchanging the steps
+changes the three signs.
+
+Fix a column $p$. For an integer test vector $f$ annihilating
+$W_j$ for $j\ne p$, put
+\[
+ a_f=\ip f{W_p},\qquad b_f=\ip f{X_w}.
+\]
+Apply \eqref{areareading} to $(a_f,b_f)$ followed by $(a_g,b_g)$.
+The result is $a_f b_g-a_g b_f$. If $g$ separates the entire list,
+the result is $a_f b_g$. In this use of the integral I must also
+detect the pivot. The following example gives the exact cost.
+
+\begin{proposition}\OrbHeading\label{pivotcost}\ignorespaces
+For each $w\ge3$ there is a list of $w+2$ legal columns with a
+test of height one for $X_w$. For every $p$ the least height of an
+integer vector annihilating the other columns and detecting $W_p$
+is $2^{2(w-1)(w+1)}$.
+\end{proposition}
+\begin{proof}
+Index the list cyclically by $0,\ldots,w+1$. Put
+$P_l=(l,0,0,0)$, $B_0=2^{2(w-1)}$, and let
+\[
+ W_l=\mathbf 1_{P_l}-B_0\mathbf 1_{P_{l-1}}.
+\]
+These columns have widths $(w-1,1)$. In \eqref{legal} take
+\[
+\begin{aligned}
+ A(a,i,t)&=[t=0][i=0][a=l]-[t=1][a=l-1],\\
+ B(b,i,s)&=[b=0][s=0],\qquad C(c,j,s)=[c=0],\\
+ D(d,j,t)&=[d=0]\big([t=0][j=0]+[t=1]\big).
+\end{aligned}
+\]
+Here $l-1$ denotes the preceding cyclic index. The summand with
+$t=0$ uses just $i=j=0$. For $t=1$ there are $B_0$ choices.
+The indicator of $(1,0,1,0)$ separates $X_w$ from this entire list.
+
+If $f$ annihilates all but $W_p$, then
+$f(P_{p+t})=B_0^tf(P_p)$ for $0\le t\le w+1$. The remaining
+pairing is $(1-B_0^{w+2})f(P_p)$. Its nonvanishing forces
+$|f(P_p)|\ge1$. Take $f(P_p)=1$, use the recurrence on the list
+and put zero elsewhere. This attains the stated height.
+\end{proof}
+
+The least integral exponent $C$ in $2^{Cw}$ is therefore $2w$.
+At $w=17$ I obtain $2^{576}$ at every pivot, against $2^{561}$ in
+the $C=33$ bound for $w+2$ columns. See the
+\src{orb-det-main29/README.md}{determinant criterion} and the
+\src{orb-det-main29/PrimeOrbCycleArea29.lean}{cyclic example}.
+I use the chord identity in two other places, in routing and in
+grafting exact expansions. I give the dependence of the resulting
+price proof in \sref{audit}. In Part~\ref{partRows} I use a
+closed path itself and compare two orders of multiplication.
+
+\endgroup

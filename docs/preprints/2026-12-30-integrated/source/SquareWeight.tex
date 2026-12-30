@@ -1,0 +1,142 @@
+\begingroup
+\newcommand{\I}{\mathbf i}
+\newcommand{\J}{\mathbf j}
+\newcommand{\K}{\mathbf k}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Res}{\operatorname{Res}}
+\setlist[enumerate]{label={\rmfamily(\roman*)},nosep,leftmargin=2.3em,topsep=4pt}
+
+\section{A sum over composites and the cost of dropping squares}\label{sec:composite}
+
+I apply a second difference to a compactly supported function. I take $W=K$ as in \sref{sec:field}, and keep
+$\delta=\cos\delta\in(0,1)$. At primes $p>23$ the
+discounted prime weight is $1-\delta r_0(p)/4$. This gives a sum over composites involving only the principal form. I calculate the logarithmic term as a function of the weight on prime squares.
+
+Fix $\rho_0=16/15$, $\beta=\log\rho_0$, $E=(-1,-1,0,1,2,3)$. With ordinary convolution define
+\[
+ b_a(u)=e^{a(\beta-u)}\ind_{[0,\beta]}(u),\quad
+ B=24\mathop{*}_{a\in E} b_a,\qquad
+ J(u)=B(u-2\beta)-2B(u-\beta)+B(u).
+\]
+The repeated $-1$ contributes twice. The support of $J$ is contained in $[0,8\beta]$, its endpoints vanish, $\rho_0^8<2$, and $\int J=\int uJ(u)\,du=0$. The box construction of \sref{signedslice} comes directly from Liu's $F$. Indeed, with $\partial=d/dt$, $T h(t)=h(t+\beta)$ and $f_0(t)=F(e^t)$, the two branches agree through four derivatives and
+\[
+ (\partial+1)^2(\partial-1)(\partial-2)(\partial-3)f_0=-24\ind_{t>0}.
+\]
+Apply $(T-e^{a\beta})f(t)=\int_0^\beta b_a(v)(\partial-a)f(t+v)\,dv$ to those five factors. The remaining $T-1$ differences the step, giving $B(u)=-[\prod_{a\in E}(T-e^{a\beta})f_0](-u)$.
+
+Set $b(n)=1-\delta r_0(n)/4$, and put $\omega(n)=\#\{p:p\mid n\}$. In this section $\sum'$ restricts to $X<n<\rho_0^8 X$. For $0\le\tau\le1$ put
+\begin{align}
+ D_J(X)&=\sqrt X\sum_p' a(p)\frac{\log p}{p}J(\log(p/X)),\nonumber\\
+ C_\tau(X)&=-\sqrt X\sum_{n\ {\rm composite}}'
+          w_\tau(n)b(n)\frac{\log n}{n}J(\log(n/X)),\label{eq:composite}\\
+ w_\tau(n)&=\begin{cases}\tau,& n=p^2\ \text{for a prime }p,\\1,&\text{otherwise}.\end{cases}\nonumber
+\end{align}
+Thus $\tau=1$ keeps every composite. Each composite $n$ in \eqref{eq:composite} has all prime factors $\le n/2<X$. Define
+\[
+ S_m^{(\tau)}=\sum_{k\le m}\Delta_k C_\tau(k^s),\qquad
+ \Gamma_J=\int_{\R}e^{-u/2}J(u)\,du>0,\qquad \nu=1-2\delta/3 .
+\]
+
+\begin{theorem}[The half weight]\OrbHeading\label{thm:half}\ignorespaces
+For $X>23$,
+\begin{equation}\label{eq:close}
+                 D_J(X)=C_1(X)+O(X^{-1/2}(1+\log X)).
+\end{equation}
+For every fixed $\tau$ the dyadic exponent in Theorem~\ref{thm:main} and both long-row exponents in Theorem~\ref{thm:rows} are unchanged on replacing $S_m$ by $S_m^{(\tau)}$. When $\alpha=0$,
+\begin{equation}\label{eq:tau}
+       S_m^{(\tau)}=(1/2-\tau)\Gamma_J\nu\,s\log(m+1)+O_{W,s}(1).
+\end{equation}
+Consequently the subpower bound of Theorem~\ref{thm:main} for $W$ is equivalent to each of
+\[
+              \sup_{m\ge1}S_m^{(1/2)}<\infty,\qquad
+              \sup_{m\ge1}|S_m^{(1/2)}|<\infty .
+\]
+\end{theorem}
+\begin{proof}
+\emph{The area terms.}
+Extend $\phi_X(y)=y^{-1}\log y\,J(\log(y/X))$ by zero outside its support. Both $\int_{\R}\phi_X$ and $\int_{\R^2}\phi_X(Q_0(x,y))\,dx\,dy$ vanish. The first integral is $\int(\log X+u)J(u)\,du$. The second is a constant multiple of the first by linear change of variables and polar coordinates. The convolution of six boxes with smooth exponential weights is $C^4$, as follows by differentiating distinct factors in distributions and retaining two undifferentiated factors. For $j\le2$,
+$\|\phi_X^{(j)}\|_\infty\ll X^{-1-j}(1+\log X)$.
+On the ellipse the Hessian of $\phi_X\circ Q_0$ is $O(X^{-2}(1+\log X))$ by the chain rule, since $|\nabla Q_0|\ll\sqrt X$ on its support. Only $O(X)$ unit squares meet the support. Integrate the Taylor expansion on each square centered at a lattice point. The linear term integrates to zero, leaving total error $O(X^{-1}(1+\log X))$. Unit intervals on the line give $O(X^{-2}(1+\log X))$. Therefore $\sqrt X\sum_n b(n)\phi_X(n)\ll X^{-1/2}(1+\log X)$. Since $b(p)=a(p)$ for $p>23$, splitting this sum proves \eqref{eq:close}. The errors have bounded accumulated cost on every power grid.
+
+\emph{The compact multiplier.}
+For $g_J(y)=yJ(-\log y)$, writing $z=w-1$ gives
+\[
+ \widehat g_J(w)=24(e^{\beta z}-1)^2
+     \prod_{a\in E}\frac{e^{\beta z}-e^{\beta a}}{z-a}.
+\]
+Each quotient is the integral of $e^{zu}b_a(u)$, with its removable value at $a$. The product has decay of order six on fixed vertical strips, is nonzero for $1/2\le\Re w<1$, and is positive on the real part of that interval. In particular $\widehat g_J(1/2)=\Gamma_J$. Its double zero at $w=1$ kills the main term. The proofs of \eqref{eq:sum} and Theorem~\ref{thm:main} apply with this multiplier, omitting the truncation. For $\tau=1$ this proves the exponent and \eqref{eq:tau} because $m_0=0$. The bounded error from \eqref{eq:close} changes each positive-part mean by at most a constant.
+
+\emph{The squares.}
+The table gives $r_0(p^2)=2+4\ind_{g_p=1}$ for $p\ne23$. Hence the mean coefficient at squares in $b$ is
+\[
+                 1-\delta/2-\delta/6=\nu .
+\]
+This time the weight is $\log(p^2)=2\log p$. The square calculation in Theorem~\ref{thm:drift}, using $\pi_{\{1\}}/6$ for the split indicator, gives
+\[
+ S_m^{(\tau)}-S_m^{(1)}
+             =(1-\tau)\Gamma_J\nu\, t_{m+1}+O_{W,s}(1)
+\]
+without any line assumption. This proves \eqref{eq:tau}. An added $O(1+\log m)$ changes neither a positive exponent nor an upper exponent of zero. The long-row argument applies because the compact multiplier has the same nonvanishing and summability properties in \eqref{eq:cells}. A bounded upper reading forces $\alpha=0$ by the dyadic exponent, and \eqref{eq:tau} then bounds both sides at $\tau=1/2$.
+\end{proof}
+
+Keeping only $\omega(n)\ge2$ has the same accumulated reading as $\tau=0$ up to $O_{W,s}(1)$. Indeed $|r_0(p^j)|\le2(j+1)$ by the ideal count, so powers $j\ge3$ have normalized cost $O(X^{-1/6})$ by Chebyshev with the polynomial factors in $j$ absorbed for $j\ge4$. Thus dropping all powers actually reverses the sign in \eqref{eq:tau}. The two arithmetic coefficients have the same mean at squares, even though $b(p^2)$ and $1-\delta\ind_{g_p^2=1}$ differ at individual primes. That equality of means is why the half weight works here.
+
+\subsection{The upper bound under the zero-location hypothesis}\label{sec:external}
+
+\begin{corollary}\OrbHeading\label{cor:import}\ignorespaces
+Fix $L$. Assume the zero-location hypothesis of Theorem~\ref{thm:main} for $L$ and $\Q$. For each fixed $s>0$ one has $U_M\ll_{L,s}1+\log M$ for all $M$, and \eqref{eq:allv} holds simultaneously for all classes and dilations. When $L=W$ or $L=\Q$, $U_M=0$ eventually. When $L=W$ the half-weight composite sums are uniformly bounded.
+\end{corollary}
+\begin{proof}
+The hypothesis gives $\alpha=0$. Apply Theorems~\ref{thm:drift} and~\ref{thm:class}. For the last two assertions use \eqref{eq:w}, the formula for $\Q$ following it, and Theorem~\ref{thm:half}.
+\end{proof}
+
+Theorem~1.1 of \cite{OAIpre} was the external input I used for
+Corollary~\ref{cor:import} in the December calculation. The preceding
+equivalences use no such input. For a direct proof in $W$ the area
+calculation estimates the sum over all integers. One still needs
+cancellation after restricting to composites at $\tau=1/2$.
+
+\section{The cumulative sum over composites}\label{sec:final}
+
+The outer sum over samples can be removed as well. For the sextic field $W$ define
+\[
+  \Phi(v)=\frac1{\Gamma_J}\int_v^\infty e^{-u/2}J(u)\,du .
+\]
+Thus $\Phi(v)=1$ for $v\le0$ and $\Phi(v)=0$ for $v\ge8\beta$. Give prime squares weight $1/2$ and all other composites weight one as in \eqref{eq:composite}. For $X\ge1$ form just one finite sum
+\begin{equation}\label{eq:last}
+ {\displaystyle
+ \mathcal C(X)=-
+  \sum_{\substack{n<\rho_0^8 X\\n\ {\rm composite}}}
+ \frac{w_{1/2}(n)(1-\delta r_0(n)/4)\log n}{\sqrt n}
+                     \,\Phi\bigl(\log(n/X)\bigr).}
+\end{equation}
+
+\begin{corollary}\OrbHeading\label{cor:last}\ignorespaces
+For $W$, the dyadic subpower bound of Theorem~\ref{thm:main} on any one fixed power grid is equivalent to
+\[
+                    \sup_{N\in\mathbb Z_{\ge1}}\mathcal C(N)<\infty .
+\]
+It is also equivalent to $\sup_{X\ge1}|\mathcal C(X)|<\infty$ with $X$ real.
+\end{corollary}
+\begin{proof}
+Since $\rho_0^8<2$ and $n\ge4$, $\Phi(\log n)=0$. Substitute $u=\log n-t$ and sum the finite contributions to get the exact identity
+\[
+        \Gamma_J\mathcal C(e^T)=\int_0^T C_{1/2}(e^t)\,dt .
+\]
+On $t\ge0$ the integrand and its derivative are $O((1+t)e^{t/2})$. Indeed the number of lattice points with $Q_0\le Y$ is $O(Y)$ for $Y\ge1$, so $\sum_{n\le Y}|b(n)|\ll Y$, and $J,J'$ are bounded. On the grid $s=1$ the error up to any endpoint in the left rectangle rule is bounded by a constant times $\sum_{k\ge1}(1+\log k)k^{-3/2}<\infty$. Hence
+\[
+       \Gamma_J\mathcal C(m+1)=S_m^{(1/2)}+O(1)\qquad(s=1).
+\]
+A partial last cell costs $O((1+\log m)/\sqrt m)$. Apply Theorem~\ref{thm:half} at $s=1$ and use Theorem~\ref{thm:main} to pass between fixed grids via $\alpha=0$.
+\end{proof}
+
+Every composite through $X$ enters \eqref{eq:last} with $\Phi=1$. Only $X<n<\rho_0^8X$ needs a varying factor. This last interval must supply cancellation. Indeed integration by parts gives $\int_{\R}e^{v/2}\Phi(v)\,dv=2\int J/\Gamma_J=0$, so $\Phi$ takes negative values there. In fact every prime divisor of a composite in this sum is at most $n/2<\rho_0^8X/2<X$.
+
+For $W$, a uniform upper estimate for \eqref{eq:last} gives
+\eqref{eq:allv} for all six elements and every dilation. I next
+give a sufficient estimate at two positions and an equivalent
+criterion in terms of small cofactors.
+
+\endgroup

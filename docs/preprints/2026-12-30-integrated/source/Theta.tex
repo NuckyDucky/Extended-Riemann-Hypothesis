@@ -1,0 +1,137 @@
+\clearpage
+\section{A pole on the line \texorpdfstring{$\Re s=1/2$}{Re s = 1/2}}\label{thetacheck}
+
+The logarithmic derivatives in \eqref{primary} can have a common
+pole. I give an example in which the pole survives in their
+linear combination. I also calculate the two factors at twice
+and three times its ordinate.
+
+\begin{proposition}\OrbHeading\label{thetapole}\ignorespaces
+Put $I=[a,b]=[2.87133975,2.87133995]$. There is a $\gamma\in(a,b)$
+such that $\mathcal P$ has a pole at $1/2+i\gamma$ with negative
+odd integral residue. For $t\in 2I\cup3I$ both
+$\zeta_F(1/2+it)$ and $D_3(1/2+it)$ are nonzero.
+\end{proposition}
+
+\begin{proof}
+Let $\alpha=2\pi/\sqrt{23}$. With the notation of \sref{tworows} put
+\[
+ \begin{array}{c|cc}
+ L & c_n & A\\ \hline
+ \zeta_F &r_0(n)+2r_1(n)&3\\
+ D_3     &r_0(n)-r_1(n)&0 .
+ \end{array}
+\]
+Thus $L(s)=\sum_{n\ge1}(c_n/2)n^{-s}$ for $\Re s>1$.
+The number of ideals of norm $n$ in $F$ is at most the number
+of divisors of $n$, by the three local splitting cases. In
+particular $|c_n|\le2n$ in both rows.
+
+\pfstep{The two integrals}
+Write $C(y)=\sum_{n\ge1}c_n e^{-\alpha n y}$. For either quadratic
+form the matrix of $2Q_j/\sqrt{23}$ has determinant one and its
+inverse is obtained by interchanging the coordinates and changing
+one sign. Poisson summation on $\Z^2$ therefore gives
+$C(y)+A=y^{-1}(C(1/y)+A)$. Splitting the Mellin integral at one
+gives
+\[
+ \alpha^{-s}\Gamma(s)L(s)
+ =\frac12\int_1^\infty C(y)(y^s+y^{1-s})\,\frac{dy}y
+     +\frac A2\left(\frac1{s-1}-\frac1s\right).
+\]
+At $s=1/2+it$ this is the real number
+\begin{equation}\label{thetaread}
+ R_L(t)=\int_0^\infty e^{x/2}\cos(tx) C(e^x)\,dx
+                -\frac{A}{2(t^2+1/4)}.
+\end{equation}
+I use the \gitref{validation/dottie-score/dedekind-mixed-theta/discriminant23-dottie.md}{normalization of the two folded integrals},
+with the origin omitted in both theta sums.
+
+\pfstep{Truncation}
+In each integral I keep $n\le24$ and $0\le x\le4$.
+Writing $y=e^x$ and using $y^{-1/2}\le1$, I bound the two omitted
+parts respectively by
+\[
+ \frac2\alpha\frac{e^{-25\alpha}}{1-e^{-\alpha}}<3\cdot10^{-14},
+ \qquad
+ \frac2\alpha\frac{e^{-\alpha e^4}}{1-e^{-\alpha e^4}}<10^{-29}.
+\]
+Here $\alpha>13/10$. For $t\ge2$ the inequality
+$(\log y)/\sqrt y\le2/e$ for $y\ge1$ gives
+\begin{equation}\label{thetamotion}
+  |R_L'(t)|\le \frac2\alpha\frac{e^{-\alpha}}{1-e^{-\alpha}}
+                     +\frac3{t^3}<1 .
+\end{equation}
+
+\pfstep{Integration}
+I divide $[0,4]$ into 256 equal intervals and interpolate the
+truncated integrand at the sixteen equally spaced nodes of
+each interval, including both endpoints. For $0\le x\le4$,
+$|z-x|\le1/2$ and $|t|\le9$,
+\[
+ \Re(\alpha e^z)\ge (13/10)e^{-1/2}\cos(1/2)>2/3.
+\]
+On this disk the modulus of the truncated integrand is at most
+\[
+       e^{9/4}e^{9/2}\sum_{n\ge1}2n e^{-2n/3}<5000 .
+\]
+By Cauchy's estimate its sixteenth derivative at $x$ divided
+by $16!$ has modulus at most $5000\cdot 2^{16}$. The product of
+the sixteen distances in the interpolation remainder is at most
+$64^{-16}$. The error of integration over all 256 intervals is
+therefore at most $4\cdot5000\cdot32^{-16}$. Together with both
+tails it is less than $10^{-12}$.
+
+For $0\le j\le15$ the weight at node $j$ of one interval is
+\[
+     \frac1{960}\int_0^{15}
+       \prod_{\substack{0\le k\le15\\ k\ne j}}\frac{u-k}{j-k}\,du .
+\]
+I calculate these weights as rational numbers and check their
+moments on $1,u,\ldots,u^{15}$. Both forms satisfy
+$2Q_j(m,n)\ge m^2+n^2$. Hence all the representation counts
+through $24$ are obtained by taking $-6\le m,n\le6$ and omitting
+the origin.
+
+\pfstep{Evaluation at four heights}
+Put $t_0=(a+b)/2$. I evaluate \eqref{thetaread} at $a,b,2t_0,3t_0$.
+I use the program \texttt{checks/ThetaCertificate.py} with
+outward rounding to multiples of $10^{-64}$. It encloses
+$\sqrt{23}$ by the integer square root and $\pi$ by the alternating
+series in Machin's formula. For $\exp,\cos,\sin$ it uses the Taylor
+polynomial of degree 51 on $[-1,1]$ with error at most $3/52!$.
+For $\exp(-\alpha e^x)$ it divides the argument by $128$ and
+squares seven times. The successive angles have increment $t/960$.
+I compute each product interval from the least and greatest
+of the four endpoint products. Multiplication by a negative
+integration weight reverses the endpoints.
+
+I enlarge each result by $10^{-12}$ on either side. For every
+$t\in kI$ one has $|t-kt_0|\le k\,10^{-7}$. In the last two
+rows I therefore enlarge the result at $kt_0$ by a further
+$2k\,10^{-7}$, using the weaker bound two in \eqref{thetamotion}.
+The entries enclose all values on the indicated sets.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$t$ & $10^9 R_{\zeta_F}(t)$ & $10^9 R_{D_3}(t)$\\
+\midrule
+$a$ & $(-1.92,-1.91)$ & $(60\,263\,549,60\,263\,550)$\\
+$b$ & $(1.95,1.96)$   & $(60\,263\,536,60\,263\,537)$\\
+$2I$ & $(-510\,026,-509\,225)$ & $(-449\,674,-448\,873)$\\
+$3I$ & $(-5\,444,-4\,243)$ & $(1\,650,2\,851)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The length of $I$ is $2\cdot10^{-7}$. Thus \eqref{thetamotion}
+and the value at $a$ give $R_{D_3}>0$ throughout $I$.
+The real analytic function $R_{\zeta_F}$ changes sign, so at least
+one of its zeros $\gamma$ in $(a,b)$ has odd order. The factor
+$\alpha^{-s}\Gamma(s)$ is finite and nonzero there. Hence
+$\zeta_F$ has a zero of the same order at $1/2+i\gamma$.
+By \eqref{orderrow}, $\mathcal P=D_3'/D_3-\zeta_F'/\zeta_F$.
+Its residue is the negative of this order. The last two rows
+give the remaining assertions.
+\end{proof}

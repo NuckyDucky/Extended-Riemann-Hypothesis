@@ -1,0 +1,214 @@
+\section{An interval criterion for the turn sum}\label{bandtest}
+
+I keep the field $K$ of \sref{turn} and put $F=\Q(\sqrt{-23})$,
+its quadratic subfield. In this part $q$ is any integer greater
+than one. I use $Q$ for $\log q$ and require no digit data at $q$.
+The sum $\Theta$ of \eqref{volturn} is
+\begin{equation}\label{bandturn}
+ \Theta(S)=\sum_{p\in S,\ p\ne23}
+       \frac{p-1}{p^2}\log p\,\nu(g_p^2).
+\end{equation}
+The terms with nonzero coefficient are precisely the primes at
+which the cubic has no root.
+
+I use the \pp{Scale}{regular scales of OpenAI} \cite{OAI}.
+Let $q\ge2$, $J\ge100000$ be integers and $c>0$ real.
+Write $M=b^J=q^u$, $X_0=M^2b^{100}$, where $b\ge2$ and $u\ge0$
+are integers. The three bands $L,T,H$ lie in $[1/b,b]$.
+The first is a fundamental band for multiplication by $q$, the second
+is its trimmed core and the third consists of allowed dilations.
+I use the three conditions of \sref{estimate}. Put
+\[
+  R=\log b,\qquad Q=\log q,\qquad
+  S_t=\{p\text{ prime}\mid tp/X_0\in T\},\qquad S(v)=\Theta(S_{e^v}).
+\]
+The endpoints of the prime range are
+\begin{equation}\label{ends}
+ Z_0=X_0/b^2=b^{2J+98},\qquad Z_1=X_0b^2=b^{2J+102}.
+\end{equation}
+They follow by allowing $t$ and the point $tp/X_0$ to vary
+independently in $[1/b,b]$.
+
+For $\Delta(b)>0$ let $\mathcal A_J(q,\Delta)$ mean that for each
+fixed $c>0$, at every sufficiently large $b$ and for every choice of
+regular data at that scale, there is a $v\in\log H$ with
+\begin{equation}\label{variable}
+                     S(v)<Q+\Delta(b).
+\end{equation}
+The threshold for $b$ may depend on $q,J,c,\Delta$. The point $v$ is
+chosen last. I take $\Delta(b)=6b/M$ in the aggregate comparison
+of \cite{Single} and \sref{estimate}. The factor six comes from the degree of $K$.
+
+The function which occurs in the criterion is
+\begin{equation}\label{primary}
+ \mathcal P(s)=\frac12\frac{\zeta_K'}{\zeta_K}(s)
+                  -\frac32\frac{\zeta_F'}{\zeta_F}(s).
+\end{equation}
+If the orders of the two zeta functions at $\omega$ stand in the
+ratio $3:1$, their contributions cancel. In Appendix~\ref{thetacheck}
+I give a pole of $\mathcal P$ on the line $\Re s=1/2$.
+
+\begin{theorem}\OrbHeading\label{main}\ignorespaces
+Fix $J\ge100000$, $0<\theta\le J+49$ and a positive function
+$\Delta(b)=b^{-\theta+o(1)}$. Put
+\[
+      \lambda_0=2J+98,\qquad \beta=1-\theta/\lambda_0 .
+\]
+The following assertions are equivalent.
+\begin{enumerate}
+\item $\mathcal A_J(q,\Delta)$ holds for some integer $q>1$.
+\item $\mathcal P$ has no pole in $\beta<\Re s<1$.
+\item For every integer $q>1$ and each fixed $c>0$, on all
+sufficiently large regular scales, with $l=\min\log H$,
+\[
+               \frac1c\int_l^{l+c} S(v)\,dv<Q+\Delta(b).
+\]
+\item For every integer $q>1$, $\mathcal A_J(q,\Delta)$ holds.
+\end{enumerate}
+If (ii) fails, there is a fixed $c>0$ such that for every integer
+$q>1$ and all sufficiently large admissible $b$ there are regular
+data on which $S(v)\ge Q+\Delta(b)$ throughout $\log H$.
+\end{theorem}
+
+Here and below an admissible $b$ satisfies $b^J=q^u$ for some $u$.
+In particular $b=q^n$ always gives such a scale parameter.
+
+\begin{corollary}\OrbHeading\label{allJ}\ignorespaces
+Suppose $\mathcal A_J(q,6b/M)$ holds at one fixed $q$ for
+every fixed $J\ge100000$. Then for every integer base $q'>1$ and
+each fixed $J,c$ as above, with $l=\min\log H$,
+\begin{equation}\label{reduced}
+ \frac1c\int_l^{l+c}S(v)\,dv
+              <\log q'+\frac{6}{Mb^{49}}
+\end{equation}
+on all sufficiently large regular scales at $q'$. The constant six
+on the right can be replaced by any fixed positive number. Conversely
+\eqref{reduced} at a single base for every such $J,c$ implies the
+original assertion there.
+\end{corollary}
+
+Here is the difference between the two choices of exponent. At
+$\theta=J-1$ the boundary in \Th{main} is
+\[
+        \beta_J=\frac12+\frac{50}{2J+98}.
+\]
+At $\theta=J+49$ it is $1/2$. In passing to \eqref{reduced} I use
+the hypothesis at larger fixed integers $J'$. The band $[1/b,b]$
+is unchanged at the scale of the conclusion. In particular $b$
+still tends to infinity. I give the calculation for $J=100000$
+in \sref{numerator}. An unbounded set of fixed integers $J$
+suffices in the hypothesis of Corollary~\ref{allJ}. Indeed the
+corresponding boundaries $\beta_J$ decrease to $1/2$ along an
+increasing sequence. The base may even be chosen separately
+for each of these $J$ by \Th{main}.
+
+\begin{theorem}\OrbHeading\label{runbound}\ignorespaces
+Under the hypothesis of Corollary~\ref{allJ}, fix an integer
+$q>1$ and $J\ge100000$. For any admissible $L,T$ put
+\[
+    \mathcal B(\delta)=\{v\in[-R,R]\mid S(v)\ge Q+\delta\}.
+\]
+Then
+\begin{align}
+ |\mathcal B(6b/M)|&\ll_{q,J} b^{-100}\log^2 b,\label{totals}\\
+ |\mathcal B(6/M)|&\ll_{q,J} b^{-98}\log^2 b,\\
+ |\mathcal B(6/(Mb^{49}))|&\ll_q 1+\log\log M .
+\end{align}
+Every interval of length at least a fixed $a>0$ in the last set is
+contained in $[R-O_{q,a}(1),R]$.
+\end{theorem}
+
+\subsection{Averages over intervals}
+
+For $I=[l,r]\subset[-R,R]$ of length $h>0$ put
+\[
+   A=|\log T|,\qquad
+   \overline S_I=\frac1h\int_I S(v)\,dv,\qquad
+   Z(r)=X_0 e^{-r}/b .
+\]
+Thus $Z(r)$ is the least possible prime coordinate at the right
+endpoint, and $Z(R)=Z_0$. The earlier bound \eqref{totals}
+concerns the measure of the points where the comparison fails.
+I also ask how small the allowance can be if the interval is
+prescribed and the fundamental band is allowed to vary.
+
+Under the hypothesis of Corollary~\ref{allJ}, I obtain
+\[
+    |\overline S_I-A|\ll_K \frac1{\sqrt{Z(r)}}
+      \begin{cases}
+       h^{-1/2}\log(2/h)&(0<h\le1),\\
+       h^{-1}&(h>1).
+      \end{cases}
+\]
+In particular the ratio of the error to the allowance $6b/(MU)$
+is $\ll_K U b^{-50}h^{-1/2}\log(2/h)$ for $h\le1$. The number
+$M=b^J$ has cancelled. In \sref{simultaneous} I use different
+allowances on different intervals, with one bound for their sum
+of squares. I also show how to pass from one fixed $J'$ to a
+smaller $J$.
+
+I give two unconditional results. In \sref{withoutpoles}, I use
+Cossaboom's density theorem \cite{Coss} to obtain a mean estimate
+for intervals of lengths down to $Z(r)^{-\delta}$ for each
+$\delta<4/5$, $\delta>0$. The error tends to zero but is larger
+than $6b/M$. In \sref{rate}, I prove that, for each fixed $q,J$
+and all large admissible $b$, at every prescribed $r$ one can
+choose $L,T$ so that
+\[
+       \overline S_{[r-h,r]}-Q
+                  \gg_{q,J} \frac1{(1+h)\sqrt{Z(r)}}
+                      \qquad (0<h\le r+R).
+\]
+This is a lower bound for every length with the same right
+endpoint and the same core. There is also a pointwise lower
+bound in a neighborhood of $r$. The calculation in
+\sref{sharpend} uses the powers of the turn primes up to $47$.
+In \sref{finitecalc} I give a finite procedure for a specified
+range of primes. In \sref{mix} I require one core for a whole
+family of intervals. I give a finite linear program for a prescribed
+$H$ and estimate the error on passing from averages to every
+point of $\log H$, including the endpoints.
+
+\subsection{The earlier comparison}
+
+The comparison in \sref{estimate} starts with a compatible pair of
+tensor prices and bounds the logarithmic measure of the set of high
+values. In \Th{main} I ask only for one point of strict inequality.
+Theorem~\ref{packing} gives an equivalent counting condition.
+
+For the reverse direction I use the method of selecting a dominant
+term and rounding one choice of representatives for all dilations
+in \pp{Select/Dominance}{OpenAI's selection argument} and
+\pp{Round/Sampling}{simultaneous rounding} \cite{OAI}.
+The earlier \orb{orb-reinforce28/OrbSingle.lean}{one-weight
+comparison} in \cite{Single} uses a Gaussian and detects a pole
+with real part greater than $1/2+51/(2J+100)$ under its analytic
+and sign hypotheses. The \pp{Round/Statement}{smoothed inequality}
+there counts only the central half of the logarithmic band.
+The difference between the two boundaries at the original allowance is
+\[
+ \frac{51}{2J+100}-\frac{50}{2J+98}
+       =\frac{2J-2}{(2J+100)(2J+98)}>0.
+\]
+For a fixed $J$ I need the range down to $Z_0$. I put the core
+near $1/b$ and the dilations near $b$. I round a convolution of
+intervals on a rational partition, retaining this part of the band.
+The argument applies to composite $q$ as well. The proof of
+\Th{main} is in \sref{lower}.
+
+In \eqref{row:old8} I obtain the rate in \eqref{totals}
+from a stronger prime interval estimate at prime bases $q\ge10^6$.
+Here I use only the hypothesis of Corollary~\ref{allJ}. In
+\sref{short} I give a common estimate for a short interval and
+an arbitrary fundamental band. The number of components of its core
+does not occur in the bound.
+
+\input{SignedInterval}
+\input{WindowChoice}
+\input{LowerBand}
+\input{ShortSums}
+\input{AllWindows}
+\input{DensityWindows}
+\input{SharpWindows}
+\input{SharpRate}
+\input{FiniteWindows}

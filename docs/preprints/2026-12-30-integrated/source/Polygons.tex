@@ -1,0 +1,138 @@
+\section{Expansions of polygons}\label{polygon}
+
+I use the polygons of \cite{OAI}. I give the definitions because
+the conditions on the output, and the order in which the parameters
+are chosen, differ in the two assertions below.
+
+\subsection{The two expansions}
+Fix $\ell,w,s\in\N$. The sites are $0,\ldots,\ell-1$, in cyclic
+order. A terminal word $x$ consists of $s$ pairs of $w$-bit letters.
+A polygon $P$ has a finite set $\Omega$ of states. For every
+$S\subset\N$ it has an operation $m_S$ on two states, with
+\[
+ m_S(m_S(y,y'),m_S(y',y))=y .
+\]
+On terminal words $m_S$ takes the coordinate of the first word at
+indices in $S$ and that of the second elsewhere. On pairs $z=(x,y)$
+use the product operation. A function at $i$ is local if its value on
+$m_S(z,z')$ is its value on $z$ when $i\in S$ and on $z'$ otherwise.
+
+For every edge $e=(i,j)$, $0\le i\le j<\ell$, take a width $d_e\ge0$
+and two local maps $\alpha_e,\gamma_e$ at $i,j$, respectively, with
+values in $[2^{d_e}]$. An integer weight $g$ on the pairs satisfies
+\[
+ g(m_S(z,z'))g(m_S(z',z))=g(z)g(z')\qquad(S,z,z'\ \text{arbitrary}).
+\]
+The value and the cost on a function $a$ on the edges are
+\[
+ P(x)=\sum_{y\in\Omega}g(x,y)
+      \prod_e[\alpha_e(x,y)=\gamma_e(x,y)],\qquad
+ D_P(a)=\sum_e d_e a(e).
+\]
+The load at a site is the cost of incidence, counting a loop twice.
+I call $P$ small of height $C$ if $|\Omega|,\|g\|_\infty\le 2^{Cw}$
+and every load is at most $32w$.
+
+For $k,n,d,H\in\N$, both expansions use at most $2^d$ polygons $P_i$
+with the same $\ell,w,s$, small of height $H$. No two crossing edges
+of any $P_i$ may both have width at least $k$. The approximation with
+coefficients $b_i$ means
+\begin{equation}\label{almost}
+ \forall x\quad\exists z\in\Z\qquad
+ \left|P(x)-\sum_i b_iP_i(x)-2^nz\right|\le2^{-n}.
+\end{equation}
+The integer $z$ may vary with the terminal word.
+
+\begin{definition}\OrbHeading\label{defs}\ignorespaces
+Write $\Loose(P;k,n,d,H)$ if \eqref{almost} holds with arbitrary real
+$b_i$ and with every load of $P_i$ at most the corresponding load of
+$P$. Write $\Flat(P;k,n,d,H)$ if $b_i=2^{e_i}$, $e_i\in\Z$,
+$|e_i|\le Hw$, and the widths of each $P_i$ are obtained from those
+of $P$ by a finite sequence of the following moves. At four sites in
+cyclic order remove $k$ from each diagonal and add $u$ to each edge
+of one pair of opposite sides and $v$ to each edge of the other pair,
+where $u,v\in\N$ and $u+v\le k$. All widths remain nonnegative.
+\end{definition}
+
+Each move weakly decreases every load. Thus $\Flat$ implies $\Loose$.
+A square input has $\ell=s=4$, is small of height $0$, has width $w$
+on each diagonal and zero elsewhere, and satisfies
+\[
+ P((a,a),(b,b),(c,c),(d,d))=X_w(a,b,c,d).
+\]
+One such input uses a single state of weight one and compares the
+first letters on the two diagonals.
+
+\subsection{The uniform assertion}
+For either $\mathcal E=\Flat$ or $\Loose$ let $\mathcal P(\mathcal E)$
+denote the following assertion,
+\begin{equation}\label{web}
+\begin{gathered}
+ \exists\,\ell,C,A,D,J\in\N,\quad D,J>0,\quad
+ \forall H\in\N\quad\forall w_0\quad\exists w\ge w_0\quad\exists s,P,\\
+ P\text{ small of height }C,\qquad
+ \neg\mathcal E(P;\floor{w/J},Aw,\floor{w/D},H).
+\end{gathered}
+\end{equation}
+Here $P$ has parameters $\ell,w,s$. In particular no bound $1\le s\le\ell$
+is imposed in \eqref{web}.
+
+\begin{theorem}[The square and the general polygon]\OrbHeading\label{square}\ignorespaces
+Assertion \eqref{sep}, $\mathcal P(\Flat)$, $\mathcal P(\Loose)$ and
+the following assertion are equivalent. There are $A,D\in\N$, $D>0$,
+such that, for arbitrarily large $w$, every square input $P$ and every
+$H\le2^{\floor{w/(8T)}}$ satisfy
+\begin{align}
+ \neg\Loose(P;k,Aw,d,H)&\qquad(0\le k\le\floor{w/T}),\label{lo}\\
+ \neg\Flat(P;\floor{w/J},Aw,d,H)&\qquad(J\ge1),\label{fl}
+\end{align}
+where $T=2D(D+1)$ and $d=\floor{w/(D+1)}$.
+In the implication from \eqref{sep} one can use its $D$ and take
+$A=C+4$.
+\end{theorem}
+
+\begin{inputthm}[Four-terminal decomposition, \cite{Archive}]\OrbHeading\label{four}\ignorespaces
+On the duplicated terminal words of the square, any expansion
+$\Loose(P;k,n,d,H)$ yields \eqref{almost} for $X_w$ with at most
+$2^{d+k}$ contractions of the form \eqref{legal}, with real scalars
+and integer face entries of absolute value at most $2^{2Hw}$.
+The internal widths still satisfy $u+v\le w$.
+\end{inputthm}
+\noindent
+This is the \phase{PrimeOrbWebList29.lean}{four-terminal reading}
+of a polygon. I use its width conclusion as well as its entry bound.
+
+\begin{proof}[Proof of \Th{square}, forward implication]
+Let $\Sep(C,D,w)$ hold at $w>0$ and suppose a loose
+expansion exists. By \Inp{four} and expansion of each of the four
+integer tables in signed binary digits I obtain at most
+\begin{equation}\label{digit}
+                  2^{d+k}(2Hw+1)^4
+\end{equation}
+legal columns. The extra digit includes the endpoint $2^{2Hw}$.
+For $t=\floor{w/(8T)}$, I may require $2w+1\le2^t$. Then
+$2Hw+1\le 2^{2t}$ and
+\[
+ d+\floor{w/T}+8t
+ \le\floor{w/(D+1)}+\floor{w/(D(D+1))}\le\floor{w/D}.
+\]
+Hence \eqref{digit} is at most $R_D(w)$ in the range of \eqref{lo}.
+
+Choose the test given by separation for the expanded list.
+Apply \Lem{parityend} at $Q=N^{C+4}$. Its conclusion contradicts
+$\ip f{X_w}\ne0$. This proves \eqref{lo}, including $C=0$.
+
+For \eqref{fl}, put $k=\floor{w/J}$. If $J\ge T$, use \eqref{lo}.
+Otherwise require $w\ge T^2$. The square has only one pair of
+crossing diagonals. At each move both lose $k$ and neither gains
+width. In each final polygon both widths are therefore $w\bmod k$,
+since they are equal and cannot both reach $k$. As $w\ge J^2$,
+$w\bmod k=w\bmod J$. The same expansion is loose at threshold
+$(w\bmod J)+1\le J\le\floor{w/T}$, a contradiction.
+All lower bounds on $w$ used here are independent of $J$.
+\end{proof}
+
+Taking the one-state square and $k=\floor{w/T}$ for each fixed $H$
+gives $\mathcal P(\Loose)$ with parameters $(4,0,A,D+1,T)$.
+This implies $\mathcal P(\Flat)$. I prove the converse next.
+\input{Descent}

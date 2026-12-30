@@ -1,0 +1,285 @@
+\begingroup
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathcal P}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\ii}{\mathrm i}
+
+\part{Reciprocal complex power towers}\label{partHidden}
+\section{The two logarithms of \texorpdfstring{$-i$}{-i}}
+The number $\delta=\cos\delta$ in the composite weight occurs
+as the argument of a fixed point in Section~\ref{Quantization-fixed}.
+I first consider the choice of logarithm in the iteration itself.
+At the second step from $1$ the two choices give
+$\exp(\pi/2)$ and $\exp(-3\pi/2)$ for $(-i)^i$.
+
+Put \(L=i\pi/2\), \(\theta_n=(2n-1)\pi/2\) and \(P_0=T_0=z\in\C\).
+I add each new base on the outside. For \(n\ge1\) set
+\begin{equation}\label{Hidden-orbits}
+ P_n=\exp\bigl((-1)^{n+1}LP_{n-1}\bigr),\qquad
+ T_n=\exp(i\theta_n T_{n-1}).
+\end{equation}
+I call \(P\) the principal tower and \(T\) the tower with the angle retained.
+
+\begin{theorem}\OrbHeading\label{Hidden-main}\ignorespaces
+Both logarithms at level \(n\) give the base \(i^{2n-1}\).
+On a common exponent \(x\), the ratio of the retained power to the
+principal power equals \(\exp(2\pi i\lfloor n/2\rfloor x)\).
+For \(z=1\) this gives \(P_1=T_1=i\) and \(T_2/P_2=e^{-2\pi}\).
+For every \(z\in\C\), the sequence \(P_n\) has no finite limit.
+\end{theorem}
+\begin{proof}
+At levels \(2m\) and \(2m+1\) the angles retained are respectively
+\(-\pi/2+2\pi m\) and \(\pi/2+2\pi m\). This gives the ratio and
+the two evaluations. If \(P_n\to p\), the odd and even steps give
+\(p=e^{Lp}=e^{-Lp}\). Multiplication gives \(p^2=1\), but neither
+\(1\) nor \(-1\) satisfies \(p=e^{Lp}\).
+\end{proof}
+
+The ratio formula compares the two maps at the same input. After the
+second step the inputs themselves can differ. In Section~\ref{Hidden-finite}
+I compute the retained orbit from 1. Section~\ref{Hidden-near} follows a
+near return of the principal orbit from the same seed.
+
+\section{The reciprocal pair}\label{Hidden-pair}
+
+For \(a=e^L\) I use \(e^{Lx}\) for \(a^x\) and \(e^{-Lx}\) for
+\((1/a)^x\). Here \(L\) can be any complex number. If I keep the
+outer base fixed and alternate the inner bases, the two choices of
+outer base give the recursion
+\[
+ (A_0,B_0)=(1,1),\qquad
+ (A_{n+1},B_{n+1})=F_L(A_n,B_n)=(e^{LB_n},e^{-LA_n}).
+\]
+Thus \(A_1=a,\ A_2=a^{1/a}\) and \(A_3=a^{(1/a)^a}\). Write
+\(g_L(x)=\exp(Le^{-Lx})\). Then
+\[
+ F_L^{\circ 2}(A,B)=(g_L(A),g_{-L}(B)).
+\]
+For imaginary \(L\), induction gives \(B_n=\overline{A_n}\).
+For \(L=i\pi/2\) and \(z=1\), equation~\eqref{Hidden-orbits} gives
+\[
+ P_{2k}=B_{2k},\qquad P_{2k+1}=A_{2k+1}.
+\]
+In particular, \(P_n\) changes the outer base with the parity of \(n\).
+
+Baker and Rippon \cite[Theorem 8.1, p.~195]{br} take
+\(f_j(x)=e^{a_jx}\) and compose in the order
+\(f_1\circ\cdots\circ f_n\). For \(a_{2k+1}=L,\ a_{2k}=\bar L\)
+their criterion for non-terminating convergence is
+\[
+ L\in\{t e^{-\bar t}: |t|\le1\}.
+\]
+On the imaginary axis their two-step map is \(g_L\). The positive
+imaginary boundary value has a short expression. Let \(d=\cos d\)
+in \((0,1)\) and \(s=\sin d\). Since \(t=s+id\) has modulus one,
+\[
+ t e^{-\bar t}=(s+id)e^{-s}(d+is)=ie^{-s}.
+\]
+In fact on \(|t|=1\), writing \(t=e^{iu}\) gives argument \(u+\sin u\),
+which increases strictly from 0 to \(2\pi\) as \(u\) runs from 0 to
+\(2\pi\). The positive imaginary ray meets this curve at
+\(u=\pi/2-d\). For \(0<r<1\), the corresponding argument equation is
+\(u+r\sin u=\pi/2\), with \(0<u<\pi/2\). Along this ray
+\[
+ \frac{d}{dr}\log(r e^{-r\cos u})
+ =\frac{1-r^2}{r(1+r\cos u)}>0.
+\]
+Thus the point at \(r=1\) is the endpoint. Baker and Rippon's criterion fixes the outer
+coefficient. Theorem~\ref{Hidden-main} deals with the order in~\eqref{Hidden-orbits}.
+
+\subsection*{Where the angle came from}
+The cosine in Willans' formula \cite{willans} first drew my attention to
+a phase and its reciprocal. For a positive integer \(j\) write
+\[
+ W(j)=\frac{(j-1)!+1}{j},\qquad r=e^{i\pi W(j)},\qquad
+ \chi(j)=\left\lfloor\left|\frac{r+r^{-1}}2\right|^2\right\rfloor.
+\]
+The expression inside the floor is \(\cos^2(\pi W(j))\).
+Thus \(\chi(j)=1\) precisely when \(r/r^{-1}=1\).
+By Wilson's theorem this picks out the primes and \(j=1\).
+Consequently \(\sum_{j=1}^m\chi(j)=1+\pi(m)\), where \(\pi(m)\)
+counts primes up to \(m\). Willans' outer sum is
+\[
+ p_n=1+\sum_{m=1}^{2^n}
+ \left\lfloor\left(\frac{n}{1+\pi(m)}\right)^{1/n}\right\rfloor.
+\]
+Indeed \(n^{1/n}<2\), so the summand is one for \(m<p_n\) and zero
+afterwards. Bertrand's postulate gives \(p_n\le 2^n\).
+
+With \(\log i=i\pi/2\), Euler's identity gives
+\[
+ \sin(\pi x/2)+i\cos(\pi x/2)=i^{1-x}.
+\]
+I used this identity twice. Taking \(x=1-4W(j)\) gives the phase
+ratio \(r/r^{-1}\). Taking \(x=2-2n\) gives the base \(i^{2n-1}\).
+Only the second substitution enters~\eqref{Hidden-orbits}.
+
+\section{Size and direction}\label{Hidden-direction}
+Write \(T_{n-1}=u+iv\) and set
+\[
+ d_n=\log_{10}|T_n|,\qquad
+ \Phi_n=\theta_n u,\qquad \phi_n=\Phi_n-2\pi q_n\in(-\pi,\pi],
+ \quad q_n\in\Z.
+\]
+I keep the full angle in the exponent and reduce only the argument
+of the resulting complex number.
+
+\begin{proposition}\OrbHeading\label{Hidden-step}\ignorespaces
+The imaginary part of \(T_{n-1}\) gives the size of \(T_n\), and
+the real part modulo \(4/(2n-1)\) gives its direction. More precisely,
+\begin{align}
+ d_n&=-\frac{\theta_n v}{\log 10},&
+ T_n&=10^{d_n}(\cos\phi_n+i\sin\phi_n),\label{Hidden-polar}\\
+ T_n'(z)&=i\theta_n T_n(z)T_{n-1}'(z),&
+ |T_n'(z)|&=\prod_{j=1}^n\theta_j|T_j(z)|.\label{Hidden-distortion}
+\end{align}
+\end{proposition}
+\begin{proof}
+Split \(i\theta_n(u+iv)\) into \(-\theta_nv+i\theta_nu\).
+An increase \(2\pi/\theta_n=4/(2n-1)\) in \(u\) gives one turn.
+The chain rule and \(T_0'(z)=1\) give~\eqref{Hidden-distortion}.
+\end{proof}
+In particular, \(|T_n|>1\) exactly when \(v<0\). The derivative in
+\eqref{Hidden-distortion} measures first-order sensitivity to the seed.
+For the finite bounds below I propagate intervals through the maps.
+
+\subsection*{Changing the parameter}
+For either tower \(X_n=e^{\ell_n X_{n-1}}\), multiplication by the
+\emph{next} logarithm gives
+\[
+ w_n=\ell_{n+1}X_n=\lambda_n e^{w_{n-1}},\qquad
+ w_0=Lz,\qquad
+ \lambda_n=\begin{cases}
+ (-1)^n L& (X=P),\\
+ (2n+1)L& (X=T).
+ \end{cases}
+\]
+Here \(L=i\pi/2\) again. The two schedules have respectively bounded
+and unbounded modulus. For background on nonautonomous exponential
+iteration see Bara\'nski and Karpi\'nska \cite{bk}.
+
+The retained parameters lie halfway between \(in\pi\) and \(i(n+1)\pi\).
+If I hold \(\lambda=ik\pi\) fixed with \(k\in\Z\setminus\{0\}\), then
+under \(w\mapsto\lambda e^w\)
+\[
+ 0\longmapsto\lambda\longmapsto(-1)^k\lambda
+ \longmapsto(-1)^k\lambda.
+\]
+The last point has multiplier of modulus \(|k|\pi\).
+In the pair coordinates \(F_\lambda(1,1)=(\sigma,\sigma)\) with
+\(\sigma=(-1)^k\). This pair is fixed and
+\(g_\lambda'(\sigma)=k^2\pi^2\). These are fixed-parameter calculations.
+
+\section{The seventh angle}\label{Hidden-finite}
+I now take \(T_0=1\). The first two values are \(T_1=i\) and
+\(T_2=e^{-3\pi/2}\). The third has modulus one and angle
+\(5\pi T_2/2\). The next four rows follow from~\eqref{Hidden-polar}.
+The entries are rounded after the calculation.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(n\)&\(d_n\)&\(\Re T_n\)&\(\Im T_n\)\\
+\midrule
+3&\(0\)&\(0.997512\)&\(0.0704961\)\\
+4&\(-0.336641\)&\(-0.0125998\)&\(-0.460465\)\\
+5&\(2.82711\)&\(660.976\)&\(-118.998\)\\
+6&\(892.967\)&\(-3.77381\cdot10^{892}\)&\(-8.46506\cdot10^{892}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, \(|T_6|\simeq9.26817\cdot10^{892}\). Equation~\eqref{Hidden-polar}
+determines \(d_7\) and \(\Phi_7\) separately.
+
+\begin{proposition}[Finite computation]\OrbHeading\label{Hidden-digits}\ignorespaces
+For the retained tower from 1, \(q_7<0\) has 894 digits in absolute
+value. With \(J=\lfloor d_7\rfloor\), the absolute value of \(q_8\)
+has exactly \(J+1\) digits. The seventh angle and the two subsequent
+logarithmic sizes satisfy
+\begin{align*}
+ |\phi_7+2.84955031505|&<5\cdot10^{-12},\\
+ |10^{-893}d_7-7.50719|&<5\cdot10^{-6},\\
+ |10^{-d_7}d_8-2.94612|&<5\cdot10^{-6}.
+\end{align*}
+\end{proposition}
+\begin{proof}
+I used the ball arithmetic in \texttt{checks/Hidden/Check.py} with 4096 bits of
+working precision. The initial values 1 and \(i\) are exact.
+Complex exponentiation through level six encloses \(T_6\).
+I compute turns before multiplying by \(2\pi\). The ball for
+\(13\Re T_6/4\) lies strictly between two consecutive half integers.
+Its nearest integer \(q_7\) satisfies
+\(-10^{894}<q_7<-10^{893}\). Multiplying the remainder by \(2\pi\)
+gives the displayed bound for \(\phi_7\). For comparison,
+\[
+ |\Phi_7|\simeq7.70625\cdot10^{893},\qquad
+ \cos\phi_7\simeq-0.957658,\qquad
+ \sin\phi_7\simeq-0.287909 .
+\]
+For the two sizes I use
+\[
+ d_7=-\frac{13\pi}{2\log 10}\Im T_6,\qquad
+ \frac{d_8}{10^{d_7}}=-\frac{15\pi}{2\log 10}\sin\phi_7.
+\]
+I obtain a unique \(J\) by taking the floor of the whole ball for
+\(d_7\). This leaves \(0.24051<d_7-J<0.24052\). Hence
+\[
+ 6.248<-\frac{15}{4}\cos\phi_7\,10^{d_7-J}<6.249.
+\]
+The middle expression equals \(10^{-J}|\Phi_8|/(2\pi)\).
+Rounding to the nearest integer changes the absolute turn count
+by at most \(1/2\). Since \(J>4\), this puts \(|q_8|\) strictly
+between \(10^J\) and \(10^{J+1}\).
+\end{proof}
+
+For direct reduction of \(\Phi_8\) the size of the input matters.
+In fact
+\[
+ \log_{10}|\Phi_8|=d_7+\log_{10}\!\left(\frac{15\pi}2|\cos\phi_7|\right)
+ \simeq d_7+1.35342 .
+\]
+A relative error \(\delta\) in \(\Re T_7\) changes the unreduced angle
+by \(\delta\Phi_8\). To bound that change by one radian from a relative
+error bound alone requires a bound of order \(10^{-d_7}\). This explains
+the cost of direct reduction. A formula for \(\Re T_7\) modulo \(4/15\)
+would also give \(\phi_8\). I have computed the length of the turn
+count while leaving \(\phi_8\) undetermined. Its sine is needed in
+\[
+ d_9=-\frac{17\pi}{2\log 10}\,10^{d_8}\sin\phi_8 .
+\]
+
+\section{A near return}\label{Hidden-near}
+For \(P_0=1\) I obtain
+\begin{align*}
+ P_7&\simeq0.00536824-0.000671834i,& |P_7|&\simeq0.00541012,\\
+ P_8&\simeq0.998910-0.00842342i,& |P_8-1|&\simeq0.00849369 .
+\end{align*}
+To see why \(P_8\) comes close to 1, put \(r=(\pi/2)|P_7|\).
+The exponential series gives
+\[
+ |P_8-1+LP_7|\le \tfrac12 r^2 e^r,\qquad r\simeq0.00849819.
+\]
+Eight is even, so \(P_n\) and \(P_{n+8}\) take the same next
+logarithm. I followed these two values for seven more steps.
+\begin{center}
+\begin{tabular}{@{}rr@{\qquad\qquad}rr@{}}
+\toprule
+\(n\)&\(|P_{n+8}-P_n|\)&\(n\)&\(|P_{n+8}-P_n|\)\\
+\midrule
+0&\(0.00849369\)&4&\(1.19543\)\\
+1&\(0.0134305\)&5&\(21.5912\)\\
+2&\(0.102554\)&6&\(2870.02\)\\
+3&\(0.162624\)&7&\(4.23289\cdot10^{525}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The gap increases at every displayed step. Theorem~\ref{Hidden-main} rules
+out a common finite limit independently of these computations.
+Neither the eight comparisons nor the large value of \(d_8\) decides
+the limiting behavior of \(T_n\).
+
+I checked the rounding intervals and integer parts in
+Sections~\ref{Hidden-finite} and~\ref{Hidden-near} by ball arithmetic.
+Direct complex exponentiation and~\eqref{Hidden-polar} give the same
+seventh angle to the precision shown at 1200 and 1500 decimal digits.
+\endgroup

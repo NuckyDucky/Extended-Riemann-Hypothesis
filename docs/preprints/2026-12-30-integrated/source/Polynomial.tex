@@ -1,0 +1,85 @@
+\section{The polynomial criterion}\label{poly}
+
+Let $M=|I|\ge1$, $U=W\R^r$ and $S=\max_i\sum_j|W_j(i)|$.
+For a polynomial $P$ in the coordinates indexed by $I$, let $L(P)$
+be the sum of the absolute values of its coefficients. I say that
+$P$ vanishes to order at least $k$ along $U$ if
+\begin{equation}\label{ord}
+  [z^j]P(u+zv)=0\qquad(u\in U,\ v\in\R^I,\ 0\le j<k).
+\end{equation}
+The direction $v$ is arbitrary. A high degree is permissible if the
+order in \eqref{ord} grows in proportion to the degree.
+
+\begin{proposition}\OrbHeading\label{polynomial}\ignorespaces
+Let $m,p,k\in\N$. Let $P\in\Z[(x_i)_{i\in I}]$ have degree $d\ge1$ and satisfy
+\eqref{ord} with $1\le k\le d$. Suppose $m\ge3$ and
+\begin{equation}\label{polybound}
+             L(P)[M(S+1)]^d(3/m)^k<1.
+\end{equation}
+Then $P$ vanishes on $\cU_m(W)$. In particular, if $P(X)\ne0$,
+$\|X\|_\infty\le1$, $X\in\Z^I$ and $4^p>M$, there is a test of height
+at most $(2p+1)m$.
+\end{proposition}
+\begin{proof}
+Take a basis $Y_1,\ldots,Y_s$ of $\cU_m(W)$ from $\cY_m(W)$, using
+\Lem{bounded}. If $s=0$ use $P(0)=0$. Otherwise write $Y_i=A_i+E_i$,
+with $A_i\in U$, $\|A_i\|_\infty\le S$ and $\|E_i\|_\infty\le3/m$.
+Consider
+\[
+          P\left(\sum_{i=1}^s t_i(A_i+zE_i)\right).
+\]
+By \eqref{ord} the coefficients of $z^j$ for $j<k$ vanish for every
+real $t$ and hence identically as polynomials in $t$. I retain the
+remaining terms and put $z=1$. A monomial of degree $b\le d$ with
+coefficient $1$ contributes to the absolute coefficient sum in $t$ at most
+\[
+ s^b\sum_{j=k}^{b}\binom bj S^{b-j}(3/m)^j
+ \le [s(S+1)]^d(3/m)^k.
+\]
+Indeed the two coordinate forms have absolute coefficient sums at most
+$sS$ and $3s/m$, respectively. Since $s\le M$, \eqref{polybound} bounds
+the absolute coefficient sum of $P(\sum_i t_iY_i)$ by a number less than
+$1$. This polynomial has integer coefficients. They are all zero.
+If $P(X)\ne0$, no sum of generators can equal $X$, and \Th{walk} applies.
+\end{proof}
+
+\begin{corollary}\OrbHeading\label{polycof}\ignorespaces
+For a fixed $D\ge1$ the assertions of \Th{cofinal} are equivalent
+to the following assertion. There exist $B\ge0$ and $0<\delta\le1$
+such that at arbitrarily large $w$, for every legal list of length at
+most $R_D(w)$ there is an integer polynomial $P$ of degree $d\ge1$
+with $P(X_w)\ne0$, $L(P)\le N^{Bd}$ and order $k\ge\delta d$
+along $W\R^r$.
+\end{corollary}
+\begin{proof}
+An integer test gives $P(Z)=\ip fZ$ with $B=C+4$ and $\delta=1$.
+Conversely, by \eqref{legal} each entry is a sum of at most
+$2^{2(u+v)}\le N^2$ signed terms. Since $r\le N$, I have $S\le N^3$.
+Take
+\[
+ A=1+\ceil{(B+8)/\delta},\qquad m=N^A .
+\]
+For $w\ge5$, $M(S+1)\le N^8$ and $3/m<N^{1-A}$. Thus
+\[
+ L(P)[M(S+1)]^d(3/m)^k<N^{(B+8)d-(A-1)k}\le1 .
+\]
+By \Prop{polynomial} I may take $C=A+1$.
+\end{proof}
+
+The polynomial can vary with the list, as can its degree.
+The constants $B,\delta$ precede the choice of width. The implication
+from separation uses only linear polynomials. The reverse implication
+allows one to use ordinary determinants and other polynomials of growing
+degree.
+
+\begin{remark}\OrbHeading\label{ordersupport}\ignorespaces
+Here is one way to obtain a high order of vanishing. Suppose $P$ vanishes
+on every sum of $R$ scalar multiples of legal columns, where $R\ge r$.
+Take $Y$ in the span of the $r$ given columns. Every individual coordinate
+vector is legal. In \eqref{legal} take $u=v=0$ and use four indicators.
+Consequently $P(Y+Z)=0$ whenever $Z$ has at most $R-r$ nonzero entries.
+Each monomial of degree at most $R-r$ is supported on such a set of
+entries. Restriction to that set shows that its coefficient vanishes.
+This gives order at least $R-r+1$. One must still control the degree
+and coefficient sum and have $P(X_w)\ne0$.
+\end{remark}

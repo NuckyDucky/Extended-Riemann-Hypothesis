@@ -1,0 +1,826 @@
+\section{Determination of the classes by one volume}\label{classes}
+
+I return to the volumes $P(I),N(I)$ of \eqref{vols}. Write
+$m_p=\mu(g_p)$, so that $m_p$ takes the values $-2,0,1$ at
+split primes, swaps and turns, respectively. Here a split prime
+means one at which the cubic splits completely. I continue to omit
+$23$. A prime contributes to \eqref{cyl} precisely at the heights
+$\log p<u\le\log(2p)$.
+
+I consider the two numbers
+\begin{align}
+ U(I)&=P(I)+N(I)=\int_I|G(u)|\,du,\label{volabs}\\
+ U_W(I)&=\int_I W(u)|G(u)|\,du,\qquad
+ W(u)=2e^{-u/2}-\frac83e^{-3u/2}.\label{weighted}
+\end{align}
+I have $W(u)>0$ for $u\ge\log2$. Within the span of $e^{-u/2}$ and $e^{-3u/2}$ the two coefficients
+are determined by the arithmetic weight. In fact, putting
+$\Phi(x)=2/x-4/(3x^2)$, I have
+\begin{align}
+ \int_{\log a}^{\log d} W(u)e^{-u/2}\,du&=\Phi(a)-\Phi(d),\label{kernel}\\
+ \log p\int_{\log p}^{\log(2p)} W(u)e^{-u/2}\,du
+ &=\frac{p-1}{p^2}\log p=\lambda_p.\label{pulse}
+\end{align}
+For the first formula integrate $2e^{-u}-(8/3)e^{-2u}$. For the
+second subtract $\Phi(2p)$ from $\Phi(p)$.
+
+I allow the marks to vary independently in $\{-2,0,1\}$. The
+classes in \eqref{roots} give one such choice. This formulation
+makes the assertion of uniqueness precise.
+
+\begin{theorem}[Determination by one volume]\OrbHeading\label{identify}\ignorespaces
+Let $2\le a<d$ be integers and $I=(\log a,\log d]$. For any two
+assignments of the marks the following statements are equivalent.
+\begin{enumerate}
+\item Their values of $U(I)$ agree.
+\item Their values of $U_W(I)$ agree.
+\item The two assignments agree at every prime $p\ne23$ with
+$a/2<p<d$.
+\end{enumerate}
+\end{theorem}
+
+The endpoints in (iii) are strict. A prime $p=a/2$ has just left
+the section, and $p=d$ has yet to enter. A prime with
+$p<a<d<2p$ is present on the whole interval. I recover it even
+though neither of its endpoints occurs in the interval. For example,
+on $11<x\le14$ the primes $7,11,13$ are present for at least one
+cell and the two volumes in \eqref{volabs}--\eqref{weighted}
+each distinguish all $27$ assignments. On $11<x\le13$ the prime
+$7$ is present throughout with both endpoints outside.
+
+For a finite set of primes $S$ in (iii) define
+\begin{equation}\label{volturn}
+ \Theta(S)=3\sum_{\substack{p\in S\\ m_p=1}}\lambda_p
+          =\sum_{p\in S}\lambda_p\nu(g_p^2).
+\end{equation}
+For arbitrary marks the second expression uses any permutations with
+the given marks. Either number in \Th{identify} determines
+\eqref{volturn} for all such $S$ simultaneously. In \sref{close} I
+show how small the difference between two volumes can be when the
+corresponding sums \eqref{volturn} differ by a fixed amount.
+
+\section{The coefficient of each prime logarithm}\label{coeff}
+
+On $I_k$ put $\sigma_k=\sgn Z_k$, with $\sgn 0=0$. Formula
+\eqref{cell} gives $G(u)=e^{-u/2}Z_k$, also for the formal
+assignments. I use two consequences.
+\begin{enumerate}
+\item If $m_p\ne0$ and $p\le k<2p$ then $\sigma_k=\pm1$.
+Indeed $Z_k=0$ would imply $\prod_{k/2<q\le k}q^{m_q}=1$,
+contrary to unique factorization.
+\item A change from $\sigma_{j-1}$ to $\sigma_j$ can occur only at
+a prime or at twice a prime, by \eqref{exit}.
+\end{enumerate}
+With $\Psi(x)=2/\sqrt{x}$, either volume in \Th{identify} can be
+written
+\begin{equation}\label{expansion}
+ V_f=\sum_{a/2<p<d} c_p(f)\log p,\qquad
+ c_p(f)=m_p\sum_{k=l}^{r-1}\sigma_k\big(f(k)-f(k+1)\big),
+\end{equation}
+where $l=\max(a,p)$, $r=\min(d,2p)$, and $f=\Psi$ for $U$ or
+$f=\Phi$ for $U_W$. This follows by integrating on each cell and
+interchanging two finite sums. The coefficients for $\Phi$ are
+rational. Consequently they are uniquely determined by $V_\Phi$,
+since clearing denominators in a rational relation among prime
+logarithms gives an equality of prime products.
+
+For $\Psi$ the coefficients are algebraic. The logarithms of distinct
+primes together with $2\pi i$ are linearly independent over $\Q$,
+by taking imaginary parts and then using the same product argument.
+Baker's theorem \cite{Baker,BakerII} gives the linear independence of
+the prime logarithms over the algebraic numbers. Thus the coefficients
+in \eqref{expansion} are uniquely determined also in this case.
+
+\subsection{The residue calculation for a complete prime interval}
+Suppose $p>23$ and $a\le p<2p\le d$. The endpoints $p,2p$ are
+the only multiples of $p$ in $[p,2p]$. Multiplying the coefficient
+for $\Phi$ by $3p^2$ leaves a rational number with denominator
+prime to $p$. In the residue field it satisfies
+\begin{equation}\label{residue}
+                 3p^2c_p(\Phi)\equiv
+                   m_p(-4\sigma_p+\sigma_{2p-1})\pmod p.
+\end{equation}
+Indeed $3p^2\Phi(p)=6p-4$ and $3p^2\Phi(2p)=3p-1$.
+The possibilities for $m_p=0,1,-2$ are respectively
+\[
+                  \{0\},\qquad \{\pm3,\pm5\},\qquad
+                  \{\pm6,\pm10\}.
+\]
+They are disjoint. For $\Psi$ the only term with squarefree part $p$
+in $[p,2p]$ occurs at $p$ itself. Thus the coefficient of $\sqrt p$
+in $c_p(\Psi)$ is $2m_p\sigma_p/p$. Its absolute value gives the mark.
+
+The argument in \eqref{residue} uses both endpoints of the prime
+interval. I next treat intervals containing only part of the contribution.
+
+\section{Intervals containing only part of a prime contribution}\label{clip}
+
+\begin{lemma}\OrbHeading\label{jump}\ignorespaces
+Let $2\le l<r\le2l$ be integers. Suppose
+$h_l,\ldots,h_{r-1}\in\{-3,-1,1,3\}$ and that $h_j\ne h_{j-1}$
+only if $j$ is a prime or twice a prime. For each of $\Psi,\Phi$,
+\begin{equation}\label{nonzero}
+              \sum_{k=l}^{r-1}h_k\big(f(k)-f(k+1)\big)\ne0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The sum is
+\begin{equation}\label{difference}
+ h_l f(l)+\sum_{l<j<r}(h_j-h_{j-1})f(j)-h_{r-1}f(r).
+\end{equation}
+A constant sequence gives $h_l(f(l)-f(r))\ne0$ since both functions
+are strictly decreasing for $x\ge2$. Suppose the sum vanishes and
+there is a nonzero interior difference $\delta_j=h_j-h_{j-1}$.
+Then $|\delta_j|$ is $2,4$ or $6$.
+
+\pfstep{The ordinary volume}
+Every possible $j$ is squarefree with the exception of $4$. If $j$
+is squarefree, no other integer in $[l,r]$ has its squarefree part,
+since the next one is $4j>r$. If $j=4$, then $l=3$ and $r\le6$,
+and $4$ is the only square. In either case the term
+$\delta_j\Psi(j)$ is the only term with its squarefree part.
+Square roots of distinct squarefree positive integers are linearly
+independent over $\Q$ \cite[Theorem 1.1]{Carr}. This contradicts the
+vanishing of \eqref{difference}.
+
+\pfstep{The weighted volume}
+Multiply \eqref{difference} by $3$, so that
+$3\Phi(j)=(6j-4)/j^2$. Suppose first that $j=q$ or $2q$,
+where $q$ is an odd prime. Its reduced denominator contains exactly
+$q^2$ at $q$. If no other nonzero term of \eqref{difference} has
+index divisible by $q$, clearing denominators forces
+$q^2\mid\delta_j$. This is impossible even for $q=3$.
+
+If $j=q$ then $r\le2l<2q$, and there is no other such index.
+If $j=2q$ then $q<l$ and $r<4q$. The only other possible multiple
+is $3q$. An interior $3q$ is neither prime nor twice a prime, so
+it has coefficient zero. The sole case left for odd $q$ is
+\begin{equation}\label{exception}
+                     j=2q,\qquad r=3q .
+\end{equation}
+For $j=4$ I have $l=3$ and $r=5$ or $6$. The number $3\Phi(4)=5/4$
+multiplied by $\delta_4$ has, after reduction, odd numerator.
+At every other index in $[3,6]$ the number $3\Phi(k)$ is even
+over an odd denominator. These terms cannot cancel the term at $4$.
+
+At most one difference of the form \eqref{exception} can occur
+since $r$ is fixed. In that case $l\ge3q/2$ and
+\[
+           2\Phi(2q)-\Phi(3q/2)-\Phi(3q)=\frac{2}{27q^2}>0 .
+\]
+Consequently $\Phi(l)-\Phi(2q)<\Phi(2q)-\Phi(3q)$.
+Cancellation would require the two constant values of $h$ to be
+$3,-1$ up to a common sign. Hence
+\[
+                   3\Phi(l)-4\Phi(2q)+\Phi(3q)=0.
+\]
+Multiply by $27q^2$. As $q<l<2q$, reduction modulo $q$ gives
+$36-4=0$ in $\F_q$, which is impossible for an odd prime.
+\end{proof}
+
+\begin{proof}[Proof of \Th{identify}]
+Agreement on the primes in (iii) gives the same function $G$ on $I$.
+Conversely suppose one of the volumes agrees but the marks at some
+such $p$ differ. Denote the second assignment by $m'$ and its signs by $\sigma'$.
+The uniqueness of the coefficients in \eqref{expansion} gives
+\[
+ \sum_{k=l}^{r-1}(m_p\sigma_k-m'_p\sigma'_k)
+                          \big(f(k)-f(k+1)\big)=0 .
+\]
+If one mark is zero, divide by the other mark. The resulting
+multipliers are $\pm1$. If both marks are nonzero, one is $1$
+and the other $-2$, and the multipliers are $\pm1$ or $\pm3$.
+By \eqref{exit} they change only at primes or twice primes.
+Since $l<r\le2l$, \Lem{jump} gives a contradiction.
+\end{proof}
+
+\begin{remark}
+The proof uses the prime support in \eqref{cyl} twice, first
+to separate logarithms and then to restrict the indices in
+\eqref{difference}. It gives no assertion for a sum with additional
+terms at prime powers. The arithmetic of the endpoints also enters
+the proof. The theorem is stated for integer $a,d$.
+\end{remark}
+
+\section{The accuracy required for recovery}\label{accuracy}
+
+\subsection{A finite lower bound for the spacing of weighted volumes}
+Let $D=3\operatorname{lcm}(a,a+1,\ldots,d)^2$. Put
+\[
+ L_p=D\big(\Phi(\max(a,p))-\Phi(\min(d,2p))\big),\qquad
+ H=\prod_{a/2<p<d} p^{4L_p}.
+\]
+All $L_p$ are positive integers. Distinct values of $U_W(I)$ differ
+by at least $1/(DH)$. Indeed, $D c_p(\Phi)$ is integral and has
+absolute value at most $2L_p$. By \eqref{expansion}, $D$ times the
+positive difference of two values is $\log(A/B)$ for positive
+integers $B<A\le H$. This is at least $(A-B)/A\ge1/H$.
+Thus error less than $1/(2DH)$ suffices in principle if one compares
+the finitely many possible values. This bound can be extremely small.
+
+For measurements on two successive cells one can instead use
+\eqref{tolerance}. This bound uses the size of the jump at one prime.
+
+\subsection{Two assignments on nine primes}
+Let $a=29$, $d=122$. Change the marks at the nine primes of
+$S=[29,61]\cap\{\text{primes}\}$ and use \eqref{roots} elsewhere.
+The table gives two of the $3^9$ assignments.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+$p$ &29&31&37&41&43&47&53&59&61\\
+\midrule
+$m_p$ &1&$-2$&$-2$&0&0&0&0&0&$-2$\\
+$m'_p$ &0&1&1&1&1&1&$-2$&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The corresponding values, rounded to sixteen places, are
+\[
+\begin{array}{lrr}
+ &U_W(I)&\Theta(S)\\
+ m  &0.3932291345483450&0.3363291911044754\\
+ m' &0.3932291348016829&1.3683949431917752 .
+\end{array}
+\]
+In particular $0<U'_W-U_W<2.54\cdot10^{-10}$ while
+$\Theta'(S)-\Theta(S)>1.032$. I used rational enclosures for these
+two inequalities. For $1\le t\le2$ put $z=(t-1)/(t+1)$. After
+reducing each argument by a power of two, use
+\[
+ 0\le\log t-2\sum_{j=0}^{37}\frac{z^{2j+1}}{2j+1}
+       \le\frac{2z^{77}}{77(1-z^2)} .
+\]
+The right side follows by summing a geometric series. The calculation
+uses the absolute value after adding all terms on each cell. The
+assignments serve to test recovery. They do not represent two
+different splittings of the fixed cubic.
+
+\section{Estimates for the turn sum from the two volumes}\label{bounds}
+
+Let $D$ now denote a bounded measurable set of heights in
+$[\log2,\infty)$. Define
+\begin{align}
+ P_W(D)&=\int_D W G_+,\qquad N_W(D)=\int_D W G_-,
+                 \qquad M_W=P_W(D)-N_W(D),\label{weightedparts}\\
+ \omega_p&=\log p\int_{D\cap(\log p,\log(2p)]} W(u)e^{-u/2}\,du,
+ \qquad \Lambda_D=\sum_p\omega_p,\qquad
+ E_D=\sum_{m_p\ne0}\omega_p.\label{observed}
+\end{align}
+By \eqref{pulse}, $0\le\omega_p\le\lambda_p$. The condition $m_p\ne0$
+means that the permutation is even. For an odd prime $p\ne23$ in
+\eqref{roots} this is equivalent to $-23$ being a square modulo $p$.
+Indeed the product of the three pairwise root differences is a square
+root of $-23$ and Frobenius acts on it by the sign of the permutation.
+
+For a finite set $S$ put $\Lambda(S)=\sum_{p\in S}\lambda_p$ and
+$E(S)=\sum_{p\in S,\,m_p\ne0}\lambda_p$. The following estimate
+keeps track of the primes with only part of their interval in $D$.
+
+\begin{proposition}\OrbHeading\label{mass}\ignorespaces
+I have
+\begin{equation}\label{exactmass}
+                 3\sum_{m_p=1}\omega_p=2E_D+M_W .
+\end{equation}
+If every prime with $\omega_p>0$ belongs to $S$, then
+\begin{align}
+ 3P_W(D)&\le\Theta(S)\le 3\Lambda(S)-\Lambda_D+M_W,\label{noper}\\
+ 2E_D+M_W&\le\Theta(S)\le 2E_D+M_W+3\big(E(S)-E_D\big).\label{withper}
+\end{align}
+If the intervals of all primes in $S$ are included in $D$ up to
+sets of measure zero, under the same support assumption,
+$\Theta(S)=2E(S)+P_W(D)-N_W(D)$.
+\end{proposition}
+\begin{proof}
+Interchanging summation and integration gives
+$M_W=\sum_p m_p\omega_p$. Now $3[m_p=1]=2[m_p\ne0]+m_p$ gives
+\eqref{exactmass}. The positive part of a sum is at most the sum of
+its positive parts, so $P_W(D)\le\sum_{m_p=1}\omega_p$.
+The unobserved turn contribution is nonnegative and at most
+$3(E(S)-E_D)\le3(\Lambda(S)-\Lambda_D)$. Using $E_D\le\Lambda_D$
+in the latter estimate with \eqref{exactmass} gives \eqref{noper}.
+The former estimate gives \eqref{withper}.
+\end{proof}
+
+The lower bound in \eqref{noper} uses the positive volume alone. The
+upper bound uses both and implies $\Theta(S)\le3\Lambda(S)-3N_W(D)/2$,
+since $P_W(D)+N_W(D)/2\le\Lambda_D$ by summing the positive and
+negative parts of the prime contributions separately. If some of the
+observed primes are outside $S$, without a support assumption I obtain
+\begin{align*}
+ 2E_D+M_W-3\sum_{\substack{p\notin S\\m_p\ne0}}\omega_p
+ \ \le\ \Theta(S)
+ \ \le\ 2E_D+M_W+
+   3\sum_{\substack{p\in S\\m_p\ne0}}(\lambda_p-\omega_p).
+\end{align*}
+In fact I can first remove the observed turns outside $S$, and
+then add the unobserved part of the turns in $S$. In applications to
+short intervals both corrections can matter. The entire dyadic
+window $[x/2,x)$ lies in $[A,B]$ for $2A\le x\le B$, a set of
+positive logarithmic length only when $B>2A$.
+
+The case of complete intervals in \Prop{mass} has a useful stability
+property. When the parity is given, errors $\epsilon_+,\epsilon_-$
+in the two weighted volumes give error at most
+$|\epsilon_+|+|\epsilon_-|$ in the turn sum. I next compare this
+with using just their sum.
+
+\section{Failure of uniform recovery at fixed parity}\label{close}
+
+Take integers $X>23$ and put $S_X=\{p\mid X<p\le2X\}$ and
+$I_X=(\log X,\log(4X)]$. Set $m_p=0$ outside $S_X$. The intervals
+of every prime in $S_X$ are covered, so
+\[
+       \Theta(S_X)=2E(S_X)+P_W(I_X)-N_W(I_X).
+\]
+I use $\Delta$ for the first assignment minus the second one,
+and suppress the interval $I_X$ in the notation.
+
+\begin{theorem}\OrbHeading\label{largegap}\ignorespaces
+Prescribe any subset of $S_X$ on which the permutations are to be
+even. Put $E=E(S_X)$ for this choice. For every two assignments
+with that parity,
+\begin{equation}\label{limitation}
+                |\Delta\Theta|\le 2E+|\Delta U_W|.
+\end{equation}
+There are assignments with that parity for which
+\begin{align}
+ |\Delta U|&\le\frac{2\log(2X)}{\sqrt X},\qquad
+ |\Delta U_W|\le2\log(2X)\left(\frac3{2X}-\frac5{4X^2}\right),
+                                                        \label{small}\\
+ \Delta\Theta&=2E+O(\log X/X).\label{large}
+\end{align}
+The implied constant is absolute. Taking all the permutations in
+$S_X$ even gives $\Delta\Theta\to2\log2$.
+\end{theorem}
+
+\begin{proof}
+I have $0\le P_W\le E$ and
+$\Theta=2E+2P_W-U_W$. This proves \eqref{limitation}.
+List the even positions in increasing order of their primes. Give
+each mark $1$ in the first assignment and repeat $1,-2,-2$ in the
+second. Put $0$ at every odd position in both assignments.
+
+The sum of corresponding marks repeats $2,-1,-1$. Its sum on
+any consecutive sublist has absolute value at most two. The primes
+in the window at $u$ form such a sublist of the even positions after
+discarding the odd ones. Partial summation with the increasing
+weights $\log p$, using the sums on terminal sublists, gives
+\begin{equation}\label{pointwise}
+       \big|\,|G(u)|-|G'(u)|\,\big|
+          \le|G(u)+G'(u)|\le2\log(2X)e^{-u/2}.
+\end{equation}
+Integrating with weights $1,W$ proves \eqref{small} by \eqref{kernel}.
+The difference of the turn weights in units of $\lambda_p$ repeats
+$0,3,3$. After subtraction of $2$ the partial sums are bounded
+by two. As $(t-1)t^{-2}\log t$ decreases for $t\ge23$, partial
+summation gives $|\Delta\Theta-2E|\le2\log(2X)/X$.
+Finally the prime number theorem $\sum_{p\le x}\log p\sim x$
+and partial summation give $\sum_{p\in S_X}\lambda_p\to\log2$.
+\end{proof}
+
+Here the choice of the even positions may be the one specified
+by the discriminant. I vary only the class within the even
+permutations. I make no assertion that the two assignments can
+both arise from the cubic.
+
+\subsection{The two ordinary volumes}
+The difference of the two ordinary volumes has a different weight
+at each prime from the one in \eqref{pulse}. In fact
+\begin{equation}\label{ordinarymass}
+          P-N=(2-\sqrt2)\sum_{p\in S_X}m_p\frac{\log p}{\sqrt p}.
+\end{equation}
+The following construction shows that even separate estimates of
+$P$ and $N$ need not determine $\Theta$ with an error tending to zero.
+
+\begin{proposition}\OrbHeading\label{median}\ignorespaces
+Let $\alpha=((1+\sqrt2)/2)^2$. With all positions in $S_X$ even,
+there are two assignments satisfying \eqref{pointwise} such that
+\begin{align}
+ \max(|\Delta P|,|\Delta N|)
+   &\le \left(1+\tfrac32(2-\sqrt2)\right)
+                              \frac{\log(2X)}{\sqrt X},\label{separate}\\
+ \lim_{X\to\infty}\Delta\Theta
+   &=2\log(\alpha^2/2)>0 .\label{medianlimit}
+\end{align}
+\end{proposition}
+\begin{proof}
+Number the primes in order from $1$. At indices $1\bmod3$ put
+$(m_p,m'_p)=(1,1)$. On the remaining list $D_X$, cut at the prefix
+whose mass for $h_p=(\log p)/\sqrt p$ is nearest half the total
+mass of $D_X$. Put $(1,-2)$ before and including the cut and
+$(-2,1)$ after it. The sum of marks is unchanged from the proof
+of \Th{largegap}, giving \eqref{pointwise}. The difference of the
+two $h$-masses is at most $\max h_p$. Hence \eqref{ordinarymass}
+gives $|\Delta(P-N)|\le3(2-\sqrt2)\log(2X)/\sqrt X$.
+Together with the first bound in \eqref{small} this proves
+\eqref{separate}.
+
+For $1\le t\le2$, partial summation and the prime number theorem give
+\[
+ \frac1{\sqrt X}\sum_{\substack{p\in D_X\\p\le tX}} h_p
+       \longrightarrow\frac23\int_1^t s^{-1/2}\,ds,\qquad
+ \sum_{\substack{p\in D_X\\p\le tX}}\lambda_p
+       \longrightarrow\frac23\log t .
+\]
+Indeed replacing the indicator of $D_X$ by $2/3$ gives a sequence
+of differences with bounded partial sums, and both weights decrease.
+The limits are continuous and the sums increasing in $t$, so the
+convergence is uniform. The cut divided by $X$ therefore tends to
+the solution of $\sqrt\alpha-1=(\sqrt2-1)/2$. Subtracting the
+two $\lambda$-masses and multiplying by $3$ gives \eqref{medianlimit}.
+\end{proof}
+
+\begin{proposition}\OrbHeading\label{medianoptimal}\ignorespaces
+The constant in \eqref{medianlimit} is best possible if the two
+assignments agree in parity, $\Delta(P-N)=o(\sqrt X)$ and
+\begin{equation}\label{profilecondition}
+ \sup_{\log X<u\le\log(2X)}
+       \big|\,|G(u)|-|G'(u)|\,\big|=o(\sqrt X).
+\end{equation}
+More precisely, $\limsup|\Delta\Theta|\le2\log(\alpha^2/2)$
+under these hypotheses.
+\end{proposition}
+\begin{proof}
+Choose a subsequence along which $|\Delta\Theta|$ tends to its
+upper limit. On $[1,2]$ put
+\[
+ F_X(t)=X^{-1}\sum_{X<p\le tX}m_p\log p
+\]
+and write $\widetilde F_X$ for the second assignment. By the prime
+number theorem the increments of either function over $[s,t]$
+are between $-2(t-s)+o(1)$ and $t-s+o(1)$ uniformly in $s,t$.
+A diagonal subsequence on the rationals and these bounds give
+uniform limits $F,\widetilde F$. They vanish at $1$, are Lipschitz
+and have derivatives in $[-2,1]$ almost everywhere.
+
+For $X<x\le2X$ the lower endpoint of the prime window removes
+no term in $S_X$. Using $p<x$ in place of $p\le x$ changes the
+normalized sum by at most $2\log(2X)/X$. Consequently
+\eqref{profilecondition} gives $|F|=|\widetilde F|$ everywhere.
+Put $h=F'-\widetilde F'$. On the open set where the two functions
+differ I have $F=-\widetilde F$, so $|h|\le2$ almost everywhere
+there. At any nonisolated point of their equality set at which
+both derivatives exist these derivatives agree. Thus $|h|\le2$
+almost everywhere on $[1,2]$.
+
+By \eqref{ordinarymass}, the assumed signed difference, and equality
+of the parities, partial summation gives
+\[
+ \int_1^2\frac{h(t)}{\sqrt t}\,dt=0,\qquad
+ \lim\Delta\Theta=\int_1^2\frac{h(t)}{t}\,dt .
+\]
+For the second identity the $p^{-2}\log p$ terms contribute $O(1/X)$.
+Both passages to the limit follow by integration by parts with the
+uniformly convergent primitives. Subtracting $1/\sqrt\alpha$ times
+the first integral now gives
+\[
+ \lim|\Delta\Theta|\le
+  2\int_1^2\left|\frac1t-\frac1{\sqrt{\alpha t}}\right|\,dt
+                  =2\log(\alpha^2/2),
+\]
+where the integral is split at $\alpha$.
+\end{proof}
+
+Condition \eqref{profilecondition} concerns the first dyadic interval
+$X<x\le2X$. The optimality assertion uses
+that condition in addition to the signed integral.
+
+\section{The sharp bound from the two ordinary volumes}\label{optimal}
+
+I now assume only that the two ordinary volumes agree up to errors
+$o(\sqrt X)$. I retain the support and the common parity in
+\sref{close}. The best constant increases when I remove
+\eqref{profilecondition}.
+
+\begin{theorem}\OrbHeading\label{twosharp}\ignorespaces
+For two assignments on $S_X$ of the same parity at each prime, suppose
+\[
+             \Delta P=o(\sqrt X),\qquad \Delta N=o(\sqrt X).
+\]
+Then
+\[
+       \limsup_{X\to\infty}|\Delta\Theta|\le C_*,
+       \qquad 0.1727968<C_*<0.1727969,
+\]
+where $C_*$ is given by \eqref{cstar}. There are assignments, even
+at every prime of $S_X$, with
+\[
+       |\Delta P|+|\Delta N|=O(\log X/\sqrt X),\qquad
+       \Delta\Theta\longrightarrow C_* .
+\]
+\end{theorem}
+
+The ordinary volumes themselves can have order $\sqrt X$. The same
+sharp bound therefore holds if I require both errors to tend to zero.
+I use first a continuous comparison and then a choice at the primes.
+In the last step the prime number theorem alone would only give
+$o(\sqrt X)$ for the two errors.
+
+\subsection{Passage to an integral on $[1,2]$}
+
+Write $k=1/\sqrt2$. For a measurable function $-2\le f\le1$ put
+\[
+ F(t)=\int_1^t f(s)\,ds,\quad M=F(2),\quad
+ L(f)=\int_1^2\frac{f(t)}{\sqrt t}\,dt,\quad
+ B(f)=\int_1^2\frac{f(t)}t\,dt .
+\]
+Define
+\begin{equation}\label{positivefunctional}
+ A(f)=\int_1^2\{F(t)_++k(M-F(t))_+\}\,\frac{dt}{t^{3/2}}.
+\end{equation}
+For one assignment let $F_X$ be the function in the proof of
+Proposition~\ref{medianoptimal}. If $F_X$ converges uniformly to $F$,
+then
+\begin{equation}\label{limitform}
+ \frac{P}{\sqrt X}\to A(f),\qquad
+ \frac{P-N}{\sqrt X}\to(2-\sqrt2)L(f),\qquad
+ \sum_{p\in S_X}m_p\lambda_p\to B(f).
+\end{equation}
+Indeed the sums on $X<x\le2X$ and $2X<x\le4X$, divided by $X$,
+are respectively $F_X(t)$ for $x=Xt$ and $F_X(2)-F_X(t)$ for
+$x=2Xt$, except at finitely many endpoints. Changing variables
+gives the first assertion. The other two follow by partial summation
+as before.
+
+Take simultaneous limits for the two assignments along a subsequence
+as in Proposition~\ref{medianoptimal}. The two limiting derivatives
+$f,g$ then satisfy $A(f)=A(g)$ and $L(f)=L(g)$. By common parity
+the limit of $\Delta\Theta$ is $B(f)-B(g)$. This last use of parity
+is essential.
+
+\subsection{The two distributions of marks}
+
+Choose parameters $1<x<u<d<2$ and $4/3<y<2$. In this section $x$
+and $d$ are real numbers. Put
+\[
+ u=(3x-1)/2,\qquad v=(3y-2)/2,\qquad
+ f_0(t)=
+ \begin{cases}
+ 1&1<t<x,\\
+ -2&x<t<u,\\
+ 0&u<t<d,\\
+ -2&d<t<2,
+ \end{cases}
+ \qquad
+ g_b(t)=
+ \begin{cases}
+ -2&1<t<b,\\
+ 1&b<t<2 .
+ \end{cases}
+\]
+Endpoint values are immaterial. The primitive of $f_0$ first
+returns to zero at $u$ and remains zero until $d$. The primitive
+of $g_b$ is the least one with final value $4-3b$, for $1\le b\le2$.
+
+For $v_b=(3b-2)/2$ direct integration gives
+\begin{equation}\label{positivevalues}
+ A(f_0)=4(3\sqrt x-1-2\sqrt u),\qquad
+ A(g_b)=4k(3\sqrt b-\sqrt2-2\sqrt{v_b}).
+\end{equation}
+For the first formula only the positive triangle on $[1,u]$
+contributes. For the second the primitive is
+$\max(-2(t-1),t-2v_b)$. Substitute $t=2s$ in the first term of
+\eqref{positivefunctional}. The two positive parts then give
+\[
+ k\int_{v_b}^b(2s-2v_b)\frac{ds}{s^{3/2}}
+       +k\int_b^2(2-s)\frac{ds}{s^{3/2}}.
+\]
+In particular the formula holds also when $v_b<1$.
+
+To make $A(f_0)=A(g_y)$ and $L(f_0)=L(g_y)$ I take
+\begin{align}
+ H&=1+k(3\sqrt y-\sqrt2-2\sqrt v),&
+ \sqrt x&=H+\sqrt{2(H^2-1)/3},\label{foldx}\\
+ 2\sqrt d&=3(1+\sqrt2)-H-3\sqrt y .&&\label{foldd}
+\end{align}
+In fact $3\sqrt x-2\sqrt u=H$ and
+\[
+ (L(f_0)-L(g_y))/2=H+2\sqrt d+3\sqrt y-3(1+\sqrt2).
+\]
+For the choice of $y$ put
+\begin{align}
+ c&=1/\sqrt d,\qquad a=(1/\sqrt x+1/\sqrt u-c)/2,\label{multipliers}\\
+ R(b)&=1/\sqrt b-c-2ka\big(\sqrt{b/v_b}-1\big).\label{R}
+\end{align}
+Choose $y$ in $[1.442759622,1.442759623]$ with $R(y)=0$, using
+\eqref{foldx}--\eqref{multipliers} to set $x,u,d,c,a$ as functions
+of $y$. After making this choice I keep all five fixed when varying $b$.
+Figure~\ref{fig:extreme} gives the two signed sections.
+The proposed constant is
+\begin{equation}\label{cstar}
+ C_*=B(f_0)-B(g_y)=3\log(xy/2)+2\log(d/u).
+\end{equation}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=.99\linewidth]{figures/Ordinary.pdf}
+ \caption{The limiting signed sections for $f_0$ and $g_y$, divided
+ by $\sqrt X$. The horizontal scale is logarithmic. In both cases
+ the area above the axis is $0.08861\ldots$ and the area below is
+ $0.31031\ldots$. The limiting turn sums differ by $C_*$.}
+ \label{fig:extreme}
+\end{figure}
+
+Here are bounds to verify existence and the inequalities used below.
+At the left and right endpoints of the interval for $y$, respectively,
+$10^{11}R(y)$ lies in $(4,6)$ and $(-43,-39)$. All the functions in
+the construction are continuous there and throughout the interval.
+Over the interval one has
+\[
+ \begin{array}{ccc}
+ 1.4279<x<1.4280,&1.6419<u<1.6420,&1.7122<d<1.7123,\\
+ 1.1641<v<1.1642,&0.764<c<0.765,&0.426<a<0.427 .
+ \end{array}
+\]
+For reproducibility, bisect the interval once and use interval
+arithmetic on each half, using \eqref{foldx} and \eqref{foldd}
+directly for the square roots of $x,d$. Enclose each remaining square
+root between consecutive multiples of $10^{-15}$ by squaring.
+For the decimals in \eqref{cstar} the logarithm estimate of
+\sref{accuracy} with $12$ terms and first omitted power $25$
+suffices. Existence is enough here. The extremal property will give
+the same $C_*$ for any such choice.
+
+\subsection{The upper bound}
+
+Put
+\[
+ w(t)=t^{-1}-ct^{-1/2},\qquad q(t)=t^{-1/2}-c/2,\qquad
+ J(f)=B(f)-cL(f)-aA(f).
+\]
+Thus $w'(t)=-q(t)t^{-3/2}$. I prove the two inequalities
+\begin{equation}\label{double}
+                 J(g_y)\le J(f)\le J(f_0)\qquad(-2\le f\le1).
+\end{equation}
+This will prove the upper bound in \Th{twosharp}, since the two
+subtracted terms agree for the two limiting functions.
+
+\pfstep{The maximum}
+Use $z_+\ge\theta z$ for $0\le\theta\le1$ in the first term of
+\eqref{positivefunctional}, with
+\[
+ \theta(t)=
+ \begin{cases}
+ 1&1<t<u,\\ q(t)/a&u<t<d,\\0&d<t<2 .
+ \end{cases}
+\]
+Indeed $0<q(d)\le q(t)\le q(u)<a$ on $[u,d]$ by \eqref{multipliers}.
+Dropping the second positive part gives
+\[
+ J(f)\le\int_1^2 f(t)K(t)\,dt,\qquad
+ K(t)=w(t)-a\int_t^2\theta(s)s^{-3/2}\,ds .
+\]
+Both inequalities are equalities at $f_0$, since its primitive
+achieves its minimum at $2$ and vanishes on $[u,d]$. Now $w(d)=0$
+and integration gives
+\[
+ K(t)=
+ \begin{cases}
+ (t^{-1/2}-x^{-1/2})(t^{-1/2}-u^{-1/2})&t\le u,\\
+ 0&u\le t\le d,\\
+ w(t)&d\le t\le2 .
+ \end{cases}
+\]
+At almost every point $f_0$ maximizes $fK$ on the allowed interval.
+
+\pfstep{Reduction of the minimum to one parameter}
+Fix $M=F(2)$ and put $b=(4-M)/3$. Write $G$ for the primitive of
+$g_b$. The bounds on $f$ at the two ends give
+\[
+     G(t)=\max\{-2(t-1),M-(2-t)\}\le F(t)
+                         \le\min\{t-1,M+2(2-t)\}.
+\]
+Integration by parts gives
+\[
+ J(f)=w(2)M+\int_1^2 j_t(F(t))\frac{dt}{t^{3/2}},\qquad
+ j_t(z)=q(t)z-az_+-ka(M-z)_+ .
+\]
+Set $h=F(t)-G(t)\ge0$. If $t\le b$, then
+$F(t)_+-G(t)_+\le h/3$, since $G(t)=-2(t-1)$ and $F(t)\le t-1$.
+The last term of $j_t$ is nondecreasing in $z$.
+Thus $j_t(F(t))\ge j_t(G(t))$ since $q(2)>2a/3$.
+If $t\ge b$ and $M\le0$, I have $G(t)\le-(2-t)$ and $h\le3(2-t)$.
+It follows that $F(t)_+-G(t)_+\le2h/3$, which gives the same conclusion.
+
+Suppose $t\ge b$ and $M>0$. Here $M-G(t)=2-t$ and $h\le3(2-t)$.
+Consequently
+\[
+ j_t(F(t))-j_t(G(t))
+       \ge (q(t)-a)h+ka\min(h,2-t)
+       \ge \{q(t)-(1-k/3)a\}h .
+\]
+The last coefficient is positive for $t\le1.97$ and exceeds $-0.002$
+everywhere. Integrating the possible loss gives at most
+$0.006\int_{1.97}^2(2-t)\,dt<3\cdot10^{-6}$. I have proved
+\begin{equation}\label{minimumerror}
+ J(f)\ge J(g_b)-3\cdot10^{-6}[1\le b<4/3] .
+\end{equation}
+
+\pfstep{Choice of the minimum}
+By \eqref{positivevalues},
+\begin{align*}
+ J(g_b)&=\log2-3\log b-2c(\sqrt2+2-3\sqrt b)-aA(g_b),\\
+ \frac{d}{db}J(g_b)&=-3R(b)/\sqrt b .
+\end{align*}
+Writing $r=\sqrt b$, the derivative of $R(r^2)$ is
+$-1/r^2+2ka/v_b^{3/2}$. Since $b/v_b^{3/2}$ decreases strictly,
+$R$ increases and then decreases. In fact \eqref{R} gives
+\[
+ R(1)<0,\qquad R(4/3)>0.004,\qquad
+ R(1.38)>0.004,\qquad R(2)<0.
+\]
+The second zero is $y$. Thus $J(g_b)$ attains its minimum on
+$[4/3,2]$ at $y$ and its minimum on $[1,4/3]$ at an endpoint.
+The displayed formula for $J(g_b)$ gives
+$J(g_1)-J(g_{4/3})>0.005$, using the same bounds as for
+\eqref{cstar}. Moreover
+\[
+ J(g_{4/3})-J(g_y)\ge
+        \int_{4/3}^{1.38}\frac{3R(b)}{\sqrt b}\,db>0.0003 .
+\]
+This absorbs the loss in \eqref{minimumerror} and proves
+\eqref{double}.
+
+\subsection{Attainment at the primes}
+
+I first use real marks in $[-2,1]$ to match the two ordinary volumes
+exactly, then replace every mark by $1$ or $-2$. When moving a cut
+through a list of primes I interpolate linearly between its successive
+positions, changing just one mark at a time. This makes every cell
+sum and hence each volume continuous in the cut.
+
+On $X<p\le uX$ put $1$ first and $-2$ last, choosing the cut so
+that the sum of the marks times $\log p$ is zero. The initial segment
+then carries two thirds of the total log weight, counting the
+fractional prime in proportion. By the prime number theorem the cut
+divided by $X$ tends to $x$, since $x-1=2(u-1)/3$. Between $uX$
+and a second cut near $dX$ use zero, and thereafter $-2$.
+The first part has nonnegative partial sums and ends at zero.
+All suffix sums on the whole list are nonpositive. Thus the positive
+volume for this assignment is independent of the second cut.
+
+For the other assignment use $-2$ and then $1$, with a cut near
+$yX$. Choose this cut to give precisely the positive volume of
+the first assignment. To see that this is possible, let the cut
+divided by $X$ range over a fixed small neighborhood of $y$.
+The normalized positive volume converges uniformly there to
+$A(g_b)$ by the prime number theorem and \eqref{limitform}.
+Indeed the prime number theorem gives uniform convergence of the
+normalized partial sums for all subintervals of $[X,2X]$ and the
+fractional term costs at most $3\log(2X)/X$. Formula
+\eqref{positivevalues} is strictly decreasing in $b$ near $y$,
+and $A(g_y)=A(f_0)$. The intermediate value theorem now gives
+a cut for all large $X$, and its ratio to $X$ tends to $y$.
+
+Finally vary the second cut of the first assignment near $dX$ to
+match the signed volumes. The same argument applies by
+\eqref{limitform}, since $L(f_0)$ is strictly increasing in $d$ with
+$x,u$ fixed, and $u<d$. This cut divided by $X$ tends to $d$.
+Both volumes now agree separately. By partial summation the difference
+of the two sums of the real marks times $\lambda_p$ tends to $C_*$.
+
+For each list separately, write its real marks in order as
+$3z_i-2$, $0\le z_i\le1$. Replace $z_i$ by
+\[
+        \floor{\sum_{j\le i}z_j}-\floor{\sum_{j<i}z_j}.
+\]
+The new marks are $1$ and $-2$. On every consecutive sublist the
+sum of the changes in the marks has absolute value at most $3$.
+Partial summation therefore bounds the change of the log sum in
+every section by $3\log(2X)$. Taking a positive or negative part
+cannot increase this error, so each volume changes by at most
+$3\log(2X)/\sqrt X$. Since $\lambda_p$ is decreasing, the change
+in each sum with weights $\lambda_p$ is at most $3\log(2X)/X$.
+The rounded assignments have common even parity. Their difference
+of weighted sums is now exactly $\Delta\Theta$. This proves attainment
+and completes the proof of \Th{twosharp}.
+
+\subsection{Application to the whole prime range}\label{volumeuse}
+
+In the notation of \sref{estimate}, take
+integers $b\ge2$, $J\ge100000$, $M=b^J$, $X_0=M^2b^{100}$.
+Let the dilation $t$ range over a band $H\subset[1/b,b]$ and
+let $T\subset[1/b,b]$ be the core. I need the sum \eqref{volturn}
+on the set $S_t=\{p\mid tp/X_0\in T\}$. Since
+\[
+                  M^2b^{98}\le p\le M^2b^{102}\qquad(p\in S_t),
+\]
+one may take $a=M^2b^{98}$ and $d=M^2b^{102}+1$ in \Th{identify}
+for all the dilations at once. The upper endpoint need only exceed
+the largest possible prime, since \Th{identify} applies also to
+partial contributions. Either exact volume on this interval
+determines the entire function $t\mapsto\Theta(S_t)$ for the
+specified core and hence the logarithmic measure of each set
+\[
+   \{t\in H\mid \Theta(S_t)\ge \log q+6F/M\}.
+\]
+Here $q$ and $F$ are the parameters of the price comparison. There
+is no regularity requirement for this identification apart from
+measurability of the sets in the last assertion.
+
+The volume estimate in Corollary~\ref{volumeprice} uses the
+parity sum and partial summation over the moving bands. For
+\Th{cap} I used \Inp{signed} directly. In the next part I give
+an equivalent test for the existence of a dilation $t$ for which
+$\Theta(S_t)<\log q+6b/M$.

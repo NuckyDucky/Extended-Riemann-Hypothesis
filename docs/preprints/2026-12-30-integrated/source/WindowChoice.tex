@@ -1,0 +1,394 @@
+\section{The choice of the dilation interval}\label{mesh}
+
+In \Prop{signedeq} I can choose the interval after seeing $H$.
+I first give a version of the criterion in which $H$ does not occur.
+Then I require the first interval of length $c$ to give the desired
+average. At a single scale this prescribes more. Theorem~\ref{main}
+compares the conditions when all fixed widths are tested.
+
+For fixed $q>1$ write $\mathcal A(q)$ for the assertion that,
+for every fixed $J\ge100000$ and $c>0$, on all sufficiently large
+regular scales there is a point $u\in D$ with $S(u)<P$.
+For $b,M,L,T$ as in \sref{testinterval}, put
+\[
+   \mathcal B=\{u\in[-\log b,\log b]\mid S(u)\ge P\}.
+\]
+This is a finite union of closed intervals, possibly including
+singletons. For $a>0$ let $K_a$ be the largest number of closed
+intervals of length $a$ in $\mathcal B$ with disjoint interiors.
+If the connected components of $\mathcal B$ have lengths $t_j$,
+\begin{equation}\label{runs}
+        K_a=\sum_j\lfloor t_j/a\rfloor.
+\end{equation}
+Intervals may have a common endpoint. I use the partition of a band
+when counting its intervals.
+
+\begin{theorem}\OrbHeading\label{packing}\ignorespaces
+For fixed $q>1$ the following assertions are equivalent.
+\begin{enumerate}
+\item $\mathcal A(q)$ holds.
+\item For each fixed $J\ge100000$ and $a>0$ we have $K_a=o(\log M)$.
+\item For each fixed $J\ge100000$ and $a>0$,
+\[
+      |\{u\mid [u,u+a]\subset\mathcal B\}|=o(\log M).
+\]
+\item For each fixed $J\ge100000$ and $d=2^{-k}$, $k=1,2,\ldots$,
+the number of integers $j$ with $[jd,(j+1)d]\subset\mathcal B$
+is $o(\log M)$.
+\item For every fixed $J\ge100000$ and $c>0$, all but $o(\log M)$
+of the intervals listed in $\log H$ contain an interior point
+$u$ with $S(u)<P$.
+\end{enumerate}
+All the estimates are uniform over the remaining admissible data
+as $b\to\infty$. In (ii)--(iv) only $b,M,L,T$ are prescribed.
+\end{theorem}
+
+\begin{proof}
+Suppose (ii) fails. There are fixed $J,a,\eta$ with $a,\eta>0$
+and arbitrarily large admissible data with $K_a\ge\eta\log M$.
+Use all the intervals in \eqref{runs}, taking consecutive intervals
+of length $a$ in each component. Put $c'=\min(\eta,a/2)$.
+Their number satisfies
+\[
+       c'\log M\le K_a\le 2\log b/a\le (c')^{-1}\log M .
+\]
+Exponentiating the intervals gives an admissible $H$ at $c'$.
+Every point is exceptional, contradicting (i). This argument
+also works if the packed intervals have length at least $a$.
+
+Condition (ii) bounds the number of wholly exceptional intervals
+listed in $\log H$ by $K_c$. Upper semicontinuity gives an interior
+point of strict inequality as soon as there is one anywhere on
+an interval of positive length. This gives (v), and (v) gives (i)
+by the lower bound $c\log M$ on the number of intervals.
+
+Write $U_a=\{u\mid [u,u+a]\subset\mathcal B\}$. Then for $0<d<a$,
+\[
+     |U_a|=\sum_j(t_j-a)_+\le aK_a,\qquad
+     (a-d)K_a\le |U_d|.
+\]
+For the second inequality use the first $a-d$ units of each packed
+interval as starting positions. This proves the equivalence with
+(iii). The number $N_d$ in (iv) satisfies $K_{2d}\le N_d\le K_d$,
+since every interval of length $2d$ contains a whole cell of the
+given grid. For any fixed $a$ take $2d\le a$ and use $K_a\le K_{2d}$.
+\end{proof}
+
+Thus it is enough, on all but $o(\log M)$ complete cells of each
+fixed mesh, to find some subinterval satisfying \eqref{signedtarget}
+with $m<B$. There is no prescribed minimum length for this
+subinterval. The total length of the wholly exceptional intervals
+in (v) is also $o(\log M)$, since an interval of length $t\ge c$
+has $t\le2c\lfloor t/c\rfloor$. The theorem does not require
+$|\mathcal B|=o(\log M)$. For example, as a statement about closed
+sets, divide $[-\log b,\log b]$ into intervals of length at most
+$1/\log b$ and keep the middle half of each. The retained length
+is $\log b$ and $K_a=0$ eventually for every fixed $a>0$.
+This example is not an assertion about the locations of the primes.
+
+\subsection{Dyadic estimates with the correct weight}
+
+Put
+\[
+  E_c(t)=\sum_{e^t\le p<e^{t+c}} w(p)-c .
+\]
+On the first interval of length $c$, the integral $V$ in
+\Prop{flatbound} is $\int_Y E_c(t)_+^2\,dt$. For $j=1$ or $2$
+consider the estimate, for all sufficiently large $Z$,
+\begin{equation}\label{blockcondition}
+   \int_Z^{2Z} E_c(\log x)_+^j\,\frac{dx}{x}
+        \ll Z^{-j(1-\beta)}(\log Z)^k,\quad \beta<1,\quad k\ge0 .
+\end{equation}
+For fixed $J,c$ with $\rho=c^2J<2$ put
+\[
+   \lambda=2J+98+\rho,\qquad
+   \beta_{J,c}=1-\frac{J-1}{\lambda}.
+\]
+Either estimate with $\beta<\beta_{J,c}$ suffices for $m<B$ on
+the first interval. Indeed $e^t\ge Z_-\ge e^{-c}b^\lambda$ on $Y$.
+Sum \eqref{blockcondition} over the successive blocks starting at
+$Z_-$, using
+\[
+       \sum_{n\ge0}2^{-nj(1-\beta)}(1+n)^k<\infty.
+\]
+The resulting upper bound on the integral over $Y$, divided by
+$(b/M)^j$, is
+\[
+      O_{J,c}\big(b^{j(J-1)-j\lambda(1-\beta)}(\log b)^k\big)=o(1)
+\]
+with the constants in \eqref{blockcondition} understood. For $j=1$
+use $m\le\int_Y E_c(t)_+\,dt$. For $j=2$ apply \Prop{flatbound}.
+On a single block the square of $D_c(t)$ differs from the square
+of $E_c(t)$ by a factor in $[Z,2Z]$. It is important to divide by
+$Z$ on each block before summing.
+
+For clarity the full square, which dominates the positive square,
+has the following expression. Put
+$J_p=[\log Z,\log(2Z)]\cap(\log p-c,\log p]$. Then
+\[
+  \int_Z^{2Z} E_c(\log x)^2\,\frac{dx}{x}
+   =\sum_{p,t} w(p)w(t)|J_p\cap J_t|
+       -2c\sum_p w(p)|J_p|+c^2\log 2.
+\]
+All sums are finite. The terms with $p=t$ contribute
+$O_c((\log Z)/Z)$ by Chebyshev's estimate. The estimate of the
+other terms together with the last two terms is a separate problem.
+
+\subsection{A necessary condition for the first interval}
+
+Write
+\[
+   \mathcal P(s)=-\frac{\zeta_F'}{\zeta_F}(s)
+                   +\frac{D_3'}{D_3}(s)
+            =-\frac32\frac{\zeta_F'}{\zeta_F}(s)
+                 +\frac12\frac{\zeta_K'}{\zeta_K}(s).
+\]
+Orders in this expression are subtracted at the same point.
+In particular a common zero of $\zeta_F$ and $D_3$ of equal order
+does not give a pole of $\mathcal P$.
+
+\begin{theorem}\OrbHeading\label{forcedwindow}\ignorespaces
+Fix $q>1$, $J\ge100000$ and $c>0$ with $\rho=c^2J<2$.
+Take $b=q^n$, $M=b^J$ and
+\[
+ L=[1/b,q/b],\qquad
+ T=[1/b+2M^{-100},q/b-2M^{-100}].
+\]
+Let $D$ consist of $N=\lceil c\log M\rceil$ consecutive intervals
+of length $c$, placed anywhere in $[-\log b,\log b]$.
+If, for all sufficiently large $n$ and for every such placement,
+the first interval satisfies
+\begin{equation}\label{firstupper}
+               m\le C_{q,J,c}\,b/M ,
+\end{equation}
+then $\mathcal P$ has no pole in $\beta_{J,c}<\Re s<1$.
+
+Independently of $q,J$, for every fixed $c>0$, either bound
+in \eqref{blockcondition} with $1/2\le\beta<1$ excludes poles in
+$\beta<\Re s<1$. This assertion has no restriction on $c^2J$.
+\end{theorem}
+
+\begin{proof}
+\pfstep{Coverage by the first intervals}
+Put $R=\log b$. These data are admissible for large $n$ by the
+calculation following \eqref{endcost}. The right endpoint $r$ of
+the first interval ranges over
+\[
+    -R+c\le r\le R-(N-1)c .
+\]
+The untrimmed integral is $G(t)=\int_0^Q E_c(t+v)\,dv$ with
+$t=\log X_0-r-R$. Thus the available values of $t$ fill
+\[
+  [(2J+98)R+(N-1)c,\ (2J+100)R-c].
+\]
+The left endpoint is at most $\lambda R$. For a large prescribed $t$
+take $n=\lfloor t/(\lambda Q)\rfloor$. Then
+$\lambda R\le t<\lambda R+\lambda Q$. Since
+$2J+100-\lambda=2-\rho>0$, this $t$ lies in the required interval
+for all sufficiently large $t$.
+
+The trimming costs $O_c(bM^{-100})$, since $E_c=O_c(1)$ on that
+range by Chebyshev's estimate. Consequently \eqref{firstupper}
+gives
+\begin{equation}\label{Gpos}
+      G(t)_+\ll_{q,J,c}\exp((\beta_{J,c}-1)t).
+\end{equation}
+Here $R>t/\lambda-Q$. A bound on a subsequence of the integers $n$
+would require a further coverage argument.
+
+\pfstep{The two logarithmic intervals}
+For $a>0$ put $H_a(z)=(e^{az}-1)/z$, with $H_a(0)=a$.
+Write $\widehat f(z)=\int_0^\infty f(t)e^{-zt}\,dt$.
+For $\Re z>0$, summing over $\log p-c<t\le\log p$ gives
+\begin{equation}\label{Mellinsharp}
+  \widehat E_c(z)=H_c(z)\{\mathcal P(1+z)-R_0(1+z)\}
+                         -c/z+F_0(z),
+\end{equation}
+where $F_0$ is entire and
+\[
+ R_0(s)=\sum_p\frac{d(p)}{p^{s+1}}
+           +\sum_p\sum_{j\ge2}\frac{d(p^j)}{p^{js}} .
+\]
+Here I put $w(23)=0$. Only finitely many prime intervals meet
+$t<0$. Their truncation gives $F_0$. Both series for $R_0$
+converge absolutely in $\Re s>1/2$. The residue of $\mathcal P$
+at $1$ is $1$, so the singularity at $z=0$ is removable.
+A second integration gives
+\[
+               \widehat G(z)=H_Q(z)\widehat E_c(z)+F_1(z)
+\]
+with $F_1$ entire from the initial segment $0\le t\le Q$.
+Neither multiplier vanishes for $\Re z<0$, and both are positive
+on the real axis.
+
+\pfstep{Sign at a real pole}
+For the Legendre symbol $\chi(n)=\left(\frac n{23}\right)$ the partial sums through a period are
+\[
+  1,2,3,4,3,4,3,4,5,4,3,4,5,4,3,4,3,4,3,2,1,0,0 .
+\]
+Hence $L(\sigma,\chi)>0$ for $\sigma>0$ by summation by parts.
+Also $\zeta(\sigma)<0$ for $0<\sigma<1$ by the alternating series.
+Therefore $\zeta_F(\sigma)=\zeta(\sigma)L(\sigma,\chi)$ has no
+zero there. At a real pole in this interval $\mathcal P$ would
+have residue $\frac12\operatorname{ord}_\sigma\zeta_K>0$.
+
+\pfstep{The one-sided estimate}
+Apply Landau's argument \cite{Landau} to $f=G$ in \eqref{Gpos}
+with $\beta=\beta_{J,c}$, or to $f=E_c$ in \eqref{blockcondition}.
+In either case $\widehat{f_+}(z)$ is holomorphic for
+$\Re z>\beta-1$. For the dyadic estimate this follows by summing
+over $Z=2^n$, using Cauchy's inequality on each block if $j=2$.
+
+Now $\widehat{f_-}=\widehat{f_+}-\widehat f$ continues meromorphically
+to the same half-plane, where $f_-=\max(-f,0)$. Its abscissa of
+convergence $\alpha$ is at most zero, as $f$ is bounded. Suppose
+$\alpha>\beta-1$. There must be a singularity at $\alpha$.
+Indeed, regularity there would give a Taylor expansion about a
+real $\sigma>\alpha$ close enough to $\alpha$ to reach $\sigma-u<\alpha$
+with $u>0$. Its terms at that point are
+\[
+      \frac{u^j}{j!}\int_0^\infty t^j f_-(t)e^{-\sigma t}\,dt.
+\]
+Summing by monotone convergence would give convergence to the left
+of $\alpha$. At $0$ the continuation is regular. At a real pole
+$\alpha<0$ its residue would be negative by the preceding calculation.
+This contradicts nonnegativity of the integral at real points
+approaching $\alpha$ from the right. It follows that both parts
+are integrable against $e^{-zt}$ for $\Re z>\beta-1$.
+The assertion now follows from \eqref{Mellinsharp} and the two
+multipliers.
+\end{proof}
+
+\begin{theorem}\OrbHeading\label{twoboxes}\ignorespaces
+With the parameters and the bands of \Th{forcedwindow}, the
+following three assertions are equivalent.
+\begin{enumerate}
+\item Estimate \eqref{firstupper} holds on all the indicated placements.
+\item On those placements $|m|\ll_{q,J,c} b/M$.
+\item The function $\mathcal P$ has no pole in $\beta_{J,c}<\Re s<1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+I have proved (i) implies (iii), and (ii) gives (i). For the
+remaining implication write
+\[
+ a_\omega=\tfrac12\operatorname{ord}_\omega\zeta_K
+                    -\tfrac32\operatorname{ord}_\omega\zeta_F
+\]
+for each distinct nontrivial zero of either zeta function. I use
+order zero for a factor which is regular and nonzero there.
+
+Apply the explicit formula of Lagarias and Odlyzko
+\cite[Theorem~7.1, (7.4)--(7.5)]{LO} to the trivial extensions
+$F/F$ and $K/K$ at the same height $T_0=e^t$. For
+$e^t\le x\le e^{t+c+Q}$ it gives
+\begin{equation}\label{jointexplicit}
+ D_*(x)=
+   \sum_{|\Im\omega|<T_0}a_\omega\frac{x^\omega}{\omega}
+                   +O_{K,c,q}((1+t)^2).
+\end{equation}
+Indeed the main terms cancel against $x$ in $D_*$. The sums over
+$|\omega|<1/2$ without the factor $x^\omega$ are constants for these
+fixed fields, and $x/T_0$ is bounded. The log derivative of the
+Dedekind zeta function counts powers of prime ideals, so the
+combination here includes all prime powers in \Lem{positivecoeff}.
+
+Put $\phi=1_{[0,c]}*1_{[0,Q]}$ on the real line. By the two
+interval integrations,
+\[
+    G(t)=\int_0^\infty
+       \frac{\phi(\log x-t)}x\,dD_*(x)+O_{c,q}(e^{-t/2}).
+\]
+The error comes from the squares, higher powers and the $p^{-2}$
+term as in \Prop{bandoverlap}. The test function is continuous, has
+compact support and has total variation $O_{c,q}(e^{-t})$.
+Thus the error of \eqref{jointexplicit} costs $O_{K,c,q}((1+t)^2e^{-t})$
+by partial summation.
+
+Integrating the finite sum gives the following formula for every
+fixed $c,Q>0$ and all sufficiently large real $t$. This calculation
+does not require (iii) or any placement of the bands.
+\begin{equation}\label{twotransforms}
+  G(t)=\sum_{\omega}a_\omega e^{(\omega-1)t}
+         H_c(\omega-1)H_Q(\omega-1)+O_{K,c,q}(e^{-t/2}).
+\end{equation}
+To extend the sum to all ordinates I used
+$|H_c(\omega-1)H_Q(\omega-1)|\ll_{c,q}(1+|\Im\omega|)^{-2}$.
+The number of zeros, counted with multiplicities, in a unit interval
+of height $V$ is $O_K(\log(2+|V|))$ by \cite[Lemma~5.4]{LO}.
+The omitted tail is $O_{K,c,q}((1+t)e^{-t})$.
+
+By (iii), $a_\omega\ne0$ implies $\Re\omega\le\beta_{J,c}$.
+Absolute convergence and the inequality $t\ge\lambda R-c$ now give
+\[
+              |G(t)|\ll_{K,c,q} e^{(\beta_{J,c}-1)t}
+                         \ll_{K,c,q} b/M .
+\]
+Restoring the trimmed endpoints costs $O_c(bM^{-100})$.
+This proves (ii).
+\end{proof}
+
+The constant in (ii) is unspecified. At the boundary the comparison
+$m<B$ requires the particular allowance $c(Q-A+6b/M)$.
+Theorem~\ref{twoboxes} concerns the prescribed first interval
+with a contiguous core. In \Th{packing} one chooses an interval
+within the given band. A single successful interval of my choice does not give the
+hypothesis of \Th{forcedwindow}. I use different cores to prove
+the converse in \sref{lower}.
+
+
+\begin{corollary}\OrbHeading\label{littleborder}\ignorespaces
+In \Th{twoboxes} replace (i) by $m_+=o(b/M)$ and (ii) by
+$|m|=o(b/M)$, uniformly over the placements. Replace (iii) by
+absence of poles for $\beta_{J,c}\le\Re s<1$. The three resulting
+assertions are equivalent.
+\end{corollary}
+\begin{proof}
+Write $\beta=\beta_{J,c}$. The big $O$ result applies. Multiply
+\eqref{twotransforms} by $e^{(1-\beta)t}$. The terms with
+$\Re\omega<\beta$ give $o(1)$ by dominated convergence and
+$\beta>1/2$ absorbs the remainder. In the absence of boundary
+poles this proves $|m|=o(b/M)$ by $t\ge\lambda R-c$.
+Conversely the coverage argument in \Th{forcedwindow} shows that
+$m_+=o(b/M)$ implies $e^{(1-\beta)t}G(t)_+=o(1)$ on the whole ray.
+
+The remaining sum is a real absolutely convergent trigonometric series
+\[
+  U(t)=\sum_{\Re\omega=\beta}a_\omega
+     H_c(\omega-1)H_Q(\omega-1)e^{it\Im\omega}.
+\]
+Its positive part tends to zero. Its mean on $[0,X]$ tends as
+$X\to\infty$ to the constant coefficient, which is nonnegative
+by the real-pole calculation. Thus the means of $U_+$, $U_-$ and
+$|U|$ all tend to zero. Multiplying by $e^{-it\Im\omega}$ and
+averaging now gives zero for each coefficient. The two factors
+$H_c,H_Q$ do not vanish there, as required.
+\end{proof}
+
+\begin{corollary}\OrbHeading\label{fixedJ}\ignorespaces
+Fix $q>1$ and $J\ge100000$. Put
+$\beta_J=1-(J-1)/(2J+98)$. The following are equivalent.
+\begin{enumerate}
+\item For every fixed $c>0$ with $c^2J<2$, estimate
+\eqref{firstupper} holds on the bands of \Th{forcedwindow}.
+\item $\mathcal P$ has no pole in $\beta_J<\Re s<1$.
+\item For every fixed $c>0$ with $c^2J<2$, the first interval
+$[\min D,\min D+c]$ gives $m<B$ on all sufficiently large
+regular scales, allowing every admissible core.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For (i) implies (ii), use $\beta_{J,c}\downarrow\beta_J$ as
+$c\downarrow0$. This applies \Th{forcedwindow} separately at
+each fixed $c$. Assuming (ii), take $T_0=x$ in
+\eqref{jointexplicit}. Summing $1/|\omega|$ by the same unit-height
+count gives $D_*(x)=O_K(x^{\beta_J}\log^2 x)$.
+Now $\beta_J<\beta_{J,c}$, so \eqref{conditionalpower} gives (iii).
+Finally $Q-A\le M^{-3}$ proves (i) from (iii).
+\end{proof}
+
+This corollary explains the use of the first interval in the
+sufficient estimate. Requiring that choice uniformly imposes a
+condition on the combined logarithmic derivative. I use no
+assumption on individual zeros in the packing equivalence.

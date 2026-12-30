@@ -1,0 +1,208 @@
+\section{The width of the interval for a fixed prime row}\label{widthrow}
+I now let $c$ vary with $b$. I take a prime base and restrict the
+scales to $b=q^n$. In this section $m,X,Z,B,W$ denote the preceding
+$M,X_0,Z_0,\log b,\log q$, respectively. I write $\mathrm{core}$
+for the trimmed band $T$. I allow a second choice of field and of
+weight. For the turn row with $D=6$ the normalization is
+\[
+                   R(e^v)=S(v)/6.
+\]
+In particular the error $b/m$ in this row is $6b/M$ in the turn sum.
+
+I fix a row of prime weights and let the width of the dilation interval vary with the scale. I estimate the largest minimum over the admissible bands. For the two rows below the sharp interval estimate also gives a bound for the measure of the set on which the sum exceeds its mean by \(F/m\).
+
+\subsection{The two rows}
+
+Fix a finite Galois field \(K/\mathbb Q\) of degree \(d\), a prime \(q\ge10^6\) and an integer \(J\ge100000\). Let \(b=q^n\) tend to infinity, \(m=b^J,\ X=m^2b^{100},\ Z=X/b^2\). Write
+\[
+ B=\log b,\qquad W=\log q,\qquad U=\log(1/(cZ)),\qquad
+ P(x)=\min(2B,\max(0,x)).
+\]
+Use natural logarithms. Let \(F_b(c)\) be the supremum over \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Scale.lean\#L36}{regular \(L,\mathrm{core},H\)} of
+\[
+ \min_{u\in H} R(u),\qquad
+ R(u)=\sum_{up/X\in\mathrm{core}}w(p).
+\]
+The minimum exists since only finitely many primes are in range. Require \(c>0\) and \(\lceil cJB\rceil\le\lfloor 2B/c\rfloor\), exactly \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/ScaleRange.lean\#L130}{finite feasibility} on these powers. In particular \(c\le\sqrt{2/J}<1\). There is no assertion about an empty supremum.
+
+Put \(\delta_p=(1-1/p)\log p/p\). I use one of the following two weights. For a fixed subfield \(k\subseteq K\) of degree \(n_k\), set \(t=\sqrt2/4\), \(D=2\) and
+\[
+ a_k(p)=\frac{1}{n_k}\#\{\mathfrak p\mid p\text{ in }k:e_{\mathfrak p}=f_{\mathfrak p}=1\},\qquad
+ w(p)=\frac{1-t a_k(p)}{D(1-t/n_k)}\delta_p .
+\]
+This is the intrinsic Liu weight \cite{Liu}. See also the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/LiuOneWeight.lean\#L43}{Galois case}.
+For the splitting field of \(x^3-x-1\) I also consider \(D=6\) and \(w(p)=\tfrac12\mathbf1_C(p)\delta_p\), where \(C\) denotes the three-cycles and the indicator is zero at the ramified prime \(23\). The factor \(1/2\) counts the two conjugate turns with equal probabilities. All constants may depend on the fixed data. The estimates are uniform over feasible \(c\).
+
+\begin{theorem}\OrbHeading\label{widthtransition}\ignorespaces
+Assume the interval estimate \eqref{row:old2} for the chosen row.
+In (ii) assume in addition the sharp interval estimate and the
+explicit formula specified below.
+
+\begin{enumerate}
+\item With the interval input below and elementary sieving, \(F_b(c)=P(U)/D+O(\log B)\).
+\item With the signed explicit formula and sharp interval input below,
+\begin{equation}\label{row:old1}
+ {P(U+\log B)/D-O(1)\ \le F_b(c)
+        \ \le P(U+\log B)/D+O(1+\log\log B).\quad}
+\end{equation}
+\item At \(c\le1/(4X)\) one has \(F_b(c)=2B/D+O(1/(mb^{48}))\). For every feasible \(c\), \(F_b(c)\ge W/D-O(1/(mb^{48}))\).
+\end{enumerate}
+
+\end{theorem}
+
+The order \(O(\log B)\) in the unshifted approximation is best possible uniformly in \(c\). Indeed at \(c=1/Z\), \eqref{row:old1} gives \(F_b(c)\ge(\log B)/D-O(1)\) and \(P(U)=0\). The error on the right of \eqref{row:old1} is of order \(1+\log\log\log b\).
+
+\subsection{The interval estimate and the lower bounds}\label{widthlower}
+
+Away from finitely many primes both rows have the form
+\[
+ w(p)=\frac dD\sum_g \lambda_g\,\mathrm{primeWeight}(g,p),
+ \qquad \lambda_g\ge0,\quad\sum_g\lambda_g=1.
+\]
+Here, at an unramified prime, the weight of an element in the Frobenius class is \(\delta_p\) divided by the size of the class, and it is zero off that class. Writing \(\deg(k)\) for the absolute degree, I use the coefficients \((1-t\mathbf1_{\mathrm{Gal}(K/k)}(g))/(d(1-t/\deg(k)))\). For the derived row give each nonidentity derived element probability \(1/2\). Inversion is harmless here. In particular \(0\le w(p)\ll\log p/p\).
+
+\href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthFragment.lean\#L66}{Peak.uniform} supplies \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthCuts.lean\#L71}{Good} eventually, since every fixed power of \(JB\) is eventually at most \(b\). Its cutoff is independent of \(c\). I use the interval estimate with its original hypotheses. See the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthFragment.log\#L4}{axiom report}. On every interval \([x,y)\subseteq[Z,Zb^4]\),
+\begin{equation}\label{row:old2}
+ \sum_{x\le p<y}w(p)=D^{-1}\log(y/x)+O(\epsilon_b),\qquad
+ \epsilon_b=(mb^{48})^{-1}.
+\end{equation}
+Indeed the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/RayCount.lean\#L19}{half-open convention} uses \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/ArcOrdinary.lean\#L18}{ordinary mass}. The tilt and endpoint changes cost \(O((\log Z)/Z)\) by summing \(\log l/l^2\) over integers \(l\ge Z\). See also \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthUpper.lean\#L16}{Good.closed}. At any \(u\) all visible primes lie in \([X/(bu),Xb/u]\), a ratio \(b^2\) inside the stated range. This gives the ceiling \(2B/D+O(\epsilon_b)\). For the baseline use \([1/b,q/b]\) with \(2/m^{100}\) trimmed from each end and any feasible \(H\). Apply \eqref{row:old2} at each dilation.
+
+In the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/LongerRoute.md\#L1138}{rescaled frame} take the largest \(1\le a\le n\) with \(4cq^{2a}Z\le1\). The auxiliary \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthSubset.lean\#L58}{exact read} uses \(b'=q^a,\ r=2a-1,\ D'=q^{2a-1}Z,\ v=u/b\). Divide the band by \(b/b'\), sending \(vp/(b'Z)\) to \(up/X\). The margin is now \(1/(4bD')\ge1/(4bX)\), so \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthRetention.lean\#L45}{trim after division}. The at most \(qD'\le X\le m^3\) cells lose at most \(4bm^3/m^{100}\) in log length. On \(H=[be^{-c},b]\) the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthSelect.lean\#L47}{near condition} holds and every prime in \([Z,q^{2a}Z)\) survives. One component is regular here since \(cJB\le1\) eventually. This gives \(2aW/D-O(\epsilon_b)\). Rounding down loses at most \((2W+\log4)/D\), including when no positive \(a\) fits. Taking \(a=n\) proves the saturation claim. Qualitative fixed-shell convergence alone in this argument gives a relative estimate with unspecified rate.
+
+For the sharper lower bound use the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/LongerRoute.md\#L1260}{all-shell construction}. Take \(T=\lfloor\log Z\rfloor\) and the largest \(2\le l\le 2n\) with \(4cq^l Z\le T\). If none fits, \(P(U+\log B)=O(1)\). Otherwise \([be^{-c},b]\) again works. Here is the essential check on the uniform loss.
+
+\begin{enumerate}
+\item In shell \(j\) use address \(p/q^j\) for \(0\le j<l\). Remove primes within \(T\) of shell ends at cost \(O_q(T\log Z/Z)\). Discard a higher prime \(r\) in shell \(j\) if \(|r-q^{j-i}p|\le Tq^{j-l+1}\) for any prime in shell \(i<j\).
+\item The \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/LongerRoute.md\#L1181}{two-form sieve} gives \(O_q(q^{i+1}Z\lfloor Tq^{j-l+1}\rfloor/\log^2 Z)\) pairs. Replacing \(q\) by \(q^{j-i}\) leaves the exceptional prime divisors of the leading coefficient unchanged. Shift zero is impossible. Each discarded prime costs \(O(\log Z/(q^j Z))\), so the total is \(O(T/\log Z)\) since \(\sum_{j<l}q^{j-l+1}\sum_{i<j}q^{i+1-j}\le(1-1/q)^{-2}\).
+\item Different retained colors are separated by more than \(T/q^{l-1}\). Their half-radius neighborhoods on the \(1/(2q^{l-1})\) grid survive the motion, which is at most \(cqZ\le T/(4q^{l-1})\). Merge within colors, assign the gaps, rescale color \(j\) by \(q^j/(bZ)\) and trim. The resulting fundamental band has at most \(2q^l Z\le2X\le m^3\) cells and a retained margin at least \(T/(4bq^{l-1}Z)\). This more than pays the regular buffer.
+\end{enumerate}
+
+Apply \eqref{row:old2} once to the full interval before deletion. The outcome is \(lW/D-O(1)\), proving the lower side of \eqref{row:old1}. It uses one core throughout and the deletions work simultaneously for all directions.
+
+\subsection{The upper bound by sieving}\label{widthelementary}
+
+Let \(E=\log(\mathrm{core})\), so \(|E|\le W\). Choose \([s,s+c]\subseteq\log H\). For any subset of primes the average of its response in this log interval is
+\begin{equation}\label{row:old3}
+ \int_E A_c(\log X+y-s-c)\,dy,\qquad
+ A_c(t)=c^{-1}\sum_{e^t\le p\le e^{t+c}} w(p),
+\end{equation}
+with the same subset in the sum. This is finite interchange, as in \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthArea.lean\#L51}{Good.average}. Endpoints have measure zero. The minimum of the total is at most its average.
+
+Below \(Y=e^\ell/c\) use \eqref{row:old2} on the enclosing prime interval, for a cost at most \([U+\ell]_+/D+O(\epsilon_b)\). Above \(Y\), every active interval in \eqref{row:old3} has ordinary length \(\asymp ce^t\gg e^\ell\). A one-dimensional upper sieve gives \(\ll ce^t/\ell\) primes, hence \(A_c(t)\ll_J B/\ell\). Taking \(\ell=\sqrt B\) and imposing the global ceiling gives \(P(U)/D+O(\sqrt B)\) on using the preceding lower bound. The sieve follows from the square argument below with one form and the level chosen from the interval length.
+
+A stronger estimate uses moments. For \(x\ge Z\), \(\log x\asymp_J B\), put \(H_0=\lceil 4cx\rceil+2\). On a dyadic slab \(e^t\in[x,2x]\), every prime interval in \eqref{row:old3} lies inside \([a,a+H_0]\) with \(a=\lfloor e^t\rfloor\). For integers \(1\le k\le 2\log B\) and \(H_0\gg B\), \(H_0\ge e^{100k}\), one has
+\begin{equation}\label{row:old4}
+ \int_{\log x}^{\log(2x)} A_c(t)^k\,dt\le(Ck)^k.
+\end{equation}
+Here and below a fixed implicit lower constant in \(H_0\gg B\) is allowed in \(C\). The bound remains true for prime subsets. For \(\ell=300\log B,\ k=\lceil\log B\rceil\), every active slab satisfies these conditions. There are \(O(B)\) slabs. Hölder on the translated set \(E\) gives \(W^{1-1/k}O(B)^{1/k}Ck=O(\log B)\) for the high part. This proves the elementary estimate, using just \eqref{row:old2} with even a bounded error for its main asymptotic.
+
+\subsubsection*{The moment estimate for increasing order}
+
+Write \(N_a=\#\{p\in[a,a+H_0]\}\). In \eqref{row:old4} it suffices to bound
+\[
+ x^{-1}(\log x/H_0)^k\sum_{x-1\le a\le2x} N_a^k
+\]
+by \((Ck)^k\), by \(dt=d(e^t)/e^t\). Counts below \(2k\) are harmless. Otherwise \(N_a^k\le 2^k(N_a)_k\) with a falling factorial. Expand over \textbf{ordered distinct} shifts \(0\le h_i\le H_0\).
+
+For fixed shifts let \(D_0=\lfloor x^{1/5}\rfloor,\ z=D_0^{1/(8k)}\), let \(P_0\) be the product of primes up to \(z\), and let \(\nu_p\) be the number of distinct shift residues modulo \(p\). Put \(V=\prod_{p\le z}(1-\nu_p/p)\). A zero factor precludes all the primes since \(a>z\). Otherwise the count for this tuple is at most
+\begin{equation}\label{row:old5}
+ CxV+O(D_0^4).
+\end{equation}
+For clarity, on divisors of \(P_0\) extend \(\rho(p)=\nu_p/p,\ g(p)=\nu_p/(p-\nu_p)\) multiplicatively. Write \(G=\sum_{r\mid P_0,\ r\le D_0}g(r)\) and
+\[
+ \lambda_a=\frac{\mu(a)}{\rho(a)G}
+                 \sum_{a\mid r\mid P_0,\ r\le D_0}g(r).
+\]
+Then \(\lambda_1=1,\ |\lambda_a|\le1\), the latter by including every divisor of \(a\) times each eligible \(r/a\) in \(G\). Square the divisor sum over \(\prod_i(n+h_i)\) as in the \href{https://github.com/leanprover-community/mathlib4/blob/b19a33db3379b26e9dd8e640ee93c4f0548fca0a/Mathlib/NumberTheory/SelbergSieve.lean\#L252}{square majorant}. The main quadratic coefficient is \(1/G\) by expanding \(1/\rho((a,b))=\sum_{r\mid(a,b)}1/g(r)\) and applying Möbius inversion. The residue discrepancy is bounded by the sum of \([a,b]\le D_0^2\) over at most \(D_0^2\) pairs. With probability proportional to \(g(r)\) on \textbf{all} divisors, the mean of \(\log r\) equals
+\(\sum_{p\le z}\nu_p\log p/p\le2k\log z\), by counting prime divisors of \(\lfloor z\rfloor!\). Markov gives \(G\ge 1/(2V)\), proving \eqref{row:old5}. This proof has an absolute constant. The discrepancy summed over tuples is absorbed because \(x^{-1/5}\ll(Ck/\log x)^k\) in the stated range.
+
+For the main term the needed average is
+\begin{equation}\label{row:old6}
+ \sum_{\mathrm{distinct}\ h_i}V
+ \ \le (CH_0)^k\prod_{p\le z}(1-1/p)^k
+ \ \le (CH_0 k/\log x)^k.
+\end{equation}
+The last bound uses the harmonic sum in the reciprocal Euler product. To prove the first bound add one new shift \(h\) after \(r<k\) fixed ones. Ignore prefixes already having zero product. At a prime \(p\), divide the new local factor by its old value and by \(1-1/p\). This ratio has mean one over \(h\bmod p\). It is at most one off collisions and \((1-1/p)^{-1}\) on collisions.
+
+For \(p\le2k\) their product has mean one modulo \(M=\prod_{p\le2k}p\) by the Chinese remainder theorem. Here \(z>2k\) eventually and \(M\le4^{4k}\le H_0^{1/4}\) by bounding the product on each dyadic prime interval by a central binomial coefficient. On any class modulo \(M\) the larger primes contribute at most \(\prod_{i\le r} f(|h-h_i|)\), where \(f(n)=\prod_{p\mid n,\ p>2k}(1-1/p)^{-1}\) for positive \(n\). For \(r>0\) take the arithmetic mean of the \(r\)-th powers to bound the product. Expand \(f(n)^r=\sum_{d\mid n}a_d\) with squarefree support on primes above \(2k\), \(0\le a_p=(1-1/p)^{-r}-1\ll k/p\). Summing for a fixed \(i\) in this class, excluding \(h=h_i\), gives at most
+\[
+ \sum_{d\le H_0}a_d(H_0/(Md)+1)
+ \ \le\ (H_0/M)\exp(O(k\sum_{j>2k}j^{-2}))
+       +\sqrt{H_0}\exp(O(k\sum_{j>2k}j^{-3/2}))
+ \ \ll H_0/M.
+\]
+For the second term use \(1\le\sqrt{H_0/d}\). This bound is uniform in the prefix. Summing with the small-prime ratios costs \(O(H_0)\), also immediate for \(r=0\). Induction proves \eqref{row:old6} and thus \eqref{row:old4}. In particular the constant is uniform in the indicated range of $k$.
+
+\subsection{The signed explicit formula}\label{widthsigned}
+
+I now use the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthBridge.lean\#L58}{sharp interval theorem} with its existing testing input, as in \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthCuts.lean\#L75}{Peak.good}, and the ordinary analytic theory of fixed completed Dedekind zeta functions.
+
+Write \(a_F\) for the coefficients of \((\mathbb Q-(t/\deg(k))k)/(D(1-t/\deg(k)))\) for Liu, or \((\mathbb Q+E_2-M_3)/6\) with the quadratic and cubic subfields for three-cycles. At unramified \(p\) the coefficients of \(\log p\) at \(p^l\) in \(\sum_F-a_F\zeta'_F/\zeta_F\) are nonnegative class weights of \(\mathrm{Frob}_p^l\). The coefficient at $l=1$ times \((1-1/p)\log p/p\) is \(w(p)\). The bad-prime power coefficients are nonnegative by the residue degree bound for Liu and by the inertia coset average for three-cycles. The pole coefficient is \(1/D\).
+
+On every \([v,u)\) far enough out, the ordinary first-prime discrepancy in log coordinates is \(O(v^{A_0} e^{-v/2})\) for a fixed exponent $A_0$ by the sharp interval theorem. Multiply the discrepancy measure by \(e^{-(s-1)x}\) and integrate by parts on each unit interval. Local uniform convergence continues the first-prime series minus its pole holomorphically to \(\Re s>1/2\). Higher powers converge absolutely there. Hence the signed orders \(\sum_F a_F\operatorname{ord}_\rho\zeta_F\) vanish to the right of the line, and by reflection to its left in the open strip. This uses the full exponent in the interval theorem. A weaker exponent at one fixed \(J\) need not give this endpoint. Only the sum of the signed orders enters.
+
+\subsubsection*{A square estimate independent of the number of components}
+
+Put \(h=B-\log u\) and \(y=\log(up/X)+B\). Then \(0\le h,y\le2B\) for visible primes and \(\log p=\log Z+h+y\). Let \(R_a(h)\) be the response restricted to \(y\ge a\), for \(a\ge0\). For every \(j\ge0\) I obtain
+\begin{equation}\label{row:old7}
+ \int_{[j,j+1]\cap[0,2B]} [R_a(h)-W/D]_+^2\,dh
+       \ll \frac{B^2}{Z e^{j+a}}.
+\end{equation}
+
+Take \(\delta=(4bm^{100})^{-1}\). Convolve the indicator of \((B+\log L)\cap[a-\delta,\infty)\) with a fixed smooth nonnegative probability bump rescaled to \([-\delta,\delta]\), giving \(V\). It is between zero and one, supported above \(a-2\delta\), with integral at most \(W\). It equals one on the needed core points since a log move of size \(\delta\) costs at most \(2b\delta\) physically, inside the buffer. Its derivative is \(O(1/\delta)\) independently of the number of pieces.
+
+In \href{https://hexagonmath.org/pdf/2612.10291v1\#page=51}{Lee (60) and (61)} use \(e^{-x/2}V(x-\log Z-h)\), summed with the field coefficients, as in the signed comparison. The test vanishes near zero. The pole at one contributes at most \(W/D\), while the other pole and gamma terms are \(O((Ze^{h+a})^{-1})\). The prime-power side dominates \(R_a(h)\) by positivity and the tilt. The absolute zero error is
+\[
+ (Ze^{h+a})^{-1/2}
+ \left|\sum_{\gamma} m_\gamma\,\widehat f(\gamma)
+                 e^{i\gamma(\log Z+h+a)}\right|,
+ \quad f(v)=e^{-v/2}V(a+v),\qquad
+ \widehat f(\xi)=\int f(v)e^{i\xi v}\,dv,
+\]
+where \(m_\gamma\) is the signed order at \(1/2+i\gamma\). Each unit frequency interval \(I_r=[r,r+1)\) has \(\sum_{\gamma\in I_r}|m_\gamma|\ll\log(2+|r|)\). For each field this follows by taking the real part of the logarithmic derivative of the order-one entire completed function after pole removal at \(2+ir\). The Hadamard terms \(\Re(2+ir-\rho)^{-1}\) are nonnegative and bounded below on that interval. The constant regularizing terms have summable real parts. Stirling and the absolutely convergent Euler derivative give the stated bound.
+
+Majorize a unit \(h\)-interval by a translated smooth compact bump. Its Fourier decay and Cauchy on the sequence of unit blocks bound the integral of the squared exponential sum by
+\[
+ C\sum_r \log^2(2+|r|)\sup_{I_r}|\widehat f|^2.
+\]
+Indeed the block kernel is \(O((1+|r-s|)^{-2})\). The unit interval Sobolev inequality and Plancherel give
+\[
+ \sum_r \big(1+\delta^2r^2\big)\sup_{I_r}|\widehat f|^2
+ \ll \|f\|_2^2+\|vf\|_2^2+
+        \delta^2(\|f'\|_2^2+\|(vf)'\|_2^2)\ll1.
+\]
+The last estimate uses \(v\ge-2\delta\), the exponential factor and the derivative bound. Since \(\log^2(2+|r|)\ll\log^2(2/\delta)(1+\delta^2r^2)\) and \(\log(2/\delta)=O_J(B)\), this proves \eqref{row:old7}. Neither zero spacing nor a prime-pair asymptotic enters.
+
+\subsubsection*{Combining the bounds}
+
+Use one \(h\)-interval \([j,j+c]\) in the reflected log band. Set \(Y_1=B/c,\ Y_2=B^2/c\).
+
+\begin{enumerate}
+\item Below \(Y_1\) use \eqref{row:old2}, costing at most \([U+\log B]_+/D+O(\epsilon_b)\).
+\item Between \(Y_1\) and \(Y_2\), \eqref{row:old3} encounters only \(O(1+\log B)\) dyadic slabs and each active one has \(cx\gg B\). Use \eqref{row:old4} with \(k=\lceil\log\log B\rceil\), admissible eventually since \(B\gg e^{100k}\). Hölder gives \(O(1+\log\log B)\).
+\item Above \(Y_2\), a visible prime has \(y\ge a=\max(0,\log(Y_2/Z)-j-1)\). By \eqref{row:old7} and Cauchy the average is at most \(W/D+O(B/\sqrt{cZe^{j+a}})=O(1)\). This also covers \(Y_2<Z\).
+\end{enumerate}
+
+All three statements bound the same average. The global ceiling now gives \eqref{row:old1}. For fixed \(0<\alpha\le2\), sustaining \(\alpha B/D\) requires
+\[
+ c\ \le\ Z^{-1}e^{-\alpha B}\, B\,(\log B)^{O(1)}.
+\]
+For \(0<\alpha<2\) the all-shell lower bound suffices when \(c\le C_\alpha B e^{-\alpha B}/Z\) for small enough fixed \(C_\alpha>0\). At \(\alpha=2\) this sufficiency allows a bounded additive loss. For \(c=b^{-s}\) with fixed feasible exponent the limiting coefficient of \(B/D\) is \(\min(2,[s-2J-98]_+)\).
+
+\subsection{The exceptional set at the price threshold}\label{pricewidth}
+
+The additive errors in \eqref{row:old1} exceed \(b/m\). Instead set \(a=0\) in \eqref{row:old7} and sum over integer \(j\). For any fixed regular core and \(F>0\),
+\begin{equation}\label{row:old8}
+ \big|\{v\in[-B,B]\mid R(e^v)\ge W/D+F/m\}\big|
+       \ll \frac{B^2}{b^{98}F^2}.
+\end{equation}
+Restricting to \(v\le B-H_0\) gains a further \(O(e^{-H_0})\) for \(H_0\ge0\). Thus \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Scale.lean\#L52}{BandExcess} forces
+\[
+ c\lceil cJB\rceil\ \le\ |\log H|\ \ll\ B^2 b^{-100}.
+\]
+This controls the entire union even if \(c\) is arbitrarily tiny. The estimate using only \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthArea.lean\#L51}{Good.average} gives each individual component width at most \((d/D)W b^{-49}\), or \(O(B^{A_0} b^{-50})\) with the unreduced sharp numerator. The latter comes from a first moment, whereas \eqref{row:old8} uses a second moment. Neither asserts realizability at the necessary width.
+
+For a fixed finite family of these rows the exceptional lengths add, so the same dilation outside their union works for every row. At \(F\asymp\log m\) the bound is \(O(b^{-98})\). There is no assertion here for all individual noncentral directions by a signed Dedekind formula.
+
+For the comparison with prices, assume \(q=Q.q\) for a digit prime \(Q\) of \(K\) as required in the pricing argument. \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/StripHorizon.lean\#L34}{moving\_digits} fixes \(C,L_*\) before the depth \(k\) and supplies the price floor \(k\log q/100-L_*\). For a plan of width \(R\ge1\) and fee \(p\), \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/StripHorizon.lean\#L90}{measured} asks for \(p<k\log q/100-L_*\) and a ceiling \(A>d(\mathrm{Thin.overhead}(Q,k)+R)\). It bounds the log volume at threshold \(((6C+10)\log m-2)/m\) above the directional baseline, and hence at \(b/m\) eventually. The \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/StripHorizon.lean\#L128}{swept plan} leaves \(R\ge1\) free. Its \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/OrbStripLaw.lean\#L23}{physical length} is \(2d\) at slope step one, giving normalized increment \(2\). Its \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-reinforce28/OrbLogFee.lean\#L19}{price} is \(\mathrm{Sweep.amount}(d,1,2,R)\), a convergent sum of payments \(4e^{1-R-2j}(1+e^{-j})(2d+\log(16/(1-e^{-1}))+j)/8\) over \(j\ge0\). With \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/OrbFixedWidth.lean\#L60}{digit overhead} \(kW/d+Q.C\), the area ceiling must exceed \(kW+d(Q.C+R)\). A common dip with logarithmic slack can absorb the factor \(d/D\) under mixing as in the intrinsic comparison. The sharp interval input uses \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/bf12ff6c01296195b888524af7e7e28a5e844ad5/verification/liu-cylinder/research/prime-orb/orb-arithmetic27/WidthChebotarev.lean\#L22}{tests from the fixed-width receiver}, a separate implementation from the swept plan. Thus \eqref{row:old7} and \eqref{row:old8} depend on the tests used in that interval theorem. I use neither estimate to establish those tests.
