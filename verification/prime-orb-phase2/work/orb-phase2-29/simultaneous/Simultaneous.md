@@ -337,8 +337,8 @@ order \(P\) modulo \(P\). This auxiliary choice changes no table.
 Choose \(x\) with \(\sum_j w_{jx}<1\). For each \(g_j=0\) the selected
 entry is zero. Put
 \[
- m=\operatorname{lcm}_{g_j>0}\frac{g_j}{\gcd(g_j,|d_{jx}|)}
- \quad(\operatorname{lcm}\varnothing=1).
+ m=\mathop{\mathrm{lcm}}\nolimits_{g_j>0}\frac{g_j}{\gcd(g_j,|d_{jx}|)}
+ \quad(\mathop{\mathrm{lcm}}\nolimits\varnothing=1).
 \]
 Then \(m<B\) by bounding the lcm by the product. The checked proof
 uses the product directly. Put \(m\) at the chosen

@@ -48,7 +48,7 @@ Suppose one completed zero has $|H(z_\rho)|>1$ and strictly exceeds all the othe
 
 $$
  \frac{F_N(t,1/2)}{F_N(t,0)}=e^{z_\rho/2}+O(r_1^N),\qquad
- \rho=\frac12+it+2\operatorname{Log}\frac{F_N(t,1/2)}{F_N(t,0)}
+ \rho=\frac12+it+2\mathop{\mathrm{Log}}\nolimits\frac{F_N(t,1/2)}{F_N(t,0)}
                 +O(r_1^N)                                               \tag{3}
 $$
 
@@ -99,7 +99,7 @@ For squares let $g=w_N(\cdot-1/2)-w_N$. By the Fourier transform and the same Ga
 
 $$
  \|g\|_2^2+\|g'\|_2^2\ll
- \int (1+t^2)\min(1,t^2)|\operatorname{sinc}(t/2)|^{2N}dt
+ \int (1+t^2)\min(1,t^2)|\mathop{\mathrm{sinc}}\nolimits(t/2)|^{2N}dt
  \ll N^{-3/2}.
 $$
 

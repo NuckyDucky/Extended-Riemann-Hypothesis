@@ -1,9 +1,9 @@
 # Integer tests from bounded matrix coefficients
 
-The following statement is for one signed list. Write \(w>0\), let \(t_\ell\) be a binary list of legal terms, put \(g_\ell=\operatorname{read}(t_\ell)\), and let \(X\) be the crossed target. Let \(I\) be a finite set and \(J\) any set. Take one common integral array
+The following statement is for one signed list. Write \(w>0\), let \(t_\ell\) be a binary list of legal terms, put \(g_\ell=\mathop{\mathrm{read}}\nolimits(t_\ell)\), and let \(X\) be the crossed target. Let \(I\) be a finite set and \(J\) any set. Take one common integral array
 \[
  A_{ijq},\qquad |A_{ijq}|\le 2^{Ew},\qquad
- \Psi(x)_{ij}=\sum_{q\in\operatorname{Quad}(w)} A_{ijq} x_q .
+ \Psi(x)_{ij}=\sum_{q\in\mathop{\mathrm{Quad}}\nolimits(w)} A_{ijq} x_q .
 \]
 Define \(R\) to be the rational rank of \(\Psi(X)\), and \(\rho\) the rational rank of the vertically stacked matrices \(\Psi(g_\ell)\). Ranks are dimensions of spans of columns. They are finite even when \(J\) is infinite.
 

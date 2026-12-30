@@ -18,10 +18,10 @@ Each \(Z_i\) vanishes with probability at most \(C/m^2\). The [Fourier argument]
 
 ## Matrix consequence
 
-Let \(P\) be any polynomial matrix of degree at most \(d\), including inhomogeneous matrices, and \(R=\operatorname{rank}P(X)>0\). Restrict once to \(R\) independent columns at \(X\). Choose a positive integer \(L\) with \(dL\le a\). On independent draws, let \(\rho_r\) be the restricted vertical stack rank of the actual matrices \(P(Y_i)\). Then
+Let \(P\) be any polynomial matrix of degree at most \(d\), including inhomogeneous matrices, and \(R=\mathop{\mathrm{rank}}\nolimits P(X)>0\). Restrict once to \(R\) independent columns at \(X\). Choose a positive integer \(L\) with \(dL\le a\). On independent draws, let \(\rho_r\) be the restricted vertical stack rank of the actual matrices \(P(Y_i)\). Then
 \[
  \rho_r\ \text{stochastically dominates}\
- \min\!\left(R,L\,\operatorname{Bin}(r,1-q_{dL})\right).
+ \min\!\left(R,L\,\mathop{\mathrm{Bin}}\nolimits(r,1-q_{dL})\right).
 \]
 In fact restrict the next test further to the current kernel. Its target is injective there. Choose a minor of size the smaller of \(L\) and the remaining dimension, nonzero at \(X\). Its determinant is a nonzero polynomial of degree at most \(dL\), so conditionally the stack gains at least that size with probability at least \(1-q_{dL}\). Count a full space as a success from then on. Iterating conditional probability, or thinning the successes by fresh independent uniforms, proves the bound.
 

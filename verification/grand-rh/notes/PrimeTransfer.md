@@ -7,8 +7,8 @@ I use the spline, H, pole subtraction and Cauchy norm of [Energy](Energy.md), wi
 For ranks 1 through 4, put
 
 $$
- c_\lambda=\operatorname{poleord}_{1+2i\lambda}L(s,\pi\times\pi)
-         -2\operatorname{poleord}_{1+2i\lambda}L(s,\wedge^2\pi).
+ c_\lambda=\mathop{\mathrm{poleord}}\nolimits_{1+2i\lambda}L(s,\pi\times\pi)
+         -2\mathop{\mathrm{poleord}}\nolimits_{1+2i\lambda}L(s,\wedge^2\pi).
 $$
 
 Use positive pole orders, zero at regular points, and the trivial product 1 for the exterior square in rank one. I define the exterior L-function by the product of the transferred standard factors. Agreement of local factors away from finitely many places suffices. Only finitely many terms occur. Then

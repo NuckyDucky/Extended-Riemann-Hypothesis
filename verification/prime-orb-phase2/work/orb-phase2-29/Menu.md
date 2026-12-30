@@ -82,7 +82,7 @@ Average this estimate over the pairs in \(E_j\). Given that \(j\) is hit, the ch
 
 ### A single distribution on marks
 
-In the original coordinates sample the two uniform sets conditional on \(\operatorname{supp}(x-y)\) meeting the standard target in exactly one cell. The event has positive probability and probability at most \(2k/n^2\) by a union bound. Its definition uses only \(n,r,k\) and the target. Negate the mark if needed to make its target reading \(+1\). The preceding estimate says that after uniform relabeling of sites three and four, except on an \(O(1/n)\) fraction of relabelings, this one distribution produces a separator with probability at least \(\mu/(32k)\). This follows by transporting the uniform sets through the relabeling, including their conditioning event.
+In the original coordinates sample the two uniform sets conditional on \(\mathop{\mathrm{supp}}\nolimits(x-y)\) meeting the standard target in exactly one cell. The event has positive probability and probability at most \(2k/n^2\) by a union bound. Its definition uses only \(n,r,k\) and the target. Negate the mark if needed to make its target reading \(+1\). The preceding estimate says that after uniform relabeling of sites three and four, except on an \(O(1/n)\) fraction of relabelings, this one distribution produces a separator with probability at least \(\mu/(32k)\). This follows by transporting the uniform sets through the relabeling, including their conditioning event.
 
 If the original list law is invariant under these relabelings and its energy bound fails with probability \(\eta\), drawing \(M\) independent such marks and averaging fixes one deterministic menu with failure probability at most
 \[

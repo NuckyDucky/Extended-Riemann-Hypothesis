@@ -22,7 +22,7 @@ Write \(F\) for the swap and take Schmidt decompositions
  K=\sum_i s_i A_i\otimes C_i,\qquad
  L=\sum_j t_j B_j\otimes D_j.
 \]
-Each of the four matrix families is separately orthonormal for \(\operatorname{Tr}(X^*Y)\). The weights are strictly positive reals. The tensor
+Each of the four matrix families is separately orthonormal for \(\mathop{\mathrm{Tr}}\nolimits(X^*Y)\). The weights are strictly positive reals. The tensor
 \(\sum_{ij}s_it_j A_iB_j\otimes C_iD_j=F\)
 has rank \(n^2\) in the displayed two factors, as is seen from matrix units. Both lists have length \(n\), and both product families are bases. In particular every \(A_iB_j\ne0\).
 
@@ -39,8 +39,8 @@ and the same for \(C\), \(B\) and \(D\) with their own weights. Thus each of the
 \]
 Here \(\|\cdot\|_2\) is the Hilbert–Schmidt norm. For instance in the first sum, sum over \(i\) using \(nI\), then use the \(n\) unit vectors \(B_j\). In the third sum, sum over \(j\) first using \(\sum t_j^2B_jB_j^*=nI\).
 
-Since \(\operatorname{Tr}(F^*KL)=n^2\), the mixed term
-\(\sum s_it_j\operatorname{Tr}(A_iB_jC_iD_j)\)
+Since \(\mathop{\mathrm{Tr}}\nolimits(F^*KL)=n^2\), the mixed term
+\(\sum s_it_j\mathop{\mathrm{Tr}}\nolimits(A_iB_jC_iD_j)\)
 is \(n^2\). Subtraction makes the sum of squared differences vanish for either assignment of weights. Consequently
 \[
  s_i A_iB_j=t_j D_j^* C_i^*,\qquad
@@ -53,7 +53,7 @@ All products are nonzero, so all weights agree. The squared norm of \(K\) is \(n
 
 ## Two commuting matrix algebras
 
-Let \(E,G\subseteq\operatorname{End}(V_1)\) be the unital algebras generated respectively by \(A_i A_l^*\) and \(D_j^*D_m\). The identities imply
+Let \(E,G\subseteq\mathop{\mathrm{End}}\nolimits(V_1)\) be the unital algebras generated respectively by \(A_i A_l^*\) and \(D_j^*D_m\). The identities imply
 \[
  A_i A_l^* D_j^* D_m
  = A_i B_j C_l D_m
@@ -70,7 +70,7 @@ The inclusion follows by commuting with the matrix units and equality follows by
 
 For a short dimension proof, take \(X\in E\) of Hilbert–Schmidt norm one. Orthonormality of the \(A_l\) and the flat weights give
 \[
- \sum_{i,l}|\operatorname{Tr}(X^* A_i A_l^*)|^2
+ \sum_{i,l}|\mathop{\mathrm{Tr}}\nolimits(X^* A_i A_l^*)|^2
  \le \sum_i\|X^* A_i\|_2^2 =1 .
 \]
 Summing over an orthonormal basis of \(E\) gives \(r^2\ge \sum_{il}\|A_i A_l^*\|_2^2=n\).

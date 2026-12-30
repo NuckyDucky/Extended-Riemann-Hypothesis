@@ -137,10 +137,10 @@ Choose a smaller closed interval of positive length with one maximizing zero, co
 
 ## What happens on the line
 
-Assume RH. For one ordinate put $r=\gamma-t$. Its squared modulus is $|\operatorname{sinc}(ar)|^{2N}$, where $\operatorname{sinc}(s)=\sin s/s$. Near zero its logarithm is $-Na^2r^2/3+O(Nr^4)$. After $r=u/\sqrt N$, dominated convergence gives
+Assume RH. For one ordinate put $r=\gamma-t$. Its squared modulus is $|\mathop{\mathrm{sinc}}\nolimits(ar)|^{2N}$, where $\mathop{\mathrm{sinc}}\nolimits(s)=\sin s/s$. Near zero its logarithm is $-Na^2r^2/3+O(Nr^4)$. After $r=u/\sqrt N$, dominated convergence gives
 
 $$
- \sqrt N\int_\mathbb R\frac{|\operatorname{sinc}(a(\gamma-t))|^{2N}}{\pi(1+t^2)}dt
+ \sqrt N\int_\mathbb R\frac{|\mathop{\mathrm{sinc}}\nolimits(a(\gamma-t))|^{2N}}{\pi(1+t^2)}dt
        \longrightarrow \frac{\sqrt{3/\pi}}{a(1+\gamma^2)}.
 $$
 
@@ -159,11 +159,11 @@ $$
  C_{a,L}\sum_{|\gamma|>T}\frac{m_\gamma\log(3+|\gamma|)}{1+\gamma^2},
 $$
 
-because $\int(1+|r|)^4\log(3+|r|)|\operatorname{sinc}(ar)|^{2N}dr\ll_a N^{-1/2}$ by the same local Gaussian argument. The displayed series tends to zero by unit-interval counting. Use the triangle inequality on the scaled norm $N^{1/4}\|\cdot\|_C$ and then let T increase. This proves (3), including arbitrarily close distinct zeros.
+because $\int(1+|r|)^4\log(3+|r|)|\mathop{\mathrm{sinc}}\nolimits(ar)|^{2N}dr\ll_a N^{-1/2}$ by the same local Gaussian argument. The displayed series tends to zero by unit-interval counting. Use the triangle inequality on the scaled norm $N^{1/4}\|\cdot\|_C$ and then let T increase. This proves (3), including arbitrarily close distinct zeros.
 
 ## The central correction for the paired Δ primes
 
-Write $L_j(s)=L(s,\operatorname{Sym}^j\Delta)$ in unitary normalization. I use the automorphy and normalization in [Tower](Tower.md). Take $L=L_1L_3$ and use the unitary local roots $\alpha_p,\alpha_p^{-1}$. At the exponent m put $t=\alpha_p^m+\alpha_p^{-m}$. The standard and symmetric cube traces sum to the following polynomial. For the word notation I take $E_{--+}=3t+(t^3-2t)$ and $E_{+++}=t+2(t^3-2t)$. Thus
+Write $L_j(s)=L(s,\mathop{\mathrm{Sym}}\nolimits^j\Delta)$ in unitary normalization. I use the automorphy and normalization in [Tower](Tower.md). Take $L=L_1L_3$ and use the unitary local roots $\alpha_p,\alpha_p^{-1}$. At the exponent m put $t=\alpha_p^m+\alpha_p^{-m}$. The standard and symmetric cube traces sum to the following polynomial. For the word notation I take $E_{--+}=3t+(t^3-2t)$ and $E_{+++}=t+2(t^3-2t)$. Thus
 
 $$
  (E_{--+}+2E_{+++})/5=t^3-t=R_{p,m}.

@@ -51,7 +51,7 @@ This also bounds positive-part differences. After multiplying by \(H\), a mesh s
 
 **3. Two offsets suffice.** Under the uniform pair \((a,b)\), each chosen entry is uniform in its own block. For any two distinct blocks \(i,k\), the prescribed positions \(j,l\) occur for exactly one pair, since the equation \(a(i-k)=j-l\bmod q\) has a unique solution. Thus the centered block contributions are pairwise orthogonal. The list has mean \(\mu\) and
 \[
-\operatorname{Var}Z\le q^{-2}\sum_i\mathbb E b_{i,(ai+b)\bmod q}^2
+\mathop{\mathrm{Var}}\nolimits Z\le q^{-2}\sum_i\mathbb E b_{i,(ai+b)\bmod q}^2
 \le M\mu/q\le2(1+\mu)^{3/2}.
 \]
 Only this second-moment calculation uses the auxiliary uniform choice. The original signal remains fixed.

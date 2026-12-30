@@ -43,7 +43,7 @@ The first mark selects the diagonal input \((00,00)\), the second \((01,01)\). T
 
 [Array](PrimeOrbQuaternionArray29.lean) reads the same two blocks on different inputs. The scalar `ray` is the \(\mathbf i\) component of the fourth swap. For \(g(x,y)=\sum_z L_z(x)R_z(y)\),
 \[
- \sum_{a,z}\operatorname{ray}(u_a,L_z,v_a,R_z)
+ \sum_{a,z}\mathop{\mathrm{ray}}\nolimits(u_a,L_z,v_a,R_z)
  =4s\langle f,g\rangle,\qquad f(x,y)=\sum_a u_a(x)v_a(y).
 \]
 The sum is signed. Cancellation across \(a,z\) is allowed. The bound \(\sum_a\|u_a\|_\infty\|v_a\|_\infty\le2^{Cw}\) suffices. For actual terms the proof uses `CylinderShop.trace_split` with the two lower labels exchanged. The target uses coordinate vectors. Fixing the left marks to the coordinate vectors makes the right marks exactly the rows of \(f\). This gives `array_iff` with no change in the bound. The number of coordinates may still be large.

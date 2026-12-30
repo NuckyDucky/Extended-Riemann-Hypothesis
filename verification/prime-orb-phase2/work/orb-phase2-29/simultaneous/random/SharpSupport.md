@@ -9,7 +9,7 @@ This is a written probability argument for the model of [Normal](../../Normal.md
 
 * If \(\Lambda_s\to0\), with probability tending to one there is no success of size at most \(s\).
 * If \(\Lambda_s\to\infty\), with probability tending to one the number of successes at size \(s\) is \((1+o(1))\Lambda_s\). This remains true restricting to supports with exactly one signal coordinate and maximum multiplicity at most \(\lceil\log s\rceil\) at each site.
-* If \(\Lambda_s\to\lambda\in(0,\infty)\), the success count at size \(s\) converges to \(\operatorname{Poisson}(\lambda)\). With probability tending to one the minimum is \(s\) or \(s+1\), with respective limiting probabilities \(1-e^{-\lambda},e^{-\lambda}\).
+* If \(\Lambda_s\to\lambda\in(0,\infty)\), the success count at size \(s\) converges to \(\mathop{\mathrm{Poisson}}\nolimits(\lambda)\). With probability tending to one the minimum is \(s\) or \(s+1\), with respective limiting probabilities \(1-e^{-\lambda},e^{-\lambda}\).
 
 All logarithms are natural except where a base is specified. The conclusions concern random inputs. They give no universal separator construction.
 
@@ -47,7 +47,7 @@ Let \(X_i=L_i/(\sigma n)\) and let \(Z=\sum f_i X_i\), where \(\sum f_i^2=1\). W
 
 Condition on three faces. Write \(Z=\sum_\alpha A_\alpha M_\alpha\) in entries of the remaining face \(A\). Put \(V=(2/3)\sum M_\alpha^2\). Then \(\mathbb E V=1\) and \(\mathbb E\sum M_\alpha^4=O(1/n)\). For the latter claim, expand four copies with the full index of \(A\) equal throughout, and expand the other three faces by their even-block moment partitions. On each of the two edges of \(A\) only one internal label is free, compared with two in the leading moment. This costs \(1/(ab)\). On the other edges at most two labels are free. The external absolute sum is at most one by splitting all even blocks into pairs and iterating Cauchy–Schwarz as in [Normal](../../Normal.md). The finite weights in this fourth-order expansion are bounded.
 
-Conditional fourth moments give \(\mathbb E Z^4=3\mathbb E V^2+\kappa_4\mathbb E\sum M_\alpha^4\), where \(\kappa_4=2/3-3(2/3)^2\). Hence \(\operatorname{Var} V=O(1/a)\). Replacing the ternary entries of \(A\) with independent centered Gaussians of the same variance costs at most \(C u^4\mathbb E\sum M_\alpha^4\) in the characteristic function. This follows by telescoping the product of the conditional characteristic functions and using equality of the first three moments. The comparison function is \(\mathbb E e^{-u^2V/2}\). Taylor expansion in \(V\) at one costs at most \(u^4\operatorname{Var}(V)/8\), proving (1).
+Conditional fourth moments give \(\mathbb E Z^4=3\mathbb E V^2+\kappa_4\mathbb E\sum M_\alpha^4\), where \(\kappa_4=2/3-3(2/3)^2\). Hence \(\mathop{\mathrm{Var}}\nolimits V=O(1/a)\). Replacing the ternary entries of \(A\) with independent centered Gaussians of the same variance costs at most \(C u^4\mathbb E\sum M_\alpha^4\) in the characteristic function. This follows by telescoping the product of the conditional characteristic functions and using equality of the first three moments. The comparison function is \(\mathbb E e^{-u^2V/2}\). Taylor expansion in \(V\) at one costs at most \(u^4\mathop{\mathrm{Var}}\nolimits(V)/8\), proving (1).
 
 ## Lattice inversion with short coefficients
 

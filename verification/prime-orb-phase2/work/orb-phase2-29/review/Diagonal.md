@@ -7,13 +7,13 @@ Work over \(\mathbb Q\) with \(n=2^w\) and the crossed target \(X\). Write \(P\)
 
 **Written result.** For each fixed \(d\), among tests of positive target rank, the best possible universal bound on
 \[
- \frac{\operatorname{rank}P(X)}{\max_{Y\ \mathrm{legal}}\operatorname{rank}P(Y)}
+ \frac{\mathop{\mathrm{rank}}\nolimits P(X)}{\max_{Y\ \mathrm{legal}}\mathop{\mathrm{rank}}\nolimits P(Y)}
 \]
 is \(\Theta_d(B_d(w))\) as \(w\to\infty\). This concerns actual diagonal substitution \(P(Y)\). The upper bound holds even with the denominator replaced by the expected rank for a single law independent of \(P\) and \(d\). Take the balanced saturated split with probability \(1/2\), and otherwise choose one of the \(w+1\) saturated splits uniformly. On the chosen split every entry of every table is independent uniform ternary. The lower bound works pointwise and already uses coefficients of magnitude one.
 
 ## Upper bound by polarization and packing
 
-Let \(\Phi\) be the symmetric \(d\)-linear polarization of \(P\). Let \(R(j_1,\ldots,j_d)\) be its maximum rank over independent network arguments of saturated splits \((j_i,w-j_i)\), with arbitrary rational tables. Let \(M_j\) denote \(\mathbb E\operatorname{rank}P(Y)\) on saturated split \(j\) with uniform ternary tables. Use
+Let \(\Phi\) be the symmetric \(d\)-linear polarization of \(P\). Let \(R(j_1,\ldots,j_d)\) be its maximum rank over independent network arguments of saturated splits \((j_i,w-j_i)\), with arbitrary rational tables. Let \(M_j\) denote \(\mathbb E\mathop{\mathrm{rank}}\nolimits P(Y)\) on saturated split \(j\) with uniform ternary tables. Use
 \[
  h=\lceil\log_2 d\rceil,\qquad 2h\le w,\qquad h\le j\le w-h .
 \]
@@ -39,7 +39,7 @@ summands. Each summand is a smaller network, padded with zero entries if necessa
 
 At the balanced choice \(j=\lfloor w/2\rfloor\), put \(m=2^{j-h}\). The target \(X\) itself is a sum of \(T=n(n/m^2)\le 2\cdot 4^h n\) networks fitting the small slots. To see this, fix the common letter \(b=d'\) on the second diagonal and partition the alphabet of the other diagonal into blocks of size \(m^2\). Within one block transmit one digit of \(a\) along the path through \(b\), and the other digit along the path through \(d'\). Both paths have capacity \(m\). The far end checks equality with \(c\). These are zero-one local tables. Summing over the blocks and common letters gives \(X\). Symmetry and (1) imply
 \[
- \operatorname{rank}P(X)\le \binom{T+d-1}d 81^d M_j
+ \mathop{\mathrm{rank}}\nolimits P(X)\le \binom{T+d-1}d 81^d M_j
  \le T^d\,81^d M_j. \tag{2}
 \]
 The chosen input law pays at most a factor two for this \(M_j\). This bound also holds at odd degree but loses a factor of order \(n/(w+1)\) there.
@@ -48,7 +48,7 @@ The chosen input law pays at most a factor two for this \(M_j\). This bound also
 
 Let \(d=2k+1\). Use the uniform split rank law of [Menus](../simultaneous/matrix/Menus.md), costing \(2025(w+1)\), once in each of the \(d\) linear arguments. The arguments at this stage are independent. Thus
 \[
- \operatorname{rank}P(X)\le 2025^d
+ \mathop{\mathrm{rank}}\nolimits P(X)\le 2025^d
  \sum_{j_1,\ldots,j_d=0}^w R(j_1,\ldots,j_d).
 \]
 Let \(b\) be the median of a tuple and clamp it to \(j=\max(h,\min(b,w-h))\). The slicing exponent at \(t\) is

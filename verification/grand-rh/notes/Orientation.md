@@ -28,7 +28,7 @@ Adjoining a fresh pair increases $R$ by one. All the arguments below
 use the rank formula, so any realization by primes needs the indicated
 squarefree products and fresh pairs.
 
-Set $D=\operatorname{ord}_q(4)\ge2$, $B=4^D-1$, and
+Set $D=\mathop{\mathrm{ord}}\nolimits_q(4)\ge2$, $B=4^D-1$, and
 $Y(R)=(V_D(R)/B)\bmod q$. For $R=kD+s$ with $1\le s\le D$, the factor
 at $j=s$ is $4^s B\sum_{i=0}^{k-1}4^{Di}$. The division is exact,
 including when $q^2\mid B$. Modulo $q$ the other factors multiply to
@@ -40,7 +40,7 @@ $$
  C(R)=Y(R+D)-9^D Y(R)=2D\,9^{R+D-1}\pmod q .
 $$
 
-I keep $Y(R+D)$ visible. Put $o=\operatorname{ord}_q(9^D)$, and take
+I keep $Y(R+D)$ visible. Put $o=\mathop{\mathrm{ord}}\nolimits_q(9^D)$, and take
 $m=o,2o,\ldots,qo$. These $m$ run through every residue because
 $o\mid q-1$. Writing $u=2D\,9^{D-1}$, I get
 
@@ -121,7 +121,7 @@ They distinguish all $2q$ labels. Let $H$ be the hull of $S$, $f$ the
 final site, and
 
 $$
- \Delta w=w(H\vee\operatorname{seg} f)-w(H).
+ \Delta w=w(H\vee\mathop{\mathrm{seg}}\nolimits f)-w(H).
 $$
 
 I use one low signal $x$ with cell $H$ and destination $f$, and one

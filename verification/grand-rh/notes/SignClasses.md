@@ -18,7 +18,7 @@ $$
 These are the two exponent-one slots in [Signs.lean](../Signs.lean) at a repeated normalized address. In a prime-power application the exponent has already been absorbed in $z$. For a word $w=s_1\cdots s_n$, use
 
 $$
- W_w=Q_{s_1}\cdots Q_{s_n},\qquad L_w=\operatorname{tr}(W_w),
+ W_w=Q_{s_1}\cdots Q_{s_n},\qquad L_w=\mathop{\mathrm{tr}}\nolimits(W_w),
  \qquad E_w=-L_w-L_{-w}.
 $$
 
@@ -77,7 +77,7 @@ If $\tau(p)=0$, then $\alpha=\pm i$. At even m the factors coincide. At odd m $F
 
 ## 3. Why every choice of representatives gives a basis
 
-Fix $n\ge1$ and $j=\min(\# +,\# -)$. Work modulo 2 in the Laurent ring over $\mathbb Z[c]/2$. The matrix D becomes the outer product $(c,\bar c)^T(1,1)$. Both generators therefore have the same column factor. Multiplying rank-one matrices and taking the trace shows that $L_w$ reduces to the product of the individual traces, independent of order. With $a=\operatorname{tr} A,\ b=\operatorname{tr} F$ one has $a+b=t,\ ab=t^2-3$ by expansion. Consequently
+Fix $n\ge1$ and $j=\min(\# +,\# -)$. Work modulo 2 in the Laurent ring over $\mathbb Z[c]/2$. The matrix D becomes the outer product $(c,\bar c)^T(1,1)$. Both generators therefore have the same column factor. Multiplying rank-one matrices and taking the trace shows that $L_w$ reduces to the product of the individual traces, independent of order. With $a=\mathop{\mathrm{tr}}\nolimits A,\ b=\mathop{\mathrm{tr}}\nolimits F$ one has $a+b=t,\ ab=t^2-3$ by expansion. Consequently
 
 $$
  E_w\bmod2=(1+t^2)^j\,S_{n-2j}(t),\qquad S_\ell=a^\ell+b^\ell.
@@ -85,7 +85,7 @@ $$
 
 These are polynomial identities because the symmetric sums satisfy the two-root recurrence and substitution $t=z+z^{-1}$ is injective by highest Laurent exponent. At $t=1$ the reduced quadratic has roots 0 and 1, so $S_\ell(1)=1$ for $\ell>0$. For $n>2j$ the order of vanishing at $t=1$ is exactly $2j$. Distinct such orders give independent rows over $\mathbf F_2$ by looking at the least order in any proposed dependence.
 
-For odd n this accounts for all $\lfloor n/2\rfloor+1$ rows. For even $n=2q$, the balanced row is even coefficientwise since $S_0=2$. Divide just that row by 2. At $t=0$ one has $F=-A$ and every balanced product is $(-1)^q A^{2q}$. Therefore $E_{\rm balanced}(0)/2=(-1)^{q+1}\operatorname{tr}((A^2)^q)$. Here $\operatorname{tr}(A^2)=-1$ and $\det(A^2)=4$. The trace recurrence starts at $2,-1$ and continues by negating the last term and subtracting four times its predecessor. It stays odd at every positive index. All other rows vanish at 0 modulo 2 since there $a=b$. Evaluation at 0 thus separates the divided balanced row, completing the independence proof.
+For odd n this accounts for all $\lfloor n/2\rfloor+1$ rows. For even $n=2q$, the balanced row is even coefficientwise since $S_0=2$. Divide just that row by 2. At $t=0$ one has $F=-A$ and every balanced product is $(-1)^q A^{2q}$. Therefore $E_{\rm balanced}(0)/2=(-1)^{q+1}\mathop{\mathrm{tr}}\nolimits((A^2)^q)$. Here $\mathop{\mathrm{tr}}\nolimits(A^2)=-1$ and $\det(A^2)=4$. The trace recurrence starts at $2,-1$ and continues by negating the last term and subtracting four times its predecessor. It stays odd at every positive index. All other rows vanish at 0 modulo 2 since there $a=b$. Evaluation at 0 thus separates the divided balanced row, completing the independence proof.
 
 The dimension of the space with monomials $t^n,t^{n-2},\ldots$ is exactly the row count. The determinant is odd at odd lengths and has exactly one factor of 2 at even lengths. This remains true in the character basis by its unit triangular change of coordinates. In particular equal polynomials have the same minority count, since two differing counts could have been included in a single independent choice. Equality also forces equal length by the leading coefficient.
 

@@ -12,7 +12,7 @@ Let \(E\) be any additional set of erased entries of the four-site tensor. Assum
 \]
 Write \(Q=2^{(C+4)w}\) and \(W=2\cdot 2^{Cw}(n\,2^{w-1})^2\). Then \(Q=2k^2 W\). Outside \(E\), there is a matching \(M\) with \(2|M|>kN\) such that **at every matched entry, for every integer \(z\)**,
 \[
- \left|X(q)-\sum_j b_j\,\operatorname{read}(t_j)(q)-Qz\right|
+ \left|X(q)-\sum_j b_j\,\mathop{\mathrm{read}}\nolimits(t_j)(q)-Qz\right|
        >\frac1W=\frac{2k^2}{Q}.
 \]
 Here \(X\) is the crossed target. The two pair projections are each injective on \(M\). The usual inverse-modulus tolerance \(1/Q\) follows immediately. The assertion includes \(C=0\).

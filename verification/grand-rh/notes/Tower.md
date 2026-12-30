@@ -24,7 +24,7 @@ All inputs are finite. No zero ordinates or symmetric-power tables enter the def
 
 **Claim.** The following are equivalent.
 
-1. All the nontrivial zeros of $L(s,\operatorname{Sym}^j\Delta)$ lie on $\Re s=1/2$ in unitary normalization, for **every integer $j\ge1$**.
+1. All the nontrivial zeros of $L(s,\mathop{\mathrm{Sym}}\nolimits^j\Delta)$ lie on $\Re s=1/2$ in unitary normalization, for **every integer $j\ge1$**.
 2. There are arbitrarily large integers N for which $T_N\le1$.
 3. $T_N\to0$.
 
@@ -114,7 +114,7 @@ $$
 
 It dominates the absolute square contribution. The squared norm is at most $\iint e^{-|u-v|}\,d\mu(u)d\mu(v)$. In every unit interval the mass is $O(d\|w_N\|_\infty)$ because $\sum_{p\le x}\log p\ll x$. This last elementary bound follows by bounding the prime product on $(n,2n]$ by ${2n\choose n}\le4^n$ and summing over powers of two. Also $\mu(\mathbb R)\ll d$. Indeed the sum of interval suprema of a nonnegative absolutely continuous density is at most its integral plus the integral of its absolute derivative. The latter is at most two for this convolution, by writing the derivative as a difference of translates of $w_{N-1}$.
 
-Fourier inversion gives $\|w_N\|_\infty\ll N^{-1/2}$ by integration of $|\operatorname{sinc}(t/2)|^N$, using a Gaussian bound at zero and geometric decay away from it after retaining two powers for integrability. For each fixed u, sum over unit intervals in v with weight $e^{-|u-v|}$. The result is $O(d/\sqrt N)$. Integrating over u proves an upper bound $O(d^2/\sqrt N)$ on the **squared norm** of the square contribution. This uses no prime number theorem uniform in j.
+Fourier inversion gives $\|w_N\|_\infty\ll N^{-1/2}$ by integration of $|\mathop{\mathrm{sinc}}\nolimits(t/2)|^N$, using a Gaussian bound at zero and geometric decay away from it after retaining two powers for integrability. For each fixed u, sum over unit intervals in v with weight $e^{-|u-v|}$. The result is $O(d/\sqrt N)$. Integrating over u proves an upper bound $O(d^2/\sqrt N)$ on the **squared norm** of the square contribution. This uses no prime number theorem uniform in j.
 
 Consequently the prime-only energies obey
 

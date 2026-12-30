@@ -51,7 +51,7 @@ Off RH and with $T_k\to\infty$, every large block contains $\gg M/T_k$ readings 
 
 I use the identification with the weight-one cusp form $\eta(z)\eta(23z)$ in [Ng, Example 3.5.6](https://www.cs.uleth.ca/~nathanng/RESEARCH/phd.thesis.pdf#page=55). Its Mellin integral along the positive imaginary axis is strictly positive for real s. Indeed every factor of both eta products is positive there and cuspidality gives convergence at both ends. Thus $m_0=0$. I retain $m_0$ in the constants to show which term comes from the zeros.
 
-Write $\chi(g)=\#\operatorname{fix}(g)-1$ for the standard character of $S_3$. The discriminant is $-23$, and away from 23 the action of Frobenius on the three roots gives $\sigma_p=-\chi(g_p)$. A three-cycle C contributes 1, a transposition T contributes 0, and a completely split prime S contributes $-2$. I call C and S the eligible classes. I use the entire order-one completion, reflection and local zero count of the [explicit formula](Energy.md). Here the completion is proportional to $23^{s/2}(2\pi)^{-s}\Gamma(s)L(s)$, and the finite place traces of powers are bounded by 2 because the representation has finite image.
+Write $\chi(g)=\#\mathop{\mathrm{fix}}\nolimits(g)-1$ for the standard character of $S_3$. The discriminant is $-23$, and away from 23 the action of Frobenius on the three roots gives $\sigma_p=-\chi(g_p)$. A three-cycle C contributes 1, a transposition T contributes 0, and a completely split prime S contributes $-2$. I call C and S the eligible classes. I use the entire order-one completion, reflection and local zero count of the [explicit formula](Energy.md). Here the completion is proportional to $23^{s/2}(2\pi)^{-s}\Gamma(s)L(s)$, and the finite place traces of powers are bounded by 2 because the representation has finite image.
 
 Set $H(z)=e^z\sinh(az)/(az)$, with value 1 at zero. For $M\le N<2M$, every fixed $A,B>0$ and $|t|\le M^B$, I obtain
 $$
@@ -68,8 +68,8 @@ A possible fixed exceptional zero is strictly below one and is absorbed in this 
 On cubic RH group distinct ordinates and include zero even when absent. Set $d_0=m_0+1/2$, $d_\gamma=m_\gamma$ otherwise. I get
 $$
  D_N(t)=\sum_\gamma d_\gamma e^{iN(\gamma-t)}
-           \operatorname{sinc}(a(\gamma-t))^N+O_{A,B}(M^{-A}),
- \qquad \operatorname{sinc}(v)=\sin(v)/v,\quad \operatorname{sinc}(0)=1. \tag{4}
+           \mathop{\mathrm{sinc}}\nolimits(a(\gamma-t))^N+O_{A,B}(M^{-A}),
+ \qquad \mathop{\mathrm{sinc}}\nolimits(v)=\sin(v)/v,\quad \mathop{\mathrm{sinc}}\nolimits(0)=1. \tag{4}
 $$
 In particular $|D_N(t)|\ll\log(3+|t|)$ by the unit count, retaining two powers of sinc for summation. Off RH, reflection gives some zero with real part greater than $1/2$. Its profile has modulus greater than one near its ordinate. On compact intervals only finitely many profiles can compete above one. Their squared moduli are real analytic and distinct for distinct zeros, since each has a unique maximum at its ordinate and H is strictly increasing on the real axis. Shrinking to a closed interval of positive length away from the finitely many competing ties gives a uniform strict ratio to all other profiles. Retain two powers for the infinitely many small terms. The winner contributes with its full multiplicity, so $|D_N(t)|\gg r^N$ there for some $r>1$ at every sufficiently late N. The bounded square correction cannot remove it.
 
@@ -94,7 +94,7 @@ $$
  \sqrt N\,w_N(N+\sqrt N x)=\phi_a(x)+o(1)
  \quad\hbox{uniformly in real }x,\qquad \|w'_N\|_\infty=O_a(N^{-1}).
 $$
-Indeed the rescaled centered Fourier transform is $\operatorname{sinc}(a\xi/\sqrt N)^N$ with $\operatorname{sinc}(v)=\sin(v)/v$. For $|\xi|\le\sqrt N/a$ a Gaussian majorant and Taylor expansion give convergence in $L^1$ to $e^{-a^2\xi^2/6}$. The tail is exponentially small after reserving four powers for integration, including for the integral with one factor $|\xi|$. Fourier inversion and differentiation give the two estimates. In particular $w_N'/w_N=O_{a,C}(N^{-1/2})$ on $|y-N|\le C\sqrt N$ for each fixed C. Since y on the support is $O_a(N)$, the maximum of $yw_N(y)/\sqrt N$ tends to $\phi_a(0)$ by bounding the tails first. Also $\|w_N+yw_N'\|_\infty=O_a(1)$. Hence uniformly in **all** real t,
+Indeed the rescaled centered Fourier transform is $\mathop{\mathrm{sinc}}\nolimits(a\xi/\sqrt N)^N$ with $\mathop{\mathrm{sinc}}\nolimits(v)=\sin(v)/v$. For $|\xi|\le\sqrt N/a$ a Gaussian majorant and Taylor expansion give convergence in $L^1$ to $e^{-a^2\xi^2/6}$. The tail is exponentially small after reserving four powers for integration, including for the integral with one factor $|\xi|$. Fourier inversion and differentiation give the two estimates. In particular $w_N'/w_N=O_{a,C}(N^{-1/2})$ on $|y-N|\le C\sqrt N$ for each fixed C. Since y on the support is $O_a(N)$, the maximum of $yw_N(y)/\sqrt N$ tends to $\phi_a(0)$ by bounding the tails first. Also $\|w_N+yw_N'\|_\infty=O_a(1)$. Hence uniformly in **all** real t,
 $$
  L_N(t)=(1+o(1))\,\phi_a(0)\sqrt N\,|1/2+it| .                          \tag{5}
 $$
@@ -126,9 +126,9 @@ They are separated by at least $2\delta_N/|t_N|$, far more than the chord length
 
 **Within the central frequency.** For $|t_N|<N^{-1/2}$ the expansion (4) gives
 $$
- D_N(t_N)=d_0 e^{-it_N N}\operatorname{sinc}(a t_N)^N+O_A(N^{-A}).
+ D_N(t_N)=d_0 e^{-it_N N}\mathop{\mathrm{sinc}}\nolimits(a t_N)^N+O_A(N^{-A}).
 $$
-There is a fixed gap to noncentral ordinates near zero and their tail is exponentially small by the unit count. The real main amplitude is bounded below since $d_0\ge1/2$ and $\operatorname{sinc}(a t_N)^N$ stays bounded away from zero. The prescribed lower bound on $|t_N|$ is polynomial. Thus the argument error is $o(|t_N|)$. At the two centers $N-5,N+5$, relative to $-t_N N$ the arguments of the negative derivative chords are
+There is a fixed gap to noncentral ordinates near zero and their tail is exponentially small by the unit count. The real main amplitude is bounded below since $d_0\ge1/2$ and $\mathop{\mathrm{sinc}}\nolimits(a t_N)^N$ stays bounded away from zero. The prescribed lower bound on $|t_N|$ is polynomial. Thus the argument error is $o(|t_N|)$. At the two centers $N-5,N+5$, relative to $-t_N N$ the arguments of the negative derivative chords are
 $$
  (2+5)t_N+o(|t_N|),\qquad (2-5)t_N+o(|t_N|),
 $$
@@ -163,7 +163,7 @@ for all sufficiently large N by (5) and the stated range. The retained triples n
 
 Integration by parts now gives $P_N\ge(c_N-\varepsilon_N)_+/L_N(t_N)$. On RH, the chord and rounding construction gives $P_N\ll c_N/L_N(t_N)$ throughout this sweep because even M implies $|t_N|\ge T_k/M$ and $T_k\le k^A$. The same upper bound holds for exact freely scaled real signs using at most four sites.
 
-For the lower bound use only the samples with $|t_N|\le R/\sqrt M$ for fixed R. The center is isolated. Its contribution has magnitude $d_0|\operatorname{sinc}(at_N)|^N$ up to an error smaller than any chosen power of M. Here $N/M\to3/2$ and the mesh of $v=\sqrt M t_N$ is $2T_k/\sqrt M$. Multiply by $T_k$, pass to the Riemann integral and then increase R. The resulting central contribution is
+For the lower bound use only the samples with $|t_N|\le R/\sqrt M$ for fixed R. The center is isolated. Its contribution has magnitude $d_0|\mathop{\mathrm{sinc}}\nolimits(at_N)|^N$ up to an error smaller than any chosen power of M. Here $N/M\to3/2$ and the mesh of $v=\sqrt M t_N$ is $2T_k/\sqrt M$. Multiply by $T_k$, pass to the Riemann integral and then increase R. The resulting central contribution is
 $$
  \frac{d_0}{2\sqrt{3/2}\,(\sqrt{3/(2\pi)}/a)(1/2)}
    \int_{\mathbb R}e^{-a^2 v^2/4}\,dv

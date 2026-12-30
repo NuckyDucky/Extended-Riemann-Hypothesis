@@ -9,7 +9,7 @@ See the [receiver construction](OrbDirect.lean), [actual 277/139 readout](OrbCyl
 Fix a finite Galois extension \(K/\mathbb Q\) of degree \(d\), a digit prime \(Q\) with \(q=Q.q\ge10^6\), and regular scale parameters. Write \(m=b^J=q^v\), \(X=m^2b^{100}\), \(L^\circ=s.\mathrm{core}\), \(H=s.H\). For \(g\) in the Galois group put
 
 \[
- w_g(p)=\left(\sum_{v\mid p,\ \mathrm{Frob}_v=g}\operatorname{weight}(v)\right)
+ w_g(p)=\left(\sum_{v\mid p,\ \mathrm{Frob}_v=g}\mathop{\mathrm{weight}}\nolimits(v)\right)
               \frac{(p-1)\log p}{p^2},\qquad
  W_g(x)=\sum_{p:\,xp\in L^\circ} w_g(p).
 \]

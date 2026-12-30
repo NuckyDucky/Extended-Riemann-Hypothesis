@@ -9,13 +9,13 @@ Fix \(w\ge12\), and choose the weights \(c_j\) from the proof of [Transfer](Tran
 
 Draw a signed network \(Y\) by choosing \(j\) with probability \(c_j/C\), taking saturated split \((j,w-j)\), then choosing every entry of all four local tables independently and uniformly in \(\{-1,0,1\}\). For every linear map \(\Psi\) from four-tensors over the rationals to finite rectangular matrices,
 \[
- \mathbb E\operatorname{rank}\Psi(Y)\ \ge\ K^{-1}\operatorname{rank}\Psi(X).
+ \mathbb E\mathop{\mathrm{rank}}\nolimits\Psi(Y)\ \ge\ K^{-1}\mathop{\mathrm{rank}}\nolimits\Psi(X).
 \]
-In fact, if \(R_j\) is the maximum rank on unrestricted networks at split \((j,w-j)\), the transfer proof gives \(\operatorname{rank}\Psi(X)\le\sum c_jR_j\). Each group at bin \(j\) packs into precisely this split, so no maximum over the other splits is needed. The [grid averaging argument](SignedRank.md) at that split gives conditional expected rank at least \(16R_j/81\). Summing yields the claim. Uniform \(j\) over all \(w+1\) choices is also possible with \(K=2025(w+1)\), from \(c_j\le400\). The same uniform bound for \(1\le w<12\) follows by using [SignedRank](SignedRank.md), charging each boundary pair or interior group separately to its own saturated split. A boundary charge pair is already at a saturated split, with at most four such pairs per split. There is at most one interior group per split and each costs at most \(198R_j\). Thus \(4\cdot49+198<400\) suffices at each split.
+In fact, if \(R_j\) is the maximum rank on unrestricted networks at split \((j,w-j)\), the transfer proof gives \(\mathop{\mathrm{rank}}\nolimits\Psi(X)\le\sum c_jR_j\). Each group at bin \(j\) packs into precisely this split, so no maximum over the other splits is needed. The [grid averaging argument](SignedRank.md) at that split gives conditional expected rank at least \(16R_j/81\). Summing yields the claim. Uniform \(j\) over all \(w+1\) choices is also possible with \(K=2025(w+1)\), from \(c_j\le400\). The same uniform bound for \(1\le w<12\) follows by using [SignedRank](SignedRank.md), charging each boundary pair or interior group separately to its own saturated split. A boundary charge pair is already at a saturated split, with at most four such pairs per split. There is at most one interior group per split and each costs at most \(198R_j\). Thus \(4\cdot49+198<400\) suffices at each split.
 
 ## Stacked rank
 
-For a fixed map let \(T=\operatorname{rank}\Psi(X)>0\). Restrict its columns **once** to \(T\) independent columns of \(\Psi(X)\). Write \(\rho_r\) for the rank of the vertical stack of the resulting matrices on \(r\) independent draws of \(Y\). Its common kernel \(V_r\) has dimension \(T-\rho_r\). The restriction to these columns ensures that this deficit stays nonnegative even if the original map has many redundant columns at the target.
+For a fixed map let \(T=\mathop{\mathrm{rank}}\nolimits\Psi(X)>0\). Restrict its columns **once** to \(T\) independent columns of \(\Psi(X)\). Write \(\rho_r\) for the rank of the vertical stack of the resulting matrices on \(r\) independent draws of \(Y\). Its common kernel \(V_r\) has dimension \(T-\rho_r\). The restriction to these columns ensures that this deficit stays nonnegative even if the original map has many redundant columns at the target.
 
 Conditional on the first \(r\) draws, apply the input law to the map restricted to any basis of \(V_r\). The restricted target is injective there. By rank-nullity, the next rank gain on the stack equals the rank on this subspace. Hence
 \[
@@ -24,12 +24,12 @@ Conditional on the first \(r\) draws, apply the input law to the map restricted 
 \]
 The full vertical stack \(A_r\) has rank at least \(\rho_r\). Its normalized positive deficit satisfies
 \[
- \mathbb E\left(1-\frac{\operatorname{rank}A_r}{T}\right)_+
+ \mathbb E\left(1-\frac{\mathop{\mathrm{rank}}\nolimits A_r}{T}\right)_+
  \le (1-1/K)^r .
 \]
 For every \(0\le\eta<1\), Markov's inequality proves
 \[
- \mathbb P\{\operatorname{rank}A_r\le\eta T\}
+ \mathbb P\{\mathop{\mathrm{rank}}\nolimits A_r\le\eta T\}
  \ \le\ \frac{(1-1/K)^r}{1-\eta}.
 \]
 
@@ -53,12 +53,12 @@ one signed list attains full rank on **all** of the chosen target bases at once.
 
 For the unreduced source, write \(B=\Psi(X)\), \(V_j=\ker A_j\), and
 \[
- e_j=\operatorname{rank}(B|_{V_j})
- =\operatorname{rank}\begin{bmatrix}A_j\\B\end{bmatrix}-\operatorname{rank}A_j .
+ e_j=\mathop{\mathrm{rank}}\nolimits(B|_{V_j})
+ =\mathop{\mathrm{rank}}\nolimits\begin{bmatrix}A_j\\B\end{bmatrix}-\mathop{\mathrm{rank}}\nolimits A_j .
 \]
-This excess need not equal the positive deficit in the earlier estimate. For example a target row \((1,0)\) and one reading row \((1,1)\) have excess one and deficit zero. Put \(c_j=\operatorname{rank}(A_j|_{\ker B})\), and let \(D\) be an upper bound for \(c_j\) on every list, for example the dimension of the common source minus \(T\). Rank-nullity gives
+This excess need not equal the positive deficit in the earlier estimate. For example a target row \((1,0)\) and one reading row \((1,1)\) have excess one and deficit zero. Put \(c_j=\mathop{\mathrm{rank}}\nolimits(A_j|_{\ker B})\), and let \(D\) be an upper bound for \(c_j\) on every list, for example the dimension of the common source minus \(T\). Rank-nullity gives
 \[
- \operatorname{rank}A_j=T-e_j+c_j .
+ \mathop{\mathrm{rank}}\nolimits A_j=T-e_j+c_j .
 \]
 The excess is nonincreasing and \(c_j\) is nondecreasing. Each step's expected rank gain is at least \(e_{j-1}/K\) by applying the input law on \(V_{j-1}\). Summing the expected gains and using the identity above yields
 \[

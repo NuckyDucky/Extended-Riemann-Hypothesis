@@ -3,7 +3,7 @@
 Private written argument. No Lean build. This verifies the proposed lifting, telescoping and flow proof. Let \(n=2^w\), \(X_{abcd}=\delta_{ac}\delta_{bd}\), and let \(\Psi\) be linear from the four-tensor space over an infinite field to arbitrary rectangular matrices. Let \(R\) be the maximum output rank over square-network contractions of four unrestricted tensors with alternating edge dimensions \(2^u,2^v\), for all \(u,v\ge0,\ u+v\le w\). Then
 
 \[
- \operatorname{rank}\Psi(X)\le\frac{169}{4}(2w+1)^2 R.
+ \mathop{\mathrm{rank}}\nolimits\Psi(X)\le\frac{169}{4}(2w+1)^2 R.
 \]
 
 The split is allowed to depend on the two telescoping indices. One cannot silently substitute the maximum at a fixed split. Over characteristic zero, replacing unrestricted tensors by ternary entries costs at most another \(81/16\).
@@ -41,7 +41,7 @@ Assign clockwise currents on \(AB,BC,CD,DA\) by
 \]
 The four net outflows are \(L,K,-L,-K\). The magnitudes alternate, and the sum of the two widths is \(\max(|L|,|K|)\le w\). Orient each edge according to its signed current. For an edge of absolute current \(u\), dimension \(b=2^u\), append an independent auxiliary copy of dimension \(b\). For tail label \(i\) and head label \(j\) use the matrix unit \(M_{ij}=|i\rangle\langle j|\). Pairing with edge equality sums to the identity. Its normalized rank is \(1/b\) if the tail alone belongs to \(S\), \(b\) if the head alone belongs to \(S\), and at most one otherwise. Indeed the entry is \(\delta_{i,\text{aux row}}\delta_{j,\text{aux column}}\). The first orientation is an outer product and the reverse a permutation matrix.
 
-Use \(Z\) equal to the tensor product of the two exterior differences and these four edge operators. The normalized ranks multiply under independent tensor products. The edge contribution cancels exactly the factor \(2^{\sum_{i\in S}\operatorname{outflow}(i)}\) from the two physical pairs. Summing the remaining constants over all subsets gives \((1+1+1.5+3)^2=169/4\). Pairing with \(Y\) contracts each edge to an auxiliary identity. Removing those identities shows that the rank of \(\sum_{abcd}\Psi(e_{abcd})\otimes(K_l)_{ac}\otimes(K_k)_{bd}\) is at most \((169/4)R d^2\). This is now on a common space independent of the chosen split. Sum over \(l,k\), use the telescoping identities, and divide by \(d^2\). This proves the claimed bound even for \(w=0\).
+Use \(Z\) equal to the tensor product of the two exterior differences and these four edge operators. The normalized ranks multiply under independent tensor products. The edge contribution cancels exactly the factor \(2^{\sum_{i\in S}\mathop{\mathrm{outflow}}\nolimits(i)}\) from the two physical pairs. Summing the remaining constants over all subsets gives \((1+1+1.5+3)^2=169/4\). Pairing with \(Y\) contracts each edge to an auxiliary identity. Removing those identities shows that the rank of \(\sum_{abcd}\Psi(e_{abcd})\otimes(K_l)_{ac}\otimes(K_k)_{bd}\) is at most \((169/4)R d^2\). This is now on a common space independent of the chosen split. Sum over \(l,k\), use the telescoping identities, and divide by \(d^2\). This proves the claimed bound even for \(w=0\).
 
 ## Bounded labels
 

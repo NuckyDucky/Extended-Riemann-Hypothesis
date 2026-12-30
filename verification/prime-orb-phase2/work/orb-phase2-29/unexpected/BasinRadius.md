@@ -75,7 +75,7 @@ gives \(\Re w_h=O(1/X)\) and \(\Im w_h=d_0-\arctan(B_h/(X+O(1)))\). Initially \(
 \]
 It is distinct from \(w_c\).
 
-Now let \(r=\operatorname{dist}(0,\mathcal B^c)\). The exterior is nonempty by \(w_h\), closed, and the distance is attained. We have \(1/10\le r\le |w_h|<d_0\). At a nearest exterior point the next point still lies outside \(\mathcal B\), so \(\Re(L\exp z)\le\log(X/r)\). By (3) at center zero, \(d_0-r=O((\log X)/X)\). Feeding this back into (4) gives together with (5)
+Now let \(r=\mathop{\mathrm{dist}}\nolimits(0,\mathcal B^c)\). The exterior is nonempty by \(w_h\), closed, and the distance is attained. We have \(1/10\le r\le |w_h|<d_0\). At a nearest exterior point the next point still lies outside \(\mathcal B\), so \(\Re(L\exp z)\le\log(X/r)\). By (3) at center zero, \(d_0-r=O((\log X)/X)\). Feeding this back into (4) gives together with (5)
 \[
 r=d_0-B/X+O(\log^2 X/X^2),\qquad
 \log(X/r)=B+\frac{B}{X d_0}+O(\log^2 X/X^2).
@@ -106,7 +106,7 @@ This proves the lower bound in (1) for every quaternion perturbation by (6). The
 
 At \(y=0\) rotate the preimage and fixed point from \(i\) to \(j\). The lift is real and commutes with this change of coordinates. The initial \(P_0\) can also be chosen off-plane arbitrarily near one since \(z_2\) is in the small basin.
 
-For \(y>0\) the selected high-winding point \(w_h\) is a saddle. Write \(V=-Le^{w_h}\), \(v=\Im_i w_h,\ b=\Im_i V\). At a planar quaternion \(p\) the exponential differential acts on the plane by complex multiplication by \(e^p\) and on its normal plane by \(g(p)=e^{\Re p}\operatorname{sinc}(\Im_i p)\). This follows by differentiating the exponential formula. Thus the planar multiplier of \(F\) has modulus \(|w_h V|\to\infty\), whereas the normal multiplier has modulus
+For \(y>0\) the selected high-winding point \(w_h\) is a saddle. Write \(V=-Le^{w_h}\), \(v=\Im_i w_h,\ b=\Im_i V\). At a planar quaternion \(p\) the exponential differential acts on the plane by complex multiplication by \(e^p\) and on its normal plane by \(g(p)=e^{\Re p}\mathop{\mathrm{sinc}}\nolimits(\Im_i p)\). This follows by differentiating the exponential formula. Thus the planar multiplier of \(F\) has modulus \(|w_h V|\to\infty\), whereas the normal multiplier has modulus
 \[
 \begin{aligned}
 X^2|g(w_h)g(V)|

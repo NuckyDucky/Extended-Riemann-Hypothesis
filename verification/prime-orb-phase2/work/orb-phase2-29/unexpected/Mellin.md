@@ -59,7 +59,7 @@ As a function of the vertical parameter \(t\), each integrand is analytic on \(|
 \[
  \exp(O_K(H\log H)-\pi d|\Re t|/8).
 \]
-The geometric ratio there is still below one. For the gamma decay rotate the integration ray by \(\operatorname{sgn}(\tau)\pi/4\) in \(\Gamma(v+i\tau)\), \(v>0\), giving \(\Gamma(v)2^{v/2} e^{-\pi|\tau|/4}\) as an upper bound. Periodize the integrand with period \(1/H\). Its Fourier coefficients divided by \(H\) are the integrals against \(e^{-2\pi i kHt}\). Shifting to the appropriate parallel line bounds the nonzero ones after division by \(H\) by \(\exp(O_K(H\log H)-\pi |k|H^2/2)\). Absolute convergence at zero proves the infinite trapezoidal estimate. The discarded nodes cost \(\exp(-\Omega_K(H^2))\) by the same decay. Thus (2) holds for \(P_H\) too. Use exact operations on the rounded coefficients for the finite recurrences. This is a precision prescription without an assertion of optimal numerical cost. At early indices where a denominator vanishes assign the result zero. The estimates eventually exclude such failures.
+The geometric ratio there is still below one. For the gamma decay rotate the integration ray by \(\mathop{\mathrm{sgn}}\nolimits(\tau)\pi/4\) in \(\Gamma(v+i\tau)\), \(v>0\), giving \(\Gamma(v)2^{v/2} e^{-\pi|\tau|/4}\) as an upper bound. Periodize the integrand with period \(1/H\). Its Fourier coefficients divided by \(H\) are the integrals against \(e^{-2\pi i kHt}\). Shifting to the appropriate parallel line bounds the nonzero ones after division by \(H\) by \(\exp(O_K(H\log H)-\pi |k|H^2/2)\). Absolute convergence at zero proves the infinite trapezoidal estimate. The discarded nodes cost \(\exp(-\Omega_K(H^2))\) by the same decay. Thus (2) holds for \(P_H\) too. Use exact operations on the rounded coefficients for the finite recurrences. This is a precision prescription without an assertion of optimal numerical cost. At early indices where a denominator vanishes assign the result zero. The estimates eventually exclude such failures.
 
 ## 2. Protecting the logarithmic derivative
 
@@ -159,7 +159,7 @@ In the \(v\)-plane integrate counterclockwise around \(\Re v\ge1,\ |v|\le H/2\).
 \[
  \frac1{2\pi i}L(v^2)\frac{-2v\,dv}{R^2-v^2}
 \]
-against \(X^l\) at \(X=R^2/(R^2-v^2)\). Its variation is \(\operatorname{poly}(H)e^{-1.65H}\) or smaller, since on the chord \(|R^2-v^2|\ge R^2-1\), and on the arc it is at least \(H^2/4-R^2\). The norm of the vector inserted before integration is bounded by
+against \(X^l\) at \(X=R^2/(R^2-v^2)\). Its variation is \(\mathop{\mathrm{poly}}\nolimits(H)e^{-1.65H}\) or smaller, since on the chord \(|R^2-v^2|\ge R^2-1\), and on the arc it is at least \(H^2/4-R^2\). The norm of the vector inserted before integration is bounded by
 \[
  (|X|+|1-X|)^k
  =\left(\frac{R^2+|v|^2}{|R^2-v^2|}\right)^k
@@ -217,7 +217,7 @@ All errors of the original quadrature on the line \(2H\) remain \(\exp(-\Omega_K
 
 * \(H=\lceil n/64\rceil\) for the absolute pair approximation, since \(10.9/64>\log(17/15)\).
 * \(H=\lceil n^{1/5}\rceil\) for the relative pair approximation, since \(4n/H^4\le4H\).
-* \(H=\lceil T/2\rceil\) for quaternion rotation, since the arc and chord log norms are both at most \(T\) eventually, and \(11/2-1-1/8>3\). Here the intermediate vector error is bounded by \(\operatorname{poly}(H)e^{-4.5T}\), which suffices for the stated squared norm.
+* \(H=\lceil T/2\rceil\) for quaternion rotation, since the arc and chord log norms are both at most \(T\) eventually, and \(11/2-1-1/8>3\). Here the intermediate vector error is bounded by \(\mathop{\mathrm{poly}}\nolimits(H)e^{-4.5T}\), which suffices for the stated squared norm.
 
 ## 7. Checks and status
 

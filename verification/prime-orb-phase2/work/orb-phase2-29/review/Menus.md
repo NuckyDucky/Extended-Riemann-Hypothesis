@@ -74,11 +74,11 @@ Reshape \(D_z\) as an \(a\times b\) matrix with entries \(D_{zjt}\). Condition o
  \le U_{pz}(C b+e_r).
 \]
 
-Condition on these \(A,C\) and arbitrary \(D\). Put \(W_q=\sum_p (M_{pp}D_q)(M_{pp}D_q)^t\) for the diagonal, or \(W_q=\sum_{p,r,z}(M_{pr}D_z)(M_{pr}D_z)^t\) for full energy. Then \(\operatorname{tr} W_q\le L\) with \(L=C n^3\) or \(Cn^5\) respectively, since the diagonal sum is at most \(4C abn^2+n^2\sum_r e_r\), and the full sum at most \(4an^3(Cbn+\sum_r e_r)\). For independent ternary \(B_q\), positive semidefinite \(W_q\), and \(0<\lambda\le1/(4L)\),
+Condition on these \(A,C\) and arbitrary \(D\). Put \(W_q=\sum_p (M_{pp}D_q)(M_{pp}D_q)^t\) for the diagonal, or \(W_q=\sum_{p,r,z}(M_{pr}D_z)(M_{pr}D_z)^t\) for full energy. Then \(\mathop{\mathrm{tr}}\nolimits W_q\le L\) with \(L=C n^3\) or \(Cn^5\) respectively, since the diagonal sum is at most \(4C abn^2+n^2\sum_r e_r\), and the full sum at most \(4an^3(Cbn+\sum_r e_r)\). For independent ternary \(B_q\), positive semidefinite \(W_q\), and \(0<\lambda\le1/(4L)\),
 \[
  \mathbb E \exp(\lambda B_q^t W_q B_q)
  \le \det(I-2\lambda W_q)^{-1/2}
- \le \exp(2\lambda\operatorname{tr} W_q).
+ \le \exp(2\lambda\mathop{\mathrm{tr}}\nolimits W_q).
 \]
 Indeed linearize the exponential with a standard Gaussian vector \(G\) using \(\mathbb E_G e^{\sqrt{2\lambda}G^t W_q^{1/2}B_q}\), apply the ternary moment bound coordinatewise, and diagonalize the remaining Gaussian integral. Taking the product over \(q\) and using Markov at the indicated endpoint bounds the probability of exceeding \(4nL\) by \(e^{-n/2}\). Union over any polynomial number of columns proves (1) and the corresponding full energy bound \(C n^6\) per column, with failure probability \(e^{-\Omega(n)}\).
 

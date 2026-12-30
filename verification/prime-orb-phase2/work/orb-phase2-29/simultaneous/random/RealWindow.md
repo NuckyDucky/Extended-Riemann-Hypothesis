@@ -24,7 +24,7 @@ Precisely, take \(0<c_*\le0.01\) strictly below the constant supplied by the ref
 
 1. If \(\Lambda_s\to0\) then \(\Pr(S\le s)\to0\).
 2. If \(\Lambda_s\to\infty\) then \(N_s/\Lambda_s\to1\) in probability. A subfamily with a single signal cell, primitive integer coefficients bounded by \(\lceil\log s\rceil\), and at most \(\lceil\log s\rceil\) cells on any physical slice, already has this concentration.
-3. If \(\Lambda_s\to\lambda\) with \(0<\lambda<\infty\), then \(N_s\) converges in distribution to \(\operatorname{Poisson}(\lambda)\). The limiting probabilities of \(S=s\) and \(S=s+1\) are \(1-e^{-\lambda}\) and \(e^{-\lambda}\), respectively.
+3. If \(\Lambda_s\to\lambda\) with \(0<\lambda<\infty\), then \(N_s\) converges in distribution to \(\mathop{\mathrm{Poisson}}\nolimits(\lambda)\). The limiting probabilities of \(S=s\) and \(S=s+1\) are \(1-e^{-\lambda}\) and \(e^{-\lambda}\), respectively.
 
 Here and below unmarked logarithms are natural. All claims allow the support size to grow with the list length. No expectation bound is asserted for \(N_s\) itself. The all-zero list, for instance, has positive probability for each finite size and can make \(N_s\) infinite. Expectations will concern finite families obtained by truncation. The argument also shows that at a critical size, with probability tending to one every successful direction of that size has a representative in the bounded subfamily in part 2.
 
@@ -129,15 +129,15 @@ Taylor expand the heavy phase,
   -\tfrac12\mathbb E P_1^2e^{iQ}
   +O(|u|^3\xi^{3/2}).
 \]
-All constants below allow a fixed polynomial in \(D\), denoted by \(\operatorname{poly}(D)\). The crucial feature is that these logarithmic factors multiply errors having a further negative power of \(s\).
+All constants below allow a fixed polynomial in \(D\), denoted by \(\mathop{\mathrm{poly}}\nolimits(D)\). The crucial feature is that these logarithmic factors multiply errors having a further negative power of \(s\).
 
 For the linear term fix \(i\in H\). There are at most \(4D\) neighbors of \(i\) in \(G\) and \(16D^2\) further neighbors in \(G\). These bounds hold even if \(i\) has many neighbors in \(H\), since overused labels do not occur in \(G\). As in the proof of (4) in [SharpSupport](SharpSupport.md), expand the first neighboring phase through order one. The constant term vanishes by independence. In the linear term remove the further neighboring phase to get zero by pairwise orthogonality. The cost per \(i\) is
 \[
- |\mathbb E X_i e^{iQ}|\le C |u|^2\operatorname{poly}(D)/s
+ |\mathbb E X_i e^{iQ}|\le C |u|^2\mathop{\mathrm{poly}}\nolimits(D)/s
 \]
-by Hölder using the displayed partial phase bounds. Since \(\sum_{i\in H}|d_i|\le |u|\sqrt{h\xi}\le C |u|\sqrt s\,\xi\), the combined cost is at most \(C|u|^3\operatorname{poly}(D)\xi/\sqrt s\).
+by Hölder using the displayed partial phase bounds. Since \(\sum_{i\in H}|d_i|\le |u|\sqrt{h\xi}\le C |u|\sqrt s\,\xi\), the combined cost is at most \(C|u|^3\mathop{\mathrm{poly}}\nolimits(D)\xi/\sqrt s\).
 
-For the quadratic term remove from \(Q\) the phase on at most \(4Dh\) neighbors of \(H\). The remaining phase is independent of \(P_1\). Restore the removed phase in the resulting product of expectations. By Cauchy–Schwarz both errors together are at most \(C|u|^3\operatorname{poly}(D)\xi^{3/2}\). This gives the main quadratic term \(u^2\xi\,\mathbb E e^{iQ}\).
+For the quadratic term remove from \(Q\) the phase on at most \(4Dh\) neighbors of \(H\). The remaining phase is independent of \(P_1\). Restore the removed phase in the resulting product of expectations. By Cauchy–Schwarz both errors together are at most \(C|u|^3\mathop{\mathrm{poly}}\nolimits(D)\xi^{3/2}\). This gives the main quadratic term \(u^2\xi\,\mathbb E e^{iQ}\).
 
 By (3) in [SharpSupport](SharpSupport.md), the characteristic function on \(G\) may be replaced by \(e^{-(1-\xi)u^2/2}\). That proof only uses the maximum degree and coefficient bound for the interpolation step, with another fixed power of \(D\) allowed here because \(|d_i|\le |u|D/\sqrt s\). The integrated cost is \(o(1/s)\), even after multiplying by \(1+u^2\). Now
 \[

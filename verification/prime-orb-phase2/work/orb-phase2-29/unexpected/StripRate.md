@@ -9,7 +9,7 @@
 \]
 Moreover a sequence \(L_n\) in the strip attains this asymptotic constant if and only if
 \[
-n^2\operatorname{dist}(L_n,\{i\rho,-i\rho\})\longrightarrow0 .
+n^2\mathop{\mathrm{dist}}\nolimits(L_n,\{i\rho,-i\rho\})\longrightarrow0 .
 \]
 The transition has an explicit complex profile.
 

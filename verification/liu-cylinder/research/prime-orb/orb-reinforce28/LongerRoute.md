@@ -242,7 +242,7 @@ A sharper criterion concerns the entry bound itself. Let \(s\) be a nonempty fin
  P(L,T)=\mathrm{soft}_{\mathrm{width}(s)}
        ((\log v(T_x))_{x\in D})
  \quad\Longleftrightarrow\quad
- \text{each vertex of }\operatorname{conv}(s)
+ \text{each vertex of }\mathop{\mathrm{conv}}\nolimits(s)
  \text{ distinguishes every pair in }D.
 \]
 Here width means Flat.width of the stated set. For a centered view include zero in \(s\). In particular a centered unit signal on \(N>0\) labels achieves the full width times \(\log N\) exactly when all nonzero vertices know the whole label.
@@ -284,9 +284,9 @@ For a matrix \(A:X\times Y\to K\) with row and column sites \(a,b\), choose a no
  P\big((\mathrm{atom}\ a\ X).\mathrm{prod}(\mathrm{atom}\ b\ Y),A\big)
   =\mathrm{soft}_{W\{a,b\}}\big((\log v(p_i))_{i=1}^r\big).
 \]
-The shears and their inverses have coefficients of absolute value at most one. They are local kernels, so [mono_kernel](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean#L45) preserves price in both directions. The surviving entries have distinct rows and columns. Apply the disjoint weighted-label calculation. No completeness assumption on the valued field is needed. At trivial valuation this is \(W\{a,b\}\log\operatorname{rank} A\) for nonzero \(A\), and zero matrices cost \(\bot\). With coincident sites it is the largest log entry.
+The shears and their inverses have coefficients of absolute value at most one. They are local kernels, so [mono_kernel](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean#L45) preserves price in both directions. The surviving entries have distinct rows and columns. Apply the disjoint weighted-label calculation. No completeness assumption on the valued field is needed. At trivial valuation this is \(W\{a,b\}\log\mathop{\mathrm{rank}}\nolimits A\) for nonzero \(A\), and zero matrices cost \(\bot\). With coincident sites it is the largest log entry.
 
-For [move_leg_left](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Movement.lean#L82) the right layout on \(Y\) can be arbitrary. Use **only row operations** to leave \(r=\operatorname{rank} T\) nonzero rows of \(T:X\times Y\to K\). Choose a largest entry among unprocessed rows, clear its column in all other unprocessed rows and set aside that pivot row. All operations are invertible bounded local kernels at either placement of the moving leg. Omit the resulting zero rows by restriction and zero extension at that leg. The same compressed tensor serves both placements. Therefore for \(T\ne0\)
+For [move_leg_left](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Movement.lean#L82) the right layout on \(Y\) can be arbitrary. Use **only row operations** to leave \(r=\mathop{\mathrm{rank}}\nolimits T\) nonzero rows of \(T:X\times Y\to K\). Choose a largest entry among unprocessed rows, clear its column in all other unprocessed rows and set aside that pivot row. All operations are invertible bounded local kernels at either placement of the moving leg. Omit the resulting zero rows by restriction and zero extension at that leg. The same compressed tensor serves both placements. Therefore for \(T\ne0\)
 \[
  |P_{\rm real}(a)-P_{\rm real}(b)|\le W\{a,b\}\log r.
 \]
@@ -369,7 +369,7 @@ The bracket is nonnegative by the sample upper bound on the view's integral indi
 
 ### Larger residue targets
 
-When \(A\) is algebraically closed, the existence of a cold comparison under \(H\) extends on paper to **any** ring map \(\rho:\mathcal O_K\to F\) into a field. Set \(\kappa=\operatorname{Frac}(\mathcal O_K/\ker\rho)\). In characteristic zero take \(B=A\) with price \(H\). Otherwise choose the matching sample and let \(B\) be the residue field of its valuation ring in \(A\). This \(B\) is algebraically closed. Lift any monic polynomial to the valuation ring and take a root in \(A\). The root is integral, hence valued at most one, so reduces to a root. The [valuation construction](../../L37/port-source/work/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean#L148) and [residue theorem](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Tangent.lean#L308) applied to that entire ring give a cold price on \(B\) with the required comparison on \(\kappa\).
+When \(A\) is algebraically closed, the existence of a cold comparison under \(H\) extends on paper to **any** ring map \(\rho:\mathcal O_K\to F\) into a field. Set \(\kappa=\mathop{\mathrm{Frac}}\nolimits(\mathcal O_K/\ker\rho)\). In characteristic zero take \(B=A\) with price \(H\). Otherwise choose the matching sample and let \(B\) be the residue field of its valuation ring in \(A\). This \(B\) is algebraically closed. Lift any monic polynomial to the valuation ring and take a root in \(A\). The root is integral, hence valued at most one, so reduces to a root. The [valuation construction](../../L37/port-source/work/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean#L148) and [residue theorem](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Tangent.lean#L308) applied to that entire ring give a cold price on \(B\) with the required comparison on \(\kappa\).
 
 For algebraic \(F/\kappa\), embed \(F\) into \(B\) over \(\kappa\) and [restrict](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Restrict.lean#L45). For general \(F\), each finite \(D\subset F\) gives a map \(\kappa[D]\to B\) fixing \(\kappa\) by taking a maximal ideal and using [Zariski's lemma](../../L37/stable/.lake/packages/mathlib/Mathlib/RingTheory/Jacobson/Ring.lean#L697) on the quotient. Extend each partial map arbitrarily off its domain. An ultrafilter containing every tail of finite subsets gives a [Model](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Limit.lean#L15), as any prescribed pair eventually belongs to the domain. [Model.cold_limit](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Limit.lean#L228) now gives a cold price on \(F\) agreeing exactly on \(\kappa\)-tensors. The same initial \(B\) and price work for all targets with that kernel. This extension uses additional algebra and compactness beyond the small surjective reduction module.
 
@@ -398,7 +398,7 @@ with samples chosen for each test holds for **every** nonzero integral test if a
 \[
  \forall v,\quad \sum_{j:v_j=v}\lambda_j t_j\le B w_v .
 \]
-For sufficiency take \(s=\operatorname{im}v\), choose \(R\) at least every ratio \(a_j/t_j\), and group by \(v\). For necessity fix \(v\). A positive power of \(\mathfrak p_v\) is generated by some nonzero \(x\) by [finite class number](../../L37/stable/.lake/packages/mathlib/Mathlib/NumberTheory/NumberField/ClassNumber.lean#L75) and [isPrincipal_pow_card](../../L37/stable/.lake/packages/mathlib/Mathlib/RingTheory/ClassGroup/Basic.lean#L480). Test the scalar \(x\) on a one-point layout. Its losses are precisely \(-t_j\log |x|_v\) above \(v\) and zero elsewhere. Its archimedean cost is \(-w_v\log |x|_v\) by the [scalar product formula](../../L37/port-source/work/OAI/NumberTheory/Transcendence/Arith/Place/Product.lean#L63). The test even rules out excess weight if the witnesses are chosen separately. Over \(\mathbb Q\), two full readings at \(p\) on \(T=p\) already require twice the usual budget. At fixed \(t\) the sufficiency proof needs only reindexing and the upper bound, with no convexity import.
+For sufficiency take \(s=\mathop{\mathrm{im}}\nolimits v\), choose \(R\) at least every ratio \(a_j/t_j\), and group by \(v\). For necessity fix \(v\). A positive power of \(\mathfrak p_v\) is generated by some nonzero \(x\) by [finite class number](../../L37/stable/.lake/packages/mathlib/Mathlib/NumberTheory/NumberField/ClassNumber.lean#L75) and [isPrincipal_pow_card](../../L37/stable/.lake/packages/mathlib/Mathlib/RingTheory/ClassGroup/Basic.lean#L480). Test the scalar \(x\) on a one-point layout. Its losses are precisely \(-t_j\log |x|_v\) above \(v\) and zero elsewhere. Its archimedean cost is \(-w_v\log |x|_v\) by the [scalar product formula](../../L37/port-source/work/OAI/NumberTheory/Transcendence/Arith/Place/Product.lean#L63). The test even rules out excess weight if the witnesses are chosen separately. Over \(\mathbb Q\), two full readings at \(p\) on \(T=p\) already require twice the usual budget. At fixed \(t\) the sufficiency proof needs only reindexing and the upper bound, with no convexity import.
 
 **Several tests.** For finitely many tests \((L_k,T_k)\) and nonnegative rational coefficients \(m_k\), there is a common family of samples satisfying
 \[
@@ -424,7 +424,7 @@ A matrix \(T\) on two distinct sites at width \(w>0\) has a **sample-independent
  H=w\log r,\qquad P^{(t)}=w\log\sum_{j=1}^r e^{-t h_v e_{v,j}/w},
  \qquad J=w\log r_v,\quad r_v=\#\{j:e_{v,j}=0\}.
 \]
-The last value is \(\bot\) at \(r_v=0\). For \(T=\operatorname{diag}(1,q,\ldots,q)\) over \(\mathbb Q\) at \(q\), the residue cost is zero and \(P^{(t)}=w\log(1+(r-1)q^{-t/w})\). Thus even a thermal price approaching \(H\) at low temperature is consistent with a large residue loss. This example concerns a raw matrix.
+The last value is \(\bot\) at \(r_v=0\). For \(T=\mathop{\mathrm{diag}}\nolimits(1,q,\ldots,q)\) over \(\mathbb Q\) at \(q\), the residue cost is zero and \(P^{(t)}=w\log(1+(r-1)q^{-t/w})\). Thus even a thermal price approaching \(H\) at low temperature is consistent with a large residue loss. This example concerns a raw matrix.
 
 Take any fixed nonzero \(r\)-minor \(\Delta\). At every finite place \(v\), \(h_v\sum_j e_{v,j}\le-\log|\Delta|_v\). At each infinite place \(u\), orthogonalizing the columns gives \(|\Delta|_u\le(\|T\|_{2,u}/\sqrt r)^r\) by the arithmetic-geometric mean inequality. Using [sum_weight_inf](../../L37/port-source/work/OAI/NumberTheory/Transcendence/Arith/Place/Product.lean#L306) and the scalar product formula gives two bounds
 \[
@@ -941,11 +941,11 @@ Thus the total increment vanishes exactly if every class increment vanishes. It 
 
 The following are written arguments from the pinned 4.37.0 sources. I checked direct references in the saved [Pulse declaration graph](clients-Pulse/graph.tsv) and [import list](clients-Pulse/imports.tsv#L4651). I ran no builds. In that graph the three external users of [Generate](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Generate.lean#L18) are span_union, span_add and span_image_smul in [Read.Representation](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/Representation.lean#L58). The fourth lemma, coe_hull_of_zero_mem, serves hull_add internally. The next small proof-only supplier is [Decompose](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Decompose.lean#L29). Its external clients in the graph are Profile.exists_mask, Profile.exists_add_span and [Cell.intersection](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Lattice.lean#L30). Cell.convexify has no client there. Axis also contributes an actual [definition](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Axis.lean#L16).
 
-Write \(C(s)=\operatorname{conv}(\{0\}\cup s)\) as in [Cell.hull](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Base.lean#L168). The anchored Minkowski sum has the exact form
+Write \(C(s)=\mathop{\mathrm{conv}}\nolimits(\{0\}\cup s)\) as in [Cell.hull](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Base.lean#L168). The anchored Minkowski sum has the exact form
 \[
  C(s)+C(t)=C((s\cup\{0\})+(t\cup\{0\}))=C(s\cup t\cup(s+t)).
 \]
-Indeed the convex hull of a sum of two finite nonempty sets equals the sum of their convex hulls by multiplying convex combination weights. Consequently \(C(s+t)=C(s)+C(t)\) iff \(s\cup t\subseteq C(s+t)\). For example, opposite nonzero singleton tips have ordinary sum zero but a nondegenerate anchored sum. An empty \(s\) contributes the point zero to the anchored sum. The formula for any finite list gives the hull of all optional subsums, with the empty subsum included. For real coefficients \(r_i\), include \(r_i x_i\) in each subsum. At momentum \(P\) the resulting support is \(\sum_i h_i(r_iP)\), so the width is \(\sum_i |r_i|w_i\) by [support_smul_eval](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Cell.lean#L128) and angular symmetry. A negative factor reflects a mask before scaling its height. Taking independent choices from finite nonempty mask families in this construction realizes sums of their profiles, since each minimum can be attained separately. An affine map \(F(x)=Lx+b\) instead sends \(C(s)\) to \(\operatorname{conv}(\{b\}\cup F(s))\). This equals \(C(F(s))\) iff both \(b\in C(F(s))\) and \(0\in F(C(s))\).
+Indeed the convex hull of a sum of two finite nonempty sets equals the sum of their convex hulls by multiplying convex combination weights. Consequently \(C(s+t)=C(s)+C(t)\) iff \(s\cup t\subseteq C(s+t)\). For example, opposite nonzero singleton tips have ordinary sum zero but a nondegenerate anchored sum. An empty \(s\) contributes the point zero to the anchored sum. The formula for any finite list gives the hull of all optional subsums, with the empty subsum included. For real coefficients \(r_i\), include \(r_i x_i\) in each subsum. At momentum \(P\) the resulting support is \(\sum_i h_i(r_iP)\), so the width is \(\sum_i |r_i|w_i\) by [support_smul_eval](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Geometry/Cell.lean#L128) and angular symmetry. A negative factor reflects a mask before scaling its height. Taking independent choices from finite nonempty mask families in this construction realizes sums of their profiles, since each minimum can be attained separately. An affine map \(F(x)=Lx+b\) instead sends \(C(s)\) to \(\mathop{\mathrm{conv}}\nolimits(\{b\}\cup F(s))\). This equals \(C(F(s))\) iff both \(b\in C(F(s))\) and \(0\in F(C(s))\).
 
 ### A replacement at the consumer
 
@@ -965,13 +965,13 @@ One correction can serve **every subfamily** of the given cells. Put \(U_*=\sum_
 
 For singleton tips \(X\) take any \(e\in X\). Their mask is \(f(P)=\max(0,\min_{x\in X}\langle x,P\rangle)\). The smaller construction
 \[
- U=\operatorname{conv}(e-X),\qquad W=U\vee\mathrm{seg}(e),\qquad f+h_U=h_W
+ U=\mathop{\mathrm{conv}}\nolimits(e-X),\qquad W=U\vee\mathrm{seg}(e),\qquad f+h_U=h_W
 \]
-follows since \(h_U(P)=\langle e,P\rangle-\min_x\langle x,P\rangle\). For the actual [Channel frame](../orb-arithmetic27/ChannelFrame.lean#L28), \(e=(1,0),\ a=(4,-4L),\ b=(-1/L,1/L^2),\ L\ge1\), the tips are \(e,2e-a,2e-b\). Here \(U=\operatorname{conv}(0,a-e,b-e)\). Define
+follows since \(h_U(P)=\langle e,P\rangle-\min_x\langle x,P\rangle\). For the actual [Channel frame](../orb-arithmetic27/ChannelFrame.lean#L28), \(e=(1,0),\ a=(4,-4L),\ b=(-1/L,1/L^2),\ L\ge1\), the tips are \(e,2e-a,2e-b\). Here \(U=\mathop{\mathrm{conv}}\nolimits(0,a-e,b-e)\). Define
 \[
  H(t)=\tfrac12\big(\|a-te\|+\|b-te\|+\|a-b\|\big),\qquad t\ge0 .
 \]
-Segment \(ab\) crosses the horizontal axis at a nonpositive abscissa, so \(\operatorname{conv}(te,a,b)\) contains zero. The [triangle width formula](../orb-arithmetic27/ChannelFrame.lean#L250) and translation invariance give \(w(U)=H(1)\), \(w(W)=H(2)\). The mask joined with the anchors has support \(\max(\langle e,P\rangle,\langle a,P\rangle,\langle b,P\rangle)\), by inspecting which of the last two pairings exceeds the first. Thus the three monetary inputs of [Half.Frame](../orb-arithmetic27/WingFrame.lean#L25) are given exactly by
+Segment \(ab\) crosses the horizontal axis at a nonpositive abscissa, so \(\mathop{\mathrm{conv}}\nolimits(te,a,b)\) contains zero. The [triangle width formula](../orb-arithmetic27/ChannelFrame.lean#L250) and translation invariance give \(w(U)=H(1)\), \(w(W)=H(2)\). The mask joined with the anchors has support \(\max(\langle e,P\rangle,\langle a,P\rangle,\langle b,P\rangle)\), by inspecting which of the last two pairings exceeds the first. Thus the three monetary inputs of [Half.Frame](../orb-arithmetic27/WingFrame.lean#L25) are given exactly by
 \[
  \mathrm{rate}=H(1/100)-H(0),\qquad
  (F\vee\mathrm{span}(\{a,b\})).\mathrm{mass}-H(0)=H(1)-H(0),\qquad
@@ -1061,7 +1061,7 @@ The upper endpoint is attained simultaneously on all these boards by a single ca
 \[
  P_{\rm cut}(T)=\log\max_x v(T_x)+
  \tfrac12\int_{\rm angular}\int_{\mathbb R}
- \log\operatorname{rank}\!\left(T\text{ flattened across }\{\langle a,P\rangle\le t\}\right)
+ \log\mathop{\mathrm{rank}}\nolimits\!\left(T\text{ flattened across }\{\langle a,P\rangle\le t\}\right)
  \,dt\,dP.
 \]
 Assign \(\bot\) to the zero tensor. The [layout axioms](../../L37/port-source/work/OAI/NumberTheory/Transcendence/Tensor/Layout.lean#L35) identify each nonempty finite format with the product of its site coordinates. The rank is a finite measurable step function of the cut pattern, and log rank vanishes outside the projection interval of the finite support. Local kernels act by matrices on the two sides of each cut, and the largest entry cannot grow under a bounded kernel by ultrametricity. Ranks and maximum magnitudes multiply under tensor products. Scaling changes only the maximum term. Thus all FlexPrice rules hold. The measure of cuts splitting \(S\) is exactly its width by [width_eq_angular](../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Width.lean#L19) and reflection, since half the integral of the projection range equals the integral of its maximum. This proves calibration on **every** nonempty finite site set.
@@ -1098,7 +1098,7 @@ A stronger conclusion uses the exact fitted width in [PriceTest](../orb-arithmet
 \]
 For every sufficiently large \(b\), uniformly over **all** feasible \(c\), H, L and cores and all \(g\), one has
 \[
- \operatorname{vol}\{z:e^z\le b/X,\ 
+ \mathop{\mathrm{vol}}\nolimits\{z:e^z\le b/X,\ 
  \mathrm{core.weight}(e^z,\mathrm{primeWeight}(g^{-1}))
  \ge\log(q)/d+F_m/m\}< A .
 \]

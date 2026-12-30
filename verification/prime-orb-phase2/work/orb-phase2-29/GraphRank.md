@@ -20,7 +20,7 @@ Over an infinite field,
  \ \le\ 2^\Delta\, 5^N\prod_i(b_i+1).\quad} \tag{1}
 \]
 If the comparison tables must use a fixed grid of \(s\ge2\) distinct elements, the upper bound takes an extra factor \((s/(s-1))^N\). The lower bound still works when the input tables are restricted to zero and one. In particular this applies over the rationals with signed tables on both sides. Over a finite field one may work in an infinite extension and use the grid factor for the original field. The unrestricted numerator bound even holds for **each** tensor \(T\) with
-\(\operatorname{rank}T_{B|B^c}\le 2^{c_G(B)}\)
+\(\mathop{\mathrm{rank}}\nolimits T_{B|B^c}\le 2^{c_G(B)}\)
 on every vertex cut, irrespective of its construction. Graph networks obey these inequalities by fixing the crossing labels.
 
 For one comparison graph \(H\), the exponent simplifies to
@@ -54,7 +54,7 @@ Let \(D=\prod_iD_i\). Insert the first decomposition **only at the physical legs
 \]
 Then \(\sum_l A_l(x)=T(x)I_D\). For any subset \(S\) put the external labels \(x_i\) for \(i\in S\) with the auxiliary rows, and all others with the auxiliary columns. For arbitrary \(B\), treat the original labels \(y_i\) as row labels precisely on \(B\). Applying the block ranks and a rank factorization of \(T\) on \(B\) gives
 \[
- D^{-1}\operatorname{rank}_S A_l
+ D^{-1}\mathop{\mathrm{rank}}\nolimits_S A_l
  \le (5/2)^N 2^{c_G(B)+l(S)-l(B)} .
 \]
 Indeed \(T\) is a sum of at most \(2^{c_G(B)}\) row times column functions in the \(y\) labels, and for each such product the contraction acts separately on the two sides of the tensor product matrix. Choose \(B\) attaining \(d_G(l)\), giving \((5/2)^N 2^{l(S)-d_G(l)}\).
@@ -67,7 +67,7 @@ Indeed the left side is precisely the unused source capacity. Consequently \(l(S
 
 Attach the matrix units of this flow to \(A_l\). Let \(Z\) be the resulting tensor on the physical and all independent incident labels at every vertex, with total auxiliary dimension \(D'\). For every site subset \(S\) its normalized rank is bounded by
 \[
- (D')^{-1}\operatorname{rank}_S Z
+ (D')^{-1}\mathop{\mathrm{rank}}\nolimits_S Z
  \le (5/2)^N 2^{l(S)-d_G(l)-z(S)}
  \le (5/2)^N2^\Delta .
  \tag{3}
@@ -82,11 +82,11 @@ For clarity, let \(R\) be the maximum rank on unrestricted \(H\)-networks. The m
 \]
 By expansion at a maximizing tuple this equals a sum over \(S\subseteq V\) of products \(P_S Q_{S^c}\) of inner dimension \(R\). Each factor uses only its own sites. Indeed all larger minors vanish identically over the infinite field. Fix an invertible pivot minor of size \(R\), and perturb each table separately by a formal variable times the desired elementary entry. The output matrix is the product of its pivot columns with the inverse pivot minor times its pivot rows. Group the latter two factors. Taking the squarefree coefficient in all perturbations gives the asserted \(2^N\) products. The zero-rank case is immediate.
 
-Now sum \(C\otimes Z\) over all the labels. For each product this is a matrix of rank at most \(R\operatorname{rank}_S Z\), by sandwiching the flattened \(Z\) tensored with a size \(R\) identity between the two collecting matrices. The sum on the other hand is \(\sum_x \Psi(e_x)\otimes A_l(x)\) with extra identities from the active edge bits. Removing these identities and applying (3) bounds the rank for this \(l\) by \(D\,5^N2^\Delta R\).
+Now sum \(C\otimes Z\) over all the labels. For each product this is a matrix of rank at most \(R\mathop{\mathrm{rank}}\nolimits_S Z\), by sandwiching the flattened \(Z\) tensored with a size \(R\) identity between the two collecting matrices. The sum on the other hand is \(\sum_x \Psi(e_x)\otimes A_l(x)\) with extra identities from the active edge bits. Removing these identities and applying (3) bounds the rank for this \(l\) by \(D\,5^N2^\Delta R\).
 
 Sum over \(l\) and remove the size \(D\) identity to obtain (1). In fact this proves the finer bound
 \[
- \operatorname{rank}\Psi(T)\le
+ \mathop{\mathrm{rank}}\nolimits\Psi(T)\le
  5^N\sum_l 2^{d_{H_l}(l)-d_G(l)}R_{H_l}(\Psi)
  \tag{4}
 \]

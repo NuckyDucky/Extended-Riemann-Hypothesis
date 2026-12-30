@@ -17,7 +17,7 @@ $$
 f_K(i)=i-\lfloor i/2\rfloor-d\sum_{i/2<p\le i,\ p\text{ splits completely}}\log p.
 $$
 
-[XiCell](XiCell.lean) uses [the prime-fiber identity](CylinderRankPrime.lean) to show $\Delta_K(i)=f_K(i)-(i\bmod 2)/2$ once $i\ge2|\operatorname{disc} K|$. The correction is exactly half a unit at odd sites. Below that cutoff ramification can affect the equality. For a general field we retain the degree-one samples.
+[XiCell](XiCell.lean) uses [the prime-fiber identity](CylinderRankPrime.lean) to show $\Delta_K(i)=f_K(i)-(i\bmod 2)/2$ once $i\ge2|\mathop{\mathrm{disc}}\nolimits K|$. The correction is exactly half a unit at odd sites. Below that cutoff ramification can affect the equality. For a general field we retain the degree-one samples.
 
 Integrating each constant sample on its own interval gives the signed sum
 

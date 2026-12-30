@@ -1,6 +1,6 @@
 # Mixed evaluations and linear separation
 
-Suppose one law of \(Y\) satisfies \(\mathbb E\operatorname{rank}\Psi(Y)\ge p\operatorname{rank}\Psi(X)\) for all linear matrix tests. [Menus](../simultaneous/matrix/Menus.md) supplies this with \(p\gg1/(w+1)\) for signed legal columns. Let \(\Phi\) be a \(d\)-linear matrix-valued map, \(B=\Phi(X,\ldots,X)\) of rank \(R>0\). Take independent draws \(Y_1,\dots,Y_r\). All arguments here are written over \(\mathbb Q\).
+Suppose one law of \(Y\) satisfies \(\mathbb E\mathop{\mathrm{rank}}\nolimits\Psi(Y)\ge p\mathop{\mathrm{rank}}\nolimits\Psi(X)\) for all linear matrix tests. [Menus](../simultaneous/matrix/Menus.md) supplies this with \(p\gg1/(w+1)\) for signed legal columns. Let \(\Phi\) be a \(d\)-linear matrix-valued map, \(B=\Phi(X,\ldots,X)\) of rank \(R>0\). Take independent draws \(Y_1,\dots,Y_r\). All arguments here are written over \(\mathbb Q\).
 
 ## Direct verification of the binomial recursion
 
@@ -10,9 +10,9 @@ Let \(A_{t,k}\) stack \(\Phi(Y_{i_1},\ldots,Y_{i_k},X,\ldots,X)\) over \(1\le i_
 \]
 No nesting of the kernels is needed. Thus the conditional expected new deficit is at most \((1-p)D_{t,k}+pD_{t,k-1}\). The initial conditions \(D_{0,k}=R\) for \(k>0\) and \(D_{t,0}=0\) give
 \[
- \mathbb E D_{r,d}\le R\Pr\{\operatorname{Bin}(r,p)<d\}.
+ \mathbb E D_{r,d}\le R\Pr\{\mathop{\mathrm{Bin}}\nolimits(r,p)<d\}.
 \]
-For a menu of \(M\) tests the probability any final stack has rank at most \(\eta R\), relative to its own target, is at most \(M\Pr(\operatorname{Bin}(r,p)<d)/(1-\eta)\). The deficit bound is sharp under this law hypothesis alone. Take \(Y=X\) with probability \(p\) and zero otherwise. Every mixed stack has full target rank exactly when there have been at least \(d\) successes.
+For a menu of \(M\) tests the probability any final stack has rank at most \(\eta R\), relative to its own target, is at most \(M\Pr(\mathop{\mathrm{Bin}}\nolimits(r,p)<d)/(1-\eta)\). The deficit bound is sharp under this law hypothesis alone. Take \(Y=X\) with probability \(p\) and zero otherwise. Every mixed stack has full target rank exactly when there have been at least \(d\) successes.
 
 ## Adaptive source spaces and the unrestricted target excess
 
@@ -39,7 +39,7 @@ For symmetric \(\Phi\), write \(P(z)=\Phi(z,\ldots,z)\). The row span of all \(P
  d!\,\Phi(z_1,\ldots,z_d)=
  \sum_{I\subseteq[d]}(-1)^{d-|I|}P\left(\sum_{i\in I}z_i\right).
 \]
-Thus it suffices to include the finitely many sums of at most \(d\) list elements, with repetitions allowed. This rank dominates the increasing-index stack. If only a single generic combination is tested, a nonzero target minor of size \(s\) has determinant of degree \(ds\). Apply the binomial recursion to the scalar polarization of the determinant. With probability at least \(1-\Pr(\operatorname{Bin}(r,p)<ds)\) the minor is nonzero somewhere on the span. Conditional on this, sampling the coefficients of the combination independently on a grid of size \(L\) misses it with probability at most \(ds/L\), by the univariate root bound and induction in the number of variables. For testing only this determinant one can replace \(p\) by any common lower bound on the chance that a scalar linear test nonzero at \(X\) is nonzero on a draw. For balanced signed networks this gives \(1-O(1/n)\) by [Atoms](../Atoms.md), independently of the matrix rank law.
+Thus it suffices to include the finitely many sums of at most \(d\) list elements, with repetitions allowed. This rank dominates the increasing-index stack. If only a single generic combination is tested, a nonzero target minor of size \(s\) has determinant of degree \(ds\). Apply the binomial recursion to the scalar polarization of the determinant. With probability at least \(1-\Pr(\mathop{\mathrm{Bin}}\nolimits(r,p)<ds)\) the minor is nonzero somewhere on the span. Conditional on this, sampling the coefficients of the combination independently on a grid of size \(L\) misses it with probability at most \(ds/L\), by the univariate root bound and induction in the number of variables. For testing only this determinant one can replace \(p\) by any common lower bound on the chance that a scalar linear test nonzero at \(X\) is nonzero on a draw. For balanced signed networks this gives \(1-O(1/n)\) by [Atoms](../Atoms.md), independently of the matrix rank law.
 
 The full-span test gives an actual height-controlled linear separator. Assume ordered tensor coefficients of \(\Phi\) are integers bounded by \(n^E\), every listed \(Y_i\) has entries bounded by \(n^2\), and \(n=2^w>1\). Suppose the all-tuples stack has rational rank \(\rho\), and
 \[

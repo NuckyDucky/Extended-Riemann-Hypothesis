@@ -47,7 +47,7 @@ At input one, [the initial counts](../../../../liu-cylinder/research/hankel/Elli
 \]
 Each is unimodular. These are the pairings of monomials under multiplication followed by the corresponding normalized value at one. Therefore, for \(c_A=2,\ c_B=-1\),
 \[
- H_F=E^\mathsf T\operatorname{diag}((2/3)U,(2c_F/3)V)E,\qquad
+ H_F=E^\mathsf T\mathop{\mathrm{diag}}\nolimits((2/3)U,(2c_F/3)V)E,\qquad
  |\det H_A|=8^{n_0},\quad |\det H_B|=4^{n_0}.
 \]
 This proves completeness, even if the test for a purported relation is restricted to axis-supported inputs. Every translate has unique integral coordinates on \(\mathcal B\). In fact \(H_B/2\) is unimodular, since every positive count pairs each lattice point with its negative and the determinant is a unit after division.

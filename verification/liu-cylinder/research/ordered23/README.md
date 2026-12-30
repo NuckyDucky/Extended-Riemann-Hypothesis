@@ -26,7 +26,7 @@ $$Q=\prod_{p\in S}\frac{D(x_p,y_p)}{D(x_p-pt_p,y_p)}.$$
 
 [protect_all](TurnBasket.lean) proves that the choices can be made so that for every $\ell\in S$ the reduced denominator is prime to $\ell$, and for **every** $e\ge0$
 
-$$\ell^e\mid\operatorname{num}(Q)\quad\Longleftrightarrow\quad
+$$\ell^e\mid\mathop{\mathrm{num}}\nolimits(Q)\quad\Longleftrightarrow\quad
 \ell^e\mid\prod_{p\in S}R_p.$$
 
 The code uses $t_p=k(p)+1$. Each denominator after removing $p^2$ is a monic quadratic in the shift. Each selected prime forbids at most two indices in the candidate list, since the list has distinct residues at that prime. [avoid](TurnAvoid.lean) counts their union. [reduced](TurnAvoid.lean) uses cross multiplication and coprimality to check cancellation after multiplication. This extends the earlier linear shift and reduction arguments in the local research files Pair23.avoid, Pair23.many, Pair23.cross and Residual23.unit_den. The proofs here include every arithmetic dependency.

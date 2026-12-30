@@ -42,7 +42,7 @@ The verified theorem `outside_iff` even removes the bound on the coefficients de
 
 ## Polynomial criterion with no bound on degree
 
-Write \(U=\operatorname{span}_{\mathbb R}\{W_j\}\), \(M=|I|\ge1\), \(S=\max_i\sum_j|W_{ji}|\). Let \(P\) be an integer polynomial of total degree \(d\ge1\) in the entries, coefficient absolute sum \(L\), \(P(X)\ne0\). Say it has order at least \(k\) along \(U\), \(1\le k\le d\), if every coefficient of \(z^i\) for \(i<k\) in \(P(u+zv)\) vanishes for every \(u\in U\) and \(v\in\mathbb R^I\). Equivalently the same holds over \(\mathbb Q\), or as a formal polynomial in coordinates on \(U\) and the ambient space.
+Write \(U=\mathop{\mathrm{span}}\nolimits_{\mathbb R}\{W_j\}\), \(M=|I|\ge1\), \(S=\max_i\sum_j|W_{ji}|\). Let \(P\) be an integer polynomial of total degree \(d\ge1\) in the entries, coefficient absolute sum \(L\), \(P(X)\ne0\). Say it has order at least \(k\) along \(U\), \(1\le k\le d\), if every coefficient of \(z^i\) for \(i<k\) in \(P(u+zv)\) vanishes for every \(u\in U\) and \(v\in\mathbb R^I\). Equivalently the same holds over \(\mathbb Q\), or as a formal polynomial in coordinates on \(U\) and the ambient space.
 
 There is a separator of height \((2p+1)m\) whenever
 \[

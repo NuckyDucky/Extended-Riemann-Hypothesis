@@ -62,7 +62,7 @@ Choose $0\le\delta<c$ and $0\le a<c-\delta$. The starts are $y_j=-\log b+a+j(c-\
 
 At depth zero read both endpoints of $[y_j,y_j+\delta]$, then at each further depth bisect. Combine children with the quaternion identity
 $$
-\frac{x+y-\sqrt{-\operatorname{Re}((\mathbf k(x-y))^2)}}{2}
+\frac{x+y-\sqrt{-\mathop{\mathrm{Re}}\nolimits((\mathbf k(x-y))^2)}}{2}
 =\frac{x+y-|x-y|}{2}=\min(x,y).
 $$
 The [recursion](GreenGridSweep.lean#L17) therefore detects whether **every** sampled value survives. [Theorem `many`](GreenGridDense.lean#L55) forces at least $c\log m$ surviving segments for every phase, every depth and all permissible choices of partners. With $\delta=c/2$ there are at most $\lfloor4\log b/c\rfloor+1$ candidate starts.

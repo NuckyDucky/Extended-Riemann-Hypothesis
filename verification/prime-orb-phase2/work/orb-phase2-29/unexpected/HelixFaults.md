@@ -58,7 +58,7 @@ For binary phases represent \(S_i\) by \(v_i=2\mathbf1_{S_i}-\mathbf1\), let \(s
 \]
 The last bound is strict when at least one sum is nonzero, using \(|s_i|<m\). Normalize the \(u_i\) to length one and let \(G\) be their Gram matrix. Since every off-diagonal entry is in \([-1,0]\), its square is at most its negative. Hence
 \[
- \frac{d^2}{m-1}\le\operatorname{tr}(G^2)
+ \frac{d^2}{m-1}\le\mathop{\mathrm{tr}}\nolimits(G^2)
  \le 2d-\mathbf1^\mathsf{T}G\mathbf1\le2d .
 \]
 The first inequality is Cauchy on the nonzero eigenvalues. Equality forces zero vector sum and every off-diagonal inner product to be zero or minus one. Every vector has exactly one opposite and is orthogonal to all others. All \(s_i\) vanish by strictness above. Pick one from each opposite pair and add the all-ones row. The resulting \(m\) sign rows are orthogonal.

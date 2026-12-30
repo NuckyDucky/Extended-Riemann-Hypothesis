@@ -12,7 +12,7 @@
 
 [Broadcast.grouped](PrimeOrbBroadcastGrouping29.lean) works at larger sizes by transmitting only boundary words with nonzero net coefficient. In a patch with \(v\) vertices, the absolute value of every coefficient is at most \(2^{wv}\). Signed binary digits from the existing PatchDecoder give \(wv+1\) layers of disks with exponents from zero to \(wv\). If \(v\le H+M\), a sufficient bound at any \(d\) is
 \[
-  |\operatorname{supp} Z|\le2^{1000w+d},\qquad
+  |\mathop{\mathrm{supp}}\nolimits Z|\le2^{1000w+d},\qquad
   (wv+1)2^d\le2^{2w}.
 \]
 Here \(Z\) is the exact partition function. Restrict one realizing state for each word to its vertices incident to designated legs. Distinct words have distinct restrictions, giving at most \(2^{wb}\) words when \(b\) distinct vertices touch the legs.

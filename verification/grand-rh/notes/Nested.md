@@ -205,7 +205,7 @@ Here the square contribution uses $\sum_{p\le\sqrt x}\log p\ll\sqrt x$. For $r\g
 $$
  \boxed{\quad \sum_{k\ge0}4^{-k}U_\Delta(2^{2^k})<\infty
        \quad\Longleftrightarrow\quad
-       \mathrm{RH}(\operatorname{Sym}^j\Delta)\text{ for every }j\ge1.\quad}
+       \mathrm{RH}(\mathop{\mathrm{Sym}}\nolimits^j\Delta)\text{ for every }j\ge1.\quad}
 $$
 
 The analytic inputs for Δ are [Newton and Thorne, Theorem A](https://arxiv.org/pdf/1912.11261#page=2) and [Thorner, §6](https://arxiv.org/pdf/2002.10450#page=16). The prime-only step uses the actual unitary roots of Δ. We retain all prime powers in (10).

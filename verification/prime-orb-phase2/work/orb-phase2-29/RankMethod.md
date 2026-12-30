@@ -3,7 +3,7 @@
 **Written theorem.** Over the rationals, fix \(w\ge1\), put \(n=2^w\), and let \(\Psi\) be *any* linear map from four-index arrays to finite rectangular matrices. Write \(X_{abcd}=[a=c][b=d]\). Let \(R_\pm(\Psi)\) be the largest rank of \(\Psi(L)\) over all legal signed columns at this width, with the split chosen freely. Then
 \[
  \boxed{\quad 1+\frac{3w}{5}
- \ \le\ \sup_{\Psi\ne0}\frac{\operatorname{rank}\Psi(X)}{R_\pm(\Psi)}
+ \ \le\ \sup_{\Psi\ne0}\frac{\mathop{\mathrm{rank}}\nolimits\Psi(X)}{R_\pm(\Psi)}
  \ \le\ \frac{81}{16}(394w-198).\quad}
 \]
 The left side is exact among direct sums of the bit flattenings below. The upper bound applies to **all** linear maps, including maps chosen with very large matrices or very large coefficients. Each unit tensor is a legal column, so the denominator is positive for nonzero maps. At \(w=0\) the ratio is one. Over any infinite field and arbitrary entries the upper factor \(81/16\) drops out. A finite grid of \(s\ge2\) distinct scalars in an infinite field costs \((s/(s-1))^4\). The proof uses no price, patch failure, separation, arithmetic estimate or assumption on entry heights of the linear map.
@@ -72,7 +72,7 @@ Orient each edge in its current direction. On an edge of dimension \(m\), with t
 Each equality indicator contracts its two edge ends to an auxiliary identity. Removing those identities gives
 \[
  Z_{\ell k}=\sum_{abcd}\Psi(e_{abcd})\otimes (K_\ell)_{ac}\otimes(K_k)_{bd},
- \qquad \operatorname{rank}Z_{\ell k}\le49d^2 R_{u,v}.
+ \qquad \mathop{\mathrm{rank}}\nolimits Z_{\ell k}\le49d^2 R_{u,v}.
 \]
 The matrices now live on one common space, independent of the split. Their sum is \(\Psi(X)\otimes I_{d^2}\). Crucially, the same estimate works on every common restriction and quotient of the original matrices.
 

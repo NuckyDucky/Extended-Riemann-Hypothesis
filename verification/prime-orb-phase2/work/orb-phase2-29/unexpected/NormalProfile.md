@@ -36,7 +36,7 @@ with the second having error \(O(|u|^2+|\lambda|^2+|N(z)|^2)\). The first-order 
  O(|u|^2+|\lambda|^2+|N(z)|^2).
  \tag{3}
 \]
-This uses \((\log\operatorname{sinc})'(d)=\cot d-1/d\) and \(2(1+h(\cot d-1/d))=\gamma\). The phase of \(A_L\) is just \(-L^2/|L|^2\) since both gains are positive, also through the finite initial segment for small perturbations. A bounded number of terms outside this expansion causes no difficulty by continuity.
+This uses \((\log\mathop{\mathrm{sinc}}\nolimits)'(d)=\cot d-1/d\) and \(2(1+h(\cot d-1/d))=\gamma\). The phase of \(A_L\) is just \(-L^2/|L|^2\) since both gains are positive, also through the finite initial segment for small perturbations. A bounded number of terms outside this expansion causes no difficulty by continuity.
 
 ## Summing the profile
 

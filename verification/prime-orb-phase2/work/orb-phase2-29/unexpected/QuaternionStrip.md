@@ -26,14 +26,14 @@ Each parity follows one of the two initial normal components, as specified below
 
 ## Normal coordinates for the lifted return
 
-Write \(z=\zeta+\eta j\), with \(\zeta,\eta\) complex, so \(N(z)=\eta=z_j+i z_k\) is exactly the [Spire normal](../../../../liu-cylinder/DottieWords.lean#L52). Let \(g(z)=e^{\Re z}\operatorname{sinc}|\Im z|\), using \(\operatorname{sinc}(0)=1\). The Lean expression uses division with value zero at a zero argument. The normal identity is unchanged there because it multiplies a vanishing normal.
+Write \(z=\zeta+\eta j\), with \(\zeta,\eta\) complex, so \(N(z)=\eta=z_j+i z_k\) is exactly the [Spire normal](../../../../liu-cylinder/DottieWords.lean#L52). Let \(g(z)=e^{\Re z}\mathop{\mathrm{sinc}}\nolimits|\Im z|\), using \(\mathop{\mathrm{sinc}}\nolimits(0)=1\). The Lean expression uses division with value zero at a zero argument. The normal identity is unchanged there because it multiplies a vanishing normal.
 
 As in [BasinRadius](BasinRadius.md#scalar-two-step-variables-including-quaternion-seeds), follow both parities from \(z_1=LQ_0,\ z_2=L\exp(-LP_0)\), with \(z_{n+2}=F_L(z_n)\), \(F_L(z)=L\exp(-L\exp z)\). Then \(P_n=\exp z_n,\ Q_n=L^{-1}z_{n+1}\) for \(n\ge1,\ L\ne0\). Set \(V=-L\exp z\). The exact identity
 \[
  N(F_L(z))=-L^2 g(V)g(z)\,N(z)
  \tag{3}
 \]
-follows from \(N(\exp z)=g(z)N(z)\) and \(N(Lz)=L N(z)\). The planar correction made by turning on \(\eta\) is \(O(|\eta|^2)\) uniformly on compact parameter and state sets. Indeed the projection is smooth and unchanged by conjugating by \(i\), which reverses \(\eta\). At a planar point the differential preserves the planar and normal subspaces. Its normal norm is at most the absolute planar derivative, since \(|\operatorname{sinc}|\le1\).
+follows from \(N(\exp z)=g(z)N(z)\) and \(N(Lz)=L N(z)\). The planar correction made by turning on \(\eta\) is \(O(|\eta|^2)\) uniformly on compact parameter and state sets. Indeed the projection is smooth and unchanged by conjugating by \(i\), which reverses \(\eta\). At a planar point the differential preserves the planar and normal subspaces. Its normal norm is at most the absolute planar derivative, since \(|\mathop{\mathrm{sinc}}\nolimits|\le1\).
 
 At \(L=i\rho,z=p\) we have \(V=\bar p\). The planar derivative is one but (3) gives the strict normal multiplier \((s/d)^2<1\), agreeing with the [existing gain calculation](../../../../liu-cylinder/DottieGain.lean#L71). This strict inequality makes the nonlinear comparison possible.
 

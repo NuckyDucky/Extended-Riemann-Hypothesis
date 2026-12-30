@@ -45,7 +45,7 @@ The last group is zero if $L=0$, including when $K=0$. There is an online alloca
 On RH, [MatchingBudget (4)](MatchingBudget.md) gives, for every fixed $A>0$,
 $$
  D_N(t)=\sum_\gamma d_\gamma e^{iN(\gamma-t)}
-            \operatorname{sinc}(a(\gamma-t))^N+O_A(M^{-A}),             \tag{2}
+            \mathop{\mathrm{sinc}}\nolimits(a(\gamma-t))^N+O_A(M^{-A}),             \tag{2}
 $$
 where $d_\gamma=m_\gamma$ off zero and $d_0=m_0+1/2>0$. Here $m_\gamma$ is the zero multiplicity. The fixed-field cubic has $m_0=0$. The estimate is uniform over the scan since $|t|\le\log(4M)$, the same argument as there with a constant enlargement. In a unit bin indexed by integer $h$, nearby ordinates within a fixed distance have total mass $O(\log(3+|h|))$. Their individual profiles are bounded by $C\exp(-cM(t-\gamma)^2)$ on that bounded distance. The remaining sum is exponentially small by reserving two powers for summability.
 
@@ -74,7 +74,7 @@ $$
 $$
 For the remaining windows, $Nt_N^2=6\log(1/b)/a^2+o(1)$ and $Nt_N^4=o(1)$ uniformly. Taylor expansion in the central gap gives
 $$
- D_N(t_N)=d_0 e^{-iNt_N}\operatorname{sinc}(a t_N)^N+O_A(M^{-A}),
+ D_N(t_N)=d_0 e^{-iNt_N}\mathop{\mathrm{sinc}}\nolimits(a t_N)^N+O_A(M^{-A}),
  \qquad c_N=(1+o(1))d_0 b.                                           \tag{5}
 $$
 In particular the error in phase relative to the positive central profile is $o(|t_N|)$, even for the lowest $b$.

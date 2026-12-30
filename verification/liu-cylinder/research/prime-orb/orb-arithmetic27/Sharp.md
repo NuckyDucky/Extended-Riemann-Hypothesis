@@ -36,8 +36,8 @@ In particular, the constant \(W\) is uniform in the band. Set \(C_0=2W+1\) and f
 For a test \(F\), write \(S_g(z;F)=\int F(x-z)\,d\mu_g(x)\). Suppose
 \[
  F\ge0,\qquad \sum_{j\in\mathbb Z} F(v+jh)=1\quad(v\in\mathbb R),\qquad
- \operatorname{supp} F\subset[-12\log T,12\log T],\qquad
- \operatorname{Var}_{\mathbb R} F\le e^T .
+ \mathop{\mathrm{supp}}\nolimits F\subset[-12\log T,12\log T],\qquad
+ \mathop{\mathrm{Var}}\nolimits_{\mathbb R} F\le e^T .
 \]
 We use pointwise representatives and total variation on the line. There is a constant \(C_1\), uniform over these tests, such that
 \[
@@ -55,7 +55,7 @@ after interchanging the primes to make \(j\ge0\). The two integers are distinct 
 
 The half-open score is thus a sum of independent weighted indicators. Its expectation is the score for \(F\) sampled at the left endpoints in every lift. The maximum individual weight is \(O_R(T^{13}e^{-T})\). The total relevant weight is \(O_R(T)\) by [the factorial estimate](ArcFactor.lean). Hence the variance is \(O_R(T^{14}e^{-T})=o(e_T^2)\).
 
-The integral in \(r\) of the absolute sampling error, summed over directions, is \(O_{R,d}(T\delta\,\operatorname{Var} F)=o(e_T)\). For each prime, translate the integral to the test coordinate. On a mesh cell the error integrates to at most its length times the variation on that cell. Sum these bounds, then sum with the prime weights. This controls arbitrary jumps at the grid endpoints. The shifts where any expectation differs from the desired score by more than \(e_T\) have length \(o(1)\).
+The integral in \(r\) of the absolute sampling error, summed over directions, is \(O_{R,d}(T\delta\,\mathop{\mathrm{Var}}\nolimits F)=o(e_T)\). For each prime, translate the integral to the test coordinate. On a mesh cell the error integrates to at most its length times the variation on that cell. Sum these bounds, then sum with the prime weights. This controls arbitrary jumps at the grid endpoints. The shifts where any expectation differs from the desired score by more than \(e_T\) have length \(o(1)\).
 
 Choose \(C_1>A e^{R/2}+3\). At any remaining shift violating (2)'s score inequality, choose one offending \(g\) in a fixed order. Chebyshev's inequality gives probability at least \(3/4\) of violating the threshold of (1) there. Integrate this inclusion probability. The sample space is finite and each closed band has exceptional length at most \(W\), so the left side of (2) is at most \(4W/3+o(1)\le C_0\). All scores are Borel functions, being finite sums on the bounded ranges in question. This uses no common good set for all the bands.
 
@@ -186,7 +186,7 @@ Hence \(F(t+h')\le F(t)\) for all \(t\). The ratio \(h'/h\) is irrational by uni
 For \(Y=e^t\), changing endpoint conventions costs at most \(O_H(\log Y/Y)\) in the weighted interval. Partial summation on \([Y,2Y]\) against \(p\) turns the uniform bound into \(O(\sqrt Y(1+\log Y)^M)\) for the error in the sum weighted by \(\log p\). Summing the dyadic blocks and then applying partial summation against \(1/\log p\) gives
 \[
  \sum_{p\le Y}a_g(p)\log p=\frac Yd+O\!\left(\sqrt Y(1+\log Y)^M\right),\qquad
- \sum_{p\le Y}a_g(p)=\frac{\operatorname{Li}(Y)}d+
+ \sum_{p\le Y}a_g(p)=\frac{\mathop{\mathrm{Li}}\nolimits(Y)}d+
        O\!\left(\sqrt Y(1+\log Y)^{M-1}\right).
 \]
 These statements concern the specified normalized place weights. They do not count a prime once for every element of its Frobenius conjugacy class. The constants and exponent are existential. The proof depends on the full family of allowed bands, not merely on the one interval \([1,q]\). In particular the choices of lifts, both sign tests and the use of a second incommensurable period perform distinct work.

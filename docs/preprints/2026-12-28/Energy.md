@@ -26,12 +26,12 @@ $$
 
 | Table | Its value is one exactly when |
 |---|---|
-| $T_1$ | $i=\operatorname{encode}(x,b)$ |
-| $T_2$ | $i=\operatorname{encode}(a,y)$ |
+| $T_1$ | $i=\mathop{\mathrm{encode}}\nolimits(x,b)$ |
+| $T_2$ | $i=\mathop{\mathrm{encode}}\nolimits(a,y)$ |
 | $T_3$ | $j=0$ and $a=z$ |
 | $T_4$ | $j=0$ and $b=s$ |
 
-Only $j=0,a=z,b=s,i=\operatorname{encode}(x,s)$ can contribute. The second table then asks if $(x,s)=(z,y)$. Hence the readout is the target at **every** input. Even with no height limit, any $f$ killing this column kills the target. The [one-column witness](../../../verification/liu-cylinder/research/prime-orb/width/PrimeOrbRawWitness29.lean#L122) fits the length bound at every width and the pointwise bound $2^{2k}$. Its total width is $3k$. At $k=0$ it is legal. At every $k>0$ it violates $u+v\le k$.
+Only $j=0,a=z,b=s,i=\mathop{\mathrm{encode}}\nolimits(x,s)$ can contribute. The second table then asks if $(x,s)=(z,y)$. Hence the readout is the target at **every** input. Even with no height limit, any $f$ killing this column kills the target. The [one-column witness](../../../verification/liu-cylinder/research/prime-orb/width/PrimeOrbRawWitness29.lean#L122) fits the length bound at every width and the pointwise bound $2^{2k}$. Its total width is $3k$. At $k=0$ it is legal. At every $k>0$ it violates $u+v\le k$.
 
 This is why a pointwise estimate for a selected family would still need to be joined to the geometry of **that same family**. The all-ones example in [the table estimate](Width.md) quantifies over all possible tables. It answers a different question.
 

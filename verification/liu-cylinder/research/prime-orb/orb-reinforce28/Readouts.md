@@ -11,8 +11,8 @@ For every sufficiently late regular scale, the longest allowance fits. For every
 * Choose \(k=\ell\) for the lowest certified width. Then \(g_i\ge T\) for **all** \(i\ge\ell\), including \(i=v,m\). The reports are the actual high digits on the same integral vector. This does not require the longer maps to be onto.
 * Choose \(k=m\) for full range. On that sample **every** high tuple occurs at every depth \(i\le m\). In particular a deterministic report \(f\) on any such prefix has gain in
   \[
-    \left[\frac{\log|\operatorname{range} f|}{100n}-D_s,\
-          \frac{\log|\operatorname{range} f|}{100n}\right],
+    \left[\frac{\log|\mathop{\mathrm{range}}\nolimits f|}{100n}-D_s,\
+          \frac{\log|\mathop{\mathrm{range}}\nolimits f|}{100n}\right],
     \qquad D_s=L+\mathrm{remainder}(Q,I,I',s).
   \]
   This choice pays the longer height allowance.

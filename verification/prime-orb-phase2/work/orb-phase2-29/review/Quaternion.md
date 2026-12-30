@@ -11,7 +11,7 @@ The tube theorem is existential in \(\epsilon\). Numerical sample radii give no 
 
 ## Exact leading coefficient for the uniform normal supremum
 
-An additional consequence sharpens the two-sided order in NormalProfile. Fix any sufficiently small allowed \(\epsilon>0\). At \(L=i\rho\), write \(Jq=j q(-j)\) and \(R_+(q)=\exp(i\rho Jq)\). In coordinates \((P,JQ)\) the update is \((a,b)\mapsto(R_+(b),R_+(a))\). Conjugation preserves normal magnitude. For \(q\) in the closed physical ball \(B_\epsilon=\{|q-1|\le\epsilon/(1+\rho)\}\), put \(u_l=i\rho J R_+^l(q)\), \(g(u)=e^{\Re u}\operatorname{sinc}|\Im u|\), and
+An additional consequence sharpens the two-sided order in NormalProfile. Fix any sufficiently small allowed \(\epsilon>0\). At \(L=i\rho\), write \(Jq=j q(-j)\) and \(R_+(q)=\exp(i\rho Jq)\). In coordinates \((P,JQ)\) the update is \((a,b)\mapsto(R_+(b),R_+(a))\). Conjugation preserves normal magnitude. For \(q\) in the closed physical ball \(B_\epsilon=\{|q-1|\le\epsilon/(1+\rho)\}\), put \(u_l=i\rho J R_+^l(q)\), \(g(u)=e^{\Re u}\mathop{\mathrm{sinc}}\nolimits|\Im u|\), and
 \[
  A(q)=\frac{\rho g(u_0)}{r}
  \prod_{l=1}^\infty

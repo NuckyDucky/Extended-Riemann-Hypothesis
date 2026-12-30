@@ -39,7 +39,7 @@ StitchTest and FilterTest use python-flint. FilterTest and PrimeWords use NumPy 
 
 ## Dottie spectral examples
 
-These are local spectral experiments. Here the determinant is $\cos^2\sqrt\lambda-q\lambda$. With $d$ the first positive solution of $\cos d=\sqrt q\,d$, the complex modes use $B_n=2\operatorname{Log}(u_n/d)$ for roots $u_n$ in the first quadrant with $(n-1/2)\pi<\Re u_n<n\pi$. The sample model sums $\exp(-s B_n)$ and its partner $\exp(-s\overline{B_n})$ over the modes. The analytic identification of the spectrum and estimates beyond the retained modes are separate from replay. All four programs use python-flint.
+These are local spectral experiments. Here the determinant is $\cos^2\sqrt\lambda-q\lambda$. With $d$ the first positive solution of $\cos d=\sqrt q\,d$, the complex modes use $B_n=2\mathop{\mathrm{Log}}\nolimits(u_n/d)$ for roots $u_n$ in the first quadrant with $(n-1/2)\pi<\Re u_n<n\pi$. The sample model sums $\exp(-s B_n)$ and its partner $\exp(-s\overline{B_n})$ over the modes. The analytic identification of the spectrum and estimates beyond the retained modes are separate from replay. All four programs use python-flint.
 
 | Program and results | What I checked |
 | --- | --- |

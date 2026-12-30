@@ -18,7 +18,7 @@ d_i=\frac{(\Delta_4)_{\mathbf i}}{8s}
 One swaps the single rectangle with all remaining factors, including \(K\). The contribution from the rectangle itself cancels. This takes only the two quadratic numbers and \(n+1\) fourth scalar readings. The total \(\sum d_i=F\) permits omitting the last scalar. No cubic or fifth degree data are required.
 
 * For a passing **signed column**, \(F=0\). Since \(|f_i|\equiv f_i\pmod 2\), \(L\equiv F\pmod2\) is even, so \(L+1\ne0\). At \(g_i\ne0\), recover \(f_i=d_i/((L+1)g_i)\).
-* For the **nonnegative target**, \(L\ge|F|\). At \(g_i>0\), \(d_i\) has the sign of \(f_i\), including zero. Recover \(f_i=d_i/[g_i(L+1-\operatorname{sgn}(d_i)F)]\). This is strictly monotone as a forward score in \(f_i\) when the two measured totals are held fixed. Require \(F\ne0\).
+* For the **nonnegative target**, \(L\ge|F|\). At \(g_i>0\), \(d_i\) has the sign of \(f_i\), including zero. Recover \(f_i=d_i/[g_i(L+1-\mathop{\mathrm{sgn}}\nolimits(d_i)F)]\). This is strictly monotone as a forward score in \(f_i\) when the two measured totals are held fixed. Require \(F\ne0\).
 
 Direct coefficient errors strictly below \(1,s\) in the two quadratic components and \(2s\) in each fourth scalar allow exact rounding of the totals and of each adjacent integer \(d_i\). This bound uses all \(n+1\) scalars. It assumes absolute accuracy at those coefficients, without interpolation error from evaluating a polynomial elsewhere.
 

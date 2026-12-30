@@ -8,8 +8,8 @@ where \(\epsilon_i\) is left exterior multiplication and \(\iota_i\) the adjoint
 
 There exist amplifications and identifications in a common dimension \(D\) with
 \[
- \frac{\operatorname{rank}(E^{(k)}-E^{(h)})}{D}\le e_k,\qquad
- \frac{\operatorname{rank}(F^{(k)}-F^{(h)})}{D}\le f_h .
+ \frac{\mathop{\mathrm{rank}}\nolimits(E^{(k)}-E^{(h)})}{D}\le e_k,\qquad
+ \frac{\mathop{\mathrm{rank}}\nolimits(F^{(k)}-F^{(h)})}{D}\le f_h .
 \]
 The same identifications can be chosen for **all consecutive pairs** of a given increasing sequence. The second inequality controls the reverse flattening of the difference of the two \(E\)'s. The single-space comparison by the triangle inequality would use \(e_h+e_k\) and \(f_h+f_k\), respectively.
 
@@ -73,7 +73,7 @@ Count one bin for \(b=0\) when present and two for each positive \(b\). Relative
 
 Consequently for \(w\ge12\),
 \[
- \boxed{\operatorname{rank}\Psi(X)\le (124w+328)R.}
+ \boxed{\mathop{\mathrm{rank}}\nolimits\Psi(X)\le (124w+328)R.}
 \]
 This estimate and the small-width alternatives in [RankPacking](../../review/RankPacking.md) may be minimized. The finite-grid multiplier remains \((s/(s-1))^4\) for \(s\ge2\). This is a constant improvement only. No change to the quantifier order of the theorem is made.
 

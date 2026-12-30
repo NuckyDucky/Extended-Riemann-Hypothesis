@@ -3,7 +3,7 @@
 Private mathematical argument, without a Lean build. Work over any infinite field. Let \(\Psi\) be a linear map from four tensors of side \(n>0\) to arbitrary rectangular matrices. Write \(p,q\) for the respective maximum output ranks on inputs \(U_{ab}V_{cd}\) and \(A_{ad}B_{bc}\), with factors unrestricted. For \(X_{abcd}=\delta_{ac}\delta_{bd}\) one has
 
 \[
- \operatorname{rank}\Psi(X)\le\min\{n^2\min(p,q),\,8n\sqrt{pq}\}.
+ \mathop{\mathrm{rank}}\nolimits\Psi(X)\le\min\{n^2\min(p,q),\,8n\sqrt{pq}\}.
 \]
 
 The first bound follows by expanding into elementary tensors. It handles zero ranks. Relabel \(b,d\) so \(p\ge q>0\). Set \(x=\sqrt{q/p}\). The first bound suffices if \(x<1/n\).
@@ -12,7 +12,7 @@ The first bound follows by expanding into elementary tensors. It handles zero ra
 
 Choose maximizing outputs \(P,Q\) for the two cuts. Restrict the common domain to \(\ker P\cap\ker Q\), then project the codomain modulo \({\rm im}\,P+{\rm im}\,Q\). Recovering the original rank costs at most \(2(p+q)\). On this projection, write \(Y_{abcd}\) for the image of the elementary tensor.
 
-For the first cut take bases putting \(P=\operatorname{diag}(I_p,0)\), from maximizers \(U_0,V_0\). The matrix polynomial
+For the first cut take bases putting \(P=\mathop{\mathrm{diag}}\nolimits(I_p,0)\), from maximizers \(U_0,V_0\). The matrix polynomial
 \[
  \Psi((U_0+sU)\otimes(V_0+tV))
 \]
@@ -44,7 +44,7 @@ Direct substitution gives
  \tau_1(I\otimes I-C)=\tau_2(I\otimes I-C)
  = F\otimes I+I\otimes F-F\otimes F-E\otimes E.
 \]
-In orders \(ab|cd,cd|ab\) the rank of \(C\) is at most \(D^2(2ne-e^2)\). Its image lies in the sum of the two subspaces with one factor in \({\rm im}\,E\), whose intersection has dimension \((\operatorname{rank}E)^2\). Here \(2nz-z^2\) increases on \([0,n]\). In orders \(ad|bc,bc|ad\) the complementary tensor has rank at most \(D^2(2nf-f^2+e^2)\), using the analogous sum for \(F\) and the last \(E\otimes E\) term. Reordering the label pairs within rows or columns has no cost.
+In orders \(ab|cd,cd|ab\) the rank of \(C\) is at most \(D^2(2ne-e^2)\). Its image lies in the sum of the two subspaces with one factor in \({\rm im}\,E\), whose intersection has dimension \((\mathop{\mathrm{rank}}\nolimits E)^2\). Here \(2nz-z^2\) increases on \([0,n]\). In orders \(ad|bc,bc|ad\) the complementary tensor has rank at most \(D^2(2nf-f^2+e^2)\), using the analogous sum for \(F\) and the last \(E\otimes E\) term. Reordering the label pairs within rows or columns has no cost.
 
 Contract \(C\) against the first product decomposition of \(Y\) and its complement against the second, summing the tensor products of the matrix entries \(Y_{abcd}\) and the auxiliary operators. For example the term with \(R_{ab}S_{cd}\) equals the block matrix for \(C\) tensored with the identity of size \(p\), multiplied on the left and right by the horizontal and vertical block concatenations of \(R_{ab},S_{cd}\) tensored with the auxiliary identity. This costs at most \(p\) times that block rank. The total contraction is the projected \(\Psi(X)\) tensored with the identity of dimension \(D^2\). Dividing by \(D^2\) and restoring the projection cost bounds the original rank by
 \[

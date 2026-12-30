@@ -39,7 +39,7 @@ There are infinitely many rational directions on any support of at least two cel
 \[
  \Pr(\exists f\in\mathbb R^{n^4}\setminus\{0\},\
      f\perp L_1,\ldots,L_r,\quad
-     |\operatorname{supp} f|\le(\gamma-\eta)r)=o(1)
+     |\mathop{\mathrm{supp}}\nolimits f|\le(\gamma-\eta)r)=o(1)
  \tag{2}
 \]
 for every fixed \(0<\eta<1/8\). The condition of a nonzero target pairing has been dropped. The upper bound in [Normal](Normal.md) then identifies the leading minimum support for arbitrary real nulls as well as for integer tests.

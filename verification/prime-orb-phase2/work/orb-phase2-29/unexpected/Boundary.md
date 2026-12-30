@@ -21,7 +21,7 @@ Indeed \(P=R_iB,\ P'=BR_i\). Both factors have constant one and linear zero. The
 
 If both signs occur, \(L>|F|\). Then \(d_i=s(L F_i-F|F_i|)\) has the sign of \(F_i\) and
 \[
-F_i=\frac{d_i}{s(L-\operatorname{sgn}(d_i)F)} .
+F_i=\frac{d_i}{s(L-\mathop{\mathrm{sgn}}\nolimits(d_i)F)} .
 \]
 At the least-squares residual the total \(F=0\), making this a simple division by \(sL\) unless all residuals vanish.
 
@@ -61,7 +61,7 @@ i_5=2\sum w_i t_i(E-E_i).
 \]
 Indeed \(n_3=i_2=i_4=0\). The two ordered mixed imaginary products in \(i_5\) cancel pairwise since both cubic \(u\) components have the same ratio \(-x\) to their quadratic \(N\) components. Set \(\mu=i_3/n_2\). Taking the distribution \(w_i/L\) gives
 \[
-(i_5-\mu n_4)/n_2=-\operatorname{Cov}(t,t^2)\le0 .
+(i_5-\mu n_4)/n_2=-\mathop{\mathrm{Cov}}\nolimits(t,t^2)\le0 .
 \]
 The covariance is half the average of \((t-t')^2(t+t')\) for two independent draws. It vanishes exactly when all positive magnitudes coincide.
 
@@ -75,7 +75,7 @@ N_4/N_2=x^2-tb,\quad I_5/N_2=x^2(t+b),
 \]
 Commutation forces \(P_N D_{\mathbf i}=P_{\mathbf i}D_N\) by the \(u\) component of the commutator. Degree five first gives \(\mu=t+b\). Degree seven now gives
 \[
--\operatorname{Cov}(t,t^2)
+-\mathop{\mathrm{Cov}}\nolimits(t,t^2)
 =\frac{i_5-\mu n_4}{n_2}
 =\frac{I_5-\mu N_4}{N_2}
 =\mu tb .

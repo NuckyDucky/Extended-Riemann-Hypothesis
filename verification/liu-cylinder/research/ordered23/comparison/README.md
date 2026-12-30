@@ -8,11 +8,11 @@ See the [orientation and price map](../HiddenMap.md) for the exact single-output
 
 In [Above](Margin.lean), $H$ denotes the restricted global price, $J$ the compatible residue price, $V$ the initial view, $L$ the low signals, and $n>0$ the number of original outputs. Write $H(V)$ and $J(V)$ for centered costs. The normalized gain is
 
-$$g=(J(V_{\rm final})-H(V)-\operatorname{charge}(L))/n.$$
+$$g=(J(V_{\rm final})-H(V)-\mathop{\mathrm{charge}}\nolimits(L))/n.$$
 
 [low_cost](BitStop.lean) proves a necessary inequality at **each** regular scale. For every enlargement $W\ge V$ whose center can reconstruct the integral signal of each low at its destination,
 
-$$n g + \operatorname{charge}(L)\le H(W)-H(V).$$
+$$n g + \mathop{\mathrm{charge}}\nolimits(L)\le H(W)-H(V).$$
 
 An enlargement can supply the initial conditions of the low tag tests directly. Adding the corresponding residue copies then costs nothing extra at the final view by convexity. Apply [no_low](NoLow.lean) with the enlarged initial view and the empty family. Taking $W=V$ proves [fresh_low](BitStop.lean). A positive witness must contain at least one integral low outside the centered closure of the initial information. A fresh low alone does not suffice. To get $g\ge\eta>0$ every such reconstruction must cost at least the charges plus $n\eta$.
 

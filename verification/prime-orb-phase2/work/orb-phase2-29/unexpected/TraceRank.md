@@ -11,7 +11,7 @@ Here \(B=3\) works for the original limits when \(D\ge1\). Each scaled multiplie
 
 ## Rank under modular approximation
 
-Put \(r=\operatorname{rank}_{\mathbb R}F\). If \(M>1\) is an integer then \(\det(I+M Z)\equiv1\bmod M\), so its modulus is at least one. Write \(I+M Z=F+E\) and expand the determinant by columns. Every summand with more than \(r\) columns of \(F\) vanishes. The column Euclidean norms are at most \(N^{A+B+1}\) and \(N^{1-A}\). The volume bound by the product of column lengths gives
+Put \(r=\mathop{\mathrm{rank}}\nolimits_{\mathbb R}F\). If \(M>1\) is an integer then \(\det(I+M Z)\equiv1\bmod M\), so its modulus is at least one. Write \(I+M Z=F+E\) and expand the determinant by columns. Every summand with more than \(r\) columns of \(F\) vanishes. The column Euclidean norms are at most \(N^{A+B+1}\) and \(N^{1-A}\). The volume bound by the product of column lengths gives
 \[
 1\le 2^n N^{(1-A)n+(2A+B)r},
 \qquad
@@ -29,11 +29,11 @@ The resulting rank is \(n/2\). The upper-right entry disappears modulo \(M\), an
 \[
  n-r\le\|I-F\|_{\rm Frob}^2\le n^2/M^2 .
 \]
-At \(A>2\) the rank is full. At \(A=2\) the bound \(n-1\) is sharp via \(I-\mathbf1\mathbf1^\top/n\). At \(A=1\), using \((\operatorname{tr}F)^2\le r\|F\|_{\rm Frob}^2\) gives \(r/n\ge (1-1/N)^2/(2+2/N)\). This trace inequality follows by inserting the orthogonal projector onto the image on the left of \(F\) and applying Cauchy–Schwarz. The limiting half is sharp. Take \(F=I-H/N\), with \(H_{xy}=(-1)^{x\cdot y}\) for binary vectors of length \(2w\). Summing signs gives \(H^2=nI\) and zero trace, so \(F\) has rank \(n/2\) and attains the error. All these examples have bounded output. In particular the degree order below also holds at \(A=1\) under a uniform constant output bound.
+At \(A>2\) the rank is full. At \(A=2\) the bound \(n-1\) is sharp via \(I-\mathbf1\mathbf1^\top/n\). At \(A=1\), using \((\mathop{\mathrm{tr}}\nolimits F)^2\le r\|F\|_{\rm Frob}^2\) gives \(r/n\ge (1-1/N)^2/(2+2/N)\). This trace inequality follows by inserting the orthogonal projector onto the image on the left of \(F\) and applying Cauchy–Schwarz. The limiting half is sharp. Take \(F=I-H/N\), with \(H_{xy}=(-1)^{x\cdot y}\) for binary vectors of length \(2w\). Summing signs gives \(H^2=nI\) and zero trace, so \(F\) has rank \(n/2\) and attains the error. All these examples have bounded output. In particular the degree order below also holds at \(A=1\) under a uniform constant output bound.
 
 ## Ordered blocks and polynomial degree
 
-A scalar term \(\Re(U(a,b)V(c,d))\) with quaternion-valued \(U,V\) has matrix rank at most four. Expand the scalar part as one positive and three negative coordinate products. This includes one arbitrary quaternion function per slot multiplied in cyclic order. More generally \(\Re\operatorname{tr}(UV)\) with matching \(h\times l\) and \(l\times h\) blocks has rank at most \(4hl\). Under the height limit this forces
+A scalar term \(\Re(U(a,b)V(c,d))\) with quaternion-valued \(U,V\) has matrix rank at most four. Expand the scalar part as one positive and three negative coordinate products. This includes one arbitrary quaternion function per slot multiplied in cyclic order. More generally \(\Re\mathop{\mathrm{tr}}\nolimits(UV)\) with matching \(h\times l\) and \(l\times h\) blocks has rank at most \(4hl\). Under the height limit this forces
 \[
 \sum_j h_jl_j\ge\frac{n(A-1-1/w)}{4(2A+B)} .
 \]

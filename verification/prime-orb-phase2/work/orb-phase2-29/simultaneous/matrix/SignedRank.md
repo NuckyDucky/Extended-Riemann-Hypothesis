@@ -4,7 +4,7 @@ Written argument. The ratio here compares a fixed linear map at the target with 
 
 Write \(n=2^w\) and \(X_{abcd}=\delta_{ac}\delta_{bd}\). At split \((u,v)\) the internal dimensions alternate as \(2^u,2^v,2^u,2^v\) around \(AB,BC,CD,DA\), with \(u+v\le w\). A column is the contraction of four independently chosen tables. Call a column signed if every entry of every table belongs to \(\{-1,0,1\}\). For a linear map \(\Psi\) from four-tensors to rectangular matrices let \(R\) and \(R_\pm\) denote its maximum ranks on unrestricted and signed columns, respectively, over all legal splits. For \(w\ge1\),
 \[
- \boxed{\quad \operatorname{rank}\Psi(X)
+ \boxed{\quad \mathop{\mathrm{rank}}\nolimits\Psi(X)
       \le (394w-198)\,R
       \le \frac{81}{16}(394w-198)\,R_\pm.\quad}
 \]
@@ -18,9 +18,9 @@ Let \(P\) be a nonzero polynomial in \(m\) variables over a field, of total degr
 
 Here is a proof. The zero-variable case is constant. Write \(P(x,y)=\sum_{i=0}^d x^i P_i(y)\) with \(P_d\ne0\). Fix \(b\) in the smaller grid and choose a monomial of degree \(e=\mu(P_d,b)\) with nonzero coefficient in \(P_d(b+z)\). Its coefficient in \(P(x,b+z)\) is a univariate polynomial \(g(x)\) of degree \(d\). Thus \(\mu(P,(a,b))\le e+\mu(g,a)\). Univariate root multiplicities sum to at most \(d\). Averaging over \(a\) then \(b\) gives the stated bound since \(\deg P_d\le D-d\).
 
-For a matrix pencil affine in the entries of **one** table and maximum rank \(r>0\), choose a nonzero \(r\)-minor \(P\). Its degree is at most \(r\). At \(a\), a constant invertible row operation within the minor makes at least \(r-\operatorname{rank}M(a)\) rows vanish at \(a\). Every determinant term in its translated expansion therefore has at least that order. Consequently
+For a matrix pencil affine in the entries of **one** table and maximum rank \(r>0\), choose a nonzero \(r\)-minor \(P\). Its degree is at most \(r\). At \(a\), a constant invertible row operation within the minor makes at least \(r-\mathop{\mathrm{rank}}\nolimits M(a)\) rows vanish at \(a\). Every determinant term in its translated expansion therefore has at least that order. Consequently
 \[
- \mathbb E_{a\in S^m}\operatorname{rank}M(a)
+ \mathbb E_{a\in S^m}\mathop{\mathrm{rank}}\nolimits M(a)
  \ \ge\ (1-1/|S|)\,r.
 \]
 The rank-zero case is immediate. The same estimate holds relative to the rank at any fixed initial table. Replace the four tables one at a time by independent ternary tables, conditioning on earlier choices. The expected final rank is at least \((2/3)^4\) times the initial rank. In particular this proves \(R\le(81/16)R_\pm\) **at a fixed split** as well. For the two unrestricted product families the cost is just \(9/4\). For strict two-point signs the respective factors are \(16\) and \(4\). The bound for additional allowed integer heights follows by using a larger set \(S\).
@@ -45,7 +45,7 @@ with inner dimension \(r\), where each factor depends only on the indicated vert
 
 For any tensor \(Z\) of auxiliary operators, write \(b_S(Z)\) for the rank placing the labels of \(S\) on the row side and the other labels on the column side, with auxiliary rows and columns unchanged. Direct block multiplication gives
 \[
- \operatorname{rank}\sum_{\text{labels}}Y\otimes Z \ \le\ r\sum_S b_S(Z).
+ \mathop{\mathrm{rank}}\nolimits\sum_{\text{labels}}Y\otimes Z \ \le\ r\sum_S b_S(Z).
 \]
 Indeed for each \(S\) one multiplies the block matrix of \(Z\), tensored with an identity of size \(r\), by concatenations of the left and right factors.
 
@@ -63,7 +63,7 @@ Tensoring the two exterior differences and the four edge operators cancels every
 \]
 we have
 \[
- \operatorname{rank} Z_{lk}(\Phi)\le49 D^2 r,
+ \mathop{\mathrm{rank}}\nolimits Z_{lk}(\Phi)\le49 D^2 r,
  \qquad \sum_{l,k}Z_{lk}(\Phi)=\Phi(X)\otimes I_{D^2}.
 \]
 The map \(Z_{lk}\) commutes with every restriction and quotient on the two matrix spaces of \(\Phi\), after tensoring those linear maps with the auxiliary identity.
@@ -78,7 +78,7 @@ Every linear combination of one network per split is itself an unrestricted netw
 
 Start with the original source and target spaces of the output matrices. At step \(i\), maximize the rank at split \(i\) after the current domain restriction and codomain quotient. Choose one such matrix \(P_i\) in original coordinates, let \(r_i\) be its current rank, and update the domain to its current kernel and the codomain by quotienting its current image. These are nested operations. Each costs \(r_i\) dimensions on each side.
 
-**Rank accounting.** There is a linear combination of the \(P_i\) of rank at least \(\sum_i r_i\). Induct from the end of the sequence. In the current spaces put the current pivot in the block form \(\operatorname{diag}(I_{r_i},0)\). By induction a combination \(B\) of later matrices has a lower-right block of rank at least \(s=\sum_{j>i}r_j\). Add \(tB\) to the current pivot. A minor using the pivot rows and columns together with a nonzero \(s\)-minor of that lower-right block has coefficient of \(t^s\) equal to the latter determinant. Every lower row already contributes a factor \(t\), so only the constant pivot block contributes at this degree. An infinite field supplies a scalar where this minor survives. The rank-zero cases use the same argument with the empty minor. Thus \(\sum_i r_i\le R\) by the network embedding above.
+**Rank accounting.** There is a linear combination of the \(P_i\) of rank at least \(\sum_i r_i\). Induct from the end of the sequence. In the current spaces put the current pivot in the block form \(\mathop{\mathrm{diag}}\nolimits(I_{r_i},0)\). By induction a combination \(B\) of later matrices has a lower-right block of rank at least \(s=\sum_{j>i}r_j\). Add \(tB\) to the current pivot. A minor using the pivot rows and columns together with a nonzero \(s\)-minor of that lower-right block has coefficient of \(t^s\) equal to the latter determinant. Every lower row already contributes a factor \(t\), so only the constant pivot block contributes at this degree. An infinite field supplies a scalar where this minor survives. The rank-zero cases use the same argument with the empty minor. Thus \(\sum_i r_i\le R\) by the network embedding above.
 
 For every split in the collection, apply the exterior argument at its own stage of projection. At most four charge pairs use that split, because there are at most two signs each for \(x\) and \(y\). The last common projection only decreases the rank of each such block. On this single final projection the sum of their ranks is at most \(196D^2\sum_i r_i\). Restoring the omitted columns and rows of the **sum** costs at most \(2D^2\sum_i r_i\), once for the entire collection. The collection therefore costs at most \(198D^2R\).
 
@@ -98,7 +98,7 @@ So a direct triangle inequality on such single-charge tensors would necessarily 
 
 ## Stacked equations
 
-Take \(K=\frac{81}{16}(394w-198)\), \(w\ge1\), and \(T=\operatorname{rank}\Psi(X)\). Select signed columns successively by maximizing the rank on the common kernel of the earlier matrices. Let \(\rho_j\) be the rank of the vertical stack so far, with \(\rho_0=0\). That kernel has codimension \(\rho_j\). Restriction to it decreases target rank by at most \(\rho_j\). The universal estimate just proved applies to the restricted map, and the selected rank is exactly \(\rho_{j+1}-\rho_j\) by rank-nullity. Consequently
+Take \(K=\frac{81}{16}(394w-198)\), \(w\ge1\), and \(T=\mathop{\mathrm{rank}}\nolimits\Psi(X)\). Select signed columns successively by maximizing the rank on the common kernel of the earlier matrices. Let \(\rho_j\) be the rank of the vertical stack so far, with \(\rho_0=0\). That kernel has codimension \(\rho_j\). Restriction to it decreases target rank by at most \(\rho_j\). The universal estimate just proved applies to the restricted map, and the selected rank is exactly \(\rho_{j+1}-\rho_j\) by rank-nullity. Consequently
 \[
  \rho_j\ \ge\ \left(1-(1-1/K)^j\right)T .
 \]

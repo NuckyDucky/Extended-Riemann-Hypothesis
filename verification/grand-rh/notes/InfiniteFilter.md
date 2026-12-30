@@ -44,7 +44,7 @@ $$
 $$
 For the second limit use
 $\int u^{-1}d\mu=(2/\pi)\int_0^1 dv/[(1+v)\sqrt{v(1-v)}]=\sqrt2$
-by $v=\sin^2 x$ followed by the tangent substitution. The large-$\lambda$ argument also gives $E(GH_\lambda^s)\sim3/(\pi\lambda^2s^2)$ as $s\to\infty$. For K the corresponding asymptotic is $3/(\pi s^2)$, since $|K|=\exp(-\operatorname{arsinh}\sqrt v)$ and $\operatorname{arsinh}\sqrt v\sim\sqrt{\theta/2}$ at zero, with a positive lower bound for its ratio to $\sqrt\theta$ on the rest of the positive half circle.
+by $v=\sin^2 x$ followed by the tangent substitution. The large-$\lambda$ argument also gives $E(GH_\lambda^s)\sim3/(\pi\lambda^2s^2)$ as $s\to\infty$. For K the corresponding asymptotic is $3/(\pi s^2)$, since $|K|=\exp(-\mathop{\mathrm{arsinh}}\nolimits\sqrt v)$ and $\mathop{\mathrm{arsinh}}\nolimits\sqrt v\sim\sqrt{\theta/2}$ at zero, with a positive lower bound for its ratio to $\sqrt\theta$ on the rest of the positive half circle.
 
 ## What billing each microscopic prefix changes
 
@@ -109,9 +109,9 @@ For the upper bound fix $0<\alpha<1/2$, $m=\lfloor\alpha D\rfloor$, and repeat
 $$
  P_D(z)=\frac{1+z^{D-m}}{2}\frac{1+z+\cdots+z^m}{m+1}.
 $$
-Its scaled variance $\operatorname{Var}(X)/D^2$ tends to
+Its scaled variance $\mathop{\mathrm{Var}}\nolimits(X)/D^2$ tends to
 $v_\alpha=(1-\alpha)^2/4+\alpha^2/12$. On the scale $t=D\theta$ its squared magnitude tends uniformly on compact sets to
-$\cos^2((1-\alpha)t/2)\operatorname{sinc}^2(\alpha t/2)$, with $\operatorname{sinc}(x)=\sin(x)/x$. Near zero the expansion is $1-v_Dt^2+O(t^4)$ uniformly since jumps divided by D lie in $[0,1]$, where $v_D=\operatorname{Var}(X)/D^2$. Away from zero on fixed compact sets the limit is strictly below one. For $0<|t|\le\pi D$ the uniform factor has modulus at most $\pi D/((m+1)|t|)$. Thus beyond a large fixed cutoff one can reserve two powers for integrability and bound the rest geometrically. Gaussian scaling at zero now gives
+$\cos^2((1-\alpha)t/2)\mathop{\mathrm{sinc}}\nolimits^2(\alpha t/2)$, with $\mathop{\mathrm{sinc}}\nolimits(x)=\sin(x)/x$. Near zero the expansion is $1-v_Dt^2+O(t^4)$ uniformly since jumps divided by D lie in $[0,1]$, where $v_D=\mathop{\mathrm{Var}}\nolimits(X)/D^2$. Away from zero on fixed compact sets the limit is strictly below one. For $0<|t|\le\pi D$ the uniform factor has modulus at most $\pi D/((m+1)|t|)$. Thus beyond a large fixed cutoff one can reserve two powers for integrability and bound the rest geometrically. Gaussian scaling at zero now gives
 $D\sqrt s\,E(GP_D^s)\to3/(2\sqrt{\pi v_\alpha})$
 as $s,D\to\infty$. The finitely many initial s contribute $O_\alpha(1/D)$ apiece by the same tail bound. Summing and then sending $\alpha\downarrow0$ proves the assertion. It concerns the fixed endpoint **value** only. The construction varies with D and does not approximate the whole function K.
 
@@ -123,7 +123,7 @@ $$
 $$
 by telescoping the coefficients and using Stirling's formula. Thus $\|K_D-K\|_\infty=O(D^{-1/2})$. The variance satisfies
 $$
- \sigma_D^2=\operatorname{Var}(X_D)\sim\frac4{3\sqrt\pi}D^{3/2}
+ \sigma_D^2=\mathop{\mathrm{Var}}\nolimits(X_D)\sim\frac4{3\sqrt\pi}D^{3/2}
 $$
 by summing $(2j-1)\Pr(X\ge j)$ up to D and subtracting the squared mean $O(D)$.
 

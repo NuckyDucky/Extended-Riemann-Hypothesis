@@ -23,7 +23,7 @@ For each even \(j\) with \(0\le j<w\), take 15 copies with \(k=2^j,\ \ell=2^{w-j
 \]
 Add one full endpoint flattening at zero, and either one at \(w\) for odd \(w\), or four there for even \(w\). The combined integer profile coefficients are \(4,3,\dots,3,4\), giving rank at most \(5n^2\) on any legal column. Thus for unrestricted or signed entries over any field,
 \[
- \sup_{\Psi\ne0}\frac{\operatorname{rank}\Psi(X)}{R(\Psi)}
+ \sup_{\Psi\ne0}\frac{\mathop{\mathrm{rank}}\nolimits\Psi(X)}{R(\Psi)}
  \ge 1+\frac34 w+\frac3{20}[w\ {\rm odd}].
 \]
 The restriction to \(n/2\) choices of \(b,d\) in the half steps is essential in this calculation.
@@ -87,7 +87,7 @@ For a map of the form
 \[
  \Psi(T)=\sum_{a,b,c,d} T_{abcd}\,|a\rangle\langle c|\otimes Q_{bd},
 \]
-let \(p,q\) be the two ranks of the block matrix \(Q\), with \(b,d\) or \(d,b\) as the label order and auxiliary rows and columns unchanged. Write \(r=\operatorname{rank}\sum_b Q_{bb}\). Then \(r^2\le p q\). To see this, on a first-cut product the output is the ordinary block matrix multiplied on the two sides by label matrices tensored with identities. The second cut uses the reversed block matrix. Apply the [two-product rank barrier](RankBarrier.md) to the same construction with \(Q^{\otimes h}\), using independent tuples as labels. The full trace rank multiplies, giving
+let \(p,q\) be the two ranks of the block matrix \(Q\), with \(b,d\) or \(d,b\) as the label order and auxiliary rows and columns unchanged. Write \(r=\mathop{\mathrm{rank}}\nolimits\sum_b Q_{bb}\). Then \(r^2\le p q\). To see this, on a first-cut product the output is the ordinary block matrix multiplied on the two sides by label matrices tensored with identities. The second cut uses the reversed block matrix. Apply the [two-product rank barrier](RankBarrier.md) to the same construction with \(Q^{\otimes h}\), using independent tuples as labels. The full trace rank multiplies, giving
 \[
  n^h r^h\le 8n^h(pq)^{h/2}.
 \]

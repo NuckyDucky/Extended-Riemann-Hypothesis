@@ -46,7 +46,7 @@ A partition into boxes gives \(\sum_J L_J=\Psi(T)\otimes I_D\). A box with an an
 \]
 On flattening the physical indices in \(S\) with the auxiliary rows and the others with the columns, place the old labels \(y\) on the row side at \(B\). A rank factorization of \(T\) across \(B\) and the interval estimates give
 \[
- D^{-1}\operatorname{rank}_S A_J
+ D^{-1}\mathop{\mathrm{rank}}\nolimits_S A_J
  \le 2^{|S\triangle B|}\,2^{\lambda(S)-d_G(\lambda)} .
  \tag{3}
 \]
@@ -57,7 +57,7 @@ Let \(H\) carry an oriented integral bit flow of net outflow \(z\) with
 \]
 One may always choose a minimizing \(H\) and a maximum transshipment as in GraphRank. Attach its active matrix units to \(A_J\), with all unused labels pinned to zero. The normalized ranks on cuts \(S\) acquire the factor \(2^{-z(S)}\). The Schur coefficient argument of GraphRank now gives
 \[
- \operatorname{rank} L_J
+ \mathop{\mathrm{rank}}\nolimits L_J
  \le D\, 3^N 2^\Delta R_H(\Psi) .
  \tag{5}
 \]
@@ -116,7 +116,7 @@ For the count write \(A=2+\sum_{v\ne p,q}|\lambda_v|\). Start at the largest \(t
 
 Fix one group and put \(R=R_H(\Psi)\). We claim that
 \[
- \operatorname{rank}\sum_{J\text{ in group}} L_J
+ \mathop{\mathrm{rank}}\nolimits\sum_{J\text{ in group}} L_J
  \ \le\ 3 D\,3^N 2^\Delta R .
  \tag{10}
 \]

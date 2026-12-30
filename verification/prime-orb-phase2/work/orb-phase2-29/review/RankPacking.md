@@ -3,7 +3,7 @@
 This checks the projected-rank packing argument from the simultaneous investigation and gives an explicit deterministic choice of degrees. Use [NetworkRank](NetworkRank.md) and its conventions. Over any infinite field, one obtains for \(w\ge2\)
 \[
  \frac35(w+1)\ \le\ \sup_{\Psi\ne0}
- \frac{\operatorname{rank}\Psi(X)}{R}
+ \frac{\mathop{\mathrm{rank}}\nolimits\Psi(X)}{R}
  \ \le\ \frac{441}{4}\left(3\lceil w/2\rceil+6\right).
 \]
 For even \(w\) the parentheses on the right can be replaced by \(3w/2\). For ternary entries in characteristic zero the lower bound still holds and the upper bound receives factor \(81/16\). These statements concern linear maps to matrices.

@@ -99,7 +99,7 @@ This estimate counts the true signed cost even inside the triples. An exact retu
 
 ## 4. Retain the complex value with the same triples
 
-This part is needed since merely balancing signs can give the wrong reading. Put $s=tR,\ m=\min(1,|s|)$, and identify a complex number with its two real coordinates. Rotate by $e^{itN}\overline z/b$ and then multiply the imaginary coordinate by $1/m$. The image of d has norm $O(c)$. For $|s|\ge1$ this is immediate. For $|s|<1$, $|t|\le1/\sqrt N$. The [cubic central formula](MatchingBudget.md) gives $e^{itN}d=d_0\operatorname{sinc}(at)^N+O_L(N^{-L})$ for every fixed L and $d_0\ge1/2$. Its real main term is bounded below. The resulting transverse component is $O(|t|+N^{-L})$ before the stretch, and $|t|\ge\kappa/N$.
+This part is needed since merely balancing signs can give the wrong reading. Put $s=tR,\ m=\min(1,|s|)$, and identify a complex number with its two real coordinates. Rotate by $e^{itN}\overline z/b$ and then multiply the imaginary coordinate by $1/m$. The image of d has norm $O(c)$. For $|s|\ge1$ this is immediate. For $|s|<1$, $|t|\le1/\sqrt N$. The [cubic central formula](MatchingBudget.md) gives $e^{itN}d=d_0\mathop{\mathrm{sinc}}\nolimits(at)^N+O_L(N^{-L})$ for every fixed L and $d_0\ge1/2$. Its real main term is bounded below. The resulting transverse component is $O(|t|+N^{-L})$ before the stretch, and $|t|\ge\kappa/N$.
 
 For a triple with two C on the left, divide its reading by $h b g(y)e^{-y/2}$ and perform this same linear transformation. Uniformly in the cell and the triple the result differs by an arbitrarily small fixed error from
 $$
@@ -121,7 +121,7 @@ In a solution with the fewest strictly fractional variables at most two remain. 
 
 Take the [single increasing mixed scan](MixedScan.md) with $M=2^k,\ T=\sqrt M$ and arbitrary $q_k\in[0,1]$. Use the midpoint quantiles of
 $$
- q_k(1+e^{-t})^{-1}+(1-q_k)\operatorname{clamp}\left(\tfrac12+\tfrac{t}{2T},0,1\right).
+ q_k(1+e^{-t})^{-1}+(1-q_k)\mathop{\mathrm{clamp}}\nolimits\left(\tfrac12+\tfrac{t}{2T},0,1\right).
 $$
 The first term assigns mass to bounded frequencies. The second spreads it across a growing interval. Write $\theta_k=q_k+M^{-1/2}$, $P[k]$ for the sum of minimum W prices, and $\mathcal E_k(B_k)$ for the smallest sum of E over *the same selections* subject to preserving all M readings to tolerance and $\sum W\le B_k$. Empty feasibility means infinite price. For sufficiently large k on cubic RH,
 $$

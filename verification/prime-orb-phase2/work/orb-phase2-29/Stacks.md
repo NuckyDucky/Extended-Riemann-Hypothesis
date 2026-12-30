@@ -4,16 +4,16 @@ This is a consequence of the [square rank bound](simultaneous/matrix/Menus.md) o
 
 Suppose a random vector \(Y\) in a finite-dimensional vector space over a field, and a fixed target \(X\) in the same space, satisfy
 \[
- \mathbb E\operatorname{rank}\Psi(Y)\ge p\operatorname{rank}\Psi(X)
+ \mathbb E\mathop{\mathrm{rank}}\nolimits\Psi(Y)\ge p\mathop{\mathrm{rank}}\nolimits\Psi(X)
  \tag{1}
 \]
-for **every** linear map \(\Psi\) to arbitrary finite rectangular matrices. Here \(0<p\le1\). Fix a \(d\)-linear map \(F\) to matrices, \(d\ge1\), and write \(R=\operatorname{rank}F(X,\ldots,X)>0\). Restrict the source of these matrices once to an \(R\)-dimensional subspace on which the target matrix is injective. For \(r\) independent draws form the vertical stack of all
+for **every** linear map \(\Psi\) to arbitrary finite rectangular matrices. Here \(0<p\le1\). Fix a \(d\)-linear map \(F\) to matrices, \(d\ge1\), and write \(R=\mathop{\mathrm{rank}}\nolimits F(X,\ldots,X)>0\). Restrict the source of these matrices once to an \(R\)-dimensional subspace on which the target matrix is injective. For \(r\) independent draws form the vertical stack of all
 \[
  F(Y_{i_1},\ldots,Y_{i_d}),\qquad 1\le i_1<\cdots<i_d\le r
 \]
 on the restricted source, and let \(\rho\) be its rank. Then
 \[
- \boxed{\qquad\mathbb E(R-\rho)\le R\,\Pr(\operatorname{Bin}(r,p)<d).\qquad} \tag{2}
+ \boxed{\qquad\mathbb E(R-\rho)\le R\,\Pr(\mathop{\mathrm{Bin}}\nolimits(r,p)<d).\qquad} \tag{2}
 \]
 The same bound holds if each new draw satisfies (1) conditionally on the past, with the same lower bound \(p\). No repeated index is needed. For a mixture with a two-point law \(Y=X\) with probability \(p\) and \(Y=0\) otherwise, equality holds. Thus (1) alone cannot improve this tail.
 
@@ -30,7 +30,7 @@ The subspaces need not be nested in \(k\). Averaging and comparing the recurrenc
 
 ## What this excludes
 
-Let \(q=\Pr(\operatorname{Bin}(r,p)<d)\). For a menu of maps of degrees at most \(d\) and target ranks \(R_i>0\), the following hold, even with a final choice of map based on the entire list.
+Let \(q=\Pr(\mathop{\mathrm{Bin}}\nolimits(r,p)<d)\). For a menu of maps of degrees at most \(d\) and target ranks \(R_i>0\), the following hold, even with a final choice of map based on the entire list.
 
 * If \(\sum_i R_i q<1\), some single list gives full restricted rank for every map in the menu. Indeed every strict rank drop costs at least one.
 * If every list admits a map in a menu of size \(m\) with stack rank at most \(\eta R_i\), for fixed \(0\le\eta<1\), then \(m\ge(1-\eta)/q\) when \(q>0\). Apply Markov's inequality to the relative deficit. At \(q=0\) no such finite menu works.
@@ -44,9 +44,9 @@ In characteristic zero let \(F\) be the symmetric polarization of a homogeneous 
 
 For an inhomogeneous polynomial of maximum degree \(d\), homogenize to \(\widetilde P(Z,t)\), with a new target \((X,1)\). At each replacement step use **both** \((Y,0)\) and \((0,1)\) as alternative entries of the stack. This costs no loss in \(p\). For a linear map \(L\) on this enlarged space, let \(K=\ker L(0,1)\). The expected stacked rank is
 \[
- \operatorname{rank} L(0,1)+\mathbb E\operatorname{rank}(L(Y,0)|_K)
- \ge\operatorname{codim}K+p\operatorname{rank}(L(X,1)|_K)
- \ge p\operatorname{rank}L(X,1).
+ \mathop{\mathrm{rank}}\nolimits L(0,1)+\mathbb E\mathop{\mathrm{rank}}\nolimits(L(Y,0)|_K)
+ \ge\mathop{\mathrm{codim}}\nolimits K+p\mathop{\mathrm{rank}}\nolimits(L(X,1)|_K)
+ \ge p\mathop{\mathrm{rank}}\nolimits L(X,1).
 \]
 The same argument works on every current kernel. Use it in the recurrence and then apply polarization.
 

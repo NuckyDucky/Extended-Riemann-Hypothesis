@@ -18,7 +18,7 @@ $$
 
 The saving relative to $A^{2N}/\sqrt N$ beats every negative power of N. The right side still grows exponentially. The goal $T_N\le1$ for arbitrarily large N remains open in this work.
 
-The main step concerns $L_j(s)=L(s,\operatorname{Sym}^j\Delta)$ in unitary normalization. Write $n=j+1$, with $j\ge1$. For each nontrivial zero $\rho=\beta+i\gamma$ the argument gives
+The main step concerns $L_j(s)=L(s,\mathop{\mathrm{Sym}}\nolimits^j\Delta)$ in unitary normalization. Write $n=j+1$, with $j\ge1$. For each nontrivial zero $\rho=\beta+i\gamma$ the argument gives
 
 $$
  \boxed{\quad 1-\beta\ge \frac1{1872\, n\log(32(n+|\gamma|))}.\quad}            \tag{2}
@@ -157,7 +157,7 @@ Let $E_{N,j}$ be the prime-only squared norm in [the tower argument](Tower.md). 
 For $|x|\le1/2$ let $h_x(r)=H(x+ir)/H(x)$. This is the characteristic function of a probability density on $[1/2,3/2]$ bounded below by $e^{-1/2}$. Evaluate $1-|h_x(r)|^2$ as the integral of $1-\cos(r(u-v))$ against two independent copies. The lower density bound gives
 
 $$
- |h_x(r)|^2\le1-e^{-1}\left(1-\operatorname{sinc}^2(r/2)\right).
+ |h_x(r)|^2\le1-e^{-1}\left(1-\mathop{\mathrm{sinc}}\nolimits^2(r/2)\right).
 $$
 
 This gives a uniform Gaussian bound near zero and a strict uniform gap on every closed set away from zero. The explicit integral for H also gives $h_x(r)=O((1+|r|)^{-1})$ uniformly. Consequently for all sufficiently large N
