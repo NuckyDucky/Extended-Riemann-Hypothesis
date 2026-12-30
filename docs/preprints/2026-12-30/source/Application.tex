@@ -1,0 +1,48 @@
+\section{Passage from the compatible prices to the interval estimates}\label{priceintervals}
+
+I give the implication in a form which uses the prices at only
+one datum. Here $Q$ denotes $\log q$ as in \sref{bandtest}. I
+write $\mathcal Q_0$ for the digit datum of \sref{prices}.
+
+\begin{corollary}\label{onebaseprice}
+Assume \eqref{sep} and the inputs to Theorems~\ref{price}
+and~\ref{cap}. Suppose $\mathcal Q_0$ is a sextic digit datum
+with prime $q_0\ge10^6$. Let $q>1$ be any integer, $J\ge100000$
+an integer and $c,\epsilon>0$. On every sufficiently large regular
+scale at this $q,J,c$ one has, with $l=\min\log H$,
+\begin{equation}\label{onebasebound}
+        \frac1c\int_l^{l+c}S(v)\,dv
+                <\log q+\frac{\epsilon}{Mb^{49}} .
+\end{equation}
+For each fixed $0\le s<50$ every interval in $[-R,R]$ of length at least
+$C_{K,s} b^{-100+2s}\log^2 b$ contains an interior point satisfying
+\[
+               S(v)<\log q+\frac{6b^{1-s}}M .
+\]
+The same inequality holds for the average on each such interval.
+An interval contained in $\log H$ gives an admissible dilation.
+\end{corollary}
+
+\begin{proof}
+Use \Th{price} and \Th{cap} at $\mathcal Q_0$. First work at
+$q_0$, fixing any $J,c$ in the indicated ranges. Since
+$\log M=J\log b$, for all sufficiently large $b$ one has
+\[
+ b\ge B,\qquad (\log M)^{d_0}\le b,\qquad
+ c^2\log M\ge4L_0,\qquad A_0\log M\le b .
+\]
+The set $\log H$ has measure at least $c^2\log M$. By
+\eqref{strict} it contains a point $v$ with
+\[
+   S(v)=\mathcal T(e^v)<\log q_0+\frac{6A_0\log M}{M}
+                           \le\log q_0+\frac{6b}M .
+\]
+Thus $\mathcal A_J(q_0,6b/M)$ holds for every fixed $J$.
+Corollary~\ref{allJ} gives \eqref{onebasebound}. Apply
+\eqref{widthsweep} for the remaining assertions.
+\end{proof}
+
+The first assertion of \Inp{dense} is the separation input I used
+in the construction of the pair. The arithmetic implication above
+uses the resulting estimate \eqref{strict} at $q_0$ alone. All
+subsequent bases enter through the prime sums.

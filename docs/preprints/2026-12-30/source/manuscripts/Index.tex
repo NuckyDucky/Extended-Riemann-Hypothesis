@@ -1,0 +1,84 @@
+\clearpage
+\section*{Earlier manuscripts}\label{earlier}
+\addcontentsline{toc}{section}{Earlier manuscripts}
+I include the five unpublished manuscripts cited in this paper and
+the three works cited as S2 and S3 in \emph{Prime Squares}.
+The page numbers on the right give their positions in this volume.
+Citations within each manuscript use its own numbering.
+
+\newcommand{\OldLine}[3]{\noindent\hyperref[ms:#1]{\textbf{#2}}\nobreak
+    \dotfill\ \pageref{ms:#1}\par\nobreak
+    \noindent #3\par\medskip}
+\subsection*{Manuscripts cited in the text}
+\OldLine{Dottie}{Parabolic Quantization at the Dottie Point of Reciprocal Tetration}
+ {9 August 2026, version 0.5.2 \cite{old}. Theorem~\ref{Quantization-main}
+ proves the divisibility in \hyperlink{leaf.Dottie.10}{Conjecture T2} for the two towers. The
+ comparison at the 69 centers is discussed in Section~\ref{Quantization-data}.}
+\OldLine{PrimeSquares}{Prime Squares and a One-Sided Test for Dedekind Zeta Zeros}
+ {19 December 2026 \cite{PS}. Equations \hyperlink{leaf.PrimeSquares.15}{(21)} and \hyperlink{leaf.PrimeSquares.23}{(29)}, on pp.~15 and 23,
+ give the differentiated sum and the half weight on prime squares.}
+\OldLine{Orb28}{How much of the tensor price can I rebuild?}
+ {28 December 2026 \cite{Orb}. The four-site comparison and the
+ induction on crossing energy precede the separation problem of
+ Section~\ref{intro}.}
+\OldLine{PhaseII}{Where do the integer tests come from?}
+ {The Prime Orb, Phase II, 29 December 2026 \cite{Phase}.
+ I use the finite averaging argument in the proof of
+ Theorem~\ref{cofinal}.}
+\OldLine{Width}{The width transition for a fixed prime row}
+ {Undated note \cite{Width}. Equations \eqref{row:old7} and \eqref{row:old8} use the interval
+ estimate for the two rows specified there. In Section~\ref{bandtest}
+ I give the criterion for an arbitrary integer base.}
+\subsection*{Manuscripts cited in \emph{Prime Squares}}
+\OldLine{Rectangles}{Quaternion Integration of Closed Rectangles}
+ {Revision 2, S2. The order of the rectangles first enters the
+ fourth coefficient. I compare two lists in Section~\ref{Rows-fourth}.}
+\OldLine{Pair}{Two identity intervals and one split-prime reading}
+ {First note in S3. Two intervals for the identity class give one tent sum over split primes.}
+\OldLine{Slice}{One compact signed sum for all smooth dilations}
+ {Second note in S3. I compare successive dilations by a signed
+ sum supported on seven intervals.}
+\noindent I have revised the eight manuscripts for this volume.
+The dates above refer to the original texts. I retain the local
+numbering of the formulas. The original texts accompany the sources.
+
+% Each of the five revised PDFs uses US letter paper. The positions
+% in the companion files are in PostScript points, relative to the top left.
+\newcommand{\OldPoint}[3]{\put(#1bp,-#2bp){\pdfdest name{#3} xyz}}
+\newcommand{\OldTo}[5]{\put(#1bp,-#2bp){\pdfannot width #3bp height #4bp depth 0pt
+ {/Subtype /Link /Border [0 0 0] /Dest (#5)}}}
+\newcommand{\OldURI}[5]{\put(#1bp,-#2bp){\pdfannot width #3bp height #4bp depth 0pt
+ {/Subtype /Link /Border [0 0 0] /A << /S /URI /URI <#5> >>}}}
+% The plot on page 3 of the August manuscript has its own transparency
+% group. Avoid a second /Group key in graphics-def versions that add one.
+\makeatletter
+\newcommand{\OrbImportPage}[2]{\begingroup
+ \ifnum\pdfstrcmp{#1.#2}{Dottie.3}=0\relax
+  \ifcsname Gread@transgroupfalse\endcsname
+    \let\Gread@transgrouptrue\Gread@transgroupfalse
+  \fi
+ \fi
+ \includegraphics[page=#2,width=\paperwidth,height=\paperheight]{manuscripts/#1.pdf}%
+ \endgroup}
+\makeatother
+\newcommand{\OldPage}[3]{\thispagestyle{empty}%
+ \AddToHookNext{shipout/background}{%
+ \put(0,0){\pdfdest name{leaf.#1.#2} xyz}%
+ \put(0,-\paperheight){\OrbImportPage{#1}{#2}}%
+ #3}%
+ \null\clearpage}
+\newcommand{\OldEntry}[2]{\clearpage
+ \pdfbookmark[0]{#2}{prior.#1}\phantomsection\label{ms:#1}%
+ \input{manuscripts/#1}}
+\newcommand{\EarlierNote}[2]{\clearpage\begingroup
+ \fancyhead[CO]{\small\scshape Earlier manuscripts}
+ \pdfbookmark[0]{#2}{prior.#1}\section*{#2}\label{ms:#1}
+ \setlength{\emergencystretch}{3em}}
+\OldEntry{Dottie}{Parabolic Quantization at the Dottie Point of Reciprocal Tetration}
+\OldEntry{PrimeSquares}{Prime Squares and a One-Sided Test for Dedekind Zeta Zeros}
+\OldEntry{Orb28}{How much of the tensor price can I rebuild?}
+\OldEntry{PhaseII}{Where do the integer tests come from?}
+\input{manuscripts/Width}
+\OldEntry{Rectangles}{Quaternion Integration of Closed Rectangles}
+\input{manuscripts/Pair}
+\input{manuscripts/Slice}

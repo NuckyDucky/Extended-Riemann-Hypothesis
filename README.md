@@ -1,5 +1,17 @@
 # Extended Riemann Hypothesis
 
+## The Prime Orb
+
+**Tensor prices, prime cylinders and complex power towers** · Nick Scott · 30 December 2026
+
+[Read the paper](docs/preprints/2026-12-30/ThePrimeOrb.pdf) · [Reproduce the results](docs/preprints/2026-12-30/README.md) · [Download the complete archive](docs/preprints/2026-12-30/ThePrimeOrb-Complete.zip) · [pdfLaTeX sources](docs/preprints/2026-12-30/ThePrimeOrb-Source.zip) · [Lean proof files](verification/orb-turn-free/README.md)
+
+The paper opens with the primes 5, 13 and 59. I use their Frobenius permutations to compare the signed cylinder with the turn sum. The main paper occupies pages 1–204. Page 205 links to the eight revised manuscripts.
+
+From the repository root, run `python -B docs/preprints/2026-12-30/Check.py` with Python 3.11 or later to verify the archives, check the saved Lean evidence and run 17 finite calculations. The [verification guide](docs/preprints/2026-12-30/README.md) gives the additional calculations, historical comparisons and the commands for a fresh Lean build.
+
+## The prime cylinder
+
 [![Blue, amber and green strands wind through seven measured levels of the prime cylinder.](site/widgets/triple-helix/preview.jpg)](verification/liu-cylinder/research/hankel/FullTurn.md)
 
 **The triple helix.** Start at 59. Three doublings bring the colors back to their starting positions. Each ellipse has gained four points.

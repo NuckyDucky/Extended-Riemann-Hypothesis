@@ -1,0 +1,477 @@
+\section{Representation by the second form of discriminant \texorpdfstring{$-23$}{-23}}\label{ellipseturn}
+
+I first describe the Frobenius classes of the cubic. For $n>0$
+write $r_i(n)$ for the number of representations of $n$ by $Q_i$,
+where
+\[
+ Q_0(a,b)=a^2+ab+6b^2,\qquad Q_1(a,b)=2a^2+ab+3b^2.
+\]
+I count both signs. For $p>23$ I have
+\begin{equation}\label{rp}
+ \begin{array}{c|ccc}
+     g_p & 1 & (12)& (123)\\ \hline
+     (r_0(p),r_1(p)) & (4,0)&(0,0)&(0,2).
+ \end{array}
+\end{equation}
+Here and below the permutation in the table denotes its conjugacy
+class. The representation criterion for this cubic is classical.
+See Serre \cite[\S5.3]{SerreJordan} and the calculation of the two theta
+series in \cite[pp.~42--43]{Zagier}.
+
+For completeness, let $F=\Q(\sqrt{-23})$. There are three ideal
+classes. The principal form is $Q_0$ and the other two reduced forms
+are $Q_1$ and $Q_1(a,-b)$. Their last two representation numbers
+agree by changing the sign of $b$. For one fixed form the
+representations of $p$ up to simultaneous change of sign correspond
+to the ideals of norm $p$ in the associated inverse class. Indeed
+if $\mathfrak a$ is an ideal giving the form, divide $(\alpha)$ by
+$\mathfrak a$ for each $\alpha\in\mathfrak a$ with
+$N(\alpha)=pN\mathfrak a$. Conversely an ideal in the inverse class
+of norm $p$ gives a generator of its product with $\mathfrak a$.
+The units are $\pm1$. An inert prime has no such ideals. For a split
+prime the two ideals are either both principal or in the two
+different nonprincipal classes. Serre's criterion gives
+\eqref{rp}.
+
+Put
+\[
+ w(23)=0,\qquad w(p)=\nu(g_p^2)\lambda_p\quad(p\ne23),\qquad
+ \lambda_p=(p-1)p^{-2}\log p .
+\]
+Consequently
+\begin{equation}\label{paintmass}
+ w(p)=\tfrac32 r_1(p)\lambda_p\qquad(p>23).
+\end{equation}
+By \eqref{turnsum} the sextic average has weight $w(p)/6$.
+In particular one representation and its negative supply a single
+term $\lambda_p/2$ in that average.
+
+\subsection{The parity condition on the winding}
+
+For the integral coordinates used in \cite{TurnProofs} put
+$2\mathcal H(u,v)=2u^2+3uv+4v^2$. The substitution
+\[
+      (u,v)=(-2b,a+b),\qquad (a,b)=(v+u/2,-u/2)
+\]
+is a bijection from $\Z^2$ to the pairs with $u$ even, and
+$\mathcal H(-2b,a+b)=Q_1(a,b)$. Thus the condition on the first
+coordinate is necessary in the winding test. For example
+$Q_1(-2,3)=\mathcal H(-6,1)=29$. On the other hand
+$\mathcal H(3,4)=59=Q_0(5,2)$. The cubic splits completely at $59$.
+Omitting the parity condition would count this prime in \eqref{bandturn}.
+
+\section{The signed integral over a dilation interval}\label{testinterval}
+
+Use the regular scales of \sref{estimate}, with $q$ any integer
+greater than one. In particular $L,T,H$ are closed bands in
+$[1/b,b]$, with $L$ fundamental and $T$ its core. Write
+\[
+      Q=\log q,\qquad C=\log T,\qquad A=|C|,\qquad D=\log H .
+\]
+Thus $Q-M^{-3}\le A\le Q$ and $D$ has between $c\log M$ and
+$c^{-1}\log M$ listed intervals, each of length at least $c$.
+
+Put $S(u)=\Theta(S_{e^u})$ in the notation of \sref{bandtest},
+and $P=\log q+6b/M$. The point sought in the comparison satisfies
+$u\in D$ and $S(u)<P$. For $l<r$, $[l,r]\subset D$, put $h=r-l$,
+\begin{align}
+ E(v)&=\sum_{X_0e^{v-r}\le p<X_0e^{v-l}}w(p)-h,\label{sharpbox}\\
+ m&=\int_C E(v)\,dv,\qquad B=h(P-A).\label{signedtarget}
+\end{align}
+In particular $B>0$. I retain $Q-A$, although it is at most $M^{-3}$.
+
+\begin{proposition}\label{signedeq}
+For each scale and each $\delta>0$ the following conditions are
+equivalent.
+\begin{enumerate}
+\item There is $u\in D$ with $S(u)<P$.
+\item There is $[l,r]\subset D$ with $0<r-l<\delta$ and $m<B$.
+\end{enumerate}
+In (ii) there is such a point in $(l,r)$.
+\end{proposition}
+\begin{proof}
+For a fixed prime $p$, the condition in \eqref{sharpbox} on $v$ is
+$\log(p/X_0)+l<v\le\log(p/X_0)+r$. Translating and integrating gives
+\begin{equation}\label{signedswap}
+     m=\int_l^r (S(u)-A)\,du .
+\end{equation}
+The sum is finite on the indicated range. If $S\ge P$ throughout
+$(l,r)$ the right hand side is at least $B$. Conversely $S$ is
+upper semicontinuous as a finite sum of nonnegative multiples of
+indicators of closed sets. A strict inequality therefore holds
+on a relative neighbourhood of the point in (i). Each interval of
+$D$ has positive length, so even at an endpoint I can choose
+$[l,r]$ as in (ii).
+\end{proof}
+
+Here the maximum length $\delta$ can depend on the scale. In the
+arithmetic application I must choose a single $q$ before $J,c$.
+For each fixed $J,c$ I then require the comparison on every
+sufficiently large regular scale. The interval is chosen last.
+
+\subsection{A fixed error}
+
+For each fixed $\epsilon,h_0>0$, uniformly for $r-l\ge h_0$ in
+\Prop{signedeq}, I have, for all sufficiently large $b$,
+\begin{equation}\label{fixedmean}
+          \left|\frac1h\int_l^r S(u)\,du-A\right|
+                  \le\epsilon A .
+\end{equation}
+In fact, by partial summation from \cite[Theorem~1.1]{TZ}, uniformly
+in $Z'\ge Z\ge 24$,
+\begin{equation}\label{PNT3}
+  \sum_{Z\le p<Z'}w(p)=\log(Z'/Z)+O_K(\exp(-a\sqrt{\log Z}))
+\end{equation}
+for some $a>0$. The factor $3$ in $w$ cancels the density $1/3$.
+The term from $p^{-2}\log p$ is $O(1/Z)$ by Chebyshev's estimate,
+and the two endpoints cost $O((\log Z)/Z)$. In the partial summation
+of the error the integral is bounded by a constant times
+$\int_Z^\infty \exp(-2a\sqrt{\log t})\,dt/t$, after choosing $a$
+small enough. This gives \eqref{PNT3}. Apply it to \eqref{sharpbox}
+with $Z\ge M^2b^{98}$ and integrate over $C$. The constant in
+\eqref{fixedmean} requires no bound on the number of intervals of $T$.
+
+For example, take $\eta>0$, fix $q$ and use $\epsilon=\eta/(2Q)$.
+Since $S\ge0$ and $A\le Q$, the set in $(l,r)$ where $S<Q+\eta$
+has measure at least $h\eta/(2(Q+\eta))$. This calculation leaves
+open the estimate with $\eta=6b/M$.
+
+\section{Positive quadratic integrals and the signed prime sum}\label{shiftedtest}
+
+Let $E,m,B$ be as in \eqref{sharpbox} and \eqref{signedtarget}. Put
+\begin{equation}\label{reciprocalcost}
+ \mathcal R=\int_C e^{-v}\,dv,\qquad
+ I_n=\int_C e^v\big(E(v)+ne^{-v}\big)_+^2\,dv,\quad n\ge0.
+\end{equation}
+These are finite integrals. On $C$ only finitely many primes can
+occur in \eqref{sharpbox}, and $E$ takes finitely many values.
+Also $\mathcal R>0$ since $A\ge\log 2-M^{-3}>0$.
+
+\begin{theorem}\label{shiftcomparison}
+For a fixed interval the following conditions are equivalent.
+\begin{enumerate}
+\item $m<B$.
+\item $\mathcal R I_n\le (B+n\mathcal R)^2$ for some integer $n\ge0$.
+\item The inequality in (ii) holds for every sufficiently large integer $n$.
+\end{enumerate}
+Moreover, if $n\ge bh$, then
+\begin{equation}\label{tworead}
+      I_{n+1}-I_n=(2n+1)\mathcal R+2m .
+\end{equation}
+Consequently the condition in \Prop{signedeq} is equivalent to the
+existence of $[l,r]\subset D$ with
+\begin{equation}\label{twotest}
+  0<h<1/b,\qquad I_2-I_1<3\mathcal R+2B .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Cauchy's inequality gives
+\[
+ m+n\mathcal R
+ \le\int_C (E(v)+ne^{-v})_+\,dv
+ \le(\mathcal R I_n)^{1/2}.
+\]
+If (ii) holds and $m\ge B$, both inequalities are equalities.
+Thus $E(v)=(B/\mathcal R)e^{-v}$ almost everywhere on $C$.
+This is impossible since $B>0$, the right hand side takes each
+value at most once and $E$ takes only finitely many values.
+This proves (i), including the case of equality in (ii).
+
+Put $U=\int_C e^v E(v)^2\,dv$. As $E\ge-h$ and $e^v\le b$ on $C$,
+for every $n\ge bh$ we have
+\begin{equation}\label{shiftpower}
+ I_n=U+2nm+n^2\mathcal R,\qquad
+ \mathcal R I_n-(B+n\mathcal R)^2
+       =\mathcal R U-B^2-2n\mathcal R(B-m).
+\end{equation}
+For $m<B$ the right hand side is eventually negative, proving (iii).
+Clearly (iii) gives (ii). Subtract the first identities in
+\eqref{shiftpower} for $n+1$ and $n$ to obtain \eqref{tworead}.
+Now take $\delta=1/b$ in \Prop{signedeq}.
+\end{proof}
+
+In \eqref{tworead} the same term $U$ occurs twice. In particular
+the products of the weights of two distinct primes cancel before
+I estimate either integral. Error bounds on the two integrals
+separately would have to respect the size of $B$. The equivalence
+makes no estimate of their difference.
+
+\begin{example}
+To see the limitation of any prescribed single shift in the
+integral inequality, take $C=[0,\log 2]$ and the constant function
+$E=1$. Then $\mathcal R=1/2$, $m=\log2$, $U=1$ and
+\[
+ \sqrt{\mathcal R I_n}-n\mathcal R
+   =\sqrt{1/2+n\log2+n^2/4}-n/2>\log2.
+\]
+At $n=1$ this quantity exceeds $0.695$, although $m<0.695$.
+Thus a strict signed inequality can hold while the corresponding
+single quadratic inequality fails. The example concerns the
+comparison for integrals of step functions.
+\end{example}
+
+\subsection{Location of the core}
+
+Taking $n=0$ gives a sufficient test at every width,
+\begin{equation}\label{actualcost}
+          I_0\mathcal R\le h^2(Q-A+6b/M)^2 .
+\end{equation}
+The integral $\mathcal R$ is the sum of $x^{-1}-y^{-1}$ over the
+intervals $[x,y]$ of $T$. For $T\subset[a,d]$ rearrangement gives
+\begin{equation}\label{endcost}
+       \frac{e^A-1}{d}\le\mathcal R\le\frac{1-e^{-A}}{a}.
+\end{equation}
+Indeed $e^{-v}$ decreases, so among sets of length $A$ between
+$\log a$ and $\log d$ the integral is largest on the initial
+interval and smallest on the final one. For the upper bound,
+the part outside the initial interval has the same measure as
+the missing part within it, and the integrand is no larger there.
+The lower bound follows from the other endpoint.
+
+If $L\subset[a,\infty)$ the buffer gives $\min T>a$, and hence
+$\mathcal R<(1-1/q)/a$. Using only $B\ge6hb/M$, I obtain the
+following sufficient bounds on $I_0$.
+\[
+\begin{array}{c|c|c}
+  \text{lower bound on }L & \text{upper bound on }\mathcal R&
+      \text{sufficient upper bound on } I_0\\ \hline
+  1/b & b(1-1/q)& 36h^2 b/(M^2(1-1/q))\\
+  1 & 1-1/q & 36h^2 b^2/(M^2(1-1/q))\\
+  b/q & (q-1)/b & 36h^2 b^3/(M^2(q-1)).
+\end{array}
+\]
+The last bound is $b^2/q$ times the first.
+For example, if $q=2$ and $b=1024$ this factor is $524288$.
+Here it is the reciprocal integral that can be small. The scale
+itself satisfies $b\ge2$.
+
+Both extremes occur. Fix $q,J,c$ with $\rho=c^2J<2$ and take
+$b=q^k$, $k$ sufficiently large. Let $L=[a,qa]$ with
+$a=1/b$ or $a=b/q$, and remove $2M^{-100}$ from each end to form
+$T$. The loss of logarithmic length is at most $4bM^{-100}<M^{-3}$.
+For $N=\lceil c\log M\rceil$ take $D$ to consist of $N$ consecutive
+intervals of length $c$ ending at $\log b$. Indeed $Nc\le2\log b$
+eventually, and $c<1$ gives $N\le c^{-1}\log M$ eventually.
+The definition permits shared endpoints. For these cores
+$\mathcal R\sim b(1-1/q)$ and $\mathcal R\sim(q-1)/b$, respectively.
+The same $H$ works in both cases.
+
+If I multiply $L,T,H$ by the same positive number $\alpha$, the
+primes selected at $\alpha t$ are unchanged. For the corresponding
+translated interval in $D$, $I_0$ is multiplied by $\alpha$ and
+$\mathcal R$ by $\alpha^{-1}$. Their product is unchanged whenever
+both sets of data are admissible. Thus the relative positions of
+the two bands enter the estimate.
+
+\subsection{An estimate with logarithmic measure}
+
+One can also put
+\[
+        V=\int_C E(v)_+^2\,dv .
+\]
+I then have a bound which is independent of the position of the core.
+
+\begin{proposition}\label{flatbound}
+For $T\ne\varnothing$,
+\begin{equation}\label{buffergap}
+          A+\frac{1}{bM^{100}}\le Q .
+\end{equation}
+The inequality $QV\le B^2$ implies $m<B$. In particular, for $q=2$
+the bound
+\begin{equation}\label{flattwo}
+            V\le 36h^2 b^2/M^2
+\end{equation}
+suffices on every core and gives a point in $(l,r)$ with $S(u)<P$.
+\end{proposition}
+
+\begin{proof}
+Take $x=\min T$ and $d=M^{-100}$. Then $[x-d,x)$ is contained in
+$L$ and misses $T$. Its logarithmic length is
+$-\log(1-d/x)\ge d/x\ge d/b$. This proves \eqref{buffergap}.
+For an empty core $A=0<Q$ as well. Cauchy's inequality gives
+\[
+ m\le \int_C E(v)_+\,dv\le\sqrt{AV}\le B\sqrt{A/Q}<B.
+\]
+For $q=2$ we have $Q=\log 2<1$ and $B\ge 6hb/M$, which proves the
+last assertion by \Prop{signedeq}.
+\end{proof}
+
+There is a difference between \eqref{actualcost} and \eqref{flattwo}.
+I have replaced the measure $e^v\,dv$ by $dv$. For instance,
+on a core with $1/b\le e^v\le 2/b$ we have
+$V/b\le I_0\le 2V/b$, whereas for $b/2\le e^v\le b$ we have
+$bV/2\le I_0\le bV$. There is no gain by a change of units.
+The use of $V$ permits estimates on successive intervals $[Z,2Z]$
+with a different normalization on each interval.
+
+\subsection{The first interval and the exponent of $b$}
+
+Choose $l=\min D$, $r=l+c$. The interval $[l,r]$ lies in $D$,
+and $|D|\ge c^2\log M$ gives
+\begin{equation}\label{earliest}
+  r\le (1-\rho)\log b+c,\qquad \rho=c^2J.
+\end{equation}
+Put $Y=\log X_0-r+C$ and
+\[
+ D_c(y)=e^{y/2}\left(\sum_{e^y\le p<e^{y+c}}w(p)-c\right).
+\]
+Since $X_0=M^2 b^{100}$, the change of variables gives
+\[
+   \int_Y D_c(y)_+^2\,dy=X_0 e^{-r} I_0.
+\]
+Thus either of the following bounds suffices, the second implying
+the first by \eqref{earliest},
+\begin{equation}\label{squareprice}
+ \int_Y D_c(y)_+^2\,dy\le\frac{36c^2 b^{101}e^{-r}}{1-1/q},
+ \qquad
+ \int_Y D_c(y)_+^2\,dy\le\frac{36c^2 e^{-c} b^{100+\rho}}{1-1/q}.
+\end{equation}
+For each fixed $J,c$ any estimate $O(b^{100+o(1)})$ for the integral
+suffices, since $\rho>0$.
+The exponent $101$ in the first comes from multiplying the raw
+bound by $X_0 e^{-r}$. The factor $b/M^2$ in the raw bound equals
+$b^{-199999}$ at $J=100000$.
+
+\section{An upper estimate in terms of a difference of prime sums}\label{tworows}
+
+For the same quadratic field $F$ and either nonprincipal ideal
+class character $\psi$, put $D_3(s)=L_F(s,\psi)$. The two characters
+give the same series, by conjugation. The coefficients of $\zeta_F$
+and $D_3$ at $n$ are, respectively,
+\[
+ a_0(n)=\tfrac12(r_0(n)+2r_1(n)),\qquad
+ a_1(n)=\tfrac12(r_0(n)-r_1(n)).
+\]
+This follows from the ideal count above, since the two nontrivial
+cube roots of unity add to $-1$. For $\Re s>1$ define $d(n)$ by
+\begin{equation}\label{orderrow}
+ -\frac{\zeta_F'}{\zeta_F}(s)+\frac{D_3'}{D_3}(s)
+     =\sum_{n\ge2}\frac{d(n)}{n^s}.
+\end{equation}
+The discriminant $-23$ factorization
+$\zeta_K=\zeta_F D_3^2$ also gives this difference as
+$-\tfrac32\zeta_F'/\zeta_F+\tfrac12\zeta_K'/\zeta_K$.
+See \cite[\S5.3]{SerreJordan} and \cite[\S3.3]{Signed}.
+
+\begin{lemma}\label{positivecoeff}
+The coefficient $d(n)$ vanishes off the prime powers. For $j\ge1$,
+\[
+ d(p^j)=
+ \begin{cases}
+  3\log p&\text{if $p\ne23$, $g_p$ is a turn and $3\nmid j$,}\\
+  0&\text{otherwise.}
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+At an inert prime the prime ideal is $(p)$ and the two logarithmic
+derivatives cancel. At $23$ the ramified ideal has square $(23)$,
+so its class is trivial in a group of order three. It cancels as
+well. In the principal split case both ideals have character $1$.
+Otherwise their characters are $\omega,\bar\omega$, where
+$\omega$ is a primitive cube root of unity. The difference at
+$p^j$ is $(2-\omega^j-\bar\omega^j)\log p$, as asserted.
+\end{proof}
+
+For $I=(l,r]$ put
+\[
+ \phi(y)=|I\cap(C-y)|,\quad
+ D_*(x)=\sum_{n\le x}d(n)-x,\quad Z_-=X_0 e^{-r}/b .
+\]
+I obtain a one-sided estimate before taking absolute values.
+\begin{proposition}\label{bandoverlap}
+For every such interval,
+\begin{align}
+ m&\le -\int_\R \frac{D_*(X_0e^y)}{X_0e^y}
+              \big(\phi'(y)-\phi(y)\big)\,dy,\label{overlapeq}\\
+ \int_\R |\phi'(y)-\phi(y)|\,dy&\le(2+h)A .\label{variation}
+\end{align}
+The difference between the right and left sides of \eqref{overlapeq}
+is $O(h Z_-^{-1/2})$.
+\end{proposition}
+\begin{proof}
+I have $\phi(y)=\int_{y+l}^{y+r}1_C(v)\,dv$. This function is
+absolutely continuous, $0\le\phi\le h$, $\int\phi=hA$ and
+\[
+      \phi'(y)=1_C(y+r)-1_C(y+l)
+\]
+almost everywhere. Integration of the absolute value of the last
+difference gives $|(C-r)\mathbin{\triangle}(C-l)|\le2A$. This proves
+\eqref{variation} with no factor for the number of intervals of $C$.
+
+By \eqref{signedswap},
+\[
+ m=\sum_p w(p)\phi(\log(p/X_0))-hA
+    \le\sum_{n\ge2}\frac{d(n)}n\phi(\log(n/X_0))-hA.
+\]
+I used \Lem{positivecoeff} and dropped the negative correction
+$-d(p)/p^2$ in the prime weight. The right side is the integral
+of $\phi(\log(t/X_0))/t$ against $dD_*(t)$. Partial summation gives
+\eqref{overlapeq}, since the test function has compact support
+in $t>0$.
+
+On this support $t\ge Z_-$. Chebyshev's bound gives
+$\sum_{p\ge z}(\log p)/p^k\ll_k z^{1-k}$ for fixed $k>1$.
+Thus the correction at primes costs $O(h/Z_-)$ and the squares
+cost $O(h/\sqrt{Z_-})$. There are no cubes. For $p\le Z_-^{1/4}$
+the sum of $p^{-j}$ over $j\ge4$ with $p^j\ge Z_-$ is at most
+$2/Z_-$. For the remaining primes it is at most $2/p^4$.
+These two estimates give $O(hZ_-^{-3/4})$ for all higher powers.
+\end{proof}
+
+\subsection{The term from prime squares}
+
+For $z\to\infty$, uniformly for $h\ge0$, I have
+\begin{equation}\label{squarelimit}
+ \sqrt z\left(
+   \sum_{z\le n<ze^h}d(n)(n^{-1}-n^{-2})
+            -\sum_{z\le p<ze^h}w(p)\right)
+       =1-e^{-h/2}+o(1).
+\end{equation}
+Indeed the primes cancel, and the preceding estimate for powers
+of degree at least four applies without a factor $h$ to the entire
+tail. By the same Chebotarev theorem as in \eqref{PNT3},
+\[
+ 3\sum_{\substack{p\ge y\\g_p\ {\rm a\ turn}}}
+      (\log p)(p^{-2}-p^{-4})
+ =y^{-1}-\tfrac13 y^{-3}
+    +O_K\big(y^{-1}\exp(-a\sqrt{\log y})\big).
+\]
+This follows by partial summation, decreasing $a$ if necessary.
+Subtract at $y=\sqrt z$ and $y=\sqrt z\,e^{h/2}$ and multiply by
+$\sqrt z$. The error is uniform because the second argument is at
+least the first. The error in \eqref{squarelimit} is absolute.
+This does not give a relative estimate for arbitrarily small $h$.
+
+\subsection{A sufficient exponent for the first interval}
+
+Suppose, for fixed $\beta<1$ and $B_0\ge0$, that
+\begin{equation}\label{suppliedpower}
+       |D_*(x)|\ll x^\beta(\log x)^{B_0}\qquad(x\ge 2).
+\end{equation}
+Take $h=c$ and the first interval in \eqref{earliest}. On the
+support of $\phi$,
+\[
+  e^{-c}b^{2J+98+\rho}\le Z_-\le X_0 e^y\le b^{2J+102}.
+\]
+Thus \eqref{overlapeq} and \eqref{variation} give
+\begin{equation}\label{conditionalpower}
+ \frac{m}{cb/M}
+ \le C_{q,J,c} b^{J-1-(2J+98+\rho)(1-\beta)}(\log b)^{B_0}
+\end{equation}
+where the constant also depends on \eqref{suppliedpower}. For these fixed parameters it suffices to have
+\[
+      \beta<1-\frac{J-1}{2J+98+\rho}.
+\]
+In particular at $\beta=\tfrac12+50/(2J+98)$ the exponent of $b$
+in \eqref{conditionalpower} equals $-\rho(1-\beta)<0$.
+The gain comes from the position of the first interval and absorbs
+every fixed power of the logarithm.
+
+I have used \eqref{suppliedpower} as a hypothesis. As $J$ increases
+with $0<\rho<2$, the sufficient exponent tends to $1/2$.
+An estimate with a single fixed $\beta>1/2$ would therefore leave
+out arbitrarily large $J$. The fixed-field estimate in
+\eqref{PNT3} gives \eqref{fixedmean}. It does not give the
+shrinking error required in \eqref{signedtarget}.

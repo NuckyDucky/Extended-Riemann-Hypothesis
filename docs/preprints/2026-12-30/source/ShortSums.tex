@@ -1,0 +1,252 @@
+\section{Mean square estimates for prime sums}\label{short}
+
+I return to the quadratic integral in \sref{shiftedtest}. A bound
+for a fixed length $h$ suffices there. I now allow $h$ to be
+arbitrarily small. I also estimate the measure of all exceptional
+dilations for one core. For mean squares of primes and of prime
+ideals in short intervals see \cite{CD} and
+\cite[Proposition~1]{GMP}. Here the hypothesis concerns the
+difference \eqref{primary}. I keep cancellations of orders in this
+difference before applying a mean square estimate.
+
+Use the signed measure and the Fourier convention
+\[
+       d\mu(y)=\sum_p w(p)\delta_{\log p}-dy,\qquad
+       \widehat g(\xi)=\int_\R g(y)e^{-i\xi y}\,dy .
+\]
+The atom at $23$ has mass zero. In this section assume that
+$\mathcal P$ has no pole in $\beta<\Re s<1$ with
+$1/2\le\beta<1$. Write $\kappa=1-\beta$.
+
+\begin{lemma}\label{localfourier}
+Let $\psi$ be smooth with support in $[-1,3]$. For $Y\ge2$ and
+$\xi\in\R$,
+\begin{equation}\label{localestimate}
+ \left|\int_\R \psi(y-Y)e^{-i\xi y}\,d\mu(y)\right|
+              \ll_{\psi,K} e^{-\kappa Y}\log(2+|\xi|).
+\end{equation}
+\end{lemma}
+\begin{proof}
+First replace the prime atoms by $\sum_{n\ge2}d(n)n^{-1}\delta_{\log n}$
+with $d(n)$ from \eqref{orderrow}. On the indicated support the
+change costs $O_{\psi,K}(e^{-Y/2})$ by the estimates for prime
+powers in \Prop{bandoverlap}. Put
+\[
+                 B_\psi(z)=\int_\R\psi(v)e^{zv}\,dv .
+\]
+By Mellin inversion the sum over the new atoms is
+\[
+ \frac1{2\pi i}\int_{\Re s=2}
+         \mathcal P(s)e^{(s-1-i\xi)Y}B_\psi(s-1-i\xi)\,ds .
+\]
+Indeed the Dirichlet series is absolutely convergent there. On
+$-5/4\le\Re z\le1$, three integrations by parts give
+$|B_\psi(z)|\ll_\psi(1+|\Im z|)^{-3}$.
+
+Move the line to $\Re s=-1/4$. I give the estimates for the
+translation by $\xi$. By \cite[Lemmas~5.4 and 5.6]{LO}, applied
+to both fields, on the new line
+$\mathcal P(s)\ll_K\log(2+|\Im s|)$. In each sufficiently high
+unit interval choose a height $T$ at distance at least
+$c_K/\log T$ from the ordinates for both fields. Such a height
+exists by the unit-interval count, taking $c_K>0$ sufficiently small
+and including the adjacent intervals. At heights $\pm T$ the same
+lemmas bound $\mathcal P$ on the horizontal segments by
+$O_K(\log^2 T)$. First take the height limit for fixed $Y,\xi$.
+The remaining vertical integral is
+$O_{\psi,K}(e^{-5Y/4}\log(2+|\xi|))$ by the bound for $B_\psi$.
+
+The pole at one contributes exactly the integral against $dy$.
+Neither zeta function vanishes elsewhere on $\Re s=1$. Their
+functional equations exclude zeros on $-1/4\le\Re s\le0$ except
+at zero. The orders at zero for $K$ and $F$ are $2$ and $0$,
+respectively, so the residue of $\mathcal P$ is $1$ and the
+contribution is $O_\psi(e^{-Y})$. In the open strip
+use $a_\omega$ from \Th{twoboxes}. The absolute sum of the
+remaining terms is bounded by a constant times
+\[
+    e^{-\kappa Y}\sum_\omega
+       \frac{|a_\omega|}{(1+|\Im\omega-\xi|)^3}
+       \ll_K e^{-\kappa Y}\log(2+|\xi|).
+\]
+In the first bound I used $\Re\omega\le\beta$ only when
+$a_\omega\ne0$. The second follows by summing over unit intervals
+about $\xi$. This proves \eqref{localestimate}.
+\end{proof}
+
+\begin{theorem}\label{uniformsquare}
+For $Z\ge24$, $0<h\le1$, the full signed error satisfies
+\begin{equation}\label{smallwindow}
+ \int_{\log Z}^{\log Z+1}
+       \left|\sum_{e^t\le p<e^{t+h}} w(p)-h\right|^2\,dt
+      \ll_K Z^{-2\kappa} h\log^2(2/h).
+\end{equation}
+In particular, if $\beta=1/2$ then
+\[
+       \int_{\log Z}^{\log Z+1}|D_h(t)|^2\,dt
+                      \ll_K h\log^2(2/h)
+\]
+in the normalization of \eqref{squareprice}.
+\end{theorem}
+\begin{proof}
+Take $Y=\log Z$ and $\psi=1$ on $[0,2]$ in \Lem{localfourier},
+using one fixed smooth cutoff supported on $[-1,3]$.
+The integrand before squaring is the convolution of
+$\psi(\,\cdot-Y)\mu$ with $1_{(-h,0]}$ on the interval of
+integration. Its squared norm on the line is at most a constant times
+\[
+     Z^{-2\kappa}\int_\R \log^2(2+|\xi|)
+                  \min(h,2/|\xi|)^2\,d\xi
+          \ll Z^{-2\kappa}h\log^2(2/h)
+\]
+by Plancherel's formula and a division at $|\xi|=1/h$. The
+endpoint convention does not affect the integral. For the last
+assertion multiply by the bound $e^t\le e Z$.
+\end{proof}
+
+For example, \eqref{smallwindow} with the positive part in place of
+the absolute value at a single fixed $0<h\le1$ is itself equivalent
+to the pole condition at $\beta$. One direction is the theorem.
+The other follows from \Th{forcedwindow} by restricting to
+$[\log Z,\log(2Z)]$. Thus even this one-sided estimate at all large
+$Z$ already imposes the restriction on the combined orders.
+
+\subsection{Localization of the core}
+
+Write $I=[l,r]$, $h=r-l>0$ and
+\[
+  \overline S_I=\frac1h\int_I S(v)\,dv,\quad
+  Z(r)=X_0 e^{-r}/b=Z_0 e^{R-r},\quad L_h=\log(2/h)\quad(0<h\le1).
+\]
+The dependence on $q$ can be removed. The reason is that the part
+of the core at a distance $j$ from the lower end of the band uses
+primes at least $e^j$ times as large.
+
+\begin{lemma}\label{teststep}
+If $g$ is a real step function supported on $[-R,r]$, then
+\begin{equation}\label{dualeq}
+ \left|\int_\R g(v)(S(v)-A)\,dv\right|^2
+  \ll_{\kappa,K} Z(r)^{-2\kappa}
+        \int_\R\log^2(2+|\xi|)|\widehat g(\xi)|^2\,d\xi .
+\end{equation}
+The constant is independent of $q,J,b$ and of the number of
+intervals in the core.
+\end{lemma}
+
+\begin{proof}
+Let $C_j=C\cap[-R+j,-R+j+1)$ for integers $j\ge0$ and put
+$f_j=1_{C_j}$. A point at the right endpoint which this convention
+omits would change the sum at only finitely many dilations.
+The contribution of this piece to $S(v)-A$ is
+\[
+          \int_\R f_j(v+y-\log X_0)\,d\mu(y).
+\]
+For $-R\le v\le r$ we need only $y\in[\log Z(r)+j,\log Z_1]$.
+Take a smooth partition of unity given by the integer translates
+of one function with support in $[-1,1]$. It is obtained by
+dividing a nonnegative smooth function positive on $(-1,1)$ by
+the sum of its integer translates. Multiply $\mu$ by the sum of
+the members whose supports meet the required interval. Call the
+resulting finite measure $\mu_j$. By \Lem{localfourier} and a
+geometric progression,
+\begin{equation}\label{localpieces}
+   |\widehat\mu_j(\xi)|\ll_{\kappa,K}
+            Z(r)^{-\kappa} e^{-\kappa j}\log(2+|\xi|).
+\end{equation}
+In taking Fourier transforms, reflection of the measure and the
+translation by $\log X_0$ leave the absolute value unchanged.
+Plancherel's formula and Cauchy's inequality give a bound for
+the integral against $g$ on the $j$th piece of
+\[
+ \ll_{\kappa,K} Z(r)^{-\kappa} e^{-\kappa j}\|f_j\|_2
+          \left(\int_\R \log^2(2+|\xi|)|\widehat g(\xi)|^2\,d\xi\right)^{1/2}.
+\]
+Here $\|f_j\|_2\le1$. Sum over $j$ and square.
+\end{proof}
+
+\subsection{The measure of the exceptional set}
+
+\begin{proposition}\label{longmeasure}
+Let $n$ be the number of listed intervals of $L$. For $-R\le r\le R$,
+\begin{equation}\label{totalpower}
+  \int_{-R}^r |S(v)-Q|^2\,dv
+    \ll_{\kappa,K} Z(r)^{-2\kappa}\log^2(2+n).
+\end{equation}
+The same estimate holds with $A$ in place of $Q$.
+\end{proposition}
+\begin{proof}
+First use the full band $L$, writing $S_L$ for the corresponding sum.
+Its center is $Q$. On each piece of $\log L$ as in \Lem{teststep},
+\[
+        \int_\R \log^2(2+|\xi|)|\widehat f_j(\xi)|^2\,d\xi
+                  \ll\log^2(2+n).
+\]
+Indeed, up to $|\xi|=(2+n)^2$ use $\|f_j\|_2\le1$. Above that
+frequency use $|\widehat f_j(\xi)|\le 2n/|\xi|$. By Plancherel's
+formula and \eqref{localpieces}, the $L^2$ norm of this centered
+piece on $[-R,r]$ is
+$\ll_{\kappa,K}Z(r)^{-\kappa}e^{-\kappa j}\log(2+n)$.
+The sum proves \eqref{totalpower} for $S_L$.
+
+For the positive excess above $Q$ this suffices, since $S\le S_L$.
+To get both signs put $W=\sum_{Z_0\le p\le Z_1}w(p)\ll\log M$
+by \eqref{sqrange}. Each prime occurs in $S_L-S$ for at most
+$Q-A$ units of logarithmic time. Thus
+\[
+     0\le S_L-S\le W,\qquad
+     \int_{-R}^r(S_L-S)^2\,dv\le (Q-A)W^2
+            \ll M^{-3}\log^2 M\ll Z(r)^{-1}.
+\]
+The last step uses $Z(r)\le M^2 b^{100}$ and $J\ge100000$.
+Similarly $2R(Q-A)^2\ll Z(r)^{-1}$. This proves both assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{runbound}]
+By the proof of Corollary~\ref{allJ} I may take $\beta=1/2$.
+By \eqref{totalpower} and $n\le M^{100}$, for $\delta>0$,
+\begin{equation}\label{stair}
+  |\mathcal B(\delta)\cap[-R,r]|
+    \ll_K \frac{e^{r-R}\log^2 M}{M^2b^{98}\delta^2}.
+\end{equation}
+For the first two estimates take $r=R$, and recall that
+$\log M=J\log b$. For $\delta=6/(Mb^{49})$ take
+$r=R-2\log\log M$ and add the length of the remaining interval.
+If $r<-R$ use $2R<2\log\log M$ directly.
+
+For the assertion on intervals take $h=\min(a,1)$.
+On any $[l,r]\subset[-R,R]$ of length $h$, the identity
+\eqref{signedswap} and the definition of $E$ still apply.
+Since $Y=\log X_0-r+C$ lies above $\log Z_-$, where $Z_-=Z(r)$, summing
+\eqref{smallwindow} over successive unit intervals gives
+\begin{align}
+ \int_C E(v)^2\,dv&\ll_K Z_-^{-1}h\log^2(2/h),\label{compareV}\\
+ |m|&\ll_{q,K} Z_-^{-1/2}\sqrt h\log(2/h).\label{comparem}
+\end{align}
+The second bound follows from the first by $A\le Q$. If the
+interval is wholly exceptional at $6/(Mb^{49})$, then
+$m\ge6h/(Mb^{49})$. Substitution gives
+\[
+                h\ll_{q,K} e^{r-R}\log^2(2/h).
+\]
+Consequently $r\ge R-O_{q,a}(1)$. Apply this to the first $h$
+units of any exceptional interval of length at least $a$.
+\end{proof}
+
+Continue to assume $\beta=1/2$. The bound \eqref{comparem} also applies to a first interval
+whose average fails the strict test, whether or not every point is
+exceptional. In particular at $6/(Mb^{49})$ all but $O_{q,c}(1)$
+of the listed intervals in $\log H$ pass the test on their own
+first $c$ units. Indeed $c\le\sqrt{2/J}<1$ for admissible data
+and these initial segments have disjoint interiors.
+
+For comparison with the positive square in \eqref{flattwo}, on any
+interval of length $0<h\le1$ I have under the same hypothesis
+\[
+       \frac{V}{(6hb/M)^2}
+          \ll_K \frac{e^{r-R}\log^2(2/h)}{h\,b^{100}} .
+\]
+For each fixed $h$ the ratio tends to zero uniformly in the core
+and the position of the interval. The denominator $b^{100}$ in this
+ratio and the factor $b^{101}$ in \eqref{squareprice} refer to
+different integrals. The former uses the assumption in
+Corollary~\ref{allJ}. The latter comes from a change of variables.

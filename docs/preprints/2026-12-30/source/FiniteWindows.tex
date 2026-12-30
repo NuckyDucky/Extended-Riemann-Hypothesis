@@ -1,0 +1,276 @@
+\section{A finite calculation for all widths}\label{finitecalc}
+
+In this section I make no assumption about poles. I give two
+calculations on one scale. The first reuses the readings at dyadic
+lengths. The second determines the largest integral among all
+untrimmed fundamental bands.
+
+\subsection{Dyadic lengths}
+
+Put $Y_0=\log Z_0$, $Y_1=\log Z_1$. For $d_j=2^{-j}$ define
+\begin{align}
+ D_j^*&=\max_{Y_0\le y\le Y_1-d_j} e^{y/2}
+                   \int_y^{Y_1-d_j} E_{d_j}(v)_+\,dv,\label{dycalc}\\
+ W^*&=\max_{Z_0\le p\le Z_1}
+              \sqrt p\sum_{p\le p'\le Z_1}w(p').\label{tailcalc}
+\end{align}
+The variables $p,p'$ in \eqref{tailcalc} are prime. An empty maximum
+in that formula is zero. These numbers depend on the prime
+range alone.
+
+\begin{proposition}\label{finitebound}
+Let $I=[l,r]\subset[-R,R]$ have length $0<h\le1$ and choose
+an integer $k\ge0$. Write the terminating binary
+expansion of $2^{-k}\lfloor 2^k h\rfloor$, including the units
+place, and append the remainder $\delta=h-2^{-k}\lfloor 2^k h\rfloor$
+if positive. List the positive summands in any order as
+$a_1,\ldots,a_m$ and put $t_i=\sum_{j<i}a_j$. Give a binary
+summand $d_j$ the value $\mathfrak c(d_j)=D_j^*$, and give the remainder
+the value $\mathfrak c(\delta)=\delta W^*$. Then
+\begin{equation}\label{finiteU}
+   h(\overline S_I-A)\le\frac{e^{(r-R)/2}}{Mb^{49}}\,
+               \sum_{i=1}^m e^{-t_i/2} \mathfrak c(a_i) .
+\end{equation}
+Among these orders the one with increasing
+$\mathfrak c(a_i)/(1-e^{-a_i/2})$ gives the smallest upper bound.
+\end{proposition}
+\begin{proof}
+Let $y=\log Z(r)$, so $Y_0\le y$ and $y+2R+h\le Y_1$.
+By \eqref{signedswap} and the half-open prime intervals,
+\[
+     h(\overline S_I-A)
+       =\int_{C+R} E_h(y+x)\,dx,\qquad
+     E_h(z)=\sum_i E_{a_i}(z+t_i).
+\]
+For the binary summands,
+enlarge the domain after taking the positive part. For the
+remainder each prime occurs over at most $\delta$ units of length,
+and $p\ge\exp(y+t_i)$. Thus this contribution is bounded by
+$\delta W^*\exp(-(y+t_i)/2)$ by considering the first prime in
+that range. This proves \eqref{finiteU}. For two adjacent lengths
+$u,v$ compare $\mathfrak c(u)+e^{-u/2}\mathfrak c(v)$ with $\mathfrak c(v)+e^{-v/2}\mathfrak c(u)$.
+The rest of the sum is unchanged under the interchange.
+\end{proof}
+
+In particular the right side of \eqref{finiteU} can be compared
+directly with $h(Q-A+6b/(MU))$. A simpler sufficient test, using
+the strict buffer $A<Q$, is
+\begin{equation}\label{binarygain}
+  U\sum_i e^{-t_i/2} \mathfrak c(a_i)\le 6h b^{50}e^{(R-r)/2}.
+\end{equation}
+One may always replace $D_j^*$ by the lesser of $D_j^*$ and
+$d_j W^*$. One may also divide $d_j$ into two equal parts at
+cost $(1+e^{-d_j/4})D_{j+1}^*$, or use the better estimate already
+obtained for each half.
+
+To compute \eqref{dycalc}, sort the changes at $\log p-d_j$
+and $\log p$, clipping to $[Y_0,Y_1-d_j]$. On a cell $[a,b']$
+between changes let $g$ be the constant value of $(E_{d_j})_+$ in
+its interior. Writing $F(y)=\int_y^{Y_1-d_j}(E_{d_j})_+$ gives
+\[
+     F(y)=F(b')+g(b'-y),\quad
+     \frac{d}{dy}\{e^{y/2}F(y)\}=e^{y/2}\big(\tfrac12 F(y)-g\big).
+\]
+In addition to the endpoints one must check
+$y=b'+F(b')/g-2$ if $g>0$ and this point is in the cell.
+The calculation takes one pass from right to left at each length
+after the primes have been sorted. These are finite expressions
+in real numbers. A numerical certificate of strict inequality
+requires bounds on the rounding errors.
+
+\begin{example}
+For $h=13/16$ and $k=3$, the summands are $1/2,1/4,1/16$.
+Using them in this order gives the sum on the left of
+\eqref{binarygain}, before multiplication by $U$, as
+\[
+        D_1^*+e^{-1/4}D_2^*+\tfrac1{16}e^{-3/8}W^* .
+\]
+Increasing $k$ to $4$ allows $D_4^*$ in place of $W^*/16$.
+\end{example}
+
+For comparison over arbitrarily large scales, under the hypothesis
+of Corollary~\ref{allJ} one has
+\begin{equation}\label{firstcost}
+                 D_j^*\ll_K\sqrt{d_j}\log(2/d_j)
+                          \qquad(j\ge0).
+\end{equation}
+This follows from \eqref{smallwindow} by Cauchy's inequality on
+each successive unit interval and summation of $e^{-n/2}$.
+The sum of \eqref{firstcost} over $j$ with $2^{-j}\le h$ is
+$O_K(\sqrt h\log(2/h))$. Taking $k\to\infty$ for each fixed scale
+gives the upper side of \eqref{eachwindow} at $\kappa=1/2$
+for $0<h\le1$. For $h>1$ use the subdivision at the end of
+the proof of \Th{windows}.
+
+Conversely, a uniform bound for $D_0^*$ alone along $b=q^m$ at
+one $q,J$ implies \eqref{singlefixed}, by \eqref{finiteU} with
+$h=1$. Thus this one boundedness assertion is equivalent to the
+pole condition of Corollary~\ref{onewindow}. Computing a finite
+number of the maxima in \eqref{dycalc} leaves the uniform bound
+to be established.
+
+\subsection{The largest average over fundamental bands}
+
+There is a second calculation which retains the signs. Assume
+$Q\le2R$, as is necessary for a fundamental band. The realization of
+a choice of lifts on a prescribed mesh occurs in the
+\gitref{verification/cylinder-channels/comparison/source/OrbitPair.lean}{orbit construction}
+of \cite{Single}. Here I put the cuts at the discontinuities of
+the prime reading. The resulting mesh may have very short cells.
+
+For $I=[l,r]\subset[-R,R]$ set
+\[
+  f_I(x)=\sum_{\log p-\log X_0+l<x\le\log p-\log X_0+r}w(p),
+  \qquad
+  \mathcal V(I)=
+   \int_0^Q\max_{\substack{j\in\Z\\-R\le x+jQ\le R}}
+                  f_I(x+jQ)\,dx .
+\]
+The endpoints in $f_I$ agree with \eqref{sharpbox}.
+Let $S_L$ denote the untrimmed sum.
+
+\begin{theorem}\label{envelope}
+The maximum of $\int_I S_L(v)\,dv$ among fundamental bands is
+$\mathcal V(I)$. It is attained using at most
+$N=2\pi(Z_1)+4$ intervals, where $\pi(x)$ counts primes up to $x$.
+For every sufficiently large scale,
+\begin{equation}\label{trimineq}
+ 0\le\mathcal V(I)-\sup_{L,T}\int_I S(v)\,dv
+      \le W\min(h,4bNM^{-100}),\qquad
+ W=\sum_{Z_0\le p\le Z_1}w(p).
+\end{equation}
+For any prescribed $0<a\le 2R$, the largest value of
+$\mathcal V(I)/h$ for $h\ge a$ is the maximum of finitely many
+explicit readings.
+\end{theorem}
+\begin{proof}
+An orbit in logarithmic coordinates is a residue class modulo
+$Q$. It meets $\log L$ at least once, and the integral over a
+period of the multiplicity is $Q$. Hence it meets $\log L$
+exactly once almost everywhere. Integrating $f_I$ over $\log L$
+gives the first upper bound.
+
+Partition $[0,Q]$ at the residues of $-R,R$ and the endpoints
+of the intervals in $f_I$ for $Z_0\le p\le Z_1$. On each open
+cell the set of available lifts and their readings are constant.
+Take one maximizing lift and close the lifted cell. The intervals
+so obtained have disjoint interiors. They cover every residue
+and their lengths add to $Q$. Exponentiating gives $L$. All
+endpoint ties are on a null set, so the maximum is attained.
+Since $Z_1=M^2 b^{102}$ we have $N\le M^{100}$.
+
+In physical coordinates shorten each chosen interval at both
+ends by $2M^{-100}$, omitting from $T$ any interval of width at
+most $4M^{-100}$. The core has the required buffer. The omitted
+logarithmic length is at most $4bNM^{-100}<M^{-3}$. Each prime
+can lose no more than this length or the length of $I$, which
+proves \eqref{trimineq}.
+
+Finally consider the triangle $-R\le l\le r\le R$, $r-l\ge a$.
+Use the finitely many endpoints
+\[
+   \log p-\log X_0+l-jQ,\quad
+   \log p-\log X_0+r-jQ,\quad -R-jQ,\quad R-jQ
+\]
+which can affect $[0,Q]$, together with $0,Q$. Omit identical functions. Their coincidences
+give finitely many lines. On each region of their arrangement
+the ordering is fixed. Every cell length is affine in $l,r$ and
+its maximal reading is constant. Thus $\mathcal V$ is affine
+there. It is continuous on the boundaries, since an integral
+over any fixed $L$ changes by at most $W(|\Delta l|+|\Delta r|)$
+and the same holds for the maximum. On a line segment the ratio
+of an affine function to a positive affine function lies between
+the endpoint ratios. It suffices to take the vertices, including
+those on the boundary of the triangle.
+\end{proof}
+
+For a strict upper test use $\mathcal V(I)<h(Q+6b/(MU))$. This works
+for every admissible core at once. If different intervals have
+different maximizing lifts, the corresponding maxima need not
+be attained on the same core. For a nonnegative linear combination
+of untrimmed integrals the same argument maximizes the combined
+reading on each cell, provided the resulting partition fits the
+interval count. The number of primes in these finite calculations
+can be very large.
+
+\subsection{Very short intervals}
+
+For comparison with \Th{unconditional}, at sufficiently small
+lengths a core can retain nearly the entire available prime sum.
+I use the separation of prime addresses in
+\orb{orb-arithmetic27/WidthSubset.lean}{the earlier sampling argument}
+and the multiple layers in
+\orb{orb-reinforce28/LongerRoute.md}{the width calculation}
+of \cite{Single}. The following elementary version is at an arbitrary
+position and uses the log interval itself.
+
+\begin{proposition}\label{tiny}
+Assume $Q\le2R$. Write $Z=Z(r)$ and take $0<d\le2R$. Let $I=[r-h,r]\subset[-R,R]$,
+where
+\[
+                   0<h\le \frac1{4Ze^d}.
+\]
+For all sufficiently large scales there is a single admissible
+pair $L,T$ such that
+\[
+           S(v)\ge d-h-O_K(\exp(-c_2\sqrt{\log Z}))
+                    \qquad (v\in I)
+\]
+with some $c_2>0$. In particular, for fixed $q$ and $s>0$, taking
+$d=Q+s$ gives an excess of at least $s/2$ everywhere on $I$
+for large $b$. At $d=2R$ the trivial upper bound from the full
+visible range is attained to within $o(1)$.
+\end{proposition}
+\begin{proof}
+Put $P_0=Ze^d$ and $\lambda=4bM^{-100}$. Retain all primes
+\[
+                  Ze^{h+\lambda}\le p\le P_0 e^{-\lambda}.
+\]
+For each, use the interval
+\[
+          -R+\log(p/Z)+[-h,0]
+\]
+in $\log L$, extending it at each end by $3bM^{-100}$.
+It lies in the slab. Its projection modulo $Q$ is disjoint from
+all the other extended projections. Indeed, for $p'\ge p$
+distinct, compare $\log(p'/p)$ with a nearest multiple $kQ$,
+$k\ge0$. The integers $p'$ and $pq^k$ are distinct, since
+$p,p'>q$. Their logarithms differ by at least
+$\log(1+1/p')\ge 1/(P_0+1)$. This exceeds $h+6bM^{-100}$
+since $P_0\le Z_1$.
+
+Complete these intervals by lifting the complementary residues
+into $[-R,-R+Q]$, cutting at its seam and closing the pieces.
+There are at most $2\pi(Z_1)+2$ intervals. Trim as in
+\Th{envelope}. Every retained interval still contains the original
+prime segment, since its two added margins in the physical
+coordinate are at least $3M^{-100}$. Thus all the retained primes
+contribute for every $v\in I$. Their total weight is at least
+$d-h-2\lambda-O_K(\exp(-c_2\sqrt{\log Z}))$ by \eqref{PNT3}.
+An empty indicated range gives the same lower bound.
+For $d=2R$ the sum of all visible primes at any position in $I$
+is $2R+o(1)$, by that estimate again.
+\end{proof}
+
+The construction also gives a uniform form of the trimming error
+in \eqref{trimineq}. For all lengths,
+\begin{equation}\label{uniformtrim}
+ 0\le \frac{\mathcal V(I)}h-\sup_{L,T}\overline S_I
+                     \ll \frac{\log M}{Z_0}.
+\end{equation}
+For $h\ge1/(4Z_1)$ use \eqref{trimineq} with
+$W\ll\log M$, $N\ll Z_1$ and $bZ_1^2 M^{-100}\ll 1/Z_0$.
+For smaller $h$ take $d=2R$ in the construction above.
+A prime visible at any point in $I$ lies in $[Z,Zb^2e^h]$.
+At most one prime near either end can be omitted, since the two
+omitted ranges have lengths in the prime coordinate less than
+one. Each costs $O((\log M)/Z_0)$ in the average. This proves
+\eqref{uniformtrim}.
+
+This example explains the lower cutoff in \Th{rates}. At fixed
+$q,J$, for $0<h\le 1/(4Z(r)b^2)$ in the slab one has
+$V_b(r,h)=2R-Q+o(1)$. If $0<r+R\le 1/(4Z(r)b^2)$, use the
+construction on the whole interval $[-R,r]$. Every suffix now
+gives the same pointwise lower bound. Since
+$h/(1-e^{-h/2})=2+O(h)$ at zero, it follows that
+$W_b(r)=2(2R-Q)+o(1)$.

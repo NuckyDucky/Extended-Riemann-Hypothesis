@@ -1,0 +1,853 @@
+\begingroup
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathcal P}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cs}{\mathcal C}
+\newcommand{\M}{\mathcal M}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\bF}{\mathcal F}
+\newcommand{\GG}{\Gamma_J}
+\newcommand{\SN}[2]{\href{https://github.com/lsernau/abc-lean/blob/6b1a33c1a32933e35fb9584b09ac00f74f4eea16/src/#1}{#2}}
+
+\part{The half-weighted composite sum}\label{partComposite}
+\section{The composite sum}\label{Composite-start}
+
+I give two ways to approach the sum in \cite[(47), p.~30]{Signed}.
+The first uses an inequality on prime powers. The second keeps the
+composite argument of the quadratic form.
+
+I keep the splitting field $K$ of $x^3-x-1$. For $n\ge1$ let $r_0(n)$ and $r_1(n)$ count all integral representations, including signs, by
+\[
+ Q_0(x,y)=x^2+xy+6y^2,\qquad Q_1(x,y)=2x^2+xy+3y^2 .
+\]
+Write $\delta$ for the root in $(0,1)$ of $\cos\delta=\delta$, and set
+\[
+ b(n)=1-\frac{\delta}{4}r_0(n),\qquad
+ w(n)=\begin{cases}1/2,&n=p^2\text{ with }p\text{ prime},\\1,&\text{otherwise}.\end{cases}
+\]
+For real $X\ge1$ put
+\begin{equation}\label{Composite-eq:target}
+ \boxed{\displaystyle
+ \Cs(X)=-\!\!\sum_{\substack{n<RX\\ n\ {\rm composite}}}
+          w(n)b(n)\frac{\log n}{\sqrt n}\Phi(\log(n/X)).}
+\end{equation}
+Every composite is included, with $b(n)=1$ when $r_0(n)=0$.
+The extra factor $1/2$ at a prime square cancels the factor two
+in $\log(p^2)$. I derive its correction in Section~\ref{Composite-sec:all}.
+
+Here $\rho=16/15$, $\beta=\log\rho$ and $R=\rho^8<2$.
+I use convolution on $\R$ and the multiset $D=(-1,-1,0,1,2,3)$. Put
+\[
+ b_a(v)=e^{a(\beta-v)}\ind_{[0,\beta]}(v),\quad
+ B=24\mathop{*}_{a\in D} b_a,\qquad
+ J(v)=B(v-2\beta)-2B(v-\beta)+B(v).
+\]
+Define
+\[
+ H(s)=\int_{\R} e^{(s-1)v}J(v)\,dv,\qquad
+ \GG=H(1/2),\qquad
+ \Phi(v)=\GG^{-1}\int_v^\infty e^{-u/2}J(u)\,du .
+\]
+Then $\Phi(v)=1$ for $v\le0$ and $\Phi(v)=0$ for $v\ge8\beta$.
+Thus every composite through $X$ enters with its full cutoff value.
+Every prime factor is at most $n/2<X$.
+
+\begin{theorem}[Bound from two positions]\label{Composite-th:main}
+Assume the two-position inequality \eqref{Composite-eq:external} of
+Section~\ref{Composite-sec:source} for $L=K(i)$, with the same $q,Q,C_0$
+for all its automorphisms. Then
+\begin{equation*}\tag{U}\label{Composite-eq:uniform}
+                         \sup_{X\ge1}|\Cs(X)|<\infty .
+\end{equation*}
+\end{theorem}
+
+I take \eqref{Composite-eq:external} from the height argument in \cite{S}.
+I use only its positive average in \eqref{Composite-eq:av}.
+Proposition~\ref{Composite-prop:transfer} explains how one upper estimate
+gives both signs of the conclusion.
+
+\begin{theorem}[Products near $X$]\label{Composite-th:second}
+Fix $\eta,h>0$ with $R''=Re^{\eta+h}<2$. For $T$ large let
+$r=\lceil T\rceil$, $I_T=[T,T+4\log T]$ and $X=e^t$.
+For the sum $B_{r,h}(t)$ in \eqref{Composite-eq:band}, over
+\[
+ X<pk<R''X,\qquad X/(D_0r)^2<p<X,\qquad 2\le k<p,
+\]
+the bound \eqref{Composite-eq:uniform} is equivalent to
+\[
+  \int_{I_T}\max\{-B_{r,h}(t),0\}\,dt\le \exp(o(T))
+       \quad\text{along some sequence }T\to\infty .
+\]
+Here $p$ is prime and $D_0$ is any sufficiently large fixed constant
+depending on $\eta$. The same equivalence holds with the positive part.
+\end{theorem}
+
+I prove Theorem~\ref{Composite-th:second} in Section~\ref{Composite-sec:band} without
+\eqref{Composite-eq:external}. The signed mean there tends to $-\kappa_*h>h/4$.
+To obtain the uniform bound directly, one must still control cancellation
+between the two signs.
+
+\subsection{The cutoff}
+I record the transforms in \cite[(48)]{Signed}.
+\begin{align}
+ H(s)&=24(e^{\beta z}-1)^2\prod_{a\in D}
+                   \frac{e^{\beta z}-e^{\beta a}}{z-a},\quad z=s-1,\label{Composite-eq:H}\\
+ \M(s)&=\int_{\R}e^{(s-1/2)v}\Phi(v)\,dv
+             =\frac{H(s)}{\GG(s-1/2)}\quad(\Re s>1/2).\label{Composite-eq:M}
+\end{align}
+The first follows by integrating each box, the second by integration by parts. The quotients in \eqref{Composite-eq:H} have removable values at $z=a$. In particular $\GG>0$, $H$ has a double zero at one and no zeros in $1/2\le\Re s<1$. The meromorphic continuation of $\M$ has residue one at $1/2$ and decays as $O((1+|\Im s|)^{-7})$ at large height on fixed vertical strips.
+Since $\M(1)=0$, the transition of $\Phi$ must take negative values.
+Differentiation gives the compact sum from my earlier paper
+\cite[(21), (29)]{PS},
+\[
+ \GG\,\frac{d}{dt}\Cs(e^t)
+ =-\sqrt X\!\!\sum_{\substack{X<n<RX\\ n\ {\rm composite}}}
+     w(n)b(n)\frac{\log n}{n}J(\log(n/X)),\qquad X=e^t.
+\]
+The endpoints vanish. Integration from $0$ to $\log X$ recovers
+$\GG\Cs(X)$ since $\Cs(1)=0$.
+
+In \cite[Theorem~9.1]{Signed} I proved the equivalence of an upper
+bound at the integers and the absolute bound for real $X$. If the
+weight at prime squares changes from $1/2$ to $\tau$, the change
+in \eqref{Composite-eq:target} is
+\[
+ -(\tau-1/2)(1-2\delta/3)\log X+O(1)
+\]
+by \cite[Corollary~9.2]{Signed}. Below a different logarithm occurs even
+at half weight. It comes from the squares of proper divisors.
+
+\section{Prime powers and the two forms}\label{Composite-sec:all}
+
+For a number field $L$ I again write $\Lambda_L$ for the coefficients of $-\zeta_L'/\zeta_L$. Write $\Lambda=\Lambda_{\Q}$. The coefficient to keep is
+\[
+ \lambda(n)=\Lambda(n)-\frac{\delta}{6}\Lambda_K(n),\qquad
+ (1-\delta)\Lambda(n)\le\lambda(n)\le\Lambda(n).
+\]
+The inequalities follow from the local degrees. Write $\chi(n)=(n/23)$ for the quadratic Kronecker character of discriminant $-23$. Set
+\[
+ A=(r_0+2r_1)/2,\qquad C=(r_0-r_1)/2,\qquad
+ \bF=\{\ind,A,C\},\qquad
+ (c_{\ind},c_A,c_C)=(1,-\delta/6,-\delta/3),
+\]
+where $\ind(n)=1$ for every positive $n$. Let $D_F(s)=\sum F(n)n^{-s}$ for $\Re s>1$, continued meromorphically, and let $\Lambda_F$ have series $-D_F'/D_F$. Then
+\begin{equation}\label{Composite-eq:Fc}
+ D_A=\zeta L(\cdot,\chi),\quad \zeta_K=D_A D_C^2,\quad
+ b=\sum_{F\in\bF}c_F F,\qquad
+ \lambda=\sum_{F\in\bF}c_F\Lambda_F .
+\end{equation}
+
+Here $D_A=\zeta_F$ and $D_C=D_3$ in the notation of
+Section~\ref{tworows}. I use the normalization in \cite[\S3.3]{Signed}.
+The polynomial is irreducible and has discriminant $-23$, so $\operatorname{Gal}(K/\Q)=S_3$. The quadratic subfield $\Q(\sqrt{-23})$ has three reduced form classes $(1,1,6),(2,\pm1,3)$ and two units. Inertia at $23$ is a transposition, since it fixes the simple root and acts nontrivially on the other two. The cubic extension over the quadratic subfield is everywhere unramified and hence is its Hilbert class field. The principal class has $r_0(n)/2$ ideals of norm $n$. Each other class has $r_1(n)/2$ by conjugation and the norm form of an ideal of norm two. Thus $A$ counts all ideals, $C$ is the sum of a nontrivial class character, and abelian factorization over the quadratic subfield gives \eqref{Composite-eq:Fc}. At $23$ the unique prime of the quadratic subfield is principal since its class has order dividing two. Thus $A(23^j)=C(23^j)=1$.
+
+For $p\ne23$ let $g_p$ represent Frobenius. The sign and standard characters are denoted by $\epsilon$ and $\tau$. The local inverse polynomials of $D_A,D_C$ are $1-hT+\epsilon(g_p)T^2$ with $h=1+\epsilon(g_p)$ and $\tau(g_p)$ respectively. Thus $\Lambda_F(p^j)/\log p$ is obtained by evaluating the corresponding character at $g_p^j$. In particular
+\[
+ \lambda(p^j)=(1-\delta\ind_{g_p^j=1})\log p,\quad
+ b(p)\log p=\lambda(p),\quad
+ b(p^2)\log p=\lambda(p^2)-\tfrac{\delta}2\chi(p)\log p .
+\]
+At $23$ both local series are $(1-T)^{-1}$, so
+$\lambda(23^j)=(1-\delta/2)\log23=b(23^j)\log23$.
+This proves the last two identities there as well. To see the square correction directly, the coefficient of $T^2$ in the reciprocal polynomial is $h^2-\epsilon$, whereas the trace at $g_p^2$ is $h^2-2\epsilon$. This distinction is essential for the half weight.
+
+\begin{lemma}[{\cite[(50)]{Signed}}]\label{Composite-lem:exact}
+Put $\Phi_n=\Phi(\log(n/X))$ and
+\[
+ P(X)=\sum_{n\ge1}\frac{\lambda(n)}{\sqrt n}\Phi_n,\qquad
+ A_*(X)=\sum_{n\ge1}b(n)\frac{\log n}{\sqrt n}\Phi_n .
+\]
+Then the exact identity is
+\begin{equation}\label{Composite-eq:correction}
+ \Cs(X)=P(X)-A_*(X)-\frac{\delta}{2}\sum_p
+         \frac{\chi(p)\log p}{p}\Phi_{p^2}
+         -\sum_{p,\ j\ge3}\frac{\lambda(p^j)}{p^{j/2}}\Phi_{p^j}.
+\end{equation}
+Each of the three terms following $P(X)$ is uniformly bounded for $X\ge1$.
+\end{lemma}
+\begin{proof}
+Subtract the all-integer sum from the prime-power sum. The primes cancel. Half of $\log(p^2)$ is $\log p$, so the preceding square identity gives exactly the indicated correction. At higher powers the last sum removes the entire prime-power coefficient. It converges absolutely even with $|\Phi_n|$ replaced by $\|\Phi\|_\infty$.
+
+For the character term I give a proof that does not need a prime number theorem in progressions. The partial sums of $\chi$ over any interval are bounded by 23. Consequently $\sum_{m\le y}\chi(m)/m=L(1,\chi)+O(1/y)$ and $\sum_{n\le x}\chi(n)(\log n)/n=O(1)$ by summation by parts. Since $\log n=\sum_{d\mid n}\Lambda(d)$, the latter sum equals
+\[
+ L(1,\chi)\sum_{d\le x}\frac{\chi(d)\Lambda(d)}{d}
+       +O\left(x^{-1}\sum_{d\le x}\Lambda(d)\right).
+\]
+Chebyshev bounds the error and $L(1,\chi)>0$ by the quadratic class number formula. Removing powers $j\ge2$ costs a bounded amount. Summation by parts against $\Phi(2\log p-\log X)$ now costs at most a constant times the fixed total variation of $\Phi$.
+
+Finally let $D_b=\sum_F c_F D_F$. Mellin inversion gives
+\[
+ A_*(X)=\frac{1}{2\pi i}\int_{(3/2)}
+                 -D_b'(s)\M(s)X^{s-1/2}\,ds
+        =-D_b'(1/2)+O(X^{-3/4}).
+\]
+On shifting to $-1/4$ the double zero of $H$ removes the possible double pole at one. The remaining residue comes from $\M$ at $1/2$. The functional equations of the fixed degree-one and degree-two series and the convexity bound in this strip give $D_F'(s)\ll(1+|\Im s|)^2$ at large height. This suffices for absolute convergence. The bound also follows by applying the maximum principle in a slightly larger strip after removing the poles and then Cauchy's derivative estimate.
+\end{proof}
+
+
+\section{One prime and a small cofactor}\label{Composite-sec:small}
+
+I expand $F(n)\log n$ over the prime powers dividing $n$. I keep every term whose divisor is strictly smaller than $n$. Put
+\[
+ T_F(Y)=\sum_{k\ge2}\frac{F(k)}{\sqrt k}\Phi(\log(k/Y)),
+ \qquad \ell_F=D_F(1/2)-1 .
+\]
+The $-1$ removes $k=1$. The coefficient of the logarithm below is
+\begin{equation}\label{Composite-eq:kappa}
+ \kappa_*=\tfrac12\left(\ell_{\ind}
+           -\tfrac{\delta}{3}\ell_A-\tfrac{\delta}{3}\ell_C\right).
+\end{equation}
+
+\begin{theorem}[Cofactor bound]\label{Composite-th:cofactor}
+Fix $\varepsilon>0$, set $U(p)=p^{2/13}(1+\log p)^{(4+\varepsilon)/13}$ and $Y_p=\min(X/p,U(p))$. Uniformly for $X\ge2$,
+\begin{equation}\label{Composite-eq:cofactor}
+ \boxed{\displaystyle
+ \Cs(X)=-\sum_{p}\sum_{2\le k<R Y_p} b(pk)
+         \frac{\log p}{\sqrt{pk}}\Phi(\log(k/Y_p))
+                   -\kappa_*\log X+O_\varepsilon(1).}
+\end{equation}
+Only $p<RX/2<X$ occur and
+$k\ll_\varepsilon X^{2/15}(1+\log X)^{(4+\varepsilon)/15}$.
+For every sufficiently large product in this sum, $k<p$.
+\end{theorem}
+
+\subsection{A lattice estimate}
+\begin{lemma}\label{Composite-lem:lattice}
+For $Y\ge1$ and $F\in\bF$,
+\[
+                         T_F(Y)=\ell_F+O(Y^{-13/4}).
+\]
+\end{lemma}
+\begin{proof}
+First, Mellin inversion with $D_F(s)\M(s)$ as in Lemma~\ref{Composite-lem:exact} gives the limit $\ell_F$ after subtracting the term at one. To sharpen the rate, for $1\le a\le2$ set
+\[
+ g_a(y)=y^{-1/2}\{\Phi(\log(y/a))-\Phi(\log y)\}.
+\]
+It is supported on $[1,2R]$. Its integral is $(\sqrt a-1)\M(1)=0$. The function $B$ is a convolution of six exponential boxes. On each interval between knots it is an exponential polynomial, with four continuous derivatives globally. This follows also by differentiating four distinct factors, each with measure derivative, leaving two integrable bounded factors in convolution. Thus $g_a$ has five continuous derivatives, and its piecewise sixth derivative has uniformly bounded variation, even when knots coincide.
+
+The difference $T_F(aY)-T_F(Y)$ equals $Y^{-1/2}\sum_{k\ge1} F(k)g_a(k/Y)$. The $k=1$ term is zero. For $F=\ind$, extend by zero on the negative axis and use one-dimensional Poisson summation. Seven integrations by parts, the last against a finite measure, give $O(Y^{-13/2})$ after normalization.
+
+For either form use Poisson summation on the plane with profile $g_a(Q_i(x,y))$. Its integral vanishes by polar coordinates after a fixed linear change. I record the extra half power in the Fourier estimate. In radial coordinates put $h(r)=g_a(r^2)$, $D_r=r^{-1}d/dr$. Up to fixed factors the transform is
+\[
+                   \int_0^\infty h(r)J_0(tr)\,r\,dr ,
+\]
+where $J_j$ here denotes a Bessel function and $t$ is comparable to the frequency length. Use $(r^{j+1}J_{j+1}(tr))'=t r^{j+1}J_j(tr)$. Six integrations by parts give
+$t^{-6}\int D_r^6h(r)r^7 J_6(tr)\,dr$.
+A last integration gives $-t^{-7}\int r^7 J_7(tr)\,d(D_r^6h)$.
+The annulus stays away from zero. The fixed-order bound $J_7(tr)=O(t^{-1/2})$ there for $t\ge1$ from \cite{DLMF} yields $O(t^{-15/2})$. The nonzero dual frequencies therefore contribute
+$O(\sqrt Y\,Y^{-15/4})=O(Y^{-13/4})$ after normalization, since the inverse powers of their lengths are summable. Summing the successive differences at $Y,2Y,4Y,\ldots$ up to the known limit proves the claim.
+\end{proof}
+
+\subsection{The square of a divisor}
+\begin{proof}[Proof of Theorem~\ref{Composite-th:cofactor}]
+The Dirichlet series identity
+$F(n)\log n=\sum_{dk=n}\Lambda_F(d)F(k)$
+follows by logarithmic differentiation and multiplication. Removing the $k=1$ term gives
+\begin{equation}\label{Composite-eq:proper}
+       P(X)-A_*(X)=-\sum_{F\in\bF}c_F
+          \sum_{p,\ j\ge1}\frac{\Lambda_F(p^j)}{p^{j/2}}T_F(X/p^j).
+\end{equation}
+Each $T_F$ is bounded for all positive arguments by Lemma~\ref{Composite-lem:lattice} and the finite sum for $Y\le1$. The terms $j\ge3$ cost $O(1)$ since $|\Lambda_F(p^j)|\le2\log p$.
+
+For $j=2$ the counts $\Lambda_F(p^2)/\log p$ for $F=\ind,A,C$ have respective means $1,2,1$. Here is the required bounded-error version. For $C$ the three values on the identity, transpositions and three-cycles are $2,2,-1$. They equal $\tau(g)+1-\epsilon(g)$. The sum of $\tau(g_p)(\log p)/p$ is bounded by the same convolution argument as for $\chi$. Indeed $\sum_{k\le y} C(k)=O(\sqrt y)$, by subtracting the two ellipse areas and counting the $O(\sqrt y)$ unit squares along the boundaries. Hence $\sum_{k\le y}C(k)/k=D_C(1)+O(y^{-1/2})$, where $D_C(1)\ne0$ by \eqref{Composite-eq:Fc} and the simple zeta poles. Also $\sum_{k\le y}C(k)\log k/k=O(1)$. Using $\Lambda_C*C=C\log$ leaves an error
+$O(y^{-1/2}\sum_{d\le y}|\Lambda_C(d)|/\sqrt d)=O(1)$.
+The nonprime terms are absolutely summable after division by $d$. Thus the ordinary first Mertens theorem and Lemma~\ref{Composite-lem:exact} give
+\[
+ \sum_{p\le y}\frac{\Lambda_F(p^2)}{p}=r_F\log y+O(1),
+              \qquad (r_{\ind},r_A,r_C)=(1,2,1).
+\]
+The prime $23$ changes the bounded term only. For $p\le\sqrt X$ insert $\ell_F$ for $T_F(X/p^2)$. The total error is bounded by Chebyshev on dyadic intervals using $(p^2/X)^{13/4}$. For $p>\sqrt X$ the sum vanishes since $k\ge2>R$. The square contribution to \eqref{Composite-eq:proper} is exactly $-\kappa_*\log X+O(1)$.
+
+For $j=1$ truncating the argument at $U(p)$ has bounded total cost, since it is
+\[
+ \ll \sum_p\frac{\log p}{\sqrt p}U(p)^{-13/4}
+       =\sum_p\frac{\log p}{p(1+\log p)^{1+\varepsilon/4}}<\infty .
+\]
+For every sufficiently large prime $p$ we have $k<RU(p)<p$.
+Hence $\sum_F c_F\Lambda_F(p)F(k)=b(pk)\log p$ by multiplicativity.
+For the finitely many remaining primes $Y_p\le U(p)$ makes the cost
+of this replacement $O_\varepsilon(1)$. Now apply \eqref{Composite-eq:correction}.
+Raising $k<RU(p)$ to the power $13$ and multiplying by
+$k^2<(RX/p)^2$ gives the asserted bound on $k$.
+\end{proof}
+
+The inequality needed after \eqref{Composite-eq:cofactor} has a definite sign. To bound \eqref{Composite-eq:target} above it suffices to bound the double sum in \eqref{Composite-eq:cofactor} \emph{below} by $-\kappa_*\log X-O(1)$. The logarithm comes from the prime squares of the divisor variable $d$. These are distinct from the original half weights at $n=p^2$.
+
+\section{From an upper estimate to an absolute bound}\label{Composite-sec:analytic}
+
+Put $\mu=1-\delta/6$. I use one estimate for the positive prime-power
+coefficients $\lambda$.
+
+\begin{proposition}\label{Composite-prop:transfer}
+Suppose $w_0$ is real, continuous, supported in a compact subinterval of $(0,\infty)$, and
+\[
+          W_0(s)=\int_0^\infty w_0(y)y^{s-1}\,dy
+\]
+has no zeros for $1/2<\Re s<1$. Suppose that for each $\varepsilon>0$
+there are constants $C_\varepsilon,X_\varepsilon>0$ such that
+\begin{equation}\label{Composite-eq:input}
+  X^{-1/2}\left(\sum_n\lambda(n)w_0(n/X)-\mu W_0(1)X\right)
+          \le C_\varepsilon X^\varepsilon
+                  \qquad (X\ge X_\varepsilon).
+\end{equation}
+Then $\sup_{X\ge1}|\Cs(X)|<\infty$.
+\end{proposition}
+
+\subsection{Nonvanishing on the real segment}\label{Composite-sec:real}
+
+I recall the calculation in \cite[\S4.1]{Signed}. A central zero would
+give a logarithm in \eqref{Composite-eq:target}.
+The alternating series gives $\zeta(s)\ne0$ for $0<s<1$. For the other two factors in \eqref{Composite-eq:Fc} consider
+\begin{align*}
+ k_1(v)&=2e^{3v/2}\sum_{n\ge1} n\chi(n)
+                      \exp(-\pi n^2 e^{2v}/23),\\
+ k_2(v)&=e^{v/2}\sum_{n\ge1} C(n)
+                      \exp(-2\pi n e^v/\sqrt{23}).
+\end{align*}
+Both are even. For $k_1$, split the odd theta sum weighted by $n$ into residue classes and apply Poisson summation. In the $e^{-2\pi i x\xi}$ convention the transform of $xe^{-\pi a x^2}$ is $-i\xi a^{-3/2}e^{-\pi\xi^2/a}$. The Gauss sum $i\sqrt{23}$ gives the factor $e^{-3v}$ on the unscaled series under $v\mapsto-v$. For $k_2$ the matrices of $2Q_i/\sqrt{23}$ have determinant one. A quarter turn carries each to its inverse. Poisson summation on both lattices gives the factor $e^{-v}$ and the two origins cancel.
+
+For $v\ge0$ the first four signs in $k_1$ are positive. With $u=\pi e^{2v}/23$ the remaining tail relative to the first term is bounded by
+$\int_4^\infty x e^{-u(x^2-1)}\,dx=e^{-15u}/(2u)<1/2$.
+In $k_2$ the first coefficient is one, and $|C(n)|\le A(n)\le\sum_{d\mid n}1\le n$. With $x=e^{-2\pi e^v/\sqrt{23}}<0.28$ the relative tail is at most $(1-x)^{-2}-1<1$. The transforms with weight $e^{(s-1/2)v}$ are therefore positive for real $s$. Integration, first for $\Re s>1$, gives
+\[
+ (23/\pi)^{(s+1)/2}\Gamma((s+1)/2)L(s,\chi),\qquad
+ (\sqrt{23}/(2\pi))^s\Gamma(s)D_C(s)
+\]
+respectively. Double exponential decay at both ends gives continuation. This proves the required real nonvanishing.
+
+\subsection{The one-sided argument}
+
+Put
+\[
+ \LL(s)=-\frac{\zeta'}{\zeta}(s)+\frac{\delta}{6}
+                     \frac{\zeta_K'}{\zeta_K}(s).
+\]
+This is the series of $\lambda$ on $\Re s>1$. At any nontrivial zero $\nu$ of either zeta function let
+\[
+                 d_\nu=\tfrac{\delta}{6}\ord_\nu\zeta_K-\ord_\nu\zeta .
+\]
+I sum over distinct points and use the signed residue $d_\nu$ in
+\cite[(45)]{Signed}. The argument applies directly to the residues, including
+any that vanish.
+
+\begin{proof}[Proof of Proposition~\ref{Composite-prop:transfer}]
+Let $E(t)$ denote the left side of \eqref{Composite-eq:input} at $X=e^t$. For $s=1/2+z$, the Laplace transform on $t\ge0$ is
+\[
+          W_0(s)\LL(s)-\frac{\mu W_0(1)}{s-1}
+                   +\text{an entire function of }s .
+\]
+Indeed the uncentered negative half-line has compact support. The pole at one cancels. The transform is meromorphic for $\Re z>0$ and has no pole on the positive real axis by Section~\ref{Composite-sec:real}.
+
+I use the positivity argument of Liu \cite[Lemma~7.1]{LiuA}
+as in \cite[\S8.2]{Signed}. Since $\lambda\le\Lambda$ and the support of $w_0$
+is compact, $E(t)=O(e^{t/2})$ on $t\ge0$ by Chebyshev.
+The positive part of $E$ has a holomorphic Laplace transform on $\Re z>0$ by \eqref{Composite-eq:input}. If the negative part had positive abscissa of convergence, that abscissa would be a real singularity. To see this, analytic continuation across the abscissa would allow a Taylor expansion about a nearby point on its right reaching a point on its left. Monotone convergence for the exponential series of the nonnegative integrand would then give convergence on the left. Since the negative-part transform is the positive-part transform minus the displayed transform, this is impossible. Both parts converge on the whole right half-plane. The fixed-field prime ideal theorem excludes poles from zeros on
+$\Re s=1$. Thus nonvanishing of $W_0$ in the open strip forces $d_\nu=0$ whenever $\Re\nu>1/2$. Reflection in the two functional equations does the same for $\Re\nu<1/2$.
+
+Now use \eqref{Composite-eq:M} for the \emph{original} cutoff. The integrand for $P(X)$ is $\LL(s)\M(s)X^{s-1/2}$. Shift from $3/2$ to $-1/4$. There is no residue at one. There is a simple pole at $1/2$ with residue $\LL(1/2)$, since Section~\ref{Composite-sec:real} excluded a central zero. At zero, $\zeta_K$ has order two and $\zeta(0)\ne0$. We obtain
+\begin{equation}\label{Composite-eq:P}
+ P(X)=\LL(1/2)+
+   \sum_{\Re\nu=1/2} d_\nu\M(\nu)X^{i\Im\nu}
+   +\tfrac{\delta}{3}\M(0)X^{-1/2}+O(X^{-3/4}).
+\end{equation}
+For completeness, the standard completed zeta product gives $O_K(\log(2+T))$ zeros per unit interval and $O_K(\log^2(2+T))$ for both logarithmic derivatives on horizontal sides chosen at distance $\gg_K1/\log(2+T)$ from their ordinates. On the new vertical line the functional equations give $O_K(\log(2+|\Im s|))$. See \cite[\S2, (2.1)--(2.6)]{GM} for the completed product identities. Thus the residues are absolutely summable by \eqref{Composite-eq:M}. Their oscillations have modulus one. Lemma~\ref{Composite-lem:exact} finishes the proof.
+\end{proof}
+
+The upper estimate excludes a growing residue. Real nonvanishing at
+the center leaves only a simple pole of the primitive. Integrating an
+$O(\log X)$ estimate in $\log X$ directly would lose a logarithm.
+
+\subsection{The positive primitive}
+
+The compact difference also has a useful positive inverse. Let $\Gamma_B=\int e^{-u/2}B(u)\,du$ and define $\Phi_B$ by using $B,\Gamma_B$ in place of $J,\GG$. Put
+\[
+ F_B(X)=\sum_n\lambda(n)n^{-1/2}\Phi_B(\log(n/X)),\quad
+ G_B(X)= F_B(X)-\frac{2\mu\int B}{\Gamma_B}\sqrt X .
+\]
+Both $\lambda$ and $\Phi_B$ are nonnegative. If $Tf(X)=f(\rho X)$ and $q_0=\rho^{-1/2}$, then
+\begin{equation}\label{Composite-eq:pos}
+           P=\frac{(1-q_0T)^2}{(1-q_0)^2}G_B .
+\end{equation}
+Indeed $\GG=(1-q_0)^2\Gamma_B$, translating $B$ by $\beta$ multiplies the weighted primitive by $q_0$ and shifts $X$ to $\rho X$, and the square-root main term is killed. The fixed-field prime ideal theorem gives $G_B=o(\sqrt X)$ by partial summation, since $\int e^{v/2}\Phi_B(v)\,dv=2\int B/\Gamma_B$.
+
+In particular $P\le C$ implies $G_B\le C$ on the same late half-line.
+In fact set $H_B=(1-q_0T)G_B$. Then
+$q_0^jG_B(\rho^jX)$ and $q_0^jH_B(\rho^jX)$ both tend to zero.
+Telescoping once gives
+\[
+ H_B(X)=(1-q_0)^2\lim_{m\to\infty}\sum_{j=0}^m q_0^j P(\rho^jX)
+       \le (1-q_0)C .
+\]
+Telescoping a second time gives $G_B(X)\le C$.
+
+Conversely $G_B\le C$ rules out growing poles by the Laplace argument above.
+Its multiplier in place of $W_0(s)$ is
+$\int e^{(s-1)u}B(u)\,du/(\Gamma_B(s-1/2))$, which is nonzero for $1/2<\Re s<1$ by the box formula. The uncentered sum again vanishes for all sufficiently negative $\log X$. Thus a constant upper bound for this positive sum above its volume suffices for both sides of \eqref{Composite-eq:target}.
+
+\begin{corollary}\label{Composite-cor:sign}
+The coefficient in \eqref{Composite-eq:kappa} satisfies $\kappa_*<-1/4$. Thus uniform boundedness of \eqref{Composite-eq:target} requires the double sum in \eqref{Composite-eq:cofactor} to grow with a \emph{positive} logarithmic main term.
+\end{corollary}
+\begin{proof}
+The quadratic residues $1,2,3,4,6,8,9,12,13,16,18$ modulo $23$ give
+$\sum_{n\le y}\chi(n)\le\min(5,\lfloor y\rfloor)$. By partial summation
+$L(1/2,\chi)\le\sum_{n=1}^5 n^{-1/2}<4$. Also $\delta<3/4$ since
+$\cos(3/4)\le1-(3/4)^2/2+(3/4)^4/24<3/4$. By Section~\ref{Composite-sec:real}, $D_C(1/2)>0$ and $\zeta(1/2)<0$. Hence
+\[
+ 2\kappa_*=\zeta(1/2)(1-\delta L(1/2,\chi)/3)
+            -\delta D_C(1/2)/3-1+2\delta/3<-1/2 .
+\]
+The assertion follows from \eqref{Composite-eq:cofactor}.\qedhere
+\end{proof}
+
+
+\section{Two positions in the arithmetic inequality}\label{Composite-sec:source}
+
+\subsection{The field and the weight}
+
+Let $L=K(i)$, $i^2=-1$, and $G=\operatorname{Gal}(L/\Q)$. The only quadratic subfield of $K$ is $\Q(\sqrt{-23})$, so $L$ is Galois of degree twelve and contains a square root of $-1$. For $\sigma\in G$ let
+\[
+ \Lambda_\sigma(p^j)=
+ \sum_{\substack{\mathfrak p\mid p\ \text{in }L\\
+       \sigma x\equiv x^{p^j}\bmod\mathfrak p\ \text{for all }x\in\mathcal O_L}}
+                  \log N\mathfrak p .
+\]
+For $q>1$ and positive arguments set
+\[
+ \varphi(v)=2\big(\min(1,q/v)-\max(1/2,1/v)\big)_+,\qquad
+ w_0(y)=\int_0^\infty\varphi(yv)\varphi(v)\,dv .
+\]
+This is ordinary Lebesgue measure $dv$. The bump $w_0$ is continuous and supported in $[1/(2q),2q]$. Its Mellin transform is
+\begin{align*}
+ \widehat\varphi(s)&=2\left(\int_1^q v^{s-1}\,dv\right)
+                        \left(\int_{1/2}^1 v^{-s}\,dv\right),\\
+ W_0(s)&=\widehat\varphi(s)\widehat\varphi(1-s),\qquad
+ W_0(1)=2(q-1)\log 2\log q .
+\end{align*}
+Indeed write $\varphi(v)=2\int_{1/2}^1\ind_{1<uv\le q}\,du$ and change variables twice. A zero of a nonconstant interval factor requires $\Re s=0$ or $\Re s=1$. Thus the open strip in Proposition~\ref{Composite-prop:transfer} is free of zeros of $W_0$.
+
+\subsection{The cited inequality}
+For $\sigma\in G$ define
+\begin{equation}\label{Composite-eq:e}
+ E_\sigma(u)=
+ \frac{\displaystyle\sum_{p>Q,\ j\ge1}\Lambda_\sigma(p^j)w_0(p^j/e^u)
+                   -W_0(1)(e^u+1)}{e^{u/2}} .
+\end{equation}
+The restriction is on the base $p$. It discards every power of
+$p\le Q$, including those above $Q$. I use the following estimate
+of Alp\"oge, Anonymous and Claude in the edition of Sernau and Claude
+\cite{S}. For this field there exist $q>1$, $Q\in\Z_{\ge1}$ with
+$Q\ge(2q)^2$ and $C_0\ge0$ such that
+\begin{equation}\label{Composite-eq:external}
+ E_\sigma(u)\le C_0(3u+2\log 2)
+ \qquad(\sigma\in G,\ u\ge\log(2q)).
+\end{equation}
+
+To see the order of the quantifiers, consider
+\SN{New/Zeta/RiemannHypothesis/ErrorTerms.lean\#L47-L64}{\texttt{ExplicitFormula.exists\_hasLadderBound}}.
+For a Galois number field over $\Q$ containing a square root of $-1$,
+it supplies the same $q,Q,C_0$ before any choice of
+$u\ge\log(2q)$, length $N\ge1$, labels $\tau_j\in G$ or real
+amplitudes $y_j>0$. Its inequality is
+\[
+ \sum_{0\le j<i<N} y_i y_j E_{\tau_j\tau_i^{-1}}((i-j)u)
+ \le C_0\sum_{i=0}^{N-1} y_i^2\big((i+1)u+\log N\big).
+\]
+Take $N=2$, $(\tau_0,\tau_1)=(\sigma,1)$ and $y_0=y_1=1$.
+Only $(j,i)=(0,1)$ remains. The right side is
+$C_0((u+\log2)+(2u+\log2))$. This is the
+\SN{New/Zeta/RiemannHypothesis/ErrorTerms.lean\#L129-L142}{two-position estimate}
+before the last simplification in the source.
+The definitions of
+\SN{Lib/LFunction/Artin/Frobenius.lean\#L120-L126}{the Frobenius coefficient},
+\SN{Lib/LFunction/PrimeError.lean\#L24-L35}{the restriction on primes},
+\SN{Lib/LFunction/Artin/OneSidedBound.lean\#L39-L52}{the error}
+and the
+\SN{Lib/Analysis/Mellin/Window.lean\#L55-L64}{autocorrelation}
+fix all normalizations in \eqref{Composite-eq:e}. The arithmetic argument uses
+\SN{New/Zeta/CastelnuovoSeveri.lean\#L1-L12}{upper and lower height estimates}.
+
+\subsection{The positive average}
+
+\begin{proof}[Proof of Theorem~\ref{Composite-th:main}]
+Put $h(\sigma)=1-\delta\ind_{\sigma|_K=1}$. Two of the twelve elements restrict to the identity on $K$. Thus $h\ge1-\delta>0$ and $|G|^{-1}\sum_\sigma h(\sigma)=\mu$.
+
+Fix an unramified $p$ and $j\ge1$. At each $\mathfrak p$ above $p$, precisely the $j$th power of its Frobenius satisfies the congruence in $\Lambda_\sigma$. These elements have conjugate restrictions to $K$. If the residue degree is $f$, the $12/f$ primes above $p$ each supply $f\log p$. Therefore
+\begin{equation}\label{Composite-eq:av}
+ \frac1{12}\sum_{\sigma\in G}h(\sigma)\Lambda_\sigma(p^j)
+    =(1-\delta\ind_{g_p^j=1})\log p=\lambda(p^j).
+\end{equation}
+Multiply \eqref{Composite-eq:external} by $h(\sigma)/12$ and sum. This preserves the inequality. For a fixed omitted or ramified base the window requires
+\[
+ \log X-\log(2q)\le j\log p\le\log X+\log(2q).
+\]
+This gives at most $1+2\log(2q)/\log p$ exponents, each with coefficient $O_L(\log p)$. There are only finitely many such primes. With $X=e^u$ we obtain
+\[
+ X^{-1/2}\left(\sum_n\lambda(n)w_0(n/X)-\mu W_0(1)X\right)
+ \le \mu C_0(3\log X+2\log2)+O_{L,q,Q}(X^{-1/2}).
+\]
+Here the extra $+1$ in the external main term has also been absorbed into the error. This proves \eqref{Composite-eq:input}. Apply Proposition~\ref{Composite-prop:transfer}.
+\end{proof}
+
+\section{The signed mean}\label{Composite-sec:free}
+
+I now work without \eqref{Composite-eq:external}. I use the three positive
+functions from \cite[\S4.1]{Signed} to compute a mean of \eqref{Composite-eq:target}.
+
+For $u_n=\pi n^2 e^{2v}$ put
+\[
+ k_0(v)=e^{v/2}\sum_{n\ge1}(4u_n^2-6u_n)e^{-u_n},\qquad
+ \mathcal K=k_0*k_1*k_2,
+\]
+where $k_1,k_2$ are from Section~\ref{Composite-sec:real}. All three factors are strictly positive and even. For $k_0$ apply $\partial_v^2-1/4$ to the Jacobi transformation for $e^{v/2}\sum_{n\ge1}e^{-u_n}$. This kills the defect, which is a linear combination of $e^{v/2}$ and $e^{-v/2}$. For $v\ge0$ each summand of $k_0$ is positive. With the convention
+$\mathcal B f(z)=\int_{\R}e^{-zv}f(v)\,dv$,
+evenness and integration give
+\[
+ \mathcal B k_0(s-1/2)
+   =\tfrac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s).
+\]
+Together with the other two transforms this gives
+$\mathcal B\mathcal K(\nu-1/2)=0$ for every nontrivial zero $\nu$ of $\zeta$ or $\zeta_K$.
+
+\begin{theorem}\label{Composite-th:mean}
+Extend $\Cs$ by the same finite sum for $0<X<1$, where it vanishes. Then
+\[
+ \lim_{t\to\infty}
+ \frac{\int_\R\mathcal K(v)\Cs(e^{t-v})\,dv}{\int_\R\mathcal K(v)\,dv}
+   =\LL(1/2)+D_b'(1/2)
+    -\frac{\delta}{2}\sum_p\frac{\chi(p)\log p}{p}
+    -\sum_{p,\ j\ge3}\frac{\lambda(p^j)}{p^{j/2}} .
+\]
+The right side is the constant $c_W$ of \cite[(51)]{Signed}.
+\end{theorem}
+\begin{proof}
+I shift the contour for $P$ exactly as in \eqref{Composite-eq:P}, retaining
+all nontrivial zeros. For $t\ge0$ this gives
+\begin{equation}\label{Composite-eq:full}
+ P(e^t)=\LL(1/2)+\sum_\nu d_\nu\M(\nu)e^{(\nu-1/2)t}
+               +O(e^{-t/2}).
+\end{equation}
+The sum now ranges over all distinct nontrivial zeros. Its coefficients are absolutely summable. For negative $t$ the difference between $P(e^t)$ and the constant plus the series is still $O(e^{-t/2})$ by the finite support on the left and $0<\Re\nu<1$.
+
+Each $k_i$ is comparable in its two tails to $\exp(a_i|v|-b_i e^{p_i|v|})$ for some $a_i,b_i>0$ with $(p_0,p_1,p_2)=(2,2,1)$, by its first term. Thus $\mathcal K$ has the effective bound
+\begin{equation}\label{Composite-eq:tail}
+        \mathcal K(v)\ll\exp\!\left(-\frac{2\pi}{\sqrt{23}} e^{|v|/2}\right).
+\end{equation}
+Indeed $(b_0,b_1,b_2)=(\pi,\pi/23,2\pi/\sqrt{23})$. When $\sum_i v_i=v$, apply the arithmetic-geometric mean inequality to $b_0 e^{2|v_0|}, b_1 e^{2|v_1|}$ and two copies of $b_2e^{|v_2|}/2$. Their sum is at least $(4\pi/\sqrt{23}) e^{|v|/2}$. Reserve half this decay and convolve the remaining bounded integrable factors. Termwise convolution in \eqref{Composite-eq:full} is justified. It eliminates every zero term and gives $\LL(1/2)\int\mathcal K+O(e^{-t/2})$.
+
+Subtract the prime ideal estimates for $\Q(\sqrt{-23})$ and $\Q$,
+then remove the higher powers. This gives
+$\sum_{p\le x}\chi(p)\log p=O(x/\log^2 x)$. Thus the series at squares converges
+by partial summation. The transition of $\Phi$ costs $o(1)$ by bounded
+variation. All three corrections in \eqref{Composite-eq:correction} are bounded on
+the full real axis and have the indicated limits. Dominated convergence
+proves the formula.
+\end{proof}
+
+It follows, for example, that the double sum in \eqref{Composite-eq:cofactor} has normalized $\mathcal K$-mean $-\kappa_* t+O(1)$ at $X=e^t$, even without \eqref{Composite-eq:external}. Here one can set the sum to zero below $X=2$. Evenness preserves the linear term. The same signed mean discards every growing zero term. A bound on that mean cannot on its own exclude any of them.
+
+
+\section{Averaging the cofactor sum}\label{Composite-sec:rows}
+
+Fix $0<\eta<\log2-8\beta$, and put $R'=Re^\eta<2$. For a large real $T$ use $r=\lceil T\rceil$ throughout the interval
+\[
+                         I_T=[T,T+4\log T].
+\]
+Let $\sigma_r$ be the convolution of $r$ uniform probability measures on $[0,\eta/r]$. Define
+\begin{align*}
+ \Phi_r(v)&=\int\Phi(v-y)\,d\sigma_r(y),&
+ \Cs_r(e^t)&=\int\Cs(e^{t+y})\,d\sigma_r(y),\\
+ Y_0&=(D_0r)^2,&
+ Y_{p,t}&=\min(e^t/p,Y_0),
+\end{align*}
+where $D_0$ is a sufficiently large fixed constant. Write
+\begin{equation}\label{Composite-eq:thin}
+ S_r(t)=\sum_p\sum_{2\le k<R'Y_{p,t}}
+       \Big(\sum_{F\in\bF}c_F F(p)F(k)\Big)
+       \frac{\log p}{\sqrt{pk}}\Phi_r(\log(k/Y_{p,t})).
+\end{equation}
+At $p\mid k$ I keep $F(p)F(k)$ as written. Since $2\le k<R'e^t/p$
+and $R'<2$, all these primes satisfy $p<e^t$.
+For $X=e^t$ summing $\pi(R'X/k)$ over $2\le k\ll(\log X)^2$ gives
+$O(X\log\log X/\log X)$ pairs.
+
+\begin{lemma}\label{Composite-lem:short}
+Uniformly for $t\in I_T$,
+\[
+                    \Cs_r(e^t)=-S_r(t)-\kappa_*t+O(1).
+\]
+\end{lemma}
+\begin{proof}
+Average \eqref{Composite-eq:proper} and \eqref{Composite-eq:correction} before changing the cutoff. The bounds for the terms $j\ge3$ and the square calculation of Theorem~\ref{Composite-th:cofactor} are uniform under translations $0\le y\le\eta$, and the logarithmic main term changes by $O(1)$. It remains to truncate the $j=1$ argument in
+\[
+              T_{F,r}(Y)=\int T_F(Ye^y)\,d\sigma_r(y)
+\]
+at $Y_0$. For $Y\ge1$ the bound we need is
+\begin{equation}\label{Composite-eq:fast}
+ |T_{F,r}(Y)-\ell_F|\ll\sqrt Y\,(C_1r/\sqrt Y)^r
+                          \qquad(r\ge4).
+\end{equation}
+
+Use the annular difference of Lemma~\ref{Composite-lem:lattice} with $\Phi_r$ in place of $\Phi$. Its support lies in $[1,2R']$ and its integral still vanishes, by averaging over the dilations. Differentiating separate interval measures gives
+$\|\Phi_r^{(j)}\|_\infty\le\|\Phi\|_\infty(2r/\eta)^j$ for $j\le r$.
+On the annulus the functions $Q_i^{-1/2}$ and $\log Q_i$ in each unit direction are analytic on disks of a fixed radius and bounded there. The same holds for $y^{-1/2},\log y$ in the one-dimensional case. Consequently each directional derivative of order $r$ of the profile has $L^1$ norm at most
+\[
+            C_2^r r!\sum_{j=0}^r (2r/\eta)^j/j!\le(C_3r)^r .
+\]
+Indeed take the Taylor polynomial of $\Phi_r$ at the real argument through order $r$. Cauchy's coefficient estimate applies to the prefactor times the $j$th power of the analytic increment of the argument. These bounds cost $C_2^r$ uniformly for $j\le r$ and $1\le a\le2$. No analytic continuation of $\Phi_r$ is required.
+
+Integrate by parts $r$ times in the frequency direction. The zero frequency is zero and the sum of inverse $r$th powers of nonzero lattice lengths is uniformly bounded for $r\ge4$. The frequency scale is $\sqrt Y$ on the plane and $Y$ on the line. This gives the right side of \eqref{Composite-eq:fast} for the dyadic difference. Summing the geometric tail to the limit $\ell_F$ proves \eqref{Composite-eq:fast}.
+
+Choose $D_0>e^4 C_1$. For large $T$ the right side of
+\eqref{Composite-eq:fast} at $Y_0$ is $O(r e^{-4r})=O(e^{-3T})$ and decreases
+for $Y\ge Y_0$. Thus wherever the truncation acts, both inner sums
+equal $\ell_F+O(e^{-3T})$. Since $I_T\subset[T,2T]$ for large $T$
+and $\sum_{p\le e^{2T}}\log p/\sqrt p\ll e^T$, the total cost is
+$O(e^{-2T})$.
+\end{proof}
+
+\subsection{The rate for each sign}
+
+Put $V_r(t)=S_r(t)+\kappa_*t$. For $x\in\R$ write $x_+=\max(x,0)$. Define
+\[
+ \alpha=\sup\big(\{0\}\cup
+          \{\Re\nu-1/2:\Re\nu>1/2,\ d_\nu\ne0\}\big).
+\]
+In particular $0\le\alpha\le1/2$. I use the convention
+$A(T)\le\exp(o(T))$ for a nonnegative quantity when
+$\log(1+A(T))=o(T)$, with the limit taken on the indicated sequence.
+
+\begin{theorem}\label{Composite-th:rows}
+For either choice of sign,
+\begin{equation}\label{Composite-eq:exponent}
+ \lim_{T\to\infty}\frac1T
+ \log\left(1+\int_{I_T}(\pm V_{\lceil T\rceil}(t))_+\,dt\right)=\alpha .
+\end{equation}
+In particular $\sup_{X\ge1}|\Cs(X)|<\infty$ is equivalent to the existence of a single sequence $T_j\to\infty$ along which
+\begin{equation}\label{Composite-eq:goal}
+ \int_{I_{T_j}}\big(-\kappa_* t-S_{\lceil T_j\rceil}(t)\big)_+\,dt
+                       \le \exp(o(T_j)).
+\end{equation}
+One may replace $-\kappa_*t$ in this last condition by zero.
+\end{theorem}
+\begin{proof}
+Put $z_\nu=\nu-1/2$. The growing part of \eqref{Composite-eq:full}, after the interval averages, is
+\[
+ A_r(t)=\sum_{\Re z_\nu>0}d_\nu\M(\nu)m_r(z_\nu)e^{z_\nu t},
+ \qquad
+ m_r(z)=\left(\frac{e^{\eta z/r}-1}{\eta z/r}\right)^r.
+\]
+This is real by conjugate pairing. On $0\le\Re z\le1/2$ we have $|m_r(z)|\le e^{\eta/2}$ by the probability integral. At each fixed $z$, $m_r(z)\to e^{\eta z/2}\ne0$, with the removable value $m_r(0)=1$. Lemmas~\ref{Composite-lem:exact} and \ref{Composite-lem:short} give
+\[
+                V_r(t)=-A_r(t)+O(1)\qquad(t\in I_T).
+\]
+The bound $|A_r(t)|\ll \exp(\alpha\max(t,0))$ holds on the full real axis with a constant independent of $r$. This proves the upper bound in \eqref{Composite-eq:exponent} and settles the case $\alpha=0$.
+
+For the lower bound I adapt the proof of \cite[Lemma~4.1]{Signed} to
+multipliers that vary with $T$. Suppose $\alpha>0$.
+The convolution in Theorem~\ref{Composite-th:mean} gives $\mathcal K*A_r=0$. Fix a growing $z_*=z_\nu$ with nonzero coefficient. I construct a function $H_*$ with
+\[
+ |H_*|\le C_*\mathcal K,\qquad
+ \mathcal B H_*(z)=\frac{\mathcal B\mathcal K(z)}{(z-z_*)^{m_*}},
+            \qquad m_*=\ord_{z_*}\mathcal B\mathcal K .
+\]
+For each factor $k$ whose transform vanishes at $z_*$, replace it by
+\[
+ e^{z_*v}\int_{-\infty}^{v} e^{-z_*u}k(u)\,du
+          =-e^{z_*v}\int_v^\infty e^{-z_*u}k(u)\,du .
+\]
+The derivative minus $z_*$ times this function equals $k$, so the transform is divided by $z-z_*$. Repeat through the multiplicity in that factor. At every step the result is bounded in modulus by a constant times the original $k_i$. Indeed on the right the right-hand integral has this bound by the tail comparison above and $e^{p_i y}\ge1+p_i y$ for $y\ge0$. On the left use the left-hand integral. On compact intervals use strict positivity. Convolving the three resulting factors gives $H_*$.
+
+Only the selected exponential remains in $H_* * A_r$. The multiplier $\M(\nu)$ is nonzero by \eqref{Composite-eq:H}, and $m_r(z_*)$ stays bounded away from zero for all large $r$. Thus for $t_0=T+2\log T$ and either sign,
+\begin{equation}\label{Composite-eq:isolate}
+ [\mathcal K*(\pm A_r)_+](t_0)
+       =\tfrac12[\mathcal K*|A_r|](t_0)
+       \gg_* e^{(\Re z_*) t_0}.
+\end{equation}
+The contribution from $|v|>2\log T$ is $O(e^{\alpha t_0-c' T})$ for some $c'>0$ independent of $z_*$ and $r$. This follows from \eqref{Composite-eq:tail} after allowing a factor $e^{|v|/2}$. Choose $\Re z_*$ arbitrarily close to $\alpha$ with $\alpha-\Re z_*<c'/2$. The omitted contribution is then negligible. The remaining values $t_0-v$ belong to $I_T$. Since $\mathcal K$ is bounded and the error in replacing $-A_r$ by $V_r$ is bounded, \eqref{Composite-eq:isolate} gives the lower exponential rate $\Re z_*$ for both integrals. Taking the supremum proves the limit. There is no need for a zero attaining $\alpha$.
+
+If \eqref{Composite-eq:goal} holds, the limit forces $\alpha=0$. All terms of \eqref{Composite-eq:full} are then bounded for $t\ge0$, with summable majorants, and Lemma~\ref{Composite-lem:exact} proves the uniform bound. Conversely a bounded $\Cs$ gives a bounded $\Cs_r$ and hence $V_r=O(1)$ on every late interval. Finally changing the linear term in \eqref{Composite-eq:goal} costs at most $O(T\log T)$ by the Lipschitz property of the positive part. This preserves the subexponential condition.
+\end{proof}
+
+\section{Products just above the cutoff}\label{Composite-sec:band}
+
+A further difference removes every small prime from the test. Fix $h>0$ so that $R''=R'e^h<2$. Keep the same $r$ at both endpoints, including when $t+h$ lies beyond $I_T$. For $X=e^t$ put
+\[
+ W_{r,h}(v)=\Phi_r(v-h)-\Phi_r(v).
+\]
+This weight is zero outside $0<v<\log R''$. Define
+\begin{equation}\label{Composite-eq:band}
+ \boxed{\displaystyle
+ B_{r,h}(t)=\sum_{\substack{p>X/Y_0,\ k\ge2\\ X<pk<R''X}}
+  b(pk)\frac{\log p}{\sqrt{pk}}\,W_{r,h}(\log(pk/X)).}
+\end{equation}
+Since $k\ge2$ and $R''<2$, we have $p<X$. Also $k<R''Y_0=O((\log X)^2)$. For large $T$, $p>k$, so $p$ is the unique largest prime factor of $pk$. No product is repeated. The coefficient is the original $1-\delta r_0(pk)/4$.
+
+\begin{proof}[Proof of Theorem~\ref{Composite-th:second}]
+I difference \eqref{Composite-eq:proper} after averaging and \emph{before}
+replacing either argument by $Y_0$. The terms of order $j\ge3$
+cost $O(1)$ and the squares contribute $-\kappa_*h+O(1)=O(1)$.
+The first powers give
+\[
+ -\sum_p\frac{\log p}{\sqrt p}\sum_F c_F F(p)
+       \{T_{F,r}(Xe^h/p)-T_{F,r}(X/p)\}.
+\]
+If $p\le X/Y_0$, both arguments are at least $Y_0$. By
+\eqref{Composite-eq:fast} the difference is $O(e^{-3T})$, and the total cost is
+$O(e^{-2T})$. For every $p>X/Y_0$ I keep both arguments, including
+when $X/Y_0<p\le Xe^h/Y_0$. The inner difference now has exactly the
+weight $W_{r,h}$, supported on $X<pk<R''X$ up to its zero endpoints.
+Since $p>k$, multiplicativity gives the coefficient $b(pk)$.
+By \eqref{Composite-eq:correction},
+\begin{equation}\label{Composite-eq:difference}
+ \Cs_r(e^{t+h})-\Cs_r(e^t)=-B_{r,h}(t)+O(1)\qquad(t\in I_T).
+\end{equation}
+
+A bounded $\Cs$ therefore gives $B_{r,h}=O(1)$.
+For the converse repeat the argument of Theorem~\ref{Composite-th:rows} with
+$m_r(z)$ replaced by $(e^{hz}-1)m_r(z)$. This multiplier is bounded
+uniformly on $0\le\Re z\le1/2$ and has a nonzero limit at every fixed
+$z$ with $\Re z>0$. The isolation in \eqref{Composite-eq:isolate} gives
+\begin{equation}\label{Composite-eq:bandrate}
+ \lim_{T\to\infty}\frac1T
+ \log\left(1+\int_{I_T}(\pm B_{r,h}(t))_+\,dt\right)=\alpha .
+\end{equation}
+Either subexponential bound along one sequence forces $\alpha=0$.
+Equations \eqref{Composite-eq:full} and \eqref{Composite-eq:correction} then give the
+uniform bound.
+\end{proof}
+
+\subsection{The mean on the same interval}
+\begin{theorem}\label{Composite-th:band}
+Put $t_0=T+2\log T$ and $r=\lceil T\rceil$. Then
+\begin{equation}\label{Composite-eq:bandmean}
+ \lim_{T\to\infty}
+ \frac{\int_{I_T}\mathcal K(t_0-t) B_{r,h}(t)\,dt}
+      {\int_{I_T}\mathcal K(t_0-t)\,dt}
+                            =-\kappa_*h>h/4 .
+\end{equation}
+The bound \eqref{Composite-eq:uniform} is equivalent to boundedness of the same averages with $B_{r,h}$ replaced by $|B_{r,h}|$ along one unbounded sequence of $T$. A subexponential bound along that sequence also suffices.
+\end{theorem}
+\begin{proof}
+I sharpen the square calculation for a difference of fixed length $h$. For $F\in\bF$ write
+\[
+ f_F(v)=T_F(e^{v+h})-T_F(e^v).
+\]
+This is continuous, vanishes for $v\le-h$ and is $O_h(e^{-13v/4})$ for $v\ge0$. Since $T_F$ has limits zero and $\ell_F$ at the two ends,
+$\int_\R f_F(v)\,dv=h\ell_F$.
+The ordinary prime ideal theorem gives
+\[
+ \sum_{p\le x}\Lambda_F(p^2)=r_F x+o(x).
+\]
+For $A$ this follows from $\Lambda_A(p^2)=2\log p$ away from $23$. For $C$ use $\tau(g_p^2)=\tau(g_p)+1-\epsilon(g_p)$ and the prime ideal theorem for $\Q$, the quadratic subfield and $K$, via \eqref{Composite-eq:Fc}. Powers of order at least two in their prime ideal counts cost $O(\sqrt x\log x)$.
+
+For each fixed interval $[a,b]$, partial summation over
+$e^{(t-b)/2}\le p\le e^{(t-a)/2}$ gives
+$\sum\Lambda_F(p^2)/p\to r_F(b-a)/2$. Total variations on unit intervals are uniformly bounded by Chebyshev. Approximate $f_F$ on compact intervals by step functions and use its tails to get
+\[
+ \sum_p \frac{\Lambda_F(p^2)}{p} f_F(t-2\log p)
+                     \longrightarrow \tfrac12r_F h\ell_F .
+\]
+Averaging over $t+y$, $0\le y\le\eta$, preserves the limit uniformly in the choice of probability measure. For $j\ge3$ the corresponding differences tend to zero by absolute domination. The difference of $A_*$ tends to zero by Lemma~\ref{Composite-lem:exact}. With $P_r(e^t)=\int P(e^{t+y})\,d\sigma_r(y)$ the first-power estimate in the proof of Theorem~\ref{Composite-th:second} now gives, uniformly on $I_T$,
+\[
+       P_r(e^{t+h})-P_r(e^t)=-B_{r,h}(t)-\kappa_* h+o(1).
+\]
+By \eqref{Composite-eq:full} the convolution of the left side with $\mathcal K$ on the entire real axis tends to zero uniformly in $r$. Every zero term vanishes and the constant subtracts out. Restricting to $I_T$ changes this by $o(1)$. Indeed $|P_r(e^s)|\ll 1+e^{s/2}$ for all real $s$ by $\lambda\le\Lambda$ and Chebyshev. The discarded integral is therefore
+\[
+ \ll (1+e^{t_0/2})
+   \int_{|v|>2\log T}\mathcal K(v)e^{|v|/2}\,dv
+ \ll (1+e^{t_0/2})\exp\!\left(-\frac{2\pi}{\sqrt{23}}T\right)=o(1).
+\]
+Since the denominator tends to $\int\mathcal K>0$, this proves \eqref{Composite-eq:bandmean}.
+
+If $\Cs$ is uniformly bounded then $B_{r,h}$ is uniformly bounded on the intervals by \eqref{Composite-eq:difference}. Conversely, a growing mode forces exponential growth of the weighted absolute integral by \eqref{Composite-eq:isolate} with the difference multiplier. The same tail estimate applies. This proves the last assertion.
+\end{proof}
+
+\subsection{Consecutive values of the original sum}
+
+The signed mean gives long runs near $c_W$ even without \eqref{Composite-eq:external}.
+I recall the proof because the quantifier here differs from
+\eqref{Composite-eq:uniform}.
+
+\begin{theorem}[{\cite[Theorem~9.3]{Signed}}]\label{Composite-th:runs}
+There is a constant $a>0$ such that for every sufficiently large $X$
+the interval
+\[
+                       [X,X(\log X)^4]
+\]
+contains at least $\lfloor\sqrt X\exp(a\sqrt{\log X})\rfloor$ consecutive integers $N$ on which
+\[
+                         |\Cs(N)-c_W|\ll\exp(-a\sqrt{\log X}) .
+\]
+\end{theorem}
+\begin{proof}
+For a fixed field $F=\Q,\Q(\sqrt{-23})$ or $K$, the classical prime ideal theorem gives, for some $b>0$ common to these three fields,
+\[
+             \sum_{n\le x}\Lambda_F(n)=x+O(xe^{-b\sqrt{\log x}}).
+\]
+For $\Q$ use the classical prime number theorem with its zero-free region. For the other two fields use \cite[Theorem~1.1, (1.6)]{HM}, partial summation and the elementary bound on higher powers. A fixed exceptional term would also be absorbed after decreasing $b$.
+
+Subtract the estimates for the quadratic and rational fields. After removing powers this bounds $\sum_{p\le x}\chi(p)\log p$ by the same error. Hence the square correction in \eqref{Composite-eq:correction} has its limiting value up to $O(e^{-b_1\sqrt{\log x}})$ by partial summation, with $b_1>0$. The higher powers have error $O(x^{-1/12})$ since for $p^j>x$ one can extract $x^{-1/12}$ and sum $\log p/p^{5j/12}$ for $j\ge3$. Thus
+\[
+ \Cs(x)=P(x)+c_W-\LL(1/2)+O(e^{-b_1\sqrt{\log x}}).
+\]
+Differentiate $P(e^t)$ and use the estimate for $\lambda$ by partial summation on $e^t<n<Re^t$. The volume term vanishes since $\int e^{v/2}\Phi'(v)\,dv=-\int J/\GG=0$. It follows, decreasing $b_1$ if necessary, that
+\[
+                       |P'(x)|\ll x^{-1/2}e^{-b_1\sqrt{\log x}}.
+\]
+
+Set $T=\log X$. The $\mathcal K$-average of $P(e^t)$ centered at $t_0=T+2\log T$ equals $\LL(1/2)+O(e^{-T/2})$ by the proof of Theorem~\ref{Composite-th:mean}. Restrict and renormalize it on $I_T$. The tail bound in Theorem~\ref{Composite-th:band} changes it by $O(e^{-cT})$ for some $c>0$. Positivity and continuity give a point $\xi\in[X,X(\log X)^4]$ where $P$ equals that restricted average. On at least one side of $\xi$ the interval contains a segment of length $2\sqrt X\exp(a\sqrt T)$ for $0<a<b_1/2$. The derivative estimate gives the desired bound throughout this segment, and the segment contains the stated number of consecutive integers.
+\end{proof}
+
+\section{Two signs at the large prime}
+
+The reduction to \eqref{Composite-eq:band} gives an exact connection with the elliptic curve
+\[
+                    E:\quad y^2=x^3-x-1.
+\]
+\begin{proposition}
+For $p\ne2,23$ let $a_p=p+1-\#E(\mathbb F_p)$ and $\omega_p=(-1)^{a_p}$. For every integer $1\le k<p$,
+\begin{equation}\label{Composite-eq:trace}
+ r_0(pk)=r_1(k)+r_0(k)\chi(p)+\big(r_0(k)-r_1(k)\big)\omega_p .
+\end{equation}
+\end{proposition}
+\begin{proof}
+The discriminant of the curve is $-16\cdot23$. Modulo an odd good prime the points with $y\ne0$ occur in pairs. The point at infinity and the roots of the cubic determine the parity of $\#E(\mathbb F_p)$, which is also the parity of $a_p$. The sign of the permutation on the three roots is $\chi(p)$ by the discriminant of the cubic. This gives the table
+\[
+\begin{array}{@{}lccccr@{}}
+\toprule
+g_p&\text{roots}&\chi(p)&\omega_p&(A(p),C(p))& r_0(pk)\\
+\midrule
+\text{identity}       &3& 1& 1&(2,2)&2r_0(k)\\
+\text{transposition}  &1&-1& 1&(0,0)&0\\
+\text{three-cycle}    &0& 1&-1&(2,-1)&2r_1(k)\\
+\bottomrule
+\end{array}
+\]
+For the last column use $3r_0(pk)=2A(p)A(k)+4C(p)C(k)$ by multiplicativity. Substitution proves \eqref{Composite-eq:trace}. At $k=1$ this says
+$r_0(p)/4=(\chi(p)+\omega_p)/2$, the splitting indicator.
+\end{proof}
+
+\paragraph{Trace parity.}
+A real polynomial in $a/\sqrt p$ approximating $(-1)^a$ with error strictly below one at every integer $|a|\le2\sqrt p$ must change sign at every consecutive pair. Its degree is at least $2\lfloor 2\sqrt p\rfloor$. The normalized symmetric-power traces are polynomials in $x=a_p/\sqrt p$ by $U_0=1$, $U_1=x$, $U_{m+1}=xU_m-U_{m-1}$. A fixed finite list spans polynomials of bounded degree. Thus uniform polynomial approximation on the whole integer range cannot by itself recover the parity with that accuracy. The argument imposes no such restriction on other methods for the actual prime sequence.
+
+The large-prime coefficient in \eqref{Composite-eq:band} can now be written as
+\[
+ \left(1-\frac{\delta r_1(k)}4\right)
+   -\frac{\delta r_0(k)}4\,\chi(p)
+   -\frac{\delta(r_0(k)-r_1(k))}4\,\omega_p .
+\]
+The parity term disappears at precisely those cofactors with equal form counts. When both counts vanish the entire coefficient equals one. The absolute value in Theorem~\ref{Composite-th:band} is taken after the three terms have been combined over the entire interval of products.
+
+\paragraph{The remaining estimate.}
+I have evaluated the signed mean of $B_{r,h}$. Theorem~\ref{Composite-th:second}
+requires control of a single sign after summing over the products at
+each $t$. A direct proof of that estimate from the form counts would
+remove \eqref{Composite-eq:external} from the proof of Theorem~\ref{Composite-th:main}.
+
+
+\clearpage
+\endgroup
