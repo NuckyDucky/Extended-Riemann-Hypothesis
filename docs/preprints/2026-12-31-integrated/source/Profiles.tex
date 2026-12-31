@@ -1,0 +1,59 @@
+\section{Fold-normalized limiting profiles}\label{sec:profiles}
+I normalize each chamber by its edges, $x=(\delta^{\mathrm{eff}}-\delta_L)/(\delta_R-\delta_L)$. I use the crossing $|\mu|=1$ and compare grid interpolation, monotone splines and local polynomial fits under grid decimation. At the left edge the linear model gave residuals smaller by factors of $30$ to $60$ than the square-root model. Neither model fitted the right edge well. The Newton solutions persisted up to $1.8\times10^{-2}$ outside the measured stability edge.
+
+I compared the profiles for neighboring odd periods. The rms differences were $9.5\times10^{-6}$ for $681,683$, $2.0\times10^{-5}$ for $997,1001$ and $1.18\times10^{-3}$ for $479,481$. The first two differences lie below the estimated $4\times10^{-4}$ uncertainty for independent edges. Resolving them requires assuming shared errors from the grid and edge procedure. Agreement at neighboring periods gives little information about the limiting profile.
+
+For periods $683,1001$ I obtained a separation of $4.9\times10^{-4}$ on the full chamber against an edge sensitivity of $5.0\times10^{-4}$. On $0.10\le x\le0.90$ the separation was $1.8$ times the corresponding sensitivity. The ratios for $480,680$, $480,1000$ and $479,1001$ were $4.5$, $6.6$ and $4.9$. My estimates of the limiting widths $W=\delta_R-\delta_L$ and positions of the minima are
+\[
+W_{\mathrm{even}}=0.5275270(33),\quad W_{\mathrm{odd}}=0.369993(54),\]
+\[
+x^{\min}_{\mathrm{even}}=0.7319472(36),\quad x^{\min}_{\mathrm{odd}}=0.661941(57),
+\]
+where $x_{\min}$ minimizes $M_p(x)=\log_{10}|\mu_p(x)|$.
+For $u=x-x_{\min}$ write the local expansion as
+\[
+ M_p(x)=M_{\min}+A_2u^2+A_3u^3+A_4u^4+\cdots .
+\]
+I fit a polynomial of degree eight and extrapolate the half-width
+of the fit window to zero. At the largest available even and odd
+periods, $2000$ and $2001$, I obtain
+\[
+\begin{array}{lcccc}
+ & M_{\min} & A_2 & A_3 & A_4\\
+\midrule
+\text{even} & -16.1982740(13) & 158.2202(201) & +315.28(93) & +70(21)\\
+\text{odd}  & -11.2202600(2) & \phantom{0}67.125(28) & +85.38(15) & +4.4(34)\\
+\end{array}
+\]
+For the even periods I write the continuous local phase as
+\[
+ \arg\mu_p(x)=\arg\mu_p(x_{\min})+S_1u+\tfrac12 S_2u^2+\cdots .
+\]
+For the first and second derivatives I obtain
+$S_1=164.7097(153)$ and $S_2=392.07(281)$. The quartic coefficients $A_4$ are quantitatively undetermined --- relative envelopes of $31\%$ and $75\%$, one significant figure at best --- and are recorded only for completeness.
+
+To first order a relative error $\epsilon_W$ in the width contributes $n\epsilon_W$ to the relative error in $A_n$. The contribution to $A_3/A_2$ or $S_2/S_1$ is $\epsilon_W$. I found $\epsilon_W=6.3\times10^{-6}$ on the even side and $1.5\times10^{-4}$ on the odd side. The latter includes the disagreement between the two procedures. The envelopes also include variation of fit window and degree. At a stationary magnitude the complex expansion takes the form
+\[
+\log\mu(u)=\log\mu_0+iS_1u+\bigl(\ln\!10\,A_2+\tfrac{i}{2}S_2\bigr)u^{2}+\cdots.
+\]
+Across 27 fits I obtained $1.9823\le A_3/A_2\le1.9927$, with central value $1.99267$. I also found $A_{2,e}/A_{2,o}=2.3576(7)$ and $S_2/S_1=2.38036(2)$. The best affine remapping of the two profiles gave rms $0.019$. These comparisons describe sensitivity within the sampled chambers. They do not decide identities in the limit.
+
+\section{Numerical evidence for an analytic deformation}\label{sec:deformation}
+I tested a term proportional to $E_p=4\pi^2/(p-\theta)^2$ at each center. For $p=480,680,1000,1400,2000$ the fit $S_1(p)=S_{1,\infty}+aE_p$ gave $S_{1,\infty}=164.711112(349)$ with rms $6.7\times10^{-6}$. This fit has three residual degrees of freedom. The apparent constancy of $p^2(S_1(p)-S_{1,\infty})$ uses the same fitted intercept. Adding an $E^{3/2}$ or $E^2$ term reduced the rms in one choice of window, but the improvement nearly disappeared on changing the window. These data do not establish analyticity.
+
+My estimates of the first variations, including the motion of the branch and the fold, are
+\[
+\frac{dS_1}{dE}=-144.91(31),\qquad \frac{dA_2}{dE}=-137.5(61),\qquad \frac{dS_2}{dE}=-440(97).
+\]
+The last two estimates have relative sensitivities of about $4\%$ and $22\%$. The uncertainty in $dA_3/dE$ exceeds its estimated magnitude. The first variation of the full profile
+\begin{equation}
+M_1(x)=\lim_{p\to\infty}\frac{p^{2}}{4\pi^{2}}\bigl[M_p(x)-M_0(x)\bigr]
+\end{equation}
+is estimated from the even profiles, with relative interior differences of order $10^{-3}$ (Figure~\ref{Quantization-fig:variation}). Under Hypothesis~\ref{hyp:analytic}, for a smoothly varying interior minimum the derivative of the minimum value at zero is $M_1(x^{\min}(0))$, since $M_x$ vanishes there. I obtained $12.757(24)$ and $12.7220(15)$ by two calculations of this same derivative. The odd profiles are more sensitive to the edges. The factor $p^2/(4\pi^2)$ amplifies the effect of a change in the normalized coordinate.
+
+\begin{hypothesis}\OrbHeading\label{hyp:analytic}\ignorespaces
+On compact subintervals of $0<x<1$, the fold-normalized multiplier profiles form an analytic family in the canonical parameter, $M_p(x)=M(x,E_p)$ with $M(x,E)=M_0(x)+EM_1(x)+O(E^{2})$ and $E_p\sim4\pi^{2}/p^{2}$.
+\end{hypothesis}
+\begin{conjecture}[Smooth convergence]\OrbHeading\label{conj:smooth}\ignorespaces
+$M_{p,\mathrm{even}}\to M_{\mathrm{even}}$ and $M_{p,\mathrm{odd}}\to M_{\mathrm{odd}}$ in $C^{k}$ on compact subintervals away from the folds, for every $k$.
+\end{conjecture}

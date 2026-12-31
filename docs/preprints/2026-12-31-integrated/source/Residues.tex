@@ -1,0 +1,127 @@
+\subsection{The contribution of 23}\label{fourthprime}
+
+The prime 23 is ramified. The place sum defining $w_\sigma$
+requires ramification index one, so it gives zero at 23 for every
+$\sigma$. I now count distinct roots at every prime. This extends
+both readings of \eqref{start:two} by one rule.
+
+\begin{proposition}\OrbHeading\label{fourthweight}\ignorespaces
+Write $r_p$ and $r_{p,2}$ for the numbers of distinct roots of
+$f$ over $\F_p$ and $\F_{p^2}$, respectively. Put
+\[
+ m_p^*=1-r_p,\qquad
+ t_p^*=(m_p^*+2)(m_p^*)^2=(3-r_p)(r_p-1)^2 .
+\]
+Then $t_p^*=3-r_{p,2}$ for every prime. For a finite set $S$ of primes,
+\begin{equation*}\tag{11a}\label{newatom}
+ \sum_{p\in S} t_p^*\lambda_p
+ =\Theta(S)+[23\in S]\,\frac{22\log23}{529}.
+\end{equation*}
+The corresponding signed section is
+\[
+ G^*(\log x)=G(\log x)-[23<x\le46]\,\frac{\log23}{\sqrt x}.
+\]
+\end{proposition}
+\begin{proof}
+For $p\ne23$ the possible pairs $(r_p,r_{p,2})$ are $(3,3)$,
+$(1,3)$ and $(0,0)$ by the action of Frobenius and its square.
+Modulo 23 I have
+\[
+ f(X)=(X-10)^2(X-3).
+\]
+The pair is $(2,2)$, so $m_{23}^*=-1$ and $t_{23}^*=1$.
+The first formula follows on inserting $\lambda_{23}$.
+The condition $x/2\le23<x$ gives precisely the stated interval.
+\end{proof}
+
+For $23<x\le26$ the primes are $13,17,19,23$. At 17 and 19
+there is one root apiece. Thus the two numerators are $\log13$
+and $\log(13/23)$. The sign reverses, while the turn sum increases
+by $22\log(23)/529$. The change in the signed integral over the
+whole interval of residence is
+$-2\log23\,(23^{-1/2}-46^{-1/2})$. In the regular cores below
+the prime 23 is absent and \eqref{newatom} gives the original sum.
+
+\subsection{The two eigenvalues}
+
+Let $W$ be the plane $x_1+x_2+x_3=0$. At an unramified prime
+take $B_p=-P(g_p)|_W$. At 23 take the negative of the average
+over inertia on $W$. The simple root 3 lifts to $\Z_{23}$.
+The other two roots have ramified quadratic splitting field,
+since the discriminant has valuation one. The nonidentity
+inertia element therefore interchanges precisely these two roots.
+The average is a projection of rank one. Put $j=e^{i\pi/3}$.
+\begin{center}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Class & Eigenvalues of $B_p$ & $\operatorname{tr} B_p$ &
+ $2-\operatorname{tr}(B_p^2)$\\
+\midrule
+Split & $-1,-1$ & $-2$ & 0\\
+Swap & $1,-1$ & 0 & 0\\
+Turn & $j,\bar j$ & 1 & 3\\
+Ramified at 23 & $-1,0$ & $-1$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two columns are $m_p^*,t_p^*$. The two nonreal cube
+roots of $-1$ occur on the turn. The real cube root occurs on
+the invariant line at 23. The other line is killed by averaging.
+
+There is a second way to see the collision. Take $U,V$ with
+$3UV=1$ and $U^3+V^3=1$. In Cardano's formula the three roots are
+\[
+ U+V,\qquad j^2U+j^4V,\qquad j^4U+j^2V .
+\]
+Their ordered product of differences is
+$3(2j-1)(U^3-V^3)$. Its square is $-23$ since $(2j-1)^2=-3$ and
+$(U^3-V^3)^2=1-4/27$. Modulo 23 I can take $U=V=13$.
+The three expressions give $3,10,10$.
+
+\subsection{Three rings of order 529}\label{rings529}
+
+In $\F_{529}$ take $j^2-j+1=0$. Since $7^2=3$ in $\F_{23}$,
+\[
+ i=(2j-1)/7=20j-10,\qquad i^2=-1,\qquad j=12+15i .
+\]
+In $\mathcal O_F/(23)$ take $\varepsilon=\sqrt{-23}\bmod(23)$.
+Here $\varepsilon\ne0$ and $\varepsilon^2=0$, since
+$\mathcal O_F=\Z[(1+\sqrt{-23})/2]$ and 2 is a unit modulo 23.
+For comparison I use the quartic $P=A^2+B^2$ with
+\[
+ A=310X^2-579X+277,\qquad B=930X^2-366X-1318 .
+\]
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Ring & Roots of $f$ & Roots of $P$ & Roots of $X^2-X+1$\\
+\midrule
+$\Z/529\Z$ & 1 & 23 & 0\\
+$\F_{529}$ & 2 & 3 & 2\\
+$\F_{23}[\varepsilon]/(\varepsilon^2)$ & 24 & 23 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed $f(10)=989=23\cdot43$ and $23\mid f'(10)$, so no integer
+lift of 10 is a root modulo 529. The simple root lifts to 348.
+In the last ring the roots are $3$ and all $10+c\varepsilon$.
+Among the latter, choose the conjugate pair $10\pm4\varepsilon$.
+The product of differences of the ordered triple starting at 3
+is $49\cdot8\varepsilon=\varepsilon$. Conjugation interchanges
+the two lifts. Taking the 23rd power sends both to 10.
+
+In characteristic 23 direct multiplication gives
+\[
+ P=14(X-4)^2(X^2-2X+7),\qquad
+ A+iB=(11+10i)(X-4)(X-1-12i).
+\]
+The distinct field roots are $4,1\pm12i$. Both quadratic
+discriminants are nonzero squares, namely $(8\pm10i)^2$.
+Every $4+c\varepsilon$ is a root over the dual numbers.
+In the integer ring $A(4)$ and $B(4)$ are divisible by 23, so
+every $4+23c$ is a root modulo 529. Finally $-3$ is a nonsquare
+in $\F_{23}$, since 3 is a square and $-1$ is a nonsquare.
+Reduction proves the last column for the two local rings.
+I give the \recordlink{orb-lean31/Compare31/LocalQuartic31.lean}
+{factorizations} and the \recordlink{orb-lean31/Compare31/Check529.py}
+{finite ring calculation} with the paper.

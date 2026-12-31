@@ -1,0 +1,348 @@
+\section{A lower estimate at a prescribed endpoint}\label{sharpend}
+
+I now fix the right endpoint before choosing the fundamental band.
+The same band will give a lower estimate for every interval ending
+at this endpoint. In particular the upper estimate in
+\eqref{eachwindow} has the right order for every fixed length.
+
+\begin{theorem}\OrbHeading\label{alltails}\ignorespaces
+Fix $q>1$. Suppose that $\mathcal P$ has no pole in
+$1/2<\Re s<1$. There are constants $b_0(q)$ and $c_q>0$ with
+the following property. For every $J\ge100000$, every admissible
+$b\ge b_0(q)$ and every $-R<r\le R$ there is a fundamental
+band $L$ of two intervals and a core $T$ such that
+\begin{equation}\label{samecore}
+   \int_{r-h}^r(S(v)-Q)\,dv
+       \ge c_q Z(r)^{-1/2}(1-e^{-h/2})
+                       \qquad(0<h\le r+R).
+\end{equation}
+The choice of $L,T$ may depend on $r$. It is independent of $h$.
+\end{theorem}
+
+I first make a calculation with the prime powers up to $47$.
+Next I estimate a primitive of the signed sum, uniformly in the
+length of integration. Finally I maximize the actual primitive.
+An error term uniform in $h$, by itself, would be insufficient
+when $h$ tends to zero.
+
+\subsection{A calculation at small prime powers}
+
+Write $a_\gamma=a_{1/2+i\gamma}$ for the nonzero coefficients
+in \Th{twoboxes}. By the functional equations and the hypothesis
+of \Th{alltails} all the nonzero coefficients occur on this line.
+Put $z_\gamma=-1/2+i\gamma$. For $x>0$ define
+\begin{equation}\label{fulltail}
+    F_x(t)=\sum_\gamma
+       \frac{a_\gamma H_x(z_\gamma)}{-z_\gamma}e^{i\gamma t}
+                         -H_x(-1/2).
+\end{equation}
+This real series is absolutely and uniformly convergent by the
+unit-interval count used in \eqref{twotransforms}.
+
+\begin{lemma}\OrbHeading\label{fortyseven}\ignorespaces
+For $d=1/250$ we have $\sup_{t\in\R}F_d(t)>0$.
+\end{lemma}
+\begin{proof}
+For $E=K,F$ write $m_K=3$, $m_F=1$ for the number of complex
+places. Both fields are totally imaginary and
+$|\operatorname{disc}E|=23^{m_E}$. Indeed only $23$ can ramify.
+Its inertia in $K$ is cyclic by tameness and maps onto the
+quadratic inertia. Hence it has order two. The extension $K/F$
+is unramified at all finite places. This proves the discriminant
+formula by transitivity.
+
+Use the entire functions
+\[
+    \xi_E(s)=s(s-1)\left((\sqrt {23}/(2\pi))^s
+                  \Gamma(s)\right)^{m_E}\zeta_E(s)
+\]
+and put $B_0=(\xi'_K/\xi_K-3\xi'_F/\xi_F)(1)/2$.
+For real $s\ge1$ the Hadamard product and the functional equation
+give
+\[
+  \frac{\xi'_E}{\xi_E}(s)
+       =\sum_{\omega}\Re\frac1{s-\omega}\ge0 ,
+\]
+with nontrivial zeros counted with multiplicity. To see the
+cancellation of the constant in the logarithmic derivative,
+subtract its value at $1-s$ from its value at $s$ and divide by
+two. Use reflection and conjugation in the sum
+\cite[(5.5)--(5.8)]{LO}. In the indicated combination the
+conductor and gamma terms cancel. Consequently, for $u>1/2$,
+\begin{equation}\label{realpart}
+ \sum_\gamma\frac{a_\gamma}{u+i\gamma}
+   =\mathcal P(u+1/2)-\frac1{u+1/2}-\frac1{u-1/2},
+ \qquad
+ B_0=\sum_\gamma\frac{a_\gamma}{1/2-i\gamma}.
+\end{equation}
+The sums here are paired by conjugation.
+
+I use the series
+\[
+              B(t)=\sum_\gamma
+                    \frac{a_\gamma}{1/2-i\gamma}e^{i\gamma t}
+\]
+only after integration. Its primitive from zero converges absolutely
+and uniformly after the possible linear term is removed. For $v>0$,
+in this integrated sense,
+\begin{equation}\label{reflection}
+ B(-v)=e^{-v/2}\left(B_0+\sum_{n\le e^v}d(n)-e^v+1-v\right).
+\end{equation}
+In fact the Laplace transform of the primitive
+$\int_0^w B(-v)\,dv$, multiplied by $u>1/2$, is
+\[
+ \sum_\gamma\frac{a_\gamma}{(1/2-i\gamma)(u+i\gamma)}
+  =\frac1{u+1/2}\left(B_0+\mathcal P(u+1/2)
+                   -\frac1{u+1/2}-\frac1{u-1/2}\right).
+\]
+Here I used partial fractions and \eqref{realpart}. The last
+expression is the ordinary Laplace transform of the right side
+of \eqref{reflection}, by \eqref{orderrow}. Uniqueness of the
+transform for continuous primitives proves \eqref{reflection}.
+For instance, after multiplication by a sufficiently decreasing
+exponential, equality at consecutive integral arguments gives
+equality of all moments on $[0,1]$ by $x=e^{-w}$. Use polynomial
+approximation. No value at a prime power is required.
+
+At one the logarithmic derivative for $F$ is
+\[
+    1+\tfrac12\log 23-\log(2\pi)+L'(1,\chi)/L(1,\chi).
+\]
+The constants in the Laurent expansion of $\zeta$ and the
+logarithmic derivative of $\Gamma$ cancel. The character sum
+$A_0(x)=\sum_{n\le x}\chi(n)$ lies between zero and five by
+\Th{forcedwindow}. It equals one on $[1,2)$. Hence
+\[
+ L(1,\chi)\ge\tfrac12,\qquad
+ L'(1,\chi)=\int_1^\infty A_0(x)(1-\log x)x^{-2}\,dx
+                       \le5/e.
+\]
+It follows that $B_0>-15/2$.
+
+The turn primes through $47$, by reduction of the cubic, are
+$2,3,13,29,31,41,47$. For $2$ the exponents which occur through
+$47$ are $1,2,4,5$, and for $3$ they are $1,2$. Thus by
+\Lem{positivecoeff}
+\[
+  \sum_{n\le47}d(n)=3\log(2^4\cdot3^2\cdot13\cdot29\cdot31
+                               \cdot41\cdot47)>65.69 .
+\]
+For $47<e^v<48$ the parenthesis in \eqref{reflection} is greater
+than $65.69-7.5-47-\log48>\sqrt{48}$. On this interval
+$B(-v)>1$ in the sense of integrals. By integration against the
+continuous primitive,
+\[
+           F_d(t)=\int_0^d e^{-w/2}(B(t+w)-1)\,dw .
+\]
+Since $d<\log(48/47)$, we can put $[t,t+d]$ inside
+$(-\log48,-\log47)$. This proves the lemma.
+\end{proof}
+
+\subsection{The primitive and the choice of a translate}
+
+For $x>0$ fixed and $h\ge0$ put
+\[
+       G_{x,h}(t)=\int_0^x E_h(t+v)\,dv,\qquad
+       J_x(t)=\sum_{j=0}^\infty G_{x,1}(t+j).
+\]
+Here $E_0=0$. I claim that
+\begin{equation}\label{primit}
+   J_x(t)=e^{-t/2}\big(F_x(t)+o(1)\big),\qquad
+   G_{x,h}(t)=J_x(t)-J_x(t+h).
+\end{equation}
+Use the proof of \eqref{twotransforms} with lengths $x,1$, keeping
+the term in \eqref{squarelimit}. Relative to the weights $d(n)/n$,
+the additional $d(n)/n^2$ costs $O_x(e^{-t})$.
+The prime squares subtract
+\[
+     e^{-t/2}(1-e^{-1/2})H_x(-1/2)+o_x(e^{-t/2}).
+\]
+Since $H_1(z)=(1-e^z)/(-z)$, the result is
+\[
+   G_{x,1}(t)=e^{-t/2}\big(F_x(t)-e^{-1/2}F_x(t+1)+o(1)\big).
+\]
+Sum by telescoping, bounding the normalized remainders by their
+supremum on $[t,\infty)$ times a geometric series. This proves
+the first formula. The difference of the two sums through $j=N-1$
+is $G_{x,h}(t)-G_{x,h}(t+N)$ by addition of adjacent intervals.
+The second term tends to zero for each $h$ by \eqref{PNT3}.
+This proves the identity for every length. In using the first
+formula at $t$ and $t+h$ the normalized error is now uniform for
+all $h\ge0$.
+
+\begin{proof}[Proof of Theorem~\ref{alltails}]
+Take $d=1/250$ and choose an integer $n\ge1$ so large that, with
+$w_0=nQ+d$,
+\[
+      F(t)=F_d(t)+e^{-w_0/2}F_{Q-d}(t+w_0),
+      \qquad m_0=\sup_\R F>0 .
+\]
+This is possible by \Lem{fortyseven} and boundedness of $F_{Q-d}$.
+There is $L_0>0$ such that for every real $t$,
+\begin{equation}\label{return}
+       F(t+u)>3m_0/4\qquad\text{for some }0\le u\le L_0 .
+\end{equation}
+Indeed take a finite trigonometric sum approximating $F$ uniformly
+to within $m_0/32$ and a point where $F>7m_0/8$. The closure of
+the vector of phases of this sum is compact. Cover it by finitely
+many translates of a sufficiently small neighborhood of the
+identity, centered at phases attained at real times $t_j$.
+For any $s$ one of $s-t_j$ changes the sum by less than $m_0/32$
+uniformly in its argument. If the given point is $t_0$ take
+$s=t-t_0+\max_j t_j$. Then $t_0+s-t_j$ lies between $t$ and
+$t+\max_j t_j-\min_j t_j$. This proves \eqref{return}.
+
+In logarithmic coordinates start with
+\[
+  \log L(0)=-R+\big([0,d]\cup[w_0,(n+1)Q]\big).
+\]
+Trim a logarithmic length $\eta=2bM^{-100}$ at each of the four
+ends to obtain $T(0)$. Write $L(u),T(u)$ for the bands after a
+common logarithmic translation by $u$. For $u$ in any fixed bounded
+nonnegative interval these bands are admissible for large $b$.
+The two pieces cover one period modulo $Q$, the four margins
+in physical coordinates are at least $\eta/b$, and $Q-A=4\eta$.
+
+Put $t=\log Z(r)$, $\alpha=m_0/4$ and
+$c_0=(m_0/2)e^{-L_0/2}$. Fix $L_*>L_0$ with
+$m_0 e^{-L_*/2}<c_0/4$. On $[0,D_0]$, $D_0=2R+L_*+1$, define
+\[
+   f(w)=S_{T(0)}(r-w)-Q,\qquad
+   K(u)=\int_u^{D_0}f(w)\,dw-\alpha e^{-(t+u)/2}.
+\]
+The subscript specifies the core. Values outside the band are
+used only for the auxiliary integral. For $0\le u\le D_0$,
+\begin{equation}\label{actualmax}
+             e^{t/2}K(u)=e^{-u/2}(F(t+u)-\alpha)+o(1)
+\end{equation}
+uniformly. In fact before trimming the integral is
+\[
+     G_{d,D_0-u}(t+u)+G_{Q-d,D_0-u}(t+u+w_0).
+\]
+Use \eqref{primit} and $D_0\to\infty$. Trimming costs
+$O(\eta(1+D_0))$ by \eqref{PNT3} on the four deleted pieces.
+This is $o(e^{-t/2})$ since $e^{-t/2}\ge1/(Mb^{50})$. The estimates
+are uniform over $J\ge100000$.
+
+By \eqref{return} and \eqref{actualmax} the maximum of $e^{t/2}K$
+on $[0,L_0]$ is at least $3c_0/4$, whereas its supremum on
+$[L_*,D_0]$ is at most $c_0/2$ for large $b$. Take a point $u$
+of maximum of the continuous function $K$ on $[0,D_0]$. Then
+$u<L_*$ and $L(u),T(u)$ are admissible. For every $0<h\le2R$
+use $K(u)\ge K(u+h)$ to obtain the exact inequality
+\begin{equation}\label{difftail}
+   \int_0^h f(u+w)\,dw
+       \ge\alpha e^{-(t+u)/2}(1-e^{-h/2}).
+\end{equation}
+The function on the left before integration is
+$S_{T(u)}(r-w)-Q$. This proves \eqref{samecore} with
+$c_q=\alpha e^{-L_*/2}$.
+\end{proof}
+
+For the same choice of core and any nonnegative nonincreasing
+integrable function $g$ on $[0,r+R]$ we have
+\begin{equation}\label{weightedtail}
+ \int_0^{r+R}g(w)(S(r-w)-Q)\,dw
+       \ge\frac{c_q}{2\sqrt{Z(r)}}\int_0^{r+R}g(w)e^{-w/2}\,dw.
+\end{equation}
+Integrate \eqref{samecore} over the superlevel intervals of $g$.
+The estimate permits an additional atom at $w=0$, since taking
+$h\downarrow0$ gives $S(r)-Q\ge c_q/(2\sqrt{Z(r)})$ by upper
+semicontinuity. A comparison of integrals over all intervals
+ending at $r$ alone does not give a pointwise comparison away
+from $r$.
+
+\subsection{Intervals of pointwise excess}
+
+There is a pointwise consequence of the choice of translate. It
+uses the mean square estimate at a sequence of decreasing lengths.
+
+\begin{theorem}\OrbHeading\label{persistence}\ignorespaces
+Under the hypotheses of \Th{alltails} there is a constant
+$\epsilon_q>0$ such that the same core may be chosen to satisfy
+both \eqref{samecore} and
+\begin{equation}\label{highrun}
+     S(v)-Q\ge\epsilon_q Z(r)^{-1/2}
+       \quad\left(|v-r|\le
+        \frac{\epsilon_q}{(1+\log Z(r))^4},\quad -R\le v\le R\right).
+\end{equation}
+Moreover, for one fixed core on each scale, the set of endpoints
+$r$ for which both assertions hold has measure $\gg_q R$.
+\end{theorem}
+
+\begin{proof}
+Use the notation in the proof of \Th{alltails}. Consider
+\[
+     H_0(u)=\max_{u\le v\le D_0}K(v),\qquad
+     E=\{u\in[0,L_*]\mid K(u)=H_0(u)\}.
+\]
+Every $u\in E$ satisfies \eqref{difftail}. The function $H_0$ is
+Lipschitz since $K$ is Lipschitz. It is locally constant off the
+contact set, and its derivative equals $K'$ almost everywhere on
+that set. At points of differentiability there, $H_0-K$ is
+nonnegative and has a minimum. By the bounds on the two maxima,
+\[
+   (c_0/4)e^{-t/2}\le H_0(0)-H_0(L_*)
+       =\int_E\left(f(u)-\tfrac12\alpha e^{-(t+u)/2}\right)du
+       \le\int_E |f(u)|\,du .
+\]
+On $[0,L_*]$ one has $\int |f|^2\ll_q e^{-t}$. Indeed, up to
+endpoints the two trimmed components give two terms
+$E_x(t+u+z)$, with $z\ge0$ bounded in terms of $q$ and with $x$
+the corresponding logarithmic length, together with the constant
+$-4\eta$. Split $x>1$ into lengths at most one, and apply
+\eqref{smallwindow} on successive unit intervals. The factor
+$x\log^2(2/x)$ is bounded on $(0,1]$. Cauchy's inequality now gives
+\begin{equation}\label{contact}
+    |E|\gg_q1,\qquad f(u)\ge
+       \tfrac12\alpha e^{-(t+u)/2}\quad(u\in E).
+\end{equation}
+For the second assertion take the right average at zero as in
+\eqref{weightedtail}.
+
+For $0<s\le1$ and $-1\le a\le1$, the change of each term on
+passing from $u+a$ to $u+a+s$ is almost everywhere the difference
+of the two discrepancies of length $s$ at its ends. By
+\eqref{smallwindow} this gives
+\begin{equation}\label{modulusstep}
+  \int_0^{L_*}|f(u+a+s)-f(u+a)|^2\,du
+              \ll_q e^{-t}s\log^2(2/s).
+\end{equation}
+Extend $f$ by its prime sum to the extra unit at each end.
+Let $0<H\le1$, $k=\lceil t/\log 2\rceil$. On the grid of spacing
+$s_j=2^{-j}H$ in $[-H,H]$ take $M_j(u)$ to be the largest absolute
+increment of $f$ at adjacent grid points translated by $u$.
+The maximum squared is bounded by the sum of the squares, whence
+\[
+        \|M_j\|_{L^2[0,L_*]}
+           \ll_q e^{-t/2}\sqrt H\,(\log(2/H)+j).
+\]
+A grid point at level $k$ is reached from zero using at most one
+increment at each level $0,\ldots,k$. Between grid points of the
+last level each of the four prime cutoffs changes by $O_q(1)$ in
+the prime coordinate, since each cutoff is $O_q(e^t)$ and
+$s_k\le e^{-t}$. This costs $O_q((1+t)e^{-t})$, even at endpoints.
+The supremum of the increments is measurable since $f$ is a finite
+step function on this compact range. The triangle inequality gives
+\begin{align}
+ \left\|\sup_{|v|\le H}|f(\,\cdot+v)-f(\,\cdot)|\right\|_{L^2[0,L_*]}
+ &\ll_q e^{-t/2}\sqrt H\,(1+t)(1+t+\log(2/H))\notag\\
+ &\hspace{12mm}+(1+t)e^{-t}.\label{modulusmax}
+\end{align}
+
+Take $H=\delta_q(1+t)^{-4}$ with $\delta_q>0$ sufficiently small.
+For all large $t$ the supremum in \eqref{modulusmax} is at most
+$\tfrac14\alpha e^{-(t+L_*)/2}$ on a subset of $E$ of measure
+$\gg_q1$, by \eqref{contact} and Chebyshev's inequality. This
+proves \eqref{highrun} for every corresponding translate $T(u)$.
+
+Finally keep $T(0)$ fixed. In each block $[r-L_*,r]\subset[-R,R]$
+the same subset gives endpoints $r'=r-u$ of total measure
+$\gg_q1$. At these endpoints $Z(r')=e^{t+u}$ and
+$S_{T(0)}(r'-w)=f(u+w)+Q$. The two conclusions therefore hold
+with the same constants. Sum over disjoint full blocks.
+\end{proof}
+
+This estimate locates intervals of high values. Their guaranteed
+length tends to zero. The intervals prescribed by a fixed $c>0$
+in $\log H$ have length at least $c$.

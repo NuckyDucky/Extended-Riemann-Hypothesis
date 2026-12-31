@@ -1,0 +1,136 @@
+\section{Recovery of a root erased by an affine filter}\label{qcalibration}
+
+Suppose I receive the coefficients of a meromorphic function $Y$
+whose germ at zero agrees with $AH+B$, where $A$ and $B$ are
+analytic in the open unit disk. The function $B$ may alter every
+coefficient. For $A(q)=\alpha+\beta q$ the readings have the form
+\[
+ Y_k=\alpha F(k)+\beta F(k-1)+b_k,\qquad F(-1)=0 ,
+\]
+where $B(q)=\sum_{k\ge0}b_kq^k$. At a zero of $A$ the corresponding
+pole of $H$ disappears. I first determine what can be read at each
+surviving pole.
+
+\begin{lemma}\OrbHeading\label{twocircles}\ignorespaces
+For $0<s<t<1$ off the pole radii and $\ell\ge0$ integral, put
+$J_\ell=M_s(q^\ell Y)-M_t(q^\ell Y)$. Then
+\begin{equation}\label{qjump}
+ J_\ell=\sum_{s<\rho_j<t}q_j^\ell c_j A(q_j).
+\end{equation}
+If there is exactly one index $j$ in this band with $A(q_j)\ne0$,
+then $q_j=J_1/J_0$.
+\end{lemma}
+\begin{proof}
+At $q_j$ the difference
+\[
+ \frac{q^\ell A(q)-q_j^\ell A(q_j)}{1-q/q_j}
+\]
+is regular. Subtract the corresponding singular terms for all poles
+inside the larger circle. The remaining analytic part, including
+$q^\ell B$, has the same mean on both circles. The calculation
+in \eqref{cumread} gives \eqref{qjump}. In a band with one survivor
+$J_0=c_jA(q_j)\ne0$, giving the ratio.
+\end{proof}
+
+For $J_1$ I multiply the function by the circle coordinate, including
+its modulus. This shifts the original list one place with a zero at
+the front. No new observation is needed. The band may contain many
+erased sites. A nonzero value of $J_0$ alone does not establish
+that just one site survived.
+
+\subsection{The original index from the radius}
+
+Let $v$ be a surviving site and put $\phi=-\frac12\log|v|$.
+Then $\phi=\arg u_j$. Solve
+\[
+ \frac{\cosh y}{y}\sqrt{1-(y/\sinh y)^2}=\cot\phi,\qquad
+ U(|v|)=y\cot\phi+iy,\qquad y\ge9/5 .
+\]
+By \eqref{qinverse} the solution exists and is unique for a genuine
+site. The original label is
+$j=\floor{\Re U(|v|)/\pi}$, irrespective of any earlier deletions.
+The value of $A$ at the site is
+\begin{equation}\label{qgain}
+                  a_v=J_0\sqrt{U(|v|)} .
+\end{equation}
+If a proposed radius lies outside the range of this inverse, I
+reject the candidate.
+
+\begin{theorem}\OrbHeading\label{lostroot}\ignorespaces
+Suppose $A(q)=\alpha+\beta q$ with $\beta\ne0$. Suppose two bands
+as in \Lem{twocircles} each contain one surviving site, and that
+the two surviving sites are distinct. The two pairs of differences
+$(J_0,J_1)$ determine the filter, decide whether it erased a pole
+and, in case of erasure, recover the original root.
+\end{theorem}
+\begin{proof}
+Denote the sites by $v,w$. Recover the two values in \eqref{qgain}
+and interpolate to get
+\[
+ A(q)=\frac{(w-q)a_v+(q-v)a_w}{w-v},\qquad
+ q_*=\frac{v a_w-w a_v}{a_w-a_v}.
+\]
+The denominator of the second expression is $\beta(w-v)\ne0$.
+Hence $q_*$ is the unique zero of $A$. If the radial inverse
+exists at $|q_*|$, set $z=U(|q_*|)$. Require
+\begin{equation}\label{qgenuine}
+ \Re z\ge0,\quad \Im z>0,\quad \cos^2z=z^2,\quad
+ q_*=\exp(2i\operatorname{Log} z).
+\end{equation}
+There are no purely imaginary roots, since $\cosh^2y>0$ and
+$-y^2\le0$. Thus the first three conditions and \Lem{qgeometry}
+give $z=u_j$ for some $j$. The last condition gives $q_*=q_j$,
+so $A(q_j)=0$. Conversely every erased site is the unique zero
+of the line, and its radial inverse gives the erased root.
+\end{proof}
+
+The phase condition cannot be omitted. Taking $q_*=-q_j$ gives
+the same radius and the same solution of the cosine equation.
+The last equality in \eqref{qgenuine} fails. Two survivors also
+have a precise role. Through one prescribed nonzero value at $v$
+I can draw an affine function vanishing at any specified $q_*\ne v$.
+
+\subsection{A blind test with two controls}
+
+I used the \growthlink{data/Report.md}{real-axis Mellin readings}
+from height zero and the filter $(2+i)(1-q/q_*)$. I added
+$10^6((k+1)+i(1-k))$ at $k=0,1,5,11$. In three trials the zero
+was one of $q_0,q_1,q_2$. In two further trials it was $-q_0$ or
+$-q_2$. I supplied only the altered coefficient list to the
+\growthlink{reverse-test/Blind.py}{estimator}. I fitted a rational
+function with denominator of degree ten, used the two poles of
+least modulus and computed the singular coefficients from the
+residues. For a fitted fraction $P/Q$ the coefficient at a simple
+pole $v$ in the normalization of \eqref{qjump} is
+$-P(v)/(vQ'(v))$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}ccrr@{}}
+\toprule
+Erased index & Surviving indices & Error through 203 & Error through 320\\
+\midrule
+0 & 1, 2 & $2.22\cdot10^{-33}$ & $2.44\cdot10^{-53}$\\
+1 & 0, 2 & $6.41\cdot10^{-34}$ & $3.96\cdot10^{-54}$\\
+2 & 0, 1 & $3.43\cdot10^{-51}$ & $1.57\cdot10^{-80}$\\
+\bottomrule
+\end{tabular}
+\caption{Absolute error in the erased root. The estimator receives
+all heights from zero through the indicated endpoint. Indices start
+at zero. The four altered entries occur in each run.}\label{qblind}
+\end{table}
+
+For the control $-q_2$ at height 320 the cosine residual was below
+$2.45\cdot10^{-77}$, but the inferred zero was more than $1.069$
+from $q_2$. At both heights the distance between the two unit
+directions in the last test of \eqref{qgenuine} was less than
+$1.768\cdot10^{-33}$ in the three erasure cases and greater than
+$1.9999$ in both controls. I used $10^{-15}$ as the decision
+threshold in this experiment. The \growthlink{reverse-test/Report.md}
+{ten comparisons} at 640 and 760 digits gave overlapping enclosures
+for the recovered quantities and the same labels.
+
+Theorem~\ref{lostroot} uses the continued infinite germ. With the
+analytic background unrestricted, a polynomial can alter any finite
+prefix to any other prescribed prefix. Thus the finite test measures
+the accuracy for these particular observations.

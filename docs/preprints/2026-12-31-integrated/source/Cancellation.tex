@@ -1,0 +1,206 @@
+\section{The first cancellation of the ordered sums}\label{qcancel}
+
+By a prefix of length $n$ I mean indices $0,\ldots,n-1$.
+I allow arbitrary nonnegative real weights of sum one. In particular
+an index may have weight zero. I work with the limiting products
+\eqref{qproduct}.
+
+\subsection{The two individual displacements}
+
+I first pair each fractional displacement with 1. For each pair
+I retain the coordinates $(x_n,y_n')$. In the joint calculation
+I concatenate the two pairs in the order $1/\pi,1/e$ and use the
+same weights for both. The first cancellation lengths are as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Displacements & Length & Separating vector & Support at equality\\
+\midrule
+$1,1/\pi$ & 4 & $(1,4)$ & $0,2,3$\\
+$1,1/e$ & 7 & $(-85,17)$ & $1,2,6$\\
+Both, normalized & 19 & $(147,-539,-77,591)$ & $0,3,4,5,18$\\
+Both, original moduli & 20 & $(321,-823,-164,891)$ & $0,4,5,18,19$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the preceding prefixes the scalar products with the indicated
+vectors exceed $0.89,4.65,4.92,9.51$, respectively. For each last
+column adjoin a 1 to each vector on that support and solve the square
+system with right hand side the last coordinate vector. The
+\mixlink{Threshold.py}{determinant enclosures} give nonzero
+determinants and strictly positive solutions. Thus the systems
+specify exact cancelling weights. For a single pair, rescaling
+each vector by a positive number preserves the first cancellation
+length, by reciprocal rescaling of the weights and normalization.
+For the joint problem the two rescalings at a given index differ.
+
+\subsection{Pairing the two fractional displacements}
+
+For the remainder of this section take $a=1/\pi$ and $b=1/e$ in
+\eqref{qproduct}. Now $13.84<\kappa<13.85$. Put
+\[
+ n_*=22\,882\,223\,698\,191,\qquad
+ N_*=382\,168\,939\,937\,893,\qquad J_*=23\,432\,169\,134\,926 .
+\]
+
+\begin{theorem}\OrbHeading\label{qfirsttwo}\ignorespaces
+The first prefix on which $A=B=0$ is possible has length $n_*+1$.
+On the prefix of length $n_*$ the minimum of $A^2+B^2$ lies between
+$2.54625909\cdot10^{-29}$ and $2.54625910\cdot10^{-29}$.
+\end{theorem}
+\begin{proof}
+Write $P(x)=(\sin x,\sin\kappa x)$,
+$u=\theta_0$, $v=\theta_{n_*-1}$, $w=\theta_3$ and $t=\theta_{n_*}$.
+Define
+\[
+ r=\frac{\sin(\kappa u)-\sin(\kappa v)}{\sin u-\sin v},\qquad
+ f(x)=r\sin x-\sin(\kappa x),\qquad H=f(u)=f(v).
+\]
+The \mixlink{FirstFailure.py}{endpoint calculation} gives
+$8.99<r<9$, $6.45\cdot10^{-14}<H<6.46\cdot10^{-14}$,
+$u<0.18<\theta_1$ and $\pi<v<t<14\pi/\kappa$.
+On $[0.18,\pi-0.18]$ the sine chord gives
+$f(x)\ge 8.99(0.36)/\pi-1>0.02$. On $[\pi-0.18,\pi]$ one has
+$13\pi+0.1<\kappa x<14\pi-0.1$, so $f(x)\ge\sin(0.1)$.
+On $[\pi,v]$ the function decreases, since $\cos x<0$ and
+$13.5\pi<\kappa x<14\pi$. Thus $f(\theta_i)\ge H$ for all $i<n_*$.
+
+The projection $H(r,-1)/(1+r^2)$ lies on the segment joining
+$P(u)$ and $P(v)$. Indeed its first coordinate lies strictly
+between theirs and all three points lie on the same line.
+By \eqref{qplanes} the exact minimum is $H^2/(2(1+r^2))$.
+The mass at zero is
+$(Hr/(1+r^2)-\sin v)/(\sin u-\sin v)=0.16239377238634\ldots$.
+Adjoin the next index. All three determinants
+\[
+ \det(P(w),P(t)),\qquad \det(P(t),P(u)),\qquad \det(P(u),P(w))
+\]
+are strictly negative by the same enclosures. Dividing them by
+their sum gives positive weights at $0,3,n_*$, respectively, and
+the alternating determinant identity gives zero.
+\end{proof}
+
+At this cancellation the weight of index 3 is only
+$6.70456\cdot10^{-15}$ to six significant figures.
+The two remaining coordinate sums in \eqref{qplanes} are approximately
+$-0.676024164752$ and $0.826434737804$. Consequently the full
+squared norm is $0.570001523589\ldots$. In \eqref{qleft} the
+common angle is $-0.0664643821\ldots$ radians. For the same prefix
+the rotated signed energy is greater than $0.001$ for every choice
+of the weights.
+
+\subsection{All four coordinates}
+
+\begin{theorem}\OrbHeading\label{qfirstfour}\ignorespaces
+The first prefix on which the full quaternion sum can vanish has
+length $N_*+1$. On the prefix of length $N_*$ the minimum squared
+norm lies between $3.25305566\cdot10^{-33}$ and
+$3.25305568\cdot10^{-33}$. One unit quaternion, multiplying on the
+left and fixed before the weights, gives this same minimum for
+the sum of the squares of the two signed coordinates.
+\end{theorem}
+
+\begin{proof}
+Put $X_i=\theta_i-\theta_0$ and
+\[
+ V(x)=(\cos x,\sin x,\cos(\kappa x),\sin(\kappa x)).
+\]
+Rotating the two planes of \eqref{qplanes} through $-\theta_0$
+and $-\kappa\theta_0$ gives $V(X_i)$. Write $\mathcal L$ for
+the resulting linear map from quaternion coordinates. Thus
+$\mathcal L^t\mathcal L=2I$.
+
+Solve for $D=(d_1,1,d_3,d_4)$ and $h$ from the four equations
+\begin{equation}\label{qfourface}
+ D\cdot V(X_i)=h,\qquad i\in\mathcal I=\{0,15,J_*,N_*-1\}.
+\end{equation}
+The \mixlink{Full.py}{interval calculation} gives a nonsingular
+system and
+\begin{align*}
+ d_1&\simeq-0.09493455004357942,&
+ d_3&\simeq 0.09493455004357951,\\
+ d_4&\simeq 0.17082064906789942,&
+ 8.25\cdot10^{-17}&< h <8.26\cdot10^{-17}.
+\end{align*}
+The small difference $d_1+d_3=h$ is essential. I use the solutions
+of \eqref{qfourface} throughout.
+
+\pfstep{The supporting plane}
+Put $F(x)=D\cdot V(x)$. The following enclosures cover the
+whole interval. For each integer $m$ from 0 to 3330 I evaluate
+the indicated function on the closed interval
+$[m/1000,(m+1)/1000]$ by interval arithmetic.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Range & Strict inequality\\
+\midrule
+$[0,0.05]$ & $F'>0$\\
+$[0.05,0.24]$, $[0.30,3.01]$, $[3.09,3.28]$ & $F>h$\\
+$[0.24,0.30]$, $[3.01,3.09]$ & $F''>0$\\
+$[3.28,3.331]$ & $F'<0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two convex intervals contain $X_{15}$ and $X_{J_*}$,
+respectively, each with its two adjacent nodes. At all four
+neighbors $F-h>2.9\cdot10^{-28}$. Increasing secant slopes
+then exclude every other sampled node in either interval.
+In particular, I need no assertion that the continuous minimum
+occurs at a sampled point. Finally $3.28<X_{N_*-1}<X_{N_*}<3.331$.
+The strict order of the phases now proves
+$F(X_i)\ge h$ for every $i<N_*$.
+
+\pfstep{The distance and the next point}
+Cauchy's inequality gives a lower bound $h^2/(2\|D\|^2)$ for
+the squared quaternion norm. Solve
+\[
+ \sum_{i\in\mathcal I}p_iV(X_i)=hD/\|D\|^2 .
+\]
+The four coefficients are positive. Taking the scalar product
+with $D$ gives $\sum p_i=1$, so the bound is attained.
+Adjoin $N_*$ and solve with right hand side zero and an extra
+row imposing unit total mass. The two solutions are given below
+to eight decimal places.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Index & Nearest point & Zero\\
+\midrule
+$0$ & 0.32829808 & 0.32829808\\
+$15$ & 0.17171382 & 0.17171382\\
+$J_*$ & 0.17089996 & 0.17089996\\
+$N_*-1$ & 0.32908814 & 0.23452043\\
+$N_*$ & 0 & 0.09456770\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both matrices have determinants excluding zero in the
+\mixlink{Full.json}{enclosures}, and all five coefficients of the
+second system are strictly positive. The equations give exact
+cancellation. The rounded entries in the table are for comparison.
+
+\pfstep{The common multiplier}
+Set $d=\mathcal L^tD/(\sqrt2\|D\|)$, a unit vector in the order
+$(1,I,J,K)$. The $I$ coordinate of
+\[
+             (d_1'+I d_0'+J d_3'-K d_2')Q,
+ \qquad d=(d_0',d_1',d_2',d_3'),
+\]
+is $d\cdot Q$. It is at least $h/(\sqrt2\|D\|)$ on every
+admissible sum. The multiplier has unit norm. At the nearest
+point the square of this one coordinate already equals the
+whole squared norm. Hence the $J$ coordinate there is zero.
+\end{proof}
+
+For reproducibility, the endpoints in both proofs are obtained
+by bisection of \eqref{qlevel} in $1\le y\le64$, using strict
+inequalities at each comparison. The \mixlink{FirstFailure.json}
+{two-coordinate computation} uses 172 and 345 bisections at
+84 and 155 decimal digits. The four-coordinate computation uses
+210 and 345 at 95 and 155 digits. The equations, sign tests and
+subintervals above suffice without enumerating the full prefix.
+For the single pair the unnormalized products have the same first
+cancellation lengths by positive rescaling. The stated minima
+use the normalized products.

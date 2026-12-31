@@ -1,0 +1,114 @@
+\section{The exit coordinates and the multiplier locus}\label{sec:gate}
+I use the branch periods of \eqref{Quantization-periods}. See also
+\cite[(3.6)]{MRR2004} and \cite[(4.4)--(4.5)]{ChristopherRousseau2014}.
+I write $\Pi_1=\Pi_+$ and $\Pi_2=\Pi_-$.
+
+In the August chart data the residual in \eqref{Quantization-periods}
+was $1.1\cdot10^{-13}$ in absolute value. This tests the conversion
+between logarithms and periods. For the comparison with the fixed
+pair I used the invariants \eqref{Quantization-canon}. The recorded
+relative discrepancies for $b$ and $E$ were $2\cdot10^{-15}$ and
+$3\cdot10^{-13}$ respectively. The archive gives these as chart
+comparisons. It does not specify the truncation used for an
+independent series evaluation. The imaginary parts satisfied
+$|\Im b|\le1.9\cdot10^{-19}$ and $|\Im E|\le5.3\cdot10^{-25}$,
+with $\Pi_2=-\overline{\Pi_1}$.
+
+\subsection{The half-step in a common chart}
+Suppose both exits are expressed in a common Fatou chart in which $W_B=\overline{W_A}+c$ modulo integers and the half-step squares to translation by one. Then $\Re c=1/2$, so $\Re\Delta W=1/2$ modulo one for $\Delta W=W_B-W_A$. The archived representatives agree with $\pm1/2$ to $1.1\times10^{-16}$, with a change of sign between the samples at $683$ and $997$. I use this chart assumption in the deck calculation below.
+
+For odd $p$ and $0<\theta<1$, the fractional parts on this branch satisfy
+\begin{equation}\label{eq:lattice}
+\{\Re\,\Pi_1\}\;=\;\tfrac12-\tfrac12\,\theta,
+\qquad\text{whence}\qquad
+\{\Re\,\sigma_{1/2}\}\;=\;1-\tfrac12\,\theta
+\end{equation}
+for $\sigma_{1/2}=\Delta W+\Pi_1-m_1$ with $m_1$ integral. Extrapolating the shift from the chart at the measured centers gave $0.0929258(1)$. This calculation uses the original center estimates.
+
+\subsection{The difference modulo integral translations}
+Translating both exit coordinates by the same constant leaves their difference unchanged. Independent integer translations preserve its class modulo one.
+
+\begin{proposition}[Exit class in a common chart]
+Assume both exits are in the same normalized chart as above.\OrbHeading\label{prop:deck}
+The intrinsic deck observable is $\Delta_{\mathrm{cyl}}=[W_B-W_A]\in\mathbb{C}/\mathbb{Z}$, equivalently the multiplicative ratio $\mathfrak{d}=q_B/q_A=e^{-2\pi i(W_B-W_A)}$ in the cylinder coordinate $q=e^{-2\pi iW}$. Orienting $A$ as the higher exit so that $\Im(W_B-W_A)<0$, the canonical representative is $\widehat{\Delta W}=\tfrac12-ih_p$ with $h_p=-\Im\Delta W>0$, and
+\begin{equation}
+\mathfrak{d}_p=-e^{-2\pi h_p}\in\mathbb{R}_{<0}.
+\end{equation}
+The half-loop class $\Sigma_p=[\Delta W+\Pi_1]$ satisfies $\mathfrak h_p=\mathfrak d_p e^{-2\pi i\Pi_1}$ and
+\begin{equation}\label{eq:sigmaimag}
+\Im\Sigma_p=-h_p+\pi\,b(E_p)
+\end{equation}
+and $\Re\Sigma_p\equiv-\theta/2\pmod 1$ for odd $p$.
+\end{proposition}
+
+\noindent In eleven measured chambers I found agreement to $5.2\times10^{-18}$ in the exponential identity and $6.8\times10^{-15}$ in \eqref{eq:sigmaimag}. The latter uses $b(E_p)$, with leading correction $\pi b_1E_p$ to the contribution from $\rho$. My extrapolations are
+\begin{equation}
+h_\infty=0.502289021(2),\qquad
+\mathfrak{d}_\infty=-0.04259685,\qquad
+\Im\Sigma_\infty=-h_\infty+\pi\rho=-0.08080253 ,
+\end{equation}
+giving the estimated closure class $C_{\mathrm{horn}}\simeq-\tfrac12\delta_{\mathrm{odd}}-0.08080253\,i\pmod{\mathbb Z}$.
+
+The modulus $|\mathfrak d_p|=e^{-2\pi h_p}$ is the first harmonic scale by definition. Its measurement alone therefore gives no independent information about the harmonic coefficients.
+
+In the chosen chart my fit gave $\Im c=0.2208052(20)-0.65050(346)/p+1.975(212)/p^2$. The two closure heights had fitted $1/p$ coefficients $-0.32526(485)$ and $-0.32525(154)$. Fitting $h_p$ with a constant and a quadratic term gave $0.502289021(2)+3.878(13)/p^2$. When I allowed a linear term in $1/p$, its coefficient was $5.9\times10^{-6}$ with a sensitivity of $3.9\times10^{-6}$. This comparison leaves the asymptotic coefficient undetermined.
+
+\subsection{A branch-period check of the local clock}
+
+For odd $p$ I take the branch $-1<\theta\le1$ of
+\sref{periodbranch}. Then $\delta_\Pi=\theta$. I compared the
+three leading terms of the resulting local series on the same
+input.
+
+\begin{remark}[Numerical comparison]\OrbHeading\label{prop:B5}\ignorespaces
+Across the eleven odd chambers $341\le p\le2001$,
+\[
+\bigl(\delta^{\mathrm{eff}}-\delta_\Pi\bigr)-\bigl(B_1t_0+B_3t_0^{3}\bigr)
+\]
+vanishes to between $1.2\times10^{-10}$ ($p=341$) and $8.7\times10^{-15}$ ($p=2001$), and the residual has the sign and scale of the exact $B_5t_0^5$ term in the chambers where it exceeds the double-precision floor.  A descriptive five-chamber extrapolation gives $0.05444(2)$, consistent with the exact local value $B_5=0.0544472726755426083\ldots$; this parenthetical figure is not used as a rigorous uncertainty or acceptance gate. A fitted $t_0^{4}$ coefficient returns $-1.5\times10^{-6}$, consistent with zero.
+\end{remark}
+
+\noindent This comparison checks the local calculation at the same input. It holds independently of Hypothesis~\ref{Quantization-H1} and cannot test the phase selected by a physical center.
+
+\subsection{The phase coordinate and the fold boundary layer}
+
+The slope in $\theta$ is $-1/2$.
+For the effective shift I use the correction in \sref{periodbranch}.
+
+I measured slopes $-0.499972982$ at $p=341$ and $-0.499993267$ at $p=683$. At the right fold edge for $683$ and $1001$ I observed an exit-height change near $0.06$ and a phase change of order $0.3$. A comparison there requires a continuous choice of sections.
+
+\subsection{The Lambert atlas}
+Take the logarithms $U=LM$, $V=-LP$ of a fixed pair.
+Then $P=e^U$ and $M=e^V$. In passing to principal logarithms one
+may subtract $2\pi i k$ and $2\pi i m$ from $U$ and $V$.
+This changes $Ue^U+Ve^V$ by $-2\pi i(kP+mM)$. For this reason I
+keep the two chosen logarithms throughout.
+
+\begin{proposition}[Parametrization by two Lambert branches]\OrbHeading\label{prop:atlas}\ignorespaces
+For every fixed pair of $F_L$ with $L\neq0$ one has $Ue^{U}+Ve^{V}=0$, and with $x:=Ue^{U}$ there is a branch pair $(k,m)\in\mathbb{Z}^2$ with $U=W_k(x)$, $V=W_m(-x)$, $\mu=UV$, $L=-\mu/x$ \cite{CorlessEtAl1996}. Conversely, for every $x\ne0$ and every $(k,m)\in\mathbb{Z}^2$, setting $U=W_k(x)$, $V=W_m(-x)$, $L=-UV/x$ produces an exact fixed pair of $F_L$: indeed $LM=-U(Ve^{V})/x=U$ and $-LP=V(Ue^{U})/x=V$. Thus $\mathbb{C}^*\times\mathbb{Z}^2\to\{\text{fixed pairs}\}$ is a constructive global parametrization.
+\end{proposition}
+\begin{proposition}[Multiplier locus]\OrbHeading\label{prop:locus}\ignorespaces
+For $\mu L\neq0$, the parameter $L$ carries a fixed pair of multiplier $\mu$ on branch pair $(k,m)$ \emph{if and only if}
+\begin{equation}\label{eq:locus}
+W_k(-\mu/L)\,W_m(\mu/L)=\mu .
+\end{equation}
+\end{proposition}
+\noindent The labels $(k,m)$ index charts. They can change along a smooth curve. Numerically solving \eqref{eq:locus} at $\mu=1$ on the pair $(1,0)$ gave the candidate
+\begin{equation}
+L\simeq-4.7669690634+4.7745401785\,i,
+\end{equation}
+with a reported residual below $3\times10^{-62}$ at the full working precision. The rounded value displayed here does not carry that precision. Other numerical candidates on this pair are $L\simeq-0.8330212151+1.9081615214i$ for $\mu=-1$ and $L\simeq-0.1584364675+0.9517768295i$ for $\mu=e^{2\pi i/3}$. These calculations certify neither a root nor a second antiholomorphic family.
+
+At the Dottie point the atlas closes on the unit circle: from $\alpha e^{\alpha}=(s+id)\,e^{s}(d+is)=ie^{s}(s^2+d^2)=ie^{s}$, and $x_*=-1/L_*=i/y_*$, one gets
+\begin{equation}
+W_0(i/y_*)=\alpha,\qquad \bigl|W_0(i/y_*)\bigr|=1 ,
+\end{equation}
+on the principal branch. Since $x_*$ is purely imaginary, $-x_*=\overline{x_*}$ and Schwarz reflection gives $W_0(-x_*)=\overline{W_0(x_*)}=\bar\alpha$, so $W_0(x_*)W_0(-x_*)=\mu=1$; the coincidence with $|\alpha|^2$ is special to this argument and the general identity is \eqref{eq:locus}. On the unit circle $t=e^{i\theta}$ the master parabolic closure $t^{2}e^{\,t-1/t}=-1$ has its modulus equation satisfied \emph{identically} --- $t-1/t=2i\im t$ is purely imaginary, so $|t^2e^{t-1/t}|\equiv1$ --- and reduces to the single phase condition $\theta+\sin\theta\in\pi/2+\pi\mathbb{Z}$. As $\theta\mapsto\theta+\sin\theta$ is a monotone bijection with $f(\theta+2\pi)=f(\theta)+2\pi$, the solution set on $|t|=1$ is \emph{exactly} $\{\alpha,\bar\alpha\}$, i.e.\ exactly $d=\cos d$, with $\bar\alpha$ the conjugate parabolic point $L=-iy_*$.
+
+The real fixed-pair curve meets the Lambert branch point at argument $-1/e$: at $q_c=1+W_0(1/e)$ one has $x=1/e$ and $V=-1$ exactly, the $m$ index flips $0\to-1$, and $P$ attains its maximum $P_{\max}=e^{W_0(1/e)}=1.32109976\ldots$, with $L(q_c)=e\,W_0(1/e)=0.75694511\ldots$. Nothing ends there --- the curve continues smoothly to $q=\infty$ with $L\to\infty$; what ends is the $(0,0)$ chart, and $L(q_c)$ is not a maximum of $L$. Nor is this the classical tower threshold: $e\,W_0(1/e)$ and $1/e$ differ by a factor $2.06$, and at the reciprocal fold the multiplier is $\mu=-W_0(1/e)=-0.2785$, strictly inside the unit disc, so no bifurcation occurs. Both are instances of the $W_0/W_{-1}$ collision at argument $-1/e$, the universal square-root fold of $W$; that is the whole of the shared content.
+
+Cohen's branch determinant \cite[Thm.~2.2]{Cohen2020} $D_x(t)=e^{-t/2}-(t/x)e^{t/2}$ has zero set $\{W_k(x)\}_{k\in\mathbb{Z}}$ and factors, for every $(t,L)$ with $x=-1/L$, against the pure lattice determinant $D_{\mathrm{lat}}(t)=\sinh(t/2)/(t/2)$ as
+\begin{equation}
+\frac{D_L(t)}{D_{\mathrm{lat}}(t)}\;=\;\frac{t}{e^{t}-1}\,\bigl(1+Lte^{t}\bigr)
+\end{equation}
+as an identity of meromorphic functions. The factor $t/(e^t-1)$ equals $e^{-t/2}/D_{\mathrm{lat}}(t)$. The inverse even moments of the nonzero lattice points are $-B_{2m}/(2m)!$, where here $B_{2m}$ denotes a Bernoulli number. For $Z_n=\sum_k W_k(-1/L)^{-n}$ I take symmetric principal values at $n=1$ \cite[Lemma~2.1]{Cohen2020}. Expanding the logarithm at zero gives $\sum_{n\ge1} Z_n t^n/n=t/2-\log(1+Lte^t)$. Thus $Z_1=1/2-L$, $Z_2=L^2-2L$ and $Z_3=-L^3+3L^2-3L/2$ \cite[Cor.~2.4]{Cohen2020}. My numerical ratio $Z_{60}/Z_{59}$ at $L_*$ agreed with $\bar\alpha$ to $5.2\times10^{-29}$. Both calculations use the same parameter.

@@ -1,0 +1,136 @@
+\subsection{Multiplication of the represented integer by 23}\label{qr23}
+
+Let $A(n),B(n)$ count all the ordered integer pairs representing $n$ by
+\[
+ Q_0(x,y)=x^2+xy+6y^2,\qquad Q_1(x,y)=2x^2+xy+3y^2
+\]
+respectively. I keep both signs. For $\xi=i\sqrt{23}$ use the coordinates
+$z_0=2x+y+\xi y$ and $z_1=4x+y+\xi y$. Their squared moduli are
+$4Q_0$ and $8Q_1$. Consider the maps
+\[
+ T_0(x,y)=(-x-12y,2x+y),\qquad
+ T_1(x,y)=(-x-6y,4x+y).
+\]
+Direct substitution gives $z_r(T_r v)=\xi z_r(v)$ and $T_r^2=-23I$.
+If $23\mid Q_r(v)$, the real part of $z_r(v)$ is divisible by 23.
+Both coordinates of $T_r v$ are then divisible by 23, so
+$-T_r v/23$ gives the inverse on the shell of norm $23n$. Thus for
+$n>0$ and every integer $k\ge0$,
+\[
+ \sum_{Q_r(v)=23n}\left(\frac{z_r(v)}{|z_r(v)|}\right)^k
+ =i^k\sum_{Q_r(v)=n}\left(\frac{z_r(v)}{|z_r(v)|}\right)^k .
+\]
+The count is unchanged. The second moment changes sign and the
+fourth moment is unchanged. For example $Q_1(2,1)=13$ and
+$T_1(2,1)=(-8,9)$ gives $Q_1(-8,9)=299$. In terms of the preceding
+sixth root, $\xi=\sqrt{23/3}\,(j-j^{-1})$ over $\mathbb C$.
+
+\subsection{A periodic sum on the two ellipses}\label{ellipseperiod}
+
+Put $a(n)=(A(n)-B(n))/2$ and $m(n)=(A(n)+2B(n))/2$ for $n\ge1$.
+I obtain cancellation before any averaging over the modulus.
+
+\begin{theorem}\OrbHeading\label{sharpellipse}\ignorespaces
+Let $c$ be a positive integer and $h$ a complex $c$-periodic
+function on the integers with $|h|\le1$. Put
+$R=\sqrt{24X/23}$, $M=\floor{(R+1)/2}$ and $P=\floor{(2M+1)/3}$.
+For real $X\ge0$,
+\[
+ \left|\sum_{1\le n\le X}a(n)h(n)\right|
+ \le \sum_{r\bmod c}\left|\sum_{\substack{1\le n\le X\\ n\equiv r\bmod c}}
+       a(n)\right|\le cP\le c(R+2)/3 .
+\]
+For $0<K\le5$ and $X\ge K$ the middle quantity is at most
+$c\sqrt{X/K}$. For each $K=1,2,3,4,5$ the constant one is attained.
+\end{theorem}
+
+\begin{proof}
+On the pairs with even $x+y$ the map
+$(x,y)\mapsto((x-3y)/2,(x+y)/2)$ takes the second form to the first.
+Its inverse sends $(u,v)$ to $((u+3v)/2,(v-u)/2)$. These terms cancel.
+For odd $x+y$ take
+\[
+ (s,k)=
+ \begin{cases}
+ (2y,(x-y-1)/2)&\text{on the first form},\\
+ (x+y,-y)&\text{on the second form}.
+ \end{cases}
+\]
+These are bijections onto the even and odd rows, respectively.
+In both cases $16n=(3s+4[2\mid s]+8k)^2+23s^2$. Substitute
+$k=t-\floor{s/2}$ and $j=2t+1$. I obtain
+\[
+ n_j(s)=j^2+(3s^2-js)/2,\qquad 24n_j(s)=(6s-j)^2+23j^2 .
+\]
+Consequently twice the original sum is the sum of
+$(-1)^s h(n_j(s))$ on the closed intervals $n_j(s)\le X$, over
+all odd $j$ with $|j|\le R$. For $3\mid j$, reflection in the
+midpoint, $s\mapsto j/3-s$, cancels the entire interval.
+
+Choose an odd $D$ with $2c\mid D(3D-1)$. To do so take $D=0$
+modulo the power of 3 in $2c$ and $3D=1$ modulo the complementary
+factor. The map $s\mapsto s+D(j-6s)$ is an involution modulo $2c$,
+reverses parity and changes $n_j(s)$ by
+$D(3D-1)(j-6s)^2/2$. A complete period therefore contributes zero.
+Bounding a remainder or its complement costs at most $c$. Exactly
+$2P$ diagonals remain. This proves the bound for every $h$.
+Choosing the phase of $h$ separately on each residue gives the
+middle quantity in the theorem.
+
+For $P=2$ one has $R\ge5$ and $24X\ge575$. For $P\ge3$ one has
+$R\ge3P-2$ and $23(3P-2)^2\ge120P^2$. Thus $5P^2\le X$ whenever
+$P\ge2$. For $P\le1$ use $X\ge K$. The first five coefficients
+are $1,-1,-1,0,0$. At $X=K$ take $c=1$, $h=1$ for
+$K=1,3,4,5$. At $K=2$ take $c=2$ and $h(n)=(-1)^{n+1}$.
+\end{proof}
+
+\subsection{The second logarithmic moment at a cube}\label{momentcube}
+
+Write $a_0=m$, $a_1=a$, let $\mu_b$ denote the Dirichlet inverse
+of $a_b$, and put $Df(n)=f(n)\log n$. Define
+\[
+ \Lambda_b=\mu_b*Da_b,\quad \Delta=\Lambda_0-\Lambda_1,\qquad
+ M_k=\mu_0*D^k a_0-\mu_1*D^k a_1 .
+\]
+The multiplication here is Dirichlet convolution. At $n>1$ I get
+$M_0(n)=0$, so the determinant $M_0M_2-M_1^2$ at $n$ reduces to
+$-\Delta(n)^2$. The second moment still distinguishes turn powers
+on cubes, where that determinant is zero.
+
+\begin{proposition}\OrbHeading\label{cubeprime}\ignorespaces
+Put $P(1)=0$ and $P(n)=M_2(n^3)/(2\log n)$ for $n>1$. Then
+$P(p^j)=3\log p$ for every turn prime $p$ and $j\ge1$.
+At all other integers $P$ vanishes. For every finitely supported
+real function $W$ on the positive integers,
+\[
+ \sum_n\Delta(n)W(n)=\sum_n P(n)\{W(n)-W(n^3)\}.
+\]
+\end{proposition}
+\begin{proof}
+The ideal class calculation for discriminant $-23$
+\cite{Zagier,SerreLectures} gives the trivial and a nontrivial
+class character for $m$ and $a$, respectively. Indeed the two
+nonprincipal ideal classes are inverse and have the same counts.
+Their two nontrivial character values sum to $-1$. At a split
+rational prime with nonprincipal factors the two Euler denominators
+are $(1-T)^2$ and $1+T+T^2$. At every other prime the two factors
+agree, including the ramified prime. Thus both logarithmic rows
+are supported on prime powers. At the turn prime $p$ their values
+divided by $\log p$ are $2$ and $2-3[3\nmid j]$ at $p^j$.
+
+Apply $D$ to $a_b*\Lambda_b=Da_b$, then convolve with $\mu_b$
+and subtract. This gives
+\[
+ M_2=D\Delta+\Delta*(\Lambda_0+\Lambda_1).
+\]
+At a cube the first term is zero. Two different prime bases in
+the convolution would require both exponents divisible by three,
+killing the first factor. At $p^{3j}$ for a turn prime exactly
+$2j$ exponents $1\le l<3j$ have $3\nmid l$, and each term gives
+$3\log^2p$. This proves the formula for $P$. Finally
+$\Delta(n)=P(n)-[n\text{ is a cube}]P(n^{1/3})$, with the last
+term interpreted as zero off cubes. Reindexing gives the assertion.
+\end{proof}
+For instance $M_2(31^3)=6\log^2 31$. The
+\recordlink{ellipse-research31/tools/area-all/CubeRead31.lean}
+{finite sum identity} keeps the weight at both $n$ and $n^3$.

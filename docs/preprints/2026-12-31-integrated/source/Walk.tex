@@ -1,0 +1,140 @@
+\section{Integer steps and real spans}\label{walk-proof}
+
+I use finite averaging. I give the
+details since the same choice of coefficients in all the coordinates
+is needed for \eqref{steps}. Put $e(t)=\exp(2\pi\mathrm i t)$ and
+$\|t\|_{\R/\Z}=\min_{a\in\Z}|t-a|$.
+
+\begin{lemma}[Simultaneous approximation]
+Under\OrbHeading\label{grid} the hypotheses of the first assertion of \Th{walk}, for every
+$0\le h\le m$ there are $a_h\in[0,1)^r$ and $Z_h\in\Z^I$ satisfying
+\begin{equation}\label{chain}
+ \left\|\frac hm X-Wa_h-Z_h\right\|_\infty\le\frac1m .
+\end{equation}
+I may take $a_0=a_m=0$, $Z_0=0$ and $Z_m=X$.
+\end{lemma}
+
+\begin{proof}
+Put $H=(2p+1)m$. Choose a positive multiple $L$ of $m$ such that
+$L>H\|W_j\|_1$ for each $j$. For fixed $h$ put
+\[
+   G=\{0,1/L,\ldots,(L-1)/L\}^{r},\qquad
+   \theta(a)=hX/m-Wa .
+\]
+Write $\mathbb E$ for the uniform average over $G$. For $n\in\Z^I$
+with $\|n\|_\infty\le H$, summing geometric progressions gives
+\begin{equation}\label{fourier}
+ \mathbb E\,e(\ip n{\theta(a)})
+   =e(h\ip nX/m)\prod_{j=1}^r [L\mid\ip n{W_j}]
+   =[W^{\mathsf T}n=0].
+\end{equation}
+Indeed $|\ip n{W_j}|<L$. If all these integers vanish, then
+$\ip nX=0$ by the failure of \eqref{test}. Thus each average in
+\eqref{fourier} is nonnegative, and the one at frequency zero is $1$.
+
+\pfstep{The coefficient comparison}
+For an integer $b\ge1$ write
+\[
+ K_b(t)=\left|\sum_{a=0}^{b-1}e(at)\right|^2
+       =\sum_{n\in\Z}\kappa_b(n)e(nt),\qquad
+ \kappa_b(n)=\max(0,b-|n|).
+\]
+For $|u|<m$ the triangle inequality gives
+$\kappa_{2m}(n-u)\ge\kappa_m(n)$. Hence
+\[
+ (\kappa_{2m}*\kappa_m)(n)
+ \ge\kappa_m(n)\sum_{|u|<m}\kappa_m(u)=m^2\kappa_m(n).
+\]
+Convolution with a nonnegative sequence preserves the inequality.
+Iterating, the coefficients of $K_{2m}^pK_m$ dominate those of
+$m^{2p}K_m$.
+
+Put $F=\prod_{i\in I}K_{2m}(\theta_i)^pK_m(\theta_i)$, and let $F_i$ be
+the product with only $K_{2m}(\theta_i)^p$ omitted. Each coordinate
+frequency has modulus at most $p(2m-1)+m-1\le H$. By \eqref{fourier} and
+the positive constant coefficient of $F$ I have
+\begin{equation}\label{comparison}
+ \mathbb EF>0,\qquad \mathbb EF\ge m^{2p}\mathbb EF_i .
+\end{equation}
+
+\pfstep{Exclusion of the exceptional coordinates}
+If $\delta_i=\|\theta_i\|_{\R/\Z}>1/m$, the geometric sum defining
+$K_{2m}$ has modulus at most $|\sin(\pi\theta_i)|^{-1}\le(2\delta_i)^{-1}$.
+It follows from \eqref{comparison} that
+\[
+ \mathbb E\bigl(F[\delta_i>1/m]\bigr)
+       \le(m^2/4)^p\mathbb E F_i\le 4^{-p}\mathbb EF .
+\]
+Summing over $i$ gives strictly less than $\mathbb EF$.
+There is therefore an $a_h\in G$ with all distances at most $1/m$.
+Choosing a nearest integer in each coordinate gives \eqref{chain}.
+For the two endpoints the stated choices give equality with error zero.
+\end{proof}
+
+\begin{proof}[Proof of \Th{walk}]
+Use the choices in \Lem{grid}, and put
+\[
+ E_h=hX/m-Wa_h-Z_h,\qquad
+ Y_h=Z_h-Z_{h-1},\qquad c_h=a_{h-1}-a_h\quad(1\le h\le m),
+\]
+where $E_0=0$. Both sums in \eqref{steps} telescope.
+Since $a_h\in[0,1)^r$, the coefficients have absolute value at most $1$.
+Finally $Y_h-Wc_h=X/m+E_{h-1}-E_h$, which proves the bound $3/m$.
+
+For the converse take a generator $Y$ in \eqref{near}. The number
+$\ip fY=\ip f{Y-Wc}$ is an integer of absolute value at most
+$3\|f\|_1/m<1$. It is zero. By linearity $f$ vanishes on $\cU_m(W)$.
+\end{proof}
+
+\begin{proof}[Proof of \Th{cofinal}]
+Assume (i). Take $m=N^{C+5}$. At each of the given widths $w\ge2$,
+\[
+   3\|f\|_1\le3N^4\|f\|_\infty\le3N^{C+4}<m .
+\]
+The second part of \Th{walk} gives (ii). Each step in \eqref{steps}
+belongs to $\cU_m(W)$, so that (ii) gives (iii). Assume (iii) and take
+$m=N^A$, $p=2w+1$. By the first part of \Th{walk}, every list under
+consideration has a test of height at most $(4w+3)N^A\le N^{A+1}$
+for $w\ge5$. This gives (i) with the same $D$.
+\end{proof}
+
+\subsection{A finite set of generators}
+Write $\cY_m(W)$ for the set in braces in \eqref{near} with the additional
+condition $\|c\|_\infty\le1$.
+
+\begin{lemma}\OrbHeading\label{bounded}\ignorespaces
+For every integer matrix $W$ and every $m\ge1$ I have
+$\cU_m(W)=\spn\cY_m(W)$. If $I\ne\varnothing$ and
+$S=\max_{i\in I}\sum_j|W_j(i)|$, then every $Y\in\cY_m(W)$ satisfies
+$\|Y\|_\infty\le S+3/m$.
+\end{lemma}
+\begin{proof}
+Given $Y,c$ in \eqref{near}, put $b_j=\floor{c_j}$. Then
+$Y-Wb$ is integral and $(Y-Wb)-W(c-b)=Y-Wc$ with $c-b\in[0,1)^r$.
+Also $W_j\in\cY_m(W)$, by using the $j$th unit vector. Thus
+$Y=(Y-Wb)+Wb$ belongs to the indicated span. The reverse inclusion
+is immediate. The bound follows from the triangle inequality.
+\end{proof}
+
+Only the spans are equal. Subtracting integer parts separately at the
+steps of a walk can change both sums in \eqref{steps}.
+
+\begin{example}\OrbHeading\label{eight}\ignorespaces
+Let $W_1=(1,32)$ and $X=(1,0)$. All detecting integer forms are
+$(32t,-t)$ with $t\in\Z\setminus\{0\}$. For $p=1$ and $m=8$ the
+height in \Th{walk} is $24$. I may take $a_h=h/8$,
+$Z_h=(0,-4h)$ for $0\le h<8$, and $a_8=0$, $Z_8=X$.
+The error in \eqref{chain} vanishes at every step. Taking differences gives
+\[
+\begin{array}{c|rrr}
+ h &Y_h&c_h&Y_h-Wc_h\\ \hline
+ 1,\ldots,7 &(0,-4)&-1/8&(1/8,0)\\
+ 8 &(1,28)&7/8&(1/8,0)\\ \hline
+ \text{sum}&(1,0)&0&(1,0).
+\end{array}
+\]
+For $f=(32,-1)$ I have $3\|f\|_1=99$. At $m=99$, the vector $(0,1)$
+differs from $W_1/33$ by $(-1/33,1/33)$, so that $\cU_{99}(W)=\R^2$.
+By \Th{walk}, $\cU_{100}(W)=\R W_1$. In particular the strict
+inequality on $3\|f\|_1$ cannot in general be weakened to equality.
+\end{example}

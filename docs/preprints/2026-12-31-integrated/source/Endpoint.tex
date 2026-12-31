@@ -1,0 +1,148 @@
+\subsection{Interpolation and the digit estimate}\label{digits}
+For the next two comparisons I use the same definitions over a finite
+Galois extension $F/\Q$ of degree $d$. Replace $6$ in the output
+width by $d$. Fix the digit datum $Q$ and put $\lambda=(\log q)/d$.
+I write $g_F(y)$ for \eqref{gain} with the whole tuple as the last
+observation. If $f$ is determined by $y$, its partition is coarser.
+Price monotonicity gives
+\[
+                    \mathfrak g(f)\le g_F(y).
+\]
+Here the prices, number of lanes, initial view and low signals are the
+same on both sides. Taking $f=y$ gives equality.
+
+Liu \cite[\S10.5, Lemma 10.5]{Liu} uses interpolation in characteristic
+zero at fixed totals. In the \orb{orb-arithmetic27/OrbJet.lean}{following
+version} I group the nodes by the value of the answer. For a finite set
+$S$ in a field, write $L_x$ for the Lagrange polynomial at $x\in S$.
+Let $\psi$ be a function on $S$. For each answer $j$ and $h\ge0$ put
+\[
+ R_j(Z)=\sum_{\substack{x\in S\\ \psi(x)=j}}
+                  (x-Z)^hL_x(Z)^{h+1}.
+\]
+For $y\in S$ and $0\le r\le h$,
+\begin{equation}\label{jetread}
+            [z^r]R_j(y-z)=[r=h][\psi(y)=j].
+\end{equation}
+Indeed every term with $x\ne y$ is divisible by $z^{h+1}$,
+and $L_y(y-z)$ has constant coefficient one. This calculation works
+over any field. In the \orb{orb-arithmetic27/OrbFace.lean}{application
+in characteristic zero} it dispenses with an auxiliary reduction in
+the interpolation. The digit reduction \eqref{reduction} still enters.
+
+In the \oai{ExtendedRiemannHypothesis/Activation/Theorem.lean}{original
+estimate} of \cite{OAI}, fix the scale parameters, a direction and a
+compatible pair. Assume the stated Chebotarev, low and high signal, and
+extraction hypotheses. At all sufficiently large regular scales with
+the prime excess \eqref{fullexcess} below, the gain of an admissible
+tuple of fixed complexity is at most five. The low signals contribute
+at most one after their nominal charge, since at most $nM^C$ terms are
+charged $M^{-C}$ each. I first use the centers of the high intervals,
+then a larger pool and finally all $M^3$ phases. Each of these stages
+costs at most one. Spreading the interpolation choice over $M^2$
+copies gives an extraction cost $O(1/M)$ per lane, eventually at
+most one.
+The \orb{comparison/OrbBudget.lean}{last addition} uses exactly these
+three estimates.
+
+For comparison take a batch of new signals of log width at most $h\ge0$,
+with tent windows of common peak bound $P>0$, left cutoffs $a_j>0$
+and gains at least $h+r$, $r>0$. Under the thermal and product formula
+hypotheses, if the old system is charged with allowance $U\ge0$, the
+\orb{comparison/OrbReserveShift.lean}{reserve estimate} gives, for
+$0\le R\le r$, the following bound on the increase $\Delta$ in price,
+\[
+ (r-R)\Delta\le P\left(U+4e^{-R}\sum_j a_j^{-1}\right).
+\]
+The logarithm of the radius increases by at most $\log(1+e^{-R})$
+when the radius is $e^{h+R}$. For $R=r/2$ the margin is $r/2$ and the
+second term acquires the factor $e^{-r/2}$. In the first
+high stage $P\le b/X_0$ and $U/n\le M^2 b^{60}$. Their product
+$PU/n\le b^{-39}$ accounts for the old system in this stage.
+
+For $q\ge10^6$ the \oai{ExtendedRiemannHypothesis/DigitSum/Diagonal.lean}{initial
+output} contains $M$ ordinary digits and $\floor{\sqrt{\log M}}$ further
+digits per lane. The accumulator starts equal to this output. In the
+\oai{ExtendedRiemannHypothesis/DigitSum/Successor.lean}{successor step}
+the output is pulled back unchanged and a fresh signal advances the
+accumulator at each depth $M\le j<M_*=Mb^2$. Three lifted shares
+and a \oai{ExtendedRiemannHypothesis/DigitSum/Carry.lean}{carry}
+multiplied by $\beta_{M_*}$ recover it at depth $M_*$.
+
+For digit complexity $D$ put $v=(\log M)^{1/4}$ and
+\begin{align*}
+ a&=\frac{\log q}{100}\int_{z_1>0,\ 2z_1\le z_2\le3z_1}z_1\,d\gamma(z)>0,\\
+ B&=2(2D+\log q)+\log q+d(2+2C_Q+2\log3+\log2).
+\end{align*}
+After cancellation of the $M_*$-digit term the numerical lower bound
+is $a\floor{v^2}-dv-B$. For $T_0\ge0$ it strictly exceeds $T_0$ if
+\[
+ v\ge\frac{d+\sqrt{d^2+4a(B+T_0+a)}}{2a},
+\]
+since $\floor{v^2}>v^2-1$. This is the scalar part of the argument.
+The good frame, attainability through the last depth, $D+3\le C$
+and the output width are required in the construction.
+For two fixed cold prices the
+\orb{comparison/OrbCompareGain.lean}{simultaneous result} supplies one
+$C$ before the choice of $T_0,J,c$. For each such choice it supplies
+an admissible example of gain at least $T_0$ at every sufficiently
+large regular scale.
+
+\subsection{The exponent at fixed regularity}\label{endpt}
+Keep $F,Q,J,c,C$ fixed, with $J\ge100000$ and $c>0$. In the following
+comparison there is no lower cutoff of $10^6$ on $q$. For $g\in\Gal(F/\Q)$
+the \pp{Excess}{excess condition} is
+\begin{equation}\label{fullexcess}
+ \sum_{p\in S_t}w_{g^{-1}}(p)\ge\lambda+b/M\qquad(t\in H).
+\end{equation}
+Here $w$ denotes the \pp{Frob}{prime weight} of \cite{OAI} for $F$.
+In particular the inverse in \eqref{fullexcess} is part of the definition.
+
+\begin{inputthm}[Estimate by logarithmic length, \cite{OrbSources}]\OrbHeading\label{meas}\ignorespaces
+At every sufficiently large regular scale, for every $g$ satisfying
+\eqref{fullexcess}, every compatible pair and every admissible output
+of parameter $C$, put
+\[
+                s=\ell(H)/d-E-4d-13 .
+\]
+For every $E\ge0$ with $s\ge0$ and log width at most $M\lambda+E$
+at all embeddings, one has
+\[
+              g_F(y)\le M^{-1}+b^{-39}+\tfrac32 e^{-s}.
+\]
+\end{inputthm}
+
+This is the \orb{comparison/OrbEndpoint.lean}{measured estimate}.
+The \orb{orb-arithmetic27/RateBudget.lean}{choice of $s$} spends exactly
+$\ell(H)$ in the length condition. The estimate before taking the
+limit contains the additional term $(5+1/50)e^{-t'}$ for every
+$t'\ge1$. Hold the tuple and the prices fixed and let $t'\to\infty$.
+
+\begin{corollary}\OrbHeading\label{endpoint}\ignorespaces
+For fixed $E\ge0$ the preceding hypotheses on the direction, prices
+and output give, at every sufficiently large regular scale,
+\begin{equation}\label{endgain}
+             g_F(y)\le(\tfrac32+2b^{-37})e^{E+4d+13} M^{-c^2/d}.
+\end{equation}
+For the ordinary allowance $E=C\sqrt{\log M}$ the gain is eventually
+at most $M^{-\alpha}$ for every fixed $0<\alpha<c^2/d$.
+\end{corollary}
+\begin{proof}
+Since $c^2\log M\le\ell(H)\le2\log b$, in either case $s\ge0$
+eventually and $e^{-s}\ge b^{-2}$. Also $M\ge b^{39}$. Thus
+\[
+    M^{-1}+b^{-39}\le2b^{-37}e^{-s},\qquad
+    e^{-s}\le e^{E+4d+13}M^{-c^2/d}.
+\]
+This gives \eqref{endgain}. In the second case
+$\exp(C\sqrt{\log M})=M^{o(1)}$.
+\end{proof}
+
+In particular suppose that for one fixed $C$, at every sufficiently
+large regular scale there are a compatible pair and an admissible
+tuple with gain at least $M^{-\beta}$, $0\le\beta<c^2/d$. Choose
+$\beta<\alpha<c^2/d$. Then \eqref{fullexcess} fails for every
+direction at all sufficiently large scales. The pair and tuple may
+depend on the scale. For the rest of the paper I return to the
+sextic field $K$. I now use a large subset of the band in place of
+the hypothesis at every dilation.

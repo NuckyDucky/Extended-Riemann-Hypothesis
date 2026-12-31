@@ -1,0 +1,26 @@
+\subsection{Exact higher-order unfolding data}\label{app:denominators}
+
+Write
+\[
+a_j=\frac{q_{j+1}}{\kappa^{j+1}}=\frac{A_j(s)}{d_j(1+s)^{2j}},\]
+\[
+(d_1,\ldots,d_6)=(3,270,170100,510300,10609137000,6206345145000).
+\]
+The primitive numerator polynomials produced by exact fixed-pair/Puiseux arithmetic are
+\begin{align*}
+A_1={}&-s-2,\\
+A_2={}&-2s^4-8s^3+38s^2+177s+153,\\
+A_3={}&8s^6+636s^5+5160s^4-6966s^3-93771s^2-165726s-75753,\\
+A_4={}&144s^8+976s^7+1640s^6-9690s^5-3984s^4+217764s^3\\
+&\quad+623691s^2+587574s+188433,\\
+A_5={}&-18176s^{10}-1655936s^9-20129344s^8-78047724s^7+26754966s^6\\
+&\quad+192620520s^5-3405994596s^4-14306557239s^3\\
+&\quad-20905076889s^2-13588121169s-3326377509,\\
+A_6={}&-98625664s^{12}-961783296s^{11}-3569984256s^{10}+177548976s^9\\
+&\quad+43431871788s^8+68050542528s^7-26994381876s^6\\
+&\quad+1579966210674s^5+8717978037177s^4+17472149559612s^3\\
+&\quad+17278077708378s^2+8529081367554s+1685324460501.
+\end{align*}
+The exact engine continues this list through $A_8/d_8$, equivalently through $q_9/B_{15}$; those longer primitive polynomials are retained in machine-readable output rather than typeset here.  Substitution into \eqref{eq:beta-recursion} gives the Dottie content denominators in Section~\ref{sec:quant}.  The calculation takes place over $\mathbb{Q}(i)(s,r)$ with $r=e^s$, extended by $d^2=1-s^2$ and by the one square root required for the uniformizer.  Both the uniformizer square root and $d$ cancel from $E(\Delta)$ coefficientwise; division by $\kappa^{j+1}=r^{j+1}(1+s)^{j+1}$ then cancels every power of $r$.  No decimal reconstruction or integer-relation guess enters the exact assertions.
+
+The accompanying scripts \texttt{derive\_q4\_B5\_exact.py} and \texttt{derive\_denominator\_sequence.py} implement this calculation and an independent rational Puiseux route for the tower endpoint.  The latter derives Dottie through $B_{15}$ and the tower through $B_{23}$, checks every displayed denominator, quotient, two-adic exponent, and primitive mod-$2$ residue, and prints staged progress during the longer Dottie calculation.  The separate script \texttt{verify\_dottie\_higher\_order\_cauchy.py} does not use the fixed-pair parametrization: it directly continues the two scalar fixed points around two Cauchy circles and independently verifies the exact $q_1,\ldots,q_7$ and printed $B_1,\ldots,B_{11}$ values.  The script \texttt{verify\_tower\_fixed\_curve\_exact.py} supplies the second exact tower route, and \texttt{verify\_weighted\_fold\_negative\_controls.py} stress-tests the sufficient-condition lemma on deterministic exact examples.  The dependency-free script \texttt{verify\_dottie\_all\_order\_egf.py} implements \eqref{Quantization-tau} over $\mathbb Z[a]$, checks its normalized residues against the ordinary-series fold engine, and stress-tests the casewise valuation inequalities.

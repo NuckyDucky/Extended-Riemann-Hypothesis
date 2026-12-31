@@ -1,0 +1,126 @@
+\section{Six labelled sums on 31 primes}\label{primechannels}
+
+I return to $Q_1$ in \sref{qr23}. I now use $\log(p/X)$ in the
+phase and the two Gaussian factors of the quartic in \sref{rings529}
+for the signs. The following finite example asks how much of a
+weighted sum can be recovered when the prime locations are known.
+
+\subsection{Conjugate signs at one prime}
+
+The two branch discriminants of $A\pm iB$ in \sref{rings529} are
+$-5045155\pm1027708i$, with norm $26509772707289$. For
+$p\equiv1\bmod4$, order the two roots of $i^2=-1$ by their
+least nonnegative residues and take the two quadratic characters
+of $-5045155+1027708i$ in this order. For $p\equiv3\bmod4$ use the
+two conjugate values in $\F_{p^2}$. Both signs then equal the
+quadratic character of the norm in $\F_p$, since
+$(p^2-1)/2=(p+1)(p-1)/2$. Call the signs $u_p,v_p$ and put
+\[
+ G_p=(u_p+v_p)/2,\qquad D_p=(u_p-v_p)/2 .
+\]
+Then $G_p^2+D_p^2=(u_p^2+v_p^2)/2$. At 73 the two residues
+are 27 and 46 and the signs are $-1,1$. The first sum alone
+would give zero at this prime. The second retains the full
+coefficient. At 41 the signs are $1,0$ and the squared norm is
+$1/2$. At 31 the leading quadratic coefficients vanish. I use
+the discriminant character there, giving $1,1$.
+
+For a list with signs of modulus one use the two weights
+$p_iG_i,p_iD_i$ in \Th{qfejer}, where $p_i$ here denotes a real
+weight. The right side retains the full sum of squared weights.
+The two entries at a given prime always have the same logarithm.
+They must be kept in separate lists before choosing the frequency.
+
+\subsection{The measurements}
+
+There are 31 primes $23<p\le500$ represented by
+$2x^2+xy+3y^2$. For each choose $y>0$. The six labels
+$a,b,c,o,z,k$ refer in order to the residues $8,2,5,6,3,0$
+of $y/x\bmod9$. The \mixlink{PrimeExample.py}{enumeration}
+uses $8p=(4x+y)^2+23y^2$ and checks uniqueness on this range as
+well as the absence of a cubic root. Take
+\[
+ X=\sqrt{24\cdot500},\quad
+ \omega=\frac{2\pi}{3\log(500/24)},\quad t_p=\omega\log(p/X).
+\]
+For $E=G,D$ and each label $s$ I observe
+$m_l(s,E)=\sum_{p\text{ labelled }s} c_p E_p e^{ilt_p}$.
+The nonzero coefficients in each list occur at the following
+primes.
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+Label & $G$ & $D$\\
+\midrule
+$a$ & $127,139,193,397,487$ & $349$\\
+$b$ & $31,277,331,409$ & $73$\\
+$c$ & $151,163,439,499$ & \\
+$o$ & $41,47,179,197,491$ & $41,461$\\
+$z$ & $29,71,131,257$ & \\
+$k$ & $233,239,269,311,443$ & $353$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}\OrbHeading\label{qthree}\ignorespaces
+On these known labelled sites the first three complex frequencies
+determine all real coefficients $c_p$. The first two do not
+determine even their sum, including when all $c_p$ are strictly
+positive.
+\end{proposition}
+\begin{proof}
+Every list has at most five entries and $|t_p|\le\pi/3$.
+Apply \Th{qhalf} to each nonempty list. From the two recovered
+values $c_pG_p,c_pD_p$ multiply by $G_p,D_p$ respectively,
+add and divide by $G_p^2+D_p^2>0$.
+
+On the five primes of the first row in the $G$ column put the
+four real rows $G_p\cos(lt_p),G_p\sin(lt_p)$, $l=1,2$, followed
+by a row of ones. The determinant exceeds $0.00733$.
+Let $b=(b_p)$ solve this system with right hand side $(0,0,0,0,1)^t$,
+and extend by zero elsewhere. Put
+\[
+ c_p^\pm=\frac{\log p}{2(p-1)}\pm\frac{b_p}{100}.
+\]
+The \mixlink{TwoReadings.py}{two interval computations} give a
+minimum coefficient greater than $0.00192$. The four equations
+preserve both complex readings, and the $D$ entries vanish at
+these five sites. The two totals differ by exactly $1/50$.
+They are $0.529796520347\ldots$ and $0.549796520347\ldots$.
+\end{proof}
+
+\newpage
+\pfstep{Number and choice of readings}
+There is a shorter measurement list if the first sign $G_p+D_p$
+is directly observable with the stated ordering. It has modulus
+one at all 31 primes. Take frequencies $53,92,97$, numbering
+the three cosine rows $0,1,2$ and the three sine rows $3,4,5$.
+Keep all rows at $a,o,k$, omit row 0 at $b$, and keep $1,2,4,5$
+at $c,z$. This uses 31 real components of 16 complex observations.
+For each resulting square matrix $V$ all leading principal minors
+of $V^tV-3(0.1054)I$ are positive by the
+\recordlink{hex-quat31/incidence/links/Single31.py}{interval test}.
+Thus the Euclidean inverse norm is less than $1.779$. Reversing
+the choice at 41 would give a zero column. These measurement
+counts assume that the six labels are retained.
+
+\pfstep{A mass estimate without the labels}
+For $c_p=\log p/(2(p-1))$ on this list, subtract the measure
+$dy/6$ on $[\log(24/X),\log(500/X)]$. Its mass is
+$D=\log(500/24)/6$. The first eight centered cosine moments are
+\[
+ \sum_p c_p\cos(lt_p)-\frac{\sin(l\pi/3)}{3l\omega},
+                   \qquad 1\le l\le8 .
+\]
+Using $H_8$ of \Th{chebnew} gives $S_*=0.033704143257\ldots$.
+Inserting it in \eqref{massbrackets} gives the outward bounds
+\[
+ 0.033704134873 <\sum_p c_p-D<0.033704151118 .
+\]
+The direct sum gives $0.033704142334\ldots$.
+The \mixlink{PrimeExample.json}{calculation} uses the same prime
+support in the moments and the direct sum. It estimates one mass
+without solving for the 31 coefficients. A bound uniform over
+the regular scales would require control of the corresponding
+centered moments at those scales.

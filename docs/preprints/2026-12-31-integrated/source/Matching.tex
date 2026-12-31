@@ -1,0 +1,162 @@
+\section{Modular approximation of the crossing}\label{matching}
+
+Write $W$ for a contraction \eqref{legal} with integer tables, still
+with $u+v\le w$. I call it signed when the entries of the four tables
+belong to $\{-1,0,1\}$. An approximation of order $A$ to $X_w$ means
+that
+\begin{equation}\label{fitdef}
+ \forall x\in[N]^4\quad\exists z_x\in\Z\qquad
+ \left|X_w(x)-\sum_j b_jW_j(x)-N^A z_x\right|\le N^{-A}.
+\end{equation}
+I first allow arbitrary real $b_j$. The parity of the diagonal gives
+the endpoint of the following estimate.
+
+\begin{lemma}\OrbHeading\label{parityend}\ignorespaces
+Let $w>0$, $C\in\N$ and $Q=N^{C+4}$. If \eqref{fitdef} holds at order
+$C+4$, every integer $f$ with $\|f\|_\infty\le N^C$ and $W^{\mathsf T}f=0$
+satisfies $\ip f{X_w}=0$.
+\end{lemma}
+\begin{proof}
+Put $z=\sum_x f(x)z_x$. Then
+\[
+ |\ip f{X_w}-Qz|\le Q^{-1}\|f\|_1\le 1,\qquad
+ |\ip f{X_w}|\le N^{C+2}<Q .
+\]
+If the first absolute value is less than one, integrality gives the
+assertion. Otherwise $|f(x)|=N^C$ at every entry. The $N^2$ entries
+on the diagonal then have an even sum, including when $C=0$. Since
+$Q$ is even, the distance cannot be one.
+\end{proof}
+
+\subsection{The two approximation rules}
+Let $F(A,D,w)$ assert that \eqref{fitdef} holds with at most $R_D(w)$
+signed columns and
+\[
+             b_j=c_j/N^{A+9},\quad c_j\in\Z,\quad |c_j|\le N^{2A+9}.
+\]
+The injective coding in \orb{comparison/OrbSeparation.lean}{the earlier
+formulation} gives the same condition. It preserves equality of letters,
+and the identity code in $w$ bits is allowed. For the other rule I use
+OpenAI's \pc{PatchCrossing}{crossing rule}.
+It requires that for all $A,D\in\N$, $D>0$, there exist $B\in\N$ and a
+threshold such that at every subsequent width \eqref{fitdef} holds with
+at most $R_D(w)$ integer columns, face entries of modulus at most $N^B$
+and $b_j=2^{e_j}$ with $e_j\in\Z$, $|e_j|\le Bw$.
+
+\begin{proposition}\OrbHeading\label{rule}\ignorespaces
+For $D\ge1$ and $w>0$,
+\[
+ \neg F(A,D,w)\ \Longrightarrow\ \Sep(2A+3,D,w),\qquad
+ \Sep(C,D,w)\ \Longrightarrow\ \neg F(C+4,D,w).
+\]
+Consequently \eqref{sep} is equivalent both to failure of $F(A,D,w)$
+at arbitrarily large widths for some fixed $A,D$, $D>0$, and to the
+negation of the crossing rule.
+\end{proposition}
+\begin{proof}
+If $\Sep(2A+3,D,w)$ fails, choose a list witnessing failure. In
+\Lem{grid} take $p=2w+1$, $Q=N^A$, $m=Q^2$, $h=Q$ and
+$L=Q^2N^9$. Indeed $4w+3<N^3$ and $\|W_j\|_1\le N^6$.
+Write $a_h=c/L$. Multiplication of \eqref{chain} by $Q$ proves
+$F(A,D,w)$. The second implication follows from \Lem{parityend}.
+
+If \eqref{sep} fails, this same construction gives $F(A,D,w)$
+eventually for each $A,D$. Multiply one table in column $j$ by $c_j$
+and put $e_j=-(A+9)w$. This gives the crossing rule with $B=2A+9$.
+
+Conversely suppose \eqref{sep} holds with $C,D$. Apply the proposed
+crossing rule at $A=C+4$ and $D+1$, and now fix its $B$. Write each
+table entry as a signed binary sum with $Bw+1$ digits. Expanding the
+four factors in \eqref{legal} gives at most
+\[
+ R_{D+1}(w)(Bw+1)^4\le R_D(w)
+\]
+signed columns for all sufficiently large $w$. The inequality follows
+since $w/D-w/(D+1)=w/(D(D+1))$. At a width supplied by \eqref{sep}
+a test annihilating the expanded list detects $X_w$, contrary to
+\Lem{parityend}.
+\end{proof}
+
+\subsection{Errors in distinct rows and columns}
+With $Q=N^{C+4}$ I call $x$ an error if
+\[
+ \min_{z\in\Z}\left|X_w(x)-\sum_{j=1}^r b_jW_j(x)-Qz\right|>1/Q.
+\]
+The row of $x=(a,b,c,d)$ is $(a,b)$ and its column is $(c,d)$.
+
+\begin{theorem}[Matching of errors, \cite{OrbSources}]\OrbHeading\label{match}\ignorespaces
+Suppose $w>0$ and $\Sep(C,D,w)$ holds. Let $k$ be a positive divisor
+of $N$. Take $r$ integer contractions with face entries of modulus
+at most $N^B$, $B\in\N$, and arbitrary real coefficients. If
+\[
+                   2kr(Bw+1)^4\le R_D(w),
+\]
+then more than $kN/2$ errors can be chosen with distinct rows and
+distinct columns.
+\end{theorem}
+\begin{proof}
+Suppose at most $kN/2$ row and column labels cover all errors.
+Identify both label sets with $[N]^2$ and take the union $U$ of the
+chosen labels. Partition the first alphabet into $k$ equal parts.
+Some part $A$ satisfies $|U\cap(A\times[N])|\le N/2$. Delete from
+$[N]$ the second coordinates of these labels to obtain $F$.
+Thus $|A|=N/k$, $|F|\ge N/2$, and $(A\times F)^2$ has no error.
+
+Choose injections $[N]\to[k]\times A$ and $[N]\to[2]\times F$.
+Together they take a pair $y$ to $(\eta(y),v(y))$, where
+$\eta(y)\in[k]\times[2]$ and $v(y)\in A\times F$. For each tag $e$
+pull a column $W_j$ back to
+\[
+  [\eta(y)=\eta(y')=e]W_j(v(y),v(y')).
+\]
+The indicator is a product of four one-letter conditions. Each factor
+can therefore be inserted in its own table. The internal widths are
+unchanged. After binary expansion, separation gives one test $f$
+annihilating all these columns for every $e$ and detecting $X_w$.
+
+The corresponding pullbacks of $X_w$ sum to $X_w$, since $v$ is
+injective on each fixed tag. Choose a tag on which the pairing is
+nonzero. Restrict $f$ to the two copies of that tag and transfer it
+by $v$, extending by zero. The resulting integer form has the same
+height bound, annihilates every $W_j$, and detects $X_w$. Its support
+is contained in the error-free rectangle, so the proof of
+\Lem{parityend} applies. This is a contradiction.
+
+For any set $I$ of rows, its complement and its set of neighbors in
+the error graph form a cover. Hence $N^2-|I|+|\Gamma(I)|\ge kN/2+1$.
+Add $N^2-(kN/2+1)$ columns adjacent to every row. Hall's theorem
+gives a matching of all the rows. Removing the added columns leaves
+at least $kN/2+1$ errors.
+\end{proof}
+
+In particular let $E=2(D+1)$. For each fixed $B$, at every sufficiently
+large width in \eqref{sep}, take $k=R_E(w)$ and $r\le R_E(w)$. The
+hypothesis holds since $R_E(w)^2\le R_{D+1}(w)$ and the remaining
+factor $2(Bw+1)^4$ is absorbed by $R_D(w)/R_{D+1}(w)$. The matching
+then has more than $NR_E(w)/2$ entries. This is the
+\orb{comparison/OrbMatching.lean}{frequent matching} of \cite{OrbSources}.
+
+In particular the assertion allows dyadic tags $2^{e_j}$ with
+$|e_j|\le Bw$. When $2k\mid N$, doubling $k$ doubles the matching bound, at the
+cost of halving the available bound on $r$ at fixed $B,w,D$.
+
+\subsection{Two restrictions on the widths}\label{widthrestriction}
+For fixed $u,v$ without a restriction on their sum, the maximum
+modulus of an entry of a signed contraction is $2^{2(u+v)}$. Constant tables with all entries equal to one attain the bound. Thus a bound of $N^2$ for
+\emph{all} signed tables is equivalent to $u+v\le w$.
+
+For one exact contraction the two rank bounds give different information.
+In the grouping $12|34$, summation over $i,j$ leaves a factorization
+through the $2^{2v}$ pairs $(s,t)$. In the grouping $14|32$ it factors
+through $2^{2u}$ pairs $(i,j)$. In each grouping the target has rank
+$N^2$ over $\Q$. Consequently an exact integer contraction requires
+$u,v\ge w$, independently of the entry bound.
+
+For example, take $u=2w,\ v=w$, identify $i,j$ with ordered pairs
+and fix one pair $o$. Use the four tables
+\[
+ [i=(a,t)],\qquad [i=(s,b)],\qquad [j=o][s=c],\qquad [j=o][t=d].
+\]
+The only possible term has $i=(a,d)$, $s=c$, $t=d$ and $j=o$.
+The remaining equality $(a,d)=(c,b)$ gives $X_w$. This is the
+\orb{width/PrimeOrbRawWitness29.lean}{exact column} of \cite{OrbSources}.

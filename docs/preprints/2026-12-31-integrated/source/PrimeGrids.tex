@@ -1,0 +1,519 @@
+\begingroup
+\newcommand{\I}{\mathbf i}
+\newcommand{\J}{\mathbf j}
+\newcommand{\K}{\mathbf k}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Res}{\operatorname{Res}}
+\setlist[enumerate]{label={\rmfamily(\roman*)},nosep,leftmargin=2.3em,topsep=4pt}
+
+\section{A prime sum for two orders at a common zero}\label{ordgrid}
+In \sref{bandtest} the coefficient of a pole is a signed combination
+of orders. If the orders occur in the ratio prescribed by the two
+fields, the pole disappears. I now change the two coefficients.
+
+On page 3 of his revised paper on Masullo's trace comparison \cite{L6}, Liu writes the discrepancy as a sum over zeros outside a strip. In his Dedekind paper \cite[\S1.7]{LiuD} he compares my use of relative orders with the information in a single field. Those two passages suggested a way to improve my prime cylinder. I wanted a finite sum that could detect a zero even when the rational and field zeta functions vanish at exactly the same point.
+
+Let $L/\Q$ be a fixed finite Galois extension of degree $d$. Write $\delta\in(0,1)$ for the Dottie number, the root of $x=\cos x$. I give each unramified prime weight $1-\delta$ if it splits completely in $L$, and weight one otherwise. Ramified primes receive weight zero. Write $a(p)$ for this weight. At a common zero the two orders enter as
+\[
+                \delta\,m_L/d-m_{\Q}.
+\]
+Since the orders are integers and $\delta$ is irrational, the result cannot vanish. A real zero in $(1/2,1)$ can belong only to $\zeta_L$, so the coefficient there is positive. This lets me take a positive part after accumulating many signed readings.
+
+Theorem~\ref{thm:class} shows that one scalar estimate per starting square suffices for Liu's class estimates. For the sextic field, Theorem~\ref{thm:half} identifies the coefficient of prime squares that removes the logarithmic drift. Section~\ref{sec:final} reduces the problem to the upper bound for one finite sum. The proofs of these reductions use classical analytic continuation and explicit formulas. Corollary~\ref{cor:import} gives the bounds under the corresponding zero-location hypothesis.
+
+I give the editions and pages used in Appendix~\ref{liueditions}.
+I use the withdrawn record \cite{L9} only for its date and status.
+I gave the cumulative test and the half weight in
+\cite[\S9]{Signed}. Here I also treat an arbitrary fixed Galois
+extension and every fixed positive power in the sampling grid.
+
+\section{A finite prime test on every power grid}\label{sec:test}
+
+Liu's smooth weight \cite[pp.~16--17, 1223, (1195)]{LiuD} is
+\[
+ F(y)=\begin{cases}
+ 3y-\frac43 y^2+\frac14 y^3,&0<y\le1,\\[2pt]
+ 4-(\log y+25/12)/y,&y\ge1.
+ \end{cases}
+\]
+For $X\ge1$ define the \emph{finite} increment
+\begin{equation}\label{eq:Y}
+ Y(X)=\sum_{p\le(4X)^2} a(p)\frac{\log p}{p}
+             \bigl(F(4X/p)-F(X/p)\bigr).
+\end{equation}
+The dilation is fixed at four, independently of the splitting types. All logarithms are natural unless a base is shown.
+
+\subsection{The signed difference in degree four}
+
+Let $t$ commute with Hamilton's units $\I,\J,\K$, with $\I\J=\K$. For a real number $u$ put
+\[
+ A=\I,\qquad C_u=(\J+u\K)/2,\qquad
+ R_u(t)=(1+tA)(1+t C_u)(1-t A)(1-t C_u).
+\]
+This is a choice of two transverse coordinates for the closed walks of \sref{rectcalc}. Each rectangle closes before the next one starts. Direct multiplication gives
+\[
+ [t]R_u=0,\qquad [t^2]R_u=1+(1+u^2)/4+\K-u\J.
+\]
+In an exchange all individual fourth coefficients cancel. Only the commutator of the two quadratic coefficients remains. Since $[\K,\J]=-2\I$,
+\[
+ [t^4](R_vR_u-R_uR_v)=2(u-v)\I.
+\]
+Thus the following reading requires no main term or density constant.
+\begin{equation}\label{eq:swap}
+ D(X)=\frac{\sqrt X}{2}\,[t^4]_{\I}
+  (R_{Y(4X)}R_{Y(X)}-R_{Y(X)}R_{Y(4X)})
+     =\sqrt X\{Y(X)-Y(4X)\}.
+\end{equation}
+Here $[t^4]_{\I}$ denotes the real coefficient of $\I t^4$. Degrees one through three are unchanged. Interchanging the two orders reverses the sign. The first coefficient that depends on the order therefore gives the signed difference directly. The arithmetic challenge is to bound its accumulation.
+
+\subsection{Accumulation before taking a positive part}
+
+Fix $s>0$ and put $t_m=s\log m$, $\Delta_m=t_{m+1}-t_m$. Write $x_+=\max(x,0)$ and set
+\[
+ S_m=\sum_{k=1}^m\Delta_k D(k^s),\qquad
+ U_M=\frac1M\sum_{M\le m<2M}(S_m)_+.
+\]
+In $S_m$ I sum from the first sample through $m$, keeping both signs. I take the positive part of each prefix before averaging over $M\le m<2M$.
+
+\begin{theorem}\OrbHeading\label{thm:main}\ignorespaces
+Let $\alpha$ be the supremum of $0$ and the numbers $\Re\rho-1/2$ for nontrivial zeros of $\zeta_L$ or $\zeta_{\Q}$. For every fixed $s>0$,
+\begin{equation}\label{eq:exponent}
+ {\displaystyle\limsup_{j\to\infty}
+       \frac{\log(1+U_{2^j})}{j\log 2}=s\alpha .}
+\end{equation}
+Consequently, $U_M\ll_\epsilon M^\epsilon$ for every $\epsilon>0$ on all sufficiently late dyadic rows is equivalent to the critical-line assertion for both zeta functions. For a given $0\le a<1/2$, the corresponding bounds $U_M\ll_\epsilon M^{sa+\epsilon}$ are equivalent to the absence of zeros with $\Re\rho>1/2+a$ in the open strip for these functions.
+\end{theorem}
+
+The last statement follows from the exponent. The limsup allows gaps between large readings. It gives no lower bound on every individual dyadic row. Theorem~\ref{thm:drift} gives the exact behavior at $\alpha=0$. I return to a direct arithmetic approach in Section~\ref{sec:composite}.
+
+\section{The coefficient at a common zero}\label{sec:proof}
+
+\subsection{The multiplier for two equal dilations}
+
+Let $Y_\infty$ denote \eqref{eq:Y} with the cutoff removed. Chebyshev's estimate $\sum_{p\le x}\log p\ll x$ and the first branch of $F$ give
+\[
+ |Y_\infty(X)-Y(X)|\ll X\sum_{p>16X^2}(\log p)/p^2\ll X^{-1}.
+\]
+Thus replacing $D(e^t)$ by $f(t)=e^{t/2}(Y_\infty(e^t)-Y_\infty(4e^t))$ changes the cumulative sums by $O_s(1)$. Indeed $\sum_m\Delta_m m^{-s/2}<\infty$.
+
+Set $g(y)=y(2F(4y)-F(y)-F(16y))$. With $w=1+z$, its Mellin transform in my convention is
+\begin{align}
+ \widehat g(w)&=\int_0^\infty g(y)y^{-w}\frac{dy}{y}
+       =-(4^z-1)^2\,\frac{M(z)}{z},\label{eq:mult}\\
+ M(z)&=\int_0^\infty yF'(y)y^{-z}\frac{dy}{y}
+       =\frac{24}{(1+z)^2(1-z)(2-z)(3-z)}.\nonumber
+\end{align}
+To verify the second equality integrate the two branches, or use Liu's Lemma 115.A. For $0<\Re z<1$, integration by parts gives $M(z)/z$ for the transform of $F$. Each dilation multiplies it by a power of four. The bound $g(y)=O(y^2)$ at zero and $g(y)=O(1+\log y)$ at infinity extends the first equality to $0<\Re w<2$ with the removable value at $w=1$. In particular $\widehat g(1)=0$. For $1/2<\Re w<1$ it has no zero, and for real $1/2<w<1$ it is strictly positive.
+
+\subsection{The prime series and the Dottie coefficient}
+
+Let $\delta$ denote the unique solution of $x=\cos x$ in $(0,1)$. If $\delta$ were algebraic, $e^{i\delta}$ would solve $u^2-2\delta u+1=0$ and be algebraic. This contradicts Lindemann's theorem \cite{Lin}. In particular $\delta$ is irrational.
+
+For $\Re w>1$ set $P(w)=\sum_p a(p)(\log p)p^{-w}$. First powers in the logarithmic derivative of a Galois field have coefficient $d\log p$ at completely split unramified primes and zero at all other unramified primes. Therefore
+\begin{equation}\label{eq:series}
+ P(w)=-\frac{\zeta'}{\zeta}(w)+\frac{\delta}{d}
+             \frac{\zeta_L'}{\zeta_L}(w)+E_L(w),
+\end{equation}
+where $E_L$ is holomorphic on $\Re w>1/2$. The removed prime powers converge absolutely there and ramified first powers form a finite sum.
+
+Use $\mathcal Lf(z)=\int_0^\infty f(t)e^{-zt}\,dt$. Since
+$f(\log X)=X^{-1/2}\sum_p a(p)\log p\, g(X/p)$, substitution gives
+\begin{equation}\label{eq:poles}
+ \mathcal L f(z)=\widehat g(w)P(w)+H(z),\qquad w=\tfrac12+z ,
+\end{equation}
+initially $1/2<\Re z<3/2$. The omitted negative half-line gives a holomorphic $H$ on $\Re z<3/2$ because $f(t)=O(e^{3t/2})$ there as $t\to-\infty$. The original one-sided transform serves farther right. The pole at $w=1$ cancels. At any nontrivial zero $\rho$ in the open right half of the strip the residue is exactly
+\begin{equation}\label{eq:res}
+ \widehat g(\rho)
+ \left(\frac{\delta}{d}\ord_\rho\zeta_L-\ord_\rho\zeta\right).
+\end{equation}
+An order is zero for a function nonvanishing there. Irrationality prevents cancellation. At a real $\rho$ the alternating zeta series implies $\zeta(\rho)\ne0$. Every real pole in $\Re z>0$ therefore has positive residue.
+
+\subsection{An upper envelope without a line hypothesis}
+
+I use standard completed-zeta estimates \cite[\S2]{GM} to justify the following contour bound for the actual primes.
+\begin{equation}\label{eq:envelope}
+                    |f(t)|+|f'(t)|\ll_L e^{\alpha t}\qquad(t\ge0).
+\end{equation}
+For $K=L,\Q$ write $\Lambda_K(n)$ for the coefficients of $-\zeta_K'/\zeta_K$. Mellin inversion for $\sum_n\Lambda_K(n)g(X/n)$ on $\Re w=3/2$ has integrand
+$(-\zeta_K'/\zeta_K)(w)\widehat g(w) X^w$. Shift to $\Re w=-1/4$ using the meromorphic continuation in \eqref{eq:mult}. Its decay on fixed strips at large height is $O((1+|\Im w|)^{-6})$. The completed product gives $O_K(\log(2+T))$ zeros per unit interval of ordinates at height $T$. Choosing horizontal sides at distance $\gg_K1/\log(2+T)$ from those ordinates gives logarithmic derivative $O_K(\log^2(2+T))$ on the sides, by summing nearby reciprocal distances and bounding the regular tail by the completed product. The functional equation gives $O_K(\log(2+|\Im w|))$ on the new vertical line.
+
+There is no residue at one. The pole of the transform at zero has order at most two, giving $O_K((1+\log X)^2)$ after multiplication by the logarithmic derivative. The sum over nontrivial zeros converges absolutely and is $O_K(X^{1/2+\alpha})$. The same estimates apply to $yg'(y)-g(y)/2$, whose transform is $(w-1/2)\widehat g(w)$ by integration by parts. This proves the derivative estimate before the prime powers are removed.
+
+For either weight, the omitted terms with $n=p^k$, $k\ge2$, cost $O_K(\sqrt X)$. In fact their total unweighted logarithmic mass through $V$ is $O_K(\sqrt V)$ by Chebyshev. On the dyadic intervals below $X$ the extra factor costs $O(1+j)$ on the $j$th interval. Above $X$ it costs $O(2^{-2j})$. Both series converge after allowing for the square root of the interval scale. Finitely many ramified first powers cost $O_L(1+\log X)$. Taking the linear combination from \eqref{eq:series} and dividing by $\sqrt X$ proves \eqref{eq:envelope}.
+
+\subsection{A one-sided argument for the cumulative reading}
+
+\begin{lemma}\OrbHeading\label{lem:sign}\ignorespaces
+Suppose a real locally integrable function $V$ of at most exponential growth has a Laplace transform meromorphic on $\Re z>b$. Suppose its real poles there are simple with positive residues. If $\int_0^\infty V(t)_+e^{-\sigma t}dt<\infty$ for every real $\sigma>b$, its transform is holomorphic on that half-plane.
+\end{lemma}
+\begin{proof}
+Write $V_-=(-V)_+$. The transform of $V_-$ is the transform of $V_+$ minus that of $V$. If the abscissa of convergence for $V_-$ exceeds $b$, the abscissa is a real singularity. Indeed analyticity across that point would permit a Taylor expansion from a nearby real point to its right to a point to its left. Monotone convergence of the exponential series then gives convergence there. A pole with negative residue would send the integral to $-\infty$ on approach from the right. Both alternatives are impossible. Thus both parts converge throughout the asserted region.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use $b_m=\Delta_m f(t_m)$ and put $V(t)=\sum_{t_m\le t} b_m$. Replacing the original $S_m$ by $V(t_m)$ costs $O_s(1)$ as shown above. The envelope gives $b_m=O_s(m^{s\alpha-1})$, proving the upper exponent, with at most logarithmic growth if $\alpha=0$.
+
+For $\Re z>\alpha$ integrate the step function. Then
+\[
+ z\mathcal LV(z)=\sum_m b_m e^{-zt_m}=\mathcal L f(z)+E_s(z).
+\]
+On compact sets of $z$ the error on cell $m$ is
+$O(\Delta_m^2 e^{(\alpha-\Re z)t_m})$ by \eqref{eq:envelope}. Thus $E_s$ is holomorphic on $\Re z>\alpha-1/s$. Division by $z$ preserves the signs of positive real residues.
+
+If the limsup in \eqref{eq:exponent} were smaller than $s\alpha$, choose $b<\alpha$ greater than zero, $\alpha-1/s$ and that limsup divided by $s$. A dyadic row contributes $O_{s,\sigma}(M^{-s\sigma}(1+U_M))$ to the integral of $V_+e^{-\sigma t}$ since $\Delta_m\asymp_s1/M$. The series converges for every $\sigma>b$. Lemma~\ref{lem:sign} rules out every pole in $\Re z>b$. By the definition of the supremum a zero with $\Re\rho-1/2>b$ exists. Equations \eqref{eq:res} and \eqref{eq:envelope} give a contradiction. No rightmost zero has to exist.
+\end{proof}
+
+\subsection{An upper bound by the Chebotarev density theorem}
+
+One can quantify the gap between ordinary prime density and the endpoint. For some $c=c(L,s)>0$, without a line input,
+\begin{equation}\label{eq:classical}
+           U_M\ll_{L,s}M^{s/2}\exp(-c\sqrt{\log M})\qquad(M\ge2).
+\end{equation}
+In fact the fixed-field Chebotarev estimate \cite[Thm.~3.4]{Serre} and partial summation give
+\[
+ E(x)=\sum_{p\le x}a(p)\log p-(1-\delta/d)x
+             \ll_L x\exp(-c_L\sqrt{\log x})\qquad(x\ge2)
+\]
+after decreasing the constant in the exponential. In $\sum a(p)\log p\,g(X/p)$ the continuous main term is zero since $\int_0^\infty g(X/x)\,dx=X\widehat g(1)=0$. For $x\le\sqrt X$ the sum and integral are each $O(\sqrt X(1+\log X))$. Above $\sqrt X$ integrate against $dE(x)$ by parts and use
+\[
+ \int_{\sqrt X}^{\infty}x\left|\frac{d}{dx}g(X/x)\right|\,dx
+     =X\int_0^{\sqrt X}\frac{|g'(y)|}{y}\,dy\ll X.
+\]
+The boundary at $\sqrt X$ costs $O(\sqrt X(1+\log X))$. Dividing by $\sqrt X$, restoring the finite cutoff and summing with weights $\Delta_k$ proves \eqref{eq:classical}, splitting the sum at $k=\sqrt m$. This saves more than any fixed power of $\log M$ over $M^{s/2}$. The exponent of the majorant is still $s/2$.
+
+\section{The contribution of prime squares}\label{sec:drift}
+
+Bounding the prime powers absolutely in Theorem~\ref{thm:main} costs a constant per sample, hence a logarithm after accumulation. I compute the coefficient of that logarithm with a bounded remainder.
+
+Write $G=\operatorname{Gal}(L/\Q)$, $q_2=|\{x\in G:x^2=1\}|/d$ and $m_0=\ord_{1/2}\zeta_L$. Include the identity in $q_2$. Set
+\[
+ c_\rho=\widehat g(\rho)\left(\delta\,\ord_\rho\zeta_L/d-\ord_\rho\zeta\right),\qquad
+ \kappa_L=\frac{128}{35}\left(\frac{\delta m_0}{d}-\frac{1-\delta q_2}{2}\right).
+\]
+The sum below runs over the union of their nontrivial zeros, each point taken once. Put $z_\rho=\rho-1/2$.
+
+\begin{theorem}[The endpoint and its sign]\OrbHeading\label{thm:drift}\ignorespaces
+With no restriction on the zeros,
+\begin{equation}\label{eq:sum}
+ S_m=\sum_\rho c_\rho\sum_{k\le m}\Delta_k e^{z_\rho t_k}
+      -\frac{64}{35}(1-\delta q_2)t_{m+1}+O_{L,s}(1).
+\end{equation}
+If $\alpha=0$, then
+\begin{equation}\label{eq:drift}
+ S_m=\kappa_L s\log(m+1)+O_{L,s}(1).
+\end{equation}
+For fixed $s$ the following three statements are equivalent.
+\begin{enumerate}
+\item $U_{2^j}\ll_{L,s,\epsilon}2^{j\epsilon}$ for every $\epsilon>0$.
+\item $\alpha=0$.
+\item $U_M\ll_{L,s}1+\log M$ for every integer $M\ge1$.
+\end{enumerate}
+When these hold, $\kappa_L<0$ gives $U_M=0$ for every sufficiently large $M$. If $\kappa_L>0$, then $U_M=\kappa_L s\log M+O_{L,s}(1)$. The coefficient cannot vanish.
+\end{theorem}
+
+\begin{proof}
+Keep all powers in the contour argument. For $X=e^t$ let
+\[
+ f_*(t)=X^{-1/2}\sum_{n\ge1}(\Lambda_{\Q}(n)-\delta\Lambda_L(n)/d)g(X/n).
+\]
+The shift used for \eqref{eq:envelope} gives
+\begin{equation}\label{eq:full}
+ f_*(t)=\sum_\rho c_\rho e^{z_\rho t}+O_L((1+t)^2e^{-t/2}),\qquad
+ \sum_\rho |c_\rho|(1+|\Im\rho|)<\infty .
+\end{equation}
+The error has bounded accumulated cost since $\Delta_k\ll_s1/k$. The logarithmic mass of powers of exponent at least three through $V$ is $O_L(V^{1/3})$ by summing Chebyshev's estimate over the exponents. The same dyadic argument as before bounds their normalized contribution by $O_L(e^{-t/6})$. The first two powers at ramified primes have bounded cumulative cost too.
+
+At unramified $p^2$ the coefficient left to remove is $b(p)\log p$ with $b(p)=1-\delta\ind_{g_p^2=1}$, where $g_p$ represents Frobenius. Write $h(v)=e^{-v/2}g(e^v)$. The normalized square sum is
+\[
+ Q(t)=\sum_{p\ {\rm unramified}} b(p)\frac{\log p}{p}\,h(t-2\log p).
+\]
+Both $h$ and $h'$ decay exponentially at the two ends. Each unit interval in $2\log p$ has bounded $\sum(\log p)/p$ by Chebyshev. Thus $Q'$ is bounded and the total error in replacing the sampled sum by $\int_0^{T}Q(t)\,dt$, $T=t_{m+1}$, is $O_s(\sum_k\Delta_k^2)=O_s(1)$. Since $\int h=\widehat g(1/2)=128/35$,
+\[
+ \int_0^T Q(t)\,dt=\frac{128}{35}\sum_{\substack{p\le e^{T/2}\\p\ {\rm unramified}}} b(p)\frac{\log p}{p}+O(1).
+\]
+Indeed the error for each translated integral decays exponentially in its distance from each endpoint, and the same unit-interval bound sums the tails.
+
+Here is an elementary reduction of the class average to Mertens' theorem. For $H\le G$ let $\pi_H(x)$ count fixed cosets of $x$ on $G/H$. Let $r$ count elements of order exactly two, written $\ord(a)=2$. Then
+\[
+ \ind_{x^2=1}=\frac2d\sum_{\ord(a)=2}\pi_{\langle a\rangle}(x)
+                       +\frac{1-r}{d}\pi_{\{1\}}(x).
+\]
+At the identity the first summand gives $r$. For a nonidentity involution each conjugating element accounts for exactly one $a$, with two representatives of each coset. All other elements give zero. At an unramified prime $\pi_H(g_p)$ counts degree-one primes of $L^H$. The first Mertens theorem for that field \cite[Thm.~1, (A1)--(A2)]{GL}, or the ordinary Mertens theorem for $\Q$, gives a weighted sum $\log x+O_L(1)$ through $p\le x$ for each $\pi_H$. Higher residue degrees contribute a bounded amount. Hence the coefficient for the indicator is $(r+1)/d=q_2$. This proves \eqref{eq:sum}, including the negative sign from removing squares.
+
+If $\alpha=0$, all the exponentials in \eqref{eq:full} have modulus one. Replacing their combined sampled sum by the integral costs $O_{L,s}(1)$ by absolute summability of the differentiated series. Every nonconstant mode has integral bounded by $2/|\Im\rho|$ and these bounds are summable with weights $|c_\rho|$. The central coefficient is $(128/35)\delta m_0/d$ since $\zeta(1/2)\ne0$. This gives \eqref{eq:drift}. Theorem~\ref{thm:main} now gives the equivalences. Irrationality excludes $\delta(2m_0/d+q_2)=1$. The sign alternatives follow by taking positive parts on $M\le m<2M$.
+\end{proof}
+
+\subsection{Large rows when the supremum is attained}
+
+Assume $\alpha>0$. Then
+\[
+ m^{-s\alpha} S_m=A(t_m)+o(1),\qquad
+ A(t)=\sum_{\Re z_\rho=\alpha}\frac{c_\rho}{z_\rho}\,e^{i(\Im\rho)t}.
+\]
+In fact replacing the sum of modes by its integral costs
+$O_{L,s}(\sum_{k\le m} k^{s\alpha-2})=o(m^{s\alpha})$. Integration divides each noncentral mode by $z_\rho$. Their distances from zero are bounded below by discreteness. Dominated convergence removes all modes strictly to the left after normalization.
+
+If the supremum is unattained, $U_M=o(M^{s\alpha})$. If attained, there exist $c>0$ and an integer $J_0\ge1$ such that for every large $M$,
+\[
+       \max_{0\le j<J_0}\frac{U_{2^jM}}{(2^jM)^{s\alpha}}\ge c .
+\]
+Indeed $A$ is a real uniform limit of trigonometric polynomials with a nonzero Fourier coefficient and nonnegative mean by \eqref{eq:res}. Its approximate periods have bounded gaps. For a finite sum this follows by covering the compact closure of the phase orbit by finitely many translates of a neighborhood of the identity, then uniform approximation handles the tail. If $A$ were everywhere nonpositive, a strictly negative interval recurring with bounded gaps would force negative mean. Hence some fixed positive level holds on intervals of a fixed length with bounded gaps. Choose $J_0s\log2$ large enough to contain such an interval from any start. It contains $\gg M$ samples, so one of the $J_0$ rows gives the bound.
+
+\section{One dilation at each square and the uniform class estimates}\label{sec:classes}
+
+In Liu's Arithmetic Input 1.1 \cite[p.~17, (2)]{LiuD} a single dilation must work for every group element. I can reduce the information required at each scale to one upper estimate with one positive prime weight. In the reverse direction the conclusion is uniform in \emph{every} dilation.
+
+Write $\lambda=1-\delta/d$. For $c\in G$ let $a_c(p)=\ind_{c\in[g_p]}/|[g_p]|$ at an unramified prime, zero otherwise, where $[g_p]$ is the conjugacy class. Thus $a=\sum_c a_c-\delta a_1$. For a weight $b$ write
+\[
+ Y_{b,v}(X)=\sum_p b(p)\frac{\log p}{p}\{F(vX/p)-F(X/p)\},\qquad v\ge1 .
+\]
+
+\begin{theorem}[Uniform dilation]\OrbHeading\label{thm:class}\ignorespaces
+For a fixed $L$, the three conditions of Theorem~\ref{thm:drift} are also equivalent to each of the following.
+\begin{enumerate}
+\item[(i)] For some $\eta>0$, $N\ge0$ and all large integers $m$ there is one real $v_m\ge1+\eta$ for which
+\begin{equation}\label{eq:single}
+ Y_{a,v_m}(m^2)\le4\lambda\log v_m+O((1+\log m)^N/m).
+\end{equation}
+The sum may be stopped at $(v_m m^2)^2$.
+\item[(ii)] For $X\ge1$, uniformly in $v\ge1$ and $c\in G$,
+\begin{equation}\label{eq:allv}
+ \left|Y_{a_c,v}(X)-\frac4d\log v\right|\ll_L X^{-1/2}.
+\end{equation}
+\item[(iii)] Arithmetic Input 1.1 of \cite{LiuD} holds for $L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{The analytic estimate.}
+I use the cyclic decomposition of \cite[\S32, p.~185, (103)]{L6}. With $H=\langle c\rangle$ and $E=L^H$, set
+\[
+ D_c(w)=-\frac1d\sum_{\chi\in\widehat H}\overline{\chi(c)}
+                   \frac{L'_E}{L_E}(w,\chi).
+\]
+The coefficient at an unramified rational prime $p$ is $a_c(p)\log p$. Indeed the coefficient at $p^j$, divided by $\log p$, is $|H|/d$ times the number of cosets $xH$ with $x^{-1}g_p^jx=c$. An orbit of length $f$ contributes only for $f\mid j$, and character orthogonality gives this count with all $f$ cosets. Each coefficient is bounded by $\log p$ in modulus, up to a field constant at the ramified primes. The trivial character gives residue $1/d$ at one. In the open strip the factors are holomorphic, and their product is $\zeta_L$. Hence the residues at their zeros are bounded by $\ord_\rho\zeta_L/d$ in absolute value.
+
+For $g_v(y)=y(F(vy)-F(y))$ the multiplier is
+\[
+ \widehat g_v(w)=(v^{w-1}-1)\frac{M(w-1)}{w-1},\qquad
+ \widehat g_v(1)=4\log v .
+\]
+Use Mellin inversion with $D_c$ and divide by $X$. The shift in the proof of \eqref{eq:envelope} applies to these finitely many completed Hecke functions by their functional equations and the same order-one product estimate. Carry it out for each fixed $v$. On the new line and at each zero $|v^{w-1}-1|\le2$, and at $w=0$ each needed derivative of $v^{w-1}$ is bounded uniformly in $v$. The residue there costs $O_L(X^{-1}(1+\log X)^2)$. The prime powers cost $O_L(X^{-1/2})$ uniformly, since
+\[
+ 0\le g_v(y)\le
+ \begin{cases}4y,&y\le1,\\\log y+25/12,&y\ge1.\end{cases}
+\]
+In particular, before any line assumption,
+\begin{equation}\label{eq:unif}
+ \sup_{v\ge1,c\in G}\left|Y_{a_c,v}(X)-\frac4d\log v\right|
+ \ll_L X^{-1/2}+\sum_{\rho:\zeta_L(\rho)=0}
+  \frac{X^{\Re\rho-1}}{(1+|\Im\rho|)^6},
+\end{equation}
+where this last sum counts nontrivial zeros with multiplicity. The constant can absorb bounded ordinates because $L$ is fixed. Dominated convergence gives $o_L(1)$, and $\alpha=0$ gives (ii).
+
+\emph{Liu's finite interval.}
+For $B\ge A$ and each split prime $m^{2A-1}\le q\le m^{2B}$, Liu takes $q(1-6/m)\le v\le q(1-4/m)$ and stops at $(qm^2)^2$. His $K_X(p)=(4-F(X/p))/p$. Thus (ii) gives his upper bound with error $O_L(1/m)$ at every allowed $v$ simultaneously, since $\log v\le\log q$ and truncation decreases the sum. This proves (iii).
+
+Conversely take $B=A$ in (iii). There is a split prime in that range for all large $m$, since the weighted split mass in it is $(\log m)/d+O_L(1)$ by the degree-one Mertens argument. Sum Liu's simultaneous inequalities with coefficient $1-\delta$ at $c=1$ and coefficient one elsewhere. Replacing $\log q$ by $\log v$ costs $O(1/m)$. The omitted tail is $O(v m^2/(qm^2)^2)$ by Chebyshev, and likewise $O(1/(v m^2))$ for the cutoff in (i). This proves (i).
+
+\emph{One successful dilation at each integer.}
+Put
+\[
+ Z(X)=\sum_p a(p)\frac{\log p}{p}F(X/p),\qquad
+ R(X)=Z(X)-4\lambda\log X .
+\]
+By \eqref{eq:unif}, $\sup_{v\ge1}|R(vX)-R(X)|=o(1)$, so $R(X)$ has a finite limit $C$. Its derivative in $\log X$ is bounded by Chebyshev on dyadic shells because $yF'(y)\ll\min(y,(1+\log^+y)/y)$. Given $m$, round $m\sqrt{v_m}$ to the nearest integer $m'$. For a fixed $\eta'>0$ and all large $m$ one has $m'\ge(1+\eta')m$. The rounding costs $O(1/m)$. Thus
+\[
+ R(m'^2)-R(m^2)\ll (1+\log m)^N/m .
+\]
+Iterating to infinity costs $O((1+\log m)^N/m)$ in total, by geometric growth and eventual decrease of the majorant. Filling the gaps between adjacent squares by the derivative bound gives
+\[
+ (C-R(X))_+\ll X^{-1/2}(1+\log X)^N.
+\]
+The sign here matters. Set $V(t)=e^{t/2}(C-R(e^t))$. With $w=1/2+z$, the transform of $V$ has the term
+\[
+             -\frac{M(w-1)}{w-1}P(w).
+\]
+Indeed start at $1<\Re w<2$ and subtract the negative half-line of $Z$ as in \eqref{eq:poles}. The elementary centering terms have poles only at $w=1$. At that point the double pole cancels since $M(0)=4$ and $\Res_1P=\lambda$. Any simple pole is removable since $R\to C$, so $h\mathcal LV(1/2+h)\to0$ as $h\downarrow0$. On $1/2<\Re w<1$ the multiplier has no zero and is positive for real $w$. The positive part of $V$ has polynomial growth. Lemma~\ref{lem:sign} and \eqref{eq:series} give $\alpha=0$.
+\end{proof}
+
+Liu describes the remaining compatibility issues in \cite[p.~17 and Cor.~114.40, p.~1222]{LiuD}. His reduction uses subgroup weights and their complements. Here I only need one real inequality at the starting scale, with no splitting condition on $v_m$. Taking $v_m=4$ yields the fixed-dilation case. The converse passes through zero location, so it gives no independent verification of the arithmetic construction in that paper.
+
+\section{The irrational coefficient and the relative orders}\label{irratio}
+
+In my reciprocal exponential lift \cite[Ch.~2]{Cylinder} the two stages are $P=\exp(L_*Q)$ and $Q=\exp(-L_*P)$. At the Dottie angle put
+\[
+ L_*=i e^{-\sin\delta},\quad P=e^{\sin\delta+i\delta},\quad Q=\overline P .
+\]
+Then $L_*Q=\sin\delta+i\delta$ and $-L_*P=\sin\delta-i\delta$. Their product is one. The height on the positive fixed branch is
+\[
+ h(v)=v\sec v\,\exp(-v\tan v),\qquad
+ (\log h)'(v)=1/v-v\sec^2 v .
+\]
+It has a unique maximum on $(0,\pi/2)$ at $\delta$. Projecting the corresponding unit quaternion $\sin\delta+\delta\I$ onto $\I$ gives exactly the discount in \eqref{eq:Y}.
+
+The arithmetic proof needs only an irrational coefficient in $(0,1)$. For quantitative separation there is a useful alternative. If $c=1/\sqrt2$ and $m,n$ are nonnegative integers with $m+n>0$, then
+\[
+ \left|c m/d-n\right|=
+ \frac{|m^2-2d^2n^2|}{2d^2(cm/d+n)}
+ \ge \frac1{2d^2(cm/d+n)}.
+\]
+Thus for this choice the coefficient before the multiplier in \eqref{eq:res} is $\gg_L1/\log(2+|\Im\rho|)$ in magnitude by the local zero count. Irrationality of $\delta$ alone supplies no such rate. Neither choice bounds the whole signed sum.
+
+\subsection{The relative order in Liu's comparison with Scott}
+
+The Super Zeta reference spectrum \cite[Ch.~3]{Cylinder} consists of the half-integers scaled by $\pi$, squared and counted twice. Write
+\[
+ A(s)=2\pi^{-2s}(2^{2s}-1),\qquad
+ 2\sum_{n\ge0}(\pi(n+1/2))^{-2s}=A(s)\zeta(2s)
+ \quad(\Re s>1/2).
+\]
+In my unit-spectrum notation $\mathcal S(s)-E(s)=A(s)\zeta(2s)$. Here $\mathcal S$ sums inverse powers over the squared Dottie root spectrum and $E$ corrects the reference determinant. In $1/2<\Re s<1$ the correction is
+\[
+ \frac{s\sin\pi s}{\pi}\int_0^\infty
+  t^{-s-1}\log(1+t\operatorname{sech}^2\!\sqrt t)\,dt .
+\]
+For the arithmetic comparison I need only the reference identity. For a field $K$ of degree $n$ put $\mathcal D_K(s)=A(s)^n\zeta_K(2s)$ with the pole restored. If $K\subset L$ and $t=[L:K]>1$, then $d=tn$. Thus
+\begin{equation}\label{eq:rel}
+ \frac{\mathcal D_L(s)}{\mathcal D_K(s)^t}
+       =\frac{\zeta_L(2s)}{\zeta_K(2s)^t},\qquad
+ \frac{\ord_{s=\rho/2}(\mathcal D_L/\mathcal D_K^t)}{d(t-1)}
+       =\frac{m_L/d-m_K/n}{t-1},
+\end{equation}
+where $m_K=\ord_\rho\zeta_K$. The reference factor cancels identically. The substitution $s\mapsto2s$ preserves orders. This is exactly the residue in Liu's comparison with Scott \cite[\S1.7, pp.~33--34]{LiuD}.
+
+For $K=\Q$ and $d>1$ let $r$ be the last expression in \eqref{eq:rel}. The coefficient in my test becomes $\delta(d-1)r-(1-\delta)m_{\Q}$. If the relative order vanishes, a shared rational zero still gives a nonzero reading. Given $m_{\Q}$ from the reference and the normalized residue in \eqref{eq:res}, I recover $m_L$ by one linear equation. The irrational coefficient enters the logarithmic derivative, so I need no fractional power of a meromorphic function.
+
+\section{Orientation and the residue at the central point}\label{centralgrid}
+
+\subsection{One corner and one orientation detect splitting}
+
+I write $W$ for the splitting field of $x^3-x-1$, denoted by $K$
+in \sref{turn}, since $K$ also occurs as an intermediate field in
+the comparisons below. Its group is $S_3$ by irreducibility and discriminant $-23$. The three corners I use are $\I-\J,\J+\K,-\K-\I$. They sum to zero and have normal $\I+\J-\K$. An even permutation preserves the orientation. Among even permutations only the identity fixes the first corner. Thus one orientation and the image of one named corner detect complete splitting.
+
+In the historical cylinder a prime is present for $p<x\le2p$, with coefficient $(1-\#\{\text{roots modulo }p\})\log p$ \cite[Ch.~5]{Cylinder}. Write $B_0$ for the log mass of unramified primes of even type in a shell and $T_0$ for the part moving that corner. The signed cylinder score is $3T_0-2B_0$. The split mass is $B_0-T_0$. If $P_0$ is the total unramified log mass, the new reading is $P_0-\delta(B_0-T_0)$. The same identities hold after any common scalar reweighting of the primes, including the increment \eqref{eq:Y}. A zero score on a transposition still gives weight one in the new sum.
+
+\subsection{A correction at squares changes the central residue}
+
+In this subsection $g$ represents Frobenius at an unramified $p$. Write $\epsilon,\tau$ for the sign and standard characters. Let $r_i(n)$ count integer pairs of norm $n$ under $Q_0=x^2+xy+6y^2$ and $Q_1=2x^2+xy+3y^2$ for $i=0,1$, respectively. Put $M=r_0+2r_1$ and $D_0=r_0-r_1$.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Type & $(1,\epsilon,\tau)(g)$ & $(1,\epsilon,\tau)(g^2)$
+ & $(M,D_0)(p)$ & $(M,D_0)(p^2)$\\\midrule
+Identity & $(1,1,2)$ & $(1,1,2)$ & $(4,4)$ & $(6,6)$\\
+Transposition & $(1,-1,0)$ & $(1,1,2)$ & $(0,0)$ & $(2,2)$\\
+Three-cycle & $(1,1,-1)$ & $(1,1,-1)$ & $(4,-2)$ & $(6,0)$\\\bottomrule
+\end{tabular}
+\end{center}
+The reduced forms of discriminant $-23$ are $(1,1,6)$ and $(2,\pm1,3)$. The quadratic field has class number three and units $\pm1$. Its cyclic cubic extension $W$ is unramified. Away from 23 this follows from the discriminant. At 23 inertia fixes the simple root and acts nontrivially on the other two, so intersects $A_3$ trivially. Thus $W$ is the Hilbert class field. The principal ideals of norm $n$ number $r_0(n)/2$. Dividing the norm of $2x+(1+\sqrt{-23})y/2$ by two gives the second form, counting either nonprincipal class after division by the two units and conjugation. Hence $M/2$ counts ideals, and $D_0/2$ weights them by a nontrivial class character.
+
+The local denominators for these two series are $1-hu+\epsilon(g)u^2$ with $h=1+\epsilon(g)$ and $h=\tau(g)$ respectively. The second coefficient of the reciprocal is $h^2-\epsilon(g)$. The trace of the square is $h^2-2\epsilon(g)$. Thus
+\[
+ \ind_{g=e}=(M(p)+2D_0(p))/12=r_0(p)/4,\quad
+ \tau(g^2)=D_0(p^2)/2-\epsilon(g).
+\]
+This correction matters in comparing Liu's two Artin papers \cite[(4.3), pp.~19--20 and \S6.2]{L1} and \cite[(13)--(14), p.~28]{LiuA}. At $w_\gamma=1/2+i\gamma$ the residue of the prime-only series $\sum_p\chi(g_p)(\log p)p^{-w}$ is
+\begin{equation}\label{eq:square}
+ -\ord_{w_\gamma}L(w,\chi)
+ -\frac{\ind_{\gamma=0}}{2|G|}\sum_{g\in G}\chi(g^2).
+\end{equation}
+Indeed the full series is the negative logarithmic derivative. Cubes and higher powers are regular near this line. For squares use $\chi(g^2)=\chi_{\mathrm{Sym}^2}(g)-\chi_{\wedge^2}(g)$ and evaluate the corresponding logarithmic derivative at $2w$. Its trivial component has a pole only at $2w=1$, with the displayed factor $1/2$ after changing variables. In $S_3$ the nontrivial factors are a quadratic Hecke function and an induced class character, both regular and nonvanishing on $\Re w=1$. The general calculation uses Brauer induction and the Hecke theorem on that boundary.
+
+All three irreducibles of $S_3$ have square average one. Four of the six elements square to the identity. At zero ordinate the prime-only corrections are therefore $-1/2$ for each irreducible and $-1/3$ for the split indicator. They vanish at nonzero ordinate. A bound on the regular character gives a weighted sum of orders. Liu's short-block hypothesis \cite[(6.1), pp.~23--25 and Prop.~8.4]{L1} enters the separate step establishing positivity on each isotypic subspace. In this $S_3$ example classical induction already gives holomorphy of the nontrivial constituents. The class estimates of Theorem~\ref{thm:class} still allow signed residues at the line. In a general group they do not establish holomorphy there.
+
+\section{The sign and the row length in the sextic field}\label{sec:field}
+
+For $W$ I can determine the sign in Theorem~\ref{thm:drift} and replace the requirement on every late dyadic row by a requirement along an arbitrary sequence of longer rows. I adapt the positive kernels of Sections~\ref{twopair} and~\ref{signedslice} to the accumulated sum, using the two ellipse counts to prove positivity directly. This requires no line hypothesis.
+
+\subsection{Three positive kernels exclude real zeros}
+
+Write $\chi(n)=(n/23)$ and $C(n)=(r_0(n)-r_1(n))/2$. The factorization is
+\[
+ \zeta_W(w)=\zeta(w)L(w,\chi)L(w,C)^2,\qquad
+ L(w,C)=\sum_{n\ge1} C(n)n^{-w}\quad(\Re w>1).
+\]
+Indeed factor over the quadratic base using its two conjugate nontrivial class characters. Their series agree by conjugating ideals. This includes the ramified factor at 23.
+
+For $u_n=\pi n^2e^{2v}$ put
+\begin{align*}
+ k_0(v)&=e^{v/2}\sum_{n\ge1}(4u_n^2-6u_n)e^{-u_n},\\
+ k_1(v)&=2e^{3v/2}\sum_{n\ge1}n\chi(n)e^{-u_n/23},\\
+ k_2(v)&=e^{v/2}\sum_{n\ge1} C(n)\exp(-2\pi n e^v/\sqrt{23}).
+\end{align*}
+All three are even. For $k_0$ apply $\partial_v^2-1/4$ to Jacobi inversion for $e^{v/2}\sum_{n\ge1} e^{-u_n}$, whose defect is a combination of $e^{\pm v/2}$. For $k_1$ the odd theta transformation follows by Poisson summation on the classes modulo 23. In the Fourier convention $e^{-2\pi i x\xi}$, the transform of $x e^{-\pi a x^2}$ is $-i\xi a^{-3/2}e^{-\pi\xi^2/a}$, and the quadratic Gauss sum is $i\sqrt{23}$. Thus the unscaled sum at $v$ equals $e^{-3v}$ times that at $-v$. For $k_2$ use the two ellipse theta sums. If $Q_i$ denotes either form, the matrix of $2Q_i/\sqrt{23}$ has determinant one and is carried to its inverse by a quarter turn of the integer lattice. Poisson summation gives the factor $e^{-v}$ for each full theta sum. Their origins cancel in the difference.
+
+Each kernel is strictly positive. For $v\ge0$ this holds termwise for $k_0$. In $k_1$ the first four signs are positive. At $u=\pi e^{2v}/23$ the remaining absolute tail relative to the first term is bounded by
+\[
+          \int_4^\infty x e^{-u(x^2-1)}\,dx=\frac{e^{-15u}}{2u}<\tfrac12,
+\]
+using monotone decrease there. In $k_2$, $C(1)=1$ and $|C(n)|$ is at most the number of ideals of norm $n$, hence at most the divisor count and at most $n$. With $x=e^{-2\pi e^v/\sqrt{23}}<0.28$, the relative tail is bounded by $(1-x)^{-2}-1<1$.
+
+Use the bilateral transform $\mathcal B k(z)=\int_{\R}e^{-zv}k(v)\,dv$. By evenness one can integrate with the positive sign. For $w=1/2+z$ the transforms are
+\[
+ \frac{w(w-1)}2\pi^{-w/2}\Gamma(w/2)\zeta(w),\qquad
+ (23/\pi)^{(w+1)/2}\Gamma((w+1)/2)L(w,\chi),\qquad
+ \left(\frac{\sqrt{23}}{2\pi}\right)^w\Gamma(w)L(w,C).
+\]
+This follows by substitution for $\Re w>1$ and continuation by double exponential decay. Their positivity on the real axis proves $\zeta_W(w)\ne0$ for $0<w<1$. Thus $m_0=0$ for $W$ and $q_2=2/3$ by the table. In particular, if $\alpha=0$ then
+\begin{equation}\label{eq:w}
+ {\displaystyle
+ S_m=-\frac{64}{35}\left(1-\frac{2\delta}{3}\right)s\log(m+1)+O_{W,s}(1) .}
+\end{equation}
+For $\Q$ the corresponding factor in parentheses is $1-\delta$.
+
+\subsection{One sequence of long rows suffices}\label{sec:rows}
+
+For integers $M\ge3$ let $N_M=\lfloor M(\log M)^{4/s}\rfloor$ and write
+\[
+       V_M^\pm=\frac1{N_M-M+1}\sum_{m=M}^{N_M}(\pm S_m)_+.
+\]
+\begin{theorem}\OrbHeading\label{thm:rows}\ignorespaces
+For $W$ and either sign,
+\[
+  \lim_{M\to\infty}\frac{\log(1+V_M^\pm)}{\log M}=s\alpha .
+\]
+In particular, $\alpha=0$ if and only if there are arbitrarily large starts $M$ with $V_M^+=0$. It even suffices to have $V_M^+\le M^{o(1)}$ along a single unbounded sequence.
+\end{theorem}
+
+\begin{proof}
+The upper bound follows from \eqref{eq:envelope} and settles the case $\alpha=0$. For $\alpha>0$ put
+\[
+ A_+(t)=\sum_{\Re z_\rho>0}\frac{c_\rho}{z_\rho}e^{z_\rho t}.
+\]
+Here the subscript selects the exponents with positive real part. On $t_m\le t<t_{m+1}$, \eqref{eq:sum} and integration give
+\begin{equation}\label{eq:cells}
+ S_m=A_+(t)+O_{W,s}\left((1+t)e^{\max(0,\alpha-1/s)t}\right).
+\end{equation}
+Indeed the quadrature error is $O_{W,s}(\sum_{k\le m} k^{s\alpha-2})$, the last partial cell costs $O_s(m^{s\alpha-1})$, and integrating the modes of nonpositive real part costs $O_W(1+t)$. The series for $A_+$ is real and absolutely convergent.
+
+Let $K=k_0*k_1*k_2$. Its bilateral transform vanishes at every growing exponent. For each such exponent $z_*$ I construct an integrable $H_*$ such that
+\[
+ |H_*|\le C_*K,\qquad
+ \mathcal B H_*(z)=\mathcal B K(z)/(z-z_*)^{\ell_*},
+ \qquad \ell_*=\ord_{z_*}\mathcal B K .
+\]
+For a factor $k$ with $\mathcal B k(z_*)=0$ replace it by
+\[
+ e^{z_*v}\int_{-\infty}^v e^{-z_*u}k(u)\,du
+       =-e^{z_*v}\int_v^\infty e^{-z_*u}k(u)\,du .
+\]
+Differentiation and integration by parts divide its transform by $z-z_*$. Repeat through the multiplicity in each factor. To check domination, each original $k_i$ is comparable at both ends to
+$\exp(a_i|v|-b_i e^{p_i|v|})$, with $b_i>0$ and $(p_0,p_1,p_2)=(2,2,1)$, by its leading term. On the right use the right tail and $e^{p(v+y)}\ge e^{pv}(1+py)$ for $y\ge0$. This bounds the integral after multiplication by $e^{z_*v}$ by a constant times $k_i(v)$ whenever the integrand before weighting is bounded by a constant times $k_i$. Use the left tail on the left and strict positivity on compact sets. This also proves the repeated assertion. Convolution gives the required domination.
+
+Thus $K*A_+=0$, while $H_* * A_+$ contains exactly the $z_*$ term with nonzero coefficient. Consequently for either sign,
+\begin{equation}\label{eq:isol}
+ [K*(\pm A_+)_+](T)=\tfrac12[K*|A_+|](T)\gg_* e^{\Re z_* T}.
+\end{equation}
+There is a constant $c>0$ with $K(v)\ll\exp(-c e^{|v|/2})$. In the convolution at least one argument $v_i$ satisfies $p_i|v_i|\ge |v|/2$ because $\sum_i1/p_i=2$. Reserve half its decay and integrate the remaining factors.
+
+Take $T=s\log M+2\log\log M$ and $R=2\log\log M$. The interval $[T-R,T+R]$ is covered by the cells in the row. Since $|A_+(t)|\ll_W e^{\alpha t}$ for $t\ge0$ and is bounded to the left, the part of \eqref{eq:isol} with $|v|>R$ is $O_{W,s}(e^{(\alpha-c_s)T})$ for some $c_s>0$ independent of $z_*$. This uses $e^{R/2}=\log M\asymp_s T$. Choose $\Re z_*$ arbitrarily close to $\alpha$, above both $\alpha-c_s$ and $\max(0,\alpha-1/s)$. Then \eqref{eq:cells} costs $o(e^{\Re z_* T})$ inside the interval. Since $K$ is bounded and each cell has length at most $s/M$,
+\[
+         e^{\Re z_* T}\ll_{*,s}\frac1M\sum_{m=M}^{N_M}(\pm S_m)_+ .
+\]
+Dividing by the extra power of $\log M$ in the row length does not change the exponent. Let $\Re z_*$ tend to $\alpha$. This proves the limit without requiring a rightmost zero. Equation~\eqref{eq:w} gives the assertion about zero rows.
+\end{proof}
+
+\endgroup
