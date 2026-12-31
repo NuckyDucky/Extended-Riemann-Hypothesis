@@ -1,0 +1,132 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Cheb31.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.one_lt_Cn' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:170:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:170:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'PrimeOrb.Cheb31.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.grid_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.grid_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.modes' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:209:12: error(lean.unknownIdentifier): Unknown constant `Finset.prod_abs`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:230:6: error: Type mismatch: After simplification, term
+  positive_pair n i (-u)
+    (le_of_not_gt fun a =>
+      Mathlib.Tactic.Linarith.lt_irrefl
+        (Eq.mp
+          (congrArg (fun _a => _a < 0)
+            (Mathlib.Tactic.Ring.of_eq
+              (Mathlib.Tactic.Ring.Common.add_congr
+                (Mathlib.Tactic.Ring.Common.sub_congr
+                  (Mathlib.Tactic.Ring.Common.atom_pf u rfl
+                    (Eq.mpr
+                      (id
+                        (congrArg (fun _a => u ^ Nat.rawCast 1 * Nat.rawCast 1 = u ^ Nat.rawCast 1 * _a) (Eq.symm rfl)))
+                      (Eq.refl (u ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                  (Mathlib.Tactic.Ring.cast_zero (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero))
+                  (Mathlib.Tactic.Ring.Common.sub_pf Mathlib.Tactic.Ring.Common.neg_zero
+                    (Mathlib.Tactic.Ring.Common.add_pf_add_zero (u ^ Nat.rawCast 1 * Nat.rawCast 1 + 0))))
+                (Mathlib.Tactic.Ring.Common.sub_congr
+                  (Mathlib.Tactic.Ring.Common.neg_congr
+                    (Mathlib.Tactic.Ring.Common.atom_pf u rfl
+                      (Eq.mpr
+                        (id
+                          (congrArg (fun _a => u ^ Nat.rawCast 1 * Nat.rawCast 1 = u ^ Nat.rawCast 1 * _a)
+                            (Eq.symm rfl)))
+                        (Eq.refl (u ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                    (Mathlib.Tactic.Ring.Common.neg_add
+                      (Mathlib.Tactic.Ring.Common.neg_mul u (Nat.rawCast 1)
+                        (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                          (Mathlib.Meta.NormNum.isInt_neg (Eq.refl Neg.neg)
+                            (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                            (Eq.refl (Int.negOfNat 1)))))
+                      Mathlib.Tactic.Ring.Common.neg_zero))
+                  (Mathlib.Tactic.Ring.cast_zero (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero))
+                  (Mathlib.Tactic.Ring.Common.sub_pf Mathlib.Tactic.Ring.Common.neg_zero
+                    (Mathlib.Tactic.Ring.Common.add_pf_add_zero (u ^ Nat.rawCast 1 * (Int.negOfNat 1).rawCast + 0))))
+                (Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero
+                  (Mathlib.Tactic.Ring.Common.add_overlap_pf_zero u (Nat.rawCast 1)
+                    (Mathlib.Meta.NormNum.IsInt.to_isNat
+                      (Mathlib.Meta.NormNum.isInt_add (Eq.refl HAdd.hAdd)
+                        (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                        (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 1)) (Eq.refl (Int.ofNat 0)))))
+                  (Mathlib.Tactic.Ring.Common.add_pf_zero_add 0)))
+              (Mathlib.Tactic.Ring.cast_zero (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero))))
+          (Mathlib.Tactic.Linarith.add_lt_of_le_of_neg (Mathlib.Tactic.Linarith.sub_nonpos_of_le ha)
+            (Mathlib.Tactic.Linarith.sub_neg_of_lt a))))
+ has type
+  0 < num n i (u + 3) + num n i (-u + 3)
+but is expected to have type
+  0 < num n i (u + 3) + num n i (3 - u)
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:237:19: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑?m.30 < ↑?m.31
+in the target expression
+  P.degree < ↑(n + 1)
+
+n : ℕ
+P : ℝ[X]
+hp : P.degree ≤ ↑n
+⊢ P.degree < ↑(n + 1)
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:243:11: error: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:285:62: error(lean.unknownIdentifier): Unknown constant `Finset.sum_div`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:281:48: error: unsolved goals
+n : ℕ
+hn : 0 < n
+a : ℕ → ℝ
+ha : ∀ (x : ℝ), eval (3 - 4 * cos x) (T ℝ ↑n) = mean n (T ℝ ↑n) + ∑ k ∈ range n, a k * cos ((↑k + 1) * x)
+x : ℝ
+⊢ -((∑ x_1 ∈ range n, a x_1 * cos (↑x_1 * x + x)) * (-1 + Cn n)⁻¹) =
+    ∑ x_1 ∈ range n, -((-1 + Cn n)⁻¹ * a x_1 * cos (x + x * ↑x_1))
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:285:77: warning: This simp argument is unused:
+  sum_neg_distrib
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sub_add_cancel_left, div_mul_eq_mul_div, neg_mul, ← Finset.sum_div]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:311:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.320 / (Cn n - 1) ≤ ?m.319
+in the target expression
+  2 / (mean n (T ℝ ↑n) - 1) ≤ e
+
+n : ℕ
+hn : 0 < n
+P : ℝ[X]
+hp : P.degree ≤ ↑n
+h0 : mean n P = 0
+e : ℝ
+hb : ∀ x ∈ Set.Icc (-1) 1, 1 ≤ eval x P ∧ eval x P ≤ 1 + e
+h1 : mean n 1 = 1
+he : (1 + e / 2) * 1 - e / 2 * mean n (T ℝ ↑n) ≤ 0
+⊢ 2 / (mean n (T ℝ ↑n) - 1) ≤ e
+C:\Users\nucky\ERH-Local\work\orb-lean31\Mixed31\Cheb31.lean:315:34: warning: Variable name `hD` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hD
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'PrimeOrb.Cheb31.positive_pair' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.sign' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.interpolate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.best' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.no_constant' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.optimal' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Cheb31.read' depends on axioms: [propext, Classical.choice, Quot.sound]

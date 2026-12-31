@@ -1,0 +1,182 @@
+{
+  "id": 5312405,
+  "name": "PrimeOrb.Landau.positive_part",
+  "label": "lib-landau31-c6174978a5",
+  "revision": "8ecd7a407ada8af97fc11e9bb91bed39147db6dbbe90a7b8e558780afe66c8cd",
+  "project": "landau31-c6174978a5",
+  "import_group": "main",
+  "graph_sha256": "b27f765280aeecac39071430bdfb8af2620146d7baf748c2d6d5759369acf606",
+  "status": "loaded",
+  "evidence": "direct_environment",
+  "replayed": false,
+  "graph_source": "frozen_direct_full",
+  "scope": "full",
+  "project_scope": null,
+  "upstream_scope": null,
+  "flags": [
+    "graph back edges require interpretation"
+  ],
+  "brief": true,
+  "direct_count": 298,
+  "reached": 48673,
+  "graph_complete": true,
+  "missing_count": 0,
+  "boundary_count": 0,
+  "truncated": false,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axiom_policy": "pass",
+  "disallowed": [],
+  "graph_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "graph_axiom_policy": "pass",
+  "required_status": "found",
+  "forbidden_status": "absent_in_graph",
+  "required_hits": [
+    "PrimeOrb.Landau.across",
+    "PrimeOrb.Landau.signed"
+  ],
+  "forbidden_hits": [],
+  "required_paths": {
+    "PrimeOrb.Landau.across": [
+      "PrimeOrb.Landau.positive_part",
+      "PrimeOrb.Landau.signed",
+      "PrimeOrb.Landau.landau",
+      "PrimeOrb.Landau.lower_boundary",
+      "PrimeOrb.Landau.across"
+    ],
+    "PrimeOrb.Landau.signed": [
+      "PrimeOrb.Landau.positive_part",
+      "PrimeOrb.Landau.signed"
+    ]
+  },
+  "forbidden_paths": {},
+  "premises_count": 0,
+  "back_edges_reported": 30,
+  "target_paths": {
+    "target_count": 5,
+    "traversal_truncated": false,
+    "output_truncated": false,
+    "targets": {
+      "Lean.ofReduceBool": {
+        "in_graph": false,
+        "owner": null,
+        "required": false,
+        "forbidden": true,
+        "reachable": false,
+        "incoming_count": 0,
+        "incoming": [],
+        "circular_count": 0,
+        "traversal_truncated": false,
+        "output_truncated": false
+      },
+      "Lean.trustCompiler": {
+        "in_graph": false,
+        "owner": null,
+        "required": false,
+        "forbidden": true,
+        "reachable": false,
+        "incoming_count": 0,
+        "incoming": [],
+        "circular_count": 0,
+        "traversal_truncated": false,
+        "output_truncated": false
+      },
+      "PrimeOrb.Landau.across": {
+        "in_graph": true,
+        "owner": "OrbLandauSigned31",
+        "required": true,
+        "forbidden": false,
+        "reachable": true,
+        "incoming_count": 1,
+        "incoming": [
+          {
+            "parent": "PrimeOrb.Landau.lower_boundary",
+            "owner": "OrbLandauSigned31",
+            "edge": "value_only",
+            "path": [
+              "PrimeOrb.Landau.positive_part",
+              "PrimeOrb.Landau.signed",
+              "PrimeOrb.Landau.landau",
+              "PrimeOrb.Landau.lower_boundary",
+              "PrimeOrb.Landau.across"
+            ]
+          }
+        ],
+        "circular_count": 0,
+        "traversal_truncated": false,
+        "output_truncated": false
+      },
+      "PrimeOrb.Landau.signed": {
+        "in_graph": true,
+        "owner": "OrbLandauSigned31",
+        "required": true,
+        "forbidden": false,
+        "reachable": true,
+        "incoming_count": 1,
+        "incoming": [
+          {
+            "parent": "PrimeOrb.Landau.positive_part",
+            "owner": "OrbLandauSigned31",
+            "edge": "value_only",
+            "path": [
+              "PrimeOrb.Landau.positive_part",
+              "PrimeOrb.Landau.signed"
+            ]
+          }
+        ],
+        "circular_count": 0,
+        "traversal_truncated": false,
+        "output_truncated": false
+      },
+      "sorryAx": {
+        "in_graph": false,
+        "owner": null,
+        "required": false,
+        "forbidden": true,
+        "reachable": false,
+        "incoming_count": 0,
+        "incoming": [],
+        "circular_count": 0,
+        "traversal_truncated": false,
+        "output_truncated": false
+      }
+    }
+  },
+  "consumer_paths": {
+    "available": true,
+    "type": {
+      "direct_count": 80,
+      "traversal_truncated": false,
+      "output_truncated": true,
+      "required_paths": {},
+      "forbidden_paths": {}
+    },
+    "value_only": {
+      "direct_count": 218,
+      "traversal_truncated": false,
+      "output_truncated": true,
+      "required_paths": {
+        "PrimeOrb.Landau.across": [
+          "PrimeOrb.Landau.positive_part",
+          "PrimeOrb.Landau.signed",
+          "PrimeOrb.Landau.landau",
+          "PrimeOrb.Landau.lower_boundary",
+          "PrimeOrb.Landau.across"
+        ],
+        "PrimeOrb.Landau.signed": [
+          "PrimeOrb.Landau.positive_part",
+          "PrimeOrb.Landau.signed"
+        ]
+      },
+      "forbidden_paths": {}
+    }
+  },
+  "brief_note": "Brief keeps one witness per final edge kind and 8192 bytes of path maps. Use brief=false for more paths. For output limits request fewer targets or increase limit. For walk limits raise max_nodes or depth. Omitted paths do not establish absence."
+}

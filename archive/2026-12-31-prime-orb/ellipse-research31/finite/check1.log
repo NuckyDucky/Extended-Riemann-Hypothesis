@@ -1,0 +1,119 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:26:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:30:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:53:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:66:46: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:68:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:81:46: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:102:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:104:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:123:2: error: No goals to be solved
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:188:6: error: unsolved goals
+case pos
+c D : ℕ
+h : ℤ → ℂ
+hc : 0 < c
+hd : D ≤ limit c
+hp : ∀ i ≤ D, h ↑i = h ↑(i % c)
+s k : ℤ
+n : ℤ := normRow s k
+h0 : 0 ≤ n
+hn : n ≤ ↑D
+he : h (normRow s k) = h ↑(n.toNat % c)
+hn' : n.toNat ≤ D
+hD' : ¬limit c + 1 ≤ D
+hs : s % 2 = 0
+hs' : s % 2 ≠ 1
+⊢ h n = h (max n 0 % ↑c)
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:190:6: error: unsolved goals
+case neg
+c D : ℕ
+h : ℤ → ℂ
+hc : 0 < c
+hd : D ≤ limit c
+hp : ∀ i ≤ D, h ↑i = h ↑(i % c)
+s k : ℤ
+n : ℤ := normRow s k
+h0 : 0 ≤ n
+hn : n ≤ ↑D
+he : h (normRow s k) = h ↑(n.toNat % c)
+hn' : n.toNat ≤ D
+hD' : ¬limit c + 1 ≤ D
+hs : ¬s % 2 = 0
+hs' : s % 2 = 1
+⊢ h n = h (max n 0 % ↑c)
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:189:30: warning: This simp argument is unused:
+  hs'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, index, hs, he, ← show n = normRow s k from rfl, hn, hn', hD']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:189:35: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, index, hs, hs', ← show n = normRow s k from rfl, hn, hn', hD']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:191:26: warning: This simp argument is unused:
+  hs
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, index, hs', he, ← show n = normRow s k from rfl, hn, hn', hD']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:191:35: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, index, hs, hs', ← show n = normRow s k from rfl, hn, hn', hD']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:213:41: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:223:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\finite\Finite31.lean:262:9: error: Function expected at
+  Function.Periodic.sub_int_mul_eq hp ?m.28
+but this term has type
+  h (?m.26 - ↑?m.28 * ↑c) = h ?m.26
+
+Note: Expected a function because this term is being applied to the argument
+  _
+'E31.Short.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Short.one_ok' depends on axioms: [propext]
+'E31.Short.two_ok' depends on axioms: [propext]
+'E31.Short.three_ok' depends on axioms: [propext]
+'E31.Short.many_ok' depends on axioms: [propext]
+'E31.finite_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.finite_rows' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

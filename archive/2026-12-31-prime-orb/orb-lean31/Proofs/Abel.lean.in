@@ -1,0 +1,178 @@
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Tactic.Positivity
+
+noncomputable section
+namespace PrimeOrb.Boundary
+open MeasureTheory Filter Set ProbabilityTheory Asymptotics
+open PrimeOrb.Landau PrimeOrb.BoxPole
+open scoped Topology ENNReal
+
+variable {V : ℝ → ℝ} {b : ℝ} {p r : ℂ} {G : ℂ → ℂ}
+
+def positiveMass (V : ℝ → ℝ) (σ : ℝ) :=
+  ∫ t in Ici (0:ℝ), Real.exp (-σ*t) * max (V t) 0
+
+lemma mass_eq (h : AEMeasurable V half) (σ : ℝ) :
+    mgf delay (part V) σ = positiveMass V σ := by
+  have ht : ∀ᵐ t ∂half, ENNReal.ofReal (max (V t) 0) < ∞ :=
+    Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
+  unfold mgf part
+  rw [integral_withDensity_eq_integral_toReal_smul₀ (density_meas h) ht]
+  unfold positiveMass
+  apply integral_congr_ae
+  filter_upwards with t
+  simp only [delay,smul_eq_mul, ENNReal.toReal_ofReal (le_max_right _ (0:ℝ)),
+    mul_neg,mul_comm]
+
+/-- The right side depends only on the real part of the argument. -/
+theorem comparison (hv : AEMeasurable V half)
+    (pos : Right delay (part V) b) (neg : Right delay (part (-V)) b)
+    (z : ℂ) (hz : b < z.re) :
+    ‖laplace V z‖ ≤ 2*positiveMass V z.re - (laplace V (z.re:ℂ)).re := by
+  have lhs := split_transform (z:=z) hv (pos.inside hz) (neg.inside hz)
+  have rhs := split_transform (z:=(z.re:ℂ)) hv (pos.inside hz) (neg.inside hz)
+  rw [lhs, rhs, Pi.sub_apply, Pi.sub_apply, Complex.sub_re, re_complexMGF_ofReal,
+    re_complexMGF_ofReal, ← mass_eq hv]
+  refine (norm_sub_le _ _).trans ?_
+  have hh : ‖complexMGF delay (part V) z‖ ≤ mgf delay (part V) z.re := norm_complexMGF_le_mgf
+  have hh' : ‖complexMGF delay (part (-V)) z‖ ≤ mgf delay (part (-V)) z.re := norm_complexMGF_le_mgf
+  linarith
+
+/-- On a horizontal approach we only need equality of punctured germs
+in the open half-plane. This avoids assigning a value at a pole. -/
+lemma horizontal (h : Simple G p r)
+    (ha : AnalyticOnNhd ℂ (laplace V) {z | p.re < z.re})
+    (he : ∀ z : ℂ, p.re < z.re → G =ᶠ[𝓝[≠] z] laplace V) :
+    Tendsto (fun u : ℝ => (u:ℂ)*laplace V (p+u)) (𝓝[>] 0) (𝓝 r) := by
+  have go : Tendsto (fun u : ℝ => p+u) (𝓝[>] 0) (𝓝[≠] p) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    constructor
+    · simpa using ((Complex.continuous_ofReal.continuousAt (x:=(0:ℝ))).tendsto.const_add p).mono_left
+        (nhdsWithin_le_nhds (s:=Ioi 0))
+    · filter_upwards [self_mem_nhdsWithin] with u hu
+      have up : 0 < u := hu
+      simp [up.ne']
+  refine (h.lim.comp go).congr' ?_
+  filter_upwards [go.eventually h.mer.eventually_analyticAt, self_mem_nhdsWithin] with u hu hu'
+  have hz : p.re < (p+u).re := by simpa using (show 0 < u from hu')
+  have eq : G (p+u) = laplace V (p+u) :=
+    tendsto_nhds_unique_of_eventuallyEq
+      (hu.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+      ((ha _ hz).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) (he _ hz)
+  simp only [Function.comp_apply,add_sub_cancel_left,eq]
+
+/-- A vanishing Abel mean of the positive part annihilates every residue
+on the boundary. Only the residue on the real axis needs a sign. -/
+theorem abel (hv : AEMeasurable V half)
+    (pos : Right delay (part V) b) (neg : Right delay (part (-V)) b)
+    (ha : AnalyticOnNhd ℂ (laplace V) {z | b < z.re})
+    (he : ∀ z : ℂ, b < z.re → G =ᶠ[𝓝[≠] z] laplace V)
+    (hp : Tendsto (fun u => u * positiveMass V (b+u)) (𝓝[>] 0) (𝓝 0))
+    {a : ℂ} (hra : Simple G (b:ℂ) a) (hs : 0 ≤ a.re)
+    (line : p.re = b) (hr : Simple G p r) : r = 0 := by
+  subst b
+  have lim₁ := (horizontal hr ha he).norm
+  have lim₂ := Complex.continuous_re.continuousAt.tendsto.comp (horizontal hra ha he)
+  have hle : ‖r‖ ≤ 2 * 0 - a.re := by
+    apply le_of_tendsto_of_tendsto lim₁ ((hp.const_mul 2).sub lim₂)
+    filter_upwards [self_mem_nhdsWithin] with u hu
+    have h : 0 < u := hu
+    have m := mul_le_mul_of_nonneg_left
+      (comparison hv pos neg (p+u) (by simpa using h)) h.le
+    simp only [Complex.add_re,Complex.ofReal_re] at m
+    simp only [Function.comp_apply,norm_mul,Complex.norm_real, Real.norm_of_nonneg h.le,
+      Complex.re_ofReal_mul]
+    rw [Complex.ofReal_add] at m
+    linarith
+  exact norm_le_zero_iff.mp (by linarith)
+
+end PrimeOrb.Boundary
+end
+#print axioms PrimeOrb.Boundary.mass_eq
+#print axioms PrimeOrb.Boundary.comparison
+#print axioms PrimeOrb.Boundary.horizontal
+#print axioms PrimeOrb.Boundary.abel
+
+noncomputable section
+namespace PrimeOrb.Boundary
+open MeasureTheory Filter Set ProbabilityTheory Asymptotics
+open PrimeOrb.Landau PrimeOrb.BoxPole
+open scoped Topology
+variable {V : ℝ → ℝ} {b : ℝ}
+
+/-- An initial segment costs u times a fixed integral. The remaining
+tail costs at most ε, with no loss depending on the truncation point. -/
+lemma cap (hv : LocallyIntegrableOn V (Ici 0)) {ε T u : ℝ}
+    (hu : 0 < u) (he : 0 ≤ ε)
+    (hi : IntegrableOn (fun t => Real.exp (-(b+u)*t)*max (V t) 0) (Ici 0))
+    (ht : ∀ t ≥ T, Real.exp (-b*t)*max (V t) 0 ≤ ε) :
+    u * positiveMass V (b+u) ≤
+      u * (∫ t in Icc (0:ℝ) T, Real.exp (-b*t)*max (V t) 0) + ε := by
+  let f := fun t : ℝ => Real.exp (-b*t) * max (V t) 0
+  let g := (Icc (0:ℝ) T).indicator f
+  have hf (t : ℝ) : 0 ≤ f t := mul_nonneg (Real.exp_pos _).le (le_max_right ..)
+  have ig : Integrable g := by
+    apply (integrable_indicator_iff measurableSet_Icc).mpr
+    have hp := hv.integrableOn_compact_subset (show Icc (0:ℝ) T ⊆ Ici 0 from fun _ hx => hx.1) isCompact_Icc
+    exact IntegrableOn.continuousOn_mul (show ContinuousOn
+      (fun t => Real.exp (-b*t)) (Icc (0:ℝ) T) by fun_prop) (Integrable.pos_part hp) isCompact_Icc
+  have ie : IntegrableOn (fun t : ℝ => Real.exp (-u*t)) (Ici 0) :=
+    (integrableOn_Ici_iff_integrableOn_Ioi).mpr (exp_neg_integrableOn_Ioi 0 hu)
+  have cmp : positiveMass V (b+u) ≤
+      ∫ t in Ici (0:ℝ), g t + ε*Real.exp (-u*t) := by
+    apply setIntegral_mono_on hi (ig.integrableOn.add (ie.const_mul ε)) measurableSet_Ici
+    intro t ht'
+    have t0 : 0 ≤ t := ht'
+    have en := (Real.exp_pos (-u*t)).le
+    have step : Real.exp (-(b+u)*t) * max (V t) 0 = f t * Real.exp (-u*t) := by
+      unfold f
+      rw [neg_add,add_mul,Real.exp_add]
+      ring
+    rw [step,Pi.add_apply]
+    rcases le_total T t with ge | le
+    · exact (mul_le_mul_of_nonneg_right (ht t ge) en).trans
+        (le_add_of_nonneg_left (indicator_nonneg (fun i _ => hf i) t))
+    · rw [show g t = f t from indicator_of_mem (show t ∈ Icc (0:ℝ) T from ⟨t0,le⟩) f]
+      exact (mul_le_of_le_one_right (hf t) (Real.exp_le_one_iff.mpr
+        (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hu.le) t0))).trans
+        (le_add_of_nonneg_right (mul_nonneg he en))
+  have first : (∫ t in Ici (0:ℝ), g t) ≤ ∫ t in Icc (0:ℝ) T, f t := by
+    rw [← integral_indicator measurableSet_Icc]
+    exact setIntegral_le_integral ig (Eventually.of_forall (indicator_nonneg (fun i _ => hf i)))
+  rw [integral_add ig.integrableOn (ie.const_mul ε),integral_const_mul,
+    integral_Ici_eq_integral_Ioi (f:=fun t => Real.exp (-u*t)),
+    integral_exp_mul_Ioi (neg_lt_zero.mpr hu)] at cmp
+  have cancel : u * (ε * (-Real.exp (-u*0) / -u)) = ε := by
+    rw [mul_zero,Real.exp_zero]
+    field_simp
+  exact (mul_le_mul_of_nonneg_left cmp hu.le).trans (by
+    rw [mul_add,cancel]
+    exact add_le_add_left (mul_le_mul_of_nonneg_left first hu.le) ε)
+
+theorem mean_zero (hv : LocallyIntegrableOn V (Ici 0))
+    (hi : ∀ σ : ℝ, b < σ → IntegrableOn
+      (fun t => Real.exp (-σ*t)*max (V t) 0) (Ici 0))
+    (little : Tendsto (fun t => Real.exp (-b*t)*max (V t) 0) atTop (𝓝 0)) :
+    Tendsto (fun u : ℝ => u * positiveMass V (b+u)) (𝓝[>] 0) (𝓝 0) := by
+  apply tendsto_order.2
+  constructor
+  · intro a ha
+    filter_upwards [self_mem_nhdsWithin] with u hu
+    exact ha.trans_le (mul_nonneg (show 0 < u from hu).le
+      (integral_nonneg (fun t => mul_nonneg (Real.exp_pos _).le (le_max_right ..))))
+  · intro ε he
+    obtain ⟨T,hT⟩ := eventually_atTop.mp (little.eventually (eventually_lt_nhds (half_pos he)))
+    let m := ∫ t in Icc (0:ℝ) T, Real.exp (-b*t)*max (V t) 0
+    have sm : Tendsto (fun u : ℝ => u*m) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (show Tendsto (fun u : ℝ => u) (𝓝[>] 0) (𝓝 0) from
+        nhdsWithin_le_nhds).mul_const m
+    filter_upwards [self_mem_nhdsWithin, sm.eventually (eventually_lt_nhds (half_pos he))] with u hu h
+    have up : 0 < u := hu
+    have lt : u*m + ε/2 < ε := by linarith
+    exact lt_of_le_of_lt (cap hv up (half_pos he).le (hi (b+u) (by linarith))
+      (fun t ht => (hT t ht).le)) lt
+
+end PrimeOrb.Boundary
+end
+#print axioms PrimeOrb.Boundary.cap
+#print axioms PrimeOrb.Boundary.mean_zero

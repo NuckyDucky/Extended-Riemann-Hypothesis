@@ -1,0 +1,33 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\SignedPlane31\SignedPlane31.lean:29:37: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a + b - c - d ≥ 1
+where
+ a := z (Fin.succ 0)
+ b := z (Fin.succ 0).succ
+ c := z 1
+ d := z 2
+C:\Users\nucky\ERH-Local\work\orb-lean31\SignedPlane31\SignedPlane31.lean:33:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a + b + c ≤ -1
+where
+ a := z 0
+ b := z (Fin.succ 0)
+ c := z (Fin.succ 0).succ
+C:\Users\nucky\ERH-Local\work\orb-lean31\SignedPlane31\SignedPlane31.lean:37:40: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\SignedPlane31\SignedPlane31.lean:37:40: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\SignedPlane31\SignedPlane31.lean:40:55: error: unsolved goals
+g : G
+x y : ℤ
+i : Fin 2
+⊢ -(basisRow ((Equiv.symm g) (row i)) 0 * x) + -(basisRow ((Equiv.symm g) (row i)) 1 * y) =
+    -(basisRow ((Equiv.symm g) (row i)) 1 * y) + -(basisRow ((Equiv.symm g) (row i)) 0 * x)
+C:\Users\nucky\ERH-Local\work\orb-lean31\SignedPlane31\SignedPlane31.lean:56:31: error: Tactic `decide` proved that the proposition
+  ∀ (g : G), fixed g = 0 → (B g = J ∨ B g = 1 - J) ∧ B g ^ 2 - B g + 1 = 0 ∧ B g ^ 3 = -1 ∧ μ g = 1 ∧ turn g = 3
+is false
+exit=1

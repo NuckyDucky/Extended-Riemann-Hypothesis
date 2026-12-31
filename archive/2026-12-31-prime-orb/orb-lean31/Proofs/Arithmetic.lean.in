@@ -1,0 +1,155 @@
+import OrbPlaced31
+import TurnFront
+import OrbSextic
+import RelativeLayer
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Calculus.LogDeriv
+import Mathlib.Tactic.LinearCombination
+import OAI.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
+
+noncomputable section
+namespace PrimeOrb.Sharp31
+open FieldTarget Filter Real AggregateReceiver NumberField MeasureTheory Set
+open FieldTarget.PrimePairs.RelativeSelector
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.BoxPole PrimeOrb.Box26 PrimeOrb.Continuous PrimeOrb.Trimming
+open scoped Classical
+set_option maxHeartbeats 1900000
+set_option maxRecDepth 6200
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+local notation "L23" => Discriminant23GaloisField
+variable {f g : ℂ → ℂ} {c Q J β : ℝ}
+
+def residue (f g : ℂ → ℂ) (s : ℂ) := 6 * AxisLayer.residue Sextic.inc f g s
+
+/-- The prime at 23 has zero turn weight even before any cutoff.
+For every other prime the summand is the prescribed three-cycle term. -/
+theorem exact_weight (p : Nat.Primes) :
+    TurnMean.turn p = if p.val ≠ 23 ∧ Sextic.tag23 p.val = 2 then
+      3*((p.val:ℝ)-1)/(p.val:ℝ)^2 * Real.log p.val else 0 := by
+  by_cases hr : p.val = 23
+  · simp [Ramified31.turn_23 p hr,hr]
+  rw [TurnMean.turn,Sextic.average p hr,ClassRows.turn,dLog]
+  by_cases h : Sextic.tag23 p.val = 2 <;> simp [hr,h]
+  ring
+
+lemma real_sign (hf : IsContinuation L23 f) (hg : IsContinuation F23 g)
+    (x : ℝ) (hx : 1/2 < x) (hu : x < 1) :
+    ∃ t : ℝ, 0 ≤ t ∧ residue f g x = (t:ℂ) := by
+  have h1 : (x:ℂ) ≠ 1 := by exact_mod_cast hu.ne
+  have hn : meromorphicZeta g x ≠ 0 := mt (meromorphicZeta_zero_iff h1).mp
+    (quadratic_nonzero hg hx hu)
+  have h0 : orderPerDegree F23 g x = 0 := by
+    simp [orderPerDegree, WithTop.untop₀_eq_zero, hg.order_ne_top,
+      (hg.meromorphicNFAt x).meromorphicOrderAt_eq_zero_iff, hn]
+  have hpos := order_nonneg hf (show (x:ℂ).re < 1 from hu)
+  have eq : orderPerDegree L23 f x = ((orderPerDegree L23 f x).re:ℂ) := by
+    rw [orderPerDegree,← Complex.ofReal_intCast,← Complex.ofReal_natCast,← Complex.ofReal_div,
+      Complex.ofReal_re]
+  refine ⟨6*((orderPerDegree L23 f x).re/2), by positivity, ?_⟩
+  rw [residue,AxisLayer.residue,h0,sub_zero,Sextic.count]
+  conv_lhs => rw [eq]
+  push_cast
+  ring
+
+/-- The analytic input is used in the sextic normalization 1/6.
+After rescaling the residue at 1 is one. -/
+theorem series (hf : IsContinuation L23 f) (hg : IsContinuation F23 g) :
+    ∃ P : ℂ → ℂ, Series TurnMean.turn P (residue f g) := by
+  have nz : Nonempty (Layer Sextic.inc) := Fintype.card_pos_iff.mp (by
+    rw [Sextic.count]; decide)
+  have ha := AxisLayer.analytic Sextic.inc hf hg nz
+  rw [← Sextic.mean23,discriminant23_galois_field_finrank] at ha
+  obtain ⟨P,reg,ts⟩ := ha.hasResidues
+  refine ⟨fun z => 6*P z, ⟨⟨?_,?_,?_,real_sign hf hg⟩,?_,?_⟩⟩
+  · intro z hz
+    have e := (analyticAt_const (v:=(6:ℂ))).mul (reg z hz)
+    convert e using 1
+    funext u
+    simp only [residue,Pi.mul_apply]
+    ring
+  · rw [residue,ha.boundary 1 (by simp)]
+    norm_num
+  · intro z hz he
+    rw [residue]
+    rcases hz.eq_or_lt with e|lt
+    · rw [ha.boundary z e.symm,ite_eq_right he,mul_zero]
+    · rw [(ts z lt).1,mul_zero]
+  · intro p
+    rw [TurnMean.turn]
+    exact ⟨mul_nonneg (by norm_num) (ha.nonneg p),
+      (mul_le_mul_of_nonneg_left (ha.le p) (by norm_num : (0:ℝ) ≤ 6)).trans_eq (by ring)⟩
+  · intro z hz
+    have h1 : 1 < (1+z).re := by simp; linarith
+    have hs := (ts (1+z) h1).2.mul_left (6:ℂ)
+    rw [← hs.tsum_eq]
+    refine tsum_congr fun p => ?_
+    simp [TurnMean.turn,mul_assoc]
+
+theorem regular (hf : IsContinuation L23 f) (hg : IsContinuation F23 g)
+    {s : ℂ} (hs : s.re < 1) (zero : residue f g s = 0) :
+    0 ≤ meromorphicOrderAt (combined f g) s := by
+  have z1 : s ≠ 1 := by rintro rfl; simp at hs
+  apply (joint_order hf hg z1).mpr
+  have van : AxisLayer.residue Sextic.inc f g s = 0 :=
+    (mul_eq_zero.mp zero).resolve_left (by norm_num)
+  rw [AxisLayer.residue,Sextic.count,orderPerDegree,orderPerDegree,
+    discriminant23QuadraticSubfield_finrank,discriminant23_galois_field_finrank] at van
+  have e : (meromorphicOrderAt (meromorphicZeta f) s).untop₀ =
+      3 * (meromorphicOrderAt (meromorphicZeta g) s).untop₀ := by
+    apply (Int.cast_injective (α := ℂ))
+    push_cast at van ⊢
+    linear_combination 12 * van
+  rw [← remove_one hf z1, ← remove_one hg z1]
+  have e' := congrArg (fun n : ℤ => (n : WithTop ℤ)) e
+  simpa [WithTop.coe_untop₀_of_ne_top (hf.order_ne_top s),
+    WithTop.coe_untop₀_of_ne_top (hg.order_ne_top s)] using e'
+
+/-- Theorem 26.2, first assertion. Quantification over all placements
+precedes the selection of a frequency. -/
+theorem forced_window (hf : IsContinuation L23 f) (hg : IsContinuation F23 g)
+    (hj : 100000 ≤ J) (hc : 0 < c) (hq : 0 < Q) (hr : c^2*J < 2)
+    (hm : Upper TurnMean.turn J c Q) :
+    noPole f g (Placement.beta J c) := by
+  obtain ⟨_,series'⟩ := series hf hg
+  exact fun s hl hu => regular hf hg hu (forced series' hj hc hq hr hm s hl hu)
+
+/-- The second assertion for arbitrary positive integral moment. -/
+theorem dyadic_window (hf : IsContinuation L23 f) (hg : IsContinuation F23 g)
+    (hc : 0 < c) (hb : 1/2 ≤ β) {j : ℕ} (hj : 1 ≤ j) {C k : ℝ}
+    (blocks : ∀ᶠ Z : ℝ in atTop,
+      IntegrableOn (fun x => (max (E TurnMean.turn c (Real.log x)) 0)^j / x) (Ioc Z (2*Z)) ∧
+      (∫ x in Ioc Z (2*Z), (max (E TurnMean.turn c (Real.log x)) 0)^j / x) ≤
+        C * Z^(-(j:ℝ)*(1-β)) * (Real.log Z)^k) :
+    noPole f g β := by
+  obtain ⟨_,series'⟩ := series hf hg
+  exact fun s hl hu => regular hf hg hu (series'.dyadic hc hb hj blocks s hl hu)
+
+/-- Corollary 26.4, implication (i) to (iii), including equality at the
+left edge. This argument requires no trigonometric expansion. -/
+theorem closed_edge (hf : IsContinuation L23 f) (hg : IsContinuation F23 g)
+    (hj : 100000 ≤ J) (hc : 0 < c) (hq : 0 < Q) (hr : c^2*J < 2)
+    (hm : Little TurnMean.turn J c Q) :
+    ∀ s : ℂ, Placement.beta J c ≤ s.re → s.re < 1 →
+      0 ≤ meromorphicOrderAt (combined f g) s := by
+  obtain ⟨_,series'⟩ := series hf hg
+  exact fun s hl hu => regular hf hg hu (edge series' hj hc hq hr hm s hl hu)
+
+/-- Corollary 26.5, implication (i) to (ii). The bound may depend on c. -/
+theorem fixed_J (hf : IsContinuation L23 f) (hg : IsContinuation F23 g)
+    (hj : 100000 ≤ J) (hq : 0 < Q)
+    (hm : ∀ c : ℝ, 0 < c → c^2*J < 2 → Upper TurnMean.turn J c Q) :
+    noPole f g (1/2+50/(2*J+98)) := by
+  obtain ⟨_,series'⟩ := series hf hg
+  exact fun s hl hu => regular hf hg hu (all_widths series' hj hq hm s hl hu)
+end PrimeOrb.Sharp31
+end
+
+#print axioms PrimeOrb.Sharp31.exact_weight
+#print axioms PrimeOrb.Sharp31.real_sign
+#print axioms PrimeOrb.Sharp31.series
+#print axioms PrimeOrb.Sharp31.regular
+#print axioms PrimeOrb.Sharp31.forced_window
+#print axioms PrimeOrb.Sharp31.dyadic_window
+#print axioms PrimeOrb.Sharp31.closed_edge
+#print axioms PrimeOrb.Sharp31.fixed_J

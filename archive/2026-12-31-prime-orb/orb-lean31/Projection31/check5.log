@@ -1,0 +1,37 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\Projection31\Projection31.lean:115:8: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (if _a then 1 else 0) = if (Equiv.swap x y) j = i then 1 else 0
+Error: Application type mismatch: The argument
+  instDecidableEqFin 3 ((Equiv.swap x y) i) j
+has type
+  Decidable ((Equiv.swap x y) i = j)
+but is expected to have type
+  Decidable _a
+in the application
+  @ite ℝ _a (instDecidableEqFin 3 ((Equiv.swap x y) i) j)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+i j x y : Fin 3
+left✝ : x ≠ y
+⊢ (if (Equiv.swap x y) i = j then 1 else 0) = if (Equiv.swap x y) j = i then 1 else 0
+'PrimeOrb.Projection31.energy_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.trace_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.norm_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.cases3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.sum3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.swap_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.matrices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.square_projector' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.flat_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

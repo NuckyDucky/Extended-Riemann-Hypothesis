@@ -1,0 +1,70 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Landau.term_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.term_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.exponential_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.integral_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.Right.germ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.Right.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.right_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.lower_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.landau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.residue_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.positive_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Simple.of_regular_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Simple.regular_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.H_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.H_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.H_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.H_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Data.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Data.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Multiplier.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.transform_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Data.transform_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Data.strip_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.BoxPole.Data.real_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Boundary.mass_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Boundary.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Boundary.horizontal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Boundary.abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Landau31\OrbAbel31.lean:833:46: error: Application type mismatch: The argument
+  Icc_subset_Ici_self
+has type
+  Icc T 0 ⊆ Ici T
+but is expected to have type
+  Icc ?m.209 ?m.210 ⊆ Ici 0
+in the application
+  LocallyIntegrableOn.integrableOn_compact_subset hv Icc_subset_Ici_self
+C:\Users\nucky\ERH-Local\work\orb-lean31\Landau31\OrbAbel31.lean:852:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  g t
+in the target expression
+  f t * Real.exp (-u * t) ≤ (g + fun x => ε * Real.exp (-u * x)) t
+
+case inr
+V : ℝ → ℝ
+b : ℝ
+hv : LocallyIntegrableOn V (Ici 0) ℙ
+ε T u : ℝ
+hu : 0 < u
+he : 0 ≤ ε
+hi : IntegrableOn (fun t => Real.exp (-(b + u) * t) * max (V t) 0) (Ici 0) ℙ
+ht : ∀ t ≥ T, Real.exp (-b * t) * max (V t) 0 ≤ ε
+f : ℝ → ℝ := fun t => Real.exp (-b * t) * max (V t) 0
+g : ℝ → ℝ := (Icc 0 T).indicator f
+hf : ∀ (t : ℝ), 0 ≤ f t
+ig : Integrable g ℙ
+ie : IntegrableOn (fun t => Real.exp (-u * t)) (Ici 0) ℙ
+t : ℝ
+ht' : t ∈ Ici 0
+t0 : 0 ≤ t
+en : 0 ≤ Real.exp (-u * t)
+step : Real.exp (-(b + u) * t) * max (V t) 0 = f t * Real.exp (-u * t)
+le : t ≤ T
+⊢ f t * Real.exp (-u * t) ≤ (g + fun x => ε * Real.exp (-u * x)) t
+'PrimeOrb.Boundary.cap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Boundary.mean_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

@@ -1,0 +1,41 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\Blocks31\Blocks31.lean:36:45: error(lean.invalidField): Invalid field `mono_set`: The environment does not contain `And.mono_set`, so it is not possible to project the field `mono_set` from an expression
+  Integrable.norm hw
+of type
+  AEStronglyMeasurable (fun a => ‖W V σ a‖) (volume.restrict (Icc t (t + d))) ∧
+    HasFiniteIntegral (fun a => ‖W V σ a‖) (volume.restrict (Icc t (t + d)))
+C:\Users\nucky\ERH-Local\work\orb-lean31\Blocks31\Blocks31.lean:54:20: warning: `Real.exp_nat_mul` has been deprecated: Use `Real.exp_natCast_mul` instead
+
+Hint: Replace the deprecated name:
+  exp_natC̲a̲s̲t̲_mul
+C:\Users\nucky\ERH-Local\work\orb-lean31\Blocks31\Blocks31.lean:60:27: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : ℝ) in Ioc t (t + d), 1 + ?m.712 * g a
+in the target expression
+  a * ∫ (a : ℝ) in Ioc t (t + d), ((fun x => 1) + fun x => rexp (-(↑j * b * t)) * g x) a ≤
+    rexp (|σ| * d) * rexp ((b - σ) * t) * (d + B)
+
+case refine_2
+V : ℝ → ℝ
+j : ℕ
+hj : 1 ≤ j
+t d b σ B : ℝ
+hd : 0 < d
+hw : IntegrableOn (W V σ) (Icc t (t + d)) volume
+hi : IntegrableOn (fun u => max (V u) 0 ^ j) (Ioc t (t + d)) volume
+hb : ∫ (u : ℝ) in Ioc t (t + d), max (V u) 0 ^ j ≤ rexp (↑j * b * t) * B
+a : ℝ := rexp (|σ| * d) * rexp ((b - σ) * t)
+ha : 0 < a
+g : ℝ → ℝ := fun u => max (V u) 0 ^ j
+hg : IntegrableOn g (Ioc t (t + d)) volume
+h1 : IntegrableOn (fun x => 1) (Ioc t (t + d)) volume
+⊢ a * ∫ (a : ℝ) in Ioc t (t + d), ((fun x => 1) + fun x => rexp (-(↑j * b * t)) * g x) a ≤
+    rexp (|σ| * d) * rexp ((b - σ) * t) * (d + B)
+C:\Users\nucky\ERH-Local\work\orb-lean31\Blocks31\Blocks31.lean:113:20: warning: `Real.exp_nat_mul` has been deprecated: Use `Real.exp_natCast_mul` instead
+
+Hint: Replace the deprecated name:
+  exp_natC̲a̲s̲t̲_mul
+'PrimeOrb.Block31.compactWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Block31.blockBound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Block31.weighted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

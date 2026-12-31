@@ -1,0 +1,43 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\rows\equality\SharpEquality31.lean:22:8: error: Tactic `split` failed: Specifying multiple targets (hypotheses`h1` and `h2`) is not supported
+
+Hint: Specify a single target to split, or use `split at *` to split the first target that can be automatically split
+C:\Users\nucky\ERH-Local\work\ellipse-research31\rows\equality\SharpEquality31.lean:52:6: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case pos.refine_2
+K : ℕ
+hK : 1 ≤ K
+hU : K ≤ 5
+hn : ↑K ≠ 0
+he : K = 2
+n : ℤ
+⊢ ‖(fun n => if n % 2 = 0 then -1 else 1) n‖ ≤ 1
+C:\Users\nucky\ERH-Local\work\ellipse-research31\rows\equality\SharpEquality31.lean:53:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ n ∈ Icc 1 K, (↑(reps A ↑n) - ↑(reps B ↑n)) / 2 * ?m.141 ↑n
+in the target expression
+  ‖∑ n ∈ Icc 1 K, (↑(reps A ↑n) - ↑(reps B ↑n)) / 2 * (fun n => if n % 2 = 0 then -1 else 1) ↑n‖ = ↑2 * 1
+
+case pos.refine_3
+K : ℕ
+hK : 1 ≤ K
+hU : K ≤ 5
+hn : ↑K ≠ 0
+he : K = 2
+⊢ ‖∑ n ∈ Icc 1 K, (↑(reps A ↑n) - ↑(reps B ↑n)) / 2 * (fun n => if n % 2 = 0 then -1 else 1) ↑n‖ = ↑2 * 1
+C:\Users\nucky\ERH-Local\work\ellipse-research31\rows\equality\SharpEquality31.lean:56:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ n ∈ Icc 1 K, (↑(reps A ↑n) - ↑(reps B ↑n)) / 2 * ?m.164 ↑n
+in the target expression
+  ‖∑ n ∈ Icc 1 K, (↑(reps A ↑n) - ↑(reps B ↑n)) / 2 * (fun x => 1) ↑n‖ = ↑1 * 1
+
+case neg
+K : ℕ
+hK : 1 ≤ K
+hU : K ≤ 5
+hn : ↑K ≠ 0
+he : ¬K = 2
+⊢ ‖∑ n ∈ Icc 1 K, (↑(reps A ↑n) - ↑(reps B ↑n)) / 2 * (fun x => 1) ↑n‖ = ↑1 * 1
+'E31.prefix_five' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.sharp_at_start' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

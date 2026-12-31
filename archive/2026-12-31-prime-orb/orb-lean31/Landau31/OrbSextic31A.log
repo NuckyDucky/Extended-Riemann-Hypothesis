@@ -1,0 +1,52 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Continuous.quadratic_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.quadratic_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Ramified31.even_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Ramified31.even_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Ramified31.empty_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Ramified31.weight_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Ramified31.turn_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.remove_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.joint_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Continuous.no_pole_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Landau31\OrbSextic31.lean:238:54: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Landau31\OrbSextic31.lean:238:54: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Landau31\OrbSextic31.lean:269:2: error: unsolved goals
+case e'_9
+f g : ℂ → ℂ
+hf : IsContinuation L23 f
+hg : IsContinuation (↥discriminant23QuadraticSubfield) g
+nz : Nonempty (Layer Sextic.inc)
+ha : PrimeAnalytic (derivedAverage L23) (AxisLayer.residue Sextic.inc f g) 6
+P : ℂ → ℂ
+reg : ∀ (z : ℂ), 1 / 2 < z.re → AnalyticAt ℂ (fun s => P s - AxisLayer.residue Sextic.inc f g z / (s - z)) z
+ts :
+  ∀ (z : ℂ),
+    1 < z.re →
+      AxisLayer.residue Sextic.inc f g z = 0 ∧
+        HasSum (fun p => (fun p => ↑(derivedAverage L23 p)) p * Complex.exp ((1 - z) * ↑(log ↑↑p))) (P z)
+z : ℂ
+hz : 1 / 2 < z.re
+e : AnalyticAt ℂ ((fun x => 6) * fun s => P s - AxisLayer.residue Sextic.inc f g z / (s - z)) z
+u : ℂ
+⊢ P u * 6 - AxisLayer.residue Sextic.inc f g z * (u - z)⁻¹ * 6 =
+    ((fun x => 6) * fun s => -(AxisLayer.residue Sextic.inc f g z * (-z + s)⁻¹) + P s) u
+'PrimeOrb.Sharp31.exact_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.real_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.series' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.forced_window' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.dyadic_window' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.closed_edge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Sharp31.fixed_J' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

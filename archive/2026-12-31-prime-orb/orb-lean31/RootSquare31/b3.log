@@ -1,0 +1,95 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:12:0: warning: automatically included section variable(s) unused in theorem `PrimeOrb.RootSquare.deg`:
+  [Fintype K]
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype K] [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:33:0: warning: automatically included section variable(s) unused in theorem `PrimeOrb.RootSquare.quad`:
+  [Fintype K]
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype K] [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:70:69: error: unsolved goals
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : Fintype K
+inst✝ : DecidableEq K
+hz : 23 = 0
+hn : 10 ≠ 3
+x : K
+he : x ^ 3 - x - 1 = (x - 10) ^ 2 * (x - 3)
+⊢ x ^ 3 - x = 1 ↔ x = 10 ∨ x = 3
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:73:58: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, true_and, mul_eq_zero, pow_eq_zero_iff (by decide : 2 ≠ 0),
+    sub_eq_zero, Finset.mem_insert, Finset.mem_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:73:61: warning: This simp argument is unused:
+  mul_eq_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, true_and, he, pow_eq_zero_iff (by decide : 2 ≠ 0), sub_eq_zero,
+    Finset.mem_insert, Finset.mem_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:73:73: warning: This simp argument is unused:
+  pow_eq_zero_iff (by decide : 2 ≠ 0)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, true_and, he, mul_eq_zero, sub_eq_zero, Finset.mem_insert,
+    Finset.mem_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:89:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:123:6: error: Expected type must not contain free variables
+  23 = 0
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:124:4: error: Type mismatch: After simplification, term
+  congrArg (⇑i) e
+ has type
+  Eq.{1} 23 0
+but is expected to have type
+  Eq.{u_2 + 1} 23 0
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:126:19: error: overloaded, errors 
+  Function expected at
+    _root_.map_ne_zero i
+  but this term has type
+    i ?m.121 ≠ 0 ↔ ?m.121 ≠ 0
+  
+  Note: Expected a function because this term is being applied to the argument
+    (char_ne p hp)
+  
+  126:31 Application type mismatch: The argument
+    i
+  has type
+    ZMod p →+* K
+  of sort `Type u_2` but is expected to have type
+    ?m.119 ≠ 0
+  of sort `Prop` in the application
+    Polynomial.map_ne_zero i
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:116:8: error: (kernel) unknown constant 'PrimeOrb.RootSquare.quadratic_split'
+'PrimeOrb.RootSquare.count_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.RootSquare.count23' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.RootSquare.count_ne_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.RootSquare.square_count' depends on axioms: [propext, Classical.choice, Quot.sound, square_count]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:61
+Line |
+  61 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

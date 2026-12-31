@@ -1,0 +1,135 @@
+import TurnCells
+import OrbSextic
+import Discriminant23CutoffAudit
+
+noncomputable section
+namespace PrimeOrb.Fourth31
+open FieldTarget FieldTarget.PrimePairs FieldTarget.PrimePairs.RelativeSelector
+open AggregateReceiver IntermediateField PrimeHorn PrimeHorn.CylinderAudit NumberField
+open SuperZetaResearch.Discriminant23SplitMass SuperZetaResearch.LiuComparison
+open OAI.NumberTheory.ExtendedRiemannHypothesis OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
+open Real Finset
+open scoped Classical
+attribute [local instance 3000] instDecidableEqFin ZMod.decidableEq
+open private discriminant23_not_dvd_discr from Discriminant23CubicRootTrace
+open private cubicRootCount_eq_filter from Discriminant23CutoffAudit
+local notation "F23" => (discriminant23QuadraticSubfield : Type)
+local notation "L23" => Discriminant23GaloisField
+local notation "R" => discriminant23CubicRootCount
+set_option maxHeartbeats 2200000
+set_option maxRecDepth 8100
+
+/-- A single signed mark and a turn coefficient, with no exceptional clause. -/
+def mark (n : ℕ) : ℝ := 1 - (R n : ℝ)
+def poly (m : ℝ) : ℝ := (m+2)*m^2
+def turns (n : ℕ) : ℝ := poly (mark n)
+def weight (p : Nat.Primes) : ℝ := turns p.val * dLog p
+def atom : ℝ := 22 * Real.log 23 / 529
+def prime23 : Nat.Primes := ⟨23,by decide⟩
+
+theorem root_count (p : ℕ) [Fact p.Prime] : R p = RootSquare.count (ZMod p) := by
+  rw [cubicRootCount_eq_filter (Fact.out : p.Prime),RootSquare.count]
+
+theorem count_23 : R 23 = 2 := by
+  let : Fact (Nat.Prime 23) := ⟨by decide⟩
+  rw [root_count,RootSquare.count23]
+
+theorem rows (p : ℕ) (hp : p.Prime) (h23 : p ≠ 23) :
+    (R p = 3 ∧ Sextic.tag23 p = 0) ∨ (R p = 1 ∧ Sextic.tag23 p = 1) ∨
+    (R p = 0 ∧ Sextic.tag23 p = 2) := by
+  let : Algebra.IsQuadraticExtension ℚ F23 := ⟨discriminant23QuadraticSubfield_finrank⟩
+  have hd := discriminant23_not_dvd_discr hp h23
+  have tower := rationalPrimeSplitsCompletely_of_tower F23 L23 hp hd.1 hd.2
+  have h := discriminant23CubicRootCount_eq_split_indicators hp h23
+  by_cases hk : rationalPrimeSplitsCompletely L23 p
+  · have hs := tower hk
+    norm_num [hk,hs] at h
+    exact Or.inl ⟨by exact_mod_cast h, by simp [Sextic.tag23,hk]⟩
+  by_cases hs : rationalPrimeSplitsCompletely F23 p
+  · norm_num [hk,hs] at h
+    exact Or.inr (Or.inr ⟨by exact_mod_cast h, by simp [Sextic.tag23,hk,hs]⟩)
+  · norm_num [hk,hs] at h
+    exact Or.inr (Or.inl ⟨by exact_mod_cast h, by simp [Sextic.tag23,hk,hs]⟩)
+
+theorem distinguish (p : ℕ) (hp : p.Prime) :
+    (R p = 2 ↔ p = 23) ∧ (mark p = -1 ↔ p = 23) ∧ (turns p = 1 ↔ p = 23) := by
+  by_cases h : p = 23
+  · norm_num [h,turns,poly,mark,count_23]
+  rcases rows p hp h with ⟨a,_⟩|⟨a,_⟩|⟨a,_⟩ <;> norm_num [h,turns,poly,mark,a]
+
+/-- The extension is the deficit of distinct roots in the quadratic extension. -/
+theorem square (p : ℕ) [Fact p.Prime] :
+    turns p = 3 - (RootSquare.N p : ℝ) := by
+  rw [RootSquare.N_eq,← root_count]
+  by_cases h : p = 23
+  · norm_num [h,turns,poly,mark,count_23]
+  rcases rows p Fact.out h with ⟨a,_⟩|⟨a,_⟩|⟨a,_⟩ <;> norm_num [h,turns,poly,mark,a]
+
+theorem exceptional : mark 23 = -1 ∧ turns 23 = 1 ∧ weight prime23 = atom := by
+  norm_num [weight,prime23,turns,poly,mark,count_23,dLog,atom]
+  ring
+
+theorem increase : 0 < atom := by
+  have h := Real.log_pos (show (1:ℝ)<23 by norm_num)
+  unfold atom
+  positivity
+
+theorem compare (p : Nat.Primes) : weight p = TurnMean.turn p +
+    if p = prime23 then atom else 0 := by
+  by_cases hp : p.val = 23
+  · have ep : p = prime23 := Subtype.ext hp
+    rw [Ramified31.turn_23 _ hp,ep,ite_eq_left rfl,zero_add,exceptional.2.2]
+  have hne : p ≠ prime23 := fun e => hp (congrArg Subtype.val e)
+  rw [ite_eq_right hne,add_zero,TurnMean.turn,Sextic.average _ hp,weight,turns,poly,mark]
+  rcases rows p.val p.property hp with ⟨hr,ht⟩|⟨hr,ht⟩|⟨hr,ht⟩ <;>
+    norm_num [hr,ht,ClassRows.turn]
+  ring
+
+theorem finite_sum (S : Finset Nat.Primes) :
+    ∑ p ∈ S, weight p = (∑ p ∈ S, TurnMean.turn p) + if prime23 ∈ S then atom else 0 := by
+  simp only [compare,Finset.sum_add_distrib,Finset.sum_ite_eq']
+
+theorem price_core {q : ℕ} {P : ScaleParams} (s : Scale q P) (u : ℝ) (hu : u ∈ s.H.carrier) :
+    ∑ p ∈ s.core.primes (u/s.X), weight p = Paper.turnMass s u := by
+  have no : prime23 ∉ s.core.primes (u/s.X) := fun hm => Paper.not_ramified hu hm rfl
+  rw [finite_sum,ite_eq_right no,add_zero,Paper.turn_band s u hu,Band.weight,Finset.mul_sum]
+  rfl
+
+def pulse (k : ℕ) : ℝ := if 23 ≤ k ∧ k < 46 then log 23 else 0
+def net (k : ℕ) : ℝ := Paper.cellNet k - pulse k
+
+theorem pulse_jump (p : Nat.Primes) :
+    pulse p.val - pulse (p.val-1) = if p.val = 23 then log 23 else 0 := by
+  have h46 : p.val ≠ 46 := fun e => (by decide : ¬Nat.Prime 46) (e ▸ p.property)
+  unfold pulse
+  split_ifs <;> first | omega | ring
+
+theorem cell (p : Nat.Primes) :
+    net p.val - net (p.val-1) = mark p.val * log p.val := by
+  rw [net,net,sub_sub_sub_comm,Paper.cellJump,pulse_jump,
+    ← signedPrimeCoefficient_mul_log (fun _ hp => chooseSexticPlaces hp)]
+  by_cases hp : p.val = 23
+  · norm_num [signedPrimeCoefficient,hp,mark,count_23]
+  rw [ite_eq_right hp,sub_zero,Sextic.signed _ p.property hp]
+  rcases rows p.val p.property hp with ⟨hr,ht⟩|⟨hr,ht⟩|⟨hr,ht⟩ <;>
+    norm_num [hr,ht,ClassRows.std,mark]
+
+theorem recover (p : Nat.Primes) : weight p =
+    poly ((net p.val - net (p.val-1))/log p.val) * dLog p := by
+  have hl := Real.log_pos (show 1 < (p.val:ℝ) by exact_mod_cast p.property.one_lt)
+  rw [cell,mul_div_cancel_right₀ _ hl.ne']
+  rfl
+
+#print axioms root_count
+#print axioms rows
+#print axioms distinguish
+#print axioms square
+#print axioms exceptional
+#print axioms increase
+#print axioms compare
+#print axioms finite_sum
+#print axioms price_core
+#print axioms cell
+#print axioms recover
+end PrimeOrb.Fourth31
+end

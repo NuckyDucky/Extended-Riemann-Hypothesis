@@ -1,0 +1,29 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\review-session\gain\Gain31.lean:23:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a ^ ∑ i ∈ ?s, ?f i
+in the target expression
+  (∏ i, d ^ ↑i) ^ 2 = d ^ (r * (r - 1))
+
+f : ℕ → ℂ
+c d : ℂ
+r N : ℕ
+M : Matrix (Fin r) (Fin r) ℂ := Matrix.of fun i j => f (N + ↑j + ↑i)
+v : Fin r → ℂ := fun i => d ^ ↑i
+w : Fin r → ℂ := fun i => c * d ^ N * v i
+A : Matrix (Fin r) (Fin r) ℂ := Matrix.of fun i j => v j * M i j
+h : block (drift f c d) r N = (Matrix.of fun i j => w i * A i j).det
+⊢ (∏ i, d ^ ↑i) ^ 2 = d ^ (r * (r - 1))
+C:\Users\nucky\ERH-Local\work\ellipse-research31\review-session\gain\Gain31.lean:48:2: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'SuperZeta.UnitGrid31.block_drift' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.block_step_drift' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.ratio_drift' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.ratio_gain' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.block_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.block_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.block_scale_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.ratio_four' depends on axioms: [propext, Classical.choice, Quot.sound]

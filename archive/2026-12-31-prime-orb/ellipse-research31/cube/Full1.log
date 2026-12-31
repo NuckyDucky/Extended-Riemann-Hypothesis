@@ -1,0 +1,51 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\Cube31.lean:37:17: error: Type mismatch
+  fun x hp => prime_types hp
+has type
+  ∀ (x : Nat.Prime p✝),
+    Nat.Prime (?m.11 x) →
+      (coeff false) (?m.11 x) = (coeff true) (?m.11 x) ∧
+          ((coeff false) (?m.11 x) = 0 ∨ (coeff false) (?m.11 x) = 1 ∨ (coeff false) (?m.11 x) = 2) ∨
+        (coeff false) (?m.11 x) = 2 ∧ (coeff true) (?m.11 x) = -1
+but is expected to have type
+  Nat.Prime p✝ →
+    (coeff false) p✝ = (coeff true) p✝ ∧ ((coeff false) p✝ = 0 ∨ (coeff false) p✝ = 1 ∨ (coeff false) p✝ = 2) ∨
+      (coeff false) p✝ = 2 ∧ (coeff true) p✝ = -1
+the following variables have been introduced by the implicit lambda feature
+  p✝ : ℕ
+you can disable implicit lambdas using `@` or writing a lambda expression with `{}` or `[]` binder annotations.
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\Cube31.lean:40:0: error: Not a definitional equality: the left-hand side
+  u n
+is not definitionally equal to the right-hand side
+  |(invCoeff true) n|
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\Cube31.lean:40:53: error: Type mismatch
+  rfl
+has type
+  ?m.8 = ?m.8
+but is expected to have type
+  u n = |(invCoeff true) n|
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\Cube31.lean:42:48: error: Type mismatch
+  CubeData.u_mass ellipseCube n
+has type
+  ellipseCube.u n ≤ (ellipseCube.coeff false) n
+but is expected to have type
+  u n ≤ (coeff false) n
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\Cube31.lean:43:51: error: Type mismatch
+  CubeData.mass_nonneg ellipseCube n
+has type
+  0 ≤ (ellipseCube.coeff false) n
+but is expected to have type
+  0 ≤ (coeff false) n
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\Cube31.lean:46:62: error: Type mismatch
+  CubeData.cube ellipseCube n
+has type
+  (ellipseCube.u * ellipseCube.u * ellipseCube.u) n ≤
+    (ellipseCube.coeff false * ellipseCube.coeff false * ellipseCube.coeff true) n
+but is expected to have type
+  (u * u * u) n ≤ (coeff false * coeff false * coeff true) n
+'E31.prime_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.ellipseCube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.mass_nonneg' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.u_mass' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

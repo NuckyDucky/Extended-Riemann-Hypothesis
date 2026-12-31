@@ -1,0 +1,87 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:19:0: warning: automatically included section variable(s) unused in theorem `PrimeOrb.InertChar31.conjugate`:
+  [Fact (Nat.Prime p)]
+  [CharP K p]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fact (Nat.Prime p)] [CharP K p] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:35:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidableEq K
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:44:2: error: unsolved goals
+case pos
+p : ℕ
+inst✝³ : Fact (Nat.Prime p)
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : CharP K p
+inst✝ : Fintype K
+hp : p ≠ 2
+hK : Fintype.card K = p ^ 2
+x : K
+y : ZMod p
+f : ZMod p →+* K := ZMod.castHom ⋯ K
+hn : x ^ (p + 1) = f y
+hodd : p % 2 = 1
+he : p ^ 2 / 2 = (p + 1) * (p / 2)
+hx : x = 0
+hy : y = 0
+⊢ sorry () = 0
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:49:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidableEq K
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:35:52: error: unsolved goals
+case neg
+p : ℕ
+inst✝³ : Fact (Nat.Prime p)
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : CharP K p
+inst✝ : Fintype K
+hp : p ≠ 2
+hK : Fintype.card K = p ^ 2
+x : K
+y : ZMod p
+f : ZMod p →+* K := ZMod.castHom ⋯ K
+hn : x ^ (p + 1) = f y
+hodd : p % 2 = 1
+he : p ^ 2 / 2 = (p + 1) * (p / 2)
+hx : ¬x = 0
+hy : y ≠ 0
+h₁ : ringChar K ≠ 2
+h₂ : ringChar (ZMod p) ≠ 2
+⊢ sorry = (quadraticChar (ZMod p)) y
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:45:10: warning: This simp argument is unused:
+  hx
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hy]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:57:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidableEq K
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean31\InertChar31\InertChar31.lean:69:4: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidableEq L
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+'PrimeOrb.InertChar31.int_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.InertChar31.conjugate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.InertChar31.norm_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.InertChar31.via_norm' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.InertChar31.inert' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.InertChar31.norm23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.InertChar31.sign23' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:61
+Line |
+  61 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

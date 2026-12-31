@@ -1,0 +1,85 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:21:2: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:63:40: error(lean.unknownIdentifier): Unknown identifier `sum_div`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:60:83: error: unsolved goals
+f g : ArithmeticFunction ℝ
+Y : ℕ
+h : ∀ n ∈ Icc 1 Y, {p ∈ Icc 1 Y ×ˢ Icc 1 Y | p.1 * p.2 = n} = n.divisorsAntidiagonal
+F : ℕ × ℕ → ℝ := fun p => f p.1 / ↑p.1 * (g p.2 / ↑p.2)
+n : ℕ
+hn : n ∈ Icc 1 Y
+⊢ (∑ x ∈ n.divisorsAntidiagonal, f x.1 * g x.2) / ↑n = ∑ p ∈ Icc 1 Y ×ˢ Icc 1 Y with p.1 * p.2 = n, F p
+'E31.Box.H_mul' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Box.cube_box' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:143:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:143:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:194:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:194:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'E31.Box.H_ones_sq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Box.explicit_cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:243:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑?m * ↑?n
+in the target expression
+  ↑(b d * a (n / d ^ 2)) * h ↑n = ↑(b d) * (↑(a (n / d ^ 2)) * h (↑d ^ 2 * (↑n / ↑d ^ 2)))
+
+case refine_4
+b a : ArithmeticFunction ℝ
+h : ℤ → ℂ
+Y D : ℕ
+hD : Y < (D + 1) ^ 2
+F : ℕ × ℕ → ℂ := fun p => ↑(b p.1) * (↑(a p.2) * h (↑(p.1 ^ 2) * ↑p.2))
+n : ℕ
+hn : n ∈ Icc 1 Y
+hn1 : 1 ≤ n
+hnY : n ≤ Y
+d : ℕ
+hd : d ∈ {d ∈ Icc 1 n | d ^ 2 ∣ n}
+hdvd : d ^ 2 ∣ n
+⊢ ↑(b d * a (n / d ^ 2)) * h ↑n = ↑(b d) * (↑(a (n / d ^ 2)) * h (↑d ^ 2 * (↑n / ↑d ^ 2)))
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:250:44: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:254:56: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:255:4: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:261:8: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+h : ℤ → ℂ
+c : ℕ
+hh : sorry
+d : ℕ
+he : d * (c / c.gcd d) = d / c.gcd d * c
+⊢ sorry
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:269:10: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:271:56: error: unsolved goals
+a b : ArithmeticFunction ℝ
+hper : PeriodicBound a
+c Y D : ℕ
+hc : 0 < c
+hlo : D ^ 2 ≤ Y
+hhi : Y < (D + 1) ^ 2
+h : ℤ → ℂ
+hh : sorry
+hnorm : ∀ (k : ℤ), ‖h k‖ ≤ 1
+d : ℕ
+hd : d ∈ Icc 1 D
+hd1 : 1 ≤ d
+hdD : d ≤ D
+hd2 : 1 ≤ d ^ 2
+hq : 1 ≤ Y / d ^ 2
+hg : 0 < c.gcd (d ^ 2)
+hshort : 0 < c / c.gcd (d ^ 2)
+hsqrt : √↑(Y / d ^ 2) ≤ √↑Y / ↑d
+⊢ |b d| * ‖W (⇑a) (fun k => h (↑(d ^ 2) * k)) (Y / d ^ 2)‖ ≤ ↑c * √↑Y * (|b d| / (↑d * ↑(c.gcd (d ^ 2))))
+'E31.Box.W_q_reduced' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:303:10: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+'E31.Box.W_q_cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

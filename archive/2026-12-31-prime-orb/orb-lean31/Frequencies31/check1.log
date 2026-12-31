@@ -1,0 +1,59 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:19:10: warning: This simp argument is unused:
+  setIntegral_const
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [J, Real.volume_real_Ioc_of_le]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:19:28: warning: This simp argument is unused:
+  Real.volume_real_Ioc_of_le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [J, setIntegral_const]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:25:4: error: Type mismatch: After simplification, term
+  tendsto_const_nhds
+ has type
+  True
+but is expected to have type
+  volume.real J = 1
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:26:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:59:61: error: unsolved goals
+ι : Type u_1
+inst✝ : Countable ι
+a : ι → ℂ
+γ : ι → ℝ
+U : ℝ → ℝ
+ha : Summable fun i => ‖a i‖
+hu : ∀ (t : ℝ), ↑(U t) = ∑' (i : ι), a i * wave (γ i) t
+r : ℝ
+F : ℝ → ι → ℝ → ℂ := fun T i x => a i * wave (γ i - r) (T * x)
+hi : ∀ (T : ℝ) (i : ι), IntegrableOn (F T i) J volume
+T : ℝ
+i : ι
+⊢ volume.real J * ‖a i‖ = ‖a i‖
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:60:12: warning: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [F, unit]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Frequencies31\Frequencies31.lean:60:21: warning: This simp argument is unused:
+  unit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [F, norm_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'PrimeOrb.Frequencies31.modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Frequencies31.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Frequencies31.kernel' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Frequencies31.extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

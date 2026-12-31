@@ -1,0 +1,29 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\AngularPaint31\AngularPaint31.lean:28:72: error: No goals to be solved
+C:\Users\nucky\ERH-Local\work\orb-lean31\AngularPaint31\AngularPaint31.lean:52:47: error: unsolved goals
+N : ℕ
+hN : 0 < N
+z : ℂ
+d : ℝ := 2 * π / ↑N
+r : ℤ := round (z.arg / d)
+y : ℝ := z.arg - ↑r * d
+he : root N ^ pick N z * z = ↑‖z‖ * cexp (↑y * I)
+h : |y| ≤ π / ↑N
+h₁ : 1 ≤ ↑N
+hp : π / ↑N ≤ π
+hc : Real.cos (π / ↑N) ≤ Real.cos y
+⊢ (cos ↑y).re = Real.cos y
+C:\Users\nucky\ERH-Local\work\orb-lean31\AngularPaint31\AngularPaint31.lean:32:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean31\AngularPaint31\AngularPaint31.lean:57:8: error: (kernel) unknown constant 'PrimeOrb.AngularPaint31.projection'
+C:\Users\nucky\ERH-Local\work\orb-lean31\AngularPaint31\AngularPaint31.lean:97:2: error: Type mismatch: After simplification, term
+  squared 6 (of_decide_eq_true (id (Eq.refl true))) v s c hc
+ has type
+  (√3 / 2) ^ 2 * (∑ i ∈ s, c i * ‖v i‖) ^ 2 ≤ ‖∑ x ∈ s, ↑(c x) * (j ^ pick 6 (v x) * v x)‖ ^ 2
+but is expected to have type
+  3 / 4 * (∑ i ∈ s, c i * ‖v i‖) ^ 2 ≤ ‖∑ x ∈ s, ↑(c x) * (j ^ pick 6 (v x) * v x)‖ ^ 2
+exit=1

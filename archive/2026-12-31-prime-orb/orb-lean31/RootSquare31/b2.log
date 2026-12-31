@@ -1,0 +1,88 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:12:0: warning: automatically included section variable(s) unused in theorem `PrimeOrb.RootSquare.deg`:
+  [Fintype K]
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype K] [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:13:27: error: unsolved goals
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : Fintype K
+inst✝ : DecidableEq K
+⊢ (AddMonoidAlgebra.coeff 1) 3 = 0
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:16:59: error: unsolved goals
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : Fintype K
+inst✝ : DecidableEq K
+x : K
+⊢ x ^ 3 - x - 1 = 0 → ¬X ^ 3 - X - 1 = 0
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:20:8: warning: This simp argument is unused:
+  mem_roots (mon (K := K)).ne_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [IsRoot, f]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:23:71: error: unsolved goals
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : Fintype K
+inst✝ : DecidableEq K
+hn : 23 ≠ 0
+h : (f K).Splits
+⊢ 23 - X ^ 2 * 12 + X ^ 2 * C 3 * 4 - X ^ 3 * 27 + X ^ 3 * C 3 * 9 + X ^ 4 * 18 - X ^ 4 * C 3 * 6 = C 23
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:31:0: warning: automatically included section variable(s) unused in theorem `PrimeOrb.RootSquare.quad`:
+  [Fintype K]
+  [DecidableEq K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype K] [DecidableEq K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:68:69: error: unsolved goals
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : Fintype K
+inst✝ : DecidableEq K
+hz : 23 = 0
+hn : 10 ≠ 3
+x : K
+he : x ^ 3 - x - 1 = (x - 10) ^ 2 * (x - 3)
+⊢ x ^ 3 - x = 1 ↔ x = 10 ∨ x = 3
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:71:10: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mul_eq_zero, sub_eq_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:71:13: warning: This simp argument is unused:
+  mul_eq_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [he, sub_eq_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:73:18: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Field (ZMod 23)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:73:52: error: Expected type must not contain metavariables
+  23 = 0
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:61
+Line |
+  61 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

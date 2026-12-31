@@ -1,0 +1,63 @@
+noncomputable section
+namespace PrimeOrb.BoxPole
+open Filter Set MeasureTheory Asymptotics PrimeOrb.Landau PrimeOrb.Boundary PrimeOrb.Box26
+open scoped Topology
+set_option maxHeartbeats 1000000
+
+variable {F R K : ℂ → ℂ} {V : ℝ → ℝ} {w : Nat.Primes → ℝ} {c Q β : ℝ}
+
+/-- The boundary costs only a one-sided Abel mean, with the real
+residue sign imposed at the boundary as well as in the open strip. -/
+theorem Reading.closed_of_mean (v : Reading V F K) (h : Data F R) (k : Multiplier K)
+    (hb : 1/2 < β) (hu : β < 1) (hp : Positive V β)
+    (hm : Tendsto (fun u => u * positiveMass V (β-1+u)) (𝓝[>] 0) (𝓝 0)) :
+    ∀ s : ℂ, β ≤ s.re → s.re < 1 → R s = 0 := by
+  have interior := v.exclude h k hb.le hp
+  obtain ⟨li,g,a,ha,eq⟩ := v
+  have mm : MeromorphicOn (transform F K a) {z | β-1 < z.re} :=
+    fun z hz => (h.transform_simple k ha (z := z)
+      (by change β-1 < z.re at hz; linarith)).mer
+  obtain ⟨pos,neg,_,an,ag⟩ := positive_both li g mm eq
+    (fun x hx => h.real_pole k ha x (by linarith)) hp
+  have bn : β-1 < 0 := by linarith
+  have ar := h.transform_simple k ha (z := ((β-1:ℝ):ℂ)) (show -(1/2) < β-1 by linarith)
+  have sign : 0 ≤ (K (↑(β-1:ℝ))*coeff R (↑(β-1:ℝ))).re := by
+    obtain ⟨x,hx,ex⟩ := k.pos (β-1) bn
+    obtain ⟨y,hy,ey⟩ := h.sign β hb hu
+    have id : (1:ℂ)+(↑(β-1:ℝ)) = (β:ℂ) := by push_cast; ring
+    rw [coeff,ite_eq_right (Complex.ofReal_ne_zero.mpr bn.ne),id,ex,ey,← Complex.ofReal_mul,
+      Complex.ofReal_re]
+    exact mul_nonneg hx.le hy
+  intro s hs hi
+  rcases hs.eq_or_lt with e|lt
+  · have line : (s-1).re = β-1 := by simp [e]
+    have S := h.transform_simple k ha (z:=s-1) (by rw [line]; linarith)
+    have van := abel li.aestronglyMeasurable.aemeasurable pos neg an ag hm ar sign line S
+    simpa only [coeff,ite_eq_right (show s-1 ≠ 0 from sub_ne_zero.mpr
+      (by rintro rfl; simp at hi)),add_sub_cancel] using
+      (mul_eq_zero.mp van).resolve_left (k.ne _ (by rw [line]; exact bn))
+  · exact interior s lt hi
+
+theorem Reading.closed (v : Reading V F K) (h : Data F R) (k : Multiplier K)
+    (hb : 1/2 < β) (hu : β < 1)
+    (small : Tendsto (fun t => Real.exp (-(β-1)*t)*max (V t) 0) atTop (𝓝 0)) :
+    ∀ s : ℂ, β ≤ s.re → s.re < 1 → R s = 0 := by
+  have hp : Positive V β := by
+    apply positive_of_upper (C:=1) v.1
+    filter_upwards [small.eventually (eventually_lt_nhds (by norm_num : (0:ℝ)<1))] with t ht
+    rw [neg_mul, Real.exp_neg, inv_mul_lt_iff₀ (Real.exp_pos _)] at ht
+    simpa using (le_max_left _ _).trans ht.le
+  exact v.closed_of_mean h k hb hu hp (mean_zero v.1 hp small)
+
+/-- Forward boundary assertion for the untrimmed two-interval reading. -/
+theorem Series.small (h : Series w F R) (hc : 0 < c) (hq : 0 < Q)
+    (hb : 1/2 < β) (hu : β < 1)
+    (little : Tendsto (fun t => Real.exp (-(β-1)*t)*max (G w c Q t) 0) atTop (𝓝 0)) :
+    ∀ s : ℂ, β ≤ s.re → s.re < 1 → R s = 0 :=
+  (h.second hc hq).closed h.toData ((interval hq).product (interval hc)) hb hu little
+
+end PrimeOrb.BoxPole
+end
+#print axioms PrimeOrb.BoxPole.Reading.closed_of_mean
+#print axioms PrimeOrb.BoxPole.Reading.closed
+#print axioms PrimeOrb.BoxPole.Series.small

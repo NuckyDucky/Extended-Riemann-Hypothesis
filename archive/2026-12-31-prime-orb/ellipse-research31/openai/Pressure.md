@@ -1,0 +1,68 @@
+# Counting one turn place in the pressure argument
+
+The exact local credit for a turn prime in the first stage is
+
+    m · (3/6) · (p−1) log(p)/p².
+
+The 3 is the local degree. Only one of the two places enters for a fixed three-cycle. The multiplier m comes from a separate transfer theorem. The later upper bound of 3 per lane counts three stages and would be unchanged in a different field. This is a conditional argument starting with persistent prime excess. It does not prove small signed discrepancy independently of the tensor comparison.
+
+## A place over 31
+
+Take the splitting field of x³−x−1. Irreducibility over the rationals and nonsquare discriminant −23 give degree six. The reduction has no root among 0 through 30, and 15² ≡ −23 modulo 31. The decomposition group is cyclic of order three, inertia trivial. The two places have inverse Frobenius elements since an odd permutation interchanges them by conjugation. Fix h and select the unique v with arithmetic Frobenius h⁻¹. The other place remains subject to integrality in the global inequality. The congruence h(x)ᵖ ≡ x mod p at v uses a single p-th power even though the residue field has p³ elements.
+
+The norm of the prime ideal is p³. Normalize |p|ᵥ = 1/p, taking the cube root of the norm-based finite absolute value here. The product formula weight is ef/6 = 1/2. Multiplying by another 3 for the norm would double count the degree. At infinity three complex places have weight 2/6 each, so a common bound for log width enters once. Turn primes have class density 2/6. Multiplying by 1/2 gives the required main coefficient 1/6. More generally the class size times the per-prime sum of the selected weights equals one.
+
+See [paper §3](Paper.txt#L1282), [Frobenius](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Frob.lean#L24), [place normalization](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/../Transcendence/Arith/Place/Defs.lean#L81), [dLog](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Dirichlet.lean#L47) and [selection](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Places.lean#L31).
+
+The single-tag weight at 31 is 15 log(31)/961. The form 2a²+ad+3d² gives 31 at (−4,1). The [local signed-window model](../../phase-signed29/PhaseSigned29.lean#L17) charges log(31)/60, a factor 961/900 larger. The cutoff there excludes 13. These primes illustrate the normalization, whereas the first stage requires p > m. On matching turn support, write w for the paper's weight and W for that model. Then
+
+    W/w = p²/(p−1)²
+    W−w = (2p−1) log(p)/(2p²(p−1))
+    3 log(p)/p − 6w = 3 log(p)/p².
+
+The last line compares the turn contribution of the principal-minus-nonprincipal class coefficients at first powers only. Higher powers require their own accounting. With X=m²b¹⁰⁰, ps∈L° and Xs∈H, both bands in [1/b,b], one has X/b² ≤ p ≤ Xb². Even summing over all integers in the tail gives O(log(mb)/(m²b⁹⁸)) = o(b/m) for the first difference. A strict dip for W suffices for w. In the converse direction a lower bound for W needs this additive margin before transfer. A fixed fractional loss on the main term would generally swamp the excess. This comparison assumes the arithmetic identification of the support and does not supply that bridge. See [scale](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Scale.lean#L31) and [excess](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Excess.lean#L13).
+
+## What one Frobenius step supplies
+
+[Definition 9.1](Paper.txt#L4109) gives an actual read at every tag and unrestricted profiles on multiples of p. A congruence xᵖ ≡ z and read M of z gives precisely tag one with profile M(pP)/p. Sums take minima. Adding tags a+b on products requires the minimum of both one-sided infimal convolutions and Kx(0)+Ky(P), with the order chosen and finiteness checked. A scalar integral multiplier preserves the certificate. These are rules for profiles, not a claim that each multiplication creates an unrestricted tag.
+
+For the [Dwork estimate](Paper.txt#L4311), put π^(p−1)=−p. In exp(π(Z−Zᵖ)) the first two terms in the Artin–Hasse logarithm match. A correction indexed by j≥2 at degree rpʲ has valuation at least r((pʲ−1)/(p−1)−j), using vₚ(r!) ≤ r/(p−1). At j=2 this is r(p−1). Dividing by rp² gives dₚ=(p−1)/p² and larger j do no worse. The integral Artin–Hasse factor after substitution has slope at least 1/(p−1). Thus the slope dₚ works throughout, including the p-error since p dₚ<1. This explains the denominator p² in place of an idealized 1/p. See [Dwork](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Dwork.lean#L146), [validity](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Valid.lean#L158), [exchange](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Exchange/TagPressure.lean#L212).
+
+At thermal parameter λ=c/t, a tag n lowers the intercept by n c dₚ log p in scaled units or nλ dₚ log p in physical units. This c is independent of band length. [Corollary 9.4](Paper.txt#L4578) controls the residual positive part by integrating (E⁺−B)₊ against νₜ, with B=max(E⁻, maxₙ min(Lₙ,E⁻+nβ)). A covering profile eliminates this deficit. Dummy clauses, paired rows and integral transformations enter the comparison with vanishing O(log(2+t)/t) errors for fixed data. Auxiliary virtual programs use arbitrarily small integral bounds. One must pass to limits with data fixed before treating these costs as zero.
+
+[Theorem 10.1](Paper.txt#L4648) and [Lemma 12.2](Paper.txt#L5321) are essential. At a target σ divide momenta by σ and choose one l near pσ for all signals. The low reads Wₐ(ps)/p give the required tag-one inequalities. The separate admissibility test and compact transfer give tag m above 3s/4, enough for the first tent below 1.1s/2. Neither residue degree nor the count of places proves this implication. See [congruence](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Frob.lean#L26), [test](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Test.lean#L95), [transfer](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Transfer/Main.lean#L86).
+
+## Where tensor comparison enters
+
+[Theorem 4.2](Paper.txt#L1947) uses the adelic comparison for tensors and Hodge filtrations [cited in the paper](Paper.txt#L9734). One geometric price H works across the tensors. The local upper bound in (4.3) is H+λ log Fᵥ(T), using a finite-place maximum and Euclidean norm at infinity. The global inequality (4.4) is 0 ≤ ∑ᵥ nᵥ(Bᵥ−H)+λ arch with Bᵥ the local supremum. It matters that all admissible local prices are controlled at selected places. Integral arrays cost at most zero relative to H elsewhere at finite places. The total weight over an original place stays the same under extension.
+
+The [Lean contract](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean#L50) chooses witnesses for a finite list, with absolute values raised to t in the sample and an upper integral. See also [descent](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Descent.lean#L306). The [exported supplier](../../p2m/revisit/export/Solutions/hex_8d/hex_a6/Sol_OAI_NumberTheory_ExtendedRiemannHypothesis_ColdPrice_exists_pf_q846.lean#L13247) uses Envelope.localProductFormula_of_height and Price.Height.exists_price followed by globalization. This is a substantive input. The comparison fixes the same H and J across the upper and lower bounds. An auxiliary extraction price does not permit refitting each lane.
+
+The [local comparison](Paper.txt#L5070) must survive a change in the minimizing clause. Where E⁺>E⁻, choose a sensor attaining E⁺, a clause minimizing after the lowering, then a facet i maximizing that clause before the lowering. Its old value satisfies 0<E⁺≤Aᵢ≤E⁻+σᵢ. Thus σᵢ>0. Small c and compactness put this point near the old active set where the strict certificate applies. This is why a certificate at one isolated dilation would be insufficient. The same near-optimal characteristic-zero sector A is used at every place and fixed independently of c. No auxiliary program rows enter A. Divide by sector size N, pass to the barred limit and then divide 0≤∑ nᵥ(B′ᵥ−B)+cUall by c and send c down to zero. This gives the derivative comparison [in §11](Paper.txt#L5130).
+
+In [§11](Paper.txt#L4997) the weighted gain γᵢ is ∑ᵥ nᵥ tagᵢ(v)dₚ log p. Pressure derivatives bᵢ are nonnegative and the facet sum gives mean occupancy. The comparison in the same sector, divided by the thermal parameter, gives ∑ bᵢγᵢ ≤ ∑ k̄(h_z+log(eD_f/k̄)) with the latter sum over all relevant clauses. The inequality k log(eD/k) ≤ Rk+D exp(−R) follows by maximizing at k=D exp(−R). Setting R=Γ−h−r/2 leaves r/2 for the new occupancy and exp(−r/2) in the remainder. The [Lean gain law](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Statement.lean#L34) is
+
+    (r/2) Δbar ≤ peak · (U + 4 exp(−r/2) ∑ⱼ 1/dⱼ).
+
+See [derivation](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Final.lean#L116) and [batch bridge](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Bridge.lean#L79). The 4 belongs to the remainder. It does not divide the prime gain.
+
+## Integrals and stage costs
+
+The [angular measure](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Angular/Defs.lean#L22) is half arc length with mass π, hence ∫s₊ dμ = (1/2)∫_{−π/2}^{π/2} cos θ dθ = 1. The [radial majorant](Paper.txt#L3330) is Λ=dμ dr/r², νₜ ≤ Λ. For a degree-one homogeneous nonnegative integrand supported on positive horizontal directions, radial integration over rs(θ)∈S gives ∫_S du/u by substitution u=rs(θ). This yields the [low allowance](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/LowSignal.lean#L69) with log length log q and angular integrals of (vᵢs−h_K)₊. For the grouped tents the radial tail from sᵢ/(2s(θ)) to infinity gives 2s(θ)/sᵢ on the allowed cone. Moving the clauses together avoids paying once per facet. See [paper §12.1](Paper.txt#L5250). The [Lean account](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Accounts.lean#L152) uses (1+hᵢ)/(sᵢvᵢ) times the angular integral of (2vᵢs−h_K)₊. On the active support h_K ≤ 1.5vᵢs and s≥sᵢ/2 imply slack ≥sᵢvᵢ/4. The [low result](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Statement.lean#L32) permits charge plus n and U≤nm²b⁶⁰.
+
+For the [seed](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Seed.lean#L143) the entire comparison at d=6 is
+
+    gain ≥ m(log q/6 + b/m) = m log q/6 + b
+    height = m log q/6 + C√log m
+    gain − height ≥ b − C√log m.
+
+Taking surplus 8 log m requires b ≥ C√log m + 8 log m. The small b/m is multiplied by m before any generic stage bound. [Paper §12.2](Paper.txt#L5385) instead displays surplus m^ξ/2, depths 1/2, 1/5, 1/16 and O(m²) final batches. Later scales use the fixed-field main term to accuracy O(m⁻³) before multiplication by m. Disjoint completely split primes have total place mass one per split prime and density 1/6. Tag one from earlier reads contributes additional gain there. These later choices need no second persistent excess assumption.
+
+The [Lean schedules](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/ScheduleProof.lean#L68) use [per-lane increments](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Schedule.lean#L61) at most hi U + 8 exp(−gain/2) length · hi/lo. Initially hi=b/X and lo=1/(bX), so hi U ≤ b⁻³⁹ per lane, with exponential term 8m⁻⁴ #H b². The middle stage uses positive constant times log m surplus over O(log m) batches. The last uses m³ batches at most 9m⁻⁴ each. Each stage costs at most one per lane, giving [high cost 3n](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Statement.lean#L43).
+
+The [final exported argument](../../p2m/revisit/export/Solutions/hex_af/hex_a9/Sol_OAI_NumberTheory_ExtendedRiemannHypothesis_dedekindZeta_criticalLine_q846.lean#L5755) takes ε=1 in [extraction](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Statement.lean), removes the twist by withFinal_conj and bounds [normalized gain](../../../L37/port-source/work/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean#L61) by 1+3+1=5 after subtracting the nominal low charge and dividing by n. This contradicts unbounded gain for the same prices. The [paper](Paper.txt#L5595) uses o(n) against a diverging normalized lower bound. The Lean constant suffices because it is additive at the end.
+
+## Evidence
+
+I compared the local Paper.txt with the 145-page Paper.pdf, including pages 63 and 81, and inspected the linked Lean sources. PDF SHA256 is 95AF7EAE4661B66B4A4B2E21CA84F96DCB7558A5CDE6B7EF7611898BEA903AC1. The [local inputs](../../../L37/port-source/git-inputs.json) identify 6584c1cadce594c7926352edd0c0600e93ffeaf4. This review does not certify identity with the later pin or a kernel replay. The formulas above separate the local turn specialization, the assumptions on the signal system and the use of generic tensor prices.
+

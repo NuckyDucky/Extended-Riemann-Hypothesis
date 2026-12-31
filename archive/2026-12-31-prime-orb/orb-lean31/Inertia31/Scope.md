@@ -1,0 +1,7 @@
+# The inertia-corrected local slot at 23
+
+Use Orbit23.lean and Orbit2.log. Lean 4.37.0 checked the joined file with the ordered project_libs in Front.json, reissued via Link-Proof on the pinned TurnFront producer. Ten standard axiom reports, exit zero. Inertia31.lean is the earlier accepted subset with Inertia1.log. Do not import both. Orbit1.log was discarded.
+
+PrimeOrb.Inertia31.local_data uses the quadratic prime generator and the relative degree-one computation from the earlier Ramified argument. There are three primes above 23, each with absolute residue degree one, so the sextic Galois formula gives inertia order two. The decomposition subgroup equals inertia. The faithful integral root action comes from the existing Discriminant23FactorialSplitMask lemmas, opened as in Discriminant23CubicRootTrace. The quotient of the actual three roots by inertia has fewer than three classes by faithfulness and more than one since a group of order two cannot be transitive on three points.
+
+The canonical arithmetic Frobenius lift belongs to inertia. Its induced action on the quotient is therefore trivial for every power, including the square. The fixed count is exactly two, and subtracting it from the original root count gives one. The theorem realized supplies a place, and slot holds at every such place. This constructs the corrected local term without changing the unramified-only definition TurnMean.turn, which still vanishes at 23. This is the inertia-orbit route, not a cubic ring-of-integers factorization. No independent transitive audit or replay claimed.

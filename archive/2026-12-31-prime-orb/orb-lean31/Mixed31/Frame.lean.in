@@ -1,0 +1,127 @@
+import Mathlib.Tactic.GCongr
+noncomputable section
+namespace PrimeOrb.Fejer31
+open Finset Real
+set_option maxHeartbeats 900000
+set_option maxRecDepth 4500
+
+def W (i j : ℕ) : ℝ :=
+  (if i=j then 0 else (1:ℝ)/((i:ℝ)-j)^2) + 1/((i:ℝ)+j+1)^2
+
+theorem symmW (i j : ℕ) : W i j = W j i := by
+  unfold W
+  rw [add_comm (i:ℝ) (j:ℝ),sub_sq_comm (i:ℝ) (j:ℝ)]
+  by_cases h : i=j
+  · subst j; rfl
+  · simp [h,Ne.symm h]
+
+theorem Wpos (i j : ℕ) : 0 ≤ W i j := by
+  unfold W
+  split_ifs <;> positivity
+
+theorem rows (N : ℕ) (c : ℕ → ℝ) :
+    ∑ i ∈ range N, ∑ j ∈ range N, |c i*c j| *W i j ≤
+      4*(∑ i ∈ range N, c i^2) := by
+  have h : (∑ i ∈ range N, ∑ j ∈ range N, c i^2*W i j) ≤ 4*(∑ i ∈ range N, c i^2) := by
+    rw [mul_sum]
+    refine sum_le_sum fun i hi => ?_
+    rw [← mul_sum, mul_comm (4:ℝ)]
+    exact mul_le_mul_of_nonneg_left (row_sum N (mem_range.mp hi)) (sq_nonneg _)
+  have h' : (∑ i ∈ range N, ∑ j ∈ range N, c j^2*W i j) ≤ 4*(∑ i ∈ range N, c i^2) := by
+    rw [sum_comm]
+    conv_lhs => enter [2,j,2,i]; rw [symmW i j]
+    exact h
+  have d : 2*(∑ i ∈ range N, ∑ j ∈ range N, |c i*c j| *W i j) ≤
+      (∑ i ∈ range N, ∑ j ∈ range N, c i^2*W i j)+(∑ i ∈ range N, ∑ j ∈ range N, c j^2*W i j) := by
+    rw [mul_sum,← sum_add_distrib]
+    refine sum_le_sum fun i _ => ?_
+    rw [mul_sum,← sum_add_distrib]
+    refine sum_le_sum fun j _ => ?_
+    rw [← add_mul,← mul_assoc,abs_mul]
+    exact mul_le_mul_of_nonneg_right (by
+      nlinarith [sq_nonneg (|c i|-|c j|), sq_abs (c i), sq_abs (c j)]) (Wpos i j)
+  linarith
+
+def Spaced (N : ℕ) (θ : ℕ → ℝ) (d : ℝ) : Prop :=
+  0 < d ∧ (∀ i<N, 0 ≤ θ i ∧ θ i ≤ π/2) ∧
+  (∀ i<N, ∀ j<N, i ≤ j → ((j:ℝ)-i)*d ≤ θ j-θ i) ∧
+  (∀ i<N, ∀ j<N, ((i:ℝ)+j+1)*d ≤ θ i+θ j)
+
+variable {N : ℕ} {θ : ℕ → ℝ} {d : ℝ}
+
+theorem sep_bound (L : ℕ) (hd : 0<d) {k t : ℝ} (hk : 0<k)
+    (h : k*d ≤ |t|) (ht : |t| ≤ π) : |D L t| ≤ (π^2/d^2)*(1/k^2) := by
+  apply le_trans (D_bound L ((mul_pos hk hd).trans_le h) ht)
+  rw [show π^2/d^2*(1/k^2) = π^2/(k*d)^2 by ring]
+  exact div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
+    (pow_le_pow_left₀ (by positivity) h 2)
+
+theorem point (L : ℕ) (hs : Spaced N θ d) {i j : ℕ} (hi : i<N) (hj : j<N) :
+    |D L (θ i-θ j)-D L (θ i+θ j)-(if i=j then (L:ℝ)^2 else 0)| ≤
+      (π^2/d^2) * W i j := by
+  obtain ⟨hd,ha,hb,hc⟩ := hs
+  obtain ⟨u,v⟩ := ha i hi
+  obtain ⟨x,y⟩ := ha j hj
+  have sumh : |D L (θ i+θ j)| ≤ π^2/d^2 * (1/((i:ℝ)+j+1)^2) := by
+    refine sep_bound L hd (by positivity) ?_ ?_
+    · exact (hc i hi j hj).trans (le_abs_self _)
+    · rw [abs_of_nonneg (add_nonneg u x)]
+      linarith
+  unfold W
+  by_cases he : i=j
+  · subst j
+    simpa [D_zero] using sumh
+  rw [ite_eq_right he, ite_eq_right he,sub_zero,mul_add]
+  apply (abs_sub _ _).trans (add_le_add _ sumh)
+  have hk : 0 < |(i:ℝ)-j| := abs_pos.mpr (sub_ne_zero.mpr (by exact_mod_cast he))
+  rw [← sq_abs ((i:ℝ)-j)]
+  refine sep_bound L hd hk ?_ (abs_le.mpr ⟨by linarith, by linarith⟩)
+  rcases le_total i j with h|h
+  · rw [abs_sub_comm (i:ℝ),abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast h)),
+        abs_sub_comm (θ i)]
+    exact (hb i hi j hj h).trans (le_abs_self _)
+  · rw [abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast h : (j:ℝ) ≤ i))]
+    exact (hb j hj i hi h).trans (le_abs_self _)
+
+theorem frame (L : ℕ) (hs : Spaced N θ d) (c : ℕ → ℝ) :
+    |2*(∑ p ∈ range L, ∑ q ∈ range L, S N c θ ((p:ℝ)-q)^2) -
+       (L:ℝ)^2 * (∑ i ∈ range N, c i^2)| ≤
+      4*(π^2/d^2)*(∑ i ∈ range N, c i^2) := by
+  let diag := fun i j : ℕ => if i=j then (L:ℝ)^2 else 0
+  have hd : (L:ℝ)^2 * (∑ i ∈ range N, c i^2) =
+      ∑ i ∈ range N, ∑ j ∈ range N, c i*c j*diag i j := by
+    rw [mul_sum]
+    refine sum_congr rfl fun i hi => ?_
+    simp [diag,mul_ite,hi,sq,mul_comm,mul_assoc]
+  rw [gram,hd,← sum_sub_distrib]
+  calc
+    _ ≤ ∑ i ∈ range N, ∑ j ∈ range N, π^2/d^2*(|c i*c j| *W i j) := by
+      apply (abs_sum_le_sum_abs _ _).trans
+      refine sum_le_sum fun i hi => ?_
+      rw [← sum_sub_distrib]
+      apply (abs_sum_le_sum_abs _ _).trans
+      refine sum_le_sum fun j hj => ?_
+      rw [← mul_sub,abs_mul, mul_left_comm (π^2/d^2)]
+      exact mul_le_mul_of_nonneg_left (point L hs (mem_range.mp hi) (mem_range.mp hj)) (abs_nonneg _)
+    _ ≤ _ := by
+      simp_rw [← mul_sum]
+      rw [mul_comm (4:ℝ) (π^2/d^2),mul_assoc]
+      exact mul_le_mul_of_nonneg_left (rows N c) (by positivity)
+
+theorem lower_frame (L : ℕ) (hs : Spaced N θ d) (c : ℕ → ℝ) (hl : 4*π ≤ (L:ℝ)*d) :
+    3/8 * (L:ℝ)^2 * (∑ i ∈ range N, c i^2) ≤
+      ∑ p ∈ range L, ∑ q ∈ range L, S N c θ ((p:ℝ)-q)^2 := by
+  have hd := hs.1
+  have h : 4*(π^2/d^2) ≤ (L:ℝ)^2/4 := by
+    rw [← mul_div_assoc,div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [pow_le_pow_left₀ (by positivity) hl 2]
+  have hm := mul_le_mul_of_nonneg_right h (sum_nonneg (s:= range N)
+      (fun i _ => sq_nonneg (c i)))
+  linarith [(abs_le.mp (frame L hs c)).1]
+
+#print axioms rows
+#print axioms point
+#print axioms frame
+#print axioms lower_frame
+end PrimeOrb.Fejer31
+end

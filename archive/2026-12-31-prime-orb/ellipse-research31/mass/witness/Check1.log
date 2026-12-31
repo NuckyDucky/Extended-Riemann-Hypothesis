@@ -1,0 +1,18 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\mass\witness\ValWitness31.lean:23:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  epsilon (?p ^ ?j)
+in the target expression
+  0 ≤ (fun p k => epsilon (p ^ k)) p (n.factorization p)
+
+n : ℕ
+hn : 0 < n
+he : epsilon n = -1
+hm : epsilon.IsMultiplicative
+h : ¬∃ p, Nat.Prime p ∧ epsilon p = -1 ∧ Odd (multiplicity p n)
+p : ℕ
+hp : p ∈ n.factorization.support
+hp' : Nat.Prime p
+⊢ 0 ≤ (fun p k => epsilon (p ^ k)) p (n.factorization p)
+'E31.ValWitness.epsilon_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.ValWitness.exists_prime' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
