@@ -1,0 +1,38 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\ellipse-research31\rows\orbit\Orbit31.lean:90:4: error: unsolved goals
+case succ.refine_1
+k : ℕ
+u : ℤ
+hu : 2 ^ (11 * 23 ^ k) = 1 + 23 ^ (k + 1) * u
+hmod : u % 23 = 20
+S v : ℤ
+hS : (1 + 23 * (23 ^ k * u)) ^ 23 = 1 + 23 * (23 ^ k * u) * S
+hv : 2 * S = 46 + 11638 * (23 ^ k * u) + 529 * v
+he : S = 23 + 529 * (S / 529)
+⊢ 1 + u * (S / 529) * 23 ^ k * 12167 + u * 23 ^ k * 529 =
+    1 + u * ((23 + S / 529 * 529) / 529) * 23 ^ k * 12167 + u * 23 ^ k * 529
+C:\Users\nucky\ERH-Local\work\ellipse-research31\rows\orbit\Orbit31.lean:100:34: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  0 ≤ b - 23*c ≤ 22
+  a - b + 23*c - 23*d ≤ -1
+  0 ≤ a - 23*d ≤ 22
+where
+ a := S
+ b := ↑m
+ c := ↑m / 23
+ d := S / 23
+'E31.Orbit.missing_of_nonsquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Orbit.obstruction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Orbit.blocked_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Orbit.paired_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Orbit.lift23' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Orbit.strip' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Orbit.ramified_missing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

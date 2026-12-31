@@ -1,0 +1,16 @@
+ 
+## How the spectral estimate removes the free moment assumptions
+
+The intended stronger route in Moments.lean uses the numerical window parameter 1/2, as in the displayed interval for the free positions. Here the variable a in OrbMoment stands for the ordinate of a chosen zero. The finite-budget theorem in OrbFree.block works for arbitrary data satisfying its moment and signal hypotheses. The later derivation of those hypotheses from the sinc expansion specializes to parameter 1/2. An interpretation of §50.1 that requires deriving the moment hypotheses for every fixed parameter in (0,1) therefore requires a further scaling argument.
+
+For a fixed ordinate y, weight each sampled profile by 1+|t|. On |t−y|≤1 use the inverse spacing M exp(1−|y|) in the discrete decay estimate. If there is such a sample, (1+|y|)³ is at most 800√M by the extreme midpoint logit bound. Away from this interval retain two powers of the sinc for decay in y, and sum a geometric bound on the rest. This gives the uniform majorant
+
+    ∑ᵢ (1+|tᵢ|) |H(i(y−tᵢ))|ⁿⁱ ≤ 31,000,000 √M / (1+|y|)²
+
+for nᵢ≥M and all sufficiently large M. The weighted count from Spectrum then gives both moments, since the full absolute profile is at most a logarithm in the sampled frequency. A single distinguished zero of positive multiplicity gives a lower bound exp(−1)/2 on |t−a|≤1/√M. The model needs the corrected expansion with error ≤1/M at every midpoint sample, with the remaining ordinates expressed relative to a. No derivation of that expansion from the completion is included.
+
+For the cubic data, bin_readings retains two powers before applying the discrete decay estimate on a unit neighborhood of a. With inverse spacing B, nᵢ≥10, u²≤nᵢ−2 and uniform error ≤1/M, the sum of absolute readings there is bounded by
+
+    1 + 589824(1+B/u)(1+C log(3+|a|)).
+
+This is one ingredient for summing the two costs. The weighted per-bin hypothesis in from_bins still requires assembly, including the two sides of an absolute-frequency bin. The paired-orientation lemma support_from_moment pays for independent perturbations of the two readings by adding the sum of their common error bounds to the target radius in a quadratic test. The actual prime triples and the trigonometric lower bound are still inputs.

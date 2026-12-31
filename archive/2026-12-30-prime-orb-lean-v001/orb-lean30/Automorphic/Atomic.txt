@@ -1,0 +1,183 @@
+/- Private copies of the discrete identity from Grand RH Energy.lean and Recovery.lean to retain a Mathlib-only check. -/
+open Finset
+namespace OrbPrefixDiscrete
+
+def before (S : Finset ℕ) (a : ℕ → ℝ) (j : ℕ) :=
+  ∑ n ∈ S, if n ≤ j then a n else 0
+
+def contribution (a b : ℝ) (n m j : ℕ) : ℝ :=
+  if max n m ≤ j then a*b else 0
+
+lemma expand (S : Finset ℕ) (a : ℕ → ℝ) (j : ℕ) :
+    before S a j ^ 2 =
+    ∑ n ∈ S, ∑ m ∈ S, contribution (a n) (a m) n m j := by
+  unfold before
+  rw [sq,sum_mul]
+  refine sum_congr rfl fun n _ => ?_
+  rw [mul_sum]
+  refine sum_congr rfl fun m _ => ?_
+  simp only [contribution,max_le_iff]
+  split_ifs <;> simp_all
+
+theorem tail (f : ℕ → ℝ) (n m N : ℕ) (a b : ℝ) :
+    (∑ j ∈ range N, (f j - f (j+1)) * contribution a b n m j) +
+      f N * contribution a b n m N =
+      f (max n m) * contribution a b n m N := by
+  induction N with
+  | zero =>
+    simp only [sum_range_zero,zero_add,contribution]
+    split
+    · rename_i h
+      rw [Nat.eq_zero_of_le_zero h]
+    · ring
+  | succ N ih =>
+    rw [sum_range_succ]
+    unfold contribution at ih ⊢
+    by_cases h : max n m ≤ N
+    · rw [ite_eq_left h] at ih
+      rw [ite_eq_left h, ite_eq_left (Nat.le_succ_of_le h)]
+      linarith only [ih]
+    · rw [ite_eq_right h] at ih
+      rw [ite_eq_right h]
+      by_cases g : max n m ≤ N+1
+      · rw [ite_eq_left g]
+        rw [show max n m=N+1 by omega] at ih ⊢
+        linarith only [ih]
+      · rw [ite_eq_right g]
+        linarith only [ih]
+
+theorem energy (S : Finset ℕ) (a f : ℕ → ℝ) (N : ℕ) (h : ∀ n ∈ S, n ≤ N) :
+    (∑ j ∈ range N, (f j-f (j+1)) * before S a j ^ 2) + f N * before S a N ^ 2 =
+    ∑ n ∈ S, ∑ m ∈ S, f (max n m)*(a n*a m) := by
+  simp_rw [expand, mul_sum]
+  rw [sum_comm (s := range N), ← sum_add_distrib]
+  refine sum_congr rfl fun n hn => ?_
+  rw [sum_comm (s := range N), ← sum_add_distrib]
+  refine sum_congr rfl fun m hm => ?_
+  rw [tail]
+  exact congrArg (f (max n m) * ·) (ite_eq_left (max_le (h n hn) (h m hm)))
+open Finset
+
+/-- Both coordinates of the finite prefix, including its endpoint. -/
+def partialC (S : Finset ℕ) (a : ℕ → ℂ) (j : ℕ) :=
+  ∑ n ∈ S, if n ≤ j then a n else 0
+
+theorem partialC_sq (S : Finset ℕ) (a : ℕ → ℂ) (j : ℕ) :
+    ‖partialC S a j‖^2 =
+      before S (fun n => (a n).re) j ^ 2 + before S (fun n => (a n).im) j ^ 2 := by
+  have he : partialC S a j =
+      ⟨before S (fun n => (a n).re) j, before S (fun n => (a n).im) j⟩ := by
+    induction S using Finset.induction_on with
+    | empty => simp [partialC,before]; rfl
+    | @insert i s hi ih =>
+      unfold partialC before at *
+      rw [sum_insert hi, sum_insert hi, sum_insert hi, ih]
+      split <;> rfl
+  rw [he, Complex.sq_norm, Complex.normSq_apply]
+  simp [sq]
+
+theorem complex_terminal (S : Finset ℕ) (a : ℕ → ℂ) (f : ℕ → ℝ)
+    (J : ℕ) (h : ∀ n ∈ S, n ≤ J) :
+    (∑ j ∈ range J, (f j-f (j+1))*‖partialC S a j‖^2) + f J*‖partialC S a J‖^2 =
+      ∑ n ∈ S, ∑ m ∈ S, f (max n m)*(a n * star (a m)).re := by
+  simp only [partialC_sq, Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im,
+    mul_neg, sub_neg_eq_add, mul_add, sum_add_distrib]
+  rw [← energy S (fun n => (a n).re) f J h, ← energy S (fun n => (a n).im) f J h]
+  ring
+
+#print axioms complex_terminal
+end OrbPrefixDiscrete
+namespace OrbPrefix
+open OrbPrefixDiscrete (partialC complex_terminal)
+
+theorem finite_transform {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
+    (a : ι → ℂ) (y : ι → ℝ) :
+    (∫ t : ℝ, ‖∑ i, mode t (y i) * a i‖^2 / (π*(1+t^2))) =
+      ∑ i, ∑ j, (a i * conj (a j)).re * Real.exp (-|y i-y j|) := by
+  have h := (prefix_identity Measure.count a y (measurable_of_countable a)
+    Integrable.of_finite (measurable_of_countable y)).1
+  unfold energy read at h
+  rw [integral_prod _ Integrable.of_finite] at h
+  simp only [integral_count] at h
+  have r := congrArg Complex.re h
+  simpa only [Complex.ofReal_re,Complex.re_sum,Complex.mul_re,Complex.ofReal_im,mul_zero,sub_zero,
+    weight,div_eq_mul_inv] using r
+
+theorem finite_atoms (S : Finset ℕ) (a : ℕ → ℂ) (y : ℕ → ℝ) :
+    (∫ t : ℝ, ‖∑ i ∈ S, mode t (y i) * a i‖^2 / (π*(1+t^2))) =
+      ∑ i ∈ S, ∑ j ∈ S, (a i * conj (a j)).re * Real.exp (-|y i-y j|) := by
+  have e := finite_transform (fun i : S => a i) (fun i : S => y i)
+  simpa only [← Finset.sum_attach S,Finset.attach_eq_univ] using e
+
+theorem exponent (x y : ℝ) (hx : 0<x) (hy : 0<y) :
+    Real.exp (-|Real.log x - Real.log y|) = x*y / (max x y)^2 := by
+  rcases le_total x y with h|h
+  · rw [max_eq_right h,abs_of_nonpos (sub_nonpos.mpr (Real.log_le_log hx h)),
+      neg_neg,Real.exp_sub,Real.exp_log hx,Real.exp_log hy]
+    field_simp
+  rw [max_eq_left h,abs_of_nonneg (sub_nonneg.mpr (Real.log_le_log hy h)),neg_sub,
+     Real.exp_sub,Real.exp_log hy,Real.exp_log hx]
+  field_simp
+
+def invSq (j : ℕ) := 1 / (j:ℝ)^2
+
+theorem terminal (S : Finset ℕ) (a : ℕ → ℂ) (J : ℕ)
+    (h : ∀ n ∈ S, 0 < n ∧ n ≤ J) :
+    (∫ t : ℝ, ‖∑ i ∈ S, mode t (Real.log i) * (a i / (i:ℂ))‖^2 / (π*(1+t^2))) =
+      (∑ j ∈ Finset.range J, (invSq j-invSq (j+1))*‖partialC S a j‖^2) +
+        invSq J*‖partialC S a J‖^2 := by
+  rw [complex_terminal _ _ _ _ (fun i hi => (h i hi).2),
+      finite_atoms S (fun i => a i / (i:ℂ)) (fun i => Real.log i)]
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  have h₁ : (0:ℝ) < i := by exact_mod_cast (h i hi).1
+  have h₂ : (0:ℝ) < j := by exact_mod_cast (h j hj).1
+  rw [exponent _ _ h₁ h₂,map_div,map_natCast,div_mul_div_comm]
+  have he : (i:ℂ)*j = (↑((i:ℝ)*j) : ℂ) := by push_cast; rfl
+  rw [he,Complex.div_ofReal_re,Complex.star_def]
+  unfold invSq
+  rw [Nat.cast_max]
+  field_simp
+#print axioms terminal
+end OrbPrefix
+namespace OrbPrefix
+open OrbPrefixDiscrete (partialC)
+def atom (c : ℕ → ℂ) (w : ℝ → ℝ) (n : ℕ) := (↑(Real.sqrt n) : ℂ) * c n * ↑(w (Real.log n))
+
+theorem corrected_terminal (c : ℕ → ℂ) (w : ℝ → ℝ) (L : ℝ)
+    (hw : ∀ x, L < x → w x = 0) (J : ℕ) (hJ : Real.exp L ≤ J) :
+    let S := Finset.Icc 2 J
+    let A := partialC S (atom c w)
+    (∀ n : ℕ, J < n → atom c w n = 0) ∧
+    (∫ t : ℝ, ‖∑ i ∈ S, mode t (Real.log i) *
+        (c i / (↑(Real.sqrt i) : ℂ) * ↑(w (Real.log i)))‖^2 / (π*(1+t^2))) =
+      (∑ j ∈ Finset.range J, (invSq j-invSq (j+1))*‖A j‖^2) + invSq J*‖A J‖^2 := by
+  intro S A
+  constructor
+  · intro n hn
+    have h : Real.exp L < n := hJ.trans_lt (by exact_mod_cast hn)
+    have hn' := (Real.exp_pos _).trans h
+    simp [atom,hw _ ((Real.lt_log_iff_exp_lt hn').mpr h)]
+  have hs (n : ℕ) (hn : n ∈ S) : 0 < n ∧ n ≤ J := by
+    have := Finset.mem_Icc.mp hn
+    omega
+  rw [← terminal S (atom c w) J hs]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro t
+  have hh : ∀ i ∈ S, atom c w i / (i:ℂ) =
+      c i / (↑(Real.sqrt i) : ℂ) * ↑(w (Real.log i)) := by
+    intro i hi
+    have hp : (0:ℝ) < i := by exact_mod_cast (hs i hi).1
+    have he : (↑(Real.sqrt i) : ℂ)^2 = i := by
+      rw [←Complex.ofReal_pow,Real.sq_sqrt hp.le,Complex.ofReal_natCast]
+    have hn : (↑(Real.sqrt i) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.2 hp).ne'
+    unfold atom
+    field_simp
+    rw [he]
+  exact congrArg (fun u : ℂ => ‖u‖^2 / (π*(1+t^2)))
+    (Finset.sum_congr rfl fun i hi => congrArg (mode t (Real.log i) * ·) (hh i hi).symm)
+#print axioms corrected_terminal
+end OrbPrefix

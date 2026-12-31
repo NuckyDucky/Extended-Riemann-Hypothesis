@@ -1,0 +1,37 @@
+
+namespace OrbTowers30.Formula
+open PowerSeries Direct Inversion Realization
+variable {A : Type*} [CommRing A] [IsDomain A] [CharZero A]
+
+theorem paired (V G D : A⟦X⟧) (hu : OddUnits A) (hw : Reversion.Weighted V)
+    (hv : constantCoeff V=0) (hd : D^2=1+V) (d0 : constantCoeff D=1)
+    (hg : constantCoeff G=0) (hg1 : coeff 1 G=1) (hi : (X*D).subst G=X) :
+    ∃ S P : A⟦X⟧, pairSum G=X*(4*rescale 2 S) ∧
+      pairProd G+X=X*(X*(4*rescale 2 P)) := by
+  obtain ⟨Z,dz⟩ := (PowerSeries.isUnit_iff_constantCoeff.mpr
+    (show IsUnit (constantCoeff D) by rw [d0]; exact isUnit_one)).exists_right_inv
+  obtain ⟨hs,p0,p1,hp⟩ := weighted_inverse V G D Z hu hw hv hd ((mul_comm _ _).trans dz) hg hg1 hi
+  choose s es using hs
+  choose p ep using (fun n : ℕ => hp (n+2) (by omega))
+  refine ⟨PowerSeries.mk (fun n => s (n+1)),PowerSeries.mk p,?_,?_⟩
+  · apply PowerSeries.ext
+    rintro (_|n)
+    · rw [pairCoeff,show 2*0=0 by decide,coeff_zero_eq_constantCoeff,hg,mul_zero,
+        map_mul,constantCoeff_X,zero_mul]
+    · rw [es,coeff_succ_X_mul,show (4:A⟦X⟧)=C 4 by rw [map_ofNat],coeff_C_mul,coeff_rescale,
+        coeff_mk,pow_succ,pow_succ]
+      ring
+  · apply PowerSeries.ext
+    intro k
+    rcases k with (_|(_|n))
+    · rw [map_add,p0,zero_add,coeff_zero_eq_constantCoeff,map_mul,constantCoeff_X,zero_mul]
+    · rw [map_add,p1,coeff_one_X,neg_add_cancel,coeff_succ_X_mul,coeff_zero_eq_constantCoeff,
+        map_mul,constantCoeff_X,zero_mul]
+    · rw [map_add,ep n,coeff_X,ite_eq_right (by omega),add_zero,coeff_succ_X_mul,
+        coeff_succ_X_mul,show (4:A⟦X⟧)=C 4 by rw [map_ofNat],coeff_C_mul,coeff_rescale,coeff_mk,
+        pow_succ,pow_succ]
+      ring
+
+#print axioms paired
+end OrbTowers30.Formula
+

@@ -1,0 +1,101 @@
+/-- The same endpoints used in the signed swap, now with the
+coefficient hypotheses required only between the two integer floors. -/
+theorem ranges (t : Scale 2 P) {i : ℝ × ℝ} (hi : i ∈ t.H.intervals)
+    (v : ℝ) (hv : v ∈ logs t.core)
+    (p : Nat.Primes) (hp : p ∈ betweenPrimes
+      (exp (v-(log i.1-log t.X+P.c))) (exp (v-(log i.1-log t.X)))) :
+    L t ≤ p.val ∧ p.val ≤ V t ∧
+      v-(log i.1-log t.X+P.c) ≤ log p.val ∧
+      log p.val ≤ v-(log i.1-log t.X+P.c)+P.c := by
+  rw [betweenPrimes,Finset.mem_sdiff,mem_lower,mem_lower,log_exp,log_exp,not_lt] at hp
+  change log p.val < v-(log i.1-log t.X) ∧ v-(log i.1-log t.X+P.c) ≤ log p.val at hp
+  have hb : 0 < (t.b:ℝ) := by exact_mod_cast t.b_pos
+  have hx := t.X_pos
+  have hp' : 0 < (p.val:ℝ) := by exact_mod_cast p.property.pos
+  have eh := t.regH.subset (t.H.interval_subset hi ⟨le_rfl,(t.H.lt i hi).le⟩)
+  have ev := t.regL.subset (t.regL.core_subset hv)
+  have bl := log_le_log (by positivity : 0 < 1/(t.b:ℝ)) eh.1
+  have bu := log_le_log (t.H.pos i hi) eh.2
+  have vl := log_le_log (by positivity : 0 < 1/(t.b:ℝ)) ev.1
+  have vu := log_le_log (exp_pos v) ev.2
+  rw [one_div,log_inv] at bl
+  rw [one_div,log_inv,log_exp] at vl
+  rw [log_exp] at vu
+  refine ⟨?_,?_,hp.2,by linarith [hp.1]⟩
+  · have lower : t.X*exp (-P.c)/(t.b:ℝ)^2 ≤ p.val := by
+      rw [← log_le_log_iff (by positivity) hp',log_div (by positivity) (by positivity),
+        log_mul hx.ne' (by positivity),log_exp,log_pow]
+      push_cast
+      linarith [hp.2]
+    exact (Nat.floor_mono lower).trans_eq (Nat.floor_natCast p.val)
+  · apply Nat.le_floor
+    rw [← log_le_log_iff hp' (by positivity),log_mul hx.ne' (by positivity),log_pow]
+    push_cast
+    linarith [hp.1]
+
+def Plus (q : ℕ) : Prop :=
+  ∀ P : ScaleParams, ∀ᶠ t in Scale.large q P,
+    ∃ v ∈ logs t.H, t.core.weight (exp v/t.X) wt < log q/6 + (t.b:ℝ)/t.m
+
+theorem local_dip {d : ℕ → ℝ} (t : Scale 2 P) {E : ℝ} (h : Closed d t E)
+    (he : 0 ≤ E) (hm : t.m+1 ≤ L t) (payE : E ≤ P.c*((t.b:ℝ)/t.m)/512)
+    {i : ℝ × ℝ} (hi : i ∈ t.H.intervals) :
+    ∃ v ∈ Set.Ioo (log i.1) (log i.1+P.c),
+      t.core.weight (exp v/t.X) wt < log 2/6 + (t.b:ℝ)/t.m := by
+  let l := log i.1-log t.X
+  let U := P.c/6 + P.c*((t.b:ℝ)/t.m)/2
+  have hc := P.c_pos
+  have hX := t.X_pos
+  have hb : 0 < (t.b:ℝ) := by exact_mod_cast t.b_pos
+  have hM : 0 < (t.m:ℝ) := by exact_mod_cast t.m_pos
+  have up : 0 < U := by unfold U; positivity
+  have sub := t.regL.core_subset.trans t.regL.subset
+  obtain ⟨i1,i2,eq⟩ := interchange sub l (l+P.c) wt
+  have hi' : (∫ v in logs t.core, slice wt l (l+P.c) v) ≤ t.core.logLength * U := by
+    have b := setIntegral_mono_on i2 (integrableOn_const (C := U) (finite_logs t.core))
+      (logs_measurable t.core) (fun v hv => small_sum t h he hm payE _ (ranges t hi v hv))
+    rw [setIntegral_const,real_logs,smul_eq_mul] at b
+    exact b
+  have hl : log (2:ℝ) ≤ 1 := by linarith [log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
+  have core : t.core.logLength ≤ log 2 := by simpa using TurnMean.core_le t
+  have strict : t.core.logLength * U < P.c * (log 2/6 + (t.b:ℝ)/t.m) := by
+    apply lt_of_le_of_lt (mul_le_mul_of_nonneg_right core up.le)
+    unfold U
+    have g : 0 < P.c*((t.b:ℝ)/t.m) := by positivity
+    linarith [mul_le_mul_of_nonneg_right hl g.le]
+  by_contra! high
+  have low : (∫ _ in Set.Ioo l (l+P.c), log 2/6 + (t.b:ℝ)/t.m) ≤
+      ∫ z in Set.Ioo l (l+P.c), t.core.weight (exp z) wt := by
+    apply setIntegral_mono_on (integrableOn_const (by simp))
+      (i1.mono_set Set.Ioo_subset_Ioc_self) measurableSet_Ioo
+    intro z hz
+    have vv : z+log t.X ∈ Set.Ioo (log i.1) (log i.1+P.c) := by
+      unfold l at hz
+      constructor <;> linarith [hz.1,hz.2]
+    have b := high _ vv
+    rw [exp_add,exp_log hX,mul_div_cancel_right₀ _ hX.ne'] at b
+    exact b
+  rw [setIntegral_const,smul_eq_mul,Real.volume_real_Ioo_of_le (le_add_of_nonneg_right hc.le),
+    add_sub_cancel_left,Measure.restrict_congr_set Ioo_ae_eq_Ioc,eq] at low
+  exact strict.not_ge (low.trans hi')
+
+theorem plus_of_series (h : SeriesBound) : Plus 2 := by
+  obtain ⟨d,C,hC,hd⟩ := h
+  intro P
+  have h0 := zero_le_one.trans hC
+  filter_upwards [hd P,big P,pay P C h0] with t ht hb he
+  have vp : (1:ℝ) ≤ V t := by exact_mod_cast V_pos t
+  have vl := log_nonneg vp
+  have en : 0 ≤ error t C := by unfold error; positivity
+  obtain ⟨i,hi⟩ := first_exists t
+  obtain ⟨v,hv,low⟩ := local_dip t ht en hb.2 he hi.1
+  exact ⟨v,inside t hi.1 (Set.Ioo_subset_Ioc_self hv),by simpa using low⟩
+
+theorem majorant (h : SeriesBound) : ∃ q : ℕ, 1 < q ∧ Plus q :=
+  ⟨2,by decide,plus_of_series h⟩
+
+#print axioms ranges
+#print axioms local_dip
+#print axioms plus_of_series
+#print axioms majorant
+end PrimeOrb.Continuous.Majorant

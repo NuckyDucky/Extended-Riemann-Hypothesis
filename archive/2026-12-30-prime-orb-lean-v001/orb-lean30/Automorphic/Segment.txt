@@ -1,0 +1,56 @@
+namespace OrbSmooth
+open Real MeasureTheory Filter Set Function OrbTilt OrbPrefix
+variable (μ : Measure ℝ) [SFinite μ] (a : ℝ → ℂ)
+def Y (b t : ℝ) := (↑(Real.exp (-b*t)):ℂ) * read μ a id step t
+def segment (t u : ℝ) := ∫ y in Ioc (L u) (R u), step t y * a y ∂μ
+theorem step_le (t y : ℝ) : ‖step t y‖ ≤ 1 := by
+  by_cases h : y ≤ t
+  · rw [step,ite_eq_left h,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+    exact Real.exp_le_one_iff.mpr (sub_nonpos.mpr h)
+  simp [step,h]
+theorem step_int (ha : Measurable a) (hi : Integrable a μ) (t : ℝ) :
+    Integrable (fun y => step t y * a y) μ := by
+  refine hi.norm.mono' ?_ (ae_of_all _ fun y => ?_)
+  · exact ((step_meas.comp (measurable_const.prodMk measurable_id)).mul ha).aestronglyMeasurable
+  · rw [norm_mul]
+    exact mul_le_of_le_one_left (norm_nonneg _) (step_le _ _)
+theorem Y_meas (ha : Measurable a) (b : ℝ) : Measurable (Y μ a b) := by
+  have h : Measurable (fun p : ℝ × ℝ => step p.1 p.2 * a p.2) :=
+    step_meas.mul (ha.comp measurable_snd)
+  exact (Measurable.mul (by fun_prop : Measurable (fun t : ℝ => (↑(Real.exp (-b*t)):ℂ)))
+    (h.stronglyMeasurable.integral_prod_right' (ν:=μ)).measurable)
+theorem segment_zero (t u : ℝ) (ht : t ≤ L u) : segment μ a t u = 0 := by
+  apply setIntegral_eq_zero_of_forall_eq_zero
+  intro y hy
+  simp [step,not_le.mpr (ht.trans_lt hy.1)]
+theorem segment_eq (ha : Measurable a) (hi : Integrable a μ)
+    (t u : ℝ) (ht : L u < t) :
+    segment μ a t u =
+      ↑(Real.exp (min t (R u)-t)) * read μ a id step (min t (R u)) -
+      ↑(Real.exp (L u-t)) * read μ a id step (L u) := by
+  let v := min t (R u)
+  have hv : L u ≤ v := le_min ht.le (by unfold L R;linarith)
+  unfold segment read
+  rw [←integral_indicator measurableSet_Ioc,←integral_const_mul,←integral_const_mul,
+    ←integral_sub ((step_int μ a ha hi v).const_mul _) ((step_int μ a ha hi (L u)).const_mul _)]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro y
+  have e (x : ℝ) (hy : y ≤ x) :
+      ↑(Real.exp (x-t)) * (step x y * a y) = (↑(Real.exp (y-t)):ℂ) * a y := by
+    rw [step,ite_eq_left hy,←mul_assoc,←Complex.ofReal_mul,←Real.exp_add,
+      show x-t+(y-x)=y-t by ring]
+  by_cases h : y ≤ L u
+  · rw [indicator_of_notMem (show y ∉ Ioc (L u) (R u) from fun z => not_lt.mpr h z.1)]
+    simp only [id_eq,e _ (h.trans hv),e _ h,sub_self]
+  have hn := lt_of_not_ge h
+  by_cases h' : y ≤ v
+  · rw [indicator_of_mem (show y ∈ Ioc (L u) (R u) from ⟨hn,(le_min_iff.mp h').2⟩)]
+    simp only [id_eq,e _ h',step,ite_eq_left (le_min_iff.mp h').1,ite_eq_right h,mul_zero,sub_zero]
+  simp only [id_eq,step,ite_eq_right h,ite_eq_right h',mul_zero,sub_zero]
+  by_cases hr : y ≤ R u
+  · have hn' : ¬ y ≤ t := fun hy => h' (le_min hy hr)
+    simp [hn']
+  rw [indicator_of_notMem (show y ∉ Ioc (L u) (R u) from fun z => hr z.2)]
+#print axioms segment_eq
+end OrbSmooth

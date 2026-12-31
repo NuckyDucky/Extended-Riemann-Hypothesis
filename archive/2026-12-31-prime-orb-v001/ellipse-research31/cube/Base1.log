@@ -1,0 +1,364 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:3:0: warning: 
+'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:83:8: error: Function expected at
+  prod_le_prod fun p hp => (h p (Nat.prime_of_mem_primeFactors hp) (?m.70 p)).left
+but this term has type
+  ∏ i ∈ Nat.primeFactors ?m.65, 0 ≤ ∏ i ∈ Nat.primeFactors ?m.65, f (i ^ ?m.70 i)
+
+Note: Expected a function because this term is being applied to the argument
+  (fun p hp => (h p (Nat.prime_of_mem_primeFactors hp) _).2)
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:130:15: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:130:6: error: unsolved goals
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+⊢ |D.localInv true p 0| ≤ 1
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:132:15: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:134:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (D.coeff true) p
+in the target expression
+  |D.localInv true p 1| ≤ (D.coeff false) p
+
+case inl
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+he : (D.coeff false) p = (D.coeff true) p
+h : (D.coeff false) p = 0 ∨ (D.coeff false) p = 1 ∨ (D.coeff false) p = 2
+⊢ |D.localInv true p 1| ≤ (D.coeff false) p
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:135:4: error: unsolved goals
+case inr
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+⊢ |D.localInv true p 1| ≤ 2
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:140:65: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:140:65: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:140:65: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:140:65: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:136:6: error: unsolved goals
+case inl.inl
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+h2 : (D.coeff false) (p ^ 2) = (D.coeff false) p * (D.coeff false) p - ((D.coeff false) p - 1) * 1
+left✝ : (D.coeff false) p = (D.coeff true) p
+h : (D.coeff false) p = 0
+⊢ |D.localInv true p 2| ≤ 1
+
+case inl.inr.inl
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+h2 : (D.coeff false) (p ^ 2) = (D.coeff false) p * (D.coeff false) p - ((D.coeff false) p - 1) * 1
+left✝ : (D.coeff false) p = (D.coeff true) p
+h : (D.coeff false) p = 1
+⊢ |D.localInv true p 2| ≤ 1
+
+case inl.inr.inr
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+h2 : (D.coeff false) (p ^ 2) = (D.coeff false) p * (D.coeff false) p - ((D.coeff false) p - 1) * 1
+left✝ : (D.coeff false) p = (D.coeff true) p
+h : (D.coeff false) p = 2
+⊢ |D.localInv true p 2| ≤ 3
+
+case inr
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+h2 : (D.coeff false) (p ^ 2) = (D.coeff false) p * (D.coeff false) p - ((D.coeff false) p - 1) * 1
+h : (D.coeff false) p = 2
+right✝ : (D.coeff true) p = -1
+⊢ |D.localInv true p 2| ≤ 3
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:141:18: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:141:11: error: Type mismatch: After simplification, term
+  mass_power_nonneg D hp (j + 3)
+ has type
+  @LE.le ℝ Real.instLE 0 ((D.coeff false) (p ^ (j + 3)))
+but is expected to have type
+  @LE.le ℝ Real.instLE |D.localInv true p (j + 3)| ((D.coeff false) (p ^ (j + 3)))
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:132:27: warning: This simp argument is unused:
+  abs_neg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [D.localInv, pow_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:162:37: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:166:2: error: linarith failed to find a contradiction
+case h1
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+f : ArithmeticFunction ℝ := D.coeff false * D.coeff true
+he : D.invCoeff true * f = D.coeff false
+h :
+  ∑ x ∈ range j, D.localInv true p (x + 1 + 1 + 1) * f (p ^ (j - (x + 1))) + D.localInv true p 2 * f (p ^ j) +
+        D.localInv true p 1 * f (p ^ (j + 1)) +
+      D.localInv true p 0 * f (p ^ (j + 2)) =
+    ↑j + 2 + 1
+a✝ : f (p ^ (j + 2)) + f (p ^ (j + 1)) + f (p ^ j) < ↑j + 3
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:162:49: warning: This simp argument is unused:
+  hm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [D.inv_at_power true hp, D.localInv, ha, zero_mul, sum_const_zero, show j + 2 - 1 = j + 1 by omega,
+    Nat.add_sub_cancel, Nat.sub_zero] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:162:53: warning: This simp argument is unused:
+  ha
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [D.inv_at_power true hp, D.localInv, hm, zero_mul, sum_const_zero, show j + 2 - 1 = j + 1 by omega,
+    Nat.add_sub_cancel, Nat.sub_zero] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:162:57: warning: This simp argument is unused:
+  zero_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [D.inv_at_power true hp, D.localInv, hm, ha, sum_const_zero, show j + 2 - 1 = j + 1 by omega,
+    Nat.add_sub_cancel, Nat.sub_zero] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:162:67: warning: This simp argument is unused:
+  sum_const_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [D.inv_at_power true hp, D.localInv, hm, ha, zero_mul, show j + 2 - 1 = j + 1 by omega,
+    Nat.add_sub_cancel, Nat.sub_zero] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:175:11: error: unsolved goals
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+ih : ∀ m < j, (D.coeff false * D.coeff true) (p ^ m) = ↑(m / 3) + 1
+x✝ : ∀ m < 1, (D.coeff false * D.coeff true) (p ^ m) = ↑(m / 3) + 1
+⊢ ∑ x ∈ p.divisorsAntidiagonal, (D.coeff false) x.1 * (D.coeff true) x.2 = 1
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:174:20: warning: This simp argument is unused:
+  eval_pow hp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [D.coeff_unit]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:196:57: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `D.localInv ?c ?p
+  ?a✝` is a value of type
+  ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:216:49: error: Invalid simp theorem: Expected a proposition, but found
+  Bool → ℕ → ℕ → ℝ
+C:\Users\nucky\ERH-Local\work\ellipse-research31\cube\CubeBase31.lean:210:58: error: unsolved goals
+case neg.«0»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 0
+h : 0 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 0| ≤ 1
+
+case neg.«1»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 1
+h : 1 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 1| +
+      (|D.localInv true p 0| * |D.localInv true p 1| + |D.localInv true p 1| * |D.localInv true p 0|) *
+        |D.localInv true p 0| ≤
+    3
+
+case neg.«2»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 2
+h : 2 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 2| +
+        (|D.localInv true p 0| * |D.localInv true p 1| + |D.localInv true p 1| * |D.localInv true p 0|) *
+          |D.localInv true p 1| +
+      (|D.localInv true p 0| * |D.localInv true p 2| + D.localInv true p 1 * D.localInv true p 1 +
+          |D.localInv true p 2| * |D.localInv true p 0|) *
+        |D.localInv true p 0| ≤
+    6
+
+case neg.«3»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 3
+h : 3 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 3| +
+          (|D.localInv true p 0| * |D.localInv true p 1| + |D.localInv true p 1| * |D.localInv true p 0|) *
+            |D.localInv true p 2| +
+        (|D.localInv true p 0| * |D.localInv true p 2| + D.localInv true p 1 * D.localInv true p 1 +
+            |D.localInv true p 2| * |D.localInv true p 0|) *
+          |D.localInv true p 1| +
+      (|D.localInv true p 0| * |D.localInv true p 3| + |D.localInv true p 1| * |D.localInv true p 2| +
+            |D.localInv true p 2| * |D.localInv true p 1| +
+          |D.localInv true p 3| * |D.localInv true p 0|) *
+        |D.localInv true p 0| ≤
+    10
+
+case neg.«4»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 4
+h : 4 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 4| +
+            (|D.localInv true p 0| * |D.localInv true p 1| + |D.localInv true p 1| * |D.localInv true p 0|) *
+              |D.localInv true p 3| +
+          (|D.localInv true p 0| * |D.localInv true p 2| + D.localInv true p 1 * D.localInv true p 1 +
+              |D.localInv true p 2| * |D.localInv true p 0|) *
+            |D.localInv true p 2| +
+        (|D.localInv true p 0| * |D.localInv true p 3| + |D.localInv true p 1| * |D.localInv true p 2| +
+              |D.localInv true p 2| * |D.localInv true p 1| +
+            |D.localInv true p 3| * |D.localInv true p 0|) *
+          |D.localInv true p 1| +
+      (|D.localInv true p 0| * |D.localInv true p 4| + |D.localInv true p 1| * |D.localInv true p 3| +
+              D.localInv true p 2 * D.localInv true p 2 +
+            |D.localInv true p 3| * |D.localInv true p 1| +
+          |D.localInv true p 4| * |D.localInv true p 0|) *
+        |D.localInv true p 0| ≤
+    15
+
+case neg.«5»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 5
+h : 5 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 5| +
+              (|D.localInv true p 0| * |D.localInv true p 1| + |D.localInv true p 1| * |D.localInv true p 0|) *
+                |D.localInv true p 4| +
+            (|D.localInv true p 0| * |D.localInv true p 2| + D.localInv true p 1 * D.localInv true p 1 +
+                |D.localInv true p 2| * |D.localInv true p 0|) *
+              |D.localInv true p 3| +
+          (|D.localInv true p 0| * |D.localInv true p 3| + |D.localInv true p 1| * |D.localInv true p 2| +
+                |D.localInv true p 2| * |D.localInv true p 1| +
+              |D.localInv true p 3| * |D.localInv true p 0|) *
+            |D.localInv true p 2| +
+        (|D.localInv true p 0| * |D.localInv true p 4| + |D.localInv true p 1| * |D.localInv true p 3| +
+                D.localInv true p 2 * D.localInv true p 2 +
+              |D.localInv true p 3| * |D.localInv true p 1| +
+            |D.localInv true p 4| * |D.localInv true p 0|) *
+          |D.localInv true p 1| +
+      (|D.localInv true p 0| * |D.localInv true p 5| + |D.localInv true p 1| * |D.localInv true p 4| +
+                |D.localInv true p 2| * |D.localInv true p 3| +
+              |D.localInv true p 3| * |D.localInv true p 2| +
+            |D.localInv true p 4| * |D.localInv true p 1| +
+          |D.localInv true p 5| * |D.localInv true p 0|) *
+        |D.localInv true p 0| ≤
+    21
+
+case neg.«6»
+D : CubeData
+p : ℕ
+hp : Nat.Prime p
+hm : (D.coeff false) p = 2
+ha : (D.coeff true) p = -1
+j : ℕ
+hj : ¬6 < 6
+h : 6 ≤ 6
+⊢ D.localInv true p 0 * D.localInv true p 0 * |D.localInv true p 6| +
+                (|D.localInv true p 0| * |D.localInv true p 1| + |D.localInv true p 1| * |D.localInv true p 0|) *
+                  |D.localInv true p 5| +
+              (|D.localInv true p 0| * |D.localInv true p 2| + D.localInv true p 1 * D.localInv true p 1 +
+                  |D.localInv true p 2| * |D.localInv true p 0|) *
+                |D.localInv true p 4| +
+            (|D.localInv true p 0| * |D.localInv true p 3| + |D.localInv true p 1| * |D.localInv true p 2| +
+                  |D.localInv true p 2| * |D.localInv true p 1| +
+                |D.localInv true p 3| * |D.localInv true p 0|) *
+              |D.localInv true p 3| +
+          (|D.localInv true p 0| * |D.localInv true p 4| + |D.localInv true p 1| * |D.localInv true p 3| +
+                  D.localInv true p 2 * D.localInv true p 2 +
+                |D.localInv true p 3| * |D.localInv true p 1| +
+              |D.localInv true p 4| * |D.localInv true p 0|) *
+            |D.localInv true p 2| +
+        (|D.localInv true p 0| * |D.localInv true p 5| + |D.localInv true p 1| * |D.localInv true p 4| +
+                  |D.localInv true p 2| * |D.localInv true p 3| +
+                |D.localInv true p 3| * |D.localInv true p 2| +
+              |D.localInv true p 4| * |D.localInv true p 1| +
+            |D.localInv true p 5| * |D.localInv true p 0|) *
+          |D.localInv true p 1| +
+      (|D.localInv true p 0| * |D.localInv true p 6| + |D.localInv true p 1| * |D.localInv true p 5| +
+                  |D.localInv true p 2| * |D.localInv true p 4| +
+                D.localInv true p 3 * D.localInv true p 3 +
+              |D.localInv true p 4| * |D.localInv true p 2| +
+            |D.localInv true p 5| * |D.localInv true p 1| +
+          |D.localInv true p 6| * |D.localInv true p 0|) *
+        |D.localInv true p 0| ≤
+    28
+'E31.CubeData.compare_powers' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.split_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.CubeData.mass_nonneg' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.u_mass' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.turn_triple' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.turn_floor' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.u_cube_support' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.u_cube_turn' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.cube_power' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.CubeData.cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

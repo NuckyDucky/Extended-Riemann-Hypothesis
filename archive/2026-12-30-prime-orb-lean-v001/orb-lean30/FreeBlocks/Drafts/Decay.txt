@@ -1,0 +1,53 @@
+
+noncomputable section
+namespace OrbProfile
+open Real
+set_option maxHeartbeats 1200000
+
+theorem single_decay (x : ℝ) : ‖H x‖^2 * (1+x^2/256) ≤ 1 := by
+  rcases le_total |x| 4 with e|e
+  · have a : |x/4| ≤ 1 := by rw [abs_div]; norm_num; linarith
+    have eq : Real.sinc (x/2) = Real.sinc (x/4)*Real.cos (x/4) := by
+      by_cases h : x = 0
+      · simp [h]
+      rw [Real.sinc_of_ne_zero (div_ne_zero h (by norm_num : (2:ℝ) ≠ 0)),
+        Real.sinc_of_ne_zero (div_ne_zero h (by norm_num : (4:ℝ) ≠ 0)),
+        show Real.sin (x/2) = 2*Real.sin (x/4)*Real.cos (x/4) by
+          rw [← Real.sin_two_mul]; congr 1; ring]
+      ring
+    have p : 0 ≤ Real.cos (x/4) := by
+      nlinarith [Real.one_sub_sq_div_two_le_cos (x:=x/4),
+        pow_le_pow_left₀ (abs_nonneg _) a 2,sq_abs (x/4)]
+    have bound : ‖H x‖ ≤ Real.cos (x/4) := by
+      rw [norm_H,eq,abs_mul,abs_of_nonneg p]
+      exact mul_le_of_le_one_left p (Real.abs_sinc_le_one _)
+    have ck := Real.cos_le_one_sub_mul_cos_sq (a.trans (by linarith [Real.pi_gt_three]))
+    have pi : 1/8 ≤ 2/Real.pi^2 := by
+      rw [le_div_iff₀ (by positivity : 0 < Real.pi^2)]
+      nlinarith [Real.pi_lt_four,Real.pi_pos]
+    have g : ‖H x‖^2 ≤ 1-x^2/128 := by
+      nlinarith [mul_le_mul_of_nonneg_right pi (sq_nonneg (x/4)),
+        mul_le_of_le_one_right (norm_nonneg (H x)) (bounded x)]
+    refine (mul_le_mul_of_nonneg_right g (by positivity : 0 ≤ 1+x^2/256)).trans ?_
+    nlinarith [sq_nonneg x,sq_nonneg (x^2)]
+  · have h : 0 < |x| := by linarith
+    refine (mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (norm_nonneg _) (inverse x (abs_pos.mp h)) 2) (by positivity : 0 ≤ 1+x^2/256)).trans ?_
+    rw [div_pow,div_mul_eq_mul_div,div_le_iff₀ (by positivity : 0 < |x|^2)]
+    nlinarith [sq_abs x]
+
+/-- Reserve four groups of powers, giving a summable majorant after sampling. -/
+theorem rational_decay (x : ℝ) {m n : ℕ} (hn : 4*m ≤ n) :
+    ‖H x ^ n‖ ≤ 1 / (1+(m:ℝ)*x^2/256)^2 := by
+  have a : 1+(m:ℝ)*x^2/256 ≤ (1+x^2/256)^m := by
+    rw [mul_div_assoc]
+    exact one_add_mul_le_pow (by nlinarith : (-1:ℝ) ≤ x^2/256) m
+  rw [norm_pow,le_div_iff₀ (by positivity : 0 < (1+(m:ℝ)*x^2/256)^2)]
+  refine (mul_le_mul (pow_le_pow_of_le_one (norm_nonneg _) (bounded x) hn)
+    (pow_le_pow_left₀ (by positivity) a 2) (sq_nonneg _) (by positivity)).trans ?_
+  rw [show 4*m = 2*m*2 by ring,pow_mul _ (2*m) 2,pow_mul _ 2 m,← mul_pow,← mul_pow]
+  exact pow_le_one₀ (by positivity) (pow_le_one₀ (by positivity) (single_decay x))
+
+#print axioms rational_decay
+end OrbProfile
+end

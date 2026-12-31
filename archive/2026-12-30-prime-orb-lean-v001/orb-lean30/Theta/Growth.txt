@@ -1,0 +1,122 @@
+import Theta
+import ThetaTail
+import Mathlib.Data.Int.Interval
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+
+/-! Elementary representation bounds and the logarithmic derivative in Appendix B. -/
+
+namespace OrbTheta30
+open Finset Set Filter Topology
+set_option maxHeartbeats 750000
+
+/-- For n ≤ 24 the same fixed rectangle as in the quadrature certificate
+suffices. At larger n this square also contains the complete level set. -/
+def radius (n : ℕ) : ℤ := if n ≤ 24 then 6 else n
+
+def reps (q : ℤ → ℤ → ℤ) (n : ℕ) : Finset (ℤ × ℤ) :=
+  let g := Finset.Icc (-radius n) (radius n)
+  (g ×ˢ g).filter fun p => q p.1 p.2 = n
+
+theorem mem_reps {q : ℤ → ℤ → ℤ} (hq : q = q₀ ∨ q = q₁)
+    {x y : ℤ} {n : ℕ} : (x,y) ∈ reps q n ↔ q x y = n := by
+  simp only [reps, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+  refine ⟨And.right, fun h => ⟨?_,h⟩⟩
+  unfold radius
+  split
+  · have hs : q₀ x y ≤ 24 ∨ q₁ x y ≤ 24 := by
+      rcases hq with rfl|rfl <;> omega
+    obtain ⟨a,b,c,d⟩ := search_complete x y hs
+    exact ⟨⟨a,b⟩,c,d⟩
+  · have hs : x*x + y*y ≤ 2*(n:ℤ) := by
+      obtain ⟨h0,h1⟩ := forms_bound x y
+      rcases hq with rfl|rfl <;> omega
+    have aux (z : ℤ) (hz : z*z ≤ 2*(n:ℤ)) : -(n:ℤ) ≤ z ∧ z ≤ n := by
+      constructor
+      · by_contra! ht
+        have : z ≤ -(n:ℤ)-1 := by omega
+        nlinarith
+      · by_contra! ht
+        have : z ≥ (n:ℤ)+1 := by omega
+        nlinarith
+    exact ⟨aux x (by nlinarith), aux y (by nlinarith)⟩
+
+def rows (n : ℕ) : ℤ × ℤ :=
+  let r : ℤ := (reps q₀ n).card
+  let s : ℤ := (reps q₁ n).card
+  (r + 2*s, r-s)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 6000 in
+theorem initial_rows : ∀ i : Fin 24,
+    rows (i.val+1) = coeffs ((i.val:ℤ)+1) ∧
+    (rows (i.val+1)).1 ≤ 2*((i.val:ℤ)+1) := by
+  decide +kernel
+
+/-- Encode by y and the sign of the square root in the completed square.
+For n ≥ 25, every such y lies in the interval |6y| ≤ n - 3. -/
+theorem card_large {n : ℕ} (hn : 25 ≤ n) {q : ℤ → ℤ → ℤ} {a b : ℤ}
+    (ha : 0 < a) (hb : b ≤ 8) (hq : q = q₀ ∨ q = q₁)
+    (he : ∀ x y, (a*x+y)^2 + 23*y^2 = b*q x y) :
+    (reps q n).card ≤ 2 * (2*((n-3)/6) + 1) := by
+  let B := ((n:ℤ)-3)/6
+  let enc := fun p : ℤ × ℤ => (p.2, decide (0 ≤ a*p.1+p.2))
+  have bound {x y : ℤ} (h : (x,y) ∈ reps q n) : -B ≤ y ∧ y ≤ B := by
+    have hy : 23*y^2 ≤ 8*(n:ℤ) := by
+      have hv := he x y
+      rw [(mem_reps hq).mp h] at hv
+      nlinarith [sq_nonneg (a*x+y), mul_le_mul_of_nonneg_right hb (Int.natCast_nonneg n)]
+    have h25 : (25:ℤ) ≤ n := by omega
+    have hu : (6*y)^2 ≤ ((n:ℤ)-3)^2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr h25) (sub_nonneg.mpr h25)]
+    unfold B
+    constructor
+    · by_contra! h'
+      have : 6*y < -((n:ℤ)-3) := by omega
+      nlinarith
+    · by_contra! h'
+      have : 6*y > (n:ℤ)-3 := by omega
+      nlinarith
+  have ht : (reps q n).card ≤ ((Finset.Icc (-B) B) ×ˢ (Finset.univ : Finset Bool)).card := by
+    apply Finset.card_le_card_of_injOn enc
+    · rintro ⟨x,y⟩ h
+      exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr (bound h),Finset.mem_univ _⟩
+    · rintro ⟨x,y⟩ h ⟨u,v⟩ k hxy
+      simp only [enc,Prod.mk.injEq,decide_eq_decide] at hxy
+      obtain ⟨hy,hs⟩ := hxy
+      subst v
+      have hx := he x y
+      have hu := he u y
+      rw [(mem_reps hq).mp h] at hx
+      rw [(mem_reps hq).mp k] at hu
+      have hsquare : (a*x+y)^2 = (a*u+y)^2 := by linarith
+      have heq : a*x+y = a*u+y := by
+        rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsquare with h'|h'
+        · exact h'
+        · omega
+      exact Prod.ext (mul_left_cancel₀ ha.ne' (add_right_cancel heq)) rfl
+  rw [Finset.card_product,Int.card_Icc,show (Finset.univ : Finset Bool).card = 2 by decide] at ht
+  unfold B at ht
+  omega
+
+theorem rows_bound (n : ℕ) (hn : 1 ≤ n) :
+    |(rows n).1| ≤ 2*(n:ℤ) ∧ |(rows n).2| ≤ 2*(n:ℤ) := by
+  have h : (rows n).1 ≤ 2*(n:ℤ) := by
+    by_cases h : n ≤ 24
+    · have hi := (initial_rows ⟨n-1,by omega⟩).2
+      simp only [Nat.sub_add_cancel hn] at hi
+      omega
+    · have h₀ := card_large (n:=n) (by omega) (a:=2) (b:=4) (by decide) (by decide)
+        (Or.inl (rfl : q₀ = q₀)) (by intros; unfold q₀; ring)
+      have h₁ := card_large (n:=n) (by omega) (a:=4) (b:=8) (by decide) (by decide)
+        (Or.inr (rfl : q₁ = q₁)) (by intros; unfold q₁; ring)
+      simp only [rows]
+      omega
+  simp only [rows,abs_le] at h ⊢
+  omega
+
+#print axioms mem_reps
+#print axioms initial_rows
+#print axioms card_large
+#print axioms rows_bound
+end OrbTheta30
+

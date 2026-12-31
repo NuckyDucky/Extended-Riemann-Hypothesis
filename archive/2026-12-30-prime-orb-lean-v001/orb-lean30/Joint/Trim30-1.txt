@@ -1,0 +1,71 @@
+import TurnFront
+
+/- The filtering and trim construction follows OrbArithmetic.Varying.regular
+in TurnGeometry. Charging omitted cells and retained cells separately inside
+the same sum saves the second copy of the error and permits the full count. -/
+noncomputable section
+namespace PrimeOrb.Trim30
+open Real Finset FieldTarget AxisInterior
+open private shift from AxisTrim
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open scoped Classical
+set_option maxRecDepth 7600
+set_option maxHeartbeats 1200000
+
+theorem discard (L : Band) {δ b : ℝ} (hd : 0 < δ) (hb : 0 < b)
+    (hl : ∀ i ∈ L.intervals, 1/b ≤ i.1) :
+    ∃ C : Band, C.carrier ⊆ L.carrier ∧
+      (∀ x ∈ C.carrier, Deep L (δ/2) x) ∧
+      L.logLength - L.card * (2*b*δ) ≤ C.logLength := by
+  let I := L.intervals.filter (fun i => 2*δ < i.2-i.1)
+  have sub : I ⊆ L.intervals := Finset.filter_subset ..
+  let T : Band := ⟨I,fun i hi => L.pos _ (sub hi),fun i hi => L.lt _ (sub hi),
+    fun i hi j hj => L.separated _ (sub hi) _ (sub hj)⟩
+  have holds : T.carrier ⊆ L.carrier := by
+    intro x hx
+    obtain ⟨i,hi,h⟩ := T.mem_carrier.mp hx
+    exact L.mem_carrier.mpr ⟨i,sub hi,h⟩
+  obtain ⟨C,hc,deep,len,_⟩ := trim T hd hb (fun i hi => hl _ (sub hi))
+    (fun _ hi => (Finset.mem_filter.mp hi).2)
+  refine ⟨C,hc.trans holds,fun x hx y hy => interior_mono holds (deep x hx y hy),?_⟩
+  apply le_trans _ len
+  change (∑ i ∈ L.intervals, (log i.2 - log i.1)) -
+    (L.intervals.card:ℝ) * (2*b*δ) ≤
+    (∑ i ∈ I, (log i.2 - log i.1)) - (I.card:ℝ) * (2*b*δ)
+  have form (F : Finset (ℝ × ℝ)) :
+      (∑ i ∈ F, (log i.2 - log i.1)) - (F.card:ℝ)*(2*b*δ) =
+      ∑ i ∈ F, (log i.2 - log i.1 - 2*b*δ) := by
+    rw [← nsmul_eq_mul,← Finset.sum_const,← Finset.sum_sub_distrib]
+  rw [form,form]
+  unfold I
+  rw [Finset.sum_filter]
+  refine Finset.sum_le_sum ?_
+  intro i hi
+  split
+  · exact le_rfl
+  next low =>
+    have h := shift hb (by positivity : 0 ≤ 2*δ) (hl i hi) (L.lt _ hi).le
+      (by linarith only [low])
+    linarith only [h]
+
+/-- The full m^100 count, without imposing a lower bound on cell widths. -/
+theorem regular {b m q : ℕ} (hb : 0 < (b:ℝ)) (hm : 0 < (m:ℝ))
+    (L : Band) (fund : L.Fundamental q)
+    (dom : L.carrier ⊆ Set.Icc (1/(b:ℝ)) b) (count : L.card ≤ m^100)
+    (loss : 4*(b:ℝ)*L.card/(m:ℝ)^100 ≤ 1/(m:ℝ)^3) :
+    ∃ C : Band, RegularL b m q L C ∧
+      L.logLength - C.logLength ≤ 4*(b:ℝ)*L.card/(m:ℝ)^100 := by
+  have hl (i) (hi : i ∈ L.intervals) : 1/(b:ℝ) ≤ i.1 :=
+    (dom (L.interval_subset hi ⟨le_rfl,(L.lt i hi).le⟩)).1
+  obtain ⟨C,sub,deep,len⟩ := discard L (by positivity : 0 < 2 / (m:ℝ)^100) hb hl
+  have eq : (L.card:ℝ)*(2*b*(2/(m:ℝ)^100)) = 4*(b:ℝ)*L.card/(m:ℝ)^100 := by ring
+  rw [eq] at len
+  refine ⟨C,⟨dom,count,fund,sub,?_,?_⟩,by linarith only [len]⟩
+  · intro x hx y hy
+    exact deep _ hx _ (hy.trans_eq (by ring))
+  · rw [fund.length] at len
+    exact (sub_le_sub_left loss _).trans len
+
+#print axioms discard
+#print axioms regular
+end PrimeOrb.Trim30

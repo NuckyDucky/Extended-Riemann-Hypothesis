@@ -1,0 +1,40 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\mass\Mass31.lean:88:9: error: unsolved goals
+case zero
+p : ℕ
+hp : Nat.Prime p
+⊢ (coeff false) (p ^ (0 + 1)) = 1 + epsilon (p ^ (0 + 1))
+C:\Users\nucky\ERH-Local\work\ellipse-research31\mass\Mass31.lean:88:32: warning: This simp argument is unused:
+  pow_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow_zero, coeff_unit, prime_value hp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\mass\Mass31.lean:88:51: warning: This simp argument is unused:
+  prime_value hp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow_zero, pow_one, coeff_unit]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\mass\Mass31.lean:98:14: error: unsolved goals
+case succ
+p : ℕ
+hp : Nat.Prime p
+j : ℕ
+ih : (coeff false) (p ^ j) = ∑ i ∈ Finset.range (j + 1), epsilon (p ^ i)
+⊢ ∑ x ∈ Finset.range j, epsilon (p ^ x) + epsilon (p ^ j) + epsilon (p ^ (j + 1)) =
+    ∑ i ∈ Finset.range (j + 1 + 1), epsilon (p ^ i)
+'E31.Mass.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.inverse_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.reciprocity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.inert_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.prime_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.determinant_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Mass.mass_step' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Mass.prime_power' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Mass.identity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Mass.harmonic_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

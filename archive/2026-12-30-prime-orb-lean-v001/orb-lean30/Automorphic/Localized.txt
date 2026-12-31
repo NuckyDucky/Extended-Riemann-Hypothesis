@@ -1,0 +1,6 @@
+theorem localized (ha : Measurable a) (hi : ∀ t, IntegrableOn a (Iic t) μ)
+    (t : ℝ) : Integrable (fun y => step t y*a y) μ := by
+  have hh := step_int μ _ (ha.indicator measurableSet_Iic)
+    ((hi t).integrable_indicator measurableSet_Iic) t
+  refine hh.congr (ae_of_all _ fun y => ?_)
+  by_cases h : y ≤ t <;> simp [step,h]

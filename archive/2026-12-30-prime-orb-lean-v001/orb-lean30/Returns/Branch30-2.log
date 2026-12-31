@@ -1,0 +1,32 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Returns\Branch30.lean:126:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?g ∘SL ?f) ?x
+in the target expression
+  (-L.inverse ∘SL K) z = -((z.1 * (fderiv ℝ A (0, θ)) (1, 0) + z.2 * B (0, θ)) / (fderiv ℝ A (0, θ)) (0, 1))
+
+A B : Param → ℝ
+θ : ℝ
+a : ContDiffAt ℝ 2 A (0, θ)
+b : ContDiffAt ℝ 2 B (0, θ)
+ha : A (0, θ) = 0
+hH : (fderiv ℝ A (0, θ)) (0, 1) ≠ 0
+u : Triple := (0, θ)
+D : Triple →L[ℝ] ℝ := fderiv ℝ (stationary A B) u
+L : ℝ →L[ℝ] ℝ := D ∘SL inr ℝ Param ℝ
+K : Param →L[ℝ] ℝ := D ∘SL inl ℝ Param ℝ
+c : ContDiffAt ℝ 2 (stationary A B) (0, θ)
+der : ∀ (v : Triple), (fderiv ℝ (stationary A B) (0, θ)) v = (fderiv ℝ A (0, θ)) (v.1.1, v.2) + v.1.2 * B (0, θ)
+hl : L 1 = (fderiv ℝ A (0, θ)) (0, 1)
+hi : L.IsInvertible
+s : Param → ℝ := c.implicitFunction ⋯ hi
+hs : s 0 = θ
+ds : fderiv ℝ s 0 = -L.inverse ∘SL K
+z : Param
+⊢ (-L.inverse ∘SL K) z = -((z.1 * (fderiv ℝ A (0, θ)) (1, 0) + z.2 * B (0, θ)) / (fderiv ℝ A (0, θ)) (0, 1))
+'OrbBranch30.equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbBranch30.branch_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbBranch30.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbBranch30.taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbBranch30.invertible' depends on axioms: [propext, Classical.choice, Quot.sound]
+success=False exit=1

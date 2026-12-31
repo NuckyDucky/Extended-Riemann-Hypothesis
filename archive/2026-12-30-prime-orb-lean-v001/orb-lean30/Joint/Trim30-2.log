@@ -1,0 +1,40 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Trim30.discard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.read_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.lost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.core_trim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.all_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Trim30.lean:218:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (x : ℝ) in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p - log X) (logs L) x
+in the target expression
+  0 ≤
+    (fun T => ∫ (x : ℝ) in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p - log X) (logs T) x) L -
+      (fun T => ∫ (x : ℝ) in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p - log X) (logs T) x) C
+
+b : ℝ
+hb : 0 < b
+X l r : ℝ
+ll : -log b ≤ l
+lr : l ≤ r
+rr : r ≤ log b
+L C : Band
+dom : L.carrier ⊆ Set.Icc (1 / b) b
+sub : C.carrier ⊆ L.carrier
+eq :
+  ∀ (T : Band),
+    T.carrier ⊆ Set.Icc (1 / b) b →
+      ∫ (x : ℝ) in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p - log X) (logs T) x = score X l r T
+e :
+  0 ≤
+    (fun T => ∫ (x : ℝ) in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p - log X) (logs T) x) L -
+      (fun T => ∫ (x : ℝ) in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p - log X) (logs T) x) C
+⊢ score X l r C ≤ score X l r L
+'PrimeOrb.Trim30.score_mono' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Trim30.trimineq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Mesh30.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Mesh30.make' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Mesh30.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean check failed exit=1

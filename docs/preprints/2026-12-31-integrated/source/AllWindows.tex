@@ -1,0 +1,343 @@
+\section{Simultaneous estimates for dilation intervals}\label{simultaneous}
+
+I allow a different error on each interval. Write the error as
+$6b/(MU)$, where $U>0$ is the factor by which I divide the original
+allowance. In particular, $U=b$ gives $6/M$ and $U=b^{50}$ gives
+$6/(Mb^{49})$. The estimates in this section apply to intervals
+anywhere in $[-R,R]$, including intervals chosen after the primes
+have been specified.
+
+\begin{theorem}\OrbHeading\label{windows}\ignorespaces
+Assume that $\mathcal P$ has no pole for $\beta<\Re s<1$, where
+$1/2\le\beta<1$ and $\kappa=1-\beta$. Fix a core and a right
+endpoint $r\le R$. Let $I_i\subset[-R,r]$ be finitely many intervals
+of lengths $0<h_i\le1$, with weights $w_i\ge0$ satisfying
+$\sum_i w_i 1_{I_i}\le1$ almost everywhere. Then
+\begin{equation}\label{allwindows}
+    \sum_i \frac{w_i h_i}{L_{h_i}^2}
+       |\overline S_{I_i}-A|^2\ll_{\kappa,K}Z(r)^{-2\kappa}.
+\end{equation}
+In particular, on any interval $I$ with right endpoint $r$,
+\begin{equation}\label{eachwindow}
+ |\overline S_I-A|\ll_{\kappa,K} Z(r)^{-\kappa}
+ \begin{cases}
+    h^{-1/2}\log(2/h)& (0<h\le1),\\
+    h^{-1}&(h>1).
+ \end{cases}
+\end{equation}
+Neither estimate involves a constant depending on $q$ or $J$.
+\end{theorem}
+
+\begin{proof}
+Take $g=\sum_i w_i a_i1_{I_i}$ with real $a_i$. By Cauchy's
+inequality $\|g\|_2^2\le\sum_i w_i a_i^2 h_i$. In the difference
+$g(v+t)-g(v)$ the total weight of terms which occur is at most
+two. The measure of the symmetric difference of $I_i$ and
+$I_i-t$ is $2\min(t,h_i)$ for $t>0$. Hence
+\begin{equation}\label{differences}
+ \|g(\,\cdot+t)-g\|_2^2\le4\sum_i w_i a_i^2\min(t,h_i).
+\end{equation}
+
+I use
+\[
+ \int_\R \log^2(2+|\xi|)|\widehat g(\xi)|^2\,d\xi
+ \ll \|g\|_2^2+\int_0^1\|g(\,\cdot+t)-g\|_2^2\log(2/t)\frac{dt}{t}.
+\]
+To check this, apply Plancherel's formula on the right. At large
+$V=|\xi|$, restrict the $t$ integral to $[1/V,1/\sqrt V]$. On
+this interval $\log(2/t)\ge\frac12\log V$ and
+\[
+       \int_1^{\sqrt V}(1-\cos u)\frac{du}{u}
+              =\tfrac12\log V+O(1)
+\]
+by integration by parts. The norm of $g$ accounts for bounded
+frequencies. On inserting \eqref{differences} and dividing the
+integral at $h_i$, I obtain
+\[
+ \int_\R \log^2(2+|\xi|)|\widehat g(\xi)|^2\,d\xi
+                    \ll\sum_i w_i a_i^2 h_i L_{h_i}^2 .
+\]
+Use \eqref{dualeq} with $a_i=(\overline S_{I_i}-A)/L_{h_i}^2$.
+The integral on its left before squaring is the sum on the left of
+\eqref{allwindows}. Dividing by this sum if it is positive proves
+the assertion.
+
+For $0<h\le1$ use one interval. For $h>1$ divide into unit
+intervals starting at the right endpoint, with a possible
+remainder on the left. The integrals are bounded by a geometric
+progression with ratio $e^{-\kappa}$. For the remainder use
+$\sup_{0<a\le1}\sqrt a\log(2/a)<\infty$. Divide by $h$.
+\end{proof}
+
+\subsection{The allowed error and the length of the interval}
+
+Take $\beta=1/2$, as in Corollary~\ref{allJ}. For $0<h\le1$ put
+$d=R-r$. Since $Z(r)=M^2 b^{98}e^d$, \eqref{eachwindow} gives
+\begin{equation}\label{bandgain}
+ \frac{|\overline S_I-A|}{6b/(MU)}
+   \ll_K\frac{U}{b^{50}}e^{-d/2}\frac{\log(2/h)}{\sqrt h}.
+\end{equation}
+Thus for a sufficiently small constant $c_K>0$ the condition
+\begin{equation}\label{factorU}
+           U\le c_K b^{50}e^{d/2}
+                              \frac{\sqrt h}{\log(2/h)}
+\end{equation}
+gives $\overline S_I<Q+6b/(MU)$ and an interior point of strict
+inequality. For an interval in $\log H$ this point is admissible.
+In particular the dependence on $M$ has cancelled in the ratio.
+The estimate remains uniform if $J$ varies with $b$.
+
+Fix $0<a\le1$. Since $\sqrt h/\log(2/h)$ increases on $(0,1]$,
+taking $h=a$, $d=0$ in \eqref{factorU} gives one test for every
+length at least $a$, reducing $c_K$ if necessary for $h>1$.
+For example, for a fixed $0\le s<50$ take $U=b^s$. There is a
+constant $C_{K,s}$ such that for large $b$ every window of length
+\begin{equation}\label{widthsweep}
+                  h\ge C_{K,s} b^{-100+2s}\log^2 b
+\end{equation}
+satisfies the strict comparison. Indeed the logarithm in
+\eqref{factorU} at this lower endpoint is $O_s(\log b)$.
+Here are the powers in \eqref{widthsweep}.
+\[
+\begin{array}{c|c|c}
+ U & \text{allowance} & \text{sufficient length, up to a constant}\\ \hline
+ 1&6b/M&b^{-100}\log^2 b\\
+ b&6/M&b^{-98}\log^2 b\\
+ b^2&6/(Mb)&b^{-96}\log^2 b\\
+ b^{49}&6/(Mb^{48})&b^{-2}\log^2 b
+\end{array}
+\]
+At $U=b^{50}$, \eqref{factorU} holds for each fixed $h$ outside
+a terminal interval of bounded length. The implied bound can
+depend on $h$. The constant in \eqref{bandgain} has not been evaluated.
+
+
+\subsection{A test with an explicit constant}
+
+Here is a version of \eqref{factorU} in which the constant comes
+from just one estimate on unit intervals. Suppose $B>0$ and, for
+all $0<h\le1$ and $t\ge T_0$,
+\begin{equation}\label{constantsquare}
+  \int_t^{t+1} E_h(y)_+^2\,dy
+        \le B^2 h L_h^2 e^{-t}.
+\end{equation}
+In \Th{uniformsquare} take $\beta=1/2$ for the existence of such
+a pair $B,T_0$ under the pole condition. I do not know an
+independent proof of \eqref{constantsquare} for the primes in
+\eqref{bandturn}.
+
+\begin{proposition}\OrbHeading\label{arbitrarygain}\ignorespaces
+Let $\log b\ge T_0$. For each $0<h\le1$ and $I$ with right
+endpoint $r\le R$ it suffices for the strict average and the
+interior point at $Q+6b/(MU)$ that
+\begin{equation}\label{explicitu}
+       B L_h e^{(r-R)/2}U\le2\sqrt h\,b^{50}.
+\end{equation}
+A second sufficient test is
+\begin{equation}\label{explicitq}
+       2B^2 Q L_h^2 e^{r-R}U^2\le36h b^{100}.
+\end{equation}
+Either test made with $r=R$ and $h=a$ suffices simultaneously
+for every such interval with $a\le h\le1$.
+\end{proposition}
+\begin{proof}
+Put $s=\log Z(r)\ge\log b$. The translated core lies above $s$.
+For \eqref{explicitu} take the square root of \eqref{constantsquare}
+on each successive unit interval starting at $s$, using Cauchy's
+inequality. This gives
+\[
+ m\le\int_s^\infty E_h(y)_+\,dy
+       \le3B\sqrt h L_h e^{-s/2}
+       \le h\,\frac{6b}{MU}.
+\]
+Here $(1-e^{-1/2})^{-1}<3$. For \eqref{explicitq} sum the
+squares first. Since $(1-e^{-1})^{-1}<2$,
+$V\le 2B^2 h L_h^2 e^{-s}$, and $m\le\sqrt{QV}$ gives the
+same conclusion. The strict inequality $A<Q$ gives the desired
+comparison in both cases. The final assertion follows from
+monotonicity.
+\end{proof}
+
+The second test allows the larger $U$ at $Q<9/2$. In the first
+test a change of base costs nothing. In particular, if the
+allowance is specified first, the least sufficient length given
+by \eqref{explicitu} at the right end is obtained by solving
+$\sqrt h/L_h=BU/(2b^{50})$ on $(0,1]$, when a solution exists.
+
+For $0<a\le1/2$ either test at $h=a$ and $r=R$ also covers
+all lengths larger than one. Divide a longer interval into
+$\lceil h\rceil$ equal parts. Each length lies in $[1/2,1]$, and
+the average on the whole interval is the mean of the averages
+on its parts. For a point alone it is enough to use the leftmost
+$a$ units. This replaces $r$ by $r-h+a$ in the two tests.
+
+In fact one can determine the best coefficient obtainable from
+the sliding unit inequalities if one retains only the length
+restriction on the set of integration.
+
+\begin{proposition}\OrbHeading\label{slidingbest}\ignorespaces
+Let $D>0$ and let $f\ge0$ be measurable on $[Y,\infty)$. Suppose
+\[
+           \int_t^{t+1} f(y)^2\,dy\le D^2 e^{-t}
+                     \qquad(t\ge Y).
+\]
+Among such $f$ and all measurable $C'\subset[Y,\infty)$ of measure
+at most $Q>0$, the supremum of $\int_{C'} f$ is
+\begin{equation}\label{bestconstant}
+   \frac{D e^{-Y/2}}{\sqrt{1-e^{-1}}}\,\Phi(Q),\qquad
+   \Phi(Q)=
+   \begin{cases}
+      \sqrt Q& (0<Q\le1),\\
+      2-e^{-(Q-1)/2}&(Q\ge1).
+   \end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $g(x)=(1-e^{-1})e^Y f(Y+x)^2/D^2$ for $x\ge0$.
+The unit inequalities give $T(z)=\int_z^\infty g\le e^{-z}$ by
+summation. For $Q\le1$ Cauchy's inequality gives the upper bound.
+For $Q>1$ put $u=Q-1$ and $w(x)=\exp(\min(x,u)/2)$. I have
+\[
+    \int_0^\infty wg=T(0)+\tfrac12\int_0^u e^{z/2}T(z)\,dz
+                \le 2-e^{-u/2}.
+\]
+Since $1/w$ is nonincreasing, its integral over $C'-Y$ is at most
+its integral from $0$ to $Q$, also $2-e^{-u/2}$. Apply Cauchy's
+inequality to $\sqrt{wg}$ and $1/\sqrt w$.
+
+For the lower bound put $u=\max(Q-1,0)$ and $a=Q-u$. Take
+$g(x)=e^{-x}$ on $[0,u)$ and include this interval in $C'-Y$.
+Divide $[u,\infty)$ into cells $[v,v+\epsilon)$ of length
+$\epsilon>0$. In each cell include the initial interval of length
+\[
+                    a e^u\int_v^{v+\epsilon} e^{-x}\,dx
+\]
+in $C'-Y$. Set $g=e^{-u}/a$ on that interval and zero on the rest
+of the cell. Each cell now has the same integral as $e^{-x}$.
+The set has length $Q$ and the integral of $\sqrt g$ on it is
+$2(1-e^{-u/2})+\sqrt a\,e^{-u/2}=\Phi(Q)$.
+
+For each $z\ge0$ the integral of $g$ on $[z,z+1]$ is at most
+the integral of $e^{-x}$ from $\max(0,z-\epsilon)$ to
+$z+1+\epsilon$. Consequently multiplying $g$ by
+\[
+             \frac{1-e^{-1}}{e^\epsilon-e^{-1-\epsilon}}
+\]
+enforces every sliding unit inequality. The multiplier tends to
+one as $\epsilon\downarrow0$. This proves the lower bound.
+\end{proof}
+
+Taking $D=B\sqrt h L_h$ and $Y=\log Z(r)$ in \Prop{slidingbest}
+gives the sufficient condition
+\[
+       B\,\Phi(Q)L_h e^{(r-R)/2} U
+           \le 6\sqrt{1-e^{-1}}\,\sqrt h\, b^{50}.
+\]
+The universal coefficient for the first moment in
+\eqref{bestconstant} is $2/\sqrt{1-e^{-1}}$. The example proving
+sharpness uses arbitrary measurable functions and sets. A prime
+reading and the logarithm of a core satisfy additional conditions.
+
+\subsection{Intervals on which the comparison fails}
+
+\begin{corollary}\OrbHeading\label{jointbad}\ignorespaces
+For the family of \Th{windows} let $U_i>0$ and let $\mathcal F$
+consist of the indices for which
+$\overline S_{I_i}\ge Q+6b/(MU_i)$. Then at $\beta=1/2$,
+\begin{equation}\label{jointcharge}
+       \sum_{i\in\mathcal F}\frac{w_i h_i}{U_i^2 L_{h_i}^2}
+                    \ll_K b^{-100}e^{r-R}.
+\end{equation}
+If $U$ is a positive measurable function on $[-R,r]$ and
+$B=\{v\in[-R,r]\mid S(v)\ge Q+6b/(MU(v))\}$, then
+\begin{equation}\label{pointcharge}
+           \int_B\frac{dv}{U(v)^2}
+               \ll_K b^{-100} e^{r-R}\log^2(2+n)
+\end{equation}
+where $n$ is the number of intervals in $L$.
+\end{corollary}
+
+\begin{proof}
+Use $A\le Q$ and
+$|\overline S_{I_i}-A|\ge Q-A+6b/(MU_i)$ on $\mathcal F$
+in \eqref{allwindows}. For the second assertion apply
+\eqref{totalpower} directly to the points of $B$.
+\end{proof}
+
+Disjoint interiors allow $w_i=1$. If the intervals cover any one
+point at most $m_0$ times outside a null set, take $w_i=1/m_0$.
+For instance the total length of a union of failed intervals of
+one length $h$ at one allowance $6b/(MU)$ is
+$\ll_K U^2 L_h^2 b^{-100}e^{r-R}$. For any finite subfamily,
+take a maximal family with disjoint interiors and triple their
+lengths about their centers. The enlarged intervals cover that
+subfamily. This bound extends to their full union by applying
+second countability to the interiors. Each remaining point is an
+endpoint of a component of the union of the interiors.
+
+There is also a bound for moving averages. Apply \eqref{allwindows}
+to consecutive full intervals of length $h$ lying in $[-R,r]$,
+then integrate the starting offset over $[0,h]$. This gives
+\[
+        \int_{-R}^{r-h}|\overline S_{[v,v+h]}-A|^2\,dv
+                      \ll_K Z(r)^{-1} L_h^2\qquad(0<h\le \min(1,r+R)).
+\]
+
+\subsection{A comparison using one other exponent}
+
+Suppose only that $\mathcal A_{J'}(q',6b/M')$ holds at some fixed
+integer $J'\ge100000$ and one integer base $q'>1$, with $M'=b^{J'}$.
+By \Th{main} take
+\[
+ \kappa'=\frac{J'-1}{2J'+98},\qquad
+ G=(2J+98)\kappa'-(J-1)=50\,\frac{J'-J}{J'+49}.
+\]
+For any target $J$ and any $0<h\le1$,
+\begin{equation}\label{finitejump}
+  \frac{|\overline S_I-A|}{6b/(MU)}
+         \ll_{\kappa',K} U b^{-G}e^{-\kappa'd}\frac{\log(2/h)}{\sqrt h}.
+\end{equation}
+For $U=b^s$ and $h\ge b^{-t}$, where $s,t\ge0$, a sufficient
+condition for the ratio to tend to zero uniformly is
+\begin{equation}\label{choosejump}
+    s+t/2<50,\qquad
+    J'>\frac{50J+49(s+t/2)}{50-s-t/2}.
+\end{equation}
+This follows by solving $G>s+t/2$. The additional factor
+$\exp(-\kappa'd)$ permits equality in some applications, including
+the first interval in \eqref{jumpJ} when the width is fixed.
+For $J=100000$, $U=b$, $h\ge b^{-2}$, the choice $J'=104169$
+works. This gives the allowance $6/M$ at every position for all
+such lengths, including $h>1$ by \eqref{eachwindow}.
+
+\subsection{A test at one width and one exponent}
+
+\begin{corollary}\OrbHeading\label{onewindow}\ignorespaces
+Fix any one base $q>1$ and any one $J\ge100000$. Take $b=q^m$
+and the contiguous $L,T$ of \Th{forcedwindow}. Then
+\begin{equation}\label{singlefixed}
+   \sup_{1-R\le r\le R}(\overline S_{[r-1,r]}-Q)_+
+                                   \ll_{q,J} 1/(Mb^{49})
+\end{equation}
+for all sufficiently large $m$ if and only if $\mathcal P$ has
+no pole in $1/2<\Re s<1$.
+\end{corollary}
+\begin{proof}
+Sufficiency follows from \eqref{eachwindow}. Conversely let
+$t=\log X_0-r-R$. Its range is
+$[\lambda_0R,(\lambda_0+2)R-1]$. Given any sufficiently large $t$,
+choose $m=\lfloor t/(\lambda_0Q)\rfloor$. Then
+$0\le t-\lambda_0R<\lambda_0 Q$ and the indicated range contains $t$.
+On restoring the ends of $L$ the average changes by
+$O(bM^{-100})$ by Chebyshev's bound for the window of length one.
+Thus $G(t)=\int_0^Q E_1(t+v)\,dv$ has $G(t)_+\ll_{q,J} e^{-t/2}$.
+The two multipliers $H_1,H_Q$ and the last two steps of
+\Th{forcedwindow} give the desired conclusion.
+\end{proof}
+
+In this test one is the length of a window, independently of the
+parameter $c$. The test uses every position. If a regular $H$ is
+wanted, choose any fixed $c>0$ with $Jc^2<2$ and divide the whole
+logarithmic band into $\lceil c\log M\rceil$ equal intervals. This
+is admissible for all sufficiently large $b$.

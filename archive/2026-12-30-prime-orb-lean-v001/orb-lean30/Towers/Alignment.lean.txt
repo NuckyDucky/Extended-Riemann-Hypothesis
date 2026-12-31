@@ -1,0 +1,71 @@
+
+namespace OrbTowers30.Jets
+open Complex Filter ComplexFold
+open scoped Topology
+noncomputable section
+
+/-- Scalar derivative in the two-step tower at a fixed pair. -/
+lemma pair_derivative (L U V : ℂ) (hu : L*exp V=U) (hv : -L*exp U=V) :
+    let f := fun p => exp (L*exp (-L*p))
+    f (exp U) = exp U ∧ deriv f (exp U) = U*V := by
+  have h := (((((hasDerivAt_id' (exp U)).const_mul (-L)).cexp).const_mul L).cexp).deriv
+  refine ⟨by dsimp only; rw [hv,hu],?_⟩
+  rw [hv,hu] at h
+  refine h.trans ?_
+  calc
+    _ = (L * exp V) * (-L * exp U) := by ring
+    _ = _ := by rw [hu,hv]
+
+lemma argument_square (c : ℂ) (hc : c≠0) (t : ℂ) :
+    -(c^2)*(2*(argumentScale c*t))^2=t^2 := by
+  unfold argumentScale
+  rw [mul_pow,mul_pow,inv_pow,mul_pow,mul_pow,Complex.I_sq]
+  field_simp
+  <;> ring
+
+/-- The scalar parameter at either branch agrees with κΔ=t². -/
+theorem physical_alignment (d a t z x : ℂ) (T : ℂ → ℂ) (ha : a≠0)
+    (hx : x = exp (a*z)*cos x) (ht : a*T z=x*tan x-sin d-a*z)
+    (hz : fold a T z=(2*(argumentScale a*t))^2) :
+    let y := exp (-sin d)
+    let L := I*exp (a*z)*exp (-(x*tan x))
+    let Δ := -I*L-y
+    let U := x*tan x+x*I
+    let f := fun p => exp (L*exp (-L*p))
+    L=I*(y+Δ) ∧ (a/y)*Δ=t^2 ∧ f (exp U)=exp U ∧ deriv f (exp U)=exp (2*(a*z)) := by
+  obtain ⟨hu,hv,hμ,hl⟩ := physical_parameter d a z x (T z) hx ht
+  obtain ⟨e,ed⟩ := pair_derivative _ _ _ hu hv
+  refine ⟨?_,?_,e,ed.trans hμ⟩
+  · linear_combination (I*exp (a*z)*exp (-(x*tan x))) * Complex.I_sq
+  · rw [hl,← argument_square a ha t,← hz]
+    unfold fold
+    rw [neg_mul a]
+    field_simp [Complex.exp_ne_zero]
+    <;> ring
+
+/-- Ordinary parameter and one-step multiplier at either branch. -/
+theorem ordinary_alignment (t z : ℂ)
+    (hz : fold 2 ordinaryT z=(2*(argumentScale 1*t))^2) :
+    let μ := exp (2*z)
+    let L := μ * exp (-μ)
+    let p := exp μ
+    exp 1 * (L-exp (-1))/2=t^2 ∧ exp (L*p)=p ∧ deriv (fun q => exp (L*q)) p=μ := by
+  obtain ⟨hp,hq,he,_⟩ := ordinary z
+  refine ⟨?_,hq.symm,?_⟩
+  · rw [he,hz]
+    simpa using argument_square 1 one_ne_zero t
+  · let μ := exp (2*z)
+    let L := μ * exp (-μ)
+    let p := exp μ
+    have e := (((hasDerivAt_id' p).const_mul L).cexp).deriv
+    refine e.trans ?_
+    change exp (L*p) * (L*1) = μ
+    change p = exp (L*p) at hq
+    change L*p=μ at hp
+    rw [mul_one,← hq,mul_comm,hp]
+
+#print axioms physical_alignment
+#print axioms ordinary_alignment
+end
+end OrbTowers30.Jets
+

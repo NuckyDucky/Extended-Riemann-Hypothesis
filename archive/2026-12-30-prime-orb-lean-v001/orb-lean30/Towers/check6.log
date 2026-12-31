@@ -1,0 +1,24 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbTowers30.channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTowers30.gcd_specialization' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:239:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  IsReduced (Polynomial (ZMod 2))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Polynomial.map_injective.{u, v} {R : Type u} {S : Type v} [Semiring R] [Semiring S] (f : R →+* S)
+  (hf : Function.Injective ⇑f) : Function.Injective (Polynomial.map f)
+Int.natCast_dvd_natCast {m n : ℕ} : ↑m ∣ ↑n ↔ m ∣ n
+Int.natCast_dvd {n : ℤ} {m : ℕ} : ↑m ∣ n ↔ m ∣ n.natAbs
+Int.dvd_natAbs {a b : ℤ} : a ∣ ↑b.natAbs ↔ a ∣ b
+Int.natAbs_dvd {a b : ℤ} : ↑a.natAbs ∣ b ↔ a ∣ b
+Int.natCast_natAbs (n : ℤ) : ↑n.natAbs = |n|
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Channel.lean:251:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.mapRingHom_apply`
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

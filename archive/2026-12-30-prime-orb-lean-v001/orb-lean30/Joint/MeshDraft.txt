@@ -1,0 +1,150 @@
+import TurnFront
+
+/- Arbitrary widths, including cells too short to survive the trim.
+Lift construction adapted from OrbitPair.make/pair in the comparison archive. -/
+namespace PrimeOrb.Mesh30
+open Real Finset
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open scoped Classical
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 7600
+
+theorem cover {n : ℕ} {Q : ℝ} (qp : 0 < Q)
+    (c : ℕ → ℝ) (start : c 0 = 0) (finish : c n = Q) (x : ℝ) :
+    ∃ (i : Fin n) (k : ℤ), c i ≤ x-k*Q ∧ x-k*Q ≤ c (i.val+1) := by
+  let k := ⌊x/Q⌋
+  have a : k*Q ≤ x := (le_div_iff₀ qp).mp (Int.floor_le _)
+  have b : x < ((k:ℝ)+1)*Q := (div_lt_iff₀ qp).mp (Int.lt_floor_add_one _)
+  have step (j : ℕ) (h : x-k*Q < c j) :
+      ∃ i : ℕ, i < j ∧ c i ≤ x-k*Q ∧ x-k*Q ≤ c (i+1) := by
+    induction j with
+    | zero => linarith
+    | succ j ih =>
+      by_cases l : x-k*Q < c j
+      · obtain ⟨i,ij,lo,hi⟩ := ih l
+        exact ⟨i,by omega,lo,hi⟩
+      · exact ⟨j,by omega,le_of_not_gt l,h.le⟩
+  obtain ⟨i,hi,lo,up⟩ := step n (by linarith)
+  exact ⟨⟨i,hi⟩,k,lo,up⟩
+
+/-- Any one legal lift for each consecutive cell gives a fundamental band.
+The cuts need no quantitative lower width. -/
+theorem make {q b n : ℕ} (hq : 1 < (q:ℝ)) (hb : 0 < (b:ℝ))
+    (c : ℕ → ℝ) (start : c 0 = 0) (finish : c n = log q)
+    (mono : ∀ i j : ℕ, i < j → j ≤ n → c i < c j)
+    (k : Fin n → ℤ)
+    (legal : ∀ i : Fin n, -log b ≤ c i + k i*log q ∧
+      c (i.val+1) + k i*log q ≤ log b) :
+    ∃ L : Band, L.Fundamental q ∧ L.carrier ⊆ Set.Icc (1/(b:ℝ)) b ∧ L.card = n ∧
+      ∀ x : ℝ, exp x ∈ L.carrier ↔
+        ∃ i : Fin n, c i+k i*log q ≤ x ∧ x ≤ c (i.val+1)+k i*log q := by
+  let Q := log q
+  have qp : 0 < Q := log_pos hq
+  let lo := fun i : Fin n => c i + k i*Q
+  let hi := fun i : Fin n => c (i.val+1) + k i*Q
+  have ord (i j : ℕ) (ij : i ≤ j) (jn : j ≤ n) : c i ≤ c j := by
+    rcases ij.eq_or_lt with e|e
+    · rw [e]
+    · exact (mono i j e jn).le
+  have width (i : Fin n) : lo i < hi i :=
+    add_lt_add_left (mono _ _ (Nat.lt_succ_self i.val) i.isLt) _
+  have ahead (i j : Fin n) (lt : k i < k j) : hi i ≤ lo j := by
+    have low : 0 ≤ c j := by rw [← start]; exact ord 0 j (Nat.zero_le _) j.isLt.le
+    have high : c (i.val+1) ≤ Q := (ord _ n i.isLt le_rfl).trans_eq finish
+    have diff : (k i : ℝ)+1 ≤ k j := by exact_mod_cast (show k i + 1 ≤ k j by omega)
+    unfold hi lo
+    linarith [mul_le_mul_of_nonneg_right diff qp.le]
+  have dis {i j : Fin n} (ne : i ≠ j) : hi i ≤ lo j ∨ hi j ≤ lo i := by
+    rcases lt_trichotomy (k i) (k j) with e|e|e
+    · exact Or.inl (ahead i j e)
+    · unfold hi lo
+      rw [e]
+      rcases lt_or_gt_of_ne ne with h|h
+      · exact Or.inl (add_le_add_left (ord (i.val+1) j.val h j.isLt.le) _)
+      · exact Or.inr (add_le_add_left (ord (j.val+1) i.val h i.isLt.le) _)
+    · exact Or.inr (ahead j i e)
+  let f : Fin n ↪ ℝ × ℝ := ⟨fun i => (exp (lo i),exp (hi i)),by
+    intro i j eq
+    have e := exp_injective (show exp (lo i) = exp (lo j) from congrArg Prod.fst eq)
+    by_contra ne
+    rcases dis ne with h|h <;> linarith [width i,width j]⟩
+  let L : Band := {
+    intervals := univ.map f
+    pos := by
+      intro I h
+      obtain ⟨i,_,rfl⟩ := mem_map.mp h
+      exact exp_pos _
+    lt := by
+      intro I h
+      obtain ⟨i,_,rfl⟩ := mem_map.mp h
+      exact exp_lt_exp.mpr (width i)
+    separated := by
+      intro I h J h' ne
+      obtain ⟨i,_,rfl⟩ := mem_map.mp h
+      obtain ⟨j,_,rfl⟩ := mem_map.mp h'
+      exact (dis (fun eq : i=j => ne (congrArg f eq))).imp exp_le_exp.mpr exp_le_exp.mpr }
+  have read (x : ℝ) : exp x ∈ L.carrier ↔ ∃ i, lo i ≤ x ∧ x ≤ hi i := by
+    constructor
+    · intro hx
+      obtain ⟨I,hI,h⟩ := L.mem_carrier.mp hx
+      obtain ⟨i,_,rfl⟩ := mem_map.mp hI
+      exact ⟨i,exp_le_exp.mp h.1, exp_le_exp.mp h.2⟩
+    · rintro ⟨i,a,b'⟩
+      exact L.mem_carrier.mpr ⟨f i,mem_map.mpr ⟨i,mem_univ _,rfl⟩,
+        exp_le_exp.mpr a, exp_le_exp.mpr b'⟩
+  refine ⟨L,⟨?_,?_⟩,?_,?_,read⟩
+  · intro x hx
+    obtain ⟨i,j,a,b'⟩ := cover qp c start finish (log x)
+    have qq : 0 < (q:ℝ) := by linarith
+    have jp := zpow_pos qq (k i-j)
+    refine ⟨k i-j,?_⟩
+    rw [← exp_log (mul_pos hx jp),read,log_mul hx.ne' jp.ne',log_zpow,Int.cast_sub]
+    refine ⟨i,?_⟩
+    unfold lo hi
+    unfold Q at a b' ⊢
+    constructor <;> linarith only [a,b']
+  · change (∑ I ∈ univ.map f, (log I.2-log I.1)) = log q
+    rw [sum_map]
+    change (∑ i : Fin n, (log (exp (hi i))-log (exp (lo i)))) = log q
+    simp only [log_exp,hi,lo,add_sub_add_right_eq_sub]
+    rw [Fin.sum_univ_eq_sum_range (fun i => c (i+1)-c i) n,sum_range_sub,finish,start,sub_zero]
+  · intro x hx
+    have px := L.pos_of_mem hx
+    rw [← exp_log px] at hx ⊢
+    obtain ⟨i,a,b'⟩ := (read _).mp hx
+    constructor
+    · rw [one_div,← exp_log hb,← exp_neg]
+      exact exp_le_exp.mpr ((legal i).1.trans a)
+    · exact (le_log_iff_exp_le hb).mp (b'.trans (legal i).2)
+  · change (univ.map f).card = n
+    rw [card_map,card_univ,Fintype.card_fin]
+#print axioms cover
+#print axioms make
+end PrimeOrb.Mesh30
+namespace PrimeOrb.Mesh30
+open Real Finset MeasureTheory
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.TurnMean PrimeOrb.Trim30
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 7600
+
+/-- One core for all tests, even on an arbitrarily fine irregular mesh. -/
+theorem pair {q b n m : ℕ} (hq : 1 < (q:ℝ)) (hb : 0 < (b:ℝ)) (hm : 0 < (m:ℝ))
+    (c : ℕ → ℝ) (start : c 0 = 0) (finish : c n = log q)
+    (mono : ∀ i j : ℕ, i < j → j ≤ n → c i < c j)
+    (k : Fin n → ℤ)
+    (legal : ∀ i : Fin n, -log b ≤ c i + k i*log q ∧
+      c (i.val+1) + k i*log q ≤ log b)
+    (count : n ≤ m^100) (small : 4*(b:ℝ)*n/(m:ℝ)^100 ≤ 1/(m:ℝ)^3) :
+    ∃ L C : Band, RegularL b m q L C ∧ L.card = n ∧
+      (∀ x : ℝ, exp x ∈ L.carrier ↔
+        ∃ i : Fin n, c i+k i*log q ≤ x ∧ x ≤ c (i.val+1)+k i*log q) ∧
+      ∀ X l r : ℝ, -log b ≤ l → l ≤ r → r ≤ log b →
+        0 ≤ score X l r L - score X l r C ∧ score X l r L - score X l r C ≤
+        (∑ p ∈ visible b X, turn p)*min (r-l) (4*(b:ℝ)*n/(m:ℝ)^100) := by
+  obtain ⟨L,f,d,h,read⟩ := make hq hb c start finish mono k legal
+  obtain ⟨C,reg,bound⟩ := all_windows hb hm L f d (h.trans_le count) (by rw [h]; exact small)
+  rw [h] at bound
+  exact ⟨L,C,reg,h,read,bound⟩
+#print axioms pair
+end PrimeOrb.Mesh30

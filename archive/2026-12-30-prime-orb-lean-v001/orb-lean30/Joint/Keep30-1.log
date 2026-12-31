@@ -1,0 +1,55 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Keep30.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Keep30.lean:198:59: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  log (rexp ?x)
+in the target expression
+  -log b ≤ r - log X + loc p - h - 3 * rexp (log b) / m ^ 100 ∧ r - log X + loc p + 3 * rexp (log b) / m ^ 100 ≤ log b
+
+b m X r h d : ℝ
+p : Nat.Primes
+bp : 0 < b
+mp : 0 < m
+low : log X - r - log b + h + 4 * b / m ^ 100 ≤ loc p
+hi : loc p ≤ log X - r - log b + d - 4 * b / m ^ 100
+width : d ≤ 2 * log b
+e : 0 < b / m ^ 100
+⊢ -log b ≤ r - log X + loc p - h - 3 * rexp (log b) / m ^ 100 ∧ r - log X + loc p + 3 * rexp (log b) / m ^ 100 ≤ log b
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Keep30.lean:226:4: error: linarith failed to find a contradiction
+b m q : ℕ
+hb : 0 < ↑b
+hm : 0 < ↑m
+L : Band
+fund : L.Fundamental ↑q
+dom : L.carrier ⊆ Set.Icc (1 / ↑b) ↑b
+count : L.card ≤ m ^ 100
+loss : 4 * ↑b * ↑L.card / ↑m ^ 100 ≤ 1 / ↑m ^ 3
+X r h : ℝ
+P : Finset Nat.Primes
+protect : ∀ p ∈ P, extended (↑b) (↑m) X r h p ∈ L.intervals
+C : Band
+reg : RegularL b m q L C
+left✝ : L.logLength - C.logLength ≤ 4 * ↑b * ↑L.card / ↑m ^ 100
+keep : ∀ i ∈ L.intervals, ∀ (x : ℝ), i.1 + 2 / ↑m ^ 100 < x → x < i.2 - 2 / ↑m ^ 100 → x ∈ C.carrier
+v : ℝ
+hv : v ∈ Set.Icc (r - h) r
+p : Nat.Primes
+hp : p ∈ P
+mem : extended (↑b) (↑m) X r h p ∈ L.intervals
+A : ℝ := r - log X + loc p - h - 3 * ↑b / ↑m ^ 100
+B : ℝ := r - log X + loc p
+edge : -log ↑b ≤ A
+e : 0 < ↑b / ↑m ^ 100
+a✝ : r - log X + loc p < r - log X + loc p - h - 3 * ↑b / ↑m ^ 100
+⊢ False
+failed
+'PrimeOrb.Keep30.retained' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Keep30.survive' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Keep30.lean:389:42: error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  fun a => Set.decidableMemIoc
+inferred
+  fun a => Classical.propDecidable (x + -(loc a - log X) ∈ Set.Ioc (l i) (r i))
+'PrimeOrb.Keep30.dual' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Keep30.lean:422:35: error: unexpected token 'π'; expected ')'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Keep30.lean:449:14: error(lean.unknownIdentifier): Unknown constant `many_upper`
+Lean check failed exit=1

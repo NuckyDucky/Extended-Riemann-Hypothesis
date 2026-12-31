@@ -1,0 +1,37 @@
+namespace OrbTilt
+theorem reflect_H (w : ℂ) : H (-w) = Complex.exp (-(2*w))*H w := by
+  by_cases h : w = 0
+  · simp [h]
+  rw [H,ite_eq_right (neg_ne_zero.mpr h),H,ite_eq_right h,neg_div,Complex.sinh_neg,
+    ← mul_div_assoc,← mul_assoc,← Complex.exp_add,show -(2*w)+w= -w by ring]
+  ring
+
+theorem profile_reflect (b t : ℝ) :
+    ‖H (z (-b) (-t)) / H (↑(-b):ℂ)‖ = ‖H (z b t) / H b‖ := by
+  rw [show z (-b) (-t)= -z b t by unfold z;push_cast;ring,
+    Complex.ofReal_neg,reflect_H,reflect_H,norm_div,norm_div,norm_mul,norm_mul,
+    Complex.norm_exp,Complex.norm_exp]
+  have he : (-(2*z b t)).re = (-(2*(b:ℂ))).re := by simp [z]
+  rw [he,mul_div_mul_left _ _ (Real.exp_pos _).ne']
+
+theorem uniform_strip (b t : ℝ) (hb : |b| ≤ 1/2) :
+    ‖H (z b t) / H b‖^2 * (1+t^2/32) ≤ 1 := by
+  rcases le_total 0 b with h|h
+  · exact uniform b t h ((le_abs_self b).trans hb)
+  have he := uniform (-b) (-t) (by linarith) ((neg_le_abs b).trans hb)
+  rw [profile_reflect,neg_sq] at he
+  exact he
+
+theorem strip_integral (b : ℝ) (N : ℕ) (hb : |b| ≤ 1/2) (hn : 2 ≤ N) :
+    MeasureTheory.Integrable (fun t => ‖H (z b t) / H b‖^N) ∧
+    (∫ t : ℝ, ‖H (z b t) / H b‖^N) ≤ Real.pi * Real.sqrt 96 / Real.sqrt N := by
+  rcases le_total 0 b with h|h
+  · exact integral_bound b N h ((le_abs_self b).trans hb) hn
+  obtain ⟨hi,hh⟩ := integral_bound (-b) N (by linarith) ((neg_le_abs b).trans hb) hn
+  have he : (fun t => ‖H (z b t)/H b‖^N) = fun t => ‖H (z (-b) (-t))/H (↑(-b):ℂ)‖^N :=
+    funext fun t => by rw [profile_reflect]
+  rw [he]
+  exact ⟨hi.comp_neg, (integral_neg_eq_self _).trans_le hh⟩
+#print axioms uniform_strip
+#print axioms strip_integral
+end OrbTilt

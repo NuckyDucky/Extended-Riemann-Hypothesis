@@ -1,0 +1,289 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Inertia31.local_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.frob_inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.roots_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.orbit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.canonical_inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.fixed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:280:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Classical.decEq', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:281:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'fixed', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:282:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'fixed', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:312:61: error: Tactic `decide` failed to reduce
+  @decide (∀ (g h : G), B (g * h) = -(B g * B h)) Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:314:2: error: Tactic `decide` failed to reduce
+  @decide (∀ (g : G), μ g = trace (B g) ∧ turn g = 2 - trace (B g ^ 2)) Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  match
+    μ
+      ↑⟨{
+              toFun :=
+                ⇑((Equiv.refl (Fin 3)).equivCongr
+                    ((List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.trans
+                      (Eq.recOn ⋯ (List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.symm))),
+              inj' := ⋯ }
+            1,
+          ⋯⟩,
+    trace
+      (B
+        ↑⟨{
+                toFun :=
+                  ⇑((Equiv.refl (Fin 3)).equivCongr
+                      ((List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.trans
+                        (Eq.recOn ⋯ (List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.symm))),
+                inj' := ⋯ }
+              1,
+            ⋯⟩) with
+  | Int.ofNat a, Int.ofNat b =>
+    match decEq a b with
+    | { decide := true, reflects_decide := h } => isTrue ⋯
+    | { decide := false, reflects_decide := h } => isFalse ⋯
+  | Int.ofNat a, Int.negSucc a_1 => isFalse ⋯
+  | Int.negSucc a, Int.ofNat a_1 => isFalse ⋯
+  | Int.negSucc a, Int.negSucc b =>
+    match decEq a b with
+    | { decide := true, reflects_decide := h } => isTrue ⋯
+    | { decide := false, reflects_decide := h } => isFalse ⋯
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:316:34: error: Tactic `decide` failed to reduce
+  @decide (B 1 = -1) (Classical.decEq M (B 1) (-1))
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:321:31: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (g : G), fixed g = 0 → (B g = J ∨ B g = 1 - J) ∧ B g ^ 2 - B g + 1 = 0 ∧ B g ^ 3 = -1 ∧ μ g = 1 ∧ turn g = 3)
+    Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  match
+    fixed
+      ↑⟨{
+              toFun :=
+                ⇑((Equiv.refl (Fin 3)).equivCongr
+                    ((List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.trans
+                      (Eq.recOn ⋯ (List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.symm))),
+              inj' := ⋯ }
+            1,
+          ⋯⟩,
+    0 with
+  | Int.ofNat a, Int.ofNat b =>
+    match decEq a b with
+    | { decide := true, reflects_decide := h } => isTrue ⋯
+    | { decide := false, reflects_decide := h } => isFalse ⋯
+  | Int.ofNat a, Int.negSucc a_1 => isFalse ⋯
+  | Int.negSucc a, Int.ofNat a_1 => isFalse ⋯
+  | Int.negSucc a, Int.negSucc b =>
+    match decEq a b with
+    | { decide := true, reflects_decide := h } => isTrue ⋯
+    | { decide := false, reflects_decide := h } => isFalse ⋯
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:325:63: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (x y : Fin 3),
+      x ≠ y →
+        let g := Equiv.swap x y;
+        B g ^ 2 = 1 ∧ trace (B g) = 0 ∧ μ g = 0 ∧ turn g = 0)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3),
+        x ≠ y →
+          let g := Equiv.swap x y;
+          B g ^ 2 = 1 ∧ trace (B g) = 0 ∧ μ g = 0 ∧ turn g = 0)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:332:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  det ?A
+in the target expression
+  det (B (Equiv.swap x y)) = -1
+
+x y : Fin 3
+hxy : x ≠ y
+hh :
+  have g := Equiv.swap x y;
+  B g ^ 2 = 1 ∧ trace (B g) = 0 ∧ μ g = 0 ∧ turn g = 0
+⊢ det (B (Equiv.swap x y)) = -1
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:337:60: error: Tactic `decide` failed to reduce
+  @decide (J ^ 2 - J + 1 = 0 ∧ J ^ 3 = -1 ∧ J ^ 6 = 1) instDecidableAnd
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:339:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Classical.decEq', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:344:54: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (x y : Fin 3),
+      x ≠ y →
+        let A := signedInertia (Equiv.swap x y);
+        A ^ 2 = -A ∧ trace A = -1 ∧ 2 - trace (A ^ 2) = 1)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3),
+        x ≠ y →
+          let A := signedInertia (Equiv.swap x y);
+          A ^ 2 = -A ∧ trace A = -1 ∧ 2 - trace (A ^ 2) = 1)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:360:2: error: Tactic `decide` failed to reduce
+  @decide (∀ (x y : Fin 3), x ≠ y → ∃ i, signedInertia (Equiv.swap x y) = col i * cov i ∧ -cov i * col i = 1)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3), x ≠ y → ∃ i, signedInertia (Equiv.swap x y) = col i * cov i ∧ -cov i * col i = 1)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:391:71: error: Tactic `decide` failed to reduce
+  @decide (∀ (x y : Fin 3), x ≠ y → ∀ (g : G), signedInertia (Equiv.swap x y) ≠ map (B g) fun z => ↑z)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3), x ≠ y → ∀ (g : G), signedInertia (Equiv.swap x y) ≠ map (B g) fun z => ↑z)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:402:58: error: Tactic `decide` failed to reduce
+  @decide (∀ (g : G), μ g = -2 ∧ turn g = 0 ∨ μ g = 0 ∧ turn g = 0 ∨ μ g = 1 ∧ turn g = 3)
+    Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  match
+    μ
+      ↑⟨{
+              toFun :=
+                ⇑((Equiv.refl (Fin 3)).equivCongr
+                    ((List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.trans
+                      (Eq.recOn ⋯ (List.Nodup.getEquivOfForallMemList (List.finRange 3) ⋯ ⋯).symm.symm))),
+              inj' := ⋯ }
+            1,
+          ⋯⟩,
+    -2 with
+  | Int.ofNat a, Int.ofNat b =>
+    match decEq a b with
+    | { decide := true, reflects_decide := h } => isTrue ⋯
+    | { decide := false, reflects_decide := h } => isFalse ⋯
+  | Int.ofNat a, Int.negSucc a_1 => isFalse ⋯
+  | Int.negSucc a, Int.ofNat a_1 => isFalse ⋯
+  | Int.negSucc a, Int.negSucc b =>
+    match decEq a b with
+    | { decide := true, reflects_decide := h } => isTrue ⋯
+    | { decide := false, reflects_decide := h } => isFalse ⋯
+'PrimeOrb.SignedPlane31.plane_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.group_rule' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.joint' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.identity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.cycle' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.swap_table' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.reflection' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.J_cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.inertia_table' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.inertia' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.factor' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.rank_one_inertia' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.distinct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.inertia_projection' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.table' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:451:8: error: (kernel) application type mismatch
+  eq_false_of_decide (Eq.refl false)
+argument has type
+  false = false
+but function has type
+  decide (2 = 1) = false → (2 = 1) = False
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:469:40: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (g : G),
+      g 0 = 0 ∧ g 1 = 1 ∧ g 2 = 2 ∨
+        g 0 = 0 ∧ g 1 = 2 ∧ g 2 = 1 ∨
+          g 0 = 2 ∧ g 1 = 1 ∧ g 2 = 0 ∨
+            g 0 = 1 ∧ g 1 = 0 ∧ g 2 = 2 ∨ g 0 = 1 ∧ g 1 = 2 ∧ g 2 = 0 ∨ g 0 = 2 ∧ g 1 = 0 ∧ g 2 = 1)
+    Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:475:8: error: (kernel) application type mismatch
+  eq_false_of_decide (Eq.refl false)
+argument has type
+  false = false
+but function has type
+  decide (2 = 0) = false → (2 = 0) = False
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:501:8: error: (kernel) application type mismatch
+  eq_false_of_decide (Eq.refl false)
+argument has type
+  false = false
+but function has type
+  decide (2 = 0) = false → (2 = 0) = False
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:517:8: error: (kernel) application type mismatch
+  eq_false_of_decide (Eq.refl false)
+argument has type
+  false = false
+but function has type
+  decide (0 = 2) = false → (0 = 2) = False
+'PrimeOrb.Projection31.energy_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.trace_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.norm_mix' depends on axioms: [propext, Classical.choice, Quot.sound, norm_mix]
+'PrimeOrb.Projection31.extend' depends on axioms: [propext, Classical.choice, Quot.sound, norm_mix]
+'PrimeOrb.Projection31.cases3' depends on axioms: [propext, sorryAx, Quot.sound]
+'PrimeOrb.Projection31.sum3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.permutation' depends on axioms: [propext, Classical.choice, Quot.sound, permutation]
+'PrimeOrb.Projection31.segment' depends on axioms: [propext, Classical.choice, Quot.sound, norm_mix, permutation]
+'PrimeOrb.Projection31.square' depends on axioms: [propext, Classical.choice, Quot.sound, permutation]
+'PrimeOrb.Projection31.collision' depends on axioms: [propext, Classical.choice, Quot.sound, norm_mix, permutation]
+'PrimeOrb.Projection31.swap_trace' depends on axioms: [propext, Classical.choice, Quot.sound, swap_trace]
+'PrimeOrb.Projection31.inertia' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ norm_mix,
+ permutation,
+ swap_trace]
+'PrimeOrb.Projection31.defect' depends on axioms: [propext, Classical.choice, Quot.sound, norm_mix]
+'PrimeOrb.Projection31.matrices' depends on axioms: [propext, Classical.choice, Quot.sound, matrices]
+'PrimeOrb.Projection31.square_projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.flat_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:609:4: error: 'change' tactic failed, pattern
+  e (g • e.symm (e (g • e.symm i))) = i
+is not definitionally equal to target
+  ↑((action e g ^ 2) i) = ↑(1 i)
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:627:36: error: Application type mismatch: The argument
+  hs
+has type
+  @Equiv.Perm.IsSwap (Fin 3) (instDecidableEqFin 3) (action e g)
+but is expected to have type
+  @Equiv.Perm.IsSwap (Fin 3) (Classical.decEq (Fin 3)) ?m.127
+in the application
+  SignedPlane31.inertia ?m.127 hs
+'PrimeOrb.LocalAction31.swap_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.swap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.readings' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.actual' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

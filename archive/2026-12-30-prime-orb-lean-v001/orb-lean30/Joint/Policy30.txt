@@ -1,0 +1,67 @@
+import Joint30
+import Mathlib.Analysis.Convex.Topology
+
+namespace Joint30
+/-- A pure policy specifies one legal lift on each grid cell. Passing from
+finite tests to a single distribution on pure policies requires no assumed
+compactness, even when the index of readings is infinite. -/
+theorem policies {ι α : Type} [Finite α] [Nonempty α] (A : α → ι → ℝ) (B : ℝ)
+    (test : ∀ (s : Finset ι) (w : s → ℝ), (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+      ∃ k, B ≤ ∑ i, w i * A k i) :
+    ∃ (τ : Type) (_ : Fintype τ) (k : τ → α) (p : τ → ℝ),
+      (∀ j, 0 < p j) ∧ ∑ j, p j = 1 ∧ ∀ i, B ≤ ∑ j, p j * A (k j) i := by
+  classical
+  have ne : (convexHull ℝ (Set.range A)).Nonempty :=
+    (Set.range_nonempty A).mono (subset_convexHull ℝ _)
+  obtain ⟨x,hx,lower⟩ := simultaneous ne ((Set.finite_range A).isCompact_convexHull ℝ)
+    (convex_convexHull ℝ _) B (by
+      intro s w pw sw
+      obtain ⟨k,hk⟩ := test s w pw sw
+      exact ⟨A k, subset_convexHull ℝ _ ⟨k,rfl⟩,hk⟩)
+  obtain ⟨τ,ft,z,p,sub,_,pp,ps,e⟩ := eq_pos_convex_span_of_mem_convexHull hx
+  choose k hk using (show ∀ j, ∃ k, A k = z j from fun j => sub ⟨j,rfl⟩)
+  refine ⟨τ,ft,k,p,pp,ps,fun i => ?_⟩
+  simp only [hk]
+  rw [← e] at lower
+  simpa only [hk, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using lower i
+#print axioms policies
+end Joint30
+
+namespace Joint30
+open Set
+/-- Normalized columns encode the m cell constraints and n test integrals.
+The first map selects the cell rows. The second extracts the test outcomes
+(including each test's affine offset distributed over the cell masses). -/
+theorem allocation {m n : ℕ} {α : Type} [Finite α]
+    (col : α → Fin (m+n) → ℝ)
+    (L : (Fin (m+n) → ℝ) →ₗ[ℝ] ℝ) (one : ∀ i, L (col i) = 1)
+    (T : (Fin (m+n) → ℝ) →L[ℝ] (Fin m → ℝ))
+    (R : (Fin (m+n) → ℝ) →L[ℝ] (Fin n → ℝ))
+    (c : Fin m → ℝ) (B : ℝ)
+    (feasible : ∃ x ∈ convexHull ℝ (range col), T x = c)
+    (test : ∀ w : Fin n → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+      ∃ x ∈ convexHull ℝ (range col), T x = c ∧ B ≤ ∑ i, w i * R x i) :
+    ∃ (τ : Type) (_ : Fintype τ) (k : τ → α) (p : τ → ℝ),
+       Fintype.card τ ≤ m+n ∧ (∀ j, 0 < p j) ∧ ∑ j, p j = 1 ∧
+       T (∑ j, p j • col (k j)) = c ∧ ∀ i, B ≤ R (∑ j, p j • col (k j)) i := by
+  classical
+  let S := convexHull ℝ (range col) ∩ T ⁻¹' {c}
+  have compact : IsCompact S := ((finite_range col).isCompact_convexHull ℝ).inter_right
+    (isClosed_singleton.preimage T.continuous)
+  have convex : Convex ℝ S := (convex_convexHull ℝ _).inter
+    ((convex_singleton c).linear_preimage T.toLinearMap)
+  obtain ⟨x,hx,cx⟩ := feasible
+  have ne : S.Nonempty := ⟨x,hx,cx⟩
+  obtain ⟨_,⟨y,hy,rfl⟩,low⟩ := finite (ne.image R) (compact.image R.continuous)
+    (convex.linear_image R.toLinearMap) B (by
+      intro w pw sw
+      obtain ⟨z,hz,tz,bz⟩ := test w pw sw
+      exact ⟨R z,⟨z,⟨hz,tz⟩,rfl⟩,bz⟩)
+  obtain ⟨τ,ft,z,w,s,hcard,pos,unit,total⟩ := sparse L
+    (fun _ ⟨i,hi⟩ => hi ▸ one i) hy.1
+  choose k hk using (show ∀ j, ∃ k, col k = z j from fun j => s ⟨j,rfl⟩)
+  refine ⟨τ,ft,k,w,hcard,pos,unit,?_⟩
+  simp only [hk,total]
+  exact ⟨hy.2,low⟩
+#print axioms allocation
+end Joint30

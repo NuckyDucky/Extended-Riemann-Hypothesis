@@ -1,0 +1,92 @@
+
+end Frame
+
+inductive Row where
+  | intrinsic (degree : ℕ) (count : ℕ → ℕ) (pos : 1 ≤ degree) (bound : ∀ p, count p ≤ degree)
+  | cubic (threeCycle : ℕ → Prop)
+
+def Row.denom : Row → ℝ
+  | .intrinsic .. => 2
+  | .cubic _ => 6
+def Row.weight : Row → ℕ → ℝ
+  | .intrinsic n f _ _, p => liu n ((f p:ℝ)/n) p
+  | .cubic C, p => turn C p
+
+theorem Row.bounds (r : Row) {p : ℕ} (h : p.Prime) :
+    1 ≤ r.denom ∧ 0 ≤ r.weight p ∧ r.weight p ≤ log p / p := by
+  cases r with
+  | intrinsic n f pn hf =>
+    have a : (1:ℝ) ≤ n := by exact_mod_cast pn
+    exact ⟨by norm_num [denom],liu_bound (by exact_mod_cast h.one_lt.le) a
+      ⟨by positivity, (div_le_one (by linarith : 0 < (n:ℝ))).mpr (by exact_mod_cast hf p)⟩⟩
+  | cubic C => exact ⟨by norm_num [denom],turn_bound C p h.one_lt.le⟩
+
+namespace Frame
+variable (s : Frame)
+structure Scale (q J : ℕ) (r : Row) (K : ℝ) : Prop where
+  prime : q.Prime
+  large : 1000000 ≤ q
+  depth : 100000 ≤ J
+  Wq : s.W = log q
+  Bq : s.B = log ((q:ℝ)^s.n)
+  Zq : s.Z = (((q:ℝ)^s.n)^J)^2 * ((q:ℝ)^s.n)^100 / ((q:ℝ)^s.n)^2
+  toll : s.ε = K / (((q:ℝ)^s.n)^J * ((q:ℝ)^s.n)^48)
+  fits : feasible J s.B s.c
+  denominator : s.D = r.denom
+  weights : s.w = r.weight
+  primes : ∀ p, p ∈ s.primes ↔ p.Prime ∧ s.Z ≤ p ∧ (p:ℝ) ≤ s.Z*exp (4*s.B)
+
+variable {s} {q J : ℕ} {r : Row} {K : ℝ}
+
+theorem Scale.identity (h : s.Scale q J r K) :
+    s.Z * exp (2*s.B) = (((q:ℝ)^s.n)^J)^2 * ((q:ℝ)^s.n)^100 ∧
+    s.c ≤ √(2/(J:ℝ)) ∧ s.c < 1 := by
+  refine ⟨?_,small (by exact_mod_cast h.depth) s.bpos h.fits⟩
+  have e : 0 < (q:ℝ) := by exact_mod_cast h.prime.pos
+  rw [h.Zq,h.Bq,two_mul,Real.exp_add,Real.exp_log (by positivity),← sq]
+  exact div_mul_cancel₀ _ (by positivity)
+
+theorem Scale.real_reading (h : s.Scale q J r K) {u : ℝ}
+    (hu : u ∈ Icc (1/exp s.B) (exp s.B))
+    {core : Set ℝ} (he : core ⊆ Ico (1/exp s.B) (exp s.B))
+    {p : ℕ} (hp : p.Prime) (hit : u*p/(s.Z*exp (2*s.B)) ∈ core) :
+    p ∈ s.primes := by
+  obtain ⟨l,b⟩ := he hit
+  have e := exp_pos s.B
+  have z := s.zp
+  have v : 0 < u := (by positivity : 0 < 1/exp s.B).trans_le hu.1
+  rw [two_mul,Real.exp_add] at l b
+  rw [div_le_div_iff₀ e (by positivity)] at l
+  rw [div_lt_iff₀ (by positivity)] at b
+  have d := mul_le_mul_of_nonneg_right hu.2 (Nat.cast_nonneg (α:=ℝ) p)
+  have g := mul_le_mul_of_nonneg_right ((div_le_iff₀ e).mp hu.1) (Nat.cast_nonneg (α:=ℝ) p)
+  refine (h.primes p).mpr ⟨hp,?_,?_⟩
+  · apply le_of_mul_le_mul_right _ (by positivity : 0 < exp s.B * exp s.B)
+    linarith [mul_le_mul_of_nonneg_right d e.le]
+  · rw [show 4*s.B = (s.B+s.B)+(s.B+s.B) by ring,Real.exp_add,Real.exp_add]
+    linarith [mul_lt_mul_of_pos_right b e]
+
+/-- Uniform estimates at any admissible c. C,L,K are fixed before the
+    scale and width. The three implications retain their separate inputs. -/
+theorem Scale.transition (h : s.Scale q J r K) (int : s.Interval) (base : s.Baseline)
+    (ev : s.EvenShells) {C L : ℝ} (cp : 0 ≤ C) (lp : 0 ≤ L)
+    (b : 1 < log s.B) :
+    let X := (((q:ℝ)^s.n)^J)^2 * ((q:ℝ)^s.n)^100
+    (s.Sieve C → |s.F - s.P s.U/s.D| ≤
+      ((2*s.W+log 4)/s.D + 301 + 2*exp 1*C)*log s.B) ∧
+    (s.AllShells L → s.Signed C →
+      s.P (s.U+log s.B)/s.D - ((2*s.W+log 4)/s.D + 1 + L) ≤ s.F ∧
+      s.F ≤ s.P (s.U+log s.B)/s.D +
+        (1 + s.W/s.D + 2*C + exp 1*C)*(1 + log (log s.B))) ∧
+    s.W/s.D - 2*s.ε ≤ s.F ∧
+    (s.c ≤ 1/(4*X) → |s.F-2*s.B/s.D| ≤ s.ε) :=
+  ⟨s.elementary int base ev cp,fun a g => s.shifted int base lp a cp g b,
+    s.narrow int base ev h.identity.1.symm⟩
+
+#print axioms Row.bounds
+#print axioms Scale.identity
+#print axioms Scale.real_reading
+#print axioms Scale.transition
+end Frame
+end OrbWidth
+end

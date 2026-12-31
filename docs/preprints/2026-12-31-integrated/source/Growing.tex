@@ -1,0 +1,108 @@
+\section{The growing cylinder}\label{qgrow}
+
+I now use all the integer readings starting at height zero. Put
+\[
+ H(q)=\sum_{k\ge0}F(k)q^k,\qquad
+ M_R(K)=\frac1{2\pi}\int_0^{2\pi} K(Re^{it})\,dt .
+\]
+Initially the first expression defines a germ at zero. In this
+part $q$ is the complex coordinate of the disk. The substitution
+\[
+ q=\exp(-\pi+2v+2ix),\qquad x\bmod\pi,\quad
+ 0\le v\le(\pi+\log R)/2
+\]
+gives the part of the cylinder between the circles of radii
+$e^{-\pi}$ and $R$. Each increase of $R$ retains the preceding
+region. The readings in \eqref{start:two} concern primes in a
+moving interval. Here I change the radius of a circle in the
+variable of the generating function.
+
+\begin{theorem}\OrbHeading\label{allcircles}\ignorespaces
+The function $H$ continues meromorphically to $|q|<1$. Its poles
+are the simple poles $q_j$, with residues $-q_jc_j$. There is
+one strictly increasing sequence $0<R_0<R_1<\cdots$ tending to
+one such that, for every meromorphic function $K$ on the open disk
+with the indicated germ at zero and every $j\ge0$,
+\begin{equation}\label{qrootjump}
+ u_j=\big(M_{R_j}(K)-M_{R_{j+1}}(K)\big)^{-2}.
+\end{equation}
+Changing any finite number of the readings by arbitrary complex
+amounts leaves the formula valid with the same radii.
+\end{theorem}
+\begin{proof}
+For each $r$ write
+\[
+ H_r^*(q)=\sum_{j<r}\frac{c_j}{1-q/q_j}+
+              \sum_{k\ge0} F_r(k)q^k .
+\]
+By \Lem{qtail} the last series is absolutely convergent on
+$|q|<\rho_r$ and locally uniformly convergent there. Successive
+expressions agree on the smaller disk by summing a geometric
+series. They give the required continuation and each pole has the
+stated nonzero residue. The identity theorem gives the same
+continuation for every $K$ in the assertion.
+
+On a circle of radius $R\ne\rho_j$ the mean of $(1-q/q_j)^{-1}$
+is one for $R<\rho_j$ and zero for $R>\rho_j$, by expanding in
+$q/q_j$ or $q_j/q$. Subtracting the finitely many singular terms
+in a larger disk therefore gives
+\begin{equation}\label{cumread}
+ F(0)-M_R(H)=\sum_{\rho_j<R} c_j .
+\end{equation}
+Choose $e^{-\pi}<R_0<\rho_0$ and
+$\rho_j<R_{j+1}<\rho_{j+1}$ for every $j\ge0$.
+The difference of the two means in \eqref{qrootjump} is exactly
+$c_j=u_j^{-1/2}$. A finite change of readings adds a polynomial
+whose mean on both circles is its constant coefficient.
+\end{proof}
+
+\begin{example}\OrbHeading\label{secondroot}\ignorespaces
+The \growthlink{Verified.json}{computed brackets} give the first three
+radii as $0.28423049$, $0.44121632$ and $0.53453224$ to eight decimal
+places. Thus the circles of radii $2/5$ and $1/2$ isolate $u_1$.
+I obtain
+\[
+ \begin{aligned}
+ M_{2/5}(H)-M_{1/2}(H)&\simeq 0.38711880404557-0.08031035939938i,\\
+ u_1&\simeq5.86956037734761+2.54488576688571i .
+ \end{aligned}
+\]
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.4cm,y=4.4cm,font=\small]
+ \fill[sea!10,even odd rule] (0,0) circle[radius=.5] (0,0) circle[radius=.4];
+ \draw[black!35,->] (-.63,0)--(.65,0) node[right] {$\Re q$};
+ \draw[black!35,->] (0,-.62)--(0,.60) node[above] {$\Im q$};
+ \draw[deep,thick] (0,0) circle[radius=.4];
+ \draw[sea,thick] (0,0) circle[radius=.5];
+ \fill[deep] (-.17786,.22170) circle[radius=.012] node[below left] {$q_0$};
+ \fill[rust] (-.37141,-.23818) circle[radius=.014];
+ \draw[rust] (-.37141,-.23818)--(-.55,-.32) node[left] {$q_1$};
+ \fill[deep] (-.10301,-.52451) circle[radius=.012] node[below left] {$q_2$};
+ \draw[deep] (.365,.163)--(.62,.225) node[right] {$R=2/5$};
+ \draw[sea] (.322,.383)--(.62,.454) node[right] {$R=1/2$};
+ \node[anchor=west,align=left] at (.71,-.23)
+  {$F(0)-M_{2/5}=c_0$\\[5pt]$F(0)-M_{1/2}=c_0+c_1$\\[5pt]
+   \textcolor{rust}{$M_{2/5}-M_{1/2}=c_1$}};
+\end{tikzpicture}
+\caption{The first three poles in the $q$-plane. Increasing the
+radius from $2/5$ to $1/2$ adds $q_1$ alone. The contribution of
+$q_0$ occurs in both cumulative sums.}\label{qcirclesfig}
+\end{figure}
+
+\begin{corollary}\OrbHeading\label{qnatural}\ignorespaces
+Every point of the unit circle is a limit of poles. There is no
+meromorphic continuation across any arc of the circle.
+\end{corollary}
+\begin{proof}
+By \Lem{qgeometry}, $|u_j|=\pi(j+1)+O(1)$. Given $\phi\in\R$,
+take $j+1$ nearest to $e^{\pi m+\phi/2}/\pi$ as the integer $m$
+tends to infinity. Then $2\log|u_j|=2\pi m+\phi+o(1)$, and
+$\rho_j\to1$. Hence $q_j\to e^{i\phi}$. A meromorphic function
+cannot have an interior accumulation point of poles.
+\end{proof}
+The radii in \Th{allcircles} are chosen by interlacing. The
+\growthlink{Selection.md}{finite radius search} uses a prefix
+of coefficients and requires a separate accuracy check.

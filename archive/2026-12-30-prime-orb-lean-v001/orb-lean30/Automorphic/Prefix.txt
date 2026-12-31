@@ -1,0 +1,100 @@
+namespace OrbPrefix
+open Function
+
+theorem mode_meas : Measurable (uncurry mode) := by
+  simp only [uncurry,mode]
+  fun_prop
+
+theorem modeGram (u v t : ℝ) :
+    gram mode weight u v t = mode t (u-v) * (weight t : ℂ) := by
+  unfold gram mode
+  rw [← Complex.exp_conj,← Complex.exp_add]
+  simp only [map_mul,Complex.conj_I,Complex.conj_ofReal]
+  push_cast
+  ring_nf
+
+theorem modeNorm (u v t : ℝ) : ‖gram mode weight u v t‖ = weight t := by
+  rw [modeGram,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg
+    (show 0 ≤ weight t by unfold weight; positivity)]
+  simp [mode,Complex.norm_exp_ofReal_mul_I]
+
+theorem modeInt (u v : ℝ) : Integrable (gram mode weight u v) := by
+  apply (integrable_norm_iff ?_).mp
+  · simpa only [modeNorm] using weight_int
+  · unfold gram weight mode
+    fun_prop
+
+theorem modeTotal (u v : ℝ) : (∫ t, ‖gram mode weight u v t‖) ≤ 1 := by
+  simp only [modeNorm,weight,mul_inv_rev]
+  rw [integral_mul_const,integral_univ_inv_one_add_sq,mul_inv_cancel₀ Real.pi_ne_zero]
+
+def step (t y : ℝ) : ℂ := if y ≤ t then ↑(Real.exp (y-t)) else 0
+def mass (u v : ℝ) := (Ici (max u v)).indicator
+  (fun t : ℝ => (2*Real.exp (u+v))*Real.exp (-2*t))
+
+theorem step_meas : Measurable (uncurry step) := by
+  unfold uncurry step
+  exact Measurable.ite (measurableSet_le measurable_snd measurable_fst)
+    (by fun_prop) measurable_const
+
+theorem stepGram (u v t : ℝ) :
+    gram step (fun _ => 2) u v t = (mass u v t : ℂ) := by
+  unfold gram step mass
+  by_cases h : max u v ≤ t
+  · rw [indicator_of_mem (mem_Ici.mpr h),if_pos (max_le_iff.mp h).1,
+      if_pos (max_le_iff.mp h).2,Complex.conj_ofReal]
+    rw [mul_assoc (2:ℝ),←Real.exp_add,show u+v+-2*t=(u-t)+(v-t) by ring,Real.exp_add]
+    push_cast
+    ring
+  rw [indicator_of_notMem (show t ∉ Ici (max u v) from h)]
+  by_cases hu : u ≤ t
+  · have hv : ¬v ≤ t := fun hv => h (max_le hu hv)
+    simp [hv]
+  simp [hu]
+
+theorem mass_int (u v : ℝ) : Integrable (mass u v) := by
+  unfold mass
+  rw [integrable_indicator_iff measurableSet_Ici,integrableOn_Ici_iff_integrableOn_Ioi]
+  exact (integrableOn_exp_mul_Ioi (a := -2) (by norm_num) _).const_mul _
+
+theorem mass_eq (u v : ℝ) : (∫ t, mass u v t) = Real.exp (-|u-v|) := by
+  unfold mass
+  rw [integral_indicator measurableSet_Ici,integral_Ici_eq_integral_Ioi,
+    integral_const_mul,integral_exp_mul_Ioi (by norm_num : (-2:ℝ)<0)]
+  rw [show -|u-v|=u+v+-2*max u v by
+    rcases le_total u v with h|h
+    · rw [max_eq_right h,abs_of_nonpos (sub_nonpos.mpr h)];ring
+    · rw [max_eq_left h,abs_of_nonneg (sub_nonneg.mpr h)];ring,Real.exp_add]
+  ring
+
+theorem stepTotal (u v : ℝ) : (∫ t, ‖gram step (fun _ => 2) u v t‖) ≤ 1 := by
+  have hn (t : ℝ) : 0 ≤ mass u v t := by
+    unfold mass
+    apply indicator_nonneg
+    intro t _
+    positivity
+  simp only [stepGram,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hn _)]
+  rw [mass_eq]
+  exact Real.exp_le_one_iff.mpr (by simp)
+
+variable {α : Type*} [MeasurableSpace α] (μ : Measure α) [SFinite μ] (a : α → ℂ) (y : α → ℝ)
+theorem prefix_identity (ha : Measurable a) (hi : Integrable a μ) (hy : Measurable y) :
+    (↑(∫ t, ‖read μ a y mode t‖^2 * weight t) : ℂ) = energy μ a y ∧
+    energy μ a y = ↑(2 * ∫ t, ‖read μ a y step t‖^2 : ℝ) := by
+  constructor
+  · apply integrate μ a y ha hi hy mode weight mode_meas (by unfold weight;fun_prop)
+      modeInt modeTotal
+    intro u v
+    simp only [modeGram,cauchy]
+  rw [mul_comm,←integral_mul_const]
+  symm
+  apply integrate μ a y ha hi hy step (fun _ => 2) step_meas measurable_const _ stepTotal
+  · intro u v
+    simp only [stepGram,integral_complex_ofReal,mass_eq]
+  intro u v
+  have h : gram step (fun _ => 2) u v = (fun t => (mass u v t : ℂ)) := funext (stepGram u v)
+  rw [h]
+  exact (mass_int u v).ofReal
+#print axioms mass_eq
+#print axioms prefix_identity
+end OrbPrefix

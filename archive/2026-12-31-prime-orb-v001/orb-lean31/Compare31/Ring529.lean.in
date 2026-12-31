@@ -1,0 +1,85 @@
+import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+noncomputable section
+namespace PrimeOrb.Ring529
+open PrimeOrb.RamifiedRing31 FieldTarget NumberField
+open scoped NumberField
+open TrivSqZeroExt
+open PrimeOrb.Residues529
+local notation "O" => 𝓞 (discriminant23QuadraticSubfield : Type)
+local notation "E" => (DualNumber.eps : D)
+set_option maxHeartbeats 1700000
+set_option maxRecDepth 6800
+
+theorem card : Nat.card R=529 := by
+  have h : I=discriminant23RamifiedPrime.asIdeal^2 := by
+    rw [discriminant23_ramifiedPrime_asIdeal,Ideal.span_singleton_pow,
+        discriminant23_ramifiedGenerator_sq,Ideal.span_singleton_neg]
+    rfl
+  change Nat.card (O ⧸ I)=529
+  rw [← Ideal.absNorm_eq_natCard,h,map_pow,discriminant23_ramifiedPrime_absNorm]
+  norm_num
+
+theorem charD : (23:D)=0 := by
+  change ((23:ℕ):D)=0
+  apply TrivSqZeroExt.ext
+  · rw [fst_natCast,fst_zero];exact CharP.cast_eq_zero (ZMod 23) 23
+  · rw [snd_natCast,snd_zero]
+
+def r : D := 12*(1+E)
+theorem hr : r^2-r+6 = 0 := by
+  unfold r
+  have e : E^2=0 := DualNumber.eps_pow_two
+  linear_combination 144*e+(6+12*E)*charD
+
+def reduce : O →+* D := discriminant23ResidueHom r hr
+
+theorem omega_image : reduce discriminant23Omega = r := by
+  simpa [reduce] using (discriminant23ResidueHom_apply (r:=r) hr 0 1)
+
+def toDual : R →+* D := Ideal.Quotient.lift I reduce (by
+  intro x hx
+  obtain ⟨y,hy⟩ := Ideal.mem_span_singleton.mp hx
+  rw [hy,map_mul,map_ofNat,charD,zero_mul])
+
+theorem epsilon : toDual ε=E := by
+  change reduce discriminant23RamifiedGenerator=E
+  rw [discriminant23RamifiedGenerator,map_sub,map_mul,map_ofNat,map_one,omega_image,r]
+  linear_combination (1+E)*charD
+
+theorem onto : Function.Surjective toDual := by
+  intro z
+  refine ⟨(z.fst.val:R)+z.snd.val*ε,?_⟩
+  rw [map_add,map_mul,map_natCast,map_natCast,epsilon]
+  apply TrivSqZeroExt.ext <;>
+    simp only [fst_add,snd_add,fst_mul,DualNumber.snd_mul,fst_natCast,snd_natCast,
+      DualNumber.fst_eps,DualNumber.snd_eps,ZMod.natCast_zmod_val,mul_zero,
+      mul_one,zero_add,add_zero]
+
+def equiv : R ≃+* D :=
+  let _ : Finite R := Nat.finite_of_card_ne_zero (card.trans_ne (by decide))
+  RingEquiv.ofBijective toDual ((Nat.bijective_iff_surjective_and_card _).mpr
+    ⟨onto,card.trans dual_card.symm⟩)
+
+theorem equiv_generator : equiv ε=E := epsilon
+
+theorem no_sixth (x : R) : x^2-x+1 ≠ 0 := by
+  intro h
+  apply dual_no_sixth (equiv x)
+  simpa only [map_add,map_sub,map_pow,map_one,map_zero] using congrArg equiv h
+
+theorem cubic : Nat.card {x : R // x^3-x-1=0}=24 := by
+  have e : {x : R // x^3-x-1=0} ≃ {x : D // x^3-x-1=0} :=
+    Equiv.subtypeEquiv equiv.toEquiv fun x => by
+      change x^3-x-1=0 ↔ (equiv x)^3-equiv x-1=0
+      rw [← equiv.injective.eq_iff (a:=x^3-x-1) (b:=0)]
+      simp only [map_sub,map_pow,map_one,map_zero]
+  rw [Nat.card_congr e,dual_count]
+#print axioms card
+#print axioms hr
+#print axioms epsilon
+#print axioms onto
+#print axioms equiv_generator
+#print axioms no_sixth
+#print axioms cubic
+end PrimeOrb.Ring529
+end

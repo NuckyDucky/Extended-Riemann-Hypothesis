@@ -1,0 +1,107 @@
+import TurnFront
+
+noncomputable section
+namespace PrimeOrb.Pack30
+open Real Finset MeasureTheory Filter
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open PrimeOrb.TurnMean
+open scoped Classical Topology
+set_option maxRecDepth 6500
+set_option maxHeartbeats 1400000
+
+def starts (B : Set ℝ) (a : ℝ) := {x | Set.Icc x (x+a) ⊆ B}
+def Pack (S : Finset ℝ) (U : Set ℝ) (a : ℝ) :=
+  (∀ x ∈ S, x ∈ U) ∧ ∀ x ∈ S, ∀ y ∈ S, x < y → x+a ≤ y
+variable {B U : Set ℝ} {a d R : ℝ} {S : Finset ℝ}
+
+theorem small (ha : 0 ≤ a) : starts B a ⊆ B :=
+  fun x hx => hx ⟨le_rfl,le_add_of_nonneg_right ha⟩
+
+theorem compact (cb : IsCompact B) (ha : 0 ≤ a) : IsCompact (starts B a) := by
+  refine cb.of_isClosed_subset ?_ (small ha)
+  have eq : starts B a = ⋂ t : Set.Icc (0:ℝ) a, (fun x : ℝ => x+t.val) ⁻¹' B := by
+    ext x
+    rw [Set.mem_iInter]
+    constructor
+    · intro h t
+      exact h ⟨by linarith [t.property.1],by linarith [t.property.2]⟩
+    · intro h v hv
+      have e : x+(v-x) ∈ B := h ⟨v-x,by constructor <;> linarith [hv.1,hv.2]⟩
+      rwa [add_sub_cancel] at e
+  rw [eq]
+  exact isClosed_iInter fun _ => cb.isClosed.preimage (continuous_id.add continuous_const)
+
+/-- Greedy cover by the first available start, allowing endpoint contact. -/
+theorem greedy (cu : IsCompact U) (ha : 0 < a) (n : ℕ) (l : ℝ)
+    (bounds : U ⊆ Set.Icc l (l+n*a)) :
+    ∃ S, Pack S U a ∧ volume.real U ≤ S.card*a := by
+  induction n generalizing U l with
+  | zero =>
+    have v : volume U = 0 := measure_mono_null bounds (by simp)
+    exact ⟨∅,by simp [Pack],by simp [measureReal_def,v]⟩
+  | succ n ih =>
+    rcases U.eq_empty_or_nonempty with h|h
+    · subst U
+      exact ⟨∅,by simp [Pack],by simp⟩
+    obtain ⟨x,hx,low⟩ := cu.exists_isLeast h
+    let T := U ∩ Set.Ici (x+a)
+    have ct : IsCompact T := cu.inter_right isClosed_Ici
+    have sub : T ⊆ Set.Icc (x+a) (x+a+n*a) := by
+      intro y hy
+      have up := (bounds hy.1).2
+      rw [Nat.cast_succ] at up
+      exact ⟨hy.2,by linarith [(bounds hx).1]⟩
+    obtain ⟨F,⟨valid,sep⟩,cost⟩ := ih ct _ sub
+    have ne : x ∉ F := by
+      intro r
+      have bad : x+a ≤ x := (valid x r).2
+      linarith
+    refine ⟨insert x F,⟨?_,?_⟩,?_⟩
+    · intro y hy
+      rcases mem_insert.mp hy with rfl|h'
+      · exact hx
+      · exact (valid _ h').1
+    · intro y hy z hz lt
+      rcases mem_insert.mp hy with rfl|h'
+      · exact (valid _ (mem_of_mem_insert_of_ne hz lt.ne.symm)).2
+      · rcases mem_insert.mp hz with rfl|k
+        · exact (lt.not_ge (low (valid _ h').1)).elim
+        · exact sep _ h' _ k lt
+    · have incl : U ⊆ Set.Icc x (x+a) ∪ T := by
+        intro y hy
+        rcases le_total y (x+a) with h'|h'
+        · exact Or.inl ⟨low hy,h'⟩
+        · exact Or.inr ⟨hy,h'⟩
+      have bound := (measureReal_mono (μ := volume) incl
+        ((isCompact_Icc.union ct).measure_lt_top.ne)).trans (measureReal_union_le _ _)
+      rw [Real.volume_real_Icc_of_le (by linarith)] at bound
+      rw [card_insert_of_notMem ne,Nat.cast_add,Nat.cast_one]
+      linarith
+
+theorem lower (cb : IsCompact B) (hd : 0 < d) (h : d < a)
+    (pack : Pack S (starts B a) a) :
+    (S.card:ℝ)*(a-d) ≤ volume.real (starts B d) := by
+  let I := fun x : ℝ => Set.Ioc x (x+(a-d))
+  have sub : (⋃ x ∈ S, I x) ⊆ starts B d := by
+    intro y hy z hz
+    obtain ⟨x,hx,xy⟩ := Set.mem_iUnion₂.mp hy
+    exact pack.1 x hx ⟨xy.1.le.trans hz.1,by linarith [xy.2,hz.2]⟩
+  have dis : Set.PairwiseDisjoint (↑S) I := by
+    intro x hx y hy ne
+    apply Set.disjoint_left.mpr
+    intro z zx zy
+    rcases lt_or_gt_of_ne ne with lt|lt
+    · linarith [pack.2 _ hx _ hy lt,zx.2,zy.1]
+    · linarith [pack.2 _ hy _ hx lt,zy.2,zx.1]
+  have H := measureReal_mono (μ := volume) sub ((compact cb hd.le).measure_lt_top.ne)
+  rw [measureReal_biUnion_finset dis (fun _ _ => measurableSet_Ioc) (fun _ _ => by simp [I])] at H
+  have e (x) : volume.real (I x) = a-d := by
+    rw [show I x = Set.Ioc x (x+(a-d)) from rfl,Real.volume_real_Ioc_of_le (by linarith)]
+    ring
+  simpa only [e,sum_const,nsmul_eq_mul] using H
+
+#print axioms compact
+#print axioms greedy
+#print axioms lower
+end PrimeOrb.Pack30

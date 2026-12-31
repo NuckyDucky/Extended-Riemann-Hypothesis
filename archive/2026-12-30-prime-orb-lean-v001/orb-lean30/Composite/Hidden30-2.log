@@ -1,0 +1,28 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:54:12: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `tower principal ?z
+  ?a✝` is a value of type
+  ℂ
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:96:14: error: unsolved goals
+case e'_9
+f : ℕ → ℂ
+z : ℂ
+n : ℕ
+ih : HasDerivAt (fun x => tower f x n) (∏ j ∈ Finset.range n, f j * tower f z (j + 1)) z
+⊢ (∏ x ∈ Finset.range n, f x * cexp (f x * tower f z x)) * f n * cexp (f n * tower f z n) =
+    f n * cexp (f n * tower f z n) * ∏ x ∈ Finset.range n, f x * tower f z (1 + x)
+'OrbHidden30.decouple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbHidden30.derivative' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbHidden30.distortion' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbHidden30.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbHidden30.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbHidden30.bases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbHidden30.seed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbHidden30.no_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

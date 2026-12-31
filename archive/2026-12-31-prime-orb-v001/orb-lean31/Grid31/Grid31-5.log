@@ -1,0 +1,74 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Landau.term_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.term_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.exponential_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.integral_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.Right.germ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.Right.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.right_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.lower_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.landau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.residue_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Landau.positive_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.pulse_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.pulse_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.pulse_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.step_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.jump_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.time_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.inc_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.grid_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.on_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.local_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.step_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.cell_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.cell_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.no_poles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.row_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Grid31\Grid31.lean:869:23: error: Application type mismatch: The argument
+  hfin
+has type
+  volume (cells s n) < ⊤
+but is expected to have type
+  autoParam (volume (cells s n) ≠ ⊤) integrableOn_const._auto_1
+in the application
+  @integrableOn_const ℝ ℂ measureSpace.toMeasurableSpace (cells s n) volume
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace SeminormedAddGroup.toESeminormedAddMonoid
+    (kernel f z (time s n)) hfin
+'OrbContinuous.Sign.err_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.err_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Grid31\Grid31.lean:924:18: error: unsolved goals
+s : ℝ
+hs : 0 < s
+α D : ℝ
+hd : 0 ≤ D
+f : ℝ → ℝ
+z : ℂ
+hz : α - 1 / s < z.re
+hi : ∀ (n : ℕ), IntegrableOn (kernel f z) (cells s n) volume
+hl :
+  ∀ (n : ℕ), ∀ x ∈ cells s n, ‖kernel f z (time s n) - kernel f z x‖ ≤ D * rexp ((α - z.re) * time s n) * (x - time s n)
+p : ℝ := 2 - (α - z.re) * s
+hp : 1 < p
+h : Summable fun n => ((↑n + 1) ^ p)⁻¹
+n : ℕ
+h1 : 0 < ↑n + 1
+⊢ D * s ^ 2 * rexp (α * s * log (1 + ↑n) - z.re * s * log (1 + ↑n)) * (1 + ↑n)⁻¹ ^ 2 =
+    D * s ^ 2 * rexp (α * s * log (1 + ↑n) - z.re * s * log (1 + ↑n)) * (1 + ↑n * 2 + ↑n ^ 2)⁻¹
+'OrbContinuous.Sign.err_summable' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Sign.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+success=False exit=1

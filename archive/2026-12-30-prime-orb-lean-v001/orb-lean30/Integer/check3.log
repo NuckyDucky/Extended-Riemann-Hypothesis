@@ -1,0 +1,60 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:63:37: warning: `MvPolynomial.coeff_add` has been deprecated: Use `AddMonoidAlgebra.coeff_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] (x y : AddMonoidAlgebra R M), (x + y).coeff = x.coeff + y.coeff
+instead of
+  ∀ {R : Type u} {σ : Type u_1} [inst : CommSemiring R] (m : σ →₀ ℕ) (p q : MvPolynomial σ R),
+    (p + q).coeff m = p.coeff m + q.coeff m
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_add` to `AddMonoidAlgebra.coeff_add x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:72:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:75:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:157:2: error: Tactic `apply` failed: could not unify the conclusion of `@eval₂Hom_congr`
+  (eval₂Hom ?f₁ ?g₁) ?p₁ = (eval₂Hom ?f₂ ?g₂) ?p₂
+with the goal
+  ((eval₂Hom ((Polynomial.mapRingHom (eval x)).comp (Int.castRingHom (Series J))) fun i =>
+          (Polynomial.mapRingHom (eval x)) (pencil (fun j => ∑ l, c j l * ↑(W l i)) (v i)))
+        P).coeff =
+    ((eval₂Hom (Int.castRingHom (Polynomial ℝ)) fun i =>
+          Polynomial.C (∑ j, (∑ j_1, c j_1 j * x j_1) * ↑(W j i)) + Polynomial.C ((eval x) (form (v i))) * Polynomial.X)
+        P).coeff
+
+Note: The full type of `@eval₂Hom_congr` is
+  ∀ {R : Type ?u.148} {S₁ : Type ?u.147} {σ : Type ?u.146} [inst : CommSemiring R] [inst_1 : CommSemiring S₁]
+    {f₁ f₂ : R →+* S₁} {g₁ g₂ : σ → S₁} {p₁ p₂ : MvPolynomial σ R},
+    f₁ = f₂ → g₁ = g₂ → p₁ = p₂ → (eval₂Hom f₁ g₁) p₁ = (eval₂Hom f₂ g₂) p₂
+
+I J K : Type
+inst✝¹ : Fintype K
+inst✝ : Fintype J
+W : K → I → ℤ
+P : MvPolynomial I ℤ
+k : ℕ
+h : along W P k
+c : J → K → ℝ
+v : I → J → ℝ
+n : ℕ
+hn : n < k
+x : J → ℝ
+hu : ∀ (i : I), (eval x) (form fun j => ∑ l, c j l * ↑(W l i)) = ∑ l, (∑ j, c j l * x j) * ↑(W l i)
+⊢ ((eval₂Hom ((Polynomial.mapRingHom (eval x)).comp (Int.castRingHom (Series J))) fun i =>
+          (Polynomial.mapRingHom (eval x)) (pencil (fun j => ∑ l, c j l * ↑(W l i)) (v i)))
+        P).coeff =
+    ((eval₂Hom (Int.castRingHom (Polynomial ℝ)) fun i =>
+          Polynomial.C (∑ j, (∑ j_1, c j_1 j * x j_1) * ↑(W j i)) + Polynomial.C ((eval x) (form (v i))) * Polynomial.X)
+        P).coeff
+exit=1

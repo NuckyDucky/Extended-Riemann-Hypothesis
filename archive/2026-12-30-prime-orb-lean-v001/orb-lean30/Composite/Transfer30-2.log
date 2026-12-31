@@ -1,0 +1,34 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Transfer30.lean:34:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |s|
+in the target expression
+  |(1 / 2 - τ) * Γ| * |1 - 2 * δ / 3| * |s * Real.log (↑m + 1)| ≤ C + (E + F)
+
+case mp
+S S₁ : ℕ → ℝ
+τ Γ δ s E F : ℝ
+hg : 0 < Γ
+hd : δ < 1
+hs : 0 < s
+full : ∀ (m : ℕ), |S₁ m + Γ * (1 - 2 * δ / 3) * (s * Real.log (↑m + 1)) / 2| ≤ E
+sq : ∀ (m : ℕ), |S m - S₁ m - (1 - τ) * Γ * (1 - 2 * δ / 3) * (s * Real.log (↑m + 1))| ≤ F
+k : ℝ := (1 / 2 - τ) * Γ * (1 - 2 * δ / 3)
+h : ∀ (m : ℕ), |S m - k * (s * Real.log (↑m + 1))| ≤ E + F
+C : ℝ
+hC : ∀ (m : ℕ), |S m| ≤ C
+hk : ¬k = 0
+hk' : 0 < |k| * s
+m : ℕ
+hm : Real.exp ((C + E + F) / (|k| * s)) < ↑m
+hl : (C + E + F) / (|k| * s) < Real.log (↑m + 1)
+hb : |(1 / 2 - τ) * Γ| * |1 - 2 * δ / 3| * |s * Real.log (↑m + 1)| ≤ C + (E + F)
+⊢ False
+'OrbComposite30.dottie_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbComposite30.first_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbComposite30.sign_from_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbComposite30.runs_from_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbComposite30.grid' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbComposite30.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbComposite30.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

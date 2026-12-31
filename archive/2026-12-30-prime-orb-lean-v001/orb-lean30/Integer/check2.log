@@ -1,0 +1,72 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:63:37: warning: `MvPolynomial.coeff_add` has been deprecated: Use `AddMonoidAlgebra.coeff_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] (x y : AddMonoidAlgebra R M), (x + y).coeff = x.coeff + y.coeff
+instead of
+  ∀ {R : Type u} {σ : Type u_1} [inst : CommSemiring R] (m : σ →₀ ℕ) (p q : MvPolynomial σ R),
+    (p + q).coeff m = p.coeff m + q.coeff m
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_add` to `AddMonoidAlgebra.coeff_add x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:67:64: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:67:64: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if ?m.135 = ?m.135 then ?m.137 else ?m.138
+in the target expression
+  |((Finsupp.single n ((monomial f) x)) n).coeff e * t ^ n| ≤ |x| * t ^ k
+
+case pos
+J : Type
+p : Series J
+a : ℝ
+e : J →₀ ℕ
+t : ℝ
+ht : 0 ≤ t
+ht' : t ≤ 1
+k : ℕ
+s : Finset ℕ
+hs : ∀ i ∈ s, k ≤ i
+n : ℕ
+f : J →₀ ℕ
+x : ℝ
+hn : n ∈ s
+⊢ |((Finsupp.single n ((monomial f) x)) n).coeff e * t ^ n| ≤ |x| * t ^ k
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:75:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:92:4: error: Type mismatch: After simplification, term
+  Cost.atom 0 0 ↑(P.coeff e)
+ has type
+  @Cost J ((Polynomial.monomial 0) ↑(P.coeff e)) |↑(P.coeff e)|
+but is expected to have type
+  @Cost J ↑(P.coeff e) |↑(P.coeff e)|
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:108:22: error(lean.unknownIdentifier): Unknown identifier `coeff_mul_C`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:108:22: error: `simp` made no progress
+Polynomial.monomial_zero_left.{u} {R : Type u} [Semiring R] ⦃a : R⦄ : (Polynomial.monomial 0) a = Polynomial.C a
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:116:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.C_eq_monomial`
+Polynomial.X_mul_C.{u} {R : Type u} [Semiring R] (r : R) : Polynomial.X * Polynomial.C r = Polynomial.C r * Polynomial.X
+Polynomial.monomial_one_right_eq_X_pow.{u} {R : Type u} [Semiring R] (n : ℕ) :
+  (Polynomial.monomial n) 1 = Polynomial.X ^ n
+Polynomial.C_mul_X_pow_eq_monomial.{u} {R : Type u} {a : R} [Semiring R] {n : ℕ} :
+  Polynomial.C a * Polynomial.X ^ n = (Polynomial.monomial n) a
+MvPolynomial.C_mul_X_eq_monomial.{u, u_1} {R : Type u} {σ : Type u_1} [CommSemiring R] {s : σ} {a : R} :
+  C a * X s = (monomial (Finsupp.single s 1)) a
+MvPolynomial.coeff_map.{u, v, u_1} {R : Type u} {S₁ : Type v} {σ : Type u_1} [CommSemiring R] [CommSemiring S₁]
+  (f : R →+* S₁) (p : MvPolynomial σ R) (m : σ →₀ ℕ) : ((MvPolynomial.map f) p).coeff m = f (p.coeff m)
+Polynomial.coeff_map.{u, v} {R : Type u} {S : Type v} [Semiring R] {p : Polynomial R} [Semiring S] (f : R →+* S)
+  (n : ℕ) : (Polynomial.map f p).coeff n = f (p.coeff n)
+MvPolynomial.eval₂Hom_C.{u, v, u_1} {R : Type u} {S₁ : Type v} {σ : Type u_1} [CommSemiring R] [CommSemiring S₁]
+  (f : R →+* S₁) (g : σ → S₁) (r : R) : (eval₂Hom f g) (C r) = f r
+MvPolynomial.eval₂Hom_X.{u, v} {S : Type v} [CommRing S] {R : Type u} (c : ℤ →+* S) (f : MvPolynomial R ℤ →+* S)
+  (x : MvPolynomial R ℤ) : eval₂ c (⇑f ∘ X) x = f x
+LinearIndependent.finite.{u, v, u_1} {R : Type u} {M : Type v} [Semiring R] [AddCommMonoid M] [Module R M]
+  [StrongRankCondition R] [Module.Finite R M] {ι : Type u_1} {f : ι → M} (h : LinearIndependent R f) : Finite ι
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:126:7: error(lean.unknownIdentifier): Unknown constant `Int.eq_zero_of_abs_lt_one`
+exit=1

@@ -1,0 +1,93 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:70:59: error: unexpected token '|*'; expected '|' or '|ₘ'
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:64:63: error: unsolved goals
+case nonpr
+c : ℝ
+hc : ∀ (x : ℝ), Chebyshev.psi x - Chebyshev.theta x ≤ c * √x
+hp : 0 < log 4
+x : ℝ
+hx : 0 < x
+S : Finset ℕ
+h : ∀ n ∈ S, 0 < n ∧ ↑n ≤ x
+hs : 0 < √x
+⊢ (∑ n ∈ S, if ¬Nat.Prime n then Λ n else 0) ≤ |c|
+
+c : ℝ
+hc : ∀ (x : ℝ), Chebyshev.psi x - Chebyshev.theta x ≤ c * √x
+hp : 0 < log 4
+x : ℝ
+hx : 0 < x
+S : Finset ℕ
+h : ∀ n ∈ S, 0 < n ∧ ↑n ≤ x
+hs : 0 < √x
+nonpr : (∑ n ∈ S, if ¬Nat.Prime n then Λ n else 0) ≤ |c|
+⊢ ∑ n ∈ S, loss n ≤ (2 * (log 4 + 4) + |c|) * √x
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:127:30: error: Application type mismatch: The argument
+  B
+has type
+  Finset ℝ
+but is expected to have type
+  Finset ℕ
+in the application
+  ih (4 * z) hz' B
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:131:31: error: Application type mismatch: The argument
+  n
+has type
+  ℝ
+but is expected to have type
+  ℕ
+in the application
+  loss n
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:133:28: error: Application type mismatch: The argument
+  n
+has type
+  ℝ
+but is expected to have type
+  ℕ
+in the application
+  loss n
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:134:61: error: Application type mismatch: The argument
+  n
+has type
+  ℝ
+but is expected to have type
+  ℕ
+in the application
+  hS n
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:137:12: error: No goals to be solved
+'PrimeOrb.Overlap25.bound_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.mass_loss' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.tail_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:277:41: error: Application type mismatch: The argument
+  n
+has type
+  ℝ
+but is expected to have type
+  ℕ
+in the application
+  f n
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbTail25.lean:286:39: error: Application type mismatch: The argument
+  T
+has type
+  Finset ℝ
+but is expected to have type
+  Finset ℕ
+in the application
+  hT (low s r) (low_pos s r) T
+'PrimeOrb.Overlap25.active_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.prime_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.exact_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.comparison' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.scale_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.uniform_comparison' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.fixed_estimate' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Overlap25.fixed_dip' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+

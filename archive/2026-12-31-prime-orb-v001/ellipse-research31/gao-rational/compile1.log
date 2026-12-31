@@ -1,0 +1,532 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:19:22: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.61), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.61 → ?m.61
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:19:22: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.62), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.62 → ?m.62
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:19:22: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.63), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.63 → ?m.63
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:19:22: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.64), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.64 → ?m.64
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:18:71: error: unsolved goals
+case principal
+k : ℕ → Kind
+p : ℕ
+⊢ constantCoeff (GaoParity31.sq Kind.principal X) = 1
+
+case turn
+k : ℕ → Kind
+p : ℕ
+⊢ constantCoeff (GaoParity31.sq Kind.turn X) = 1
+
+case inert
+k : ℕ → Kind
+p : ℕ
+⊢ constantCoeff (GaoParity31.sq Kind.inert X) = 1
+
+case ramified
+k : ℕ → Kind
+p : ℕ
+⊢ constantCoeff (GaoParity31.sq Kind.ramified X) = 1
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:39:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (2 • d.factorization).support
+in the target expression
+  {
+        toFun := fun n =>
+          if n = 0 then 0
+          else ∏ x ∈ n.factorization.support, (coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X)),
+        map_zero' := ⋯ }
+      (d ^ 2) =
+    { toFun := fun n => if n = 0 then 0 else ∏ x ∈ n.factorization.support, (coeff (n.factorization x)) (inv (k x) X),
+        map_zero' := ⋯ }
+      d
+
+case neg
+k : ℕ → Kind
+d : ℕ
+h : ¬d = 0
+⊢ {
+        toFun := fun n =>
+          if n = 0 then 0
+          else ∏ x ∈ n.factorization.support, (coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X)),
+        map_zero' := ⋯ }
+      (d ^ 2) =
+    { toFun := fun n => if n = 0 then 0 else ∏ x ∈ n.factorization.support, (coeff (n.factorization x)) (inv (k x) X),
+        map_zero' := ⋯ }
+      d
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Finset.prod_congr (Eq.refl n.factorization.support) fun x a =>
+      Eq.refl ((coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X)))
+  has type
+    ∏ a ∈ n.factorization.support,
+        (fun p e => (coeff e) ((fun p => (expand 2 Double._proof_1) (inv (k p) X)) p)) a (n.factorization a) =
+      ∏ x ∈ n.factorization.support, (coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X))
+  but is expected to have type
+    (n.factorization.prod fun p e => (coeff e) ((fun p => (expand 2 Double._proof_1) (inv (k p) X)) p)) =
+      ∏ x ∈ n.factorization.support, (coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X))
+  in the application
+    ite.congr_simp (n = 0) (n = 0) (Eq.refl (n = 0)) 0 0 (Eq.refl 0)
+      (n.factorization.prod fun p e => (coeff e) ((fun p => (expand 2 Double._proof_1) (inv (k p) X)) p))
+      (∏ x ∈ n.factorization.support, (coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X)))
+      (Finset.prod_congr (Eq.refl n.factorization.support) fun x a =>
+        Eq.refl ((coeff (n.factorization x)) ((expand 2 Double._proof_1) (inv (k x) X))))
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:37:13: warning: This simp argument is unused:
+  ZeroHom.coe_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_eq_right h, ite_eq_right (pow_ne_zero 2 h), Finsupp.prod, Nat.factorization_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:37:28: warning: This simp argument is unused:
+  ite_eq_right h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ZeroHom.coe_mk, ite_eq_right (pow_ne_zero 2 h), Finsupp.prod, Nat.factorization_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:37:43: warning: This simp argument is unused:
+  ite_eq_right (pow_ne_zero 2 h)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ZeroHom.coe_mk, ite_eq_right h, Finsupp.prod, Nat.factorization_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:38:4: warning: This simp argument is unused:
+  Nat.factorization_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ZeroHom.coe_mk, ite_eq_right h, ite_eq_right (pow_ne_zero 2 h), Finsupp.prod]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.180), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.180 → ?m.180
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.181), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.181 → ?m.181
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.182), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.182 → ?m.182
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.183), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.183 → ?m.183
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.184), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.184 → ?m.184
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.185), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.185 → ?m.185
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.186), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.186 → ?m.186
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.187), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.187 → ?m.187
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.188), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.188 → ?m.188
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.189), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.189 → ?m.189
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.190), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.190 → ?m.190
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.191), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.191 → ?m.191
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.192), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.192 → ?m.192
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.193), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.193 → ?m.193
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.194), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.194 → ?m.194
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:10: error: Ambiguous term
+  sq
+Possible interpretations:
+  _root_.sq : ∀ (a : ?m.195), a ^ 2 = a * a
+  
+  GaoParity31.sq : Kind → ?m.195 → ?m.195
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:70:57: error: unsolved goals
+case principal.zero
+⊢ |constantCoeff (GaoParity31.sq Kind.principal X)| = 1
+
+case principal.succ.zero
+⊢ |(coeff 1) (GaoParity31.sq Kind.principal X)| = 2
+
+case principal.succ.succ.zero
+⊢ |(coeff 2) (GaoParity31.sq Kind.principal X)| = 1
+
+case principal.succ.succ.succ
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.sq Kind.principal X) = 0
+
+case turn.zero
+⊢ |constantCoeff (GaoParity31.sq Kind.turn X)| = 1
+
+case turn.succ.zero
+⊢ |(coeff 1) (GaoParity31.sq Kind.turn X)| = 1
+
+case turn.succ.succ.zero
+⊢ |(coeff 2) (GaoParity31.sq Kind.turn X)| = 1
+
+case turn.succ.succ.succ
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.sq Kind.turn X) = 0
+
+case inert.zero
+⊢ |constantCoeff (GaoParity31.sq Kind.inert X)| = 1
+
+case inert.succ.zero
+⊢ (coeff 1) (GaoParity31.sq Kind.inert X) = 0
+
+case inert.succ.succ.zero
+⊢ |(coeff 2) (GaoParity31.sq Kind.inert X)| = 1
+
+case inert.succ.succ.succ
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.sq Kind.inert X) = 0
+
+case ramified.zero
+⊢ |constantCoeff (GaoParity31.sq Kind.ramified X)| = 1
+
+case ramified.succ.zero
+⊢ |(coeff 1) (GaoParity31.sq Kind.ramified X)| = 1
+
+case ramified.succ.succ.zero
+⊢ (coeff 2) (GaoParity31.sq Kind.ramified X) = 0
+
+case ramified.succ.succ.succ
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.sq Kind.ramified X) = 0
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:72:36: warning: This simp argument is unused:
+  add_sq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [sq, GaoParity31.inv, sub_sq, two_mul, coeff_one, coeff_X, coeff_X_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:93:10: error: Invalid simp theorem: Expected a proposition, but found
+  (x_0 : Sort _abstMVar.0) → (x_1 : Sort _abstMVar.1) → (x_2 : Sort _abstMVar.2) → (x_0 → x_1 → x_2) → x_1 → x_0 → x_2
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:93:2: error: unsolved goals
+case pos
+k : ℕ → Kind
+z p e : ℕ
+hp : p ≤ z
+⊢ (coeff e) (GaoParity31.flip True (k p) X) = (coeff e) (inv (k p) X)
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.214 → ?m.215 → ?m.216) → ?m.215 → ?m.214 → ?m.216
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.214 → ?m.214
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.215 → ?m.216 → ?m.217) → ?m.216 → ?m.215 → ?m.217
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.215 → ?m.215
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.216 → ?m.217 → ?m.218) → ?m.217 → ?m.216 → ?m.218
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.216 → ?m.216
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.217 → ?m.218 → ?m.219) → ?m.218 → ?m.217 → ?m.219
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.217 → ?m.217
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.218 → ?m.219 → ?m.220) → ?m.219 → ?m.218 → ?m.220
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.218 → ?m.218
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.219 → ?m.220 → ?m.221) → ?m.220 → ?m.219 → ?m.221
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.219 → ?m.219
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.220 → ?m.221 → ?m.222) → ?m.221 → ?m.220 → ?m.222
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.220 → ?m.220
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.221 → ?m.222 → ?m.223) → ?m.222 → ?m.221 → ?m.223
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.221 → ?m.221
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.222 → ?m.223 → ?m.224) → ?m.223 → ?m.222 → ?m.224
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.222 → ?m.222
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.223 → ?m.224 → ?m.225) → ?m.224 → ?m.223 → ?m.225
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.223 → ?m.223
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.224 → ?m.225 → ?m.226) → ?m.225 → ?m.224 → ?m.226
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.224 → ?m.224
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.225 → ?m.226 → ?m.227) → ?m.226 → ?m.225 → ?m.227
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.225 → ?m.225
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.226 → ?m.227 → ?m.228) → ?m.227 → ?m.226 → ?m.228
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.226 → ?m.226
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.227 → ?m.228 → ?m.229) → ?m.228 → ?m.227 → ?m.229
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.227 → ?m.227
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.228 → ?m.229 → ?m.230) → ?m.229 → ?m.228 → ?m.230
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.228 → ?m.228
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:10: error: Ambiguous term
+  flip
+Possible interpretations:
+  _root_.flip : (?m.229 → ?m.230 → ?m.231) → ?m.230 → ?m.229 → ?m.231
+  
+  GaoParity31.flip : (small : Prop) → [Decidable small] → Kind → ?m.229 → ?m.229
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:91:43: error: unsolved goals
+case neg.principal.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ constantCoeff (GaoParity31.flip False Kind.principal X) = 1
+
+case neg.principal.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 1) (GaoParity31.flip False Kind.principal X) = 2
+
+case neg.principal.succ.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 2) (GaoParity31.flip False Kind.principal X) = 1
+
+case neg.principal.succ.succ.succ
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.flip False Kind.principal X) = 0
+
+case neg.turn.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ constantCoeff (GaoParity31.flip False Kind.turn X) = 1
+
+case neg.turn.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 1) (GaoParity31.flip False Kind.turn X) = -1
+
+case neg.turn.succ.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 2) (GaoParity31.flip False Kind.turn X) = 1
+
+case neg.turn.succ.succ.succ
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.flip False Kind.turn X) = 0
+
+case neg.inert.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ constantCoeff (GaoParity31.flip False Kind.inert X) = 1
+
+case neg.inert.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 1) (GaoParity31.flip False Kind.inert X) = 0
+
+case neg.inert.succ.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 2) (GaoParity31.flip False Kind.inert X) = -1
+
+case neg.inert.succ.succ.succ
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.flip False Kind.inert X) = 0
+
+case neg.ramified.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ constantCoeff (GaoParity31.flip False Kind.ramified X) = 1
+
+case neg.ramified.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 1) (GaoParity31.flip False Kind.ramified X) = 1
+
+case neg.ramified.succ.succ.zero
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+⊢ (coeff 2) (GaoParity31.flip False Kind.ramified X) = 0
+
+case neg.ramified.succ.succ.succ
+k : ℕ → Kind
+z p : ℕ
+hp : ¬p ≤ z
+e : ℕ
+⊢ (coeff (e + 1 + 1 + 1)) (GaoParity31.flip False Kind.ramified X) = 0
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:95:61: warning: This simp argument is unused:
+  add_sq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [flip, hp, Nat.lt_of_not_ge hp, GaoParity31.inv, sub_sq, two_mul, coeff_one, coeff_X, coeff_X_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:107:9: error(lean.unknownIdentifier): Unknown constant `Finset.prod_pow_eq_pow_sum.symm`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:99:53: error: unsolved goals
+case neg
+k : ℕ → Kind
+z n : ℕ
+h : ¬n = 0
+hc : count z n = ∑ p ∈ n.primeFactors, if z < p ∧ n.factorization p = 1 then 1 else 0
+⊢ {
+        toFun := fun n =>
+          if n = 0 then 0 else ∏ a ∈ n.primeFactors, (coeff (n.factorization a)) (GaoParity31.flip (a ≤ z) (k a) X),
+        map_zero' := ⋯ }
+      n =
+    ((-1) ^ ∑ p ∈ n.primeFactors, if z < p ∧ n.factorization p = 1 then 1 else 0) *
+      { toFun := fun n => if n = 0 then 0 else ∏ a ∈ n.primeFactors, (coeff (n.factorization a)) (inv (k a) X),
+          map_zero' := ⋯ }
+        n
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:104:16: warning: This simp argument is unused:
+  ← Finset.sum_filter
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [count]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:106:13: warning: This simp argument is unused:
+  ZeroHom.coe_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_eq_right h, Finsupp.prod, Nat.support_factorization]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\gao-rational\GaoRational31.lean:106:28: warning: This simp argument is unused:
+  ite_eq_right h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ZeroHom.coe_mk, Finsupp.prod, Nat.support_factorization]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'GaoRational31.square_identity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'GaoRational31.double_square' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'GaoRational31.double_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GaoRational31.abs_local' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'GaoRational31.abs_Q' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'GaoRational31.flip_coeff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'GaoRational31.flip_identity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'GaoRational31.correction' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

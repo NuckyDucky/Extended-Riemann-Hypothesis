@@ -1,0 +1,84 @@
+
+/-- The finite set of active subsets makes the infimum a genuine minimum. -/
+def active (E : Set ℝ) (h : ℝ) := s.primes.filter (fun p => s.x p - h ∈ E)
+
+theorem minimum {E H : Set ℝ} (g : s.reg E H) :
+    ∃ h ∈ H, ∀ k ∈ H, s.read E h ≤ s.read E k := by
+  let sets := s.primes.powerset.filter fun S => ∃ h ∈ H, s.active E h = S
+  have mem (h : ℝ) (hh : h ∈ H) : s.active E h ∈ sets :=
+    mem_filter.mpr ⟨mem_powerset.mpr (filter_subset _ _),h,hh,rfl⟩
+  obtain ⟨t,ht⟩ := (s.support E H g).2.2
+  obtain ⟨S,hS,d⟩ := exists_min_image sets (fun S => ∑ p ∈ S, s.w p) ⟨_,mem t ht⟩
+  obtain ⟨h,hh,rfl⟩ := (mem_filter.mp hS).2
+  refine ⟨h,hh,fun k hk => ?_⟩
+  simpa only [active,sum_filter,read,mass,mem_setOf_eq] using d _ (mem k hk)
+
+/-- Actual dilation response. b = exp B and X = Z exp(2B). -/
+def realRead (X : ℝ) (core : Set ℝ) (u : ℝ) :=
+  ∑ p ∈ s.primes, if u*p/X ∈ core then s.w p else 0
+
+def imageE (B : ℝ) (core : Set ℝ) := (fun y => B+log y) '' core
+def imageH (B : ℝ) (H : Set ℝ) := (fun u => B-log u) '' H
+
+theorem read_eq {X u : ℝ} (hx : X = s.Z*exp (2*s.B)) (up : 0 < u)
+    (pr : ∀ p ∈ s.primes, 0 < p) {core : Set ℝ} (co : ∀ t ∈ core, 0 < t) :
+    s.read (imageE s.B core) (s.B-log u) = s.realRead X core u := by
+  refine sum_congr rfl fun p hp => ?_
+  have pp : 0 < (p:ℝ) := by exact_mod_cast pr p hp
+  have z := s.zp
+  have xp : 0 < X := by rw [hx]; positivity
+  have a : s.x p - (s.B-log u) = s.B+log (u*p/X) := by
+    rw [x,Real.log_div pp.ne' z.ne',Real.log_div (by positivity) xp.ne',
+      Real.log_mul up.ne' pp.ne',hx,Real.log_mul z.ne' (by positivity),Real.log_exp]
+    ring
+  have equ : s.x p - (s.B-log u) ∈ imageE s.B core ↔ u*p/X ∈ core := by
+    rw [a]
+    constructor
+    · rintro ⟨v,hv,e⟩
+      have eq : log v = log (u*p/X) := add_left_cancel e
+      have h := congrArg Real.exp eq
+      rw [Real.exp_log (co v hv),Real.exp_log (by positivity : 0 < u*p/X)] at h
+      rwa [← h]
+    · exact fun h => ⟨_,h,rfl⟩
+  simp only [mem_setOf_eq,equ]
+
+def values (X : ℝ) (R : Set ℝ → Set ℝ → Prop) := {v : ℝ |
+  ∃ E H, R E H ∧ ∃ u ∈ H, s.realRead X E u = v ∧ ∀ t ∈ H, v ≤ s.realRead X E t}
+
+/-- R may quantify over auxiliary witnesses such as the untrimmed band. -/
+theorem supremum {X : ℝ} (hx : X = s.Z*exp (2*s.B))
+    (pr : ∀ p ∈ s.primes, 0 < p) (R : Set ℝ → Set ℝ → Prop)
+    (pos : ∀ E H, R E H → (∀ y ∈ E, 0 < y) ∧ (∀ u ∈ H, 0 < u))
+    (reg : ∀ A J, s.reg A J ↔ ∃ E H, R E H ∧ A = imageE s.B E ∧ J = imageH s.B H)
+    (int : s.Interval) (base : s.Baseline) :
+    sSup (s.values X R) = s.F := by
+  have a : s.values X R ⊆ s.levels := by
+    rintro v ⟨E,H,g,u,hu,_,h⟩
+    obtain ⟨e,t⟩ := pos E H g
+    refine ⟨_,_,(reg _ _).mpr ⟨E,H,g,rfl,rfl⟩,?_⟩
+    rintro _ ⟨j,hj,rfl⟩
+    change v ≤ s.read _ (s.B-log j)
+    rw [s.read_eq hx (t j hj) pr e]
+    exact h j hj
+  have b (v : ℝ) (hv : v ∈ s.levels) : ∃ z ∈ s.values X R, v ≤ z := by
+    obtain ⟨A,J,g,h⟩ := hv
+    obtain ⟨E,H,r,rfl,rfl⟩ := (reg A J).mp g
+    obtain ⟨e,t⟩ := pos E H r
+    obtain ⟨j,⟨u,hu,rfl⟩,m⟩ := s.minimum g
+    refine ⟨_,⟨E,H,r,u,hu,rfl,fun y hy => ?_⟩,?_⟩
+    · rw [← s.read_eq hx (t u hu) pr e,← s.read_eq hx (t y hy) pr e]
+      exact m _ ⟨y,hy,rfl⟩
+    · rw [← s.read_eq hx (t u hu) pr e]
+      exact h _ ⟨u,hu,rfl⟩
+  obtain ⟨v,hv,_⟩ := b _ (s.baseline int base)
+  have bd : BddAbove (s.values X R) := ⟨_,fun _ h => s.ceiling int (a h)⟩
+  refine le_antisymm (csSup_le ⟨_,hv⟩ (fun _ h => s.attain int (a h)))
+    (csSup_le ⟨_,s.baseline int base⟩ ?_)
+  intro y hy
+  obtain ⟨q,hq,w⟩ := b y hy
+  exact w.trans (le_csSup bd hq)
+
+#print axioms minimum
+#print axioms read_eq
+#print axioms supremum
+

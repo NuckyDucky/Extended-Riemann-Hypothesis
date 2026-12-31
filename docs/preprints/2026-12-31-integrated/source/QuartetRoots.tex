@@ -1,0 +1,150 @@
+\section{Recovery from consecutive Mellin readings}\label{quartetroots}
+
+I now study the cosine determinant of the Super Zeta calculation
+\cite{Cylinder}. For the second upper root four consecutive complex
+readings suffice in the limit as the initial height tends to infinity.
+I first prove this assertion for every fixed index. I then start at
+height zero, retain the previous readings, and use the means of one
+function on successively larger circles.
+
+\subsection{The order of the roots}
+
+Use the principal logarithm throughout this part. For $y>0$ put
+\[
+ \alpha(y)=\arccos(-y/\sinh y),\qquad x(y)=\cosh y\sin\alpha(y).
+\]
+For $n=0,1,\ldots$ let $y_n$ be the solution of
+\begin{equation}\label{qlevel}
+ x(y)+\alpha(y)=\pi(n+3/2),\qquad u_n=x(y_n)+iy_n .
+\end{equation}
+The other three roots in the quartet are
+$\overline{u_n},-u_n,-\overline{u_n}$.
+
+\begin{lemma}\OrbHeading\label{qgeometry}\ignorespaces
+The $u_n$ are precisely the first quadrant roots of $\cos^2 z=z^2$.
+They satisfy
+\[
+ \cos u_n=(-1)^{n+1}u_n,\quad
+ \pi(n+1/2)<\Re u_n<\pi(n+1),\quad |u_n|<\pi(n+1)+1.
+\]
+Their moduli increase strictly and their arguments decrease strictly to zero.
+\end{lemma}
+\begin{proof}
+For $\cos(x+iy)=\sigma(x+iy)$ with $\sigma=\pm1$, the imaginary
+part gives $\sin x=-\sigma y/\sinh y$. The real part gives
+$\cos x=\sigma x/\cosh y$. Squaring and adding gives $x=x(y)$.
+The two signs then give precisely \eqref{qlevel}, since
+$\pi/2<\alpha<\pi$. Conversely each such solution gives the
+stated sign. The function $y/\sinh y$ decreases strictly and
+$\alpha'<0$. Hence
+\[
+ (x+\alpha)'=\sinh y\sin\alpha+(1-y\coth y)\alpha'>0 .
+\]
+Its limiting values are $\pi$ and infinity. Also $x$ increases.
+At $y=9/5$ one has $2.229<\alpha<2.230$ and
+$4.687<x+\alpha<4.688$, by the exponential and cosine series.
+Thus $y_n>9/5$. On this range both factors in
+\begin{equation}\label{qinverse}
+ \frac{x(y)}y=\frac{\cosh y}{y}
+       \sqrt{1-\left(\frac{y}{\sinh y}\right)^2}
+\end{equation}
+increase strictly and the product tends to infinity. This proves
+the assertion on arguments. Finally $\sin\alpha>3/4$ there, and
+$\frac34(1+y^2/2+y^4/24)>y^2/2$. Hence $y^2<2x$, giving
+$|x+iy|<x+1$.
+\end{proof}
+
+\subsection{The Mellin integral}
+
+Write $s=1/4+iT$ and take the unit-coupling correction
+\begin{equation}\label{qMellin}
+ F(T)=\frac{\sin\pi s}{\pi}\int_{\R} h(y)e^{-2iTy}\,dy,\qquad
+ h(y)=e^{-y/2}\frac{d}{dy}\log\left(1+\frac{e^{2y}}{\cosh^2(e^y)}\right).
+\end{equation}
+This is the \growthlink{Cylinder.md}{real integral} after integration
+by parts. The logarithm is $O(e^{2y})$ on the left and decays faster
+than any exponential on the right. Write
+\[
+ \lambda_n=-2i\operatorname{Log}u_n,\quad
+ z_n=e^{\lambda_n},\quad q_n=z_n^{-1},\quad
+ \rho_n=|q_n|=e^{-2\arg u_n},\quad c_n=u_n^{-1/2}.
+\]
+In particular $e^{-\pi}<\rho_0<\rho_1<\cdots\uparrow1$.
+
+\begin{lemma}\OrbHeading\label{qtail}\ignorespaces
+For every fixed $r\ge0$ the remainder
+$F_r(T)=F(T)-\sum_{j<r}c_j e^{\lambda_jT}$ satisfies
+\[
+ F_r(T)/(c_r e^{\lambda_rT})\longrightarrow1\qquad(T\to+\infty).
+\]
+\end{lemma}
+\begin{proof}
+One can apply the \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/37339006c5313a5409f67c9778902947df572698/lean/SuperZeta/MellinRootPeeling.lean}{relative error bound}
+for the Mellin remainder. I give the contour argument since the
+direction of the shift also fixes the radii below.
+
+Put $v_j=\pi/2-\arg u_j$ and take $v_r<v<v_{r+1}$.
+Move the line of integration to $\Im y=-v$.
+In this strip $t=e^y$ has positive real part. The poles crossed
+are the logarithmic derivative poles at
+$w_j=\operatorname{Log}u_j-i\pi/2$, $0\le j\le r$, since
+$\cosh^2 t+t^2=0$ is the cosine equation at $u=it$.
+The roots are simple, for a multiple root of $\cos u=\sigma u$
+would have $\sin u=-\sigma$ and thus $u=0$. The residue of
+$h$ at $w_j$ is $e^{i\pi/4}c_j$.
+For $R=e^{\Re y}$ the bounds at the left and right ends of
+the strip are $O(R^{3/2})$ and $O_v(R^{5/2}e^{-2R\cos v})$
+respectively, using $|\cosh t|\ge\sinh(\Re t)$ on the right.
+The vertical sides therefore tend to zero for each $T$.
+
+The top edge directed to the right gives a clockwise rectangle.
+Multiplying the residue contribution by $\sin\pi s/\pi$ gives
+\[
+ F(T)=(1-i e^{-2\pi T})\sum_{j\le r}c_j e^{\lambda_j T}
+             +O_v(e^{(\pi-2v)T}).
+\]
+Since $\pi-2v<2\arg u_r$ and $2\arg u_j<\pi$, the assertion follows.
+\end{proof}
+
+\subsection{An integer grid}
+
+Take $H_0(T)=1$ and
+$H_r(T)=\det(F(T+i+j))_{0\le i,j<r}$, with integer row and column
+indices. For a real displacement $a$ put
+\[
+ Z_n(T,a)=\frac{H_{n+1}(T+a)H_n(T)}
+                    {H_{n+1}(T)H_n(T+a)} .
+\]
+
+\begin{theorem}\OrbHeading\label{qgrid}\ignorespaces
+For each fixed $n$ and $a$, the quotient is eventually defined
+and tends to $e^{a\lambda_n}$. In particular, for $r_n=\pi(n+1)$,
+\[
+ \exp\left(\frac{\operatorname{Log}
+   (Z_n(N,1)e^{2i\log r_n})-2i\log r_n}{-2i}\right)
+ \longrightarrow u_n\qquad(N\in\N,\ N\to\infty).
+\]
+This expression uses only the $2n+2$ readings from $N$ to $N+2n+1$.
+\end{theorem}
+\begin{proof}
+Let $E$ translate by one and put $P_i(X)=\prod_{j<i}(X-z_j)$.
+Replace row $i$ by the row obtained by applying $P_i(E)$ to the
+original first row. This is a unit lower triangular transformation.
+The polynomial annihilates all earlier modes. After division by
+$c_i e^{\lambda_iT}$ the row tends by \Lem{qtail} to
+$P_i(z_i)(1,z_i,\ldots,z_i^{r-1})$. The limiting determinant is
+nonzero since the moduli of the $z_i$ are distinct. Taking ratios
+at $T+a$ and $T$ and dividing the answers at successive sizes gives
+the asserted limit. The two ratios $|u_n|/r_n$ and $r_n/|u_n|$ are
+at most two by \Lem{qgeometry}. Thus the imaginary part of the
+rotated limiting exponent is $2\log(r_n/|u_n|)$ in $(-\pi,\pi)$.
+This justifies the principal logarithm. The largest sample index
+comes from the last entry of $H_{n+1}(N+1)$.
+\end{proof}
+
+For comparison, the annihilating polynomial in \cite[Theorem~1]{TaoGrid}
+acts on a difference of two finite exponential expansions. Here the
+tail in \Lem{qtail} permits a limit for each fixed index. The nodes
+enter the proof of the row transformation. The
+\recordlink{hex-final31/grid/UnitGrid31.lean}{determinant quotient}
+uses the measured values alone.

@@ -1,0 +1,66 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Joint30.lean:39:45: error: unsolved goals
+ι : Type
+inst✝ : Fintype ι
+P : Set (ι → ℝ)
+ne : P.Nonempty
+cp : IsCompact P
+cv : Convex ℝ P
+a : ℝ
+avg : ∀ (w : ι → ℝ), (∀ (i : ι), 0 ≤ w i) → ∑ i, w i = 1 → ∃ x ∈ P, a ≤ ∑ i, w i * x i
+c : ι → ℝ := fun x => a
+bad : ¬∃ x ∈ P, ∀ (i : ι), a ≤ x i
+d : Disjoint P (Set.Ici c)
+f : StrongDual ℝ (ι → ℝ)
+u v : ℝ
+lo : ∀ a ∈ P, f a < u
+uv : u < v
+hi : ∀ b ∈ Set.Ici c, v < f b
+e : ι → ι → ℝ := fun i j => if i = j then 1 else 0
+w : ι → ℝ := fun i => f (e i)
+rep : ∀ (x : ι → ℝ), f x = ∑ i, w i * x i
+i : ι
+neg : w i < 0
+t : ℝ := (f c - v) / -w i
+hc : v < f c
+ht : 0 ≤ t
+j : ι
+⊢ 0 ≤ if i = j then 1 else 0
+'Joint30.finite' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Joint30.simultaneous' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Joint30.lean:164:4: error: linarith failed to find a contradiction
+case cons
+F : ℝ → ℝ
+A R M b : ℝ
+p : Piece
+ps : List Piece
+ih :
+  ∀ (r : ℝ),
+    (∀ p ∈ ps,
+        ∀ (x : ℝ),
+          r - width ps ≤ x - p.len →
+            x ≤ r → F x - F (x - p.len) - p.len * A ≤ rexp ((x - R) / 2) / (M * b ^ 49) * p.cost) →
+      F r - F (r - width ps) - width ps * A ≤ rexp ((r - R) / 2) / (M * b ^ 49) * bill ps
+r : ℝ
+bound :
+  ∀ p_1 ∈ p :: ps,
+    ∀ (x : ℝ),
+      r - (p.len + width ps) ≤ x - p_1.len →
+        x ≤ r → F x - F (x - p_1.len) - p_1.len * A ≤ rexp ((x - R) / 2) / (M * b ^ 49) * p_1.cost
+hp : 0 ≤ width ps
+first : F r - F (r - p.len) - p.len * A ≤ rexp ((r - R) / 2) / (M * b ^ 49) * p.cost
+rest :
+  F (r - p.len) - F (r - (p.len + width ps)) - width ps * A ≤
+    rexp ((r - R) / 2) * rexp (-p.len / 2) / (M * b ^ 49) * bill ps
+a✝ :
+  rexp ((r - R) / 2) / (M * b ^ 49) * (p.cost + rexp (-p.len / 2) * bill ps) <
+    F r - F (r - (p.len + width ps)) - (p.len + width ps) * A
+⊢ False
+failed
+'Finite30.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Finite30.finitebound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Joint30.lean:179:36: error(lean.unknownIdentifier): Unknown identifier `eq_pos_convex_span_of_mem_convexHull`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Joint30.lean:179:9: error: Tactic `rcases` failed: `x✝ : ?m.84` is not an inductive datatype
+'Joint30.sparse' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Lean check failed exit=1

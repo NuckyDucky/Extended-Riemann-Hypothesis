@@ -1,0 +1,76 @@
+namespace OrbRows
+open Polynomial Submodule Module
+abbrev Idx (n : ℕ) := Fin (n/2+1)
+def powers (n : ℕ) (j : Idx n) : Polynomial ℚ := X^(n-2*j.val)
+abbrev rational (p : P) := p.map (Int.castRingHom ℚ)
+theorem in_span {n : ℕ} {p : P} (h : Shape n p) :
+    rational p ∈ span ℚ (Set.range (powers n)) := by
+  rw [(rational p).as_sum_support_C_mul_X_pow]
+  apply Submodule.sum_mem
+  intro k hk
+  have hh := h k (by
+    intro e
+    apply mem_support_iff.mp hk
+    rw [rational,coeff_map,e,map_zero])
+  rw [← smul_eq_C_mul]
+  apply Submodule.smul_mem
+  apply subset_span
+  exact ⟨⟨(n-k)/2,by omega⟩,by unfold powers;congr 1;dsimp;omega⟩
+
+def rotate (n : ℕ) (i : Idx n) : Idx n :=
+  ⟨if n%2=0 then (if i.val=0 then n/2 else i.val-1) else i.val,
+    by split_ifs <;> omega⟩
+
+theorem perm (n : ℕ) : Function.Bijective (rotate n) := by
+  have hin : Function.Injective (rotate n) := by
+    intro i j h
+    apply Fin.ext
+    have e := congrArg Fin.val h
+    simp only [rotate] at e
+    split_ifs at e <;> omega
+  exact ⟨hin,Finite.surjective_of_injective hin⟩
+
+theorem ordered (n : ℕ) : StrictMono (fun i => index n (rotate n i).val) := by
+  intro i j h
+  simp only [index,rotate]
+  split_ifs <;> omega
+
+theorem independent (n : ℕ) (p : Idx n → P) (ht : ∀ i, Test (index n i.val) (p i)) :
+    LinearIndependent ℚ (fun i => rational (scaled n i.val (p i))) := by
+  have hi : LinearIndependent ℚ (fun i => rational (p i)) := by
+    apply (linearIndependent_equiv (Equiv.ofBijective (rotate n) (perm n))).mp
+    exact OrbRowsAux.independence _ (ordered n) (fun i => p (rotate n i)) (fun i => ht _)
+  let c : Idx n → ℚ := fun i => if 2*i.val=n then 2 else 1
+  have hc (i : Idx n) : IsRightRegular (c i) := by
+    have hn : c i ≠ 0 := by unfold c;split <;> norm_num
+    exact (isUnit_iff_ne_zero.mpr hn).isRegular.right
+  have he : (fun i : Idx n => rational (scaled n i.val (p i))) =
+      c • (fun i => rational (p i)) := by
+    funext i
+    simp only [scaled,Pi.smul_apply,c,rational]
+    split <;> simp [two_smul]
+  rw [he]
+  exact hi.smul_of_isRightRegular hc
+
+theorem basis (n : ℕ) (hn : 0<n) (s : Idx n → List Bool)
+    (hl : ∀ j, (s j).length = n) (hj : ∀ j, minority (s j) = j.val) :
+    ∃ p : Idx n → P, (∀ j (c d z u : ℂ), c+d=1 → c*d=1 → z*u=1 →
+      -raw c d z u (s j) - raw c d u z (s j) = (p j).eval₂ (Int.castRingHom ℂ) (z+u)) ∧
+      LinearIndependent ℚ (fun j => rational (p j)) ∧
+      span ℚ (Set.range (fun j => rational (p j))) = span ℚ (Set.range (powers n)) := by
+  choose p hp ht he using fun j => normalize (s j) n j.val hn (hl j) (hj j)
+  have hi := independent n p ht
+  refine ⟨fun j => scaled n j.val (p j),fun j => pairedRead _ _ (he j),hi,?_⟩
+  apply Submodule.eq_of_le_of_finrank_le
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨j,rfl⟩
+    apply in_span
+    unfold scaled
+    split
+    · exact (hp j).add (hp j)
+    · exact hp j
+  · rw [finrank_span_eq_card hi]
+    exact finrank_range_le_card (R := ℚ) (powers n)
+#print axioms basis
+end OrbRows
+

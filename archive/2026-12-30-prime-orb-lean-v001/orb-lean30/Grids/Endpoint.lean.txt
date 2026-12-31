@@ -1,0 +1,99 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+noncomputable section
+open Filter Real
+namespace OrbContinuous.Endpoint
+
+/-- Formula in §55 with m the central multiplicity and r the number of
+nonidentity involutions. -/
+def kappa (δ : ℝ) (m d r : ℕ) : ℝ :=
+  128/35 * (δ * m / d - (1 - δ * ((r + 1 : ℝ)/d))/2)
+
+theorem kappa_ne {δ : ℝ} (hi : Irrational δ) (m d r : ℕ) (hd : 0 < d) :
+    kappa δ m d r ≠ 0 := by
+  intro hz
+  apply hi.ne_rational (↑d) (↑(2*m+r+1 : ℕ))
+  push_cast
+  unfold kappa at hz
+  have hd' : (d:ℝ) ≠ 0 := by positivity
+  field_simp at hz ⊢
+  linarith
+
+def row (S : ℕ → ℝ) (M : ℕ) : ℝ :=
+  (∑ m ∈ Finset.Ico M (2*M), max (S m) 0) / M
+
+variable {S : ℕ → ℝ} {a : ℝ}
+
+def Drift (S : ℕ → ℝ) (a : ℝ) : Prop :=
+  ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ m : ℕ in atTop, |S m - a * log ((m:ℝ)+1)| ≤ B
+
+theorem bounds {B : ℝ} {M : ℕ} (hM : 0 < M) (ha : 0 ≤ a)
+    (hs : ∀ m ≥ M, |S m - a * log ((m:ℝ)+1)| ≤ B) :
+    |row S M - a * log M| ≤ B + a * log 2 := by
+  have hm : (0:ℝ) < M := by exact_mod_cast hM
+  have hl := log_nonneg (show (1:ℝ) ≤ M by exact_mod_cast hM)
+  have hl2 := log_nonneg (show (1:ℝ) ≤ 2 by norm_num)
+  have hb := (abs_nonneg _).trans (hs M le_rfl)
+  have h (m : ℕ) (h : m ∈ Finset.Ico M (2*M)) :
+      a * log M - (B + a * log 2) ≤ max (S m) 0 ∧
+      max (S m) 0 ≤ a * log M + (B + a * log 2) := by
+    obtain ⟨h1,h2⟩ := Finset.mem_Ico.mp h
+    have he := abs_le.mp (hs m h1)
+    have hm' : (M:ℝ) ≤ m := by exact_mod_cast h1
+    have hn : (m:ℝ) + 1 ≤ 2 * M := by exact_mod_cast (show m+1 ≤ 2*M by omega)
+    have hu := Real.log_le_log (by positivity) hn
+    rw [Real.log_mul (by norm_num) hm.ne'] at hu
+    have hd := Real.log_le_log hm (show (M:ℝ) ≤ m+1 by linarith)
+    constructor
+    · exact le_trans (by linarith [mul_le_mul_of_nonneg_left hd ha, mul_nonneg ha hl2]) (le_max_left _ _)
+    · rw [max_le_iff]
+      constructor
+      · linarith [mul_le_mul_of_nonneg_left hu ha]
+      · exact add_nonneg (mul_nonneg ha hl) (add_nonneg hb (mul_nonneg ha hl2))
+  have l := Finset.sum_le_sum (s := Finset.Ico M (2*M)) (fun i hi => (h i hi).1)
+  have u := Finset.sum_le_sum (s := Finset.Ico M (2*M)) (fun i hi => (h i hi).2)
+  have hc : (Finset.Ico M (2*M)).card = M := by rw [Nat.card_Ico]; omega
+  simp only [Finset.sum_const, hc, nsmul_eq_mul] at l u
+  rw [row, abs_le, le_sub_iff_add_le, sub_le_iff_le_add, le_div_iff₀ hm, div_le_iff₀ hm]
+  constructor <;> linarith
+
+theorem positive (h : Drift S a) (ha : 0 < a) :
+    ∃ C : ℝ, ∀ᶠ M : ℕ in atTop, |row S M - a * log M| ≤ C := by
+  obtain ⟨B, _, hs⟩ := h
+  obtain ⟨N,hn⟩ := eventually_atTop.mp hs
+  refine ⟨B + a * log 2, ?_⟩
+  filter_upwards [eventually_ge_atTop N, eventually_gt_atTop (0:ℕ)] with M hN hM
+  exact bounds hM ha.le (fun m hm => hn m (hN.trans hm))
+
+theorem negative (h : Drift S a) (ha : a < 0) :
+    ∀ᶠ M : ℕ in atTop, row S M = 0 := by
+  obtain ⟨B, _, hs⟩ := h
+  have hs' : ∀ᶠ m : ℕ in atTop, S m ≤ 0 := by
+    have ht : Tendsto (fun m : ℕ => log (m:ℝ)) atTop atTop :=
+      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    filter_upwards [hs, ht.eventually (eventually_ge_atTop (B / (-a))),
+      eventually_gt_atTop (0:ℕ)] with m hm hl hm0
+    have hp : (0:ℝ) < m := by exact_mod_cast hm0
+    have hb := (div_le_iff₀ (by linarith : 0 < -a)).mp
+      (hl.trans (Real.log_le_log hp (show (m:ℝ) ≤ m+1 by linarith)))
+    linarith [(abs_le.mp hm).2]
+  obtain ⟨N,hn⟩ := eventually_atTop.mp hs'
+  filter_upwards [eventually_ge_atTop N] with M hM
+  have hz : (∑ m ∈ Finset.Ico M (2*M), max (S m) 0) = 0 :=
+    Finset.sum_eq_zero (fun m hmem => max_eq_right (hn m (hM.trans (Finset.mem_Ico.mp hmem).1)))
+  rw [row, hz, zero_div]
+
+#print axioms kappa_ne
+#print axioms bounds
+#print axioms positive
+#print axioms negative
+end OrbContinuous.Endpoint
+

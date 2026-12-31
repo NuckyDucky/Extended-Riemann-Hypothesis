@@ -1,0 +1,72 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'Orb30.Shell.locality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Shell.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Shell30.lean:113:67: error: unsolved goals
+case e'_9
+a d : ℝ
+hd : a ≤ d
+x : ℝ
+he : HasDerivAt (fun x => rexp ((-fun x => x) x)) (rexp ((-fun x => x) x) * -1) x
+⊢ rexp (-x) - rexp (-x) ^ 2 * 2 = rexp (-x) * ((fun x => 1) - fun x => rexp (-x)) x - rexp (-x) ^ 2
+'Orb30.Shell.partial_sum' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Shell.crossed' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Shell30.lean:239:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if log ↑p < v ∧ v ≤ log (2 * ↑p) then ?m.158 else ?m.159
+in the target expression
+  (g v * rexp (-v / 2) * if log ↑p < v ∧ rexp v ≤ 2 * ↑p then b p else 0) =
+    (Set.Ioc (log ↑p) (log (2 * ↑p))).indicator (fun v => g v * rexp (-v / 2) * b p) v
+
+case pos
+S : Finset ℕ
+b : ℕ → ℝ
+hS : ∀ p ∈ S, 2 ≤ p
+g : ℝ → ℝ
+hg : Continuous g
+F : ℕ → ℝ → ℝ := fun p => (Set.Ioc (log ↑p) (log (2 * ↑p))).indicator fun v => g v * rexp (-v / 2) * b p
+v : ℝ
+p : ℕ
+hp : p ∈ S
+h0 : 0 < ↑p
+h : log ↑p < v ∧ v ≤ log (2 * ↑p)
+⊢ (g v * rexp (-v / 2) * if log ↑p < v ∧ rexp v ≤ 2 * ↑p then b p else 0) =
+    (Set.Ioc (log ↑p) (log (2 * ↑p))).indicator (fun v => g v * rexp (-v / 2) * b p) v
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Shell30.lean:240:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if log ↑p < v ∧ v ≤ log (2 * ↑p) then ?m.163 else ?m.164
+in the target expression
+  (g v * rexp (-v / 2) * if log ↑p < v ∧ rexp v ≤ 2 * ↑p then b p else 0) =
+    (Set.Ioc (log ↑p) (log (2 * ↑p))).indicator (fun v => g v * rexp (-v / 2) * b p) v
+
+case neg
+S : Finset ℕ
+b : ℕ → ℝ
+hS : ∀ p ∈ S, 2 ≤ p
+g : ℝ → ℝ
+hg : Continuous g
+F : ℕ → ℝ → ℝ := fun p => (Set.Ioc (log ↑p) (log (2 * ↑p))).indicator fun v => g v * rexp (-v / 2) * b p
+v : ℝ
+p : ℕ
+hp : p ∈ S
+h0 : 0 < ↑p
+h : ¬(log ↑p < v ∧ v ≤ log (2 * ↑p))
+⊢ (g v * rexp (-v / 2) * if log ↑p < v ∧ rexp v ≤ 2 * ↑p then b p else 0) =
+    (Set.Ioc (log ↑p) (log (2 * ↑p))).indicator (fun v => g v * rexp (-v / 2) * b p) v
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Shell30.lean:236:38: warning: This simp argument is unused:
+  ← le_log_iff_exp_le (by positivity)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [← log_lt_iff_lt_exp h0]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Orb30.Shell.local_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Moving.same_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Moving.ratio_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

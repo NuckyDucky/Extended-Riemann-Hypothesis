@@ -1,0 +1,86 @@
+
+namespace OrbReversal
+open Polynomial Finset GrandRH.RecursiveBudget
+open scoped ENNReal
+
+/-- GU has a zero at 2. This is exactly the coordinate that suppresses
+interactions between consecutive blocks in the dyadic kernel. -/
+def G : Poly := X - C 2
+
+def scatter {b : ℕ} (w : Fin b → ℝ) (L : ℕ) (s : Finset (Fin b)) : Poly :=
+  ∑ i ∈ s, X^(i.val*L) * C (w i)
+
+theorem scatter_degree {b L : ℕ} (w : Fin b → ℝ) (s : Finset (Fin b)) (p : Poly)
+    (hp : p.natDegree ≤ L) (k : ℕ) (hk : ∀ i ∈ s, i.val < k) :
+    (scatter w L s * p).natDegree ≤ k*L := by
+  unfold scatter
+  rw [Finset.sum_mul]
+  apply natDegree_sum_le_of_forall_le
+  intro i hi
+  rw [mul_assoc]
+  have hd : (C (w i)*p).natDegree ≤ L := natDegree_mul_le.trans (by simp [hp])
+  have h := Nat.mul_le_mul_right L (hk i hi)
+  rw [Nat.succ_mul] at h
+  exact natDegree_mul_le.trans (by rw [natDegree_X_pow]; omega)
+
+theorem scatter_energy {b L : ℕ} (w : Fin b → ℝ) (s : Finset (Fin b)) (p : Poly)
+    (hp : p.natDegree ≤ L) (hz : p.eval 2 = 0) :
+    E (scatter w L s * p) = (∑ i ∈ s,(w i)^2)*E p := by
+  induction s using Finset.induction_on_max with
+  | empty => simp [scatter,E,pair]
+  | insert a s h ih =>
+    have ha : a ∉ s := fun e => lt_irrefl _ (h a e)
+    have se : scatter w L (insert a s) * p =
+        scatter w L s * p + X^(a.val*L)*(C (w a)*p) := by
+      unfold scatter
+      rw [sum_insert ha,add_mul,mul_assoc,add_comm]
+    have hc : pair (scatter w L s * p) (X^(a.val*L)*(C (w a)*p)) = 0 := by
+      rw [cross _ _ _ (scatter_degree w s p hp a.val (fun i hi => h i hi)),eval_mul,hz]
+      ring
+    have eb : E (X^(a.val*L)*(C (w a)*p)) = (w a)^2*E p := by
+      unfold E
+      rw [offset,scale,sym,scale]
+      ring
+    rw [se,(quad _ _).1,hc,eb,ih,sum_insert ha]
+    ring
+
+def L (b : ℕ → ℕ) (j : ℕ) := ∏ i ∈ range j, b i
+def U {b : ℕ → ℕ} (w : Plan b) : ℕ → Poly
+  | 0 => 1
+  | j+1 => U w j * scatter (w.val j) (L b j) univ
+
+theorem filtered_level {b : ℕ → ℕ} (w : Plan b) (j : ℕ) :
+    (G * U w j).natDegree ≤ L b j ∧
+    E (G * U w j) = 3 * ∏ i ∈ range j, size (w.val i) := by
+  induction j with
+  | zero =>
+    have hG : G = C (-2:ℝ)+X*1 := by simp [G,sub_eq_add_neg,add_comm]
+    simp only [U,mul_one,L,range_zero,prod_empty]
+    constructor
+    · exact (natDegree_sub_le _ _).trans (by simp)
+    · rw [hG,cons,e1,eval_one]
+      norm_num
+  | succ j ih =>
+    have he : G * U w (j+1) = scatter (w.val j) (L b j) univ * (G * U w j) := by
+      rw [U]; ring
+    rw [he]
+    constructor
+    · rw [show L b (j+1) = b j * L b j by unfold L; rw [prod_range_succ,mul_comm]]
+      exact scatter_degree _ _ _ ih.1 _ fun i _ => i.isLt
+    · have hz : (G * U w j).eval 2 = 0 := by simp [G]
+      rw [scatter_energy _ _ _ ih.1 hz,ih.2,prod_range_succ]
+      unfold size
+      ring
+
+theorem minimum_bill (b : ℕ → ℕ) (hb : ∀ i, 0 < b i) (ω : ℕ → ℝ≥0∞) :
+    (⨅ w : Plan b, ∑' j : ℕ, ω j * ENNReal.ofReal (E (G * U w j))) =
+    ∑' j : ℕ, ω j * ENNReal.ofReal (3 / (L b j : ℝ)) := by
+  have he (w : Plan b) (j : ℕ) := (filtered_level w j).2
+  simp only [he,L,Nat.cast_prod]
+  exact optimal_tariffs b hb ω
+
+#print axioms scatter_energy
+#print axioms filtered_level
+#print axioms minimum_bill
+end OrbReversal
+

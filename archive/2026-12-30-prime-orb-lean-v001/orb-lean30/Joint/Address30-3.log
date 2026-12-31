@@ -1,0 +1,54 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Address30.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Address30.dual_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Address30.first_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Address30.near_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+'PrimeOrb.Address30.smooth_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Address30.shift_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Address30.interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Address30.negative_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Joint\Address30.lean:269:78: error: unsolved goals
+α : Type
+F : Filter α
+b Δ : α → ℝ
+large : Tendsto b F atTop
+J θ c : ℝ
+jp : 100000 ≤ J
+tp : 0 < θ
+top : θ ≤ J + 49
+cp : 0 < c
+allowance : ∀ (ε : ℝ), 0 < ε → ∀ᶠ (i : α) in F, b i ^ (-θ - ε) ≤ Δ i
+C : ℝ
+A : ℝ := θ / (2 * J + 98) * c ^ 2 * J
+D : ℝ := 2 * J + 98
+j : 0 < J
+pa : 0 < A
+pd : 0 < D - θ
+ε : ℝ := min A (D - θ) / 2
+pe : 0 < ε
+da : 0 < A - ε
+dd : 0 < D - θ - ε
+t₁ : Tendsto (fun i => b i ^ (-(A - ε))) F (𝓝 0)
+t₂ : Tendsto (fun i => log (b i) / b i ^ (D - θ - ε)) F (𝓝 0)
+bound : Tendsto (fun i => C * (b i ^ (-(A - ε)) + J * (log (b i) / b i ^ (D - θ - ε)))) F (𝓝 0)
+i : α
+bi : 0 < b i
+di : b i ^ (-θ - ε) ≤ Δ i
+hi : C * (b i ^ (-(A - ε)) + J * (log (b i) / b i ^ (D - θ - ε))) < 1
+e₁ : b i ^ (-θ - A) / b i ^ (-θ - ε) = b i ^ (-(A - ε))
+⊢ J * log (b i) * (b i ^ (J * 2))⁻¹ * (b i ^ 98)⁻¹ * (b i ^ (-θ - ε))⁻¹ = J * log (b i) * (b i ^ (-θ - ε + D))⁻¹
+'PrimeOrb.Address30.saving' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Lean check failed exit=1

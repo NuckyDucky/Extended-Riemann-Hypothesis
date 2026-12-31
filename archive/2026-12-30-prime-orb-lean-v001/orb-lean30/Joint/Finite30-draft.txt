@@ -1,0 +1,84 @@
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Data.List.Sort
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+
+open Real
+noncomputable section
+namespace Finite30
+
+structure Piece where
+  len : ℝ
+  pos : 0 < len
+  cost : ℝ
+
+def disc (p : Piece) := exp (-p.len / 2)
+def price (p : Piece) := p.cost / (1 - disc p)
+def bill : List Piece → ℝ
+  | [] => 0
+  | p :: ps => p.cost + disc p * bill ps
+
+lemma disc_lt (p : Piece) : disc p < 1 :=
+  exp_lt_one_iff.mpr (by linarith [p.pos])
+
+lemma exchange (p q : Piece) (ps : List Piece) (h : price p ≤ price q) :
+    bill (p :: q :: ps) ≤ bill (q :: p :: ps) := by
+  have hh := (div_le_div_iff₀ (sub_pos.mpr (disc_lt p)) (sub_pos.mpr (disc_lt q))).mp h
+  simp only [bill]
+  linarith
+
+def cheaper (p q : Piece) : Prop := price p ≤ price q
+instance : DecidableRel cheaper := fun p q => inferInstanceAs (Decidable (price p ≤ price q))
+instance : IsTrans Piece cheaper := ⟨fun _ _ _ a b => le_trans a b⟩
+instance : Std.Total cheaper := ⟨fun p q => le_total (price p) (price q)⟩
+
+lemma insert (p : Piece) (ps : List Piece) :
+    bill (ps.orderedInsert cheaper p) ≤ bill (p :: ps) := by
+  induction ps with
+  | nil => exact le_rfl
+  | cons q qs ih =>
+    rw [List.orderedInsert_cons]
+    split
+    · exact le_rfl
+    · next h =>
+      refine le_trans ?_ (exchange q p qs (le_of_not_ge h))
+      exact add_le_add_right (mul_le_mul_of_nonneg_left ih (exp_pos _).le) _
+
+theorem optimal (ps : List Piece) :
+    (ps.insertionSort cheaper).Perm ps ∧ (ps.insertionSort cheaper).Pairwise cheaper ∧
+    bill (ps.insertionSort cheaper) ≤ bill ps := by
+  refine ⟨List.perm_insertionSort _ _, List.pairwise_insertionSort _ _, ?_⟩
+  induction ps with
+  | nil => exact le_rfl
+  | cons p ps ih =>
+    rw [List.insertionSort_cons]
+    exact (insert p _).trans (add_le_add_right (mul_le_mul_of_nonneg_left ih (exp_pos _).le) _)
+
+/-- Excess as a difference of a cumulative reading. Per-piece estimates only need
+to hold where the piece and its translated suffix fit. -/
+def width : List Piece → ℝ
+  | [] => 0
+  | p :: ps => p.len + width ps
+
+theorem finitebound (F : ℝ → ℝ) (ps : List Piece) (A r R M b : ℝ)
+    (bound : ∀ p ∈ ps, ∀ x : ℝ, r - width ps ≤ x - p.len → x ≤ r →
+      F x - F (x - p.len) - p.len * A ≤ exp ((x-R)/2) / (M*b^49) * p.cost) :
+    F r - F (r - width ps) - width ps * A ≤ exp ((r-R)/2) / (M*b^49) * bill ps := by
+  induction ps generalizing r with
+  | nil => simp [width,bill]
+  | cons p ps ih =>
+    have hp : 0 ≤ width ps := by
+      clear ih bound
+      induction ps with
+      | nil => exact le_rfl
+      | cons q qs h => exact add_nonneg q.pos.le h
+    have first := bound p (by simp) r (by simp only [width]; linarith) le_rfl
+    have rest := ih (r - p.len) (by
+      intro q hq x hx xr
+      exact bound q (by simp [hq]) x (by simp only [width]; linarith) (by linarith [p.pos]))
+    rw [show r - p.len - width ps = r - width (p :: ps) by rw [width]; ring,
+        show (r - p.len - R)/2 = (r-R)/2 + -p.len/2 by ring, exp_add] at rest
+    simp only [width,bill,disc] at *
+    linarith
+#print axioms optimal
+#print axioms finitebound

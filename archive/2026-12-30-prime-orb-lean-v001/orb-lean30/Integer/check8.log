@@ -1,0 +1,75 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:65:37: warning: `MvPolynomial.coeff_add` has been deprecated: Use `AddMonoidAlgebra.coeff_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {R : Type u_1} {M : Type u_4} [inst : Semiring R] (x y : AddMonoidAlgebra R M), (x + y).coeff = x.coeff + y.coeff
+instead of
+  ∀ {R : Type u} {σ : Type u_1} [inst : CommSemiring R] (m : σ →₀ ℕ) (p q : MvPolynomial σ R),
+    (p + q).coeff m = p.coeff m + q.coeff m
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coeff_add` to `AddMonoidAlgebra.coeff_add x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:74:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:77:44: warning: This simp argument is unused:
+  Ne.symm h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Polynomial.coeff_monomial, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:191:0: warning: automatically included section variable(s) unused in theorem `Orb30.bounded`:
+  [Fintype I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype I] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:211:19: warning: This simp argument is unused:
+  sum_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lift, Z]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:219:0: warning: automatically included section variable(s) unused in theorem `Orb30.row`:
+  [Fintype I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype I] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:260:42: warning: `Finsupp.zero_apply` has been deprecated: Use `zero_apply` instead
+
+Note: The updated constant has a different type:
+  ∀ {F : Type u_1} {α : outParam (Type u_2)} {β : outParam (α → Type u_3)} {inst : DFunLike F α β}
+    {inst_1 : (a : α) → Zero (β a)} {inst_2 : Zero F} [self : IsZeroApply F] (x : α), 0 x = 0
+instead of
+  ∀ {α : Type u_1} {M : Type u_4} [inst : Zero M] {a : α}, 0 a = 0
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.zero_apply` to `zero_apply x`).
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:278:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Integer\Vanishing.lean:283:13: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+'PrimeOrb.IntegerWalk.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.IntegerWalk.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.IntegerWalk.kill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.bound_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.vanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.detector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.cofinal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.polycof' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

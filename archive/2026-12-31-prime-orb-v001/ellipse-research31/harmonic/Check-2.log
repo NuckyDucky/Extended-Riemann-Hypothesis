@@ -1,0 +1,41 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'E31.Box.H_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Box.cube_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Box.H_ones_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.Box.explicit_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:264:15: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑?m * ↑?n
+in the target expression
+  h (↑d * k + ↑d * (↑c / ↑(c.gcd d))) = h (↑d * k)
+
+h : ℤ → ℂ
+c : ℕ
+hh : Function.Periodic h ↑c
+d : ℕ
+he : d * (c / c.gcd d) = d / c.gcd d * c
+k : ℤ
+⊢ h (↑d * k + ↑d * (↑c / ↑(c.gcd d))) = h (↑d * k)
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:292:6: error(lean.unknownIdentifier): Unknown constant `Nat.cast_div`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\harmonic\Box31.lean:272:56: error: unsolved goals
+a b : ArithmeticFunction ℝ
+hper : PeriodicBound a
+c Y D : ℕ
+hc : 0 < c
+hlo : D ^ 2 ≤ Y
+hhi : Y < (D + 1) ^ 2
+h : ℤ → ℂ
+hh : Function.Periodic h ↑c
+hnorm : ∀ (k : ℤ), ‖h k‖ ≤ 1
+d : ℕ
+hd : d ∈ Icc 1 D
+hd1 : 1 ≤ d
+hdD : d ≤ D
+hd2 : 1 ≤ d ^ 2
+hq : 1 ≤ Y / d ^ 2
+hg : 0 < c.gcd (d ^ 2)
+hshort : 0 < c / c.gcd (d ^ 2)
+hsqrt : √↑(Y / d ^ 2) ≤ √↑Y / ↑d
+⊢ |b d| * (↑(c / c.gcd (d ^ 2)) * (√↑Y / ↑d)) ≤ ↑c * √↑Y * (|b d| / (↑d * ↑(c.gcd (d ^ 2))))
+'E31.Box.W_q_reduced' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.Box.W_q_cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

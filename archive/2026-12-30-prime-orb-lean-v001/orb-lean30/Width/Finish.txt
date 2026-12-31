@@ -1,0 +1,62 @@
+
+def Sieve (C : ℝ) := ∀ E H, s.reg E H → ∃ m : Mean H,
+    Moment s.B C (m.A (s.high E (s.U + 300*log s.B)))
+
+def Signed (C : ℝ) := ∀ E H, s.reg E H → ∃ (m : Mean H) (j : ℝ),
+    Moment (log s.B) C (m.A (s.middle E (s.U+log s.B) (s.U+2*log s.B))) ∧
+    s.Tail j C (m.A (s.high E (s.U + 2*log s.B)))
+
+theorem elementary (int : s.Interval) (base : s.Baseline) (ev : s.EvenShells)
+    {C : ℝ} (cp : 0 ≤ C) (sieve : s.Sieve C) :
+    |s.F - s.P s.U/s.D| ≤ ((2*s.W+log 4)/s.D + 301 + 2*exp 1*C)*log s.B := by
+  have b : 1 < s.B := (Real.one_lt_exp_iff.mpr one_pos).trans_le s.bp
+  have l : 1 ≤ log s.B := by simpa using Real.log_le_log (exp_pos _) s.bp
+  have lp : 0 < log s.B := by linarith
+  have t := s.clip_upper int base (r:=s.U+300*log s.B)
+    (by positivity : 0 ≤ exp 1*C*(1+log s.B)) (by
+      intro E H g
+      obtain ⟨m,mh⟩ := sieve E H g
+      exact ⟨m,from_moment b cp mh⟩)
+  have a := s.clip_shift (r:=s.U+300*log s.B) (by positivity : 0 ≤ 300*log s.B)
+  rw [add_sub_cancel_right] at a
+  have d := div_le_div_of_nonneg_right a s.dpos.le
+  rw [add_div] at d
+  have e := div_le_self (by positivity : 0 ≤ 300*log s.B) s.dp
+  have r : 0 ≤ (2*s.W+log 4)/s.D :=
+    div_nonneg (add_nonneg (by linarith [s.wp]) (log_nonneg (by norm_num))) s.dpos.le
+  have y := le_mul_of_one_le_right r l
+  have z := le_mul_of_one_le_right (by positivity : 0 ≤ exp 1*C) l
+  have g := s.lower_even int base ev
+  apply abs_le.mpr
+  constructor <;> linarith [s.es,show 0 ≤ exp 1*C by positivity]
+
+theorem shifted (int : s.Interval) (base : s.Baseline) {L C : ℝ} (lp : 0 ≤ L)
+    (all : s.AllShells L) (cp : 0 ≤ C) (sg : s.Signed C) (b : 1 < log s.B) :
+    s.P (s.U+log s.B)/s.D - ((2*s.W+log 4)/s.D + 1 + L) ≤ s.F ∧
+    s.F ≤ s.P (s.U+log s.B)/s.D +
+      (1 + s.W/s.D + 2*C + exp 1*C)*(1 + log (log s.B)) := by
+  have pp := log_pos b
+  have w := div_nonneg s.wp.le s.dpos.le
+  have t := s.clip_upper int base (r:=s.U+log s.B)
+    (by positivity : 0 ≤ exp 1*C*(1+log (log s.B)) + (s.W/s.D + 2*C)) (by
+      intro E H g
+      obtain ⟨m,j,mh,tail⟩ := sg E H g
+      refine ⟨m,?_⟩
+      rw [s.split_high E (show s.U+log s.B ≤ s.U+2*log s.B by linarith),map_add]
+      exact add_le_add (from_moment b cp mh) (s.from_tail cp tail))
+  exact ⟨by linarith [s.lower_all int base lp all,s.es],
+    by linarith [s.es,mul_nonneg w pp.le,mul_nonneg cp pp.le]⟩
+
+theorem narrow (int : s.Interval) (base : s.Baseline) (ev : s.EvenShells)
+    {X : ℝ} (hx : X = s.Z*exp (2*s.B)) :
+    s.W/s.D - 2*s.ε ≤ s.F ∧
+    (s.c ≤ 1/(4*X) → |s.F-2*s.B/s.D| ≤ s.ε) := by
+  subst X
+  exact ⟨s.attain int (s.baseline int base),s.saturation int base ev⟩
+
+#print axioms elementary
+#print axioms shifted
+#print axioms narrow
+end Frame
+end OrbWidth
+end

@@ -1,0 +1,118 @@
+
+/-- Linear averaging over the chosen log interval inside H. Positive comparison
+    needs to hold only on H. The actual interval mean only needs to act on the
+    finite-valued functions used here, so we also allow finitely supported means. -/
+structure Mean (H : Set ℝ) where
+  A : (ℝ → ℝ) →ₗ[ℝ] ℝ
+  const : ∀ v, A (fun _ => v) = v
+  mono : ∀ f g, (∀ h ∈ H, f h ≤ g h) → A f ≤ A g
+
+def low (E : Set ℝ) (r h : ℝ) := s.mass {z | z-h ∈ E ∧ z < r}
+def middle (E : Set ℝ) (r t h : ℝ) := s.mass {z | z-h ∈ E ∧ r ≤ z ∧ z < t}
+def high (E : Set ℝ) (r h : ℝ) := s.mass {z | z-h ∈ E ∧ r ≤ z}
+
+theorem split (E : Set ℝ) (r : ℝ) : s.read E = s.low E r + s.high E r := by
+  funext h
+  simp only [Pi.add_apply,read,low,high,mass,mem_setOf_eq,← sum_add_distrib]
+  refine sum_congr rfl fun p _ => ?_
+  by_cases a : s.x p < r
+  · simp [a,not_le.mpr a]
+  · simp [a,le_of_not_gt a]
+
+theorem split_high (E : Set ℝ) {r t : ℝ} (rt : r ≤ t) :
+    s.high E r = s.middle E r t + s.high E t := by
+  funext h
+  simp only [Pi.add_apply,high,middle,mass,mem_setOf_eq,← sum_add_distrib]
+  refine sum_congr rfl fun p _ => ?_
+  by_cases a : s.x p < t
+  · simp [a,not_le.mpr a]
+  · simp [a,le_of_not_gt a,rt.trans (le_of_not_gt a)]
+
+theorem low_cap (int : s.Interval) {E H : Set ℝ} (reg : s.reg E H) (r : ℝ)
+    (m : Mean H) : m.A (s.low E r) ≤ max 0 r/s.D + s.ε := by
+  have u := s.support E H reg
+  let a := min (4*s.B) (max 0 r)
+  have a0 : 0 ≤ a := le_min (by linarith [s.bpos]) (le_max_left _ _)
+  have g := (abs_le.mp (int 0 a le_rfl a0 (min_le_left _ _))).2
+  rw [sub_zero] at g
+  have k := div_le_div_of_nonneg_right (show a ≤ max 0 r from min_le_right _ _) s.dpos.le
+  refine le_trans (m.mono _ (fun _ => s.mass (Ico 0 a)) ?_) ?_
+  · intro h hh
+    apply s.mass_mono
+    rintro z ⟨e,b⟩
+    obtain ⟨t,v⟩ := u.1 e
+    obtain ⟨j,l⟩ := u.2.1 hh
+    exact ⟨by linarith,lt_min (by linarith) (b.trans_le (le_max_right _ _))⟩
+  · rw [m.const]; linarith
+
+theorem clip_upper (int : s.Interval) (base : s.Baseline) {r T : ℝ} (tp : 0 ≤ T)
+    (h : ∀ E H, s.reg E H → ∃ m : Mean H, m.A (s.high E r) ≤ T) :
+    s.F ≤ s.P r/s.D + s.ε + T := by
+  apply csSup_le ⟨_,s.baseline int base⟩
+  intro v hv
+  rcases le_total (2*s.B) (max 0 r) with a|a
+  · rw [P,min_eq_left a]; exact (s.ceiling int hv).trans (le_add_of_nonneg_right tp)
+  rw [P,min_eq_right a]
+  obtain ⟨E,H,g,vh⟩ := hv
+  obtain ⟨m,mh⟩ := h E H g
+  have l := m.mono (fun _ => v) (s.read E) vh
+  rw [m.const,s.split E r,map_add] at l
+  exact l.trans (add_le_add (s.low_cap int g r m) mh)
+
+/-- Power mean after summing over the dyadic slabs. Constants include
+    the total log length and the absolute factor in the number of slabs. -/
+def Moment (R C v : ℝ) :=
+  let k := ⌈log R⌉₊
+  v^k ≤ R*(C*k)^k
+
+theorem from_moment {R C v : ℝ} (hr : 1 < R) (hc : 0 ≤ C) (hm : Moment R C v) :
+    v ≤ exp 1 * C * (1+log R) := by
+  let k := ⌈log R⌉₊
+  have t := log_pos hr
+  have p : 0 < k := Nat.ceil_pos.mpr t
+  have l : log R ≤ k := Nat.le_ceil _
+  have u : (k:ℝ) < log R + 1 := Nat.ceil_lt_add_one t.le
+  have a : R ≤ exp 1 ^ k := by
+    rw [← Real.exp_nat_mul, mul_one]
+    exact (Real.log_le_iff_le_exp (by linarith : 0 < R)).mp l
+  have f : v ≤ exp 1 * (C*k) := by
+    by_contra! e
+    have r := pow_lt_pow_left₀ e (by positivity) p.ne'
+    rw [mul_pow] at r
+    exact r.not_ge ((show v^k ≤ R*(C*k)^k from hm).trans
+      (mul_le_mul_of_nonneg_right a (by positivity)))
+  rw [← mul_assoc] at f
+  exact f.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
+
+def Tail (j C v : ℝ) :=
+  let a := max 0 (s.U + 2*log s.B - j - 1)
+  (max 0 (v-s.W/s.D))^2 * (s.c*s.Z*exp (j+a)) ≤ C^2*s.B^2
+
+theorem from_tail {j C v : ℝ} (hc : 0 ≤ C) (ht : s.Tail j C v) :
+    v ≤ s.W/s.D + 2*C := by
+  let a := max 0 (s.U+2*log s.B-j-1)
+  have c := s.cp
+  have z := s.zp
+  have b := s.bpos
+  have p : s.B^2 ≤ 4*(s.c*s.Z*exp (j+a)) := by
+    have l : s.U+2*log s.B ≤ 1+(j+a) := by
+      linarith [show s.U+2*log s.B-j-1 ≤ a from le_max_right _ _]
+    have k := Real.exp_le_exp.mpr l
+    rw [Real.exp_add,Real.exp_add,Real.exp_add, U,Real.exp_log (by positivity),
+      Real.exp_log b] at k
+    field_simp at k
+    nlinarith [mul_le_mul_of_nonneg_right (by linarith [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4)
+      (by positivity : 0 ≤ s.c*s.Z*exp (j+a))]
+  have e := mul_le_mul_of_nonneg_left p (sq_nonneg C)
+  have h : (max 0 (v-s.W/s.D))^2 ≤ (2*C)^2 := by
+    apply le_of_mul_le_mul_right _ (by positivity : 0 < s.c*s.Z*exp (j+a))
+    change (max 0 (v-s.W/s.D))^2 * (s.c*s.Z*exp (j+a)) ≤ C^2*s.B^2 at ht
+    linarith
+  by_contra! q
+  exact (pow_lt_pow_left₀ (by linarith [le_max_right 0 (v-s.W/s.D)] :
+    2*C < max 0 (v-s.W/s.D)) (by positivity) (by decide : (2:ℕ) ≠ 0)).not_ge h
+
+#print axioms low_cap
+#print axioms clip_upper
+#print axioms from_moment
+#print axioms from_tail

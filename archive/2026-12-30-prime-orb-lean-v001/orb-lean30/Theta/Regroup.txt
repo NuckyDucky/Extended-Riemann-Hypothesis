@@ -1,0 +1,93 @@
+namespace OrbTheta30
+noncomputable section
+open Real
+/-- Same convention as FieldTarget.classThetaStar in Discriminant23ThetaEnvelope. -/
+def lattice (Q : ℤ → ℤ → ℤ) (q : ℝ) : ℝ :=
+  ∑' p : ℤ × ℤ, if p = (0,0) then 0 else q ^ (Q p.1 p.2).toNat
+
+def repCount (Q : ℤ → ℤ → ℤ) (n : ℕ) : ℝ := (reps Q n).card
+
+theorem count_growth {Q : ℤ → ℤ → ℤ} (hq : Q = q₀ ∨ Q = q₁)
+    (n : ℕ) (hn : 1 ≤ n) : |repCount Q n| ≤ 2*n := by
+  have h := (abs_le.mp (rows_bound n hn).1).2
+  simp only [rows] at h
+  rw [repCount,abs_of_nonneg (Nat.cast_nonneg _)]
+  have hh : ((reps Q n).card:ℤ) ≤ 2*n := by rcases hq with rfl|rfl <;> omega
+  exact_mod_cast hh
+
+
+def levelTerm (Q : ℤ → ℤ → ℤ) (u : ℝ) (z : ℕ × (ℤ × ℤ)) : ℝ :=
+  if z.2 ∈ reps Q (1+z.1) then u^(1+z.1) else 0
+
+variable {Q : ℤ → ℤ → ℤ} {y : ℝ}
+set_option maxHeartbeats 800000
+theorem level_row (Q : ℤ → ℤ → ℤ) (y : ℝ) (k : ℕ) : (∑' p : ℤ × ℤ, levelTerm Q (exp (-alpha*y)) (k,p)) = spike (repCount Q) k y := by
+  let u := exp (-alpha*y)
+  unfold levelTerm
+  rw [tsum_eq_sum (s:=reps Q (1+k)) (fun p hp => ite_eq_right hp)]
+  have he : u^(1+k) = exp ((-alpha*(1+(k:ℝ)))*y) := by
+    unfold u
+    rw [← exp_mul_natCast,Nat.cast_add,Nat.cast_one]
+    congr 1
+    ring
+  calc
+    _ = ∑ _p ∈ reps Q (1+k), u^(1+k) := Finset.sum_congr rfl fun p hp => ite_eq_left hp
+    _ = _ := by rw [Finset.sum_const,nsmul_eq_mul,he]; rfl
+
+theorem level_sum (hq : Q = q₀ ∨ Q = q₁) (hy : 1 ≤ y) : Summable (levelTerm Q (exp (-alpha*y))) := by
+  refine (summable_prod_of_nonneg (f:=levelTerm Q (exp (-alpha*y))) ?_).mpr ⟨?_,?_⟩
+  · intro z
+    simp only [levelTerm,Pi.zero_apply]
+    split <;> positivity
+  · intro k
+    exact summable_of_ne_finset_zero (s:=reps Q (1+k)) fun p hp => ite_eq_right hp
+  · simp_rw [level_row]
+    exact ((summable_geometric_of_lt_one (by norm_num : (0:ℝ)≤3/5)
+      (by norm_num : (3:ℝ)/5<1)).mul_left (2*exp (-alpha*y))).of_norm_bounded
+      (fun k => spike_majorant (count_growth hq) k hy)
+
+theorem level_point (hq : Q = q₀ ∨ Q = q₁) (u : ℝ) (p : ℤ × ℤ) : (∑' k, levelTerm Q u (k,p)) =
+    if p = (0,0) then 0 else u ^ (Q p.1 p.2).toNat := by
+  obtain ⟨x,z⟩ := p
+  by_cases hz : (x,z) = (0,0)
+  · rw [ite_eq_left hz,hz]
+    have hh : (∑' k : ℕ, (0:ℝ)) = 0 := tsum_zero
+    refine Eq.trans ?_ hh
+    apply tsum_congr
+    intro k
+    simp only [levelTerm,mem_reps hq]
+    rcases hq with rfl|rfl <;> simp [q₀,q₁] <;> omega
+  · have hpos : 1 ≤ Q x z := by
+      have h : x*x+z*z ≤ 2*Q x z := by
+        rcases hq with rfl|rfl
+        · exact (forms_bound _ _).1
+        · exact (forms_bound _ _).2
+      simp only [Prod.mk.injEq] at hz
+      by_cases hx : x = 0
+      · have hh : z ≠ 0 := by tauto
+        nlinarith [sq_pos_of_ne_zero hh]
+      · nlinarith [sq_pos_of_ne_zero hx]
+    rw [ite_eq_right hz,tsum_eq_single ((Q x z).toNat-1)]
+    · simp only [levelTerm,mem_reps hq]
+      rw [ite_eq_left (by omega), show 1+((Q x z).toNat-1)=(Q x z).toNat by omega]
+    · intro k hk
+      simp only [levelTerm,mem_reps hq]
+      rw [ite_eq_right (by omega)]
+
+theorem regroup {Q : ℤ → ℤ → ℤ} (hq : Q = q₀ ∨ Q = q₁) {y : ℝ} (hy : 1 ≤ y) :
+    lattice Q (exp (-alpha*y)) = thetaSeries alpha (repCount Q) y := by
+  let g := levelTerm Q (exp (-alpha*y))
+  have eq : (∑' k, ∑' p, g (k,p)) = ∑' p, ∑' k, g (k,p) := 
+    (Summable.tsum_comm (f := fun k p => g (k,p)) (level_sum hq hy)).symm
+  unfold lattice thetaSeries
+  exact (tsum_congr (level_point hq (exp (-alpha*y)))).symm.trans
+    (eq.symm.trans (tsum_congr (level_row Q y)))
+#print axioms count_growth
+#print axioms level_row
+#print axioms level_sum
+#print axioms level_point
+#print axioms regroup
+end
+end OrbTheta30
+
+

@@ -1,0 +1,131 @@
+noncomputable section
+namespace E31
+open Finset FieldTarget.CylinderThesis.Ellipse
+
+theorem radius (X : ℝ) (hx : 1 ≤ X) :
+    ∃ N : ℕ, 23*(N:ℝ)^2 ≤ 16*X ∧ 16*X < 23*((N:ℝ)+1)^2 := by
+  let r := Real.sqrt (16*X/23)
+  have hr : 0 ≤ r := Real.sqrt_nonneg _
+  have hs : r^2 = 16*X/23 := Real.sq_sqrt (by linarith)
+  refine ⟨⌊r⌋₊, ?_, ?_⟩
+  · nlinarith [Nat.floor_le hr, (Nat.cast_nonneg (α := ℝ) ⌊r⌋₊)]
+  · nlinarith [Nat.lt_floor_add_one r]
+
+theorem twice_sharp (X : ℝ) (hx : 1 ≤ X) (c : ℕ) (hc : 0 < c)
+    (h : ℤ → ℂ) (hp : Function.Periodic h (c:ℤ)) (hw : ∀ n, ‖h n‖ ≤ 1) :
+    ‖∑ n ∈ Icc (1 : ℕ) ⌊X⌋₊, ((reps A n : ℂ) - (reps B n : ℂ)) * h n‖ ≤
+      2 * c * Real.sqrt X := by
+  by_cases hs : ⌊X⌋₊ ≤ 63
+  · have hd : 1 ≤ ⌊X⌋₊ := Nat.le_floor (by simpa using hx)
+    rw [rows_generic h ⌊X⌋₊ _ _ (fun s k => finite_cover s k _ (by omega))]
+    exact (finite_rows _ _ h hd hc hp hw (.inl hs)).trans
+      (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (Nat.floor_le (by linarith))) (by positivity))
+  have hx64 : 64 ≤ X := by
+    exact_mod_cast (Nat.le_floor_iff (by linarith : 0 ≤ X)).mp (show 64 ≤ ⌊X⌋₊ by omega)
+  obtain ⟨N, hl, hu⟩ := radius X hx
+  rw [rows_eq h X N hl hu]
+  by_cases he : c = 1
+  · subst c
+    have hn : 6 ≤ N := by
+      by_contra! hn
+      have hn' : (N:ℝ) ≤ 5 := by exact_mod_cast (show N ≤ 5 by omega)
+      nlinarith [Nat.cast_nonneg (α := ℝ) N]
+    simpa using one_closed X N h (by simpa using hp) hw hl hu hn
+  have hrow (s : ℤ) (_ : s ∈ Icc (-(N:ℤ)) N) :
+      ‖(∑ k ∈ Icc ⌈lo X s⌉ ⌊hi X s⌋, row h s k) -
+        (len X s : ℂ) * mean c (row h s)‖ ≤ 5*(c:ℝ)/9 := by
+    simpa only [hi_sub_lo, if_neg he] using
+      round_closed hc (row_periodic hp s) (row_norm hw s) (lo_le_hi X s)
+  have t := rounded_layers hc (mean_periodic hp) (mean_sum_zero hc hp)
+    (mean_norm hc hw) (by linarith : (65/9:ℝ)^2 ≤ X) hl
+    (fun s => ∑ k ∈ Icc ⌈lo X s⌉ ⌊hi X s⌋, row h s k) hrow
+  linarith
+
+def signed (n : ℕ) : ℝ := ((reps A n : ℝ) - (reps B n : ℝ))/2
+
+theorem sharp (X : ℝ) (hx : 1 ≤ X) (c : ℕ) (hc : 0 < c)
+    (h : ℤ → ℂ) (hp : Function.Periodic h (c:ℤ)) (hw : ∀ n, ‖h n‖ ≤ 1) :
+    ‖∑ n ∈ Icc (1 : ℕ) ⌊X⌋₊, (signed n : ℂ) * h n‖ ≤ c * Real.sqrt X := by
+  have t := twice_sharp X hx c hc h hp hw
+  simp only [signed, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_intCast,
+    Complex.ofReal_ofNat, div_mul_eq_mul_div, ← Finset.sum_div, norm_div, Complex.norm_ofNat]
+  linarith
+
+#print axioms radius
+#print axioms twice_sharp
+#print axioms sharp
+end E31
+end
+
+
+noncomputable section
+namespace E31
+open Finset FieldTarget.CylinderThesis.Ellipse
+
+theorem initial : Signed.Initial signed := by
+  apply finite_table signed
+  intro h
+  rw [← show (∑ n ∈ Icc (1 : ℕ) 23, ((reps A n : ℂ) - (reps B n : ℂ)) * h n) = Short.total 23 h from
+    rows_generic h 23 _ _ (fun s k => finite_cover s k 23 (by decide))]
+  refine sum_congr rfl fun n _ => ?_
+  unfold signed
+  push_cast
+  ring
+
+theorem sharp_one (n : ℕ) (hn : 1 ≤ n) :
+    |∑ i ∈ Icc 1 n, signed i| ≤ Real.sqrt n := by
+  have h := sharp n (by exact_mod_cast hn) 1 (by decide) (fun _ => 1)
+    (fun _ => rfl) (fun _ => by simp)
+  simpa only [Nat.floor_natCast, mul_one, ← Complex.ofReal_sum, Complex.norm_real,
+    Real.norm_eq_abs, Nat.cast_one, one_mul] using h
+
+theorem harmonic (n : ℕ) : (∑ i ∈ Icc 1 n, signed i / i) ≤ 1 :=
+  Signed.signed_bound initial (fun m hm => (le_abs_self _).trans (sharp_one m (by omega))) n
+
+theorem sharp_at_one : |∑ i ∈ Icc 1 1, signed i| = Real.sqrt 1 := by
+  simp [initial 1 (by simp)]
+
+def residue (X : ℝ) (c r : ℕ) : ℝ :=
+  ∑ n ∈ Icc (1 : ℕ) ⌊X⌋₊, if n % c = r then signed n else 0
+
+theorem residue_l1 (X : ℝ) (hx : 1 ≤ X) (c : ℕ) (hc : 0 < c) :
+    ∑ r ∈ range c, |residue X c r| ≤ (c : ℝ) * Real.sqrt X := by
+  let s (r : ℕ) : ℝ := if 0 ≤ residue X c r then 1 else -1
+  let h (n : ℤ) : ℂ := s (n % c).toNat
+  have hp : Function.Periodic h (c:ℤ) := by
+    intro n
+    simp [h]
+  have hb (n : ℤ) : ‖h n‖ ≤ 1 := by
+    unfold h s
+    split <;> simp
+  have ht := sharp X hx c hc h hp hb
+  have he : (∑ r ∈ range c, |residue X c r| : ℝ) =
+      ∑ n ∈ Icc (1 : ℕ) ⌊X⌋₊, signed n * s (n % c) := by
+    calc
+      _ = ∑ r ∈ range c, residue X c r * s r := by
+        refine sum_congr rfl fun r _ => ?_
+        unfold s
+        split
+        · rename_i hr; simp [abs_of_nonneg hr]
+        · rename_i hr; simp [abs_of_neg (not_le.mp hr)]
+      _ = _ := by
+        simp only [residue, sum_mul, ite_mul, zero_mul]
+        rw [sum_comm]
+        refine sum_congr rfl fun n _ => ?_
+        rw [sum_eq_single_of_mem (n%c) (mem_range.mpr (Nat.mod_lt _ hc))]
+        · simp
+        · intro r _ hr
+          simp [Ne.symm hr]
+  rw [he]
+  apply (le_abs_self _).trans
+  rw [← Real.norm_eq_abs, ← Complex.norm_real]
+  simpa only [Complex.ofReal_sum, Complex.ofReal_mul, h, ← Int.natCast_emod,
+    Int.toNat_natCast] using ht
+
+#print axioms initial
+#print axioms sharp_one
+#print axioms harmonic
+#print axioms sharp_at_one
+#print axioms residue_l1
+end E31
+end

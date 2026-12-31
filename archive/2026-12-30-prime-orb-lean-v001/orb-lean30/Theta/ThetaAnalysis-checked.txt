@@ -1,0 +1,517 @@
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Analytic.Order
+import Mathlib.Analysis.Calculus.LogDeriv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Topology.Order.IsLUB
+
+set_option maxRecDepth 5000
+set_option maxHeartbeats 650000
+
+/-! Numerical constants in the error bounds of Appendix B. -/
+open Real
+namespace OrbTheta30
+
+noncomputable def alpha := 2 * π / √23
+
+theorem alpha_gt : 13/10 < alpha := by
+  have h : √23 < (4.8:ℝ) := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 23)]
+  unfold alpha
+  rw [lt_div_iff₀ (by positivity)]
+  linarith [Real.pi_gt_d2]
+
+private theorem lower (n : ℕ) : (2.718:ℝ)^n ≤ exp n := by
+  rw [← one_mul (n:ℝ), exp_mul_natCast]
+  exact pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) _
+
+private theorem upper (n : ℕ) : exp n ≤ (2.719:ℝ)^n := by
+  rw [← one_mul (n:ℝ), exp_mul_natCast]
+  exact pow_le_pow_left₀ (Real.exp_pos _).le (by linarith [Real.exp_one_lt_d9]) _
+
+theorem small_exp : exp (-alpha) < 0.28 := by
+  rw [exp_neg, inv_lt_iff_one_lt_mul₀ (exp_pos _)]
+  by_contra! h
+  have h₁ := pow_le_pow_left₀ (by positivity) h 10
+  rw [mul_pow, ← exp_mul_natCast] at h₁
+  have h₂ : exp (13:ℕ) ≤ exp (alpha * (10:ℕ)) := by
+    apply Real.exp_le_exp.mpr
+    norm_num
+    linarith [alpha_gt]
+  norm_num at h₁
+  have h₄ : exp 13 ≤ exp (alpha * 10) := by exact_mod_cast h₂
+  have h₃ := lower 13
+  norm_num at h₃
+  linarith
+
+theorem coefficient_tail :
+    2 / alpha * (exp (-25*alpha) / (1-exp (-alpha))) < 3 / 10^14 := by
+  have a := alpha_gt
+  have b := small_exp
+  have ha : 0 < alpha := by linarith
+  have hb : 0 < 1-exp (-alpha) := by linarith
+  have he : exp (-25*alpha) ≤ ((2.718:ℝ)^32)⁻¹ := by
+    rw [neg_mul,exp_neg]
+    apply inv_anti₀ (by positivity)
+    exact (lower 32).trans (Real.exp_le_exp.mpr (by norm_num; linarith))
+  calc
+    _ ≤ 2 / (13/10:ℝ) * (((2.718:ℝ)^32)⁻¹ / (1-0.28)) := by gcongr
+    _ < _ := by norm_num
+
+theorem height_tail :
+    2 / alpha * (exp (-alpha * exp 4) / (1-exp (-alpha * exp 4))) < 1 / 10^29 := by
+  have a := alpha_gt
+  have ha : 0 < alpha := by linarith
+  have hb : 54 < exp 4 := by
+    have h := lower 4
+    norm_num at h
+    linarith
+  have he : exp (-alpha * exp 4) ≤ ((2.718:ℝ)^70)⁻¹ := by
+    rw [neg_mul,exp_neg]
+    apply inv_anti₀ (by positivity)
+    exact (lower 70).trans (Real.exp_le_exp.mpr (by norm_num; nlinarith))
+  have hsmall : exp (-alpha * exp 4) ≤ 1 / 10^30 := he.trans (by norm_num)
+  have hc : 0 < 1-exp (-alpha * exp 4) := by
+    have hh : ((2.718:ℝ)^70)⁻¹ < 1 := by norm_num
+    linarith
+  calc
+    _ ≤ 2 / (13/10:ℝ) * ((1/10^30) / (1/2)) := by
+      have hp : (1/2:ℝ) ≤ 1-exp (-alpha * exp 4) := by linarith
+      gcongr
+    _ < _ := by norm_num
+
+theorem motion_majorant {t : ℝ} (ht : 2 ≤ t) :
+    2 / alpha * (exp (-alpha) / (1-exp (-alpha))) + 3/t^3 < 1 := by
+  have a := alpha_gt
+  have b := small_exp
+  have ha : 0 < alpha := by linarith
+  have hb : 0 < 1-exp (-alpha) := by linarith
+  calc
+    _ ≤ 2 / (13/10:ℝ) * (0.28 / (1-0.28)) + 3/2^3 := by gcongr
+    _ < _ := by norm_num
+
+theorem disk_decay :
+    2/3 < (13/10) * exp (-(1/2)) * cos (1/2) := by
+  have h : exp (1/2) < 5/3 := by
+    have hh : exp (1/2)^2 = exp 1 := by
+      rw [sq,← Real.exp_add]; norm_num
+    nlinarith [Real.exp_one_lt_d9]
+  have he : 3/5 < exp (-(1/2)) := by
+    rw [exp_neg,← one_div,lt_div_iff₀ (exp_pos _)]
+    linarith
+  have hc : (0.87:ℝ) < cos (1/2) := by
+    have hb := Real.cos_bound (x := 1/2) (by norm_num)
+    norm_num [abs_le] at hb
+    linarith
+  nlinarith
+
+theorem disk_majorant :
+    exp (9/4) * exp (9/2) * (2 * exp (-(2/3)) / (1-exp (-(2/3)))^2) < 5000 := by
+  have hu : exp (9/4+9/2) < 1100 := by
+    have hf := upper 7
+    norm_num at hf
+    exact (Real.exp_le_exp.mpr (by norm_num : (9/4+9/2:ℝ) ≤ 7)).trans_lt (by linarith)
+  have hb : exp (-(2/3)) < 0.52 := by
+    rw [exp_neg,inv_lt_iff_one_lt_mul₀ (exp_pos _)]
+    by_contra! he
+    have hh := pow_le_pow_left₀ (by positivity) he 3
+    rw [mul_pow,← Real.exp_mul_natCast] at hh
+    have hl := lower 2
+    norm_num at hh hl
+    linarith
+  have hp : 0 < 1-exp (-(2/3)) := by linarith
+  rw [← Real.exp_add]
+  calc
+    _ ≤ 1100 * (2 * (0.52:ℝ) / (1-0.52)^2) := by gcongr
+    _ < _ := by norm_num
+
+theorem aggregate_error :
+    2 / alpha * (exp (-25*alpha) / (1-exp (-alpha))) +
+    2 / alpha * (exp (-alpha * exp 4) / (1-exp (-alpha * exp 4))) +
+    4 * (5000 * 2^16) * (1/64)^16 < 1 / 10^12 := by
+  linarith [coefficient_tail, height_tail]
+
+#print axioms alpha_gt
+#print axioms coefficient_tail
+#print axioms height_tail
+#print axioms motion_majorant
+#print axioms disk_decay
+#print axioms disk_majorant
+#print axioms aggregate_error
+end OrbTheta30
+
+
+/-! The odd-order argument in Proposition B.1 does not require a simple zero. -/
+open Set Filter Topology
+namespace OrbTheta30
+
+/-- At the last boundary point of the negative region, analyticity forces
+finite order. The sign on the right rules out every even order. -/
+theorem odd_crossing {a b : ℝ} {f : ℝ → ℝ} (hab : a < b)
+    (hf : AnalyticOnNhd ℝ f (Icc a b)) (ha : f a < 0) (hb : 0 < f b) :
+    ∃ c ∈ Ioo a b, f c = 0 ∧ analyticOrderAt f c ≠ ⊤ ∧ Odd (analyticOrderNatAt f c) := by
+  let S := {x | x ∈ Icc a b ∧ f x < 0}
+  have h₀ : a ∈ S := ⟨⟨le_rfl, hab.le⟩, ha⟩
+  have hn : S.Nonempty := ⟨a,h₀⟩
+  let c := sSup S
+  have hsup : IsLUB S c := isLUB_csSup hn ⟨b,fun _ hx => hx.1.2⟩
+  have hac : a ≤ c := hsup.1 h₀
+  have hcb : c ≤ b := hsup.2 (show b ∈ upperBounds S from fun _ hx => hx.1.2)
+  have hc := hf c ⟨hac,hcb⟩
+  have neg : ∃ᶠ x in 𝓝 c, f x < 0 :=
+    (mem_closure_iff_frequently.mp (hsup.mem_closure hn)).mono fun _ hx => hx.2
+  have hle : f c ≤ 0 := by
+    by_contra! h
+    obtain ⟨x,hx,hx'⟩ := (neg.and_eventually (hc.continuousAt.eventually (lt_mem_nhds h))).exists
+    exact lt_asymm hx hx'
+  have hright : c < b := hcb.lt_of_ne (by intro h; rw [h] at hle; exact hb.not_ge hle)
+  have right : ∀ᶠ x in 𝓝[>] c, 0 ≤ f x := by
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hright)]
+      with x (hx : c < x) (hx' : x < b)
+    exact le_of_not_gt fun h => hx.not_ge (hsup.1 (show x ∈ S from
+      ⟨⟨hac.trans hx.le, hx'.le⟩,h⟩))
+  have hz : f c = 0 := by
+    refine hle.antisymm (le_of_not_gt fun h => ?_)
+    obtain ⟨x,hx,hx'⟩ := (right.and ((hc.continuousAt.eventually
+      (gt_mem_nhds h)).filter_mono nhdsWithin_le_nhds)).exists
+    exact hx.not_gt hx'
+  have hfin : analyticOrderAt f c ≠ ⊤ := by
+    intro h
+    obtain ⟨x,hx,hx'⟩ := (neg.and_eventually (analyticOrderAt_eq_top.mp h)).exists
+    exact hx.ne hx'
+  refine ⟨c,⟨hac.lt_of_ne (fun h => ha.ne (h.symm ▸ hz)),hright⟩,hz,hfin,?_⟩
+  obtain ⟨g,hg,hg₀,he⟩ := (hc.analyticOrderNatAt_eq_iff hfin).mp rfl
+  simp only [smul_eq_mul] at he
+  apply Nat.not_even_iff_odd.mp
+  intro heven
+  rcases lt_or_gt_of_ne hg₀ with hn'|hp
+  · have hgg := hg.continuousAt.eventually (gt_mem_nhds hn')
+    have hpair := (he.and hgg).filter_mono (nhdsWithin_le_nhds (s := Ioi c))
+    obtain ⟨x,hx,hx',hfx,hgx⟩ := (right.and ((show ∀ᶠ x in 𝓝[>] c, c < x from self_mem_nhdsWithin).and hpair)).exists
+    exact hx.not_gt (hfx.symm ▸ mul_neg_of_pos_of_neg (pow_pos (sub_pos.mpr hx') _) hgx)
+  · obtain ⟨x,hx,hfx,hgx⟩ :=
+      (neg.and_eventually (he.and (hg.continuousAt.eventually (lt_mem_nhds hp)))).exists
+    rw [hfx] at hx
+    exact hx.not_ge (mul_nonneg (heven.pow_nonneg _) (le_of_lt hgx))
+
+#print axioms odd_crossing
+end OrbTheta30
+
+/-! Appendix B. Error propagation from four approximate readings.
+The two functions below are the completed readings on the real height axis.
+We separate quadrature accuracy, numerical evaluation and height movement. -/
+open Set
+namespace OrbTheta30
+noncomputable section
+
+def left : ℝ := 287133975 / 100000000
+def right : ℝ := 287133995 / 100000000
+def middle : ℝ := (left+right)/2
+
+def Motion (f : ℝ → ℝ) : Prop :=
+  ∀ t ∈ Icc (2:ℝ) 9, DifferentiableAt ℝ f t ∧ |deriv f t| ≤ 2
+
+/-- A width 10⁻¹³ enclosure for a quadrature result before truncation error.
+Here n is the lower grid endpoint in units of 10⁻¹³. -/
+def Sample (f : ℝ → ℝ) (t : ℝ) (n : ℤ) : Prop :=
+  ∃ q : ℝ, (n:ℝ)/10^13 ≤ q ∧ q ≤ ((n:ℝ)+1)/10^13 ∧ |f t-q| ≤ 1/10^12
+
+/-- The integers are obtained by removing the 10⁻¹² pad from each end of
+the printed fixed-point interval in ThetaCertificate.py. -/
+structure Input (f d : ℝ → ℝ) : Prop where
+  fm : Motion f
+  dm : Motion d
+  fa : Sample f left (-19173)
+  fb : Sample f right 19587
+  da : Sample d left 602635496879
+  db : Sample d right 602635361504
+  f2 : Sample f (2*middle) (-5096256149)
+  d2 : Sample d (2*middle) (-4492736904)
+  f3 : Sample f (3*middle) (-48437670)
+  d3 : Sample d (3*middle) 22506539
+
+theorem movement {f : ℝ → ℝ} (h : Motion f) {x y : ℝ} (hx : x ∈ Icc (2:ℝ) 9)
+    (hy : y ∈ Icc (2:ℝ) 9) :
+    |f y - f x| ≤ 2 * |y-x| := by
+  simpa only [Real.norm_eq_abs] using
+    (convex_Icc (2:ℝ) 9).norm_image_sub_le_of_norm_deriv_le
+      (fun z hz => (h z hz).1) (C := 2)
+      (fun z hz => by rw [Real.norm_eq_abs]; exact (h z hz).2) hx hy
+
+theorem propagate {f : ℝ → ℝ} (hm : Motion f) {n : ℤ} {t x r : ℝ}
+    (ht : Sample f t n) (ht' : t ∈ Icc (2:ℝ) 9) (hx : x ∈ Icc (2:ℝ) 9)
+    (hr : |x-t| ≤ r) :
+    (n:ℝ)/10^13-1/10^12-2*r ≤ f x ∧ f x ≤ ((n:ℝ)+1)/10^13+1/10^12+2*r := by
+  obtain ⟨q,hq,hq',he⟩ := ht
+  obtain ⟨he₁,he₂⟩ := abs_le.mp he
+  obtain ⟨hm₁,hm₂⟩ := abs_le.mp ((movement hm ht' hx).trans (mul_le_mul_of_nonneg_left hr (by norm_num)))
+  constructor <;> linarith
+
+theorem endpoints {f d : ℝ → ℝ} (h : Input f d) :
+    10^9*f left ∈ Ioo (-1.92) (-1.91) ∧ 10^9*f right ∈ Ioo 1.95 1.96 ∧
+    10^9*d left ∈ Ioo 60263549 60263550 ∧ 10^9*d right ∈ Ioo 60263536 60263537 := by
+  have hl : left ∈ Icc (2:ℝ) 9 := by norm_num [left]
+  have hr : right ∈ Icc (2:ℝ) 9 := by norm_num [right]
+  obtain ⟨a,b⟩ := propagate h.fm h.fa hl hl (r:=0) (by simp)
+  obtain ⟨c,e⟩ := propagate h.fm h.fb hr hr (r:=0) (by simp)
+  obtain ⟨g,i⟩ := propagate h.dm h.da hl hl (r:=0) (by simp)
+  obtain ⟨j,k⟩ := propagate h.dm h.db hr hr (r:=0) (by simp)
+  norm_num at a b c e g i j k
+  simp only [mem_Ioo]
+  constructor
+  · constructor <;> linarith only [a,b]
+  refine ⟨?_,?_,?_⟩
+  · constructor <;> linarith only [c,e]
+  · constructor <;> linarith only [g,i]
+  · constructor <;> linarith only [j,k]
+
+theorem positive_on_base {f d : ℝ → ℝ} (h : Input f d) {x : ℝ}
+    (hx : x ∈ Icc left right) : 0 < d x := by
+  have hxl := hx.1
+  have hxr := hx.2
+  norm_num [left,right] at hxl hxr
+  have hy : x ∈ Icc (2:ℝ) 9 := by constructor <;> linarith
+  have he := (propagate h.dm h.da (by norm_num [left]) hy (r:=2/10^7)
+    (by rw [abs_le]; unfold left; constructor <;> linarith)).1
+  norm_num at he
+  linarith
+
+theorem double_interval {f d : ℝ → ℝ} (h : Input f d) {x : ℝ}
+    (hx : x ∈ Icc (2*left) (2*right)) :
+    10^9*f x ∈ Ioo (-510026) (-509225) ∧ 10^9*d x ∈ Ioo (-449674) (-448873) := by
+  obtain ⟨hl,hr⟩ := hx
+  norm_num [left,right] at hl hr
+  have hy : x ∈ Icc (2:ℝ) 9 := by constructor <;> linarith
+  have hm : 2*middle ∈ Icc (2:ℝ) 9 := by norm_num [middle,left,right]
+  have he : |x-2*middle| ≤ 2/10^7 := by
+    rw [abs_le]; unfold middle left right; constructor <;> linarith
+  obtain ⟨a,b⟩ := propagate h.fm h.f2 hm hy he
+  obtain ⟨c,e⟩ := propagate h.dm h.d2 hm hy he
+  norm_num at a b c e
+  constructor
+  · constructor <;> linarith only [a,b]
+  · constructor <;> linarith only [c,e]
+
+theorem triple_interval {f d : ℝ → ℝ} (h : Input f d) {x : ℝ}
+    (hx : x ∈ Icc (3*left) (3*right)) :
+    10^9*f x ∈ Ioo (-5444) (-4243) ∧ 10^9*d x ∈ Ioo 1650 2851 := by
+  obtain ⟨hl,hr⟩ := hx
+  norm_num [left,right] at hl hr
+  have hy : x ∈ Icc (2:ℝ) 9 := by constructor <;> linarith
+  have hm : 3*middle ∈ Icc (2:ℝ) 9 := by norm_num [middle,left,right]
+  have he : |x-3*middle| ≤ 3/10^7 := by
+    rw [abs_le]; unfold middle left right; constructor <;> linarith
+  obtain ⟨a,b⟩ := propagate h.fm h.f3 hm hy he
+  obtain ⟨c,e⟩ := propagate h.dm h.d3 hm hy he
+  norm_num at a b c e
+  constructor
+  · constructor <;> linarith only [a,b]
+  · constructor <;> linarith only [c,e]
+
+#print axioms movement
+#print axioms propagate
+#print axioms endpoints
+#print axioms positive_on_base
+#print axioms double_interval
+#print axioms triple_interval
+end
+end OrbTheta30
+
+/-! Appendix B. Restriction to the critical line preserves zero order.
+We specify the residue by an analytic remainder on a punctured disk. -/
+open Set Filter Topology
+namespace OrbTheta30
+noncomputable section
+
+def axis (t : ℝ) : ℂ := 1/2 + t * Complex.I
+
+theorem axis_analytic (t : ℝ) : AnalyticAt ℝ axis t := by
+  have h : AnalyticAt ℝ (fun u : ℝ => (u:ℂ)) t := Complex.ofRealCLM.analyticAt t
+  exact analyticAt_const.add (h.mul analyticAt_const)
+
+/-- If the completed reading is real on a segment about t and finite order
+there, multiplication by the completion unit and restriction to the line
+preserve the multiplicity. -/
+theorem order_bridge {F H : ℂ → ℂ} {f : ℝ → ℝ} {t : ℝ}
+    (hF : AnalyticAt ℂ F (axis t)) (hH : AnalyticAt ℂ H (axis t)) (hn : H (axis t) ≠ 0)
+    (hr : ∀ᶠ x in 𝓝 t, (f x:ℂ) = H (axis x) * F (axis x))
+    (hf : AnalyticAt ℝ f t) (hfin : analyticOrderAt f t ≠ ⊤) :
+    analyticOrderAt F (axis t) = (analyticOrderNatAt f t : ℕ∞) := by
+  have hax := axis_analytic t
+  have hFfin : analyticOrderAt F (axis t) ≠ ⊤ := by
+    intro hz
+    apply hfin
+    apply analyticOrderAt_eq_top.mpr
+    filter_upwards [hr, hax.continuousAt.eventually (analyticOrderAt_eq_top.mp hz)] with x hx hzx
+    rw [hzx,mul_zero] at hx
+    exact Complex.ofReal_eq_zero.mp hx
+  let n := analyticOrderNatAt F (axis t)
+  obtain ⟨g,hg,hg₀,he⟩ := (hF.analyticOrderNatAt_eq_iff hFfin).mp (show _ = n from rfl)
+  obtain ⟨r,hrr,hr₀,hrf⟩ := (hf.analyticOrderNatAt_eq_iff hfin).mp rfl
+  rw [← Nat.cast_analyticOrderNatAt hFfin]
+  apply congrArg (fun i : ℕ => (i:ℕ∞))
+  apply AnalyticAt.unique_eventuallyEq_pow_smul_ne_zero
+    (f := fun x => (f x:ℂ)) (z₀ := t)
+  · refine ⟨fun x => H (axis x) * Complex.I^n * g (axis x), ?_,
+      mul_ne_zero (mul_ne_zero hn (pow_ne_zero _ Complex.I_ne_zero)) hg₀, ?_⟩
+    · have hg' : AnalyticAt ℝ g (axis t) := hg.restrictScalars
+      have hH' : AnalyticAt ℝ H (axis t) := hH.restrictScalars
+      exact ((hH'.comp hax).mul analyticAt_const).mul (hg'.comp hax)
+    · filter_upwards [hr,hax.continuousAt.eventually he] with x hx heq
+      rw [hx,heq,smul_eq_mul,Complex.real_smul]
+      change _ = ((↑((x-t)^n) : ℂ)) * _
+      rw [Complex.ofReal_pow,Complex.ofReal_sub,
+        show axis x - axis t = ((x:ℂ)-t)*Complex.I by unfold axis; ring, mul_pow]
+      ring
+  · refine ⟨fun x => (r x:ℂ), (Complex.ofRealCLM.analyticAt _).comp hrr,
+      Complex.ofReal_ne_zero.mpr hr₀, ?_⟩
+    filter_upwards [hrf] with x hx
+    rw [hx,smul_eq_mul,Complex.real_smul,Complex.ofReal_mul]
+
+/-- Laurent expansion with an analytic remainder, valid for every multiplicity. -/
+theorem pole_expansion {F D : ℂ → ℂ} {z : ℂ} {n : ℕ}
+    (hF : AnalyticAt ℂ F z) (hD : AnalyticAt ℂ D z) (hDz : D z ≠ 0)
+    (ho : analyticOrderAt F z = (n:ℕ∞)) :
+    ∃ R : ℂ → ℂ, AnalyticAt ℂ R z ∧
+      ∀ᶠ w in 𝓝[≠] z, logDeriv D w - logDeriv F w = -(n:ℂ)/(w-z) + R w := by
+  obtain ⟨g,hg,hg₀,he⟩ := hF.analyticOrderAt_eq_natCast.mp ho
+  simp only [smul_eq_mul] at he
+  refine ⟨fun w => logDeriv D w - logDeriv g w, ?_,?_⟩
+  · exact (hD.deriv.div hD hDz).sub (hg.deriv.div hg hg₀)
+  have hlog := logDeriv_congr_nhds (show F =ᶠ[𝓝 z] fun w => (w-z)^n*g w from he)
+  filter_upwards [self_mem_nhdsWithin, hlog.filter_mono nhdsWithin_le_nhds,
+    (hg.continuousAt.eventually_ne hg₀).filter_mono nhdsWithin_le_nhds,
+    hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds] with w hw heq hgw hga
+  have hn : w-z ≠ 0 := sub_ne_zero.mpr hw
+  have hd : DifferentiableAt ℂ (fun x => x-z) w := by fun_prop
+  have hv : logDeriv (fun x => x-z) w = 1/(w-z) := by
+    rw [logDeriv_apply, (hasDerivAt_id' w).sub_const z |>.deriv]
+  rw [heq, logDeriv_fun_mul (f := fun v => (v-z)^n) (g := g) w (pow_ne_zero n hn) hgw (hd.pow n) hga.differentiableAt,
+    logDeriv_fun_pow hd, hv]
+  ring
+
+#print axioms axis_analytic
+#print axioms order_bridge
+#print axioms pole_expansion
+end
+end OrbTheta30
+
+
+namespace OrbTheta30
+open Set Filter Topology
+noncomputable section
+
+def completion (z : ℂ) : ℂ := (alpha:ℂ)^(-z) * Complex.Gamma z
+
+/-- The actual completion factor from (435) is an analytic unit at every height. -/
+theorem completion_unit (t : ℝ) :
+    AnalyticAt ℂ completion (axis t) ∧ completion (axis t) ≠ 0 := by
+  have ha : (alpha:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [alpha_gt])
+  have ht : 0 < (axis t).re := by norm_num [axis,Complex.div_re]
+  have hg : DifferentiableOn ℂ Complex.Gamma {z : ℂ | 0 < z.re} := by
+    intro z hz
+    apply DifferentiableAt.differentiableWithinAt
+    apply Complex.differentiableAt_Gamma
+    intro n h
+    change 0 < z.re at hz
+    rw [h] at hz
+    simp at hz
+    exact (Nat.cast_nonneg n : (0:ℝ) ≤ n).not_gt hz
+  have hd : Differentiable ℂ (fun z : ℂ => (alpha:ℂ)^(-z)) :=
+    differentiable_id.neg.const_cpow (.inl ha)
+  exact ⟨(hd.analyticAt _).mul (hg.analyticAt
+    (isOpen_lt continuous_const Complex.continuous_re |>.mem_nhds ht)),
+    mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (.inl ha))
+      (Complex.Gamma_ne_zero_of_re_pos ht)⟩
+
+/-- Analytic input on just the open height range used by the four tests. -/
+structure Reading (F : ℂ → ℂ) (f : ℝ → ℝ) : Prop where
+  analytic : ∀ t ∈ Ioo (2:ℝ) 9, AnalyticAt ℂ F (axis t)
+  completed : ∀ t ∈ Ioo (2:ℝ) 9, (f t:ℂ) = completion (axis t)*F (axis t)
+
+theorem Reading.local_eq {F f} (h : Reading F f) {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9) :
+    ∀ᶠ x in 𝓝 t, (f x:ℂ) = completion (axis x)*F (axis x) :=
+  eventually_of_mem (isOpen_Ioo.mem_nhds ht) h.completed
+
+theorem Reading.analytic_real {F f} (h : Reading F f) {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9) :
+    AnalyticAt ℝ f t := by
+  have h₁ : AnalyticAt ℝ completion (axis t) := (completion_unit t).1.restrictScalars
+  have h₂ : AnalyticAt ℝ F (axis t) := (h.analytic t ht).restrictScalars
+  have hu : AnalyticAt ℝ (fun x => (completion (axis x)*F (axis x)).re) t :=
+    (Complex.reCLM.analyticAt _).comp ((h₁.mul h₂).comp (axis_analytic t))
+  apply hu.congr
+  filter_upwards [h.local_eq ht] with x hx
+  rw [← hx,Complex.ofReal_re]
+
+theorem Reading.nonzero {F f} (h : Reading F f) {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9)
+    (hne : f t ≠ 0) : F (axis t) ≠ 0 := by
+  intro hz
+  apply Complex.ofReal_ne_zero.mpr hne
+  rw [h.completed t ht,hz,mul_zero]
+
+def harmonics := Icc (2*left) (2*right) ∪ Icc (3*left) (3*right)
+
+/-- Conditional transfer for B.1. The logarithmic pole is exhibited by its
+principal part and a holomorphic remainder. The inputs are the completion
+identities, the point quadrature enclosures and derivative bounds. -/
+theorem theta_transfer {F D : ℂ → ℂ} {f d : ℝ → ℝ}
+    (hF : Reading F f) (hD : Reading D d) (h : Input f d) :
+    (∃ t ∈ Ioo left right, F (axis t) = 0 ∧ D (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt F (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t),
+            logDeriv D w - logDeriv F w = -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, F (axis t) ≠ 0 ∧ D (axis t) ≠ 0) := by
+  have hlr : left < right := by norm_num [left,right]
+  have inside : Icc left right ⊆ Ioo (2:ℝ) 9 := by
+    exact Icc_subset_Ioo (by norm_num [left]) (by norm_num [right])
+  constructor
+  · have hreal : AnalyticOnNhd ℝ f (Icc left right) :=
+      fun _ hx => hF.analytic_real (inside hx)
+    have ha := (endpoints h).1.2
+    have hb := (endpoints h).2.1.1
+    obtain ⟨t,ht,hz,hfin,ho⟩ := odd_crossing hlr hreal
+      (by linarith only [ha]) (by linarith only [hb])
+    have ht' := Ioo_subset_Icc_self ht
+    have hit := inside ht'
+    have hDz := hD.nonzero hit (positive_on_base h ht').ne'
+    have hFz : F (axis t) = 0 := by
+      have hh := hF.completed t hit
+      rw [hz,Complex.ofReal_zero] at hh
+      exact (mul_eq_zero.mp hh.symm).resolve_left (completion_unit t).2
+    have he := order_bridge (hF.analytic t hit) (completion_unit t).1 (completion_unit t).2
+      (hF.local_eq hit) (hreal _ ht') hfin
+    exact ⟨t,ht,hFz,hDz,_,ho,ho.pos,he,
+      pole_expansion (hF.analytic t hit) (hD.analytic t hit) hDz he⟩
+  · intro t ht
+    rcases ht with ht|ht
+    · have hit : t ∈ Ioo (2:ℝ) 9 :=
+        Icc_subset_Ioo (by norm_num [left]) (by norm_num [right]) ht
+      obtain ⟨⟨_,hf⟩,⟨_,hd⟩⟩ := double_interval h ht
+      exact ⟨hF.nonzero hit (by intro hx; linarith only [hx,hf]),
+        hD.nonzero hit (by intro hx; linarith only [hx,hd])⟩
+    · have hit : t ∈ Ioo (2:ℝ) 9 :=
+        Icc_subset_Ioo (by norm_num [left]) (by norm_num [right]) ht
+      obtain ⟨⟨_,hf⟩,⟨hd,_⟩⟩ := triple_interval h ht
+      exact ⟨hF.nonzero hit (by intro hx; linarith only [hx,hf]),
+        hD.nonzero hit (by intro hx; linarith only [hx,hd])⟩
+
+#print axioms completion_unit
+#print axioms Reading.analytic_real
+#print axioms Reading.nonzero
+#print axioms theta_transfer
+end
+end OrbTheta30
+
+

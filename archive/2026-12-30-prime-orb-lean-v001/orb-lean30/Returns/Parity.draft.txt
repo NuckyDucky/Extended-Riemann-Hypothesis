@@ -1,0 +1,20 @@
+/-- Parity of the frozen coefficients follows inductively because the
+known lower part vanishes at odd degree on even prefixes. -/
+def RespectsParity (a : Lower) : Prop :=
+  ∀ n, n%2 = 1 → ∀ x : Fin n → ℝ, (∀ i : Fin n, i.val%2 = 1 → x i = 0) → a n x = 0
+
+theorem frozen_even (origin H : ℝ) (hH : H ≠ 0) (a : Lower)
+    (ha : RespectsParity a) (s : Series) (hs : Solution origin H a s) :
+    OrbFormal30.EvenSeries s := by
+  have all : ∀ n, n%2 = 1 → s n = 0 := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | ind n ih =>
+      intro odd
+      have h := hs.2 n (by omega)
+      rw [ha n odd _ (fun i hi => ih i.val i.isLt hi), add_zero] at h
+      exact (mul_eq_zero.mp h).resolve_left hH
+  intro n
+  exact all _ (by omega)
+
+#print axioms frozen_even

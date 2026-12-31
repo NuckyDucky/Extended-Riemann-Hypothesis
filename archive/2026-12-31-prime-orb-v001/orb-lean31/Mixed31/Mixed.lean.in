@@ -1,0 +1,137 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+noncomputable section
+namespace SuperZeta.Mixed31
+open Real Filter Finset MellinRootPeeling QuartetShiftContinuation
+open MellinCylinderRotation CylinderPhase SpinGrid31 ClockRadius31
+open scoped Topology Quaternion
+set_option maxHeartbeats 1350000
+set_option maxRecDepth 5100
+
+/-- Project first, before summing. The scale factors in the two readings can differ. -/
+def unit (z : ℂ) := z / (‖z‖:ℂ)
+def gap (p : ℂ × ℂ) : ℝ := (painted p).imI - (painted p).imJ
+def packet (a b : ℝ) (n : ℕ) := (turn (logRadius n) a,turn (logRadius n) b)
+def obs (a b : ℝ) (n N : ℕ) :=
+  (unit (reading n a N).2,unit (reading n b N).2)
+
+def A (s : Finset ℕ) (c : ℕ → ℝ) (q : ℕ → ℂ × ℂ) :=
+  ∑ n ∈ s, c n * (painted (q n)).imI
+def B (s : Finset ℕ) (c : ℕ → ℝ) (q : ℕ → ℂ × ℂ) :=
+  ∑ n ∈ s, c n * (painted (q n)).imJ
+
+theorem unit_limit (n : ℕ) (a : ℝ) :
+    Tendsto (fun N => unit (reading n a N).2) atTop (𝓝 (turn (logRadius n) a)) := by
+  have e : Tendsto (fun N => (reading n a N).2) atTop
+      (𝓝 (Complex.exp (shiftRate n * (a:ℂ)))) := (measured n a).snd_nhds
+  have hn : (‖Complex.exp (shiftRate n * (a:ℂ))‖:ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (Complex.exp_ne_zero _))
+  have h := e.div (Complex.continuous_ofReal.continuousAt.tendsto.comp e.norm) hn
+  rw [root_multiplier,norm_mul,turn_unit,mul_one,Complex.norm_real,
+    Real.norm_of_nonneg (exp_pos _).le,mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr (exp_pos _).ne')] at h
+  exact h
+
+theorem obs_limit (n : ℕ) (a b : ℝ) :
+    Tendsto (obs a b n) atTop (𝓝 (packet a b n)) :=
+  (unit_limit n a).prodMk_nhds (unit_limit n b)
+
+theorem gap_pair (p : ℂ × ℂ) : gap p = p.1.im*p.2.re-p.1.re*p.2.im := by
+  simp [gap,painted]
+
+theorem phase (x a b : ℝ) :
+    gap (turn x a,turn x b) = sin (2*(b-a)*x) := by
+  simp only [gap_pair,turn,Complex.exp_ofReal_mul_I_im,Complex.exp_ofReal_mul_I_re]
+  rw [← Real.sin_sub]
+  congr 1
+  ring
+
+theorem integral_gap (n : ℕ) (a b : ℝ) :
+    gap ((pair a (shiftRate n)).2,(pair b (shiftRate n)).2) =
+      exp (2*(a+b)*(upper n).arg) * sin (2*(b-a)*logRadius n) := by
+  change gap (Complex.exp (shiftRate n * (a:ℂ)), Complex.exp (shiftRate n * (b:ℂ))) = _
+  rw [root_multiplier,root_multiplier,← phase, gap_pair,gap_pair]
+  rw [show 2*(a+b)*(upper n).arg=2*a*(upper n).arg+2*b*(upper n).arg by ring,exp_add]
+  simp only [Complex.mul_im,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im]
+  ring
+
+theorem sum_gap (s : Finset ℕ) (c : ℕ → ℝ) (q : ℕ → ℂ × ℂ) :
+    A s c q - B s c q = ∑ n ∈ s, c n*gap (q n) := by
+  simp only [A,B,← sum_sub_distrib,gap,mul_sub]
+
+theorem energy {x y z : ℝ} (hz : 0 ≤ z) (h : z ≤ x-y) : z^2/2 ≤ x^2+y^2 := by
+  nlinarith [sq_nonneg (x+y),pow_le_pow_left₀ hz h 2]
+
+theorem weighted (s : Finset ℕ) (c d : ℕ → ℝ) (q : ℕ → ℂ × ℂ)
+    (hc : ∀ n ∈ s, 0 ≤ c n) (hd : ∀ n ∈ s, 0 ≤ d n ∧ d n ≤ gap (q n)) :
+    (∑ n ∈ s, c n*d n)^2/2 ≤ (A s c q)^2+(B s c q)^2 := by
+  apply energy (sum_nonneg fun n hn => mul_nonneg (hc n hn) (hd n hn).1)
+  rw [sum_gap]
+  exact sum_le_sum fun n hn => mul_le_mul_of_nonneg_left (hd n hn).2 (hc n hn)
+
+theorem mixed (a b : ℝ) (s : Finset ℕ) (c : ℕ → ℝ)
+    (hc : ∀ n ∈ s, 0 ≤ c n)
+    (arc : ∀ n ∈ s, 0 ≤ 2*(b-a)*logRadius n ∧ 2*(b-a)*logRadius n ≤ π/2) :
+    8*(b-a)^2/π^2*(∑ n ∈ s, c n*logRadius n)^2 ≤
+      (A s c (packet a b))^2+(B s c (packet a b))^2 := by
+  let d : ℕ → ℝ := fun n => 2/π*(2*(b-a)*logRadius n)
+  have h := weighted s c d (packet a b) hc (by
+    intro n hn
+    rw [packet,phase]
+    exact ⟨mul_nonneg (by positivity) (arc n hn).1, Real.mul_le_sin (arc n hn).1 (arc n hn).2⟩)
+  have he : (∑ n ∈ s, c n*d n) =
+      4*(b-a)/π * (∑ n ∈ s, c n*logRadius n) := by
+    rw [Finset.mul_sum]
+    refine sum_congr rfl fun n _ => ?_
+    unfold d; ring
+  rw [he] at h
+  exact le_trans (le_of_eq (by ring)) h
+
+/-- Same two fractional shifts, every nonnegative set of weights. -/
+theorem first_range (s : Finset ℕ) (c : ℕ → ℝ)
+    (hs : ∀ n ∈ s, n<2387323) (hc : ∀ n ∈ s, 0 ≤ c n) :
+    8*δ^2/π^2*(∑ n ∈ s, c n*logRadius n)^2 ≤
+      (A s c (packet (1/π) (1/exp 1)))^2+(B s c (packet (1/π) (1/exp 1)))^2 := by
+  apply mixed _ _ s c hc
+  intro n hn
+  exact ⟨(first_arc n (hs n hn)).1.le,(first_arc n (hs n hn)).2.le⟩
+
+theorem gap_limit (n : ℕ) (a b : ℝ) :
+    Tendsto (fun N => gap (obs a b n N)) atTop (𝓝 (sin (2*(b-a)*logRadius n))) := by
+  have ht : Continuous gap := by simp only [funext gap_pair]; fun_prop
+  rw [← phase]
+  exact ht.continuousAt.tendsto.comp (obs_limit n a b)
+
+/-- First choose a finite support. Thereafter one height suffices for every
+set of nonnegative weights, including weights depending on height. -/
+theorem measurements (s : Finset ℕ) (a b : ℝ) (d : ℕ → ℝ)
+    (hd : ∀ n ∈ s, 0 ≤ d n ∧ d n < sin (2*(b-a)*logRadius n)) :
+    ∀ᶠ N in atTop, ∀ c : ℕ → ℝ, (∀ n ∈ s, 0 ≤ c n) →
+      (∑ n ∈ s, c n*d n)^2/2 ≤
+      (A s c (fun n => obs a b n N))^2+(B s c (fun n => obs a b n N))^2 := by
+  have hall : ∀ᶠ N in atTop, ∀ n ∈ s, d n < gap (obs a b n N) :=
+    (eventually_all_finset s).2 fun n hn => (gap_limit n a b).eventually (lt_mem_nhds (hd n hn).2)
+  filter_upwards [hall] with N h c hc
+  exact weighted s c d _ hc (fun n hn => ⟨(hd n hn).1,(h n hn).le⟩)
+
+theorem powers (x a : ℝ) (m : ℕ) :
+    turn x a ^ m = turn x (m*a) := by
+  rw [turn,turn,← Complex.exp_nat_mul]
+  congr 1
+  push_cast
+  ring
+
+theorem powers_limit (n : ℕ) (a : ℝ) (m : ℕ) :
+    Tendsto (fun N => unit (reading n a N).2 ^ m) atTop (𝓝 (turn (logRadius n) (m*a))) := by
+  rw [← powers]
+  exact (unit_limit n a).pow m
+
+#print axioms unit_limit
+#print axioms obs_limit
+#print axioms phase
+#print axioms integral_gap
+#print axioms weighted
+#print axioms mixed
+#print axioms first_range
+#print axioms measurements
+#print axioms powers_limit
+end SuperZeta.Mixed31
+end

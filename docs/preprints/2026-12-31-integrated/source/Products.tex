@@ -1,0 +1,100 @@
+\section{Two displacements and an ordered quaternion product}\label{qordered}
+
+The factor $z_n=e^{\lambda_n}$ determines $\lambda_n$ up to
+$2\pi i k$ with $k\in\Z$. In \Th{qgrid} I used the radius strip
+to choose the logarithm. I can instead use a second displacement.
+The two limits for displacements 1 and $a$ change under a different
+lift by the factors
+\[
+        1,\qquad e^{2\pi iak}.
+\]
+For $a=1/\pi$ the second factor is $e^{2ik}$ and for $a=1/e$ it
+is $e^{2\pi ik/e}$. In either case the factor is injective in
+$k$, by irrationality. This argument uses an observation at the
+fractional displacement. A principal fractional power of the
+integer observation makes a branch choice in advance.
+
+\subsection{Order of the factors}
+
+If coefficients and nodes are quaternionic, a left difference can
+change the node it is meant to eliminate. For instance
+$F(k)=JI^k$ gives $F(1)-IF(0)=-2K$, where $IJ=K=-JI$.
+For a finite sum $\sum_j a_j q_j^k b_j$ with nonzero amplitudes,
+put $x_j=a_jq_ja_j^{-1}$ and $y_j=b_j^{-1}q_j b_j$. Its Hankel
+matrix of size equal to the number of terms has entries
+\[
+ \sum_j x_j^i(a_jq_j^N b_j)y_j^l,\qquad 0\le i,l<r .
+\]
+Thus, with $V_{ij}=x_j^i$, $W_{jl}=y_j^l$ and
+$D_N=\operatorname{diag}(a_jq_j^N b_j)$, one has $H_N=VD_NW$.
+When all three factors are invertible,
+\[
+ H_{N+1}H_N^{-1}=V\operatorname{diag}(x_j)V^{-1},\qquad
+ H_N^{-1}H_{N+1}=W^{-1}\operatorname{diag}(y_j)W.
+\]
+These are ordered identities. The change
+$(a,q,b)\mapsto(ag,g^{-1}qg,g^{-1}b)$, $g\ne0$, preserves
+every reading. Thus I specify the axes when using the recovered
+complex phases. See the \recordlink{hex-quat31/hankel/QuaternionGrid.md}
+{finite matrix calculation} for the rank conditions.
+
+\subsection{The signed coordinates}
+
+Write $t_n=-2\log|u_n|$. For real $a,b$ take the ordered product
+\begin{equation}\label{qproduct}
+ Q_n(a,b)=e^{Iat_n}e^{Jbt_n}=w_n+Ix_n+Jy_n'+Kz_n' .
+\end{equation}
+Here $y_n',z_n'$ denote coordinates of the quaternion. I normalize
+each observed complex factor by its modulus before multiplication.
+Indeed $e^{a\lambda_n}=e^{2a\arg u_n}e^{iat_n}$. Without this
+normalization the product acquires the factor $e^{2(a+b)\arg u_n}$,
+which depends on the root. The two signed coordinates are
+\[
+ x_n=\sin(at_n)\cos(bt_n),\qquad y_n'=\cos(at_n)\sin(bt_n).
+\]
+For weights $p_n$ on a finite set put $A=\sum p_nx_n$,
+$B=\sum p_ny_n'$. For $b>a$ write
+$\theta_n=2(b-a)\log|u_n|$ and $\kappa=(a+b)/(b-a)$. Then
+\begin{equation}\label{qplanes}
+ (w_n+z_n',x_n-y_n',w_n-z_n',-x_n-y_n')
+ =(\cos\theta_n,\sin\theta_n,\cos\kappa\theta_n,\sin\kappa\theta_n).
+\end{equation}
+This real linear change of coordinates multiplies squared lengths
+by two. The difference $A-B$ sees the smaller frequency. The sum
+$A+B$ sees the other frequency with the opposite sign.
+
+\begin{proposition}\OrbHeading\label{qpositive}\ignorespaces
+Suppose $p_n\ge0$ and $0\le\theta_n\le\pi/2$ on the support. Then
+\[
+ A^2+B^2\ge\frac{8(b-a)^2}{\pi^2}
+               \left(\sum_n p_n\log|u_n|\right)^2.
+\]
+For $a=1/\pi$, $b=1/e$ this holds on the first $2\,387\,323$ roots.
+\end{proposition}
+\begin{proof}
+Use $2(A^2+B^2)\ge(A-B)^2$ and
+$\sin\theta\ge2\theta/\pi$ on the indicated interval.
+In the numerical range \Lem{qgeometry} gives
+$1<|u_n|\le7\,500\,000<e^{15.84}$. Also
+$0.04956<1/e-1/\pi<0.04958$ and $2(0.04958)(15.84)<\pi/2$.
+\end{proof}
+
+For any fixed finite support and bounds
+$0\le d_n<\sin\theta_n$, convergence in \Th{qgrid} gives
+$A^2+B^2\ge(\sum p_nd_n)^2/2$ for the normalized measured
+products at all sufficiently large heights, simultaneously for
+all nonnegative weights. The height is chosen before the weights.
+
+\subsection{One common change of reference}\label{qreference}
+
+Suppose the first $m+1$ phases have span $\theta_m-\theta_0<\pi$.
+Multiply every product on the left by $e^{I\phi}$, where
+$\phi=(\pi-\theta_0-\theta_m)/2$. The new signed difference at $n$
+is $\sin(\theta_n+\phi)$. Thus for nonnegative weights
+\begin{equation}\label{qleft}
+ (A')^2+(B')^2\ge
+ \tfrac12\cos^2\big((\theta_m-\theta_0)/2\big)\left(\sum p_n\right)^2 .
+\end{equation}
+The multiplier is independent of the weights. By distributivity
+I can apply it to the full sum after the addition. Keeping only
+$A,B$ before the change would discard $w_n+z_n'$ in \eqref{qplanes}.

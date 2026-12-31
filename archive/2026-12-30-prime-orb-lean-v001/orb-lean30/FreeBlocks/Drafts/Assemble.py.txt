@@ -1,0 +1,6 @@
+from pathlib import Path
+series=Path('JointSeries.lean').read_text('utf8')
+sel=Path('SelectTriples.lean').read_text('utf8')
+imp='\n'.join(x for x in sel.splitlines() if x.startswith('import ') and x not in series)
+sel=sel[sel.index('/-! Rounding'):sel.index('namespace OrbFree')]+sel[sel.index('end OrbFree')+len("end OrbFree"):]
+Path('Applications.lean').write_text(imp+'\n'+series+'\n'+sel,encoding='utf8')

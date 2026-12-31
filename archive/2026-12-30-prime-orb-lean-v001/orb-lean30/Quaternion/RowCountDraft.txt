@@ -1,0 +1,139 @@
+import RowTransfer
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+open Finset Real Filter Topology OrbWeights30 OrbRows30
+open scoped Classical
+noncomputable section
+namespace OrbCount30
+
+def subpower (f : ℕ → ℝ) := ∀ ε : ℝ, 0 < ε →
+  ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop, f n ≤ C*(n:ℝ)^ε
+
+def hits (p : ℕ → Prop) (n : ℕ) := (Icc 3 n).filter p
+
+def test (f v : ℕ → ℝ) (η : ℝ) := ∀ᶠ n in atTop,
+    v n + (n:ℝ)^(1-η) ≤ ((hits (fun m => f m ≤ (m:ℝ)^η) n).card:ℝ)
+
+theorem absorb {f : ℕ → ℝ} (hf : subpower f) {η : ℝ} (he : 0 < η) :
+    ∀ᶠ n in atTop, f n ≤ (n:ℝ)^η := by
+  obtain ⟨C,hc,h⟩ := hf (η/2) (by positivity)
+  have hn : Tendsto (fun n : ℕ => (n:ℝ)^(η/2)) atTop atTop :=
+    (tendsto_rpow_atTop (by positivity : 0 < η/2)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [h,hn.eventually (eventually_ge_atTop C),eventually_ge_atTop 1] with n hv hC h1
+  have hp : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  refine hv.trans ((mul_le_mul_of_nonneg_right hC (by positivity)).trans_eq ?_)
+  rw [← Real.rpow_add hp,add_halves]
+
+theorem forward {f v : ℕ → ℝ} (hf : subpower f)
+    (hv : ∀ᶠ n in atTop, v n ≤ (n:ℝ)/4) {η : ℝ} (he : 0 < η) : test f v η := by
+  obtain ⟨m,hm⟩ := eventually_atTop.1 (absorb hf he)
+  have hn : Tendsto (fun n : ℕ => (n:ℝ)^η) atTop atTop :=
+    (tendsto_rpow_atTop he).comp tendsto_natCast_atTop_atTop
+  unfold test
+  filter_upwards [hv,hn.eventually (eventually_ge_atTop 4),eventually_ge_atTop (2*(m+3))] with n h h4 h2
+  have hp : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hl : (n:ℝ)^(1-η) ≤ (n:ℝ)/4 := by
+    rw [Real.rpow_sub hp,Real.rpow_one]
+    exact div_le_div_of_nonneg_left hp.le (by norm_num) h4
+  have hs : Icc (m+3) n ⊆ hits (fun i => f i ≤ (i:ℝ)^η) n := by
+    intro i hi
+    obtain ⟨ha,hb⟩ := mem_Icc.mp hi
+    exact mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,hb⟩,hm i (by omega)⟩
+  refine le_trans ?_ (Nat.cast_le.mpr (card_le_card hs))
+  have ht : (n:ℝ) ≤ 2*((Icc (m+3) n).card:ℝ) := by
+    exact_mod_cast (show n ≤ 2*(Icc (m+3) n).card by rw [Nat.card_Icc]; omega)
+  linarith
+
+theorem unbounded {p : ℕ → Prop} {v : ℕ → ℝ} {η : ℝ} (he : η < 1)
+    (hv : ∀ᶠ n in atTop, 0 ≤ v n)
+    (hc : ∀ᶠ n in atTop, v n + (n:ℝ)^(1-η) ≤ ((hits p n).card:ℝ)) :
+    ∀ q : ℕ, ∃ n, q < n ∧ p n := by
+  intro q
+  have hn : Tendsto (fun n : ℕ => (n:ℝ)^(1-η)) atTop atTop :=
+    (tendsto_rpow_atTop (by linarith : 0 < 1-η)).comp tendsto_natCast_atTop_atTop
+  obtain ⟨n,hnv,hnc,hq⟩ := (hv.and (hc.and (hn.eventually (eventually_gt_atTop (q:ℝ))))).exists
+  by_contra! h
+  have hs : hits p n ⊆ Icc 1 q := by
+    intro i hi
+    obtain ⟨ha,hb⟩ := mem_filter.mp hi
+    have := (mem_Icc.mp ha).1
+    exact mem_Icc.mpr ⟨by omega,le_of_not_gt (fun t => h i t hb)⟩
+  have ht : (hits p n).card ≤ q := by simpa using card_le_card hs
+  linarith [show ((hits p n).card:ℝ) ≤ q by exact_mod_cast ht]
+
+theorem bracket {p : ℕ → Prop} (hun : ∀ q : ℕ, ∃ n, q < n ∧ p n) (k : ℕ) :
+    ∀ᶠ q in atTop, ∃ m n, k ≤ m ∧ m ≤ q ∧ q < n ∧ p m ∧ p n ∧
+      (∀ i, m < i → i < n → ¬p i) ∧ (hits p (n-1)).card ≤ m := by
+  obtain ⟨a,ha,hpa⟩ := hun (k+3)
+  filter_upwards [eventually_ge_atTop a] with q hq
+  have hne : (hits p q).Nonempty := ⟨a,mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,hq⟩,hpa⟩⟩
+  let m := (hits p q).max' hne
+  let n := Nat.find (hun q)
+  have hn : q < n ∧ p n := Nat.find_spec (hun q)
+  have hm : m ∈ hits p q := max'_mem _ _
+  obtain ⟨hi,hpm⟩ := mem_filter.mp hm
+  have hmq := (mem_Icc.mp hi).2
+  have ham : a ≤ m := le_max' _ _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,hq⟩,hpa⟩)
+  have hnxt (i) (h1 : m < i) (h2 : i < n) (h3 : p i) : False := by
+    by_cases hil : i ≤ q
+    · exact h1.not_ge (le_max' _ _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega,hil⟩,h3⟩))
+    · exact Nat.find_min (hun q) h2 ⟨by omega,h3⟩
+  refine ⟨m,n,by omega,hmq,hn.1,hpm,hn.2,hnxt,?_⟩
+  have sub : hits p (n-1) ⊆ Icc 1 m := by
+    intro i hi
+    obtain ⟨h0,h1⟩ := mem_filter.mp hi
+    have hh := mem_Icc.mp h0
+    exact mem_Icc.mpr ⟨by omega,le_of_not_gt (fun h => hnxt i h (by omega) h1)⟩
+  simpa using card_le_card sub
+
+variable {ι : Type*} [DecidableEq ι] (w z : ι → ℝ) (S : ℕ → Finset ι)
+
+/-- Geometry separate from the measurements. This controls how much
+the two rows overlap once the inverse cutoff is passed. -/
+def Geometry (v : ℕ → ℝ) := ∀ η : ℝ, 0 < η → η < 1 →
+  ∃ k : ℕ, ∃ A : ℝ, 0 < A ∧ ∀ m q n : ℕ, k ≤ m → m ≤ q → q < n →
+    v (n-1)+((n-1:ℕ):ℝ)^(1-η) ≤ m →
+    S q ⊆ S m ∪ S n ∧ n ≤ q^2 ∧
+    mass (S m) w ≤ A*(n:ℝ)^η * mass (S m ∩ S n) w
+
+theorem rows_count {v : ℕ → ℝ} (hw : ∀ i, 0 ≤ w i) (hm : ∀ᶠ n in atTop, 0 < mass (S n) w)
+    (hgeo : Geometry w S v) (hv : ∀ᶠ n in atTop, 0 ≤ v n ∧ v n ≤ (n:ℝ)/4) :
+    subpower (fun m => V w z (S m)) ↔
+      ∀ δ : ℝ, 0 < δ → ∃ η : ℝ, 0 < η ∧ η < δ ∧ test (fun m => V w z (S m)) v η := by
+  constructor
+  · intro h δ hd
+    exact ⟨δ/2,by positivity,by linarith,forward h (hv.mono fun _ h => h.2) (by positivity)⟩
+  intro h ε he
+  obtain ⟨η,hη,hδ,hc⟩ := h (min 1 (ε/4)) (by positivity)
+  have h1 := (lt_min_iff.mp hδ).1
+  have h2 := (lt_min_iff.mp hδ).2
+  obtain ⟨k,A,ha,hg⟩ := hgeo η hη h1
+  let p := fun n : ℕ => V w z (S n) ≤ (n:ℝ)^η
+  have hun := unbounded (p := p) h1 (hv.mono fun _ h => h.1) hc
+  obtain ⟨i,hi⟩ := eventually_atTop.1 hc
+  obtain ⟨j,hj⟩ := eventually_atTop.1 hm
+  refine ⟨2+4*A,by positivity,?_⟩
+  filter_upwards [bracket hun (k+i+j+1)] with q hq
+  obtain ⟨m,n,hk,hmq,hqn,hpm,hpn,_,ht⟩ := hq
+  have hcut : v (n-1)+((n-1:ℕ):ℝ)^(1-η) ≤ m :=
+    (hi (n-1) (by omega)).trans (Nat.cast_le.mpr ht)
+  obtain ⟨hsub,hsize,hfrac⟩ := hg m q n (by omega) hmq hqn hcut
+  have hq1 : (1:ℝ) ≤ q := by exact_mod_cast (show 1 ≤ q by omega)
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hvm : V w z (S m) ≤ (n:ℝ)^η :=
+    hpm.trans (Real.rpow_le_rpow (by positivity) (by exact_mod_cast (show m ≤ n by omega)) hη.le)
+  have hbound := count_power w z hw (S m) (S n) (S q) (hj q (by omega)) (hj m (by omega))
+    hsub (Real.one_le_rpow hn1 hη.le) ha.le hfrac hvm hpn
+  refine hbound.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  calc
+    _ ≤ (((q:ℝ)^2)^η)^2 := by gcongr; exact_mod_cast hsize
+    _ = (q:ℝ)^(2*η*2:ℝ) := by
+      rw [Real.rpow_mul (by positivity : (0:ℝ) ≤ q),Real.rpow_mul (by positivity : (0:ℝ) ≤ q),
+        Real.rpow_two,Real.rpow_two]
+    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hq1 (by linarith)
+
+#print axioms forward
+#print axioms bracket
+#print axioms rows_count
+end OrbCount30

@@ -1,0 +1,94 @@
+namespace OrbTheta30.Quad
+/-- Each word holds sixteen digits, earliest node first. -/
+def block : ℕ → ℕ → (ℕ → ℝ) → Prop
+  | 0,_,_ => True
+  | n+1,u,x => |x 0 + 2*10^21 - ((u % 10^23:ℕ):ℝ)| ≤ 1 ∧
+    block n (u/10^23) (fun k => x (k+1))
+
+def blocks : List ℕ → (ℕ → ℝ) → Prop
+  | [],_ => True
+  | u::us,x => block 16 u x ∧ blocks us (fun k => x (16+k))
+
+theorem join_digit {x y a b k : ℝ}
+    (h : |x + k*2*10^21 - a| ≤ k) (hy : |y + 2*10^21 - b| ≤ 1) :
+    |x + y + (k+1)*2*10^21 - (b+a)| ≤ k+1 := by
+  exact abs_le.mpr (by constructor <;> linarith only [(abs_le.mp h).1,(abs_le.mp h).2,
+    (abs_le.mp hy).1,(abs_le.mp hy).2])
+
+#print axioms join_digit
+theorem block_bound {n u : ℕ} {x : ℕ → ℝ} (h : block n u x) :
+    |(∑ i ∈ Finset.range n, x i) + (n:ℝ)*2*10^21 - (digits n u:ℝ)| ≤ (n:ℝ) := by
+  induction n generalizing u x with
+  | zero => simp [digits]
+  | succ n ih =>
+    rw [block] at h
+    have hi := ih h.2
+    rw [Finset.sum_range_succ',digits]
+    simp only [Nat.cast_add,Nat.cast_one]
+    exact join_digit hi h.1
+
+theorem blocks_bound {us : List ℕ} {x : ℕ → ℝ} (h : blocks us x) :
+    |(∑ i ∈ Finset.range (16*us.length), x i) + (16*us.length:ℝ)*2*10^21 -
+      ((us.map (digits 16)).sum:ℝ)| ≤ 16*(us.length:ℝ) := by
+  induction us generalizing x with
+  | nil => simp
+  | cons u us ih =>
+    rw [blocks] at h
+    have hi := ih h.2
+    have hu := block_bound h.1
+    rw [List.length_cons,Nat.mul_succ,Nat.add_comm,Finset.sum_range_add,
+      List.map_cons,List.sum_cons]
+    simp only [Nat.cast_add,Nat.cast_one]
+    norm_num only [Nat.cast_ofNat] at hu
+    exact abs_le.mpr (by constructor <;> linarith only [(abs_le.mp hi).1,(abs_le.mp hi).2,
+      (abs_le.mp hu).1,(abs_le.mp hu).2])
+
+def cells (xs : List (List ℕ)) (t A : ℤ) : Prop :=
+  ∀ j (hj : j < xs.length), blocks xs[j] fun i =>
+    10^21 * integrand t A ((15*(i:ℝ)+(j:ℝ))/960)
+
+theorem close_of_cells {xs : List (List ℕ)} {t A n : ℤ}
+    (hc : check xs t A n = true) (hs : cells xs t A) :
+    Close xs (panels t A) := by
+  have hd : xs.length = 16 ∧ ∀ u ∈ xs, u.length = 16 := by
+    simp only [check,Bool.and_eq_true,beq_iff_eq,List.all_eq_true] at hc
+    exact hc.1.1
+  rw [Close,List.forall₂_iff_get]
+  refine ⟨by simp [panels,hd.1],?_⟩
+  intro j hj hj'
+  have he := blocks_bound (hs j hj)
+  rw [hd.2 _ (List.getElem_mem hj)] at he
+  simp only [panels,List.get_eq_getElem,List.getElem_map,List.getElem_range,
+    column,Int.cast_sub,Int.cast_natCast,Int.cast_mul,Int.cast_ofNat,Int.cast_pow]
+  norm_num only [Nat.cast_ofNat,show 16*(16:ℕ)=256 by decide] at he
+  rw [Finset.mul_sum]
+  exact abs_le.mpr (by constructor <;> linarith only [(abs_le.mp he).1,(abs_le.mp he).2])
+
+#print axioms block_bound
+#print axioms blocks_bound
+#print axioms close_of_cells
+end OrbTheta30.Quad
+
+namespace OrbTheta30
+structure Cells : Prop where
+  fa : Quad.cells Quad.gridFA 287133975 3
+  da : Quad.cells Quad.gridDA 287133975 0
+  fb : Quad.cells Quad.gridFB 287133995 3
+  db : Quad.cells Quad.gridDB 287133995 0
+  ftwo : Quad.cells Quad.gridFTwo 574267970 3
+  dtwo : Quad.cells Quad.gridDTwo 574267970 0
+  fthree : Quad.cells Quad.gridFThree 861401955 3
+  dthree : Quad.cells Quad.gridDThree 861401955 0
+
+theorem Cells.nodes (h : Cells) : Nodes where
+  fa := Quad.close_of_cells Quad.exactFA h.fa
+  da := Quad.close_of_cells Quad.exactDA h.da
+  fb := Quad.close_of_cells Quad.exactFB h.fb
+  db := Quad.close_of_cells Quad.exactDB h.db
+  f2 := Quad.close_of_cells Quad.exactFTwo h.ftwo
+  d2 := Quad.close_of_cells Quad.exactDTwo h.dtwo
+  f3 := Quad.close_of_cells Quad.exactFThree h.fthree
+  d3 := Quad.close_of_cells Quad.exactDThree h.dthree
+
+#print axioms Cells.nodes
+end OrbTheta30

@@ -1,0 +1,117 @@
+import Mathlib.Data.Finset.Max
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+noncomputable section
+namespace PrimeOrb.Fejer31
+open Finset Real
+set_option maxHeartbeats 950000
+
+def total (L : ℕ) (f : ℝ → ℝ) : ℝ :=
+  ∑ p ∈ range L, ∑ q ∈ range L, f ((p:ℝ)-q)
+
+/-- Keep the diagonal out when passing to a single harmonic. -/
+theorem select (L : ℕ) (hL : 2 ≤ L) (f : ℝ → ℝ)
+    (hz : f 0 = 0) (he : ∀ t, f (-t) = f t) :
+    ∃ l : ℕ, 1 ≤ l ∧ l < L ∧ total L f ≤ (L:ℝ)*((L:ℝ)-1)*f l := by
+  have ha : (Ico 1 L).Nonempty := ⟨1,mem_Ico.mpr ⟨le_rfl,hL⟩⟩
+  obtain ⟨l,hl,hm⟩ := exists_max_image (Ico 1 L) (fun i => f (i:ℝ)) ha
+  refine ⟨l,(mem_Ico.mp hl).1,(mem_Ico.mp hl).2,?_⟩
+  have upper (p q : ℕ) (hp : p<L) (hq : q<L) (heq : p ≠ q) : f ((p:ℝ)-q) ≤ f l := by
+    rcases lt_or_gt_of_ne heq with h|h
+    · rw [← neg_sub (q:ℝ),he,← Nat.cast_sub h.le]
+      exact hm (q-p) (mem_Ico.mpr (by omega))
+    · rw [← Nat.cast_sub h.le]
+      exact hm (p-q) (mem_Ico.mpr (by omega))
+  calc
+    _ ≤ ∑ p ∈ range L, ∑ q ∈ range L, (f (l:ℝ)-if p=q then f l else 0) := by
+      refine sum_le_sum fun p hp => sum_le_sum fun q hq => ?_
+      by_cases h : p=q
+      · simp [h,hz]
+      · simpa [h] using upper p q (mem_range.mp hp) (mem_range.mp hq) h
+    _ = _ := by
+      have row (p : ℕ) (hp : p ∈ range L) :
+          (∑ q ∈ range L, (f (l:ℝ)-if p=q then f l else 0)) = (L:ℝ)*f l-f l := by
+        rw [sum_sub_distrib]; simp [hp]
+      rw [sum_congr rfl row,sum_const,card_range,nsmul_eq_mul]
+      ring
+
+theorem choose_harmonic (L : ℕ) (hL : 2 ≤ L) (f : ℝ → ℝ)
+    (hz : f 0 = 0) (he : ∀ t, f (-t) = f t) (C : ℝ)
+    (h : C * (L:ℝ)^2 ≤ total L f) :
+    ∃ l : ℕ, 1 ≤ l ∧ l < L ∧ C*(L:ℝ)/((L:ℝ)-1) ≤ f l := by
+  obtain ⟨l,hl,hll,hf⟩ := select L hL f hz he
+  have hp : (2:ℝ) ≤ L := by exact_mod_cast hL
+  refine ⟨l,hl,hll,(div_le_iff₀ (by linarith : 0 < (L:ℝ)-1)).mpr ?_⟩
+  apply le_of_mul_le_mul_left _ (show 0 < (L:ℝ) by linarith)
+  nlinarith only [h.trans hf]
+
+theorem S_neg (N : ℕ) (c θ : ℕ → ℝ) (t : ℝ) :
+    S N c θ (-t) = - S N c θ t := by
+  simp [S,neg_mul]
+
+theorem one_frequency {N : ℕ} {θ : ℕ → ℝ} {d : ℝ} (L : ℕ) (hL : 2≤L)
+    (hs : Spaced N θ d) (c : ℕ → ℝ) (hl : 4*π ≤ (L:ℝ)*d) :
+    ∃ l : ℕ, 1 ≤ l ∧ l < L ∧ 3/8*(∑ i ∈ range N, c i^2)*(L:ℝ)/((L:ℝ)-1) ≤ S N c θ l ^2 := by
+  apply choose_harmonic L hL (fun t => S N c θ t ^ 2) (by simp [S]) (by simp [S_neg])
+  rw [mul_right_comm]
+  exact lower_frame L hs c hl
+
+variable {α : Type*}
+def pairPower (s : Finset α) (n : α → ℕ) (θ x y : α → ℕ → ℝ) (t : ℝ) :=
+  ∑ e ∈ s, (S (n e) (x e) (θ e) t ^2 + S (n e) (y e) (θ e) t ^2)
+
+/-- Each block has its own angles. The same harmonic serves both signed
+coordinates in every block, even with zero or negative weights. -/
+theorem joint (s : Finset α) (n : α → ℕ) (θ x y w : α → ℕ → ℝ) (d : α → ℝ)
+    (L : ℕ) (hL : 2≤L) (hs : ∀ e ∈ s, Spaced (n e) (θ e) (d e))
+    (hl : ∀ e ∈ s, 4*π ≤ (L:ℝ)*d e)
+    (hw : ∀ e ∈ s, ∀ i < n e, w e i ≤ x e i ^ 2 + y e i ^ 2) :
+    ∃ l : ℕ, 1 ≤ l ∧ l < L ∧
+      3/8*(∑ e ∈ s, ∑ i ∈ range (n e), w e i)*(L:ℝ)/((L:ℝ)-1) ≤ pairPower s n θ x y l := by
+  apply choose_harmonic L hL (pairPower s n θ x y) (by simp [pairPower,S])
+    (by simp [pairPower,S_neg])
+  unfold total pairPower
+  have swap (p : ℕ) :
+      (∑ q ∈ range L, ∑ e ∈ s,
+        (S (n e) (x e) (θ e) ((p:ℝ)-q)^2+S (n e) (y e) (θ e) ((p:ℝ)-q)^2)) =
+      ∑ e ∈ s, ∑ q ∈ range L,
+        (S (n e) (x e) (θ e) ((p:ℝ)-q)^2+S (n e) (y e) (θ e) ((p:ℝ)-q)^2) := sum_comm
+  simp_rw [swap]
+  rw [sum_comm (s:=range L) (t:=s),mul_right_comm,mul_sum]
+  refine sum_le_sum fun e he => ?_
+  simp_rw [sum_add_distrib]
+  have ew : (∑ i ∈ range (n e), w e i) ≤
+      (∑ i ∈ range (n e), x e i ^2)+(∑ i ∈ range (n e), y e i ^2) := by
+    rw [← sum_add_distrib]
+    exact sum_le_sum fun i hi => hw e he i (mem_range.mp hi)
+  apply (mul_le_mul_of_nonneg_left ew (by positivity : 0 ≤ 3/8*(L:ℝ)^2)).trans
+  rw [mul_add]
+  exact add_le_add (lower_frame L (hs e he) (x e) (hl e he)) (lower_frame L (hs e he) (y e) (hl e he))
+
+def G (u v : ℝ) := (u+v)/2
+def H (u v : ℝ) := (u-v)/2
+theorem branch (c u v : ℝ) : (c*G u v)^2+(c*H u v)^2 = c^2*((u^2+v^2)/2) := by
+  unfold G H
+  ring
+
+theorem two_marks (s : Finset α) (n : α → ℕ) (θ c u v : α → ℕ → ℝ) (d : α → ℝ)
+    (L : ℕ) (hL : 2≤L) (hs : ∀ e ∈ s, Spaced (n e) (θ e) (d e))
+    (hl : ∀ e ∈ s, 4*π ≤ (L:ℝ)*d e)
+    (hu : ∀ e ∈ s, ∀ i < n e, u e i ^ 2 = 1)
+    (hv : ∀ e ∈ s, ∀ i < n e, v e i ^ 2 = 1) :
+    ∃ l : ℕ, 1 ≤ l ∧ l < L ∧
+      3/8*(∑ e ∈ s, ∑ i ∈ range (n e), c e i^2)*(L:ℝ)/((L:ℝ)-1) ≤
+      pairPower s n θ (fun e i => c e i*G (u e i) (v e i))
+        (fun e i => c e i*H (u e i) (v e i)) l := by
+  refine joint s n θ _ _ (fun e i => c e i^2) d L hL hs hl ?_
+  intro e he i hi
+  rw [branch,hu e he i hi,hv e he i hi]
+  exact le_of_eq (by ring)
+
+#print axioms select
+#print axioms choose_harmonic
+#print axioms one_frequency
+#print axioms joint
+#print axioms branch
+#print axioms two_marks
+end PrimeOrb.Fejer31
+end

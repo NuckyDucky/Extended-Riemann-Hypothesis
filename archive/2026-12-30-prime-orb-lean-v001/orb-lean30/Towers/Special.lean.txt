@@ -1,0 +1,48 @@
+
+namespace OrbTowers30.Invariant
+open PowerSeries Filter Jets ComplexFold Direct
+open scoped Topology
+noncomputable section
+
+theorem physical_q (d : ℂ) (hd : Complex.cos d=d) :
+    let s := Complex.sin d
+    let a := 1+s
+    let κ := a/Complex.exp (-s)
+    let f := Polynomial.eval₂RingHom (algebraMap ℚ ℂ) s
+    ∃ (B Q : QP⟦X⟧) (x T D G E : ℂ → ℂ), PolyClock B ∧
+      coeff 0 B=1 ∧ (1+X*Q)*(B*B)=1 ∧ AnalyticAt ℂ x 0 ∧ x 0=d ∧
+      AnalyticAt ℂ T 0 ∧ T 0=0 ∧
+      (∀ᶠ z in 𝓝 0, x (a*z)=Complex.exp (a*z)*Complex.cos (x (a*z)) ∧
+        a*T z=x (a*z)*Complex.tan (x (a*z))-s-a*z ∧
+        (1+z+T z)*deriv T z=(Complex.exp (2*a*z)-1)/a) ∧
+      Germ a a T D G ∧ AnalyticAt ℂ E 0 ∧ E 0=0 ∧ deriv E 0=κ ∧
+      (∀ᶠ t in 𝓝 0, t≠0 → E (t^2/κ)=invE a G t) ∧
+      (∀ n : ℕ, f (coeff n Q)=a^(2*(n+1))*coeff (n+2) (jet E)/κ^(n+2)) ∧
+      (∀ m : ℕ, a^(2*m)*coefficient a D G m=f (gamma B m)) ∧
+      ∀ n : ℕ, 2*((n+1 : ℕ):QP)*gamma B (n+1) =
+        -∑ i ∈ Finset.range (n+1), ((n+1+i : ℕ):QP) * coeff (n+1-i-1) Q * gamma B i := by
+  intro s a κ f
+  obtain ⟨B,R,x,T,D,G,U,V,hb,_,ax,x0,at0,t0,hx,h,_,he⟩ := realized_111 d hd
+  have hb' := hb
+  obtain ⟨_,_,Q,_,_,_,b0,hq⟩ := hb'
+  have hi (m : ℕ) : a^(2*m)*coefficient a D G m=f (gamma B m) := by
+    by_cases hm : m=0
+    · subst m
+      simp [coefficient,gamma,b0]
+      rw [map_ofNat]
+      exact (canonical h).2.1
+    · exact (he m (by omega)).1
+  have hc : (1+X*PowerSeries.map f Q)*(PowerSeries.map f B*PowerSeries.map f B)=1 := by
+    simpa using congrArg (PowerSeries.map f) hq
+  have hi' (m : ℕ) : a^(2*m)*coefficient a D G m=gamma (PowerSeries.map f B) m := by
+    rw [hi,gamma,gamma,coeff_map,map_mul,map_ofNat]
+  have hk : κ≠0 := div_ne_zero h.cne (Complex.exp_ne_zero _)
+  obtain ⟨E,ae,e0,de,et,eq⟩ := recover_q h κ hk _ _ hc hi'
+  refine ⟨B,Q,x,T,D,G,E,hb,b0,hq,ax,x0,at0,t0,hx,h,ae,e0,de,et,?_,hi,gamma_recurrence B Q b0 hq⟩
+  intro n
+  rw [← eq,coeff_map]
+
+#print axioms physical_q
+end
+end OrbTowers30.Invariant
+

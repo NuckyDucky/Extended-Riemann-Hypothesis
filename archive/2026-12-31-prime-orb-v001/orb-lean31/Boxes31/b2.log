@@ -1,0 +1,50 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+MeasureTheory.tendsto_integral_filter_of_dominated_convergence.{u_1, u_3, u_4} {α : Type u_1} {G : Type u_3}
+  [NormedAddCommGroup G] [NormedSpace ℝ G] {m : MeasurableSpace α} {μ : Measure α} {ι : Type u_4} {l : Filter ι}
+  [l.IsCountablyGenerated] {F : ι → α → G} {f : α → G} (bound : α → ℝ)
+  (hF_meas : ∀ᶠ (n : ι) in l, AEStronglyMeasurable (F n) μ)
+  (h_bound : ∀ᶠ (n : ι) in l, ∀ᵐ (a : α) ∂μ, ‖F n a‖ ≤ bound a) (bound_integrable : Integrable bound μ)
+  (h_lim : ∀ᵐ (a : α) ∂μ, Tendsto (fun n => F n a) l (𝓝 (f a))) :
+  Tendsto (fun n => ∫ (a : α), F n a ∂μ) l (𝓝 (∫ (a : α), f a ∂μ))
+MeasureTheory.setIntegral_indicator.{u_1, u_3} {X : Type u_1} {E : Type u_3} {mX : MeasurableSpace X}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {f : X → E} {s t : Set X} {μ : Measure X} (ht : MeasurableSet t) :
+  ∫ (x : X) in s, t.indicator f x ∂μ = ∫ (x : X) in s ∩ t, f x ∂μ
+MeasureTheory.integral_add_right_eq_self.{u_2, u_3} {G : Type u_2} {E : Type u_3} [MeasurableSpace G]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure G} [AddGroup G] [MeasurableAdd G] [μ.IsAddRightInvariant]
+  (f : G → E) (g : G) : ∫ (x : G), f (x + g) ∂μ = ∫ (x : G), f x ∂μ
+MeasureTheory.setIntegral_union.{u_1, u_3} {X : Type u_1} {E : Type u_3} {mX : MeasurableSpace X} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {f : X → E} {s t : Set X} {μ : Measure X} (hst : Disjoint s t) (ht : MeasurableSet t)
+  (hfs : IntegrableOn f s μ) (hft : IntegrableOn f t μ) :
+  ∫ (x : X) in s ∪ t, f x ∂μ = ∫ (x : X) in s, f x ∂μ + ∫ (x : X) in t, f x ∂μ
+integral_exp_mul_complex_Ioi {a : ℂ} (ha : a.re < 0) (c : ℝ) :
+  ∫ (x : ℝ) in Ioi c, Complex.exp (a * ↑x) = -Complex.exp (a * ↑c) / a
+Complex.ofReal_tsum.{u_1} {α : Type u_1} {L : SummationFilter α} (f : α → ℝ) :
+  ↑(∑'[L] (a : α), f a) = ∑'[L] (a : α), ↑(f a)
+Complex.ofReal_sum.{u_1} {α : Type u_1} (s : Finset α) (f : α → ℝ) : ↑(∑ i ∈ s, f i) = ∑ i ∈ s, ↑(f i)
+C:\Users\nucky\ERH-Local\work\orb-lean31\Boxes31\Boxes31.lean:140:7: error(lean.unknownIdentifier): Unknown constant `Complex.differentiable_iff`
+Differentiable.analyticAt.{u} {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {f : ℂ → E}
+  (hf : Differentiable ℂ f) (z : ℂ) : AnalyticAt ℂ f z
+MeasureTheory.integrable_prod_iff.{u_1, u_2, u_3} {α : Type u_1} {β : Type u_2} {E : Type u_3} [MeasurableSpace α]
+  [MeasurableSpace β] {μ : Measure α} {ν : Measure β} [NormedAddCommGroup E] [SFinite ν] ⦃f : α × β → E⦄
+  (h1f : AEStronglyMeasurable f (μ.prod ν)) :
+  Integrable f (μ.prod ν) ↔
+    (∀ᵐ (x : α) ∂μ, Integrable (fun y => f (x, y)) ν) ∧ Integrable (fun x => ∫ (y : β), ‖f (x, y)‖ ∂ν) μ
+intervalIntegral.integral_ofReal {a b : ℝ} {μ : Measure ℝ} {f : ℝ → ℝ} :
+  ∫ (x : ℝ) in a..b, ↑(f x) ∂μ = ↑(∫ (x : ℝ) in a..b, f x ∂μ)
+MeasureTheory.integral_integral_swap.{u_1, u_2, u_3} {α : Type u_1} {β : Type u_2} {E : Type u_3} [MeasurableSpace α]
+  [MeasurableSpace β] {μ : Measure α} {ν : Measure β} [NormedAddCommGroup E] [SFinite ν] [NormedSpace ℝ E] [SFinite μ]
+  ⦃f : α → β → E⦄ (hf : Integrable (Function.uncurry f) (μ.prod ν)) :
+  ∫ (x : α), ∫ (y : β), f x y ∂ν ∂μ = ∫ (y : β), ∫ (x : α), f x y ∂μ ∂ν
+C:\Users\nucky\ERH-Local\work\orb-lean31\Boxes31\Boxes31.lean:145:7: error(lean.unknownIdentifier): Unknown identifier `integral_Ioi_sub_Ioi`
+MeasureTheory.integral_indicator.{u_1, u_3} {X : Type u_1} {E : Type u_3} {mX : MeasurableSpace X}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {f : X → E} {s : Set X} {μ : Measure X} (hs : MeasurableSet s) :
+  ∫ (x : X), s.indicator f x ∂μ = ∫ (x : X) in s, f x ∂μ
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:61
+Line |
+  61 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

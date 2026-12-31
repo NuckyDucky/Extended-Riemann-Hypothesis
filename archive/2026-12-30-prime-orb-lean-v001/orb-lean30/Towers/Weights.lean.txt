@@ -1,0 +1,49 @@
+
+namespace OrbTowers30.Formula
+open PowerSeries Direct
+
+theorem local_fold_weight (a : LocalPoly) :
+    let x := ι a
+    let τ := foldedTau x
+    ∃ φ : QP⟦X⟧, 1 - (exp QP).subst (FoldSeries.scaled x τ) =
+      C (4*x) * X^2 * φ ∧ coeff 0 φ=1 ∧
+      ∀ k : ℕ, 1 ≤ k → ∃ y, OddIntegral y ∧ coeff k φ=2^(Reversion.wt k+1)*y := by
+  intro x τ
+  have h := foldedTau_spec a
+  obtain ⟨V,hv,v0,hw⟩ := construct_fold local_units a _ h
+  have ht := map_tau ι h
+  have hd := map_direct ι hv
+  rw [tau_unique ht (foldedTau_spec _)] at hd
+  obtain ⟨K,hk,b,hb,he⟩ := hd
+  have hτ : Tau x τ := foldedTau_spec x
+  refine ⟨1+PowerSeries.map ι V, FoldSeries.fold_exp x τ K b _ hτ.1 hτ.2.1 hk hb he,?_,?_⟩
+  · rw [map_add,coeff_map,v0,map_zero,add_zero,coeff_one,ite_eq_left rfl]
+  · intro k hk'
+    obtain ⟨y,hy⟩ := hw k
+    refine ⟨ι y,reduce_local y,?_⟩
+    rw [map_add,coeff_one,ite_eq_right (by omega : k≠0),zero_add,coeff_map,hy,map_mul,map_pow,map_ofNat]
+
+theorem actual_integer_tau (a : ZP) :
+    let τ := foldedTau (incl a)
+    let T := FoldSeries.egf τ
+    C (incl a) * ((1+X+T) * derivative T) = rescale (2*incl a) (exp QP) - 1 ∧
+    coeff 0 T=0 ∧ coeff 1 T=0 ∧ coeff 2 T=1 ∧
+    ∀ n : ℕ, (n.factorial : QP)*coeff n T=incl (foldedTau a n) := by
+  intro τ T
+  have h : Tau (incl a) τ := foldedTau_spec _
+  have hc : ∀ n, (n.factorial : QP)*coeff n T = τ n := FoldSeries.egf_clear τ
+  refine ⟨Realization.formal_ode _ _ h,?_,?_,?_,?_⟩
+  · simpa [h.1] using hc 0
+  · simpa [h.2.1] using hc 1
+  · have e := hc 2
+    rw [seed2 _ _ h.2.1 h.2.2] at e
+    norm_num [Nat.factorial] at e
+    exact e
+  · intro n
+    rw [hc]
+    exact (congrFun (tau_unique (map_tau incl (foldedTau_spec a)) h) n).symm
+
+#print axioms local_fold_weight
+#print axioms actual_integer_tau
+end OrbTowers30.Formula
+

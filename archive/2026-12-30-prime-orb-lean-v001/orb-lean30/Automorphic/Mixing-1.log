@@ -1,0 +1,95 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:46:10: error: Function expected at
+  Measure.restrict_le_self ?m.356
+but this term has type
+  (Measure.restrict ?m.354 ?m.355) ?m.356 ≤ ?m.354 ?m.356
+
+Note: Expected a function because this term is being applied to the argument
+  _
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:47:6: error: No goals to be solved
+'FixedMix.small' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:78:46: error(lean.unknownIdentifier): Unknown constant `MeasureTheory.Measure.isProbabilityMeasure_map`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:78:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:82:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Measure.map ?m.491 ?m.490) (Prod.mk ?m.498 ⁻¹' B)
+in the target expression
+  (fun a => (Measure.map (fun x => x • V i) U) (Prod.mk a ⁻¹' B)) z ≤ (fun a => ENNReal.ofReal (4 * δ)) z
+
+E : Type u_1
+inst✝⁴ : NormedAddCommGroup E
+inst✝³ : NormedSpace ℝ E
+inst✝² : MeasurableSpace E
+inst✝¹ : BorelSpace E
+inst✝ : SecondCountableTopology E
+s : Finset ℕ
+V : ℕ → E
+i : ℕ
+hi : i ∈ s
+δ : ℝ
+hd : 0 ≤ δ
+X : ℕ → (ℕ → ℝ) → E := fun j u => u j • V j
+R : (ℕ → ℝ) → E := ∑ j ∈ s.erase i, X j
+B : Set (E × E) := {p | ‖p.1 + p.2‖ < δ * ‖V i‖}
+hm : ∀ (j : ℕ), Measurable (X j)
+hr : Measurable R
+hb : MeasurableSet B
+hind : iIndepFun X law
+he : {u | ‖mix s V u‖ < δ * ‖V i‖} = (fun u => (R u, X i u)) ⁻¹' B
+hmX : Measure.map (X i) law = Measure.map (fun x => x • V i) U
+hri : R ⟂ᵢ[law] X i
+this : IsProbabilityMeasure (Measure.map R law)
+z : E
+⊢ (fun a => (Measure.map (fun x => x • V i) U) (Prod.mk a ⁻¹' B)) z ≤ (fun a => ENNReal.ofReal (4 * δ)) z
+'FixedMix.pivot' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:108:33: warning: `ENNReal.tsum_le_tsum` has been deprecated: Use `tsum_le_tsum` instead
+
+Note: The updated constant has a different type:
+  ∀ {ι : Type u_1} {α : Type u_3} [inst : AddCommMonoid α] [inst_1 : CompleteLattice α] [CanonicallyOrderedAdd α]
+    [inst_3 : TopologicalSpace α] [SupConvergenceClass α] {f g : ι → α} [IsOrderedAddMonoid α] [OrderClosedTopology α],
+    f ≤ g → ∑' (a : ι), f a ≤ ∑' (a : ι), g a
+instead of
+  ∀ {α : Type u_1} {f g : α → ℝ≥0∞}, (∀ (a : α), f a ≤ g a) → ∑' (a : α), f a ≤ ∑' (a : α), g a
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.tsum_le_tsum` to `tsum_le_tsum x`).
+'FixedMix.exists_common' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FixedMix.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:200:0: warning: automatically included section variable(s) unused in theorem `FixedMix.S_le`:
+  [NormedSpace ℝ E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NormedSpace ℝ E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:208:8: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:207:0: warning: automatically included section variable(s) unused in theorem `FixedMix.le_S`:
+  [NormedSpace ℝ E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NormedSpace ℝ E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:216:0: warning: automatically included section variable(s) unused in theorem `FixedMix.le_V`:
+  [NormedSpace ℝ E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NormedSpace ℝ E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Mixing.lean:221:0: warning: automatically included section variable(s) unused in theorem `FixedMix.V_le`:
+  [NormedSpace ℝ E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [NormedSpace ℝ E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'FixedMix.R_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedMix.V_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedMix.family' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

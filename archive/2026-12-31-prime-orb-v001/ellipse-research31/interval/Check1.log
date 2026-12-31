@@ -1,0 +1,58 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:21:27: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:26:47: error: unsolved goals
+c : ℕ
+w : ℤ → ℂ
+hp : sorry
+i j : ℤ
+e : block w j c + block w (j + ↑c) 1 = block w j 1 + block w (j + ↑1) c
+⊢ w (j + ↑c) = w j
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:36:27: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:40:14: error: unsolved goals
+case succ
+c : ℕ
+w : ℤ → ℂ
+hp : sorry
+i : ℤ
+t q : ℕ
+ih : block w i (t + c * q) = block w i t + ↑q * ∑ k ∈ range c, w ↑k
+⊢ ∑ k ∈ range t, w ↑k + ↑q * ∑ k ∈ range c, w ↑k + block w (i + ↑(t + c * q)) c =
+    ∑ k ∈ range t, w ↑k + ↑q * ∑ k ∈ range c, w ↑k + ∑ k ∈ range c, w ↑k
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:130:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:140:45: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:144:41: error: unsolved goals
+c : ℕ
+w : ℤ → ℂ
+hc : 0 < c
+hp : sorry
+hw : ∀ (n : ℤ), ‖w n‖ ≤ 1
+a b : ℝ
+hab : a ≤ b
+m : ℕ := (⌊b⌋ + 1 - ⌈a⌉).toNat
+t : ℕ := m % c
+d : ℝ := b - a - ↑m
+A : ℂ := block w ⌈a⌉ t
+B : ℂ := block w (⌈a⌉ + ↑t) (c - t)
+ht : t < c
+hAB : A + B = ∑ k ∈ range c, w ↑k
+hm : ↑m = ↑t + ↑c * ↑(m / c)
+⊢ let t := (⌊b⌋ + 1 - ⌈a⌉).toNat % c;
+  ‖∑ k ∈ Icc ⌈a⌉ ⌊b⌋, w k - ↑(b - a) * mean c w‖ * ↑c ≤ 2 * ↑t * (↑c - ↑t) + |↑c - 2 * ↑t|
+C:\Users\nucky\ERH-Local\work\ellipse-research31\interval\Round31.lean:181:40: error(lean.unknownIdentifier): Unknown identifier `Function.Periodic`
+'E31.rounding_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.block_period' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.closed_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.rounding_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.rounding_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E31.round_discrepancy' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'E31.round_closed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

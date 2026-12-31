@@ -1,0 +1,22 @@
+
+namespace OrbTowers30.Direct
+open PowerSeries
+
+theorem tower_specialization :
+    let t := PowerSeries.map evOne
+       (PowerSeries.mk (fun n => Polynomial.C (1 / (n.factorial:ℚ)) *
+        foldedTau (1+Polynomial.X : QP) n));
+    2 * t = rescale (2:ℚ) (exp ℚ) - 1 - 2 * X ∧
+    2 * ((1+X+t)*derivative t) = rescale (4:ℚ) (exp ℚ) - 1 ∧
+    -(1 - (exp ℚ).subst (-(2 * t))) =
+      (exp ℚ).subst (2 * X - rescale (2:ℚ) (exp ℚ) + 1) - 1 := by
+  have h := tau_at_one (foldedTau_spec (1+Polynomial.X : QP))
+  have ht := OrbTowers30.Ordinary.specialization_egf (τ:=foldedTau (1+Polynomial.X : QP)) h
+  dsimp only
+  refine ⟨?_,?_,OrbTowers30.Ordinary.ordinary_argument (τ:=foldedTau (1+Polynomial.X : QP)) h⟩
+  · exact (congrArg (fun z : ℚ⟦X⟧ => 2*z) ht).trans OrbTowers30.Ordinary.ordinary_formula
+  · exact (congrArg (fun z : ℚ⟦X⟧ => 2*((1+X+z)*derivative z)) ht).trans OrbTowers30.Ordinary.ordinary_ode
+
+#print axioms tower_specialization
+end OrbTowers30.Direct
+

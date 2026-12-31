@@ -1,0 +1,50 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+Irreducible.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X.{u_1} {k : Type u_1} [Field k] [Finite k] {f : k[X]}
+  (hi : Irreducible f) {n : ℕ} : f.natDegree ∣ n ↔ f ∣ X ^ Nat.card k ^ n - X
+Polynomial.irreducible_of_degree_le_three_of_not_isRoot.{u_1} {K : Type u_1} [Field K] {p : K[X]}
+  (hdeg : p.natDegree ∈ Finset.Icc 1 3) (hnot : ∀ (x : K), ¬p.IsRoot x) : Irreducible p
+Polynomial.Splits.of_dvd.{u_1} {R : Type u_1} [CommRing R] {f g : R[X]} [IsDomain R] (hg : g.Splits) (hg₀ : g ≠ 0)
+  (hfg : f ∣ g) : f.Splits
+Polynomial.Splits.of_natDegree_le_one.{u_1} {R : Type u_1} [DivisionSemiring R] {f : R[X]} (hf : f.natDegree ≤ 1) :
+  f.Splits
+Polynomial.Splits.map.{u_1, u_2} {R : Type u_1} [Semiring R] {f : R[X]} (hf : f.Splits) {S : Type u_2} [Semiring S]
+  (i : R →+* S) : (map i f).Splits
+Polynomial.splits_iff_card_roots.{u_1} {R : Type u_1} [CommRing R] {f : R[X]} [IsDomain R] :
+  f.Splits ↔ f.roots.card = f.natDegree
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:18:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.splits_iff_card_roots'`
+Polynomial.nodup_roots.{u} {R : Type u} [CommRing R] [IsDomain R] {p : R[X]} (hsep : p.Separable) : p.roots.Nodup
+FiniteField.splits_X_pow_card_sub_X.{u_1} (p : ℕ) [h_prime : Fact (Nat.Prime p)] {K : Type u_1} [Field K] [Fintype K]
+  [Algebra (ZMod p) K] : (map (algebraMap (ZMod p) K) (X ^ Fintype.card K - X)).Splits
+minpoly.eq_of_irreducible_of_monic.{u_1, u_2} {A : Type u_1} {B : Type u_2} [Field A] [Ring B] [Algebra A B] {x : B}
+  [Nontrivial B] {p : A[X]} (hp1 : Irreducible p) (hp2 : (aeval x) p = 0) (hp3 : p.Monic) : p = minpoly A x
+minpoly.dvd.{u_1, u_2} (A : Type u_1) {B : Type u_2} [Field A] [Ring B] [Algebra A B] (x : B) {p : A[X]}
+  (hp : (aeval x) p = 0) : minpoly A x ∣ p
+FiniteField.pow_card.{u_1} {K : Type u_1} [GroupWithZero K] [Fintype K] (a : K) : a ^ Fintype.card K = a
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:24:7: error(lean.unknownIdentifier): Unknown identifier `FiniteField.pow_natCard`
+Polynomial.monic_X_pow_sub.{u} {R : Type u} [Ring R] {p : R[X]} {n : ℕ} (H : p.degree < ↑n) : (X ^ n - p).Monic
+Polynomial.monic_of_natDegree_le_of_coeff_eq_one.{u} {R : Type u} [Semiring R] {p : R[X]} (n : ℕ) (pn : p.natDegree ≤ n)
+  (p1 : p.coeff n = 1) : p.Monic
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:27:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.Splits.of_natDegree_le_two`
+CharP.cast_eq_zero.{u_1} (R : Type u_1) [AddMonoidWithOne R] (p : ℕ) [CharP R p] : ↑p = 0
+Finset.one_lt_card.{u_1} {α : Type u_1} {s : Finset α} : 1 < s.card ↔ ∃ a ∈ s, ∃ b ∈ s, a ≠ b
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:30:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.splits_of_degree_eq_two`
+Polynomial.splits_iff_exists_multiset.{u_1} {R : Type u_1} [CommRing R] {f : R[X]} :
+  f.Splits ↔ ∃ m, f = C f.leadingCoeff * (Multiset.map (fun x => X - C x) m).prod
+Polynomial.splits_iff_card_roots.{u_1} {R : Type u_1} [CommRing R] {f : R[X]} [IsDomain R] :
+  f.Splits ↔ f.roots.card = f.natDegree
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:33:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.splits_of_degree_le_one`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:34:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.splits_of_natDegree_eq_two`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:35:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.splits_of_degree_eq_two_of_isRoot`
+Polynomial.natDegree_map.{u, v} {R : Type u} {S : Type v} [Ring R] [IsSimpleRing R] [Semiring S] [Nontrivial S]
+  {p : R[X]} (f : R →+* S) : (map f p).natDegree = p.natDegree
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:37:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.splits_of_degree_eq_one`
+C:\Users\nucky\ERH-Local\work\orb-lean31\RootSquare31\RootSquare31.lean:38:7: error(lean.unknownIdentifier): Unknown constant `Polynomial.roots_card_le`
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:61
+Line |
+  61 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

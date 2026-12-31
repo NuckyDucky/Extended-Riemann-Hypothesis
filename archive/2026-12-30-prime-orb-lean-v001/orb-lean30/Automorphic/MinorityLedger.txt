@@ -1,0 +1,10 @@
+if (Test-Path "$base/AcceptedMinority.txt") {
+  function Get-MinorityLine ([string]$name) {
+    $found=@(Select-String -Path "$base/Minority.lean" -Pattern "^theorem $name ")
+    if ($found.Count -ne 1) {throw "$name missing or duplicated"}
+    return $found[0].LineNumber
+  }
+  Set-LabelEvidence 'basis' 'Exact' "Minority:$(Get-MinorityLine basis) OrbRows.basis for every positive length and every selection of one word per minority count. Actual complex matrices with c+d=cd=zu=1. Lines $(Get-MinorityLine expansion), $(Get-MinorityLine rows), $(Get-MinorityLine pairedRead) give the integral polynomial. Lines $(Get-MinorityLine atOriginVal) and $(Get-MinorityLine normalize) divide the balanced row. Lines $(Get-MinorityLine in_span) and $(Get-MinorityLine independent) handle parity and rational independence."
+  Set-LabelEvidence 'white' 'Exact' "Minority:$(Get-MinorityLine parseval) OrbWhite.parseval and :$(Get-MinorityLine cancel) cancel, :$(Get-MinorityLine white) white. Arbitrary finite complex polynomial, no normalization required. :$(Get-MinorityLine bounds) proves the 1/3 and 3 weight bounds."
+  Set-LabelEvidence 'towercrit' 'Partial' "Cylinder:63 vanishes, :83 criterion and :195 tower_criterion under TowerEstimates. Minority:$(Get-MinorityLine tower) OrbTowerRate.tower supplies the sharp log H(B) limit with a common summable H(B) envelope and fixed positive displacement rates. Need the actual analytic estimates from the paper's inputs."
+}

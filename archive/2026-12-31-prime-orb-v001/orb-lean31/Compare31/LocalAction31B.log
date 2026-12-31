@@ -1,0 +1,139 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Inertia31.local_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.frob_inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.roots_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.orbit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.canonical_inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.fixed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Inertia31.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:314:61: error: Tactic `decide` failed to reduce
+  @decide (∀ (g h : G), B (g * h) = -(B g * B h)) Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:318:34: error: Tactic `decide` failed to reduce
+  @decide (B 1 = -1) (Classical.decEq M (B 1) (-1))
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:323:31: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (g : G), fixed g = 0 → (B g = J ∨ B g = 1 - J) ∧ B g ^ 2 - B g + 1 = 0 ∧ B g ^ 3 = -1 ∧ μ g = 1 ∧ turn g = 3)
+    Fintype.decidableForallFintype
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:327:63: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (x y : Fin 3),
+      x ≠ y →
+        let g := Equiv.swap x y;
+        B g ^ 2 = 1 ∧ trace (B g) = 0 ∧ μ g = 0 ∧ turn g = 0)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3),
+        x ≠ y →
+          let g := Equiv.swap x y;
+          B g ^ 2 = 1 ∧ trace (B g) = 0 ∧ μ g = 0 ∧ turn g = 0)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:339:60: error: Tactic `decide` failed to reduce
+  @decide (J ^ 2 - J + 1 = 0 ∧ J ^ 3 = -1 ∧ J ^ 6 = 1) instDecidableAnd
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:346:54: error: Tactic `decide` failed to reduce
+  @decide
+    (∀ (x y : Fin 3),
+      x ≠ y →
+        let A := signedInertia (Equiv.swap x y);
+        A ^ 2 = -A ∧ trace A = -1 ∧ 2 - trace (A ^ 2) = 1)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3),
+        x ≠ y →
+          let A := signedInertia (Equiv.swap x y);
+          A ^ 2 = -A ∧ trace A = -1 ∧ 2 - trace (A ^ 2) = 1)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:362:2: error: Tactic `decide` failed to reduce
+  @decide (∀ (x y : Fin 3), x ≠ y → ∃ i, signedInertia (Equiv.swap x y) = col i * cov i ∧ -cov i * col i = 1)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3), x ≠ y → ∃ i, signedInertia (Equiv.swap x y) = col i * cov i ∧ -cov i * col i = 1)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+C:\Users\nucky\ERH-Local\work\orb-lean31\Compare31\LocalAction31.lean:393:71: error: Tactic `decide` failed to reduce
+  @decide (∀ (x y : Fin 3), x ≠ y → ∀ (g : G), signedInertia (Equiv.swap x y) ≠ map (B g) fun z => ↑z)
+    (Nat.decidableForallFin fun x =>
+      ∀ (y : Fin 3), x ≠ y → ∀ (g : G), signedInertia (Equiv.swap x y) ≠ map (B g) fun z => ↑z)
+to `true` or `false`.
+
+Reduction got stuck at
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+'PrimeOrb.SignedPlane31.plane_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.group_rule' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.identity' depends on axioms: [propext, sorryAx, Quot.sound]
+'PrimeOrb.SignedPlane31.cycle' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.swap_table' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.reflection' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.J_cube' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.inertia_table' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.inertia' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.factor' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.rank_one_inertia' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.distinct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.inertia_projection' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.SignedPlane31.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.energy_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.trace_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.norm_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.cases3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.sum3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.swap_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.inertia' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.matrices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.square_projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Projection31.flat_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.swap_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.readings' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.LocalAction31.actual' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

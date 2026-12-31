@@ -1,0 +1,124 @@
+\section{A common harmonic for signed weights}\label{qframe}
+
+For arbitrary real weights three unknowns already give a nonzero
+kernel for two real coordinates. I now allow the frequency to be
+chosen after receiving the weights. I keep that frequency the same
+for all the labelled sums.
+
+\begin{theorem}\OrbHeading\label{qfejer}\ignorespaces
+In each of finitely many lists let
+$0\le\theta_0<\cdots<\theta_{n-1}\le\pi/2$ and assume that for
+some $\Delta>0$ belonging to that list,
+\[
+ \theta_j-\theta_i\ge(j-i)\Delta\quad(j\ge i),\qquad
+ \theta_j+\theta_i\ge(i+j+1)\Delta .
+\]
+For the list $e$ write $S_e(l)=\sum_i b_{ei}\sin(l\theta_{ei})$
+with $b_{ei}\in\R$. If the integer $L\ge2$ satisfies
+$L\Delta\ge4\pi$ on every list, then for some $1\le l<L$,
+\begin{equation}\label{qfejervalue}
+ \sum_e S_e(l)^2\ \ge\ \frac{3L}{8(L-1)}\sum_e\sum_i b_{ei}^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For one list put
+\[
+ D_L(t)=\sum_{0\le p,q<L}\cos((p-q)t)
+       =\left|\sum_{p=0}^{L-1}e^{ipt}\right|^2 .
+\]
+Here $D_L(0)=L^2$ and $D_L(t)\le\pi^2/t^2$ for $0<|t|\le\pi$,
+by the sine chord. Twice the sum of $S(p-q)^2$ is
+\[
+ \sum_{i,j}b_i b_j\{D_L(\theta_i-\theta_j)-D_L(\theta_i+\theta_j)\}.
+\]
+Remove the diagonal of the first term. The sum of the absolute
+bounds in each remaining row, after taking out $\pi^2/\Delta^2$,
+is at most
+\[
+ \sum_{j\ne i}\frac1{(i-j)^2}+\sum_{j\ge0}\frac1{(i+j+1)^2}
+ \le 2\sum_{k\ge1}k^{-2}\le4 .
+\]
+Indeed the second sum fills the missing negative indices in the
+first. Symmetry and $2|b_i b_j|\le b_i^2+b_j^2$ give
+\[
+ \left|2\sum_{0\le p,q<L}S(p-q)^2-L^2\sum_i b_i^2\right|
+      \le \frac{4\pi^2}{\Delta^2}\sum_i b_i^2 .
+\]
+Consequently the sum of squares is at least
+$3L^2\sum_i b_i^2/8$. Add over the lists first. The $L$ diagonal
+pairs are zero and the squared sums are even in $p-q$. Taking
+the largest value among the remaining $L(L-1)$ pairs proves
+\eqref{qfejervalue}.
+\end{proof}
+
+\subsection{Application to the measured products}
+
+Take the first $n\ge1$ roots, $\delta=b-a>0$, $R_n=\pi n+1$,
+$2\delta\log R_n\le\pi/2$ and
+$\Delta=\delta(\pi-2)/R_n$. The estimates in \Lem{qgeometry}
+give
+\[
+ |u_j|-|u_i|\ge(j-i)(\pi/2-1)\quad(j>i),\qquad
+ |u_i|-1\ge(i+1/2)(\pi/2-1).
+\]
+Use $\log y-\log x\ge(y-x)/R_n$ for $0<x\le y\le R_n$.
+Thus the two spacing conditions hold for
+$\theta_i=2\delta\log|u_i|$. In each normalized observation raise
+the two complex factors separately to the $l$th power before
+putting them on their respective axes. The limiting signed difference
+is $\sin(l\theta_i)$.
+
+For fixed $n,L$ the sum of the squared errors in these differences
+over $i<n$ is eventually at most $1/100$ simultaneously for $l<L$,
+by \Th{qgrid}. For any real weights $p_i$ choose $l$ by
+\Th{qfejer}. Cauchy's inequality gives
+\[
+ |A_l-B_l|\ge(\sqrt{3/8}-1/10)
+                \left(\sum_{i<n}p_i^2\right)^{1/2}.
+\]
+Thus at every sufficiently large height, for every real weight
+list, some $1\le l<L$ satisfies
+$A_l^2+B_l^2\ge\sum_{i<n}p_i^2/8$. The
+\mixlink{Quartets31.lean}{measured version} has exactly this
+order of quantifiers. Powers of the individual factors must be
+available before addition.
+
+\subsection{Recovery at known sites without the zeroth moment}
+
+There is a different economy if the sites are known and both
+real coordinates are measured at every frequency.
+
+\begin{theorem}\OrbHeading\label{qhalf}\ignorespaces
+Let $z_i=e^{it_i}$ be distinct known points with $|t_i|\le\pi/3$.
+If there are at most $2d$ points, the first $d$ complex moments
+$m_l=\sum_i p_i z_i^l$, $1\le l\le d$, determine all real
+weights $p_i$, including their sum.
+\end{theorem}
+\begin{proof}
+The empty case is immediate. Pad the list to length $2d$ by
+repetition of a point and write $P(X)=\prod_{i=1}^{2d}(X-z_i)$,
+with coefficients $P_j$. For the middle coefficient one has
+\[
+ (-1)^d e^{-i\sum t_i/2}P_d=
+ \frac{2^d}{d!}\sum_{\mathcal M}
+     \prod_{\{i,j\}\in\mathcal M}\cos((t_i-t_j)/2),
+\]
+where $\mathcal M$ runs over perfect matchings of the labelled
+indices. Indeed, in expanding $\prod_{\{i,j\}}(z_i+z_j)$ each
+choice of $d$ indices occurs $d!$ times over the matchings, by
+pairing the chosen indices bijectively to their complement.
+Each cosine is at least $1/2$. Hence
+$|P_d|\ge\binom{2d}d/2^d>0$. Now $m_{-l}=\overline{m_l}$ and
+\[
+                \sum_{j=0}^{2d}P_jm_{j-d}=0 .
+\]
+This determines $m_0$. For the original distinct points take as
+many consecutive known moments as there are points. The matrix is
+Vandermonde times an invertible diagonal. This proves uniqueness
+and supplies the weights.
+\end{proof}
+The multiplier for a common absolute error in the positive moments
+when recovering $m_0$ is at most
+$2\sum_{l=1}^d|P_{d+l}|/|P_d|$, by the symmetry of the coefficients
+in modulus. Close points can still make the final inversion sensitive.

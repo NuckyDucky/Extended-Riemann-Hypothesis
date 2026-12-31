@@ -1,0 +1,177 @@
+namespace PrimeOrb.Trim30
+open MeasureTheory Real Finset
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open PrimeOrb.TurnMean
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open scoped Classical
+set_option maxRecDepth 7600
+set_option maxHeartbeats 1500000
+
+theorem read_bounds (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) {A B : Set ℝ}
+    (mA : MeasurableSet A) (mB : MeasurableSet B)
+    (a : volume A ≠ ⊤) :
+    0 ≤ (∫ x in A, readMass P turn d B x) ∧
+    (∫ x in A, readMass P turn d B x) ≤ (∑ p ∈ P, turn p)*volume.real A := by
+  constructor
+  · exact setIntegral_nonneg mA (fun x _ => by
+      rw [read_eq]
+      exact sum_nonneg fun p _ => positive_turn p)
+  · have cap := setIntegral_mono_on (read_int P turn d a mB)
+      (integrableOn_const (C := ∑ p ∈ P, turn p) a) mA (by
+        intro x _
+        rw [read_eq]
+        exact sum_le_sum_of_subset_of_nonneg (filter_subset ..) (fun p _ _ => positive_turn p))
+    rw [setIntegral_const,smul_eq_mul,mul_comm] at cap
+    exact cap
+
+/-- Simultaneous control by window width and removed logarithmic length. -/
+theorem lost (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) (L C : Band)
+    (sub : C.carrier ⊆ L.carrier) {l r t : ℝ} (lr : l ≤ r)
+    (loss : L.logLength - C.logLength ≤ t) :
+    let F := fun T : Band => ∫ x in Set.Ioc l r, readMass P turn d (logs T) x
+    0 ≤ F L - F C ∧ F L - F C ≤ (∑ p ∈ P, turn p)*min (r-l) t := by
+  intro F
+  let A := Set.Ioc l r
+  have fa : volume A ≠ ⊤ := by unfold A; simp
+  have ma : MeasurableSet A := measurableSet_Ioc
+  have pos : 0 ≤ ∑ p ∈ P, turn p := sum_nonneg fun p _ => positive_turn p
+  have f0 : 0 ≤ F C := (read_bounds P d ma (logs_measurable C) fa).1
+  have f1 : F L ≤ (∑ p ∈ P, turn p)*volume.real (Set.Ioc l r) :=
+    (read_bounds P d ma (logs_measurable L) fa).2
+  rw [Real.volume_real_Ioc_of_le lr] at f1
+  have ss : logs C ⊆ logs L := fun _ h => sub h
+  have eq : F L - F C =
+      ∫ v in logs L \ logs C, readMass P turn (fun p => -d p) A v := by
+    unfold F
+    rw [Peak.swap P turn d ma (logs_measurable L) fa (finite_logs L),
+        Peak.swap P turn d ma (logs_measurable C) fa (finite_logs C),
+        setIntegral_sdiff (logs_measurable C) (read_int _ _ _ (finite_logs L) ma) ss]
+  have ff := measure_ne_top_of_subset (Set.sdiff_subset : logs L \ logs C ⊆ logs L) (finite_logs L)
+  have h := read_bounds P (fun p => -d p) ((logs_measurable L).diff (logs_measurable C)) ma ff
+  rw [← eq,measureReal_sdiff ss (logs_measurable C) (finite_logs L),real_logs,real_logs] at h
+  rw [mul_min_of_nonneg _ _ pos]
+  exact ⟨h.1,le_min (by linarith only [f0,f1]) (h.2.trans (mul_le_mul_of_nonneg_left loss pos))⟩
+/-- One regular core works for all finite prime lists, all address shifts, and
+all windows. Specialize to Z₀ ≤ p ≤ Z₁ and d(p) = log p − log X₀. -/
+theorem core_trim {b m q : ℕ} (hb : 0 < (b:ℝ)) (hm : 0 < (m:ℝ))
+    (L : Band) (fund : L.Fundamental q)
+    (dom : L.carrier ⊆ Set.Icc (1/(b:ℝ)) b) (count : L.card ≤ m^100)
+    (loss : 4*(b:ℝ)*L.card/(m:ℝ)^100 ≤ 1/(m:ℝ)^3) :
+    ∃ C : Band, RegularL b m q L C ∧
+    ∀ (P : Finset Nat.Primes) (d : Nat.Primes → ℝ) (l r : ℝ), l ≤ r →
+      let F := fun T : Band => ∫ x in Set.Ioc l r, readMass P turn d (logs T) x
+      0 ≤ F L - F C ∧ F L - F C ≤
+        (∑ p ∈ P, turn p)*min (r-l) (4*(b:ℝ)*L.card/(m:ℝ)^100) := by
+  obtain ⟨C,hC,cost⟩ := regular hb hm L fund dom count loss
+  exact ⟨C,hC,fun P d _ _ lr => lost P d L C hC.core_subset lr cost⟩
+#print axioms read_bounds
+#print axioms lost
+#print axioms core_trim
+end PrimeOrb.Trim30
+namespace PrimeOrb.Trim30
+open Real Finset MeasureTheory
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open PrimeOrb.TurnMean
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open scoped Classical
+set_option maxRecDepth 7600
+set_option maxHeartbeats 1400000
+
+def visible (b X : ℝ) :=
+  (upTo (log X + 2*log b)).filter fun p => log X - 2*log b ≤ loc p
+
+theorem actual {b : ℝ} (bp : 0 < b) (X : ℝ) (B : Band)
+    (dom : B.carrier ⊆ Set.Icc (1/b) b) {v : ℝ} (lo : -log b ≤ v) (hi : v ≤ log b) :
+    readMass (visible b X) turn (fun p => loc p-log X) (logs B) v =
+      B.weight (exp (v-log X)) turn := by
+  rw [← read_forward dom turn (show -log b-log X ≤ v-log X by linarith),read_eq,read_eq]
+  apply Finset.sum_congr _ (fun _ _ => rfl)
+  ext p
+  simp only [visible,Finset.mem_filter,mem_upTo]
+  rw [show v+(loc p-log X) = v-log X+loc p by ring]
+  constructor
+  · rintro ⟨⟨a,_⟩,h⟩
+    exact ⟨by linarith only [a],h⟩
+  · rintro ⟨a,h⟩
+    have low := (dom (show exp (v-log X+loc p) ∈ B.carrier from h)).1
+    rw [one_div,← exp_log bp,← exp_neg] at low
+    have le := exp_le_exp.mp low
+    exact ⟨⟨by linarith only [a],by linarith only [le,hi]⟩,h⟩
+
+theorem all_windows {b m q : ℕ} (hb : 0 < (b:ℝ)) (hm : 0 < (m:ℝ))
+    (L : Band) (fund : L.Fundamental q)
+    (dom : L.carrier ⊆ Set.Icc (1/(b:ℝ)) b) (count : L.card ≤ m^100)
+    (loss : 4*(b:ℝ)*L.card/(m:ℝ)^100 ≤ 1/(m:ℝ)^3) :
+    ∃ C : Band, RegularL b m q L C ∧
+    ∀ (X l r : ℝ), -log b ≤ l → l ≤ r → r ≤ log b →
+      let F := fun T : Band => ∫ x in Set.Ioc l r, T.weight (exp (x-log X)) turn
+      0 ≤ F L - F C ∧ F L - F C ≤
+        (∑ p ∈ visible b X, turn p)*min (r-l) (4*(b:ℝ)*L.card/(m:ℝ)^100) := by
+  obtain ⟨C,hC,all⟩ := core_trim hb hm L fund dom count loss
+  refine ⟨C,hC,?_⟩
+  intro X l r ll lr rr F
+  have eq (T : Band) (sub : T.carrier ⊆ Set.Icc (1/(b:ℝ)) b) :
+      (∫ x in Set.Ioc l r,
+        readMass (visible b X) turn (fun p => loc p-log X) (logs T) x) = F T :=
+    setIntegral_congr_fun measurableSet_Ioc (fun _ hx =>
+      actual hb X T sub (ll.trans hx.1.le) (hx.2.trans rr))
+  have h := all (visible b X) (fun p => loc p-log X) l r lr
+  dsimp only at h
+  rw [eq L dom,eq C (hC.core_subset.trans dom)] at h
+  exact h
+#print axioms actual
+#print axioms all_windows
+end PrimeOrb.Trim30
+namespace PrimeOrb.Trim30
+open Real Finset MeasureTheory
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open PrimeOrb.TurnMean
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open scoped Classical
+set_option maxRecDepth 7600
+set_option maxHeartbeats 1500000
+
+def score (X l r : ℝ) (B : Band) := ∫ x in Set.Ioc l r, B.weight (exp (x-log X)) turn
+
+theorem score_mono {b : ℝ} (hb : 0 < b) (X l r : ℝ)
+    (ll : -log b ≤ l) (lr : l ≤ r) (rr : r ≤ log b)
+    (L C : Band) (dom : L.carrier ⊆ Set.Icc (1/b) b) (sub : C.carrier ⊆ L.carrier) :
+    score X l r C ≤ score X l r L := by
+  have eq (T : Band) (h : T.carrier ⊆ Set.Icc (1/b) b) :
+      (∫ x in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p-log X) (logs T) x) =
+        score X l r T :=
+    setIntegral_congr_fun measurableSet_Ioc (fun _ hx =>
+      actual hb X T h (ll.trans hx.1.le) (hx.2.trans rr))
+  have e := (lost (visible b X) (fun p => loc p-log X) L C sub lr
+    (le_refl (L.logLength - C.logLength))).1
+  rw [eq L dom,eq C (sub.trans dom)] at e
+  exact sub_nonneg.mp e
+
+/-- Exact supremum comparison in (trimineq) given the untrimmed optimizer.
+N is any certified upper bound on the number of intervals in that optimizer. -/
+theorem trimineq {b m q N : ℕ} (hb : 0 < (b:ℝ)) (hm : 0 < (m:ℝ))
+    (X l r : ℝ) (ll : -log b ≤ l) (lr : l ≤ r) (rr : r ≤ log b)
+    (L : Band) (fund : L.Fundamental q)
+    (dom : L.carrier ⊆ Set.Icc (1/(b:ℝ)) b) (cnt : L.card ≤ N) (count : N ≤ m^100)
+    (loss : 4*(b:ℝ)*N/(m:ℝ)^100 ≤ 1/(m:ℝ)^3)
+    (best : ∀ T : Band, T.Fundamental q → T.carrier ⊆ Set.Icc (1/(b:ℝ)) b →
+      score X l r T ≤ score X l r L) :
+    let F := {z : ℝ | ∃ A C : Band, RegularL b m q A C ∧ z = score X l r C}
+    0 ≤ score X l r L - sSup F ∧ score X l r L - sSup F ≤
+      (∑ p ∈ visible b X, turn p) * min (r-l) (4*(b:ℝ)*N/(m:ℝ)^100) := by
+  intro F
+  have small : 4*(b:ℝ)*L.card/(m:ℝ)^100 ≤ 4*(b:ℝ)*N/(m:ℝ)^100 := by gcongr
+  obtain ⟨C,hC,all⟩ := all_windows hb hm L fund dom (cnt.trans count) (small.trans loss)
+  have mem : score X l r C ∈ F := ⟨L,C,hC,rfl⟩
+  have upper : ∀ z ∈ F, z ≤ score X l r L := by
+    rintro _ ⟨A,T,h,rfl⟩
+    exact (score_mono hb X l r ll lr rr A T h.subset h.core_subset).trans
+      (best A h.fundamental h.subset)
+  have sup := le_csSup (show BddAbove F from ⟨_,upper⟩) mem
+  refine ⟨sub_nonneg.mpr (csSup_le ⟨_,mem⟩ upper),?_⟩
+  exact (sub_le_sub_left sup _).trans ((all X l r ll lr rr).2.trans
+    (mul_le_mul_of_nonneg_left (min_le_min le_rfl small)
+      (sum_nonneg fun p _ => positive_turn p)))
+#print axioms score_mono
+#print axioms trimineq
+end PrimeOrb.Trim30

@@ -1,0 +1,37 @@
+namespace OrbTheta30
+open Set Filter Topology
+noncomputable section
+
+/-- Node enclosures alone for the eight finite integer tables. -/
+structure Nodes : Prop where
+  fa : Quad.Close Quad.gridFA (Quad.panels 287133975 3)
+  da : Quad.Close Quad.gridDA (Quad.panels 287133975 0)
+  fb : Quad.Close Quad.gridFB (Quad.panels 287133995 3)
+  db : Quad.Close Quad.gridDB (Quad.panels 287133995 0)
+  f2 : Quad.Close Quad.gridFTwo (Quad.panels 574267970 3)
+  d2 : Quad.Close Quad.gridDTwo (Quad.panels 574267970 0)
+  f3 : Quad.Close Quad.gridFThree (Quad.panels 861401955 3)
+  d3 : Quad.Close Quad.gridDThree (Quad.panels 861401955 0)
+
+theorem Nodes.checked (h : Nodes) : Input (sampleReading 3) (sampleReading 0) :=
+  Quad.to_input (sample_motion (by norm_num)) (sample_motion (by norm_num))
+    (Quad.accurate (by norm_num) h.fa) (Quad.accurate (by norm_num) h.da)
+    (Quad.accurate (by norm_num) h.fb) (Quad.accurate (by norm_num) h.db)
+    (Quad.accurate (by norm_num) h.f2) (Quad.accurate (by norm_num) h.d2)
+    (Quad.accurate (by norm_num) h.f3) (Quad.accurate (by norm_num) h.d3)
+
+/-- For these explicit functions no analytic identity, local sign or zero
+hypothesis enters. Only the eight finite transcendental enclosures remain. -/
+theorem analytic_pole (h : Nodes) :
+    (∃ t ∈ Ioo left right, analyticRow 3 (axis t) = 0 ∧ analyticRow 0 (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt (analyticRow 3) (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t), logDeriv (analyticRow 0) w - logDeriv (analyticRow 3) w =
+          -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, analyticRow 3 (axis t) ≠ 0 ∧ analyticRow 0 (axis t) ≠ 0) :=
+  theta_transfer (analytic_reading 3) (analytic_reading 0) h.checked
+
+#print axioms Nodes.checked
+#print axioms analytic_pole
+end
+end OrbTheta30

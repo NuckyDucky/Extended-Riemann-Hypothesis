@@ -1,0 +1,1066 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'Orb30.Weighted.rational_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.sign_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.sign_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.coefficient_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.endpoint_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.read_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.int_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.isolated_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.change_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:518:29: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≤ -1
+  e ≤ 3
+  d ≤ 3
+  c ≥ 43
+  c - f ≤ 0
+where
+ c := ↑p
+ d := |a|
+ e := |b|
+ f := |9 * a - 5 * b|
+ g := a
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:519:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≤ -1
+  e ≤ 3
+  d ≤ 3
+  c ≥ 43
+where
+ c := ↑p
+ d := |a|
+ e := |b|
+ f := Lean.Omega.bmod_div_term 6 [0, 0, 0, 0, 0, 9, -5]
+  (Lean.Omega.Coeffs.ofList [↑p, |a|, |b|, ((9 - 27 * ↑p) * a + (9 * ↑p - 5) * b) % ↑p ^ 2, (9 * a - 5 * b) % ↑p, a, b])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e + 4*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 5, 12, 0, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 3,
+      Lean.Omega.bmod_div_term 4 [0, 0, 9, -5, -3] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 3]),
+      (-(72 * a) + 22 * b) / 9,
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 26, 54, 3]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 3,
+            Lean.Omega.bmod_div_term 4 [0, 0, 9, -5, -3]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 3]),
+            (-(72 * a) + 22 * b) / 9])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 3, 0, 2, -5]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 3,
+      Lean.Omega.bmod_div_term 4 [0, 0, 9, -5, -3] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 3]),
+      (-(72 * a) + 22 * b) / 9,
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 26, 54, 3]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 3,
+            Lean.Omega.bmod_div_term 4 [0, 0, 9, -5, -3]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 3]),
+            (-(72 * a) + 22 * b) / 9]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 5, 12, 0, 3]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 3,
+            Lean.Omega.bmod_div_term 4 [0, 0, 9, -5, -3]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 3]),
+            (-(72 * a) + 22 * b) / 9,
+            Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 26, 54, 3]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 3,
+                  Lean.Omega.bmod_div_term 4 [0, 0, 9, -5, -3]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 3]),
+                  (-(72 * a) + 22 * b) / 9])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e + 2*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 3, 9, 0, 5]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 5,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -5] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 5]),
+      (-(126 * a) + 40 * b) / 25,
+      Lean.Omega.bmod_div_term 6 [0, 0, 0, 0, 8, 54, 5]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 5,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -5]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 5]),
+            (-(126 * a) + 40 * b) / 25])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 3, 0, 2, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 5,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -5] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 5]),
+      (-(126 * a) + 40 * b) / 25,
+      Lean.Omega.bmod_div_term 6 [0, 0, 0, 0, 8, 54, 5]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 5,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -5]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 5]),
+            (-(126 * a) + 40 * b) / 25]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 3, 9, 0, 5]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 5,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -5]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 5]),
+            (-(126 * a) + 40 * b) / 25,
+            Lean.Omega.bmod_div_term 6 [0, 0, 0, 0, 8, 54, 5]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 5,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -5]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 5]),
+                  (-(126 * a) + 40 * b) / 25])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  49*e + 6*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -6] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 6])
+ f := (-(153 * a) + 49 * b) / 36
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  11*e - 14*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -7] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 7])
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 3, -5, 0, 7]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 7,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -7] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 7]),
+      (-(180 * a) + 58 * b) / 49,
+      Lean.Omega.bmod_div_term 8 [0, 0, 0, 0, 10, -54, -7]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 7,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -7]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 7]),
+            (-(180 * a) + 58 * b) / 49])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e + 24*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -8] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 8])
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 0, 0, 4, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 8,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -8] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 8]),
+      (-(207 * a) + 67 * b) / 64,
+      Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 19, -54, -8]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 8,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -8]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 8]),
+            (-(207 * a) + 67 * b) / 64]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 6, 3, 19]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 8,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -8]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 8]),
+            (-(207 * a) + 67 * b) / 64,
+            Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 19, -54, -8]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 8,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -8]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 8]),
+                  (-(207 * a) + 67 * b) / 64])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  31*e - 36*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -9] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 9])
+ f := Lean.Omega.bmod_div_term 10 [0, 0, 0, 0, 28, -54, -9]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 9,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -9] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 9]),
+      (-(234 * a) + 76 * b) / 81])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  4*e - 3*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 17, 54, 10]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 10,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -10] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 10]),
+      (-(261 * a) + 85 * b) / 100])
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 3, 0, 0, -10, 4]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 10,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -10] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 10]),
+      (-(261 * a) + 85 * b) / 100,
+      Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 17, 54, 10]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 10,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -10]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 10]),
+            (-(261 * a) + 85 * b) / 100]),
+      Lean.Omega.bmod_div_term 5 [0, 0, 0, 0, 23, 0, 4, -54]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 10,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -10]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 10]),
+            (-(261 * a) + 85 * b) / 100,
+            Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 17, 54, 10]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 10,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -10]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 10]),
+                  (-(261 * a) + 85 * b) / 100])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  9*e - 11*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -11] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 11])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 0, 2, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 11,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -11] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 11]),
+      (-(288 * a) + 94 * b) / 121,
+      Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 11]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 11,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -11]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 11]),
+            (-(288 * a) + 94 * b) / 121]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 6, 3, 8]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 11,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -11]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 11]),
+            (-(288 * a) + 94 * b) / 121,
+            Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 11]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 11,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -11]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 11]),
+                  (-(288 * a) + 94 * b) / 121])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  103*e + 24*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -12] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 12])
+ f := (-(315 * a) + 103 * b) / 144
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  37*e - 18*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -13]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 13,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -13] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 13]),
+      (-(342 * a) + 112 * b) / 169])
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 4, 3, -10]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 13,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -13] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 13]),
+      (-(342 * a) + 112 * b) / 169,
+      Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -13]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 13,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -13]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 13]),
+            (-(342 * a) + 112 * b) / 169])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  2*e + 5*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 2, 9, 0, -15]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 15,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -15] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 15]),
+      (-(396 * a) + 130 * b) / 225,
+      Lean.Omega.bmod_div_term 16 [0, 0, 0, 0, 28, -54, -15]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 15,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -15]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 15]),
+            (-(396 * a) + 130 * b) / 225])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 3, 0, -5, 2]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 15,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -15] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 15]),
+      (-(396 * a) + 130 * b) / 225,
+      Lean.Omega.bmod_div_term 16 [0, 0, 0, 0, 28, -54, -15]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 15,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -15]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 15]),
+            (-(396 * a) + 130 * b) / 225]),
+      Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 2, 9, 0, -15]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 15,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -15]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 15]),
+            (-(396 * a) + 130 * b) / 225,
+            Lean.Omega.bmod_div_term 16 [0, 0, 0, 0, 28, -54, -15]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 15,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -15]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 15]),
+                  (-(396 * a) + 130 * b) / 225])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  11*e + 16*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -16] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 16])
+ f := Lean.Omega.bmod_div_term 17 [0, 0, 0, 0, 17, 54, 16]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 16,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -16] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 16]),
+      (-(423 * a) + 139 * b) / 256])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  7*e + 34*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -17] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 17])
+ f := Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 17]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 17,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -17] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 17]),
+      (-(450 * a) + 148 * b) / 289])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  157*e + 54*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -18] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 18])
+ f := (-(477 * a) + 157 * b) / 324
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  47*e - 76*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -19] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 19])
+ f := Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -19]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 19,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -19] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 19]),
+      (-(504 * a) + 166 * b) / 361])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e + 4*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -20] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 20])
+ f := Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -20]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 20,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -20] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 20]),
+      (-(531 * a) + 175 * b) / 400])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  18*e - 37*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 22 [0, 0, 0, 0, 28, -54, -21]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+      (-(558 * a) + 184 * b) / 441])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 0, 0, 2, -5]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+      (-(558 * a) + 184 * b) / 441,
+      Lean.Omega.bmod_div_term 22 [0, 0, 0, 0, 28, -54, -21]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+            (-(558 * a) + 184 * b) / 441]),
+      Lean.Omega.bmod_div_term 8 [0, 0, 0, 0, 7, -12, 0, 21]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+            (-(558 * a) + 184 * b) / 441,
+            Lean.Omega.bmod_div_term 22 [0, 0, 0, 0, 28, -54, -21]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+                  (-(558 * a) + 184 * b) / 441])]),
+      Lean.Omega.bmod_div_term 6 [0, 0, 0, 0, 0, 5, 0, 0, -7]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+            (-(558 * a) + 184 * b) / 441,
+            Lean.Omega.bmod_div_term 22 [0, 0, 0, 0, 28, -54, -21]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+                  (-(558 * a) + 184 * b) / 441]),
+            Lean.Omega.bmod_div_term 8 [0, 0, 0, 0, 7, -12, 0, 21]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+                  (-(558 * a) + 184 * b) / 441,
+                  Lean.Omega.bmod_div_term 22 [0, 0, 0, 0, 28, -54, -21]
+                    (Lean.Omega.Coeffs.ofList
+                      [|a|, |b|, a, b, (9 * a - 5 * b) / 21,
+                        Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -21]
+                          (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 21]),
+                        (-(558 * a) + 184 * b) / 441])])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  48*e + 47*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 5, 17]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 22,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -22] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 22]),
+      (-(585 * a) + 193 * b) / 484,
+      Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 22]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 22,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -22]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 22]),
+            (-(585 * a) + 193 * b) / 484])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 2, 5, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 22,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -22] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 22]),
+      (-(585 * a) + 193 * b) / 484,
+      Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 22]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 22,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -22]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 22]),
+            (-(585 * a) + 193 * b) / 484]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 5, 17]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 22,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -22]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 22]),
+            (-(585 * a) + 193 * b) / 484,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 22]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 22,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -22]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 22]),
+                  (-(585 * a) + 193 * b) / 484])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  77*e + 69*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -23] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 23])
+ f := Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 23]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 23,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -23] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 23]),
+      (-(612 * a) + 202 * b) / 529])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  211*e + 96*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -24] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 24])
+ f := (-(639 * a) + 211 * b) / 576
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  5*e + 12*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -25]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 25,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -25] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 25]),
+      (-(666 * a) + 220 * b) / 625])
+ f := Lean.Omega.bmod_div_term 5 [0, 0, 0, 0, 0, 4, 5, -10]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 25,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -25] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 25]),
+      (-(666 * a) + 220 * b) / 625,
+      Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -25]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 25,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -25]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 25]),
+            (-(666 * a) + 220 * b) / 625])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  69*e + 109*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -26]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 26,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -26] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 26]),
+      (-(693 * a) + 229 * b) / 676])
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, -7, 19]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 26,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -26] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 26]),
+      (-(693 * a) + 229 * b) / 676,
+      Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -26]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 26,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -26]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 26]),
+            (-(693 * a) + 229 * b) / 676])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  5*e + 189*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -27] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 27])
+ f := Lean.Omega.bmod_div_term 28 [0, 0, 0, 0, 28, -54, -27]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 27,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -27] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 27]),
+      (-(720 * a) + 238 * b) / 729])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  34*e - 77*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, -6, 17]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+      (-(747 * a) + 247 * b) / 784,
+      Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 28]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+            (-(747 * a) + 247 * b) / 784])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 0, 2, 0, -3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+      (-(747 * a) + 247 * b) / 784,
+      Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 28]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+            (-(747 * a) + 247 * b) / 784]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, -6, 17]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+            (-(747 * a) + 247 * b) / 784,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 28]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+                  (-(747 * a) + 247 * b) / 784])]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 0, 3, -5, -3]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+            (-(747 * a) + 247 * b) / 784,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 28]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+                  (-(747 * a) + 247 * b) / 784]),
+            Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, -6, 17]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+                  (-(747 * a) + 247 * b) / 784,
+                  Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 28]
+                    (Lean.Omega.Coeffs.ofList
+                      [|a|, |b|, a, b, (9 * a - 5 * b) / 28,
+                        Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -28]
+                          (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 28]),
+                        (-(747 * a) + 247 * b) / 784])])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  67*e + 73*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 29]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 29,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -29] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 29]),
+      (-(774 * a) + 256 * b) / 841])
+ f := Lean.Omega.bmod_div_term 6 [0, 0, 0, 0, 0, 6, 5, 8]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 29,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -29] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 29]),
+      (-(774 * a) + 256 * b) / 841,
+      Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 29]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 29,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -29]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 29]),
+            (-(774 * a) + 256 * b) / 841])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  53*e + 30*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -30] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 30])
+ f := (-(801 * a) + 265 * b) / 900
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  47*e - 186*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -31] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 31])
+ f := Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -31]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 31,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -31] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 31]),
+      (-(828 * a) + 274 * b) / 961])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  18*e - 283*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := (-(855 * a) + 283 * b) / 1024
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 0, 0, 4, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 32,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -32] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 32]),
+      (-(855 * a) + 283 * b) / 1024,
+      Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -32]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 32,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -32]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 32]),
+            (-(855 * a) + 283 * b) / 1024]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 6, 19]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 32,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -32]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 32]),
+            (-(855 * a) + 283 * b) / 1024,
+            Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -32]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 32,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -32]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 32]),
+                  (-(855 * a) + 283 * b) / 1024])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  209*e + 71*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 29 [0, 0, 0, 0, 28, -54, -33]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 33,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -33] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 33]),
+      (-(882 * a) + 292 * b) / 1089])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 2, -5, 28]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 33,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -33] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 33]),
+      (-(882 * a) + 292 * b) / 1089,
+      Lean.Omega.bmod_div_term 29 [0, 0, 0, 0, 28, -54, -33]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 33,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -33]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 33]),
+            (-(882 * a) + 292 * b) / 1089])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  8*e + 301*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := (-(909 * a) + 301 * b) / 1156
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 0, 0, 2, -5]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+      (-(909 * a) + 301 * b) / 1156,
+      Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 34]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+            (-(909 * a) + 301 * b) / 1156]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 0, 17]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+            (-(909 * a) + 301 * b) / 1156,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 34]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+                  (-(909 * a) + 301 * b) / 1156])]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 0, 0, 5, 3]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+            (-(909 * a) + 301 * b) / 1156,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 34]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+                  (-(909 * a) + 301 * b) / 1156]),
+            Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 0, 17]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+                  (-(909 * a) + 301 * b) / 1156,
+                  Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 34]
+                    (Lean.Omega.Coeffs.ofList
+                      [|a|, |b|, a, b, (9 * a - 5 * b) / 34,
+                        Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -34]
+                          (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 34]),
+                        (-(909 * a) + 301 * b) / 1156])])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e + 35*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -35] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 35])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 0, 2, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 35,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -35] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 35]),
+      (-(936 * a) + 310 * b) / 1225,
+      Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 35]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 35,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -35]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 35]),
+            (-(936 * a) + 310 * b) / 1225]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 6, 3, 8]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 35,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -35]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 35]),
+            (-(936 * a) + 310 * b) / 1225,
+            Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 35]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 35,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -35]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 35]),
+                  (-(936 * a) + 310 * b) / 1225])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  319*e + 216*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -36] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 36])
+ f := (-(963 * a) + 319 * b) / 1296
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  19*e + 183*f ≤ -1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 5 [0, 0, 0, 0, 0, 4, 7, -10]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 37,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -37] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 37]),
+      (-(990 * a) + 328 * b) / 1369,
+      Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -37]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 37,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -37]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 37]),
+            (-(990 * a) + 328 * b) / 1369])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 3, -2, 4]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 37,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -37] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 37]),
+      (-(990 * a) + 328 * b) / 1369,
+      Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -37]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 37,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -37]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 37]),
+            (-(990 * a) + 328 * b) / 1369]),
+      Lean.Omega.bmod_div_term 5 [0, 0, 0, 0, 0, 4, 7, -10]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 37,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -37]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 37]),
+            (-(990 * a) + 328 * b) / 1369,
+            Lean.Omega.bmod_div_term 11 [0, 0, 0, 0, 10, -54, -37]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 37,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -37]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 37]),
+                  (-(990 * a) + 328 * b) / 1369])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  16*e + 337*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := (-(1017 * a) + 337 * b) / 1444
+ f := Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 0, 0, 4, 3]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 38,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -38] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 38]),
+      (-(1017 * a) + 337 * b) / 1444,
+      Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -38]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 38,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -38]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 38]),
+            (-(1017 * a) + 337 * b) / 1444]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 0, 19]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 38,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -38]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 38]),
+            (-(1017 * a) + 337 * b) / 1444,
+            Lean.Omega.bmod_div_term 20 [0, 0, 0, 0, 19, -54, -38]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 38,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -38]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 38]),
+                  (-(1017 * a) + 337 * b) / 1444])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  149*e + 286*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 2, -11, 28]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 39,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -39] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 39]),
+      (-(1044 * a) + 346 * b) / 1521,
+      Lean.Omega.bmod_div_term 29 [0, 0, 0, 0, 28, -54, -39]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 39,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -39]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 39]),
+            (-(1044 * a) + 346 * b) / 1521])])
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 3, -10, -2]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 39,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -39] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 39]),
+      (-(1044 * a) + 346 * b) / 1521,
+      Lean.Omega.bmod_div_term 29 [0, 0, 0, 0, 28, -54, -39]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 39,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -39]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 39]),
+            (-(1044 * a) + 346 * b) / 1521]),
+      Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 2, -11, 28]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 39,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -39]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 39]),
+            (-(1044 * a) + 346 * b) / 1521,
+            Lean.Omega.bmod_div_term 29 [0, 0, 0, 0, 28, -54, -39]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 39,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -39]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 39]),
+                  (-(1044 * a) + 346 * b) / 1521])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  6*e - 71*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := (-(1071 * a) + 355 * b) / 1600
+ f := Lean.Omega.bmod_div_term 3 [0, 0, 0, 0, 0, 0, 0, 0, 2, -5]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+      (-(1071 * a) + 355 * b) / 1600,
+      Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 40]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+            (-(1071 * a) + 355 * b) / 1600]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 6, 17]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+            (-(1071 * a) + 355 * b) / 1600,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 40]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+                  (-(1071 * a) + 355 * b) / 1600])]),
+      Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 0, 0, 5, 3]
+        (Lean.Omega.Coeffs.ofList
+          [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+            Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+              (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+            (-(1071 * a) + 355 * b) / 1600,
+            Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 40]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+                  (-(1071 * a) + 355 * b) / 1600]),
+            Lean.Omega.bmod_div_term 4 [0, 0, 0, 0, 0, 3, 6, 17]
+              (Lean.Omega.Coeffs.ofList
+                [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+                  Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+                    (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+                  (-(1071 * a) + 355 * b) / 1600,
+                  Lean.Omega.bmod_div_term 18 [0, 0, 0, 0, 17, 54, 40]
+                    (Lean.Omega.Coeffs.ofList
+                      [|a|, |b|, a, b, (9 * a - 5 * b) / 40,
+                        Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -40]
+                          (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 40]),
+                        (-(1071 * a) + 355 * b) / 1600])])])])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  139*e + 246*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -41] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 41])
+ f := Lean.Omega.bmod_div_term 9 [0, 0, 0, 0, 8, 54, 41]
+  (Lean.Omega.Coeffs.ofList
+    [|a|, |b|, a, b, (9 * a - 5 * b) / 41,
+      Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -41] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 41]),
+      (-(1098 * a) + 364 * b) / 1681])
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:522:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  373*e + 294*f ≥ 1
+  d ≤ 3
+  c ≤ 3
+where
+ c := |a|
+ d := |b|
+ e := Lean.Omega.bmod_div_term 6 [0, 0, 9, -5, -42] (Lean.Omega.Coeffs.ofList [|a|, |b|, a, b, (9 * a - 5 * b) / 42])
+ f := (-(1125 * a) + 373 * b) / 1764
+'Orb30.Weighted.exceptional' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Orb30.Weighted.plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

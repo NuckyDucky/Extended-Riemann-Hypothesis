@@ -1,0 +1,166 @@
+import Mathlib.Dynamics.PeriodicPts.Defs
+
+namespace OrbTowers30.Cycles
+open Function Complex
+open scoped ComplexConjugate
+noncomputable section
+
+def H (y : ℝ) (x : ℂ) := exp (I*y*conj x)
+def g (y : ℝ) := (H y)^[2]
+def weight (y : ℝ) (x : ℂ) := I*y*H y x
+
+lemma square (y : ℝ) : g y = fun x => exp (I*y*exp (-(I*y)*x)) := by
+  funext x
+  change exp (I*y*conj (exp (I*y*conj x))) = _
+  rw [← Complex.exp_conj,map_mul,map_mul,Complex.conj_I,Complex.conj_ofReal,
+    starRingEnd_self_apply,neg_mul]
+
+lemma weight_ne {y : ℝ} (hy : y≠0) (z : ℂ) : weight y z≠0 :=
+  mul_ne_zero (mul_ne_zero I_ne_zero (ofReal_ne_zero.mpr hy)) (exp_ne_zero _)
+
+lemma deriv_square (y : ℝ) (x : ℂ) :
+    HasDerivAt (g y) (weight y (H y x)*conj (weight y x)) x := by
+  have e : H y (H y x)=exp (I*y*exp (-(I*y)*x)) := congrFun (square y) x
+  unfold weight
+  rw [square,e,map_mul,map_mul,Complex.conj_I,Complex.conj_ofReal,neg_mul]
+  have h : conj (H y x)=exp (-(I*y)*x) := by
+    unfold H
+    rw [← Complex.exp_conj,map_mul,map_mul,Complex.conj_I,Complex.conj_ofReal,
+      starRingEnd_self_apply,neg_mul]
+  rw [h]
+  convert (((((hasDerivAt_id' x).const_mul (-(I*y))).cexp).const_mul (I*y)).cexp) using 1
+  ring
+
+def μ (y : ℝ) (n : ℕ) (x : ℂ) := deriv ((g y)^[n]) x
+
+lemma derivative_iter (y : ℝ) (n : ℕ) (x : ℂ) :
+    HasDerivAt ((g y)^[n]) (μ y n x) x := by
+  unfold μ
+  apply DifferentiableAt.hasDerivAt
+  exact (show Differentiable ℂ (g y) from fun z => (deriv_square y z).differentiableAt).iterate n x
+
+lemma step (y : ℝ) (n : ℕ) (x : ℂ) :
+    μ y (n+1) x = weight y (H y ((g y)^[n] x))*conj (weight y ((g y)^[n] x))*μ y n x := by
+  unfold μ
+  rw [iterate_succ']
+  exact ((deriv_square y _).comp x (derivative_iter y n x)).deriv
+
+lemma mu_ne {y : ℝ} (hy : y≠0) (n : ℕ) (x : ℂ) : μ y n x ≠ 0 := by
+  induction n with
+  | zero => simp [μ]
+  | succ n ih =>
+    rw [step]
+    exact mul_ne_zero (mul_ne_zero (weight_ne hy _) ((map_ne_zero _).mpr (weight_ne hy _))) ih
+
+lemma transport (y : ℝ) (n : ℕ) (x : ℂ) :
+    μ y n (H y x)*weight y x = weight y ((g y)^[n] x)*conj (μ y n x) := by
+  induction n with
+  | zero => simp [μ]
+  | succ n ih =>
+    have co : (g y)^[n] (H y x) = H y ((g y)^[n] x) := by
+      unfold g
+      rw [← iterate_mul,← iterate_succ_apply,iterate_succ_apply']
+    rw [step,step,co,map_mul,map_mul,starRingEnd_self_apply,iterate_succ_apply']
+    change _ = weight y (H y (H y ((g y)^[n] x))) * _
+    linear_combination weight y (H y (H y ((g y)^[n] x))) *
+      conj (weight y (H y ((g y)^[n] x))) * ih
+
+lemma merge (y : ℝ) (k n : ℕ) (x : ℂ) :
+    μ y (k+n) x = μ y k ((g y)^[n] x) * μ y n x := by
+  unfold μ
+  rw [iterate_add]
+  exact ((derivative_iter y k _).comp x (derivative_iter y n x)).deriv
+
+lemma odd_multiplier {y : ℝ} (hy : y≠0) (k : ℕ) (x : ℂ)
+    (hp : (H y)^[2*k+1] x=x) : ∃ r : ℝ, 0<r ∧ μ y (2*k+1) x = r := by
+  rw [iterate_succ_apply',iterate_mul] at hp
+  change H y ((g y)^[k] x)=x at hp
+  let z := (g y)^[k] x
+  let v := weight y z * conj (μ y k x)
+  have nv : v≠0 := mul_ne_zero (weight_ne hy _) ((map_ne_zero _).mpr (mu_ne hy k x))
+  refine ⟨normSq v,Complex.normSq_pos.mpr nv,?_⟩
+  have eq : (g y)^[k+1] x=H y x := by
+    rw [iterate_succ_apply']
+    change H y (H y ((g y)^[k] x)) = _
+    rw [hp]
+  rw [show 2*k+1=k+(k+1) by omega,merge,eq,step,hp,← Complex.mul_conj]
+  unfold v z
+  rw [map_mul,starRingEnd_self_apply]
+  linear_combination conj (weight y ((g y)^[k] x)) * μ y k x * transport y k x
+
+lemma even_multiplier {y : ℝ} (hy : y≠0) (k : ℕ) (x : ℂ)
+    (hp : (H y)^[2*k] x=x) : μ y k (H y x)=conj (μ y k x) := by
+  rw [iterate_mul] at hp
+  change (g y)^[k] x=x at hp
+  have h := transport y k x
+  rw [hp,mul_comm (weight y x)] at h
+  exact mul_right_cancel₀ (weight_ne hy x) h
+
+def orbit (f : ℂ → ℂ) (x : ℂ) := Set.range (fun i : ℕ => f^[i] x)
+
+lemma split (y : ℝ) (x : ℂ) :
+    orbit (H y) x = orbit (g y) x ∪ orbit (g y) (H y x) := by
+  ext z
+  constructor
+  · rintro ⟨n,rfl⟩
+    rcases (show n=2*(n/2) ∨ n=2*(n/2)+1 by omega) with e|e
+    · exact Or.inl ⟨n/2,by dsimp only; unfold g; rw [← iterate_mul,← e]⟩
+    · exact Or.inr ⟨n/2,by dsimp only; unfold g; rw [← iterate_mul,← iterate_succ_apply,Nat.succ_eq_add_one,← e]⟩
+  · rintro (⟨n,rfl⟩|⟨n,rfl⟩)
+    · exact ⟨2*n,by dsimp only; unfold g; rw [iterate_mul]⟩
+    · exact ⟨2*n+1,by dsimp only; unfold g; rw [iterate_succ_apply,iterate_mul]⟩
+
+theorem odd_cycle {y : ℝ} (hy : y≠0) (k : ℕ) (x : ℂ)
+    (hp : minimalPeriod (H y) x=2*k+1) :
+    minimalPeriod (g y) x=2*k+1 ∧ orbit (H y) x=orbit (g y) x ∧
+    ∃ r : ℝ, 0<r ∧ μ y (2*k+1) x = r := by
+  have hx : (H y)^[2*k+1] x = x := by rw [← hp,iterate_minimalPeriod]
+  refine ⟨?_,?_,odd_multiplier hy k x hx⟩
+  · unfold g
+    have hg : Nat.gcd (2*k+1) 2 = 1 := by
+      rw [Nat.gcd_comm,Nat.gcd_rec,show (2*k+1)%2=1 by omega]
+      norm_num
+    rw [minimalPeriod_iterate_eq_div_gcd (by decide : 2≠0),hp,hg,Nat.div_one]
+  · rw [split]
+    apply Set.union_eq_self_of_subset_right
+    rintro _ ⟨n,rfl⟩
+    have he : (g y)^[k+1] x=H y x := by
+      unfold g
+      rw [← iterate_mul,show 2*(k+1)=2*k+1+1 by omega,iterate_succ_apply',hx]
+    exact ⟨n+(k+1),by dsimp only; rw [iterate_add_apply,he]⟩
+
+theorem even_cycle {y : ℝ} (hy : y≠0) (k : ℕ) (hk : 0<k) (x : ℂ)
+    (hp : minimalPeriod (H y) x=2*k) :
+    minimalPeriod (g y) x=k ∧ minimalPeriod (g y) (H y x)=k ∧
+    orbit (H y) x=orbit (g y) x ∪ orbit (g y) (H y x) ∧
+    Disjoint (orbit (g y) x) (orbit (g y) (H y x)) ∧
+    μ y k (H y x)=conj (μ y k x) := by
+  have hx : IsPeriodicPt (H y) (2*k) x := by rw [← hp]; exact isPeriodicPt_minimalPeriod _ _
+  have hper : x ∈ periodicPts (H y) := minimalPeriod_pos_iff_mem_periodicPts.mp (by omega)
+  have hg : Nat.gcd (2*k) 2=2 := Nat.gcd_eq_right (dvd_mul_right _ _)
+  refine ⟨?_,?_,split y x,?_,even_multiplier hy k x hx⟩
+  · unfold g
+    rw [minimalPeriod_iterate_eq_div_gcd (by decide : 2≠0),hp,hg,Nat.mul_div_cancel_left _ (by decide : 0<2)]
+  · unfold g
+    rw [minimalPeriod_iterate_eq_div_gcd (by decide : 2≠0),minimalPeriod_apply hper,hp,hg,
+      Nat.mul_div_cancel_left _ (by decide : 0<2)]
+  · apply Set.disjoint_left.mpr
+    rintro _ ⟨m,rfl⟩ ⟨n,e⟩
+    change (g y)^[n] (H y x) = (g y)^[m] x at e
+    unfold g at e
+    rw [← iterate_mul,← iterate_mul,← iterate_succ_apply] at e
+    have ee : (H y)^[(2*n+1)%(2*k)] x = (H y)^[(2*m)%(2*k)] x := by
+      rw [hx.iterate_mod_apply,hx.iterate_mod_apply,e]
+    have eq := (iterate_eq_iterate_iff_of_lt_minimalPeriod
+      (by rw [hp]; exact Nat.mod_lt _ (by omega)) (by rw [hp]; exact Nat.mod_lt _ (by omega))).mp ee
+    have hmod := congrArg (· % 2) eq
+    rw [Nat.mod_mod_of_dvd _ (dvd_mul_right 2 k),Nat.mod_mod_of_dvd _ (dvd_mul_right 2 k)] at hmod
+    omega
+
+#print axioms square
+#print axioms odd_cycle
+#print axioms even_cycle
+end
+end OrbTowers30.Cycles
+
+

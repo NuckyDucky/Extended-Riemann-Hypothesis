@@ -1,0 +1,137 @@
+namespace OrbThetaEval
+open Real
+noncomputable section
+set_option maxHeartbeats 900000
+
+def tab : List (ℤ × ℤ) :=
+    [(2,2),(4,-2),(4,-2),(6,0),(0,0),(8,2),(0,0),(8,2),
+     (6,0),(0,0),(0,0),(12,0),(4,-2),(0,0),(0,0),(10,-2),
+     (0,0),(12,0),(0,0),(0,0),(0,0),(0,0),(2,2),(16,-2)]
+
+def code (r : Bool) (k : ℕ) : ℤ :=
+  let z := tab[k]?.getD (0,0)
+  if r then z.1 else z.2
+
+theorem codeBound (r : Bool) (k : ℕ) (hk : k < 24) :
+    |(code r k : ℝ)| ≤ 16 := by
+  have h : ∀ b : Bool, ∀ j : Fin 24, |code b j| ≤ 16 := by decide +kernel
+  exact_mod_cast h r ⟨k,hk⟩
+
+def poly (r : Bool) (q : ℝ) := ∑ k ∈ Finset.range 24, (code r k:ℝ)*q^(k+1)
+
+theorem poly_exact (r : Bool) (y : ℕ) :
+    poly r (R y) = ((pos r y:ℝ)-neg r y)/(S:ℝ)^24 := by
+  have hs := sp
+  unfold poly R
+  cases r <;> norm_num [Finset.sum_range_succ,code,tab,pos,neg,fpos,dpos,dneg,List.getElem?_cons_succ]
+  all_goals field_simp
+  ring
+
+theorem poly_unit (r : Bool) {v : ℝ} (h0 : 0 ≤ v) (hu : v ≤ 1) : |poly r v| ≤ 384 := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  refine le_trans (b:=∑ _k ∈ Finset.range 24, (16:ℝ)) ?_ (by norm_num)
+  refine Finset.sum_le_sum fun k hk => ?_
+  rw [abs_mul,abs_of_nonneg (pow_nonneg h0 _)]
+  exact (mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ h0 hu)).trans
+    (codeBound r k (Finset.mem_range.mp hk))
+
+theorem poly_diff (r : Bool) {u v : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1)
+    (hv0 : 0 ≤ v) (hv : v ≤ 1) (he : |u-v| ≤ 3/10^42) :
+    |poly r u - poly r v| ≤ 1/10^37 := by
+  unfold poly
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  refine le_trans (b:=∑ _k ∈ Finset.range 24, (16:ℝ)*(3/10^42*24*1)) ?_ (by norm_num)
+  refine Finset.sum_le_sum fun k hk => ?_
+  have hk' := Finset.mem_range.mp hk
+  have hm : max |u| |v| ≤ 1 := max_le (by rwa [abs_of_nonneg hu0]) (by rwa [abs_of_nonneg hv0])
+  have hmax : 0 ≤ max |u| |v| := (abs_nonneg _).trans (le_max_left _ _)
+  have hh : ((↑(k+1:ℕ)):ℝ) ≤ 24 := by exact_mod_cast Nat.succ_le_of_lt hk'
+  rw [← mul_sub,abs_mul]
+  refine mul_le_mul (codeBound r k hk') ((abs_pow_sub_pow_le (a:=u) (b:=v) (n:=k+1)).trans ?_) (abs_nonneg _) (by norm_num)
+  exact mul_le_mul (mul_le_mul he hh (by positivity) (by norm_num))
+    (pow_le_one₀ hmax hm) (by positivity) (by norm_num)
+
+def numerical (r : Bool) (i t : ℕ) :=
+  (2*R (angle i t)-1)*poly r (R (base i))/R (damp i)
+def mathematical (r : Bool) (i t : ℕ) :=
+  exp (X i/2)*cos (Cx i t)*poly r (exactQ i)
+
+theorem prod_error {a b c d x y : ℝ}
+    (hc : |c| ≤ 1) (hd : |d| ≤ 1) (hy : |y| ≤ 384)
+    (ha : 1/8 ≤ a) (hb : 1/8 ≤ b)
+    (he : |a-b| ≤ 1/10^47) (hf : |c-d| ≤ 2/10^47) (hg : |x-y| ≤ 1/10^37) :
+    |c*x/a - d*y/b| ≤ 1/10^33 := by
+  have ha' : 0 < a := by linarith
+  have hb' : 0 < b := by linarith
+  have hi : 1/a ≤ 8 := by rw [div_le_iff₀ ha']; linarith
+  have hj : 1/b ≤ 8 := by rw [div_le_iff₀ hb']; linarith
+  have h1 : |c*(x-y)*(1/a)| ≤ 1*(1/10^37)*8 := by
+    rw [abs_mul,abs_mul,abs_of_pos (by positivity : 0 < 1/a)]
+    gcongr
+  have h2 : |(c-d)*y*(1/a)| ≤ 2/10^47*384*8 := by
+    rw [abs_mul,abs_mul,abs_of_pos (by positivity : 0 < 1/a)]
+    gcongr
+  have h3 : |d*y*(b-a)*(1/a)*(1/b)| ≤ 1*384*(1/10^47)*8*8 := by
+    rw [abs_mul,abs_mul,abs_mul,abs_mul, abs_sub_comm b,abs_of_pos (by positivity : 0 < 1/a),
+      abs_of_pos (by positivity : 0 < 1/b)]
+    gcongr
+  rw [show c*x/a-d*y/b = c*(x-y)*(1/a)+(c-d)*y*(1/a)+d*y*(b-a)*(1/a)*(1/b) by field_simp; ring]
+  exact (abs_add_le _ _).trans ((add_le_add ((abs_add_le _ _).trans (add_le_add h1 h2)) h3).trans (by norm_num))
+
+theorem numerical_ok (r : Bool) (i t : ℕ) (hi : i ≤ 3840) (ht : t ≤ 900000000) :
+    |numerical r i t - mathematical r i t| ≤ 1/10^33 := by
+  obtain ⟨hd,ha,_,hb,_⟩ := damp_ok i hi
+  obtain ⟨hc,hc'⟩ := angle_ok i t hi ht
+  obtain ⟨hq,hl,hm⟩ := base_ok i hi
+  have h0 : 0 ≤ exactQ i := (Real.exp_pos _).le
+  have hp := poly_diff r (R_nonneg _) hl h0 hm hq
+  have he := prod_error hc' (Real.abs_cos_le_one _) (poly_unit r h0 hm) ha hb hd hc hp
+  unfold numerical mathematical
+  rw [exactD,Real.exp_neg,div_inv_eq_mul] at he
+  convert he using 3
+  ring
+
+theorem chk_ok {den p n c v : ℕ} (hd : 0 < den) (h : chk den p n c v = true) :
+    |10^21 * (((2*(c:ℝ)-S)*((p:ℝ)-n))/den) + 2*10^21 - v| ≤ 1 - 1/10^12 := by
+  simp only [chk,Bool.and_eq_true,Nat.ble_eq] at h
+  have hl := (Nat.cast_le (α:=ℝ)).mpr h.1
+  have hu := (Nat.cast_le (α:=ℝ)).mpr h.2
+  have hp : 0 < (den:ℝ) := by exact_mod_cast hd
+  push_cast at hl hu
+  refine abs_le.mpr ⟨?_,?_⟩
+  · field_simp
+    linarith only [hl]
+  · field_simp
+    linarith only [hu]
+
+theorem test_ok {i t v : ℕ} {r : Bool} (hi : i ≤ 3840) (ht : t ≤ 900000000)
+    (h : test i t r v = true) :
+    |10^21 * mathematical r i t + 2*10^21 - v| ≤ 1 := by
+  have ha := (damp_ok i hi).2.1
+  have hp : 0 < damp i := Nat.pos_of_ne_zero (fun h => by
+    rw [h,R,Nat.cast_zero,zero_div] at ha; norm_num at ha)
+  have hs := sp
+  have hz : 0 < S := by exact_mod_cast sp
+  unfold test at h
+  have hc := chk_ok (by positivity) h
+  have he : numerical r i t =
+     (2*(angle i t:ℝ)-S)*((pos r (base i):ℝ)-neg r (base i))/↑(damp i*S^24:ℕ) := by
+    have hp' : 0 < (damp i:ℝ) := by exact_mod_cast hp
+    rw [numerical,poly_exact]
+    unfold R
+    push_cast
+    field_simp
+  rw [← he] at hc
+  have hb := numerical_ok r i t hi ht
+  exact abs_le.mpr (by constructor <;> linarith only [(abs_le.mp hc).1,(abs_le.mp hc).2,
+    (abs_le.mp hb).1,(abs_le.mp hb).2])
+
+#print axioms codeBound
+#print axioms poly_exact
+#print axioms poly_unit
+#print axioms poly_diff
+#print axioms prod_error
+#print axioms numerical_ok
+#print axioms chk_ok
+#print axioms test_ok

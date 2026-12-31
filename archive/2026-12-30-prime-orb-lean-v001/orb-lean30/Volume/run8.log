@@ -1,0 +1,74 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'Orb30.Weighted.rational_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.sign_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.sign_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.coefficient_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.endpoint_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.read_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:335:56: warning: This simp argument is unused:
+  add_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, Int.cast_zero, zero_mul, zero_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Orb30.Weighted.parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.int_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:457:44: error: unsolved goals
+case inr
+l r j : ℕ
+hl : 4 ≤ l
+hr : r ≤ 2 * l
+h : ℕ → ℤ
+hb : ∀ i ∈ Ico l r, |h i| ≤ 3
+hc : restricted l r h
+hz : ∑ k ∈ Ico l (r + 1), ↑(δ h l r k) * Φ k = 0
+hj : l < j
+hk : j < r
+hne : h j ≠ h (j - 1)
+hd : δ h l r j = h j - h (j - 1)
+bound : |δ h l r j| ≤ 6
+force :
+  ∀ (q : ℕ), Nat.Prime q → 3 ≤ q → j = q ∨ j = 2 * q → (∀ k ∈ Ico l (r + 1), k ≠ j → q ∣ k → δ h l r k = 0) → False
+q : ℕ
+hq : Nat.Prime q
+hj' : j = 2 * q
+hn : ¬r = 3 * q
+t : ℕ
+kt : t = 3
+hm : q * t ∈ Ico l (r + 1)
+hneq : q * t ≠ j
+h1 : l ≤ q * t
+h2 : q * t < r + 1
+e : q * t = 3 * q
+he : h (3 * q) = h (3 * q - 1)
+⊢ ((if q * t = r then 0 else h (q * t)) - if q * t = l then 0 else h (q * t - 1)) = 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:501:11: warning: This simp argument is unused:
+  show 3 * q ≠ r by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [δ, show 3 * q ≠ l by omega, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:501:34: warning: This simp argument is unused:
+  show 3 * q ≠ l by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [δ, show 3 * q ≠ r by omega, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:501:56: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [δ, show 3 * q ≠ r by omega, show 3 * q ≠ l by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Orb30.Weighted.isolated_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orb30.Weighted.change_forced' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

@@ -1,0 +1,86 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+
+namespace OrbImplicit30
+
+abbrev Series := ℕ → ℝ
+abbrev Lower := (n : ℕ) → (Fin n → ℝ) → ℝ
+
+/-- n=0 is the designated phase. At n>0 the known coefficient
+depends on the strictly earlier ones, and the diagonal is H. -/
+noncomputable def solve (origin H : ℝ) (a : Lower) (n : ℕ) : ℝ :=
+  if n = 0 then origin
+  else -a n (fun i => solve origin H a i.val) / H
+termination_by n
+decreasing_by exact i.isLt
+
+def Solution (origin H : ℝ) (a : Lower) (s : Series) :=
+  s 0 = origin ∧ ∀ n : ℕ, 0 < n → H*s n + a n (fun i => s i.val) = 0
+
+theorem exists_unique (origin H : ℝ) (hH : H ≠ 0) (a : Lower) :
+    ∃! s, Solution origin H a s := by
+  refine ⟨solve origin H a, ⟨by rw [solve, if_pos rfl], ?_⟩, ?_⟩
+  · intro n hn
+    rw [solve origin H a n, if_neg hn.ne']
+    field_simp
+    ring
+  · intro s hs
+    funext n
+    induction n using Nat.strong_induction_on with
+    | ind n ih =>
+      rw [solve origin H a n]
+      split
+      · subst n
+        exact hs.1
+      · next hn =>
+        have eq : (fun i : Fin n => solve origin H a i.val) = (fun i => s i.val) :=
+          funext fun i => (ih i.val i.isLt).symm
+        rw [eq, eq_div_iff hH]
+        linarith [hs.2 n (Nat.pos_of_ne_zero hn)]
+
+/-- The v³ G/π perturbation depends only on already fixed coefficients. -/
+noncomputable def correction (G : Lower) (n : ℕ) (x : Fin n → ℝ) : ℝ :=
+  if h : 3 ≤ n then
+    G (n-2) (fun i => x ⟨i.val, by omega⟩) / Real.pi
+  else 0
+
+theorem first_difference (origin H : ℝ) (hH : H ≠ 0) (a G : Lower)
+    (f m : Series) (hf : Solution origin H a f)
+    (hm : Solution origin H (fun n x => a n x + correction G n x) m) :
+    (∀ n, n < 3 → m n = f n) ∧
+    m 3 = f 3 - G 1 (fun _ => origin)/(Real.pi*H) := by
+  have low : ∀ n, n < 3 → m n = f n := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | ind n ih =>
+      intro hn
+      by_cases hz : n = 0
+      · subst n
+        exact hm.1.trans hf.1.symm
+      have eq : (fun i : Fin n => m i.val) = (fun i => f i.val) :=
+        funext fun i => ih i.val i.isLt (lt_trans i.isLt hn)
+      have h := hm.2 n (Nat.pos_of_ne_zero hz)
+      rw [eq, correction, dif_neg (by omega), add_zero] at h
+      apply mul_left_cancel₀ hH
+      linarith [hf.2 n (Nat.pos_of_ne_zero hz)]
+  refine ⟨low, ?_⟩
+  have eq : (fun i : Fin 3 => m i.val) = (fun i => f i.val) :=
+    funext fun i => low i.val i.isLt
+  have h := hm.2 3 (by decide)
+  rw [eq, correction, dif_pos (by decide)] at h
+  have h0 : (fun i : Fin (3-2) => f i.val) = (fun _ => origin) := by
+    funext i
+    rw [show i.val = 0 by omega, hf.1]
+  change H*m 3 + (a 3 (fun i => f i.val) + G (3-2) (fun i => f i.val)/Real.pi) = 0 at h
+  rw [h0] at h
+  have hp := Real.pi_pos
+  apply mul_left_cancel₀ hH
+  rw [mul_sub, show H*(G 1 (fun _ => origin)/(Real.pi*H)) =
+    G 1 (fun _ => origin)/Real.pi by field_simp]
+  change H*m 3 + (a 3 (fun i => f i.val) + G 1 (fun _ => origin)/Real.pi) = 0 at h
+  linarith [hf.2 3 (by decide)]
+
+#print axioms exists_unique
+#print axioms first_difference
+end OrbImplicit30

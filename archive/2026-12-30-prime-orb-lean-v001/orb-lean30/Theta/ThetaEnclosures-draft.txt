@@ -1,0 +1,123 @@
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+
+/-! Appendix B. Error propagation from four approximate readings.
+The two functions below are the completed readings on the real height axis.
+We separate quadrature accuracy, numerical evaluation and height movement. -/
+open Set
+namespace OrbTheta30
+noncomputable section
+
+def left : ℝ := 287133975 / 100000000
+def right : ℝ := 287133995 / 100000000
+def middle : ℝ := (left+right)/2
+
+def Motion (f : ℝ → ℝ) : Prop :=
+  ∀ t ∈ Icc (2:ℝ) 9, DifferentiableAt ℝ f t ∧ |deriv f t| ≤ 2
+
+/-- A width 10⁻¹³ enclosure for a quadrature result before truncation error.
+Here n is the lower grid endpoint in units of 10⁻¹³. -/
+def Sample (f : ℝ → ℝ) (t : ℝ) (n : ℤ) : Prop :=
+  ∃ q : ℝ, (n:ℝ)/10^13 ≤ q ∧ q ≤ ((n:ℝ)+1)/10^13 ∧ |f t-q| ≤ 1/10^12
+
+/-- The integers are obtained by removing the 10⁻¹² pad from each end of
+the printed fixed-point interval in ThetaCertificate.py. -/
+structure Input (f d : ℝ → ℝ) : Prop where
+  fm : Motion f
+  dm : Motion d
+  fa : Sample f left (-19173)
+  fb : Sample f right 19587
+  da : Sample d left 602635496879
+  db : Sample d right 602635361504
+  f2 : Sample f (2*middle) (-5096256149)
+  d2 : Sample d (2*middle) (-4492736904)
+  f3 : Sample f (3*middle) (-48437670)
+  d3 : Sample d (3*middle) 22506539
+
+theorem movement {f : ℝ → ℝ} (h : Motion f) {x y : ℝ} (hx : x ∈ Icc (2:ℝ) 9)
+    (hy : y ∈ Icc (2:ℝ) 9) :
+    |f y - f x| ≤ 2 * |y-x| := by
+  simpa only [Real.norm_eq_abs] using
+    (convex_Icc (2:ℝ) 9).norm_image_sub_le_of_norm_deriv_le
+      (fun z hz => (h z hz).1) (C := 2)
+      (fun z hz => by rw [Real.norm_eq_abs]; exact (h z hz).2) hx hy
+
+theorem propagate {f : ℝ → ℝ} (hm : Motion f) {n : ℤ} {t x r : ℝ}
+    (ht : Sample f t n) (ht' : t ∈ Icc (2:ℝ) 9) (hx : x ∈ Icc (2:ℝ) 9)
+    (hr : |x-t| ≤ r) :
+    (n:ℝ)/10^13-1/10^12-2*r ≤ f x ∧ f x ≤ ((n:ℝ)+1)/10^13+1/10^12+2*r := by
+  obtain ⟨q,hq,hq',he⟩ := ht
+  obtain ⟨he₁,he₂⟩ := abs_le.mp he
+  obtain ⟨hm₁,hm₂⟩ := abs_le.mp ((movement hm ht' hx).trans (mul_le_mul_of_nonneg_left hr (by norm_num)))
+  constructor <;> linarith
+
+theorem endpoints {f d : ℝ → ℝ} (h : Input f d) :
+    10^9*f left ∈ Ioo (-1.92) (-1.91) ∧ 10^9*f right ∈ Ioo 1.95 1.96 ∧
+    10^9*d left ∈ Ioo 60263549 60263550 ∧ 10^9*d right ∈ Ioo 60263536 60263537 := by
+  have hl : left ∈ Icc (2:ℝ) 9 := by norm_num [left]
+  have hr : right ∈ Icc (2:ℝ) 9 := by norm_num [right]
+  obtain ⟨a,b⟩ := propagate h.fm h.fa hl hl (r:=0) (by simp)
+  obtain ⟨c,e⟩ := propagate h.fm h.fb hr hr (r:=0) (by simp)
+  obtain ⟨g,i⟩ := propagate h.dm h.da hl hl (r:=0) (by simp)
+  obtain ⟨j,k⟩ := propagate h.dm h.db hr hr (r:=0) (by simp)
+  norm_num at a b c e g i j k
+  simp only [mem_Ioo]
+  constructor
+  · constructor <;> linarith only [a,b]
+  refine ⟨?_,?_,?_⟩
+  · constructor <;> linarith only [c,e]
+  · constructor <;> linarith only [g,i]
+  · constructor <;> linarith only [j,k]
+
+theorem positive_on_base {f d : ℝ → ℝ} (h : Input f d) {x : ℝ}
+    (hx : x ∈ Icc left right) : 0 < d x := by
+  have hxl := hx.1
+  have hxr := hx.2
+  norm_num [left,right] at hxl hxr
+  have hy : x ∈ Icc (2:ℝ) 9 := by constructor <;> linarith
+  have he := (propagate h.dm h.da (by norm_num [left]) hy (r:=2/10^7)
+    (by rw [abs_le]; unfold left; constructor <;> linarith)).1
+  norm_num at he
+  linarith
+
+theorem double_interval {f d : ℝ → ℝ} (h : Input f d) {x : ℝ}
+    (hx : x ∈ Icc (2*left) (2*right)) :
+    10^9*f x ∈ Ioo (-510026) (-509225) ∧ 10^9*d x ∈ Ioo (-449674) (-448873) := by
+  obtain ⟨hl,hr⟩ := hx
+  norm_num [left,right] at hl hr
+  have hy : x ∈ Icc (2:ℝ) 9 := by constructor <;> linarith
+  have hm : 2*middle ∈ Icc (2:ℝ) 9 := by norm_num [middle,left,right]
+  have he : |x-2*middle| ≤ 2/10^7 := by
+    rw [abs_le]; unfold middle left right; constructor <;> linarith
+  obtain ⟨a,b⟩ := propagate h.fm h.f2 hm hy he
+  obtain ⟨c,e⟩ := propagate h.dm h.d2 hm hy he
+  norm_num at a b c e
+  constructor
+  · constructor <;> linarith only [a,b]
+  · constructor <;> linarith only [c,e]
+
+theorem triple_interval {f d : ℝ → ℝ} (h : Input f d) {x : ℝ}
+    (hx : x ∈ Icc (3*left) (3*right)) :
+    10^9*f x ∈ Ioo (-5444) (-4243) ∧ 10^9*d x ∈ Ioo 1650 2851 := by
+  obtain ⟨hl,hr⟩ := hx
+  norm_num [left,right] at hl hr
+  have hy : x ∈ Icc (2:ℝ) 9 := by constructor <;> linarith
+  have hm : 3*middle ∈ Icc (2:ℝ) 9 := by norm_num [middle,left,right]
+  have he : |x-3*middle| ≤ 3/10^7 := by
+    rw [abs_le]; unfold middle left right; constructor <;> linarith
+  obtain ⟨a,b⟩ := propagate h.fm h.f3 hm hy he
+  obtain ⟨c,e⟩ := propagate h.dm h.d3 hm hy he
+  norm_num at a b c e
+  constructor
+  · constructor <;> linarith only [a,b]
+  · constructor <;> linarith only [c,e]
+
+#print axioms movement
+#print axioms propagate
+#print axioms endpoints
+#print axioms positive_on_base
+#print axioms double_interval
+#print axioms triple_interval
+end
+end OrbTheta30

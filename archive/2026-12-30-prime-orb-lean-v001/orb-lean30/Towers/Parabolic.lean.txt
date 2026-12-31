@@ -1,0 +1,163 @@
+namespace OrbTowers30.Parabolic
+open Complex Jets
+noncomputable section
+
+def gen (a z : ℂ) := exp (a*(exp z-1))
+def touch (n : ℕ) (a : ℂ) := iteratedDeriv n (gen a) 0
+def scalar (L z : ℂ) := exp (L*exp (-L*z))
+def germ (L P u : ℂ) := scalar L (P+u)-P
+
+lemma deriv_gen (a z : ℂ) : HasDerivAt (gen a) (gen a z * (a*exp z)) z :=
+  (((Complex.hasDerivAt_exp z).sub_const 1).const_mul a).cexp
+
+lemma low (a : ℂ) :
+    touch 1 a=a ∧ touch 2 a=a+a^2 ∧ touch 3 a=a+3*a^2+a^3 := by
+  let F := fun z => a*exp z
+  have df (z : ℂ) : HasDerivAt F (F z) z := (Complex.hasDerivAt_exp z).const_mul a
+  have d1 : deriv (gen a) = fun z => gen a z * F z := funext fun z => (deriv_gen a z).deriv
+  have d2 : deriv (deriv (gen a)) = fun z => gen a z * F z * F z + gen a z * F z := by
+    rw [d1]
+    funext z
+    exact ((deriv_gen a z).mul (df z)).deriv
+  have d3 := ((((deriv_gen a 0).mul (df 0)).mul (df 0)).add
+    ((deriv_gen a 0).mul (df 0))).deriv
+  have e : deriv (fun z => gen a z * F z * F z + gen a z * F z) 0 =
+      (gen a 0 * F 0 * F 0 + gen a 0 * F 0)*F 0 + gen a 0 * F 0 * F 0 +
+      (gen a 0 * F 0 * F 0 + gen a 0 * F 0) := d3
+  have h : gen a 0=1 := by simp [gen]
+  have f : F 0=a := by simp [F]
+  have j2 : iteratedDeriv 2 (gen a)=deriv (deriv (gen a)) := by
+    rw [show (2:ℕ)=1+1 by decide,iteratedDeriv_succ,iteratedDeriv_one]
+  have j3 : iteratedDeriv 3 (gen a)=deriv (deriv (deriv (gen a))) := by
+    rw [show (3:ℕ)=2+1 by decide,iteratedDeriv_succ,j2]
+  unfold touch
+  rw [iteratedDeriv_one,j3,j2,d2,e,d1,h,f]
+  simp only [h,f] <;> exact ⟨by ring,by ring,by ring⟩
+
+lemma shape (L P a : ℂ) (hp : P=exp a) (hl : L*exp (-L*P)=a) :
+    germ L P = fun u => P*(gen a (-L*u)-1) := by
+  funext u
+  unfold germ scalar gen
+  rw [mul_add,Complex.exp_add,← mul_assoc,hl,mul_sub,mul_one]
+  congr 1
+  conv_rhs => lhs; rw [hp]
+  rw [← Complex.exp_add]
+  congr 1
+  ring
+
+theorem expansion (L P a : ℂ) (hp : P=exp a) (hl : L*exp (-L*P)=a)
+    (hu : P*a*(-L)=1) (n : ℕ) (hn : 1≤n) :
+    PowerSeries.coeff n (jet (germ L P)) =
+      touch n a * (-L)^(n-1) / ((n.factorial:ℂ)*a) := by
+  have ha : a≠0 := by intro h; simp [h] at hu
+  have hfac : (n.factorial:ℂ)≠0 := by exact_mod_cast (Nat.factorial_pos n).ne'
+  have ag (z : ℂ) : AnalyticAt ℂ (gen a) z :=
+    (analyticAt_const.mul (analyticAt_cexp.sub analyticAt_const)).cexp'
+  have cg : ContDiff ℂ n (gen a) := contDiff_iff_contDiffAt.mpr (fun z => (ag z).contDiffAt)
+  have hd : ContDiffAt ℂ n (fun u => gen a (-L*u)) 0 :=
+    ((ag (-L*0)).comp (f:=fun u => -L*u) (analyticAt_const.mul analyticAt_id)).contDiffAt
+  rw [eq_div_iff (mul_ne_zero hfac ha),← mul_assoc,mul_comm _ (n.factorial:ℂ),
+    clear,shape L P a hp hl,iteratedDeriv_const_mul_field,iteratedDeriv_fun_sub hd contDiffAt_const,
+    iteratedDeriv_const,ite_eq_right (by omega : n≠0),sub_zero,iteratedDeriv_comp_const_mul cg]
+  simp only [mul_zero]
+  rw [show (-L)^n=(-L)^(n-1)*(-L) by rw [← pow_succ,Nat.sub_add_cancel hn]]
+  unfold touch
+  linear_combination (-L)^(n-1)*iteratedDeriv n (gen a) 0 * hu
+
+lemma fixed (d : ℂ) (hd : cos d=d) :
+    let a := sin d + d*I
+    let v := sin d - d*I
+    let L := I*exp (-sin d)
+    L * exp v = a ∧ -L * exp a = v ∧ a * v = 1 := by
+  have hn := (ComplexFold.simple d hd).1
+  have h : d*tan d=sin d := by
+    rw [Complex.tan_eq_sin_div_cos,hd,mul_div_cancel₀ _ hn]
+  have e := ComplexFold.fixed_pair 0 d (by rw [Complex.exp_zero,one_mul,hd])
+  dsimp only at e
+  simpa only [h,Complex.exp_zero,mul_one,mul_zero] using e
+
+lemma parameter (y P a v : ℂ)
+    (hl : I*y*exp v=a) (hv : -(I*y)*P=v) (hp : exp a=P) :
+    deriv (fun Δ => scalar (I*(y+Δ)) P-P) 0 = I*P*exp v*(1+v) := by
+  have dl : HasDerivAt (fun Δ : ℂ => I*(y+Δ)) (I*1) 0 :=
+    ((hasDerivAt_id' (0:ℂ)).const_add y).const_mul I
+  have d := ((dl.mul ((dl.neg.mul_const P).cexp)).cexp.sub_const P).deriv
+  simp only [Pi.mul_apply,Pi.neg_apply,add_zero,mul_one,hv,hl,hp] at d
+  refine d.trans ?_
+  conv_rhs => rhs; rw [← hv]
+  ring
+
+theorem parabolic (d : ℂ) (hd : cos d=d) :
+    let s := sin d
+    let y := exp (-s)
+    let L := I*y
+    let a := s + d*I
+    let P := exp a
+    let f := germ L P
+    let A := deriv (fun Δ => scalar (I*(y+Δ)) P-P) 0
+    let B := PowerSeries.coeff 2 (jet f)
+    f 0=0 ∧ deriv f 0=1 ∧ B≠0 ∧ B= -L*(1+a)/2 ∧ A*B=(1+s)/y ∧
+    PowerSeries.coeff 3 (jet f)/B^2 = 1-s/(3*(1+s)) ∧
+    (∀ u, f u = P*(gen a (-L*u)-1)) ∧
+    ∀ n : ℕ, 1≤n → PowerSeries.coeff n (jet f) =
+      touch n a * (-L)^(n-1) / ((n.factorial:ℂ)*a) := by
+  let s := sin d
+  let y := exp (-s)
+  let L := I*y
+  let a := s+d*I
+  let v := s-d*I
+  let P := exp a
+  let M := exp v
+  have hy : y≠0 := exp_ne_zero _
+  have hs : 1+s≠0 := (ComplexFold.simple d hd).2
+  have hn : L≠0 := mul_ne_zero I_ne_zero hy
+  obtain ⟨hl,hv,ha⟩ := fixed d hd
+  change L*M=a at hl
+  change -L*P=v at hv
+  change a*v=1 at ha
+  have an : a≠0 := by intro h; rw [h,zero_mul] at ha; exact zero_ne_one ha
+  have av : a+v=2*s := by unfold a v; ring
+  have ap : (1+a)*(1+v)=2*(1+s) := by linear_combination av + ha
+  have anu : 1+a≠0 := by
+    intro h; rw [h,zero_mul] at ap; exact mul_ne_zero (by norm_num) hs ap.symm
+  have hu : P*a*(-L)=1 := by rw [show P*a*(-L)=a*(-L*P) by ring,hv,ha]
+  have he : L*exp (-L*P)=a := by rw [hv]; exact hl
+  have ex := expansion L P a rfl he hu
+  have ec := shape L P a rfl he
+  have ht := parameter y P a v hl hv rfl
+  have hb : PowerSeries.coeff 2 (jet (germ L P)) = -L*(1+a)/2 := by
+    rw [ex 2 (by decide),(low a).2.1]
+    norm_num [Nat.factorial]
+    field_simp
+    <;> ring
+  refine ⟨?_,?_,?_,hb,?_,?_,congrFun ec,ex⟩
+  · change germ L P 0=0
+    rw [ec]
+    simp [gen]
+  · change deriv (germ L P) 0=1
+    rw [← Jets.first,ex 1 (by decide),(low a).1]
+    simp [an]
+  · rw [hb]
+    exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr hn) anu) (by norm_num)
+  · rw [ht,hb]
+    apply (eq_div_iff hy).mpr
+    calc
+      _ = (P*a*(-L)) * ((1+a)*(1+v))/2 := by
+        change I*P*M*(1+v) * (-L*(1+a)/2)*y=_
+        rw [← hl]
+        unfold L
+        ring
+      _ = _ := by rw [hu,ap]; ring
+  · rw [hb,ex 3 (by decide),(low a).2.2]
+    have hrel : a^2+1=2*s*a := by linear_combination a*av-ha
+    norm_num [Nat.factorial]
+    field_simp
+    <;> ring_nf
+    <;> grind
+
+#print axioms expansion
+#print axioms parabolic
+end
+end OrbTowers30.Parabolic
+
+

@@ -1,0 +1,61 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Cofactor30.lean:86:2: error: Type mismatch: After simplification, term
+  Summable.mul_left (Real.log 4 * Real.exp 1) h
+ has type
+  @Summable ℝ ℕ CommRing.toNonUnitalCommRing.toNonUnitalNonAssocCommRing.toNonUnitalNonAssocSemiring.toAddCommMonoid
+    PseudoMetricSpace.toUniformSpace.toTopologicalSpace (fun i => Real.log 4 * Real.exp 1 * ((↑i + 1) ^ a)⁻¹)
+    (SummationFilter.unconditional ℕ)
+but is expected to have type
+  @Summable ℝ ℕ Real.instAddCommMonoid PseudoMetricSpace.toUniformSpace.toTopologicalSpace (major a)
+    (SummationFilter.unconditional ℕ)
+'OrbCofactor30.rate_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbCofactor30.lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbCofactor30.cheb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbCofactor30.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbCofactor30.major_sum' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbCofactor30.log_saving' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbCofactor30.exact_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Cofactor30.lean:141:18: error: linarith failed to find a contradiction
+case inr.left
+T : ℝ → ℝ
+L C : ℝ
+p : ℕ
+hp : Nat.Prime p
+ε : ℝ
+he : 0 < ε
+ht : Decay T L C
+x : ℝ
+h : 1 ≤ ↑p
+hu : 1 ≤ U ε ↑p
+h₀ : 0 < U ε ↑p
+hx : U ε ↑p ≤ x
+hb : -(C / U ε ↑p ^ rate) ≤ T x - L ∧ T x - L ≤ C / U ε ↑p ^ rate
+ha : -(C / U ε ↑p ^ rate) ≤ T (U ε ↑p) - L ∧ T (U ε ↑p) - L ≤ C / U ε ↑p ^ rate
+a✝ : T x - T (U ε ↑p) < -(2 * C / U ε ↑p ^ rate)
+⊢ False
+failed
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Cofactor30.lean:141:18: error: linarith failed to find a contradiction
+case inr.right
+T : ℝ → ℝ
+L C : ℝ
+p : ℕ
+hp : Nat.Prime p
+ε : ℝ
+he : 0 < ε
+ht : Decay T L C
+x : ℝ
+h : 1 ≤ ↑p
+hu : 1 ≤ U ε ↑p
+h₀ : 0 < U ε ↑p
+hx : U ε ↑p ≤ x
+hb : -(C / U ε ↑p ^ rate) ≤ T x - L ∧ T x - L ≤ C / U ε ↑p ^ rate
+ha : -(C / U ε ↑p ^ rate) ≤ T (U ε ↑p) - L ∧ T (U ε ↑p) - L ≤ C / U ε ↑p ^ rate
+a✝ : 2 * C / U ε ↑p ^ rate < T x - T (U ε ↑p)
+⊢ False
+failed
+'OrbCofactor30.truncation' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbCofactor30.prime_error' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbCofactor30.square_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbCofactor30.square_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

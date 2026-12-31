@@ -1,0 +1,48 @@
+
+namespace OrbTowers30.Invariant
+open ComplexFold Direct PowerSeries Jets Filter Finset
+open scoped Topology
+
+theorem slope {s : ℂ} {T D G : ℂ → ℂ} (h : Germ (1+s) (1+s) T D G)
+    (at0 : AnalyticAt ℂ T 0) (ht : T 0=0)
+    (he : ∀ᶠ z in 𝓝 0, (1+z+T z)*deriv T z=(Complex.exp (2*(1+s)*z)-1)/(1+s)) :
+    deriv D 0=s/3 := by
+  obtain ⟨B,_,hb,_⟩ := clocks_exist
+  let f := Polynomial.eval₂RingHom (algebraMap ℚ ℂ) s
+  have hh := map_formal f hb
+  have hf : f (1+Polynomial.X)=1+s := by simp [f]
+  have mt := map_tau f (foldedTau_spec (1+Polynomial.X : QP))
+  rw [hf] at mt hh
+  have tt := actual_tau _ h.cne T at0 ht he
+  rw [tau_unique mt tt] at hh
+  obtain ⟨V,_,_,hv,_⟩ := hh
+  have v1 := (initial_coeffs _ _ tt hv).2.1
+  obtain ⟨K,hk,b,hb',ee⟩ := hv
+  have ef := FoldSeries.fold_exp (1+s) (fun n => iteratedDeriv n T 0) K b V tt.1 tt.2.1 hk hb' ee
+  have ej := actual_fold_jet _ h.cne T D at0 ht h.ad (h.left.mono fun _ e => e.1)
+  have ne : C (4*(1+s)) ≠ (0:ℂ⟦X⟧) := by
+    intro hx
+    have hx' := congrArg constantCoeff hx
+    simp [h.cne] at hx'
+  have eg := ef.symm.trans ej
+  rw [mul_pow,mul_assoc] at eg
+  have ev := mul_left_cancel₀ (pow_ne_zero 2 X_ne_zero) (mul_left_cancel₀ ne eg)
+  have ev1 := congrArg (coeff 1) ev
+  rw [Jets.scale h.ad,pow_two,Reversion.trunc_mul,map_add,coeff_one] at ev1
+  norm_num [sum_range_succ,coeff_rescale,Jets.first,coeff_zero_eq_constantCoeff,Jets.zero,h.d0] at ev1
+  linear_combination v1/12 - ev1/4
+
+theorem residue {s : ℂ} {T D G : ℂ → ℂ} (h : Germ (1+s) (1+s) T D G)
+    (at0 : AnalyticAt ℂ T 0) (ht : T 0=0)
+    (he : ∀ᶠ z in 𝓝 0, (1+z+T z)*deriv T z=(Complex.exp (2*(1+s)*z)-1)/(1+s)) :
+    ∃ B : ℂ → ℂ, AnalyticAt ℂ B 0 ∧ B 0=s/(3*(1+s)) ∧
+      ∀ᶠ t in 𝓝 0, t≠0 → B (invE (1+s) G t)=b (1+s) G t := by
+  obtain ⟨_,B,_,_,_,_,ab,b0,he'⟩ := invariants h 1
+  refine ⟨B,ab,?_,he'.mono fun t et ht => (et ht).2⟩
+  rw [b0,slope h at0 ht he,div_div]
+  <;> ring
+
+#print axioms residue
+end OrbTowers30.Invariant
+
+

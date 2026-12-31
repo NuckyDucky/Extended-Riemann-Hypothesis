@@ -1,0 +1,78 @@
+namespace OrbTheta30
+open Real Set MeasureTheory
+noncomputable section
+
+def coefficient (A : ℤ) (n : ℕ) : ℝ :=
+  if n = 0 then 0 else if A = 3 then (rows n).1 else (rows n).2
+
+theorem coeff_growth (A : ℤ) (n : ℕ) : |coefficient A n| ≤ 2*n := by
+  by_cases hn : n = 0
+  · simp [coefficient,hn]
+  obtain ⟨hf,hd⟩ := rows_bound n (Nat.one_le_iff_ne_zero.mpr hn)
+  simp only [coefficient,ite_eq_right hn]
+  split
+  · exact_mod_cast hf
+  · exact_mod_cast hd
+
+def sampleReading (A : ℤ) := readingIntegral alpha A (coefficient A)
+
+theorem sample_motion {A : ℤ} (hA : |A| ≤ 3) : Motion (sampleReading A) := by
+  intro t ht
+  have ha : 0 < alpha := by linarith [alpha_gt]
+  obtain ⟨hd, hb⟩ := folded_motion ha (by exact_mod_cast hA : |(A:ℝ)| ≤ 3)
+    (by linarith [ht.1] : 0 < t) (c:=coefficient A) (fun n _ => coeff_growth A n)
+  exact ⟨hd, hb.trans ((motion_majorant ht.1).le.trans (by norm_num))⟩
+
+def compact (t : ℝ) (A : ℤ) (x : ℝ) :=
+  exp (x/2) * Real.cos (t*x) * ∑ k ∈ Finset.range 24,
+    coefficient A (1+k) * exp ((-alpha*(1+(k:ℝ)))*exp x)
+
+theorem compact_eq (t A : ℤ) : compact (t/10^8) A = Quad.integrand t A := by
+  funext x
+  unfold compact Quad.integrand
+  congr 1
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hk' := (initial_rows ⟨k,Finset.mem_range.mp hk⟩).1
+  dsimp only at hk' ⊢
+  rw [coefficient, ite_eq_right (by omega : 1+k ≠ 0), Nat.add_comm 1 k, hk']
+  push_cast
+  rw [add_comm (k:ℝ)]
+
+
+theorem compact_tail (A : ℤ) (t : ℝ) :
+    |sampleReading A t - ((∫ x in (0:ℝ)..4, compact t A x) - A/2/(t^2+1/4))| ≤
+      3/10^14 + 1/10^29 := by
+  have h := folded_truncation (a:=alpha) (by linarith [alpha_gt]) t
+    (c:=coefficient A) (fun n _ => coeff_growth A n)
+  simp_rw [compact_substitution] at h
+  unfold sampleReading readingIntegral compact
+  rw [sub_sub_sub_cancel_right]
+  simp_rw [Finset.mul_sum]
+  rw [intervalIntegral.integral_finsetSum]
+  · exact h.trans (add_le_add coefficient_tail.le height_tail.le)
+  · exact fun k _ => Continuous.intervalIntegrable (by fun_prop) _ _
+
+theorem compact_re (A : ℤ) (t : ℝ) :
+    compact t A = fun x : ℝ => (trunc (coefficient A) t x).re := by
+  funext x
+  have he : (compact t A x:ℂ) = trunc (coefficient A) t x := by
+    unfold compact trunc
+    rw [Finset.sum_range_succ' _ 24]
+    simp only [Nat.cast_zero,show coefficient A 0 = 0 by simp [coefficient],
+      Complex.ofReal_zero,zero_mul,add_zero]
+    push_cast
+    apply congrArg (fun q : ℂ => Complex.exp ((x:ℂ)/2) * Complex.cos ((t:ℂ)*x) * q)
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Nat.add_comm 1 k]
+    apply congrArg (fun z : ℂ => (coefficient A (k+1):ℂ) * Complex.exp z)
+    ring
+  rw [← he,Complex.ofReal_re]
+
+#print axioms coeff_growth
+#print axioms sample_motion
+#print axioms compact_eq
+#print axioms compact_tail
+#print axioms compact_re
+end
+end OrbTheta30
+

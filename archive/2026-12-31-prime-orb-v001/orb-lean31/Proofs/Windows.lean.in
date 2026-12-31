@@ -1,0 +1,110 @@
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.LinearCombination
+noncomputable section
+namespace PrimeOrb.BoxPole
+open Filter Set MeasureTheory Asymptotics
+open PrimeOrb.Landau PrimeOrb.Box26
+open scoped Topology
+set_option maxHeartbeats 1200000
+
+/-- Normalized prime series. Only an initial right half-plane is needed
+for identification, since the continuation is supplied separately. -/
+structure Series (w : Nat.Primes → ℝ) (F R : ℂ → ℂ)  : Prop extends Data F R where
+  size : Weights w
+  sum (z : ℂ) : 3 < z.re →
+    (∑' p : Nat.Primes, (w p:ℂ) * Complex.exp (-(z*Real.log (p.val:ℝ)))) = F (1+z)
+
+def Reading (V : ℝ → ℝ) (F K : ℂ → ℂ) : Prop :=
+  LocallyIntegrableOn V (Ici 0) ∧
+  (V =O[atTop] fun u => Real.exp (3*u)) ∧
+  ∃ A : ℂ → ℂ, AnalyticOnNhd ℂ A univ ∧
+    ∀ z : ℂ, 3 < z.re → transform F K A z = laplace V z
+
+variable {F R K : ℂ → ℂ} {V : ℝ → ℝ} {w : Nat.Primes → ℝ} {c Q β : ℝ}
+
+theorem Series.first (h : Series w F R) (hc : 0 < c) :
+    Reading (E w c) F (H c) := by
+  obtain ⟨a,ha,eq⟩ := transform_E h.size hc
+  obtain ⟨li,g⟩ := regular_E h.size hc
+  refine ⟨li,g,a,ha,fun z hz => ?_⟩
+  have ne : z ≠ 0 := by rintro rfl; norm_num at hz
+  rw [eq z hz, h.sum z hz, transform_eq F _ _ ne, H_eq c ne, H_zero]
+
+/-- The second logarithmic interval changes the entire correction by
+-c (H_Q(z)-Q)/z in addition to multiplying the earlier correction by H_Q. -/
+theorem Series.second (h : Series w F R) (hc : 0 < c) (hq : 0 < Q) :
+    Reading (G w c Q) F (fun z => H Q z * H c z) := by
+  obtain ⟨_,_,a,ha,ea⟩ := h.first hc
+  obtain ⟨d,hd,ed⟩ := transform_G h.size hc hq
+  obtain ⟨li,g⟩ := regular_G h.size hc hq
+  refine ⟨li,g,fun z => H Q z * a z + d z - c * dslope (H Q) 0 z, ?_, fun z hz => ?_⟩
+  · intro z h'
+    exact (((H_analytic Q z).mul (ha z h')).add (hd z h')).sub
+      (analyticAt_const.mul ((H_analytic Q z).dslope 0))
+  · have ne : z ≠ 0 := by rintro rfl; norm_num at hz
+    rw [ed z hz, ← ea z hz, ← H_eq Q ne, transform_eq F _ _ ne,transform_eq F _ _ ne,
+      dslope_of_ne _ ne,slope_def_field, H_zero,H_zero,sub_zero]
+    ring
+
+def Positive (V : ℝ → ℝ) (β : ℝ) : Prop :=
+  ∀ σ : ℝ, β-1 < σ →
+    IntegrableOn (fun u : ℝ => Real.exp (-σ*u)*max (V u) 0) (Ici 0)
+
+theorem Reading.exclude (v : Reading V F K) (h : Data F R) (k : Multiplier K)
+    (hb : 1/2 ≤ β) (hp : Positive V β) :
+    ∀ s : ℂ, β < s.re → s.re < 1 → R s = 0 := by
+  obtain ⟨li,g,a,ha,eq⟩ := v
+  have mm : MeromorphicOn (transform F K a) {z | β-1 < z.re} :=
+    fun z hz => (h.transform_simple k ha (z := z)
+      (by change β-1 < z.re at hz; linarith)).mer
+  obtain ⟨_,_,reg,_,_⟩ := positive_both li g mm eq
+    (fun x hx => h.real_pole k ha x (by linarith)) hp
+  intro s hs hu
+  have h1 : β-1 < (s-1).re := by simpa using hs
+  have h2 : (s-1).re < 0 := by simpa using hu
+  simpa using (h.strip_iff k ha (by linarith : -(1/2) < (s-1).re) h2).mp (reg _ h1)
+
+theorem positive_of_upper (li : LocallyIntegrableOn V (Ici 0))
+    {C : ℝ} (h : ∀ᶠ t : ℝ in atTop, V t ≤ C * Real.exp ((β-1)*t)) :
+    Positive V β := by
+  have pos : LocallyIntegrableOn (fun u => max (V u) 0) (Ici 0) := by
+    intro x hx
+    obtain ⟨s,hs,int⟩ := li x hx
+    exact ⟨s,hs,Integrable.pos_part int⟩
+  have hg : (fun u => max (V u) 0) =O[atTop] (fun t => Real.exp ((β-1)*t)) := by
+    refine isBigO_iff.mpr ⟨|C|,?_⟩
+    filter_upwards [h] with t ht
+    rw [Real.norm_of_nonneg (le_max_right ..),Real.norm_of_nonneg (Real.exp_pos _).le]
+    exact max_le (ht.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (Real.exp_pos _).le))
+      (mul_nonneg (abs_nonneg _) (Real.exp_pos _).le)
+  exact fun _ hs => integrableOn_exp_neg_mul_of_isBigO_exp pos hg hs
+
+/-- The dyadic alternative of Theorem 26.2, for every positive integral
+moment. There is no dilation scale or upper bound on c in this statement. -/
+theorem Series.dyadic (h : Series w F R) (hc : 0 < c) (hb : 1/2 ≤ β)
+    {j : ℕ} (hj : 1 ≤ j) {C k : ℝ}
+    (blocks : ∀ᶠ Z : ℝ in atTop,
+      IntegrableOn (fun x => (max (E w c (Real.log x)) 0)^j / x) (Ioc Z (2*Z)) ∧
+      (∫ x in Ioc Z (2*Z), (max (E w c (Real.log x)) 0)^j / x) ≤
+        C * Z^(-(j:ℝ)*(1-β)) * (Real.log Z)^k) :
+    ∀ s : ℂ, β < s.re → s.re < 1 → R s = 0 :=
+  (h.first hc).exclude h.toData (interval hc) hb
+    (Block31.dyadic (h.first hc).1 hj blocks)
+
+/-- The two-interval obstruction with the full-ray upper bound. -/
+theorem Series.upper (h : Series w F R) (hc : 0 < c) (hq : 0 < Q)
+    (hb : 1/2 ≤ β) {C : ℝ}
+    (bound : ∀ᶠ t : ℝ in atTop, G w c Q t ≤ C * Real.exp ((β-1)*t)) :
+    ∀ s : ℂ, β < s.re → s.re < 1 → R s = 0 :=
+  (h.second hc hq).exclude h.toData ((interval hq).product (interval hc)) hb
+    (positive_of_upper (h.second hc hq).1 bound)
+
+end PrimeOrb.BoxPole
+end
+#print axioms PrimeOrb.BoxPole.Series.first
+#print axioms PrimeOrb.BoxPole.Series.second
+#print axioms PrimeOrb.BoxPole.Reading.exclude
+#print axioms PrimeOrb.BoxPole.positive_of_upper
+#print axioms PrimeOrb.BoxPole.Series.dyadic
+#print axioms PrimeOrb.BoxPole.Series.upper

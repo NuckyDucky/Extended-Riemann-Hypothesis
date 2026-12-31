@@ -1,0 +1,95 @@
+noncomputable section
+namespace PrimeOrb.Trimming
+open Filter Real PrimeOrb.Box26 PrimeOrb.BoxPole PrimeOrb.Placement
+open scoped Topology
+set_option maxHeartbeats 1200000
+variable {J c Q : ℝ} {w : Nat.Primes → ℝ} {F Z : ℂ → ℂ}
+
+/-- The integral m in the original logarithmic coordinate v on log T.
+M = exp(JR), b = exp R, q = exp Q and X₀ = M²b^100. -/
+def signed (w : Nat.Primes → ℝ) (J c Q : ℝ) (n : ℕ) (r : ℝ) :=
+  let b := exp (R Q n)
+  let M := exp (J*R Q n)
+  let X := M^2 * b^100
+  ∫ v in log (1/b + 2/M^100)..log (exp Q/b - 2/M^100), E w c ((log X-r)+v)
+
+def δ (J Q : ℝ) (n : ℕ) := exp ((1-100*J)*R Q n)
+
+theorem ratio (J Q : ℝ) (n : ℕ) :
+    δ J Q n = exp (R Q n) / exp (J*R Q n)^100 := by
+  rw [δ, show (1-100*J)*R Q n = R Q n - 100*(J*R Q n) by ring,
+    Real.exp_sub,← Real.exp_nat_mul]
+  norm_num
+
+theorem signed_eq (n : ℕ) (r : ℝ) (hn : 4 * δ J Q n ≤ exp Q-1) :
+    signed w J c Q n r = core w c Q (δ J Q n) (pos J Q n r) := by
+  have d0 : 0 < δ J Q n := exp_pos _
+  have d1 : 0 < exp Q-2*δ J Q n := by linarith
+  have l : log (1/exp (R Q n) + 2/exp (J*R Q n)^100) = left (δ J Q n) - R Q n := by
+    rw [show 1/exp (R Q n) + 2/exp (J*R Q n)^100 =
+          (1+2*δ J Q n)/exp (R Q n) by rw [ratio]; field_simp,
+      Real.log_div (by positivity) (exp_pos _).ne', Real.log_exp,left]
+  have u : log (exp Q/exp (R Q n) - 2/exp (J*R Q n)^100) =
+      right Q (δ J Q n) - R Q n := by
+    rw [show exp Q/exp (R Q n) - 2/exp (J*R Q n)^100 =
+          (exp Q-2*δ J Q n)/exp (R Q n) by rw [ratio]; field_simp,
+      Real.log_div d1.ne' (exp_pos _).ne',Real.log_exp,right]
+  unfold signed core
+  dsimp only
+  rw [l,u,intervalIntegral.integral_comp_add_left,intervalIntegral.integral_comp_add_left,
+    ← log_position]
+  congr 1 <;> ring
+
+theorem late (hj : 100000 ≤ J) (hq : 0 < Q) :
+    ∀ᶠ n : ℕ in atTop, 4 * δ J Q n ≤ exp Q - 1 := by
+  have e : 0 < exp Q-1 := sub_pos.mpr (one_lt_exp_iff.mpr hq)
+  filter_upwards [negligible hj hq 4 e] with n hn
+  exact hn.trans (mul_le_of_le_one_right e.le (exp_le_one_iff.mpr
+    (mul_nonpos_of_nonpos_of_nonneg (by linarith) (by unfold R; positivity))))
+
+theorem error (hw : Weights w) (hj : 100000 ≤ J) (hc : 0 < c) (hq : 0 < Q) :
+    ∀ᶠ n : ℕ in atTop, ∀ r, valid J c Q n r →
+      G w c Q (pos J Q n r) - signed w J c Q n r ≤
+        (4*bound c)*exp ((1-100*J)*R Q n) := by
+  filter_upwards [late hj hq] with n hn
+  intro r _
+  rw [signed_eq n r hn]
+  exact (le_abs_self _).trans (trim hw hc _ (exp_pos _).le hn)
+
+/-- One constant for all placements beyond one integer threshold. -/
+def Upper (w : Nat.Primes → ℝ) (J c Q : ℝ) : Prop :=
+  ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∀ r, valid J c Q n r →
+      signed w J c Q n r ≤ C*exp ((1-J)*R Q n)
+
+def Little (w : Nat.Primes → ℝ) (J c Q : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ r, valid J c Q n r →
+    max (signed w J c Q n r) 0 ≤ ε*exp ((1-J)*R Q n)
+
+theorem forced (h : Series w F Z) (hj : 100000 ≤ J) (hc : 0 < c)
+    (hq : 0 < Q) (hr : c^2*J < 2) (hm : Upper w J c Q) :
+    ∀ s : ℂ, beta J c < s.re → s.re < 1 → Z s = 0 := by
+  obtain ⟨_,bound'⟩ := hm
+  obtain ⟨_,top⟩ := transfer hj hc hq hr (error h.size hj hc hq) bound'
+  exact h.upper hc hq (beta_range hj hc.le).1.le top
+
+theorem edge (h : Series w F Z) (hj : 100000 ≤ J) (hc : 0 < c)
+    (hq : 0 < Q) (hr : c^2*J < 2) (hm : Little w J c Q) :
+    ∀ s : ℂ, beta J c ≤ s.re → s.re < 1 → Z s = 0 := by
+  obtain ⟨hl,hu⟩ := beta_range hj hc.le
+  exact h.small hc hq hl hu (Placement.small hj hc hq hr (error h.size hj hc hq) hm)
+
+theorem all_widths (h : Series w F Z) (hj : 100000 ≤ J) (hq : 0 < Q)
+    (hm : ∀ c : ℝ, 0 < c → c^2*J < 2 → Upper w J c Q) :
+    ∀ s : ℂ, 1/2+50/(2*J+98) < s.re → s.re < 1 → Z s = 0 := by
+  rw [← beta_zero hj]
+  exact (open_strip_iff hj Z).mp (fun c hc hr => forced h hj hc hq hr (hm c hc hr))
+
+end PrimeOrb.Trimming
+end
+#print axioms PrimeOrb.Trimming.ratio
+#print axioms PrimeOrb.Trimming.signed_eq
+#print axioms PrimeOrb.Trimming.late
+#print axioms PrimeOrb.Trimming.error
+#print axioms PrimeOrb.Trimming.forced
+#print axioms PrimeOrb.Trimming.edge
+#print axioms PrimeOrb.Trimming.all_widths

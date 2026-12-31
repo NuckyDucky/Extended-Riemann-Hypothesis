@@ -1,0 +1,107 @@
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.BigOperators.Fin
+noncomputable section
+namespace PrimeOrb.PrimeGap31
+open PrimeOrb.Fejer31 Real Finset
+set_option maxHeartbeats 1100000
+theorem slot4 {N : ℕ} (p : ℕ → ℕ) (inc : ∀ i<N, ∀ j<N, i<j → p i < p j)
+    (res4 : ∀ i<N, p i % 4 = p 0 % 4) (slot : ∀ i<N, p i % 3 = p 0 % 3) :
+    ∀ i<N, ∀ j<N, i≤j → ((j:ℝ)-i)*12 ≤ (p j : ℝ) - p i := by
+  intro i hi j hj hij
+  induction j, hij using Nat.le_induction with
+  | base => simp
+  | succ j hij ih =>
+    have hj' : j < N := by omega
+    have h : p j + 12 ≤ p (j+1) := by
+      have := inc j hj' (j+1) hj (by omega)
+      have ho := res4 j hj'
+      have ho' := res4 (j+1) hj
+      have hs := slot j hj'
+      have hs' := slot (j+1) hj
+      omega
+    have hh : (p j : ℝ) + 12 ≤ p (j+1) := by exact_mod_cast h
+    rw [Nat.cast_succ]
+    linarith [ih hj']
+
+
+/-- The phase is affine on the prime clock, with the same slope for all blocks. -/
+theorem affine {p X A : ℝ} (hp : 0<p) (hX : 0<X) (hA : 0<A) :
+    angle A p = (π/12+π/(3*log 2)*log (X/A)) + π/(3*log 2)*log (p/X) := by
+  have hl := log_pos (by norm_num : (1:ℝ) < 2)
+  unfold angle
+  rw [log_div hp.ne' hA.ne',log_div hX.ne' hA.ne',log_div hp.ne' hX.ne']
+  field_simp
+  ring
+
+theorem scale {A U : ℝ} {L : ℕ} (hA : 0<A) (hU : 2*A ≤ U) (hl : U*log 2 ≤ L) :
+    4*π ≤ (L:ℝ)*sep A 12 := by
+  have ht := log_pos (by norm_num : (1:ℝ) < 2)
+  have hh := (mul_le_mul_of_nonneg_right hU ht.le).trans hl
+  unfold sep
+  rw [← mul_div_assoc,le_div_iff₀ (by positivity)]
+  nlinarith only [mul_le_mul_of_nonneg_right hh pi_pos.le]
+
+/-- Every block is in a dyadic band and a fixed residue class modulo 3
+and modulo 4. The marks may depend on the branch, but each norm occurs
+at most once in that block. -/
+theorem two_branches {α : Type*} (s : Finset α) (n : α → ℕ)
+    (p : α → ℕ → ℕ) (A : α → ℝ) (U : ℝ) (c u v : α → ℕ → ℝ)
+    (L : ℕ) (hL : 2≤L) (hl : U*log 2 ≤ L)
+    (ha : ∀ e ∈ s, 0 < A e ∧ 12 ≤ A e*log 2 ∧ 2*A e ≤ U)
+    (hp : ∀ e ∈ s, ∀ i<n e, A e ≤ (p e i:ℝ) ∧ (p e i:ℝ) ≤ 2*A e)
+    (hi : ∀ e ∈ s, ∀ i<n e, ∀ j<n e, i<j → p e i < p e j)
+    (h4 : ∀ e ∈ s, ∀ i<n e, p e i % 4 = p e 0 % 4)
+    (h3 : ∀ e ∈ s, ∀ i<n e, p e i % 3 = p e 0 % 3)
+    (hu : ∀ e ∈ s, ∀ i < n e, u e i ^ 2 = 1)
+    (hv : ∀ e ∈ s, ∀ i < n e, v e i ^ 2 = 1) :
+    ∃ l : ℕ, 1 ≤ l ∧ l < L ∧
+      3/8*(∑ e ∈ s, ∑ i ∈ range (n e), c e i^2)*(L:ℝ)/((L:ℝ)-1) ≤
+      pairPower s n (fun e i => angle (A e) (p e i))
+        (fun e i => c e i*G (u e i) (v e i))
+        (fun e i => c e i*H (u e i) (v e i)) l := by
+  apply two_marks s n _ c u v (fun e => sep (A e) 12) L hL _ _ hu hv
+  · intro e he
+    exact spaced (ha e he).1 (by norm_num) (ha e he).2.1 (fun i => (p e i:ℝ))
+      (hp e he) (slot4 (p e) (hi e he) (h4 e he) (h3 e he))
+  · exact fun e he => scale (ha e he).1 (ha e he).2.2 hl
+
+/-- The two observed three-coordinate readings in the a,b,c,o,z,k convention. -/
+def raw (v : Fin 6 → ℝ) : ℝ :=
+  (-v 1+v 2+v 4+v 5)^2+(v 0-v 2+v 3+v 5)^2+(-v 0+v 1+v 3+v 4)^2
+
+def reverse6 (v : Fin 6 → ℝ) : Fin 6 → ℝ := ![v 3,v 4,v 5,v 0,v 1,v 2]
+
+theorem chart (v : Fin 6 → ℝ) :
+    (raw v + raw (reverse6 v))/4 = ∑ i : Fin 6, v i ^ 2 := by
+  simp [raw,reverse6,Fin.sum_univ_succ]
+  ring
+
+/-- Retain the average and the difference for the two directions at the
+same prime. Changing the ordering exchanges the sign of the second one. -/
+theorem directions (u v : ℝ) :
+    G u v + H u v = u ∧ G u v - H u v = v ∧
+    G v u = G u v ∧ H v u = - H u v := by
+  unfold G H
+  constructor
+  · ring
+  exact ⟨by ring,by ring,by ring⟩
+
+/-- Exact norm for the alternative two conjugate sixth roots. -/
+theorem sixth_pair (u v : ℝ) :
+    (G u v)^2 + (Real.sqrt 3 * H u v)^2 = u^2+v^2-u*v ∧
+      (u^2+v^2)/2 ≤ (G u v)^2 + (Real.sqrt 3 * H u v)^2 := by
+  rw [mul_pow,sq_sqrt (by norm_num)]
+  unfold G H
+  constructor
+  · ring
+  · nlinarith [sq_nonneg (u-v)]
+
+#print axioms slot4
+#print axioms affine
+#print axioms scale
+#print axioms two_branches
+#print axioms chart
+#print axioms directions
+#print axioms sixth_pair
+end PrimeOrb.PrimeGap31
+end

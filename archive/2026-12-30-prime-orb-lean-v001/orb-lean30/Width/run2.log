@@ -1,0 +1,100 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbWidth.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.liu_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.turn_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.baseline' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:162:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:163:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'OrbWidth.Frame.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.discretize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.saturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:248:7: error: unsolved goals
+case h₁
+s : Frame
+int : s.Interval
+base : s.Baseline
+ev : s.EvenShells
+a : ℕ
+an : a ≤ s.n
+h : a = 0 ∨ ↑a * (2 * s.W) ≤ s.U - log 4
+r : min (2 * s.B) (max 0 (s.U - log 4)) ≤ ↑a * (2 * s.W) + 2 * s.W
+c : s.P s.U ≤ s.P (s.U - log 4) + log 4
+k : s.P s.U ≤ 2 * ↑a * s.W + (2 * s.W + log 4)
+e : ¬a = 0
+f : 4 * s.c * s.Z * rexp (2 * ↑a * s.W) ≤ 1
+w : 0 < s.W
+g : 4 * s.c * s.Z * rexp (2 * ↑a * s.W) ≤ 1 → s.Retain (2 * ↑a * s.W) 0
+⊢ 2 * ↑a ≤ 2
+
+case h₂
+s : Frame
+int : s.Interval
+base : s.Baseline
+ev : s.EvenShells
+a : ℕ
+an : a ≤ s.n
+h : a = 0 ∨ ↑a * (2 * s.W) ≤ s.U - log 4
+r : min (2 * s.B) (max 0 (s.U - log 4)) ≤ ↑a * (2 * s.W) + 2 * s.W
+c : s.P s.U ≤ s.P (s.U - log 4) + log 4
+k : s.P s.U ≤ 2 * ↑a * s.W + (2 * s.W + log 4)
+e : ¬a = 0
+f : 4 * s.c * s.Z * rexp (2 * ↑a * s.W) ≤ 1
+w : 0 < s.W
+g : 4 * s.c * s.Z * rexp (2 * ↑a * s.W) ≤ 1 → s.Retain (2 * ↑a * s.W) 0
+⊢ s.W ≤ ↑s.n * s.W
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:269:67: error: unexpected token '('; expected ')', ',' or ':'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:269:41: error: typeclass instance problem is stuck
+  MulPosMono ?m.199
+
+Note: Lean will not try to resolve this typeclass instance problem because the first, second, third, and fourth type arguments to `MulPosMono` are metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:259:67: error: unsolved goals
+case neg
+s : Frame
+int : s.Interval
+base : s.Baseline
+L : ℝ
+lp : 0 ≤ L
+all : s.AllShells L
+z : ℝ := s.U + log s.B
+a : ℕ
+an : a ≤ 2 * s.n
+h : a = 0 ∨ ↑a * s.W ≤ z - log 4
+r : min (2 * s.B) (max 0 (z - log 4)) ≤ ↑a * s.W + s.W
+c : s.P z ≤ s.P (z - log 4) + log 4
+k : s.P z ≤ ↑a * s.W + s.W + log 4
+a2 : ¬2 ≤ a
+⊢ s.P (s.U + log s.B) / s.D - ((2 * s.W + log 4) / s.D + s.ε + L) ≤ s.F
+'OrbWidth.Frame.admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.lower_even' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWidth.Frame.lower_all' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:298:45: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:307:43: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:358:10: warning: `Real.exp_nat_mul` has been deprecated: Use `Real.exp_natCast_mul` instead
+
+Hint: Replace the deprecated name:
+  R̵e̵a̵l̵.̵e̵x̵p̵_̵n̵a̵t̵_̵m̵u̵l̵e̲x̲p̲_̲n̲a̲t̲C̲a̲s̲t̲_̲m̲u̲l̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Width\Combined.lean:386:56: error(lean.unknownIdentifier): Unknown constant `Real.exp_one_lt_d9`
+'OrbWidth.Frame.low_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.clip_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.from_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbWidth.Frame.from_tail' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWidth.Frame.elementary' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWidth.Frame.shifted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbWidth.Frame.narrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=1

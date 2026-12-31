@@ -1,0 +1,99 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Order.LiminfLimsup
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+noncomputable section
+open Real Filter
+namespace OrbContinuous.Dyadic
+
+def rate (U : ℕ → ℝ) (j : ℕ) : ℝ :=
+  log (1 + U (2^j)) / ((j:ℝ)*log 2)
+
+def Growth (U : ℕ → ℝ) (a : ℝ) : Prop :=
+  ∀ ε > (0:ℝ), ∃ C : ℝ, 0 < C ∧
+    ∀ᶠ j : ℕ in atTop, U (2^j) ≤ C * ((2:ℝ)^j)^(a+ε)
+
+variable (U : ℕ → ℝ) (hu : ∀ m, 0 ≤ U m)
+include hu
+
+/-- A constant in the dyadic power bound disappears after division by j log 2. -/
+theorem le_rate {a : ℝ} (ha : 0 ≤ a) (hg : Growth U a) :
+    ∀ b > a, ∀ᶠ j : ℕ in atTop, rate U j ≤ b := by
+  intro b hb
+  let e := (b-a)/2
+  have he : 0 < e := by unfold e; linarith
+  obtain ⟨C,hc,h⟩ := hg e he
+  have hl : 0 < log 2 := Real.log_pos (by norm_num)
+  have ht : Tendsto (fun j : ℕ => (j:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  filter_upwards [h, eventually_gt_atTop (0:ℕ),
+    ht.eventually (eventually_ge_atTop (log (1+C)/(e * log 2)))] with j hj hjp hlarge
+  have h₁ := (div_le_iff₀ (mul_pos he hl)).mp hlarge
+  have h₂ : (1:ℝ) ≤ ((2:ℝ)^j)^(a+e) :=
+    Real.one_le_rpow (one_le_pow₀ (by norm_num)) (by positivity)
+  have h₃ := Real.log_le_log (show 0 < 1 + U (2^j) from by linarith [hu (2^j)])
+    (show 1 + U (2^j) ≤ (1+C)*((2:ℝ)^j)^(a+e) from by linarith)
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity),
+    Real.log_pow] at h₃
+  rw [rate, div_le_iff₀ (by positivity)]
+  have h₄ : b = a + e + e := by unfold e; ring
+  rw [h₄]
+  linarith
+
+/-- The precise quantifier equivalence used after (256). Boundedness
+of the normalized rate is explicit because limsup is real-valued. -/
+theorem growth_iff {a : ℝ} (ha : 0 ≤ a)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (rate U)) :
+    Growth U a ↔ limsup (rate U) atTop ≤ a := by
+  have hl : 0 < log 2 := Real.log_pos (by norm_num)
+  have hc : IsCoboundedUnder (· ≤ ·) atTop (rate U) := by
+    refine isCoboundedUnder_le_of_le _ (x := 0) ?_
+    intro j
+    exact div_nonneg (Real.log_nonneg (by linarith [hu (2^j)])) (by positivity)
+  rw [limsup_le_iff' hc hb]
+  refine ⟨le_rate U hu ha, ?_⟩
+  intro h ε he
+  refine ⟨1, one_pos, ?_⟩
+  filter_upwards [h (a+ε) (by linarith), eventually_gt_atTop (0:ℕ)] with j hj hjp
+  rw [rate, div_le_iff₀ (by positivity)] at hj
+  have h₁ : 1 + U (2^j) ≤ ((2:ℝ)^j)^(a+ε) := by
+    rw [← Real.log_le_log_iff (by linarith [hu (2^j)]) (by positivity),
+      Real.log_rpow (by positivity), Real.log_pow]
+    exact hj
+  linarith
+
+theorem strip_iff {s α a : ℝ} (hs : 0 < s) (ha : 0 ≤ a)
+    (hb : IsBoundedUnder (· ≤ ·) atTop (rate U))
+    (hexp : limsup (rate U) atTop = s * α) :
+    Growth U (s*a) ↔ α ≤ a := by
+  rw [growth_iff U hu (mul_nonneg hs.le ha) hb, hexp, mul_le_mul_iff_right₀ hs]
+
+omit hu in
+theorem log_to_subpower (h : ∃ K : ℝ, 0 < K ∧
+    ∀ᶠ M : ℕ in atTop, U M ≤ K * (1 + log M)) : Growth U 0 := by
+  obtain ⟨K,hK,h⟩ := h
+  intro ε he
+  refine ⟨K * (1+1/ε), by positivity, ?_⟩
+  have ht : Tendsto (fun j : ℕ => (2:ℕ)^j) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
+  filter_upwards [ht.eventually h] with j hj
+  rw [zero_add, mul_assoc]
+  apply le_trans hj
+  apply mul_le_mul_of_nonneg_left _ hK.le
+  push_cast
+  have hx : (0:ℝ) < (2:ℝ)^j := by positivity
+  have hu' := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hx ε)
+  rw [Real.log_rpow hx] at hu'
+  have hv : (1:ℝ) ≤ ((2:ℝ)^j)^ε := Real.one_le_rpow (one_le_pow₀ (by norm_num)) he.le
+  have hw : log ((2:ℝ)^j) ≤ (((2:ℝ)^j)^ε)/ε := by
+    rw [le_div_iff₀ he]
+    linarith
+  linarith [show (1/ε)*(((2:ℝ)^j)^ε) = (((2:ℝ)^j)^ε)/ε by ring]
+
+#print axioms log_to_subpower
+#print axioms le_rate
+#print axioms growth_iff
+#print axioms strip_iff
+end OrbContinuous.Dyadic
+

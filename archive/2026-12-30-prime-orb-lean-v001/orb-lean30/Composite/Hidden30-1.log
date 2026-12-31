@@ -1,0 +1,68 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:6:34: error: unexpected token '('; expected command
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:8:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Complex.instDivInvMonoid', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:9:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'L', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:10:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'L', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:11:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Complex.exp', which is 'noncomputable'
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:34:8: error: Ambiguous term
+  exp_sub
+Possible interpretations:
+  Real.exp_sub : ∀ (x y : ℝ), rexp (x - y) = rexp x / rexp y
+  
+  Complex.exp_sub : ∀ (x y : ℂ), cexp (x - y) = cexp x / cexp y
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:33:52: error: unsolved goals
+n : ℕ
+x : ℂ
+⊢ cexp (retained n * x) / cexp (principal n * x) = cexp (↑((n + 1) / 2) * (2 * ↑π * I) * x)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:39:64: warning: `Complex.exp_nat_mul` has been deprecated: Use `Complex.exp_natCast_mul` instead
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:39:64: error: Ambiguous term
+  exp_nat_mul
+Possible interpretations:
+  Real.exp_nat_mul : ∀ (n : ℕ) (x : ℝ), rexp (↑n * x) = rexp x ^ n
+  
+  Complex.exp_nat_mul : ∀ (n : ℕ) (x : ℂ), cexp (↑n * x) = cexp x ^ n
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:43:21: error: Ambiguous term
+  exp
+Possible interpretations:
+  rexp : ℝ → ℝ
+  
+  cexp : ℂ → ℂ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:44:6: error: Ambiguous term
+  exp_sub
+Possible interpretations:
+  Real.exp_sub : ∀ (x y : ℝ), rexp (x - y) = rexp x / rexp y
+  
+  Complex.exp_sub : ∀ (x y : ℂ), cexp (x - y) = cexp x / cexp y
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:37:68: error: unsolved goals
+n : ℕ
+he : cexp (retained n) = I ^ (2 * n + 1)
+h : sorry (retained n - principal n) = sorry (↑((n + 1) / 2) * (2 * ↑π * I))
+⊢ cexp (principal n) = I ^ (2 * n + 1)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:48:47: error: Ambiguous term
+  exp
+Possible interpretations:
+  rexp (-2 * π) : ℝ
+  
+  cexp (-2 * ↑π) : ℂ
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:75:24: error: Ambiguous term
+  exp_add
+Possible interpretations:
+  Real.exp_add : ∀ (x y : ℝ), rexp (x + y) = rexp x * rexp y
+  
+  Complex.exp_add : ∀ (x y : ℂ), cexp (x + y) = cexp x * cexp y
+C:\Users\nucky\ERH-Local\work\orb-lean30\Composite\Hidden30.lean:75:15: error: unsolved goals
+z p : ℂ
+h : Tendsto (tower principal z) atTop (𝓝 p)
+hd : Tendsto (fun n => 2 * n) atTop atTop
+ha : Tendsto ((fun a => a + 1) ∘ fun n => 2 * n) atTop atTop
+hb : Tendsto ((fun a => a + 1) ∘ (fun a => a + 1) ∘ fun n => 2 * n) atTop atTop
+h₁ : p = cexp (L * p)
+h₂ : p = cexp (-L * p)
+⊢ cexp (L * p) * cexp (-L * p) = 1
+'OrbHidden30.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbHidden30.ratio' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbHidden30.bases' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbHidden30.seed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbHidden30.no_limit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

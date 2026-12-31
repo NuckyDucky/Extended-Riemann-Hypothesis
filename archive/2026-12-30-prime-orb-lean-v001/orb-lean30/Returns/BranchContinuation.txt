@@ -1,0 +1,73 @@
+noncomputable section
+abbrev Triple := Param × ℝ
+open ContinuousLinearMap
+def P : Triple →L[ℝ] Param :=
+  ((fst ℝ ℝ ℝ) ∘L (fst ℝ Param ℝ)).prod (snd ℝ Param ℝ)
+def Q : Triple →L[ℝ] ℝ := (snd ℝ ℝ ℝ) ∘L (fst ℝ Param ℝ)
+
+def stationary (A B : Param → ℝ) (w : Triple) : ℝ := A (P w) + Q w * B (P w)
+
+theorem equation (A B : Param → ℝ) (θ : ℝ)
+    (a : ContDiffAt ℝ 2 A (0,θ)) (b : ContDiffAt ℝ 2 B (0,θ)) :
+    ContDiffAt ℝ 2 (stationary A B) ((0:Param),θ) ∧
+    ∀ v : Triple, fderiv ℝ (stationary A B) ((0:Param),θ) v =
+      fderiv ℝ A (0,θ) (v.1.1,v.2) + v.1.2 * B (0,θ) := by
+  let u : Triple := (0,θ)
+  change ContDiffAt ℝ 2 A (P u) at a
+  change ContDiffAt ℝ 2 B (P u) at b
+  constructor
+  · exact (a.comp u P.contDiff.contDiffAt).add
+      (Q.contDiff.contDiffAt.mul (b.comp u P.contDiff.contDiffAt))
+  · intro v
+    have da := (a.differentiableAt (by norm_num)).hasFDerivAt.comp u P.hasFDerivAt
+    have db := (b.differentiableAt (by norm_num)).hasFDerivAt.comp u P.hasFDerivAt
+    have d := da.add (Q.hasFDerivAt.mul db)
+    change fderiv ℝ ((A ∘ P) + Q * (B ∘ P)) u v = _
+    rw [d.fderiv]
+    change fderiv ℝ A (0,θ) (v.1.1,v.2) + ((0:ℝ) * _ + B (0,θ) * v.1.2) = _
+    rw [zero_mul, zero_add, mul_comm (B (0,θ))]
+
+/-- The second parameter is independent. Set it to zero for the frozen
+return or to v³/π for the moving return. -/
+theorem branch_bound (A B : Param → ℝ) (θ : ℝ)
+    (a : ContDiffAt ℝ 2 A (0,θ)) (b : ContDiffAt ℝ 2 B (0,θ))
+    (ha : A (0,θ) = 0) (hH : fderiv ℝ A (0,θ) (0,1) ≠ 0) :
+    ∃ C > 0, ∀ᶠ w : Triple in 𝓝 ((0:Param),θ), stationary A B w = 0 →
+      ‖w.2 - θ + (w.1.1 * fderiv ℝ A (0,θ) (1,0) + w.1.2 * B (0,θ)) /
+        fderiv ℝ A (0,θ) (0,1)‖ ≤ C * ‖w.1‖^2 := by
+  let u : Triple := (0,θ)
+  let D := fderiv ℝ (stationary A B) u
+  let L := D ∘L inr ℝ Param ℝ
+  let K := D ∘L inl ℝ Param ℝ
+  obtain ⟨c,der⟩ := equation A B θ a b
+  have hl : L 1 = fderiv ℝ A (0,θ) (0,1) := by
+    change D (0,1) = _
+    exact (der (0,1)).trans (by simp)
+  have hi := invertible L (hl ▸ hH)
+  let s := c.implicitFunction (by norm_num) hi
+  have hs : s 0 = θ := c.implicitFunction_apply_self (by norm_num) hi
+  have ds : fderiv ℝ s 0 = -L.inverse ∘L K :=
+    (c.hasStrictFDerivAt_implicitFunction (by norm_num) hi).hasFDerivAt.fderiv
+  have dz (z : Param) : fderiv ℝ s 0 z =
+      -((z.1 * fderiv ℝ A (0,θ) (1,0) + z.2 * B (0,θ)) / fderiv ℝ A (0,θ) (0,1)) := by
+    rw [ds, comp_apply, neg_apply]
+    congr 1
+    rw [eq_div_iff hH, ← hl]
+    have hk : K z = z.1 * fderiv ℝ A (0,θ) (1,0) + z.2 * B (0,θ) := by
+      change D (z,0) = _
+      refine (der (z,0)).trans ?_
+      rw [show (z.1,(0:ℝ)) = z.1 • ((1,0):Param) by apply Prod.ext <;> simp, map_smul, smul_eq_mul]
+    have e (x : ℝ) : x * L 1 = L x := by simpa using (map_smul L x (1:ℝ)).symm
+    rw [e, hi.self_apply_inverse, hk]
+  have base : stationary A B u = 0 := by
+    change A (0,θ) + 0 * B (0,θ) = 0
+    simp [ha]
+  obtain ⟨C,hC,bd⟩ := taylor s (c.contDiffAt_implicitFunction (by norm_num) hi)
+  refine ⟨C,hC, ?_⟩
+  have tend : Tendsto (fun w : Triple => w.1) (𝓝 u) (𝓝 (0:Param)) := continuousAt_fst
+  filter_upwards [tend.eventually bd, c.eventually_apply_eq_iff_implicitFunction (by norm_num) hi] with w hw he
+  intro h
+  have eq : s w.1 = w.2 := he.mp (h.trans base.symm)
+  rw [eq, hs, dz, sub_neg_eq_add] at hw
+  exact hw
+end

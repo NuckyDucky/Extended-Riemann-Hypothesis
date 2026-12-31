@@ -1,0 +1,42 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+C:\Users\nucky\ERH-Local\work\ellipse-research31\review-session\growing\calibration\Calibration31.lean:54:71: error: unsolved goals
+A : ℂ → ℂ
+ρ : ℝ
+hp : 0 < ρ
+ha : DiffContOnCl ℂ A (ball 0 |ρ|)
+j : ℕ
+hj : 1 < ρ * ‖node 1 j‖
+hn : node 1 j ≠ 0
+hin : ‖site j‖ < ρ
+inside : site j ∈ ball 0 |ρ|
+hd : ∀ q ∈ sphere 0 ρ, q - site j ≠ 0
+C : ℂ → ℂ := fun q => ((q - 0) / (q - site j)) • A q
+cs : ContinuousOn A (sphere 0 ρ)
+cc : ContinuousOn C (sphere 0 ρ)
+hm : Real.circleAverage C 0 ρ = A (site j)
+q : ℂ
+hq : q ∈ sphere 0 ρ
+hdq : q - 1 / node 1 j ≠ 0
+hden : 1 - q * node 1 j ≠ 0
+⊢ A q * amplitude j =
+    A q * amplitude j - A q * amplitude j * q * node 1 j - A q * amplitude j * q * node 1 j * (-1 + q * node 1 j)⁻¹ +
+      A q * amplitude j * q ^ 2 * node 1 j ^ 2 * (-1 + q * node 1 j)⁻¹
+'SuperZeta.UnitGrid31.radius_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.analytic_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.on_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.weighted_pole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.weighted_mean' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.through_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.filtered_mean' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.filtered_jump' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.delayed_jump' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.erased_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.recover_site' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SuperZeta.UnitGrid31.uncalibrated_sequence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

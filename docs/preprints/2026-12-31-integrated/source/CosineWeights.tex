@@ -1,0 +1,92 @@
+\subsection{A sharp majorant without the constant term}\label{cosprice}
+
+I return to the interval $[-2\log b,2\log b]$ for the translated
+prime logarithms. I want to use nonzero frequencies to bound a
+mass. The following polynomial gives the smallest possible uniform
+excess when the rescaled interval is $[-\pi/3,\pi/3]$.
+
+\begin{theorem}\OrbHeading\label{chebnew}\ignorespaces
+Let $T_N(\cos x)=\cos Nx$, where $N\ge1$. Denote the mean on
+one period by brackets. Put
+\[
+ C_N=\big\langle T_N(3-4\cos x)\big\rangle,\qquad
+ H_N(x)=\frac{C_N-T_N(3-4\cos x)}{C_N-1}.
+\]
+Then $C_N>1$, $\langle H_N\rangle=0$ and
+\[
+ 1\le H_N(x)\le1+\varepsilon_N,\qquad
+ \varepsilon_N=\frac{2}{C_N-1}\quad (|x|\le\pi/3).
+\]
+Among all real trigonometric polynomials of degree at most $N$
+with mean zero and lower bound one on that arc, $H_N$ uniquely
+minimizes the maximum on the arc.
+\end{theorem}
+
+\begin{proof}
+Write $y=3-4\cos x$. On the arc, $y$ ranges over $[-1,1]$.
+Let $y_j=\cos(j\pi/N)$ for $0\le j\le N$ and let $L_j$ be the
+Lagrange basis at these points. The sign of $\langle L_j(y)\rangle$
+is $(-1)^j$. Indeed its denominator has this sign. In the numerator
+replace $x$ by $x+\pi$. Every factor $3-y_k+4\cos x$ then has
+positive constant coefficient and nonnegative Laurent coefficients.
+Interpolation gives
+\[
+ \big|\langle P(y)\rangle\big|
+ \le\sum_j|\langle L_j(y)\rangle|
+ =\langle T_N(y)\rangle=C_N
+ \qquad (\deg P\le N,\ \max_{[-1,1]}|P|\le1).
+\]
+Both signs occur and the signed sum is one. Hence $C_N>1$.
+Equality with positive mean forces $P=T_N$ at the $N+1$ nodes.
+
+Average any competitor with its reflection. Its even part is a
+polynomial $F(y)$ and lies between 1 and $1+e$ on $[-1,1]$.
+The case $e=0$ contradicts its mean. Apply the preceding inequality
+to $1+2(1-F)/e$. This gives $1+2/e\le C_N$. Equality gives
+$F=H_N$ in the variable $x$. At every extremal node the original
+polynomial and its reflection must have the same value. Their
+difference is $\sin x$ times a polynomial of degree at most $N-1$
+in $\cos x$. It vanishes at the $N$ distinct positive nodes of the
+arc, hence identically.
+\end{proof}
+
+For an explicit estimate, factor $T_N$ over its roots $r$ and
+replace $x$ by $x+\pi$. The Laurent coefficients of each factor
+$2z^{-1}+3-r+2z$ are symmetric and decrease away from the center.
+Convolution preserves this property, as is seen by expressing each
+sequence as a positive sum of indicators of centered integer intervals.
+Consequently
+\[
+ C_N\ge\frac{T_N(7)}{2N+1}
+ =\frac{(7+4\sqrt3)^N+(7-4\sqrt3)^N}{2(2N+1)} .
+\]
+At $N=8$, $C_8=128\,772\,609$. The excess is
+$1.55313\cdot10^{-8}$ to six significant figures. The rescaled
+binomial majorant
+$(\binom{2N}N-(2-2\cos x)^N)/(\binom{2N}N-1)$ has excess
+$1/(\binom{16}8-1)$ at that degree, more than 5,000 times as large.
+
+\pfstep{Application to a prime measure}
+Let $U=\log T-\log u$ for an allowed dilation $u$, put
+$y_p=\log(p/X_0)$, $x=\pi y/(6\log b)$ and
+$D=|U|/6\le Q/6$, where $Q=\log q$. For any nonnegative masses
+$w_p$ supported on $y_p\in U$, set
+\[
+ M_*=\sum_p w_p,\qquad
+ S_*=\sum_p w_p H_N(x_p)-\frac16\int_U H_N(x)\,dy ,
+ \quad x_p=\frac{\pi y_p}{6\log b}.
+\]
+Here $|y|\le2\log b$. Applying the majorant to both terms gives
+\begin{equation*}\tag{37a}\label{massbrackets}
+ \frac{S_*-\varepsilon_N D}{1+\varepsilon_N}
+ \le M_*-D\le S_*+\varepsilon_N D .
+\end{equation*}
+For $w_p=\nu(g_p^2)\lambda_p/6$ this bounds $S(\log u)/6$ after
+adding $D$. In particular
+$S_*<b/M-\varepsilon_ND+(Q/6-D)$ suffices.
+The same calculation applies to the larger turn-prime weight
+$\log p/(2(p-1))$. Taking
+$N=\ceil{\log M/\log(7+4\sqrt3)}$ makes $\varepsilon_N=O((1+\log M)/M)=o(b/M)$
+for fixed $J$. The remaining estimate concerns the signed combination
+$S_*$ of the nonzero frequencies. I compute it on a finite interval
+in \sref{primechannels}.

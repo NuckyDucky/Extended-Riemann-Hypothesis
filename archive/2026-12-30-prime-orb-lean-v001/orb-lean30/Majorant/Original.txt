@@ -1,0 +1,49 @@
+noncomputable section
+namespace PrimeOrb.Continuous
+open Real Filter MeasureTheory FieldTarget AggregateReceiver
+open OrbArithmetic.Points
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.TurnFront
+open scoped Topology
+set_option maxHeartbeats 1200000
+local notation "K₀" => Discriminant23GaloisField
+
+variable {q : ℕ} {P : ScaleParams} (s : Scale q P)
+
+/-- The point condition at a single scale, in the logarithmic coordinate. -/
+def dip (δ : ℝ) : Prop :=
+  ∃ v ∈ logs s.H, Paper.turnMass s (exp v) < log q + δ
+def test (q J : ℕ) (Δ : ℕ → ℝ) : Prop :=
+  ∀ P : ScaleParams, P.J = J → ∀ᶠ s in Scale.large q P, dip s (Δ s.b)
+def original (J b : ℕ) : ℝ := 6*(b:ℝ)/((b:ℝ)^J)
+
+theorem Majorant.test_of_plus {q : ℕ} (h : Majorant.Plus q) (J : ℕ) :
+    test q J (original J) := by
+  intro P hJ
+  filter_upwards [h P, Scale.tendsto_m.eventually (eventually_gt_atTop 23)] with t ht hm
+  obtain ⟨v,hv,low⟩ := ht
+  have he : exp v ∈ t.H.carrier := hv
+  have comp : t.core.weight (exp v/t.X) (derivedAverage K₀) ≤
+      t.core.weight (exp v/t.X) Majorant.wt := by
+    rw [OrbCarry.band hm he]
+    apply Finset.sum_le_sum
+    intro p hp
+    exact OrbCrofton.Probe18.price_le p (hm.trans_le (Pullback.escape he hp))
+  have g := lt_of_le_of_lt comp low
+  refine ⟨v,hv,?_⟩
+  rw [Paper.turn_band _ _ he,original,← hJ,← Nat.cast_pow,← t.m_eq]
+  linarith only [g]
+
+theorem Majorant.original_one (h : ∃ q : ℕ, 1 < q ∧ Majorant.Plus q) :
+    ∃ q : ℕ, 1 < q ∧ ∀ J : ℕ, 100000 ≤ J → test q J (original J) := by
+  obtain ⟨q,hq,h⟩ := h
+  exact ⟨q,hq,fun J _ => Majorant.test_of_plus h J⟩
+
+theorem Majorant.original_two (h : Majorant.PrefixBound) (J : ℕ) :
+    test 2 J (original J) :=
+  Majorant.test_of_plus (Majorant.plus_of_series (Majorant.series h)) J
+
+#print axioms Majorant.test_of_plus
+#print axioms Majorant.original_one
+#print axioms Majorant.original_two
+end PrimeOrb.Continuous

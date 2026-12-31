@@ -1,0 +1,103 @@
+
+noncomputable section
+namespace OrbMoment
+open OrbProfile Finset Filter
+open scoped Classical
+set_option maxHeartbeats 1800000
+variable {M : ℕ} {I : Type}
+
+/-- Reserve two powers to convert the decay in a bin around a to a
+    summable weight on *all* ordinates as measured at a. -/
+theorem one_mode {u B : ℝ} (hu : 0 < u) (hb : 0 ≤ B) (t : Fin M → ℝ)
+    (S : Finset (Fin M)) (spacing : ∀ i ∈ S, ∀ j ∈ S, (i.val:ℝ) - j.val ≤ B*|t i - t j|)
+    (a : ℝ) (ha : ∀ i ∈ S, |t i-a| ≤ 1) (n : Fin M → ℕ)
+    (hn : ∀ i, 10 ≤ n i) (hm : ∀ i, u^2 ≤ (n i:ℝ)-2) (y : ℝ) :
+    (∑ i ∈ S, ‖H (y-t i)^(n i)‖) ≤ 589824*(1+B/u)/size (y-a)^2 := by
+  have g := sample_bound hu hb t S spacing y (fun i => n i - 2)
+    (fun i => by have := hn i; omega)
+    (fun i => by rw [Nat.cast_sub (by have := hn i; omega : 2 ≤ n i),Nat.cast_ofNat]; exact hm i)
+  have w := spos (y-a)
+  calc
+    _ ≤ ∑ i ∈ S, (36/size (y-a)^2) * ‖H (y-t i)^(n i - 2)‖ := by
+      refine sum_le_sum fun i hi => ?_
+      have le : size (y-a) ≤ 2 * size (y-t i) := by
+        have h := abs_add_le (y-t i) (t i-a)
+        rw [sub_add_sub_cancel] at h
+        unfold size
+        linarith [ha i hi,abs_nonneg (y-t i)]
+      have h : ‖H (y-t i)‖ ≤ 6/size (y-a) := by
+        refine (envelope _).trans ?_
+        rw [div_le_div_iff₀ (by positivity) w]
+        unfold size at le ⊢
+        linarith
+      rw [show (n i) = 2+(n i-2) by have := hn i; omega,pow_add,norm_mul,norm_pow]
+      exact mul_le_mul_of_nonneg_right ((pow_le_pow_left₀ (norm_nonneg _) h 2).trans_eq
+        (by rw [div_pow]; norm_num)) (norm_nonneg _)
+    _ ≤ _ := by
+      rw [← mul_sum]
+      exact (mul_le_mul_of_nonneg_left g (by positivity)).trans_eq (by ring)
+
+theorem bin_sum (s : Spectrum I) {u B : ℝ} (hu : 0 < u) (hb : 0 ≤ B) (t : Fin M → ℝ)
+    (S : Finset (Fin M)) (spacing : ∀ i ∈ S, ∀ j ∈ S, (i.val:ℝ) - j.val ≤ B*|t i - t j|)
+    (a : ℝ) (ha : ∀ i ∈ S, |t i-a| ≤ 1) (n : Fin M → ℕ)
+    (hn : ∀ i, 10 ≤ n i) (hm : ∀ i, u^2 ≤ (n i:ℝ)-2) :
+    ∑ i ∈ S, ‖Z s (n i) (t i)‖ ≤
+      589824*(1+B/u)*(s.C*Real.log (3+|a|)) := by
+  let F (i : Fin M) (j : I) := (s.m j:ℂ)*H (s.γ j-t i)^(n i)
+  let f (i : Fin M) (j : I) := ‖F i j‖
+  let K := 589824*(1+B/u)
+  have kp : 0 ≤ K := by unfold K; positivity
+  have bound (j) : ∑ i ∈ S, f i j ≤ K*((s.m j:ℝ)/size (s.γ j-a)^2) := by
+    calc
+      _ = (s.m j:ℝ)*∑ i ∈ S, ‖H (s.γ j-t i)^(n i)‖ := by
+        simp only [mul_sum,f,F,norm_mul,Complex.norm_natCast]
+      _ ≤ _ := (mul_le_mul_of_nonneg_left (one_mode hu hb t S spacing a ha n hn hm (s.γ j))
+        (Nat.cast_nonneg _)).trans_eq (by unfold K; ring)
+  have sm : Summable (fun j => ∑ i ∈ S, f i j) :=
+    Summable.of_nonneg_of_le (fun j => sum_nonneg fun _ _ => norm_nonneg _) bound
+      ((s.summable a).mul_left K)
+  have each (i) (hi : i ∈ S) : Summable (f i) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun j =>
+      single_le_sum (f:=fun i => f i j) (fun _ _ => norm_nonneg _) hi) sm
+  calc
+    _ ≤ ∑ i ∈ S, ∑' j, f i j := sum_le_sum fun i hi => norm_tsum_le_tsum_norm (each i hi)
+    _ ≤ _ := by
+      rw [← Summable.tsum_finsetSum each]
+      refine (sm.tsum_le_tsum bound ((s.summable a).mul_left K)).trans ?_
+      rw [tsum_mul_left]
+      exact mul_le_mul_of_nonneg_left (s.weight a) kp
+
+theorem bin_readings (s : Spectrum I) {u B : ℝ} (hu : 0 < u) (hb : 0 ≤ B) (t : Fin M → ℝ)
+    (S : Finset (Fin M)) (spacing : ∀ i ∈ S, ∀ j ∈ S, (i.val:ℝ) - j.val ≤ B*|t i - t j|)
+    (a : ℝ) (ha : ∀ i ∈ S, |t i-a| ≤ 1) (n : Fin M → ℕ)
+    (hn : ∀ i, 10 ≤ n i) (hm : ∀ i, u^2 ≤ (n i:ℝ)-2)
+    (d : Fin M → ℂ) (hd : ∀ i ∈ S,
+      ‖d i - (central (n i) (t i) + Z s (n i) (t i))‖ ≤ 1/M) :
+    ∑ i ∈ S, ‖d i‖ ≤ 1 + 589824*(1+B/u)*(1+s.C*Real.log (3+|a|)) := by
+  have err : ∑ _i ∈ S, (1:ℝ)/M ≤ 1 := by
+    rw [sum_const,nsmul_eq_mul,mul_one_div]
+    rcases eq_or_ne M 0 with h|h
+    · simp [h]
+    rw [div_le_iff₀ (by positivity : (0:ℝ) < M),one_mul]
+    exact_mod_cast card_le_univ S |>.trans_eq (Fintype.card_fin _)
+  have central_sum : ∑ i ∈ S, ‖central (n i) (t i)‖ ≤ 589824*(1+B/u) := by
+    refine le_trans ?_ ((one_mode hu hb t S spacing a ha n hn hm 0).trans
+      (div_le_self (by positivity) (one_le_pow₀ (sone _))))
+    apply sum_le_sum
+    intro i _
+    rw [central,norm_mul,zero_sub]
+    exact mul_le_of_le_one_left (norm_nonneg _) (by norm_num)
+  calc
+    _ ≤ ∑ i ∈ S, ((1:ℝ)/M + (‖central (n i) (t i)‖+‖Z s (n i) (t i)‖)) := by
+      refine sum_le_sum fun i hi => ?_
+      linarith [hd i hi,norm_sub_norm_le (d i) (central (n i) (t i)+Z s (n i) (t i)),
+        norm_add_le (central (n i) (t i)) (Z s (n i) (t i))]
+    _ ≤ _ := by
+      rw [sum_add_distrib,sum_add_distrib]
+      linarith [bin_sum s hu hb t S spacing a ha n hn hm]
+
+#print axioms one_mode
+#print axioms bin_sum
+#print axioms bin_readings
+end OrbMoment
+end

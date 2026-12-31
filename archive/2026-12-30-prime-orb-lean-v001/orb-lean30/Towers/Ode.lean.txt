@@ -1,0 +1,39 @@
+
+namespace OrbTowers30.Formula
+open PowerSeries Finset Direct
+
+theorem ode_unique {A : Type*} [CommRing A] [IsDomain A] [CharZero A]
+    (a : A) (ha : a ≠ 0) (T U : A⟦X⟧) (t0 : coeff 0 T=0) (u0 : coeff 0 U=0)
+    (h : C a * ((1+X+T)*derivative T)=C a * ((1+X+U)*derivative U)) :
+    T=U := by
+  have ne : C a ≠ (0:A⟦X⟧) := by
+    intro hz
+    have e := congrArg constantCoeff hz
+    simp [ha] at e
+  have he := mul_left_cancel₀ ne h
+  apply PowerSeries.ext
+  intro k
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    obtain _|n := k
+    · exact t0.trans u0.symm
+    have e := congrArg (coeff n) he
+    rw [Reversion.trunc_mul,Reversion.trunc_mul,sum_range_succ' _ n,sum_range_succ' _ n] at e
+    have same :
+        (∑ i ∈ range n, coeff (i+1) (1+X+T)*coeff (n-(i+1)) (derivative T)) =
+         ∑ i ∈ range n, coeff (i+1) (1+X+U)*coeff (n-(i+1)) (derivative U) := by
+      apply sum_congr rfl
+      intro i hi
+      have hin := mem_range.mp hi
+      simp only [map_add,coeff_derivative]
+      rw [ih (i+1) (by omega),ih (n-(i+1)+1) (by omega)]
+    rw [same] at e
+    have hh := add_left_cancel e
+    have hT : coeff 0 (1+X+T)=1 := by rw [map_add,t0,add_zero,map_add,coeff_X,coeff_one]; norm_num
+    have hU : coeff 0 (1+X+U)=1 := by rw [map_add,u0,add_zero,map_add,coeff_X,coeff_one]; norm_num
+    rw [hT,hU,one_mul,one_mul,Nat.sub_zero,coeff_derivative,coeff_derivative] at hh
+    exact mul_right_cancel₀ (show (n:A)+1≠0 by exact_mod_cast Nat.succ_ne_zero n) hh
+
+#print axioms ode_unique
+end OrbTowers30.Formula
+

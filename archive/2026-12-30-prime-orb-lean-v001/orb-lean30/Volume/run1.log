@@ -1,0 +1,34 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:33:39: warning: This simp argument is unused:
+  Finsupp.single_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [(hs q hq).factorization_pow, hne, Ne.symm hne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:33:61: warning: This simp argument is unused:
+  hne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [(hs q hq).factorization_pow, Finsupp.single_apply, Ne.symm hne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Volume\Weighted.lean:52:56: error: unsolved goals
+S : Finset ℕ
+p : ℕ
+hs : ∀ q ∈ S, Nat.Prime q
+hp : p ∈ S
+f : ℕ → ℚ
+h : ∑ q ∈ S, ↑(f q) * log ↑q = 0
+D : ℕ := ∏ q ∈ S, (f q).den
+hn : D ≠ 0
+g : ℕ → ℤ := fun q => ↑(D / (f q).den) * (f q).num
+q : ℕ
+hq : q ∈ S
+hd : (f q).den ∣ D
+hd' : ↑(D / (f q).den) * ↑(f q).den = ↑D
+e : ↑(f q).num = f q * ↑(f q).den
+⊢ ↑(↑D / ↑(f q).den) * (↑(f q).den * f q) = ↑(D / (f q).den) * (↑(f q).den * f q)
+'Orb30.Weighted.rational_sep' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1

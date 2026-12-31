@@ -1,0 +1,122 @@
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Floor.Semiring
+noncomputable section
+namespace SuperZeta.Quartets31
+open Real Finset Filter PrimeOrb.Fejer31
+open MellinRootPeeling QuartetShiftContinuation MellinCylinderRotation CylinderPhase
+open SpinGrid31 Mixed31 FejerSpacing31
+open scoped Topology Quaternion
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 5000
+
+theorem ordered {h : ℝ} (hh : 0<h) : StrictMono (θ h) := by
+  intro i j hij
+  have e := spacing (N:=j+1) hh (show i<j+1 by omega) (by omega : j<j+1) hij.le
+  exact sub_pos.mp ((mul_pos (sub_pos.mpr (show (i:ℝ)<j by exact_mod_cast hij))
+    (gap_pos hh (j+1))).trans_le e)
+
+theorem spaced {h : ℝ} (hh : 0<h) (N : ℕ) (harc : 2*h*log (R N) ≤ π/2) :
+    Spaced N (θ h) (Δ h N) := by
+  have hd := gap_pos hh N
+  exact ⟨hd,fun _ hi => ⟨(le_trans (by positivity) (half_gap hh hi)),upper_angle hh hi harc⟩,
+    fun _ hi _ hj hle => spacing hh hi hj hle,fun _ hi _ hj => reflected hh hi hj⟩
+
+theorem normal (N : ℕ) (a b : ℝ) (c : ℕ → ℝ) (l : ℕ) :
+    A (range N) c (packet (l*a) (l*b)) - B (range N) c (packet (l*a) (l*b)) =
+      S N c (θ (b-a)) l := by
+  rw [sum_gap,S]
+  refine sum_congr rfl fun i _ => ?_
+  rw [packet,phase,θ]
+  congr 2
+  ring
+
+theorem along (N : ℕ) (a b k : ℝ) (h : k*(b-a)=a+b) (c : ℕ → ℝ) :
+    A (range N) c (packet a b) + B (range N) c (packet a b) =
+      -(∑ i ∈ range N, c i * sin (k*θ (b-a) i)) := by
+  rw [A,B,← sum_add_distrib,← sum_neg_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← mul_add,← mul_neg,packet,θ]
+  simp only [painted,turn,Quaternion.imI_mul,Quaternion.imJ_mul,zero_mul,mul_zero,
+    add_zero,zero_add,sub_zero,Complex.exp_ofReal_mul_I_im,Complex.exp_ofReal_mul_I_re]
+  rw [← sin_add]
+  rw [show -2*a*logRadius i + -2*b*logRadius i =
+      -(k*(2*(b-a)*logRadius i)) by linear_combination (2*logRadius i)*h,sin_neg]
+
+/-- An application to the actual symmetric/antisymmetric coordinates.
+The extremal chord data and three determinants are certified separately. -/
+theorem support {N : ℕ} (a b k r h : ℝ) (hab : 0 < b-a) (hk : k*(b-a)=a+b)
+    (hk' : 13.84 ≤ k ∧ k ≤ 13.85) (hr : 8.99 ≤ r)
+    (hh : 0<h ∧ h≤0.01) (h0 : h ≤ PrimeOrb.Cone31.dot k r (θ (b-a) 0))
+    (h1 : 0.18 ≤ θ (b-a) 1)
+    (hv : π ≤ θ (b-a) (N-1) ∧ k*θ (b-a) (N-1) ≤ 14*π)
+    (he : h ≤ PrimeOrb.Cone31.dot k r (θ (b-a) (N-1)))
+    (c : ℕ → ℝ) (hc : ∀ i < N, 0 ≤ c i) :
+    h^2/(2*(1+r^2))*(∑ i ∈ range N, c i)^2 ≤
+      A (range N) c (packet a b)^2+B (range N) c (packet a b)^2 := by
+  have hs := PrimeOrb.Cone31.support (θ (b-a)) (ordered hab) hk' hr hh.2 h0 h1 hv he
+  refine PrimeOrb.Cone31.aggregate _ c k r h _ _ hh.1.le hc hs ?_ (along N a b k hk c)
+  simpa only [S,Nat.cast_one,one_mul] using normal N a b c 1
+
+theorem measured_power (n : ℕ) (a b : ℝ) (l : ℕ) :
+    Tendsto (fun M => gap ((obs a b n M).1^l,(obs a b n M).2^l)) atTop
+      (𝓝 (sin (l*θ (b-a) n))) := by
+  have hc : Continuous gap := by simp only [funext gap_pair]; fun_prop
+  have e := hc.continuousAt.tendsto.comp
+    ((powers_limit n a l).prodMk_nhds (powers_limit n b l))
+  rw [phase,show 2*(l*b-l*a)*logRadius n = (l:ℝ)*θ (b-a) n by unfold θ; ring] at e
+  exact e
+
+def error (a b : ℝ) (l M n : ℕ) : ℝ :=
+  sin (l*θ (b-a) n) - gap ((obs a b n M).1^l,(obs a b n M).2^l)
+
+theorem uniform (N L : ℕ) (a b : ℝ) :
+    ∀ᶠ M in atTop, ∀ l ∈ range L, (∑ i ∈ range N, (error a b l M i)^2) ≤ 1/100 := by
+  refine (eventually_all_finset (range L)).2 fun l _ => ?_
+  have ht : Tendsto (fun M => ∑ i ∈ range N, (error a b l M i)^2) atTop (𝓝 0) := by
+    have first (i : ℕ) : Tendsto (fun M => (error a b l M i)^2) atTop (𝓝 0) := by
+      have he := (tendsto_const_nhds (x:=sin (l*θ (b-a) i)) |>.sub (measured_power i a b l)).pow 2
+      simpa only [error,sub_self,ne_eq,OfNat.ofNat_ne_zero,not_false_eq_true,zero_pow] using he
+    simpa using tendsto_finsetSum (range N) (fun i _ => first i)
+  exact ht.eventually (ge_mem_nhds (by norm_num))
+
+theorem signed {a b : ℝ} (N L : ℕ) (hL : 2≤L) (hp : 0<b-a)
+    (harc : 2*(b-a)*log (R N) ≤ π/2) (hl : 4*π ≤ L * Δ (b-a) N) :
+    ∀ᶠ M in atTop, ∀ c : ℕ → ℝ, ∃ l : ℕ, 1 ≤ l ∧ l < L ∧
+      let f := fun i => ((obs a b i M).1^l,(obs a b i M).2^l)
+      (∑ i ∈ range N, c i^2)/8 ≤ (A (range N) c f)^2 + (B (range N) c f)^2 := by
+  filter_upwards [uniform N L a b] with M hM c
+  obtain ⟨l,hlp,hll,he⟩ := one_frequency L hL (spaced hp N harc) c hl
+  let f := fun i => ((obs a b i M).1^l,(obs a b i M).2^l)
+  let T := ∑ i ∈ range N, c i^2
+  let W := S N c (θ (b-a)) l
+  let X := A (range N) c f
+  let Y := B (range N) c f
+  have ht : 0 ≤ T := sum_nonneg fun _ _ => sq_nonneg _
+  have h2 : (2:ℝ) ≤ L := by exact_mod_cast hL
+  have hw : 3/8*T ≤ W^2 := by
+    apply le_trans _ he
+    rw [le_div_iff₀ (by linarith : 0 < (L:ℝ)-1)]
+    dsimp [T] at *
+    linarith
+  have eh : W-(X-Y)=∑ i ∈ range N, c i*error a b l M i := by
+    unfold X Y W
+    rw [sum_gap,S,← sum_sub_distrib]
+    simp only [f,error,mul_sub]
+  have small : (W-(X-Y))^2 ≤ T*(1/100) := by
+    rw [eh]
+    exact (Finset.sum_mul_sq_le_sq_mul_sq _ _ _).trans
+      (mul_le_mul_of_nonneg_left (hM l (mem_range.mpr hll)) ht)
+  refine ⟨l,hlp,hll,?_⟩
+  change T/8 ≤ X^2+Y^2
+  nlinarith only [hw,ht,small,sq_nonneg (X+Y),sq_nonneg (4*W-5*(X-Y))]
+
+#print axioms ordered
+#print axioms spaced
+#print axioms normal
+#print axioms along
+#print axioms support
+#print axioms measured_power
+#print axioms uniform
+#print axioms signed
+end SuperZeta.Quartets31
+end

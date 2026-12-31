@@ -1,0 +1,77 @@
+
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+namespace OrbTowers30.Jets
+open PowerSeries Filter Complex
+open scoped Topology
+noncomputable section
+
+def argumentScale (c : ℂ) := (2 * I * c)⁻¹
+def lambda (c : ℂ) (G : ℂ → ℂ) (t : ℂ) := log (Complex.exp (2*c*G (2*(argumentScale c*t))))
+def invE (c : ℂ) (G : ℂ → ℂ) (t : ℂ) :=
+  - ((lambda c G t)⁻¹ - (lambda c G (-t))⁻¹)⁻¹ ^ 2
+def regularClock (c : ℂ) (D G : ℂ → ℂ) (t : ℂ) := clock D G (argumentScale c*t)
+
+lemma log_coordinate (c : ℂ) (G : ℂ → ℂ) (ag : AnalyticAt ℂ G 0) (g0 : G 0=0) :
+    ∀ᶠ t in 𝓝 0, lambda c G t = 2*c*G (2*(argumentScale c*t)) := by
+  let f := fun t => 2*c*G (2*(argumentScale c*t))
+  have am : AnalyticAt ℂ (fun t => 2*(argumentScale c*t)) 0 :=
+    analyticAt_const.mul (analyticAt_const.mul analyticAt_id)
+  have af : AnalyticAt ℂ f 0 := analyticAt_const.mul
+    ((show AnalyticAt ℂ G (2*(argumentScale c*0)) by simpa using ag).comp (f:=fun t : ℂ => 2*(argumentScale c*t)) am)
+  have h : ContinuousAt (fun t => (f t).im) 0 := Complex.continuous_im.continuousAt.comp af.continuousAt
+  have l : -Real.pi < (f 0).im := by simp [f,g0,Real.pi_pos]
+  have r : (f 0).im < Real.pi := by simp [f,g0,Real.pi_pos]
+  filter_upwards [h.eventually (lt_mem_nhds l),h.eventually (gt_mem_nhds r)] with t a b
+  exact Complex.log_exp a (le_of_lt b)
+
+lemma normalized (c : ℂ) (hc : c ≠ 0) (D G : ℂ → ℂ)
+    (ag : AnalyticAt ℂ G 0) (g0 : G 0=0)
+    (he : ∀ᶠ z in 𝓝 0, G z*D (G z)=z) :
+    ∀ᶠ t in 𝓝 0, t≠0 → regularClock c D G t =
+      -2*I*t*((lambda c G t)⁻¹-(lambda c G (-t))⁻¹) := by
+  have am : AnalyticAt ℂ (fun t => 2*(argumentScale c*t)) 0 :=
+    analyticAt_const.mul (analyticAt_const.mul analyticAt_id)
+  have tm : Tendsto (fun t => 2*(argumentScale c*t)) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+  have tn : Tendsto (fun t : ℂ => -t) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_neg.continuousAt (x:=(0:ℂ))).tendsto
+  have hi : ∀ᶠ t in 𝓝 0, t≠0 → D (G (2*(argumentScale c*t))) = -2*I*t*(lambda c G t)⁻¹ := by
+    filter_upwards [log_coordinate c G ag g0,tm.eventually he] with t hl hh ht
+    have h : argumentScale c ≠ 0 := inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) hc)
+    have hn : G (2*(argumentScale c*t)) ≠ 0 := by
+      intro hz
+      rw [hz,zero_mul] at hh
+      exact (mul_ne_zero (by norm_num : (2:ℂ)≠0) (mul_ne_zero h ht)) hh.symm
+    rw [hl,← div_eq_mul_inv,eq_div_iff (mul_ne_zero (mul_ne_zero (by norm_num) hc) hn)]
+    calc
+      _ = 2*c*(G (2*(argumentScale c*t))*D (G (2*(argumentScale c*t)))) := by ring
+      _ = _ := by
+        rw [hh]
+        unfold argumentScale
+        field_simp [Complex.I_ne_zero]
+        linear_combination Complex.I_sq
+  filter_upwards [hi,tn.eventually hi] with t a b ht
+  unfold regularClock clock
+  rw [a ht,← mul_neg,b (neg_ne_zero.mpr ht)]
+  ring
+
+theorem beta (c : ℂ) (hc : c ≠ 0) (D G : ℂ → ℂ)
+    (ac : AnalyticAt ℂ (clock D G) 0) (m : ℕ) (γ : ℂ)
+    (he : iteratedDeriv (2*m) (clock D G) 0 / ((2*m).factorial:ℂ) = (-4:ℂ)^m * γ) :
+    c^(2*m) * (iteratedDeriv (2*m) (regularClock c D G) 0 / ((2*m).factorial:ℂ)) = γ := by
+  have hfact : ((2*m).factorial:ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+  have e : jet (regularClock c D G) = rescale (argumentScale c) (jet (clock D G)) := scale ac (argumentScale c)
+  rw [← clear (clock D G) (2*m),mul_div_cancel_left₀ _ hfact] at he
+  rw [← clear (regularClock c D G) (2*m),mul_div_cancel_left₀ _ hfact,e,coeff_rescale,he,
+    ← mul_assoc,← mul_assoc,← mul_pow,pow_mul,← mul_pow]
+  have h : (c*argumentScale c)^2*(-4)=1 := by
+    unfold argumentScale
+    rw [mul_pow,inv_pow,mul_pow,mul_pow,Complex.I_sq]
+    field_simp
+    <;> ring
+  rw [h,one_pow,one_mul]
+
+#print axioms normalized
+#print axioms beta
+end
+end OrbTowers30.Jets
+

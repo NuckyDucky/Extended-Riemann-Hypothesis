@@ -1,0 +1,18 @@
+/-- Numeric conversion from the two character estimates at 1 and
+nonnegativity of the logarithmic derivative of the sextic xi function. -/
+theorem constant_bound {K L L' : ℝ} (hk : 0 ≤ K)
+    (hl : 1/2 ≤ L) (hd : L' ≤ 5/exp 1) :
+    -(15/2 : ℝ) < (K - 3*(1 + (1/2)*log 23 - log (2*π) + L'/L))/2 := by
+  have l : log 23 < log ((2*π)^2) := by
+    apply Real.log_lt_log (by norm_num)
+    nlinarith [Real.pi_gt_three]
+  rw [Real.log_pow] at l
+  norm_num at l
+  have h : L'/L < 4 := by
+    rw [div_lt_iff₀ (by linarith : 0 < L)]
+    apply lt_of_le_of_lt hd
+    rw [div_lt_iff₀ (exp_pos _)]
+    nlinarith [Real.exp_one_gt_d9]
+  linarith
+
+#print axioms constant_bound

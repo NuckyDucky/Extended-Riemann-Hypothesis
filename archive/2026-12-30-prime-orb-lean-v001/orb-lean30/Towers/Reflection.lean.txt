@@ -1,0 +1,114 @@
+namespace OrbTowers30.Reflection
+open Complex Filter ComplexFold Jets
+open scoped Topology ComplexConjugate
+noncomputable section
+
+lemma ct : Tendsto (conj : ℂ → ℂ) (𝓝 0) (𝓝 0) := by
+  simpa using (Complex.continuous_conj.continuousAt (x:=(0:ℂ))).tendsto
+
+lemma symmetry (d : ℂ) (hd : cos d=d) (real : conj d=d)
+    (x T : ℂ → ℂ) (ax : AnalyticAt ℂ x 0) (xd : x 0=d)
+    (he : ∀ᶠ z in 𝓝 0, x ((1+sin d)*z) = exp ((1+sin d)*z) * cos (x ((1+sin d)*z)) ∧
+      (1+sin d)*T z=x ((1+sin d)*z)*tan (x ((1+sin d)*z))-sin d-(1+sin d)*z) :
+    ∀ᶠ z in 𝓝 0, fold (1+sin d) T (conj z)=conj (fold (1+sin d) T z) := by
+  obtain ⟨h0,ha⟩ := simple d hd
+  have hc : cos d≠0 := by rwa [hd]
+  have h1 : radiusMap d=1 := by rw [radiusMap,hd,div_self h0]
+  obtain ⟨r,_,_,hl,_⟩ := inverse_at (reg_ratio d hc) h1 (regular d hd h0 ha)
+  let a := 1+sin d
+  have hs : conj (sin d)=sin d := by rw [← Complex.sin_conj,real]
+  have ar : conj a=a := by unfold a; rw [map_add,map_one,hs]
+  have tx : Tendsto (fun z => x (a*z)) (𝓝 0) (𝓝 d) := by
+    have am : AnalyticAt ℂ (fun z => a*z) 0 := analyticAt_const.mul analyticAt_id
+    have tm : Tendsto (fun z => a*z) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+    exact (show Tendsto x (𝓝 0) (𝓝 d) by simpa [xd] using ax.continuousAt.tendsto).comp tm
+  have cp : Tendsto (fun z => conj (x (a*z))) (𝓝 0) (𝓝 d) :=
+    (show Tendsto (conj : ℂ → ℂ) (𝓝 d) (𝓝 d) by
+      simpa [real] using (Complex.continuous_conj.continuousAt (x:=d)).tendsto).comp tx
+  have hh : ∀ᶠ z in 𝓝 d, r (radiusMap z)=z ∧ cos z ≠ 0 :=
+    hl.and (Complex.continuous_cos.continuousAt.eventually_ne hc)
+  filter_upwards [he,ct.eventually he,ct.eventually (tx.eventually hh),cp.eventually hh]
+    with z e f u v
+  change x (a*z) = exp (a*z)*cos (x (a*z)) ∧ a*T z=x (a*z)*tan (x (a*z))-sin d-a*z at e
+  change x (a*conj z)=exp (a*conj z)*cos (x (a*conj z)) ∧
+    a*T (conj z)=x (a*conj z)*tan (x (a*conj z))-sin d-a*conj z at f
+  have ex := congrArg (conj : ℂ → ℂ) e.1
+  rw [map_mul,← Complex.exp_conj,← Complex.cos_conj,map_mul,ar] at ex
+  have ux : x (a*conj z) = conj (x (a*z)) := by
+    have h : radiusMap (x (a*conj z)) = exp (a*conj z) := (div_eq_iff u.2).mpr f.1
+    have j : radiusMap (conj (x (a*z))) = exp (a*conj z) := (div_eq_iff v.2).mpr ex
+    exact u.1.symm.trans ((congrArg r (h.trans j.symm)).trans v.1)
+  have eh := congrArg (conj : ℂ → ℂ) e.2
+  simp only [map_mul,map_sub,ar,hs,← Complex.tan_conj,← ux] at eh
+  have et : T (conj z)=conj (T z) := mul_left_cancel₀ ha (f.2.trans eh.symm)
+  change fold a T (conj z)=conj (fold a T z)
+  unfold fold
+  rw [map_div₀,map_sub,map_one,← Complex.exp_conj,map_mul,map_neg,ar,et]
+
+lemma branches {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G)
+    (hf : ∀ᶠ z in 𝓝 0, fold a T (conj z)=conj (fold a T z)) :
+    ∀ᶠ z in 𝓝 0, G (conj z)=conj (G z) := by
+  have cp : ContinuousAt (fun z => D (conj z) + conj (D z)) 0 :=
+    ((show ContinuousAt D (conj 0) by rw [map_zero]; exact h.ad.continuousAt).comp
+      Complex.continuous_conj.continuousAt).add
+      (Complex.continuous_conj.continuousAt.comp h.ad.continuousAt)
+  have cn : D (conj 0)+conj (D 0)≠0 := by rw [map_zero,h.d0,map_one]; norm_num
+  have ev : ∀ᶠ z in 𝓝 0, D (conj z)=conj (D z) := by
+    filter_upwards [hf,h.left,ct.eventually h.left,cp.eventually_ne cn] with z e p q hn
+    by_cases hz : z=0
+    · rw [hz,map_zero,h.d0,map_one]
+    rw [p.1,q.1,map_pow,map_mul,mul_pow,mul_pow] at e
+    have eq := mul_left_cancel₀ (pow_ne_zero 2 ((map_ne_zero _).mpr hz)) e
+    rcases eq_or_eq_neg_of_sq_eq_sq _ _ eq with a|a
+    · exact a
+    · exact False.elim (hn (by rw [a,neg_add_cancel]))
+  have tg : Tendsto G (𝓝 0) (𝓝 0) := by simpa [h.g0] using h.ag.continuousAt.tendsto
+  filter_upwards [h.right,tg.eventually ev,(ct.comp tg).eventually h.left] with z p u v
+  have e := congrArg (conj : ℂ → ℂ) p.1
+  rw [map_mul,← u] at e
+  exact (congrArg G e.symm).trans v.2
+
+theorem real_parameters {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G)
+    (hc : conj c=c) (hf : ∀ᶠ z in 𝓝 0, fold a T (conj z)=conj (fold a T z)) :
+    ∀ᶠ t in 𝓝 (0:ℂ), conj t=t → t≠0 →
+      lambda c G (-t)=conj (lambda c G t) ∧
+      conj (Invariant.b c G t)=Invariant.b c G t ∧
+      ∃ r : ℝ, 0<r ∧ invE c G t=r := by
+  have ac : conj (argumentScale c) = -argumentScale c := by
+    unfold argumentScale
+    rw [map_inv₀,map_mul,map_mul,map_ofNat,Complex.conj_I,hc,mul_neg,neg_mul,inv_neg]
+  have am : AnalyticAt ℂ (fun t => 2*(argumentScale c*t)) 0 :=
+    analyticAt_const.mul (analyticAt_const.mul analyticAt_id)
+  have tm : Tendsto (fun t => 2*(argumentScale c*t)) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+  have tn : Tendsto (fun t : ℂ => -t) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_neg.continuousAt (x:=(0:ℂ))).tendsto
+  obtain ⟨ar,r0,_⟩ := canonical h
+  have rn : regularClock c D G 0≠0 := by rw [r0]; norm_num
+  have el := log_coordinate c G h.ag h.g0
+  have en := normalized c h.cne D G h.ag h.g0 (h.right.mono fun _ h => h.1)
+  filter_upwards [el,tn.eventually el,en,ar.continuousAt.eventually_ne rn,
+    tm.eventually (branches h hf)] with t p q e nr g rt ht
+  have u : lambda c G (-t)=conj (lambda c G t) := by
+    rw [p,q,map_mul,map_mul,map_ofNat,hc,← g,map_mul,map_mul,map_ofNat,ac,rt,neg_mul,mul_neg]
+    <;> ring_nf
+  let δ := (lambda c G t)⁻¹ - (lambda c G (-t))⁻¹
+  have dn : δ≠0 := by
+    intro hz
+    have he : regularClock c D G t = -2*I*t*δ := e ht
+    rw [he,hz,mul_zero] at nr
+    exact nr rfl
+  have cd : conj δ = -δ := by
+    unfold δ
+    rw [u,map_sub,map_inv₀,map_inv₀,starRingEnd_self_apply,neg_sub]
+  refine ⟨u,?_,(normSq δ)⁻¹,inv_pos.mpr (Complex.normSq_pos.mpr dn),?_⟩
+  · unfold Invariant.b
+    rw [u,map_add,map_inv₀,map_inv₀,starRingEnd_self_apply,add_comm]
+  · change -(δ⁻¹^2) = _
+    rw [Complex.ofReal_inv,← Complex.mul_conj,cd,mul_neg,inv_neg,inv_pow,pow_two]
+
+#print axioms symmetry
+#print axioms branches
+#print axioms real_parameters
+end
+end OrbTowers30.Reflection
+

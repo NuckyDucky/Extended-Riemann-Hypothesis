@@ -1,0 +1,84 @@
+namespace PrimeOrb.Mesh30
+open MeasureTheory Real Finset
+open OrbArithmetic OrbArithmetic.Peak OrbArithmetic.Points OrbArithmetic.Sharp
+open OAI.NumberTheory.ExtendedRiemannHypothesis Primes
+open PrimeOrb.TurnMean PrimeOrb.Trim30
+open scoped Classical
+set_option maxHeartbeats 1700000
+set_option maxRecDepth 7600
+
+theorem period_index {x Q a b : ℝ} (x0 : 0 < x) (xQ : x < Q) (a0 : 0 ≤ a) (bQ : b ≤ Q)
+    (k j : ℤ) (lo : a+j*Q ≤ x+k*Q) (hi : x+k*Q ≤ b+j*Q) : k = j := by
+  have qp := x0.trans xQ
+  by_contra ne
+  rcases lt_or_gt_of_ne ne with lt|lt
+  · have e : (k:ℝ)+1 ≤ j := by exact_mod_cast (show k+1 ≤ j by omega)
+    linarith [mul_le_mul_of_nonneg_right e qp.le]
+  · have e : (j:ℝ)+1 ≤ k := by exact_mod_cast (show j+1 ≤ k by omega)
+    linarith [mul_le_mul_of_nonneg_right e qp.le]
+
+/-- Once the maximizing lifts on open cells are given, the untrimmed
+envelope is attained and all regular pairs satisfy the printed gap. -/
+theorem envelope {q b n m : ℕ} (hq : 1 < (q:ℝ)) (hb : 0 < (b:ℝ)) (hm : 0 < (m:ℝ))
+    (X l r : ℝ) (ll : -log b ≤ l) (lr : l ≤ r) (rr : r ≤ log b)
+    (c : ℕ → ℝ) (start : c 0 = 0) (finish : c n = log q)
+    (mono : ∀ i j : ℕ, i < j → j ≤ n → c i < c j)
+    (k : Fin n → ℤ)
+    (legal : ∀ i : Fin n, -log b ≤ c i + k i*log q ∧
+      c (i.val+1) + k i*log q ≤ log b)
+    (count : n ≤ m^100) (small : 4*(b:ℝ)*n/(m:ℝ)^100 ≤ 1/(m:ℝ)^3)
+    (u : ℝ → ℝ) (ui : IntegrableOn u (Set.Ioc 0 (log q)))
+    (best : ∀ x ∈ Set.Ioc 0 (log q), ∀ j : ℤ, x+j*log q ∈ Set.Icc (-log b) (log b) →
+      f b X l r (x+j*log q) ≤ u x)
+    (win : ∀ i : Fin n, ∀ x ∈ Set.Ioo (c i) (c (i.val+1)), u x ≤ f b X l r (x+k i*log q)) :
+    let V := ∫ x in Set.Ioc 0 (log q), u x
+    let F := {z : ℝ | ∃ A C : Band, RegularL b m q A C ∧ z = score X l r C}
+    (∃ L : Band, L.Fundamental q ∧ L.carrier ⊆ Set.Icc (1/(b:ℝ)) b ∧
+      L.card = n ∧ score X l r L = V) ∧
+    0 ≤ V - sSup F ∧ V - sSup F ≤
+      (∑ p ∈ visible b X, turn p)*min (r-l) (4*(b:ℝ)*n/(m:ℝ)^100) := by
+  intro V F
+  obtain ⟨L,fund,dom,card,read⟩ := make hq hb c start finish mono k legal
+  have slab : logs L ⊆ Set.Icc (-log b) (log b) := by
+    intro x hx
+    obtain ⟨lo,hi⟩ := dom (show exp x ∈ L.carrier from hx)
+    rw [one_div,← exp_log hb,← exp_neg] at lo
+    exact ⟨exp_le_exp.mp lo,(le_log_iff_exp_le hb).mpr hi⟩
+  let endpoints := (Finset.range (n+1)).image c
+  have high : ∀ᵐ x ∂volume, x ∈ Set.Ioc 0 (log q) → ∀ j : ℤ, x+j*log q ∈ logs L →
+      -f b X l r (x+j*log q) ≤ -u x := by
+    filter_upwards [endpoints.ae_notMem volume] with x hx
+    intro hxq j hj
+    have ne (i : ℕ) (hi : i ≤ n) : x ≠ c i :=
+      fun e => hx (mem_image.mpr ⟨i,mem_range.mpr (by omega),e.symm⟩)
+    obtain ⟨i,a,d⟩ := (read _).mp hj
+    have bot : 0 ≤ c i := by
+      rcases Nat.eq_zero_or_pos i.val with e|e
+      · rw [e,start]
+      · rw [← start]; exact (mono _ _ e i.isLt.le).le
+    have top : c (i.val+1) ≤ log q := by
+      rcases (show i.val+1 ≤ n from i.isLt).eq_or_lt with h|h
+      · rw [h,finish]
+      · exact (mono _ n h le_rfl).le.trans_eq finish
+    have lt : x < log q := lt_of_le_of_ne hxq.2 (by rw [← finish]; exact ne _ le_rfl)
+    have eq := period_index hxq.1 lt bot top j (k i) a d
+    rw [eq] at a d ⊢
+    exact neg_le_neg (win i x ⟨lt_of_le_of_ne (by linarith) (ne i i.isLt.le).symm,
+      lt_of_le_of_ne (by linarith) (ne _ i.isLt)⟩)
+  have fi : IntegrableOn (f b X l r) (logs L) := read_int _ _ _ (finite_logs L) measurableSet_Ioc
+  have low := upper hq _ L fund slab (fun x => -f b X l r x) (fun x => -u x) 0
+    (by intro x _; rw [f,read_eq]; exact neg_nonpos.mpr (sum_nonneg fun p _ => positive_turn p))
+    fi.neg ui.neg high
+  rw [integral_neg,integral_neg,neg_le_neg_iff] at low
+  have eq : (∫ x in Set.Ioc l r, readMass (visible b X) turn (fun p => loc p-log X) (logs L) x) =
+      score X l r L := setIntegral_congr_fun measurableSet_Ioc (fun _ hx =>
+        actual hb X L dom (ll.trans hx.1.le) (hx.2.trans rr))
+  rw [Peak.swap _ _ _ measurableSet_Ioc (logs_measurable L) (by simp) (finite_logs L)] at eq
+  have val : score X l r L = V := le_antisymm
+    (score_upper hq hb X l r ll rr L fund dom u ui best) (low.trans_eq eq)
+  refine ⟨⟨L,fund,dom,card,val⟩,?_⟩
+  rw [← val]
+  exact trimineq hb hm X l r ll lr rr L fund dom card.le count small
+    (fun T tf td => (score_upper hq hb X l r ll rr T tf td u ui best).trans_eq val.symm)
+#print axioms envelope
+end PrimeOrb.Mesh30

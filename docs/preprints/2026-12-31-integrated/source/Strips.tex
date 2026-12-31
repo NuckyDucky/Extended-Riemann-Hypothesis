@@ -1,0 +1,111 @@
+\section{Two intersecting strips}\label{strips}
+
+Partition the list, and decompose each member of the first part
+using the first matrix decomposition of \sref{onecut}, each member
+of the second using the other one. It suffices to annihilate the
+individual products
+\begin{equation}\label{channels}
+ U_i(a,b)V_i(c,d)\quad(1\le i\le q),\qquad
+ A_i(a,d)B_i(b,c)\quad(1\le i\le p).
+\end{equation}
+All factors are integral and have entries bounded by $N$ in absolute
+value. The two successive flags in Bulgaru \cite[\S11.1]{Bulgaru}
+suggest the choice of the two families of equations below. I need
+integer solutions with a prescribed height. I count in two boxes,
+with different side lengths in the second box.
+
+\begin{proposition}[Unequal side lengths]\OrbHeading\label{twostrips}\ignorespaces
+Let $w,\beta,h,m$ be positive integers and $2m\le N=2^w$. Suppose
+\begin{align}
+ (\beta+2)(pm+m)&\le\beta N,\label{firstbox}\\
+ 2(h+\beta+4)q+(2h+\beta+5)pm(m+1)+2hm^2
+ &<2(2h+\beta+1)Nm .\label{secondbox}
+\end{align}
+There is an integer test for $X_w$ against all products \eqref{channels}
+of height at most $N^{h+\beta+1}$.
+\end{proposition}
+
+\begin{proof}
+Choose distinct $d_1,\ldots,d_m\in[N]$. I choose integer vectors
+$x_l$ and letters $c_l$ in the order $l=m,m-1,\ldots,1$ such that
+\begin{equation}\label{frame}
+ \|x_l\|_\infty\le N^\beta,\quad x_l(c_l)\ne0,\quad
+ x_l(c_j)=0\ (l<j),\quad
+ \ip{x_l}{A_i(\,\cdot\,,d_k)}=0\quad(\text{all }i,k).
+\end{equation}
+In fact there are at most $pm+m$ homogeneous equations at each step,
+of coefficient sum at most $N^2$. Apply \Lem{box} and
+\eqref{firstbox}, and choose any nonzero coordinate of the resulting
+vector. In particular the $c_l$ are distinct.
+
+For vectors $Y_j,G_j$ with $N$ coordinates each, put
+\begin{equation}\label{stripsum}
+ F(a,b)=\sum_{j=1}^m Y_j(a)[b=d_j]+\sum_{j=1}^m x_j(a)G_j(b).
+\end{equation}
+I impose the following equations, with $i$ ranging through the
+corresponding family in \eqref{channels},
+\begin{align}
+ \ip F{U_i}&=0,\qquad G_j(d_k)=0\quad(1\le j,k\le m),\label{ordinary}\\
+ \ip{Y_j}{A_i(\,\cdot\,,d_k)}&=0,\qquad
+ \ip{G_j}{B_i(\,\cdot\,,c_k)}=0\quad(1\le j\le k\le m).\label{triangular}
+\end{align}
+
+\pfstep{Count in the second box}
+Take the $Y$ entries in $[N^{h+\beta+1}]$ and the $G$ entries in
+$[N^h]$. This gives $N^{(2h+\beta+1)Nm}$ choices. In $\ip F{U_i}$,
+the coefficient of each $Y$ entry has modulus at most $N$ and that of
+each $G$ entry at most $N^{\beta+2}$. The number of possible values
+is at most $2mN^{h+\beta+3}\le N^{h+\beta+4}$. Indeed a form
+$\sum a_j z_j$ with $z_j\in[L_j]$ takes at most
+$1+\sum|a_j|(L_j-1)$ integer values. The other three counts are
+\[
+\begin{array}{lcc}
+\text{forms}&\text{number}&\text{values per form, at most}\\ \hline
+ Y\text{ in }\eqref{triangular}&pm(m+1)/2&N^{h+\beta+3}\\
+ G\text{ in }\eqref{triangular}&pm(m+1)/2&N^{h+2}\\
+ G_j(d_k)&m^2&N^h .
+\end{array}
+\]
+Condition \eqref{secondbox} makes the product of the bounds strictly
+smaller than the number of choices. Taking a difference gives a nonzero
+solution. At $b=d_k$ only $Y_k$ contributes to \eqref{stripsum}.
+Elsewhere only the second sum contributes. Thus
+$\|F\|_\infty\le N^{h+\beta+1}$.
+
+\pfstep{Selection of the output column}
+If some $Y_k$ is nonzero, take the largest such $k$ and a letter $c$
+with $Y_k(c)\ne0$. Use the output column $(c,d_k)$.
+The first sum in \eqref{stripsum} pairs to zero against
+$A_i(a,d_k)B_i(b,c)$ by \eqref{triangular}, and the second by
+\eqref{frame}. Moreover $F(c,d_k)=Y_k(c)$.
+
+If all $Y_j$ vanish, take the largest $l$ with $G_l\ne0$ and choose
+$d$ such that $G_l(d)\ne0$. At $(c_l,d)$ the second family of
+\eqref{triangular} gives the required zero pairings, and
+$F(c_l,d)=x_l(c_l)G_l(d)\ne0$ by \eqref{frame}. In either case,
+writing $z$ for the chosen output, $f(a,b,c,d)=F(a,b)[(c,d)=z]$
+has the desired properties by \eqref{ordinary}.
+\end{proof}
+\begin{proposition}[Equal side lengths]\OrbHeading\label{equalbox}\ignorespaces
+Let $w,\beta,h,m$ be positive integers, $m\le N=2^w$. Assume
+\eqref{firstbox} and
+\[
+ (h+\beta+5)\big(q+p\,m(m+1)+m^2\big)\le 2hNm.
+\]
+There is an integer test against \eqref{channels} of height at most
+$N^{h+\beta+2}$.
+\end{proposition}
+\begin{proof}
+Keep \eqref{frame} and use the same side length $N^h$ for all the
+$Y_j,G_j$. The $q+p\,m(m+1)+m^2$ equations in
+\eqref{ordinary} and \eqref{triangular} have $2Nm$ unknowns.
+In a row coming from $U_i$, the coefficient of $G_j(b)$ has
+absolute value at most $N^{\beta+2}$, by summation over $a$.
+The other coefficients are bounded by $N$. Since $2Nm\le N^3$,
+each row has coefficient sum at most $N^{\beta+5}$. Apply
+\Lem{box}. The same choice of the output column gives a nonzero
+reading. In \eqref{stripsum} the height is at most
+$N^h+mN^{\beta+h}\le N^{h+\beta+2}$.
+\end{proof}
+
+\input{Ranges}

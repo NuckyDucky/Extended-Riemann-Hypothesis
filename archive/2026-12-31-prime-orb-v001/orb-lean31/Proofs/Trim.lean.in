@@ -1,0 +1,128 @@
+import Mathlib.NumberTheory.Chebyshev
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.GCongr
+
+noncomputable section
+namespace PrimeOrb.Trimming
+open MeasureTheory Filter Real PrimeOrb.Box26
+open scoped Topology
+set_option maxHeartbeats 1000000
+variable {J c Q : ℝ} {w : Nat.Primes → ℝ}
+
+/-- The finite-set form of Chebyshev's inequality used also in
+OrbCofactor30.cheb. -/
+lemma theta {S : Finset ℕ} {x : ℝ} (hx : 0 ≤ x)
+    (hS : ∀ p ∈ S, Nat.Prime p ∧ (p:ℝ) ≤ x) :
+    ∑ p ∈ S, Real.log p ≤ Real.log 4 * x := by
+  refine le_trans ?_ (Chebyshev.theta_le_log4_mul_x hx)
+  unfold Chebyshev.theta
+  refine Finset.sum_le_sum_of_subset_of_nonneg (fun p hp => ?_) (fun p hp _ => ?_)
+  · obtain ⟨h,h'⟩ := hS p hp
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨h.pos,Nat.le_floor h'⟩,h⟩
+  · exact Real.log_nonneg (by exact_mod_cast (Finset.mem_filter.mp hp).2.one_lt.le)
+
+def bound (c : ℝ) := c + 6 * exp c * log 4
+
+theorem uniform (hw : Weights w) (hc : 0 < c) (t : ℝ) :
+    ‖E w c t‖ ≤ bound c := by
+  classical
+  let P : Nat.Primes → Prop := fun p =>
+    t ≤ log (p.val:ℝ) ∧ log (p.val:ℝ) < t+c
+  let f : Nat.Primes → ℝ := fun p => if P p then w p else 0
+  have fn : 0 ≤ f := fun p => by
+    change 0 ≤ if P p then w p else 0
+    split
+    · exact (hw p).1
+    · exact le_rfl
+  have h : (∑' p, f p) ≤ 6 * exp c * log 4 := by
+    apply Real.tsum_le_of_sum_le fn
+    intro S
+    let T := S.filter P
+    have tt : (∑ p ∈ T, log (p.val:ℝ)) ≤ log 4 * exp (t+c) := by
+      have th : ∀ n ∈ T.image (fun p => p.val), Nat.Prime n ∧ (n:ℝ) ≤ exp (t+c) := by
+        intro n hn
+        obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hn
+        have pp : 0 < (p.val:ℝ) := by exact_mod_cast p.property.pos
+        exact ⟨p.property,((Real.log_lt_iff_lt_exp pp).mp (Finset.mem_filter.mp hp).2.2).le⟩
+      have h' := theta (exp_pos _).le th
+      rw [Finset.sum_image (show Set.InjOn (fun p : Nat.Primes => p.val) T from fun _ _ _ _ h => Subtype.ext h)] at h'
+      exact h'
+    change (∑ p ∈ S, if P p then w p else 0) ≤ _
+    rw [← Finset.sum_filter]
+    calc
+      _ ≤ ∑ p ∈ T, (6/exp t) * log (p.val:ℝ) := by
+        apply Finset.sum_le_sum
+        intro p hp
+        have pp : 0 < (p.val:ℝ) := by exact_mod_cast p.property.pos
+        have hl : exp t ≤ (p.val:ℝ) := (Real.le_log_iff_exp_le pp).mp (Finset.mem_filter.mp hp).2.1
+        refine (hw p).2.trans ?_
+        rw [div_mul_eq_mul_div]
+        exact div_le_div_of_nonneg_left (mul_nonneg (by norm_num)
+          (log_nonneg (by exact_mod_cast p.property.one_lt.le))) (exp_pos _) hl
+      _ ≤ (6/exp t) * (log 4 * exp (t+c)) := by
+        rw [← Finset.mul_sum]; exact mul_le_mul_of_nonneg_left tt (by positivity)
+      _ = 6 * exp c * log 4 := by
+        rw [Real.exp_add]
+        field_simp
+  have e : E w c t = (∑' p, f p) - c := by
+    unfold E f P
+    congr 1
+  have nn : 0 ≤ ∑' p, f p := tsum_nonneg (fun p => fn p)
+  have lc : 0 ≤ 6*exp c*log 4 := by positivity
+  rw [e, Real.norm_eq_abs,abs_le,bound]
+  constructor <;> linarith
+
+/-- Write δ=b/M^100. The actual translated endpoints are
+log(1+2δ) and log(q-2δ). -/
+def left (δ : ℝ) := log (1+2*δ)
+def right (Q δ : ℝ) := log (exp Q-2*δ)
+
+lemma ends {δ : ℝ} (hδ : 0 ≤ δ) (h : 4*δ ≤ exp Q-1) :
+    0 ≤ left δ ∧ left δ ≤ right Q δ ∧ right Q δ ≤ Q ∧
+    left δ + (Q - right Q δ) ≤ 4*δ := by
+  have h1 : 1 ≤ 1+2*δ := by linarith
+  have h2 : 1+2*δ ≤ exp Q-2*δ := by linarith
+  have a : 0 < 1+2*δ := by linarith
+  have d : 0 < exp Q-2*δ := a.trans_le h2
+  have hi : Q-log (exp Q-2*δ) ≤ 2*δ := by
+    have hi := Real.log_le_sub_one_of_pos (div_pos (exp_pos Q) d)
+    rw [Real.log_div (exp_pos Q).ne' d.ne',Real.log_exp] at hi
+    refine hi.trans (sub_le_iff_le_add.mpr ((div_le_iff₀ d).mpr ?_))
+    nlinarith [mul_nonneg hδ (sub_nonneg.mpr (h1.trans h2))]
+  exact ⟨log_nonneg h1,log_le_log a h2,(log_le_iff_le_exp d).mpr (by linarith),by
+    unfold left right
+    linarith [Real.log_le_sub_one_of_pos a]⟩
+
+def core (w : Nat.Primes → ℝ) (c Q δ t : ℝ) :=
+  ∫ v in left δ..right Q δ, E w c (t+v)
+
+theorem trim (hw : Weights w) (hc : 0 < c) (t : ℝ)
+    {δ : ℝ} (hδ : 0 ≤ δ) (h : 4*δ ≤ exp Q - 1) :
+    |G w c Q t - core w c Q δ t| ≤ 4*bound c*δ := by
+  obtain ⟨lo,_,hi,cost⟩ := ends hδ h
+  let f : ℝ → ℝ := fun v => E w c (t+v)
+  have i (a b : ℝ) : IntervalIntegrable f volume a b := by
+    have hh := ((regE hw hc).shift t).int a b
+    unfold move at hh
+    simpa only [f,add_comm t] using hh
+  have total : G w c Q t - core w c Q δ t =
+      (∫ v in 0..left δ, f v) + (∫ v in right Q δ..Q, f v) := by
+    have h1 := intervalIntegral.integral_add_adjacent_intervals (i 0 (left δ)) (i _ (right Q δ))
+    have h2 := intervalIntegral.integral_add_adjacent_intervals (i 0 (right Q δ)) (i _ Q)
+    change (∫ v in 0..Q, f v) - (∫ v in left δ..right Q δ, f v) = _
+    rw [← h2,← h1]
+    ring
+  have m (a b : ℝ) : |∫ v in a..b, f v| ≤ bound c * |b-a| :=
+    intervalIntegral.norm_integral_le_of_norm_le_const (fun v _ => uniform hw hc (t+v))
+  rw [total]
+  refine (abs_add_le _ _).trans ((add_le_add (m _ _) (m _ _)).trans ?_)
+  rw [sub_zero, abs_of_nonneg lo, abs_of_nonneg (sub_nonneg.mpr hi), ← mul_add]
+  have bc : 0 ≤ bound c := by unfold bound; positivity
+  exact (mul_le_mul_of_nonneg_left cost bc).trans_eq (by ring)
+
+end PrimeOrb.Trimming
+end
+#print axioms PrimeOrb.Trimming.uniform
+#print axioms PrimeOrb.Trimming.ends
+#print axioms PrimeOrb.Trimming.trim

@@ -1,0 +1,50 @@
+/-- Equation (421) in the notation of the two H1 coefficients j=J₀,
+k=J₁. Only derivative errors at the selected interior minima are needed. -/
+theorem paper {ι : Type} {l : Filter ι} (j k : ℝ → ℝ) (θ b₁ b₃ : ℝ)
+    (cj : ContDiffAt ℝ 3 j θ) (ck : ContDiffAt ℝ 3 k θ)
+    (zero : deriv j θ = 0) (pos : 0 < deriv (deriv j) θ)
+    (p t x : ι → ℝ) (ht : Tendsto t l (𝓝 0)) (hx : Tendsto x l (𝓝 θ))
+    (nz : ∀ᶠ i in l, p i - x i ≠ 0 ∧ t i ≠ 0)
+    (clock : (fun i => p i - x i - 2*π/t i - (b₁*t i+b₃*t i^3)) =O[l] (fun i => t i^4))
+    (obj : ι → Param → ℝ)
+    (loc : ∀ᶠ i in l, IsLocalMin (fun y => obj i ((2*π/(p i-y))^2,y)) (x i))
+    (diff : ∀ᶠ i in l, DifferentiableAt ℝ (obj i) ((2*π/(p i-x i))^2,x i))
+    (aerr : (fun i => A (obj i) ((2*π/(p i-x i))^2,x i) -
+      (deriv j (x i) + (2*π/(p i-x i))^2 * deriv k (x i))) =O[l] (fun i => (2*π/(p i-x i))^4))
+    (berr : (fun i => B (obj i) ((2*π/(p i-x i))^2,x i) - k (x i))
+      =O[l] (fun i => 2*π/(p i-x i))) :
+    (fun i => p i - 2*π/t i - (θ + b₁*t i - deriv k θ / deriv (deriv j) θ * t i ^ 2 +
+      (b₃ - k θ/(π*deriv (deriv j) θ)) * t i ^ 3)) =O[l] (fun i => t i ^ 4) := by
+  let J := fun u : Param => j u.2 + u.1 * k u.2
+  obtain ⟨c,a,b,h,w,_⟩ := jet j k θ cj ck
+  rw [← w, ← h, ← b]
+  apply actual J θ b₁ b₃ c (a.trans zero) (h.symm ▸ pos) p t x ht hx nz clock obj loc diff
+  · apply (aerr.neg_left).congr'
+    · filter_upwards [hx.eventually (cj.eventually (by simp)), hx.eventually (ck.eventually (by simp))]
+        with i hi hk
+      let e := (2*π/(p i-x i))^2
+      have cd : ContDiffAt ℝ 3 J (e,x i) :=
+        (hi.comp (e,x i) contDiffAt_snd).add (contDiffAt_fst.mul (hk.comp (e,x i) contDiffAt_snd))
+      have d : HasDerivAt (fun y => j y + e * k y) (A J (e,x i)) (x i) :=
+        (cd.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt_of_eq (x i)
+          ((hasDerivAt_const (x i) e).prodMk (hasDerivAt_id' (x i))) rfl
+      have de := d.unique (((hi.differentiableAt (by norm_num)).hasDerivAt).add
+        ((hk.differentiableAt (by norm_num)).hasDerivAt.const_mul e))
+      rw [neg_sub]
+      exact congrArg (fun z => z - A (obj i) (e,x i)) de.symm
+    · exact EventuallyEq.rfl
+  · apply (berr.neg_left).congr'
+    · filter_upwards [hx.eventually (cj.eventually (by simp)), hx.eventually (ck.eventually (by simp))]
+        with i hi hk
+      let e := (2*π/(p i-x i))^2
+      have cd : ContDiffAt ℝ 3 J (e,x i) :=
+        (hi.comp (e,x i) contDiffAt_snd).add (contDiffAt_fst.mul (hk.comp (e,x i) contDiffAt_snd))
+      have d : HasDerivAt (fun r => j (x i) + r * k (x i)) (B J (e,x i)) e :=
+        (cd.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt_of_eq e
+          ((hasDerivAt_id' e).prodMk (hasDerivAt_const e (x i))) rfl
+      have de : B J (e,x i) = k (x i) := by
+        simpa using d.unique (((hasDerivAt_id' e).mul_const (k (x i))).const_add (j (x i)))
+      rw [neg_sub]
+      exact congrArg (fun z => z - B (obj i) (e,x i)) de.symm
+    · exact EventuallyEq.rfl
+#print axioms paper

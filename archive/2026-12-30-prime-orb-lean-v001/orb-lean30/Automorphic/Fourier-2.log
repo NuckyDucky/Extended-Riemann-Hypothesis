@@ -1,0 +1,101 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:27:2: error: Type mismatch
+  ContinuousOn.smul cont
+    (have this :=
+      ContinuousOn.fun_mul (ContinuousOn.fun_pow (continuousOn_id' (sphere 0 |1|)) i)
+        (Continuous.comp_continuousOn' continuous_conj (ContinuousOn.fun_pow (continuousOn_id' (sphere 0 |1|)) j));
+    this)
+has type
+  ContinuousOn (K • fun z => z ^ i * (starRingEnd ℂ) (z ^ j)) (sphere 0 |1|)
+but is expected to have type
+  0 ≤ 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:51:11: error: unsolved goals
+i j : ℕ
+h : i ≤ j
+he : circleAverage (pair i j) 0 1 = ↑conjCLE (q ^ (j - i))
+hf : ⇑↑conjCLE ∘ pair j i = pair i j
+⊢ (starRingEnd ℂ) 2 = 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:51:2: error: Type mismatch: After simplification, term
+  he
+ has type
+  @Eq ℂ (circleAverage (pair i j) 0 1) ((starRingEnd ℂ) 2 ^ (j - i))⁻¹
+but is expected to have type
+  @Eq ℂ (circleAverage (pair i j) 0 1) (2 ^ (j - i))⁻¹
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:59:60: error: unsolved goals
+z : ℂ
+hz : ‖z‖ = 1
+hu : z * (starRingEnd ℂ) z = 1
+⊢ (starRingEnd ℂ) 2 = 2
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:59:15: error: unsolved goals
+z : ℂ
+hz : ‖z‖ = 1
+hu : z * (starRingEnd ℂ) z = 1
+⊢ ‖1 - z * ((starRingEnd ℂ) 2)⁻¹‖ = ‖1 - z * 2⁻¹‖
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:72:4: error: Type mismatch
+  ContinuousOn.smul continuousOn_const
+    (ContinuousOn.smul cont
+      (have this :=
+        ContinuousOn.fun_mul (ContinuousOn.fun_pow (continuousOn_id' (sphere 0 |1|)) i)
+          (Continuous.comp_continuousOn' continuous_conj (ContinuousOn.fun_pow (continuousOn_id' (sphere 0 |1|)) j));
+      this))
+has type
+  ContinuousOn ((fun x => a i * (starRingEnd ℂ) (a j)) • K • fun z => z ^ i * (starRingEnd ℂ) (z ^ j)) (sphere 0 |1|)
+but is expected to have type
+  0 ≤ 1
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:87:6: error: Tactic `apply` failed: could not unify the conclusion of `sum_congr rfl`
+  Finset.sum ?m.492 ?m.489 = Finset.sum ?m.492 ?m.490
+with the goal
+  (∑ i ∈ s, ∑ j ∈ s, (a i * (starRingEnd ℂ) (a j)) • pair i j) z =
+    ∑ x ∈ s, ∑ i ∈ s, a i * z ^ i * ((starRingEnd ℂ) (a x) * (starRingEnd ℂ) (z ^ x)) * ↑(K z)
+
+Note: The full type of `sum_congr rfl` is
+  (∀ x ∈ ?m.492, ?m.489 x = ?m.490 x) → Finset.sum ?m.492 ?m.489 = Finset.sum ?m.492 ?m.490
+
+a : ℕ → ℂ
+s : Finset ℕ
+ht : ∀ (i j : ℕ), CircleIntegrable (term a i j) 0 1
+z : ℂ
+hz : z ∈ sphere 0 |1|
+hn : ‖z‖ = 1
+⊢ (∑ i ∈ s, ∑ j ∈ s, (a i * (starRingEnd ℂ) (a j)) • pair i j) z =
+    ∑ x ∈ s, ∑ i ∈ s, a i * z ^ i * ((starRingEnd ℂ) (a x) * (starRingEnd ℂ) (z ^ x)) * ↑(K z)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:85:17: warning: This simp argument is unused:
+  sum_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [term, Pi.smul_apply, pair, Complex.real_smul, smul_eq_mul, sum_mul, mul_sum, map_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:85:32: warning: This simp argument is unused:
+  Pi.smul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sum_apply, term, pair, Complex.real_smul, smul_eq_mul, sum_mul, mul_sum, map_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:85:46: warning: This simp argument is unused:
+  pair
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sum_apply, term, Pi.smul_apply, Complex.real_smul, smul_eq_mul, sum_mul, mul_sum, map_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:85:51: warning: This simp argument is unused:
+  Complex.real_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sum_apply, term, Pi.smul_apply, pair, smul_eq_mul, sum_mul, mul_sum, map_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:85:69: warning: This simp argument is unused:
+  smul_eq_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sum_apply, term, Pi.smul_apply, pair, Complex.real_smul, sum_mul, mul_sum, map_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OrbFourier.moment' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbFourier.weight' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbFourier.energy' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

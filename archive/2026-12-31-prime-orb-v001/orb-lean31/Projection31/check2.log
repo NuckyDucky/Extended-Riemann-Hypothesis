@@ -1,0 +1,217 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\Projection31\Projection31.lean:7:0: warning: 
+'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+C:\Users\nucky\ERH-Local\work\orb-lean31\Projection31\Projection31.lean:58:56: error: unsolved goals
+case inl
+g : G
+a : g 0 = 0
+b : g 1 = 1
+c : g 2 = 2
+⊢ (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                  (1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2) ^ 2) +
+              (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2))) +
+          (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                (1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2) ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+              ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+                (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2)))) +
+        (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+            ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+              Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+          ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                (1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2) ^ 2)))) =
+      6 * (3 - ↑{x | g x = x}.card) ∧
+    ↑{x | g x = 0}.card + (↑{x | g x = 1}.card + ↑{x | g x = 2}.card) = 3
+
+case inr.inl
+g : G
+a : g 0 = 0
+b : g 1 = 2
+c : g 2 = 1
+⊢ (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+                ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1) ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+              (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  (1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2) ^ 2))) +
+          (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                (1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2) ^ 2) +
+            ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                  Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2)))) +
+        (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+            ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+              Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+          (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+            ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0) ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2)))) =
+      6 * (3 - ↑{x | g x = x}.card) ∧
+    ↑{x | g x = 0}.card + (↑{x | g x = 1}.card + ↑{x | g x = 2}.card) = 3
+
+case inr.inr.inl
+g : G
+a : g 0 = 2
+b : g 1 = 1
+c : g 2 = 0
+⊢ Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                  (1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2) ^ 2) +
+              ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2))) +
+          ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0) ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2) ^ 2)))) +
+        (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+              (1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+          ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1) ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2)))) =
+      6 * (3 - ↑{x | g x = x}.card) ∧
+    ↑{x | g x = 0}.card + (↑{x | g x = 1}.card + ↑{x | g x = 2}.card) = 3
+
+case inr.inr.inr.inl
+g : G
+a : g 0 = 1
+b : g 1 = 0
+c : g 2 = 2
+⊢ Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+            ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0) ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+              (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2))) +
+          (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1) ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  (1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+              ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+                (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2)))) +
+        ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+              Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+          (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                (1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2) ^ 2)))) =
+      6 * (3 - ↑{x | g x = x}.card) ∧
+    ↑{x | g x = 0}.card + (↑{x | g x = 1}.card + ↑{x | g x = 2}.card) = 3
+
+case inr.inr.inr.inr.inl
+g : G
+a : g 0 = 1
+b : g 1 = 2
+c : g 2 = 0
+⊢ Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0) ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+              (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  (1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2) ^ 2))) +
+          ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0) ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  (1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                  Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2)))) +
+        (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+              (1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+          (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              ((1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1) ^ 2 +
+                Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+            ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0) ^ 2 +
+              (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1 ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2)))) =
+      6 * (3 - ↑{x | g x = x}.card) ∧
+    ↑{x | g x = 0}.card + (↑{x | g x = 1}.card + ↑{x | g x = 2}.card) = 3
+
+case inr.inr.inr.inr.inr
+g : G
+a : g 0 = 2
+b : g 1 = 0
+c : g 2 = 1
+⊢ Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+                ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1) ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+              ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2))) +
+          (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1) ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2) +
+            ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+                (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+                (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                  (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2) ^ 2)))) +
+        ((1 - Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 0) ^ 2 +
+            (Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+              Matrix.vecHead (Matrix.vecTail fun i j => if g j = i then 1 else 0) 2 ^ 2) +
+          (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 0 ^ 2 +
+              (Matrix.vecHead (fun i j => if g j = i then 1 else 0) 1 ^ 2 +
+                (1 - Matrix.vecHead (fun i j => if g j = i then 1 else 0) 2) ^ 2) +
+            (Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 0 ^ 2 +
+              ((1 - Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 1) ^ 2 +
+                Matrix.vecHead (Matrix.vecTail (Matrix.vecTail fun i j => if g j = i then 1 else 0)) 2 ^ 2)))) =
+      6 * (3 - ↑{x | g x = x}.card) ∧
+    ↑{x | g x = 0}.card + (↑{x | g x = 1}.card + ↑{x | g x = 2}.card) = 3
+exit=1

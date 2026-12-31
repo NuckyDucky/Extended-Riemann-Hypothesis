@@ -1,0 +1,209 @@
+\begingroup
+\newcommand{\I}{\mathbf i}
+\newcommand{\J}{\mathbf j}
+\newcommand{\K}{\mathbf k}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Res}{\operatorname{Res}}
+\setlist[enumerate]{label={\rmfamily(\roman*)},nosep,leftmargin=2.3em,topsep=4pt}
+
+\section{Liu's trace comparison and the choice of a dilation}\label{tracechoice}
+I return to the weights of \sref{sec:test}. I compare the
+information supplied by a dilation at each square, a common dilation
+for several weights, and a bound valid at every dilation.
+
+\subsection{An exterior-zero interpretation}
+
+Liu's withdrawn record \cite{L9} gives only the reason \emph{revise needed}. In the following day's paper \cite[pp.~3, 6--7]{L6} he explains the scope of the revision. Equality of limiting integrated traces still leaves open the identification of Masullo's global $S$-part with the proposed Paley--Wiener kernel. The withdrawn record supplies no proof text. I cannot attribute a specific erroneous equation to it.
+
+In the notation of the replacement \cite[p.~3 and (98)]{L6} the discrepancy for a primitive Dirichlet character $\chi$ and an admissible test is
+\[
+ G_{a,\chi}(f)-W_\chi(f)+\delta_\chi R(f)
+   =\sum_{|\Re(\rho-1/2)|>a}m_{\chi,\rho}\,m_f(\rho-1/2).
+\]
+The arithmetic problem is to remove the right side. Liu's Theorem 34.6, pp.~208--209, measures an exponent by translating a fixed smooth test. For Galois $L/\Q$, Aramata--Brauer gives $\zeta_L/\zeta$ entire when $L\ne\Q$. Thus his $\eta_L$ in (109) is exactly $\alpha$ in Theorem~\ref{thm:main}. The dyadic logarithmic exponent divided by $s$ equals his continuous one, using only finite prime sums and the positive part of a cumulative reading. If $L$ is the cyclotomic field of the character conductor, the product for $\zeta_L$ includes the primitive inducing functions. They are holomorphic in the open strip. A bound $U_M\ll_\epsilon M^{sa+\epsilon}$ excludes all the displayed terms by reflection for the field. This gives a sufficient hypothesis for their disappearance. It leaves the operator identification open.
+
+\subsection{Two positive weights can also prevent cancellation}
+
+The Dottie discount uses different amplitudes on two sets of primes. I can instead keep equal mass and change the shape. Take $b>2$ and
+\[
+ h_0=b^{-2}\ind_{[0,b]}*\ind_{[0,b]}*\ind_{[0,b]},\qquad h=h_0*\mu .
+\]
+Here $\mu$ is the probability density obtained by convolving uniforms of widths $2^{-j}$, $j\ge1$. Its support is in $[0,1]$. Differentiating different boxes gives bounded derivatives of every order after reserving two further densities, hence smoothness. Its transform is the locally uniformly convergent product of $(e^{2^{-j}z}-1)/(2^{-j}z)$, nonzero for $\Re z\ne0$. Compare the fixed test of \cite[pp.~208--209]{L6}.
+
+Both $h$ and $h+h''$ are nonnegative and their periodizations with step $b$ equal one. Before smoothing, $h_0''$ has successive values $b^{-2}(1,-2,1)$ on the three intervals of length $b$. On the middle interval $h_0\ge1/2$. The translates of $h_0$ sum to one because one box tiles the line and the other two have combined mass $b^2$ before normalization. Differentiation and convolution give the assertions.
+
+Use $h$ on split primes and $h+h''$ on the remaining unramified primes, with weight $(\log p)/p$ and argument $\log p-t$. Write $\widehat h(z)=\int e^{zu}h(u)\,du$. Subtract the common main term $b$. In the Laplace transform on the time variable at $z=\rho-1$, the residue for $\Re\rho>1/2$ in the open strip is
+\[
+ \widehat h(z)\bigl[z^2(m_L/d-m_{\Q})-m_{\Q}\bigr].
+\]
+Indeed the two derivatives give $z^2$ on the nonsplit difference, and the pole at $z=0$ is removed by centering. All box factors are nonzero for $\Re z<0$. A real zero gives a positive residue. At a nonreal zero $\Im z^2\ne0$, so cancellation would force $m_L/d=m_{\Q}$ and then $m_{\Q}=0$. This is impossible. Thus a one-sided upper bound $O_\epsilon(e^{(-1/2+\epsilon)t})$ on this centered reading implies the line assertion by Lemma~\ref{lem:sign}, applied for every $b'$ between $-1/2$ and zero. This second test needs a prime estimate for two kinds of weights at the same location.
+
+\subsection{A common dilation for monotone increments}
+
+At fixed $(m,q)$ in Arithmetic Input 1.1 of \cite[p.~17]{LiuD}, $K_X(p)=(4-F(X/p))/p$ decreases in $X$ since $F'\ge0$. The truncation $(qm^2)^2$ is independent of $v$. Every per-element weight is nonnegative. Thus if each direction has its own successful $v$ in the allowed interval, the lower endpoint $q(1-6/m)$ succeeds for all directions with the same uniform upper bound. Theorem~\ref{thm:class} strengthens the conclusion once \eqref{eq:single} holds. The uniform estimate then also controls both ends of the interval from below.
+
+For moving cells the monotonicity disappears. In the alternative Dedekind argument \cite[\S21.1, p.~166]{Liu}, $r=-\log s$. Two exceptional sets in a common log interval with measures adding to less than its length leave a common successful dilation. Two individual successful points give no such conclusion.
+
+Zhuang \cite[Thms.~2 and 75, pp.~7, 223]{Z} uses a common midpoint list for unlabelled primes. The chosen point can depend on the weight. Put $h_*=\lceil\lfloor\log_2 m\rfloor/A\rceil$ in his notation. If every admissible union of $h_*$ listed intervals in $[1,b]$ contains a success for each weight separately, then at most $k(h_*-1)$ listed intervals fail to contain separate successes for $k$ fixed weights. Otherwise some weight fails throughout $h_*$ intervals, contradicting the hypothesis for their union. This gives useful locations for comparison. It supplies neither a shared point nor a split-prime bound.
+
+\section{A tent function for three prime estimates}\label{tentthree}
+
+\subsection{The subtraction constants in two progressions}
+
+Liu uses the same remainder in \cite[\S2.1, p.~13]{L12} and \cite[\S2.1, p.~13]{L13}. The modulus $q_0$ is $18480q$ in the Dirichlet paper and $18480$ in the rational paper. Let $D$ be Liu's auxiliary prime, $D\equiv q_0/2-1\bmod q_0$. Put $\chi_D(n)=(n/D)$ and
+\[
+ b_n=\ind_{n\equiv1\bmod q_0}\Lambda(n)(1-\chi_D(n)),\qquad
+ \lambda=1/\varphi(q_0).
+\]
+The fixed progression theorem gives $\sum_{n\le x}b_n=\lambda x+o(x)$ since $D$ is coprime to $q_0$. Taking $D=23$ would violate the stated congruence. The discriminant $-23$ example in this paper has its own prime weights.
+
+For $r=e^{-\beta}$ with $\beta>0$ set
+\[
+ P(y)=\max(0,\min(y-r,1-ry)),\quad
+ U(x)=\sum_n b_nP(x/n),\quad S(x)=\sum_n b_n(1/n-1/x)_+ .
+\]
+The two slopes of the tent and its zero regions give exactly
+\begin{equation}\label{eq:tent}
+            U(x)/x=S(x/r)-(1+r)S(x)+rS(rx).
+\end{equation}
+A bound $U(x)=\lambda\beta(1-r)x+O(\sqrt x)$ implies
+\begin{equation}\label{eq:remainder}
+            S(x)=\lambda\log x+C+O(x^{-1/2}).
+\end{equation}
+Indeed put $R(t)=S(e^t)-\lambda t$ and $B(t)=R(t)-R(t-\beta)$. Then
+$B(t+\beta)=rB(t)+O(e^{-t/2})$. Iteration gives $B(t)=O(e^{-t/2})$ since $r e^{\beta/2}<1$. Summing forward gives a limit along each residue of $t$ modulo $\beta$, with the same error. They coincide because $R'(t)=e^{-t}\sum_{n\le e^t} b_n-\lambda=o(1)$ almost everywhere, uniformly on late intervals. Conversely \eqref{eq:remainder} gives the stated tent estimate by substitution.
+
+The prime-only version is enough. Prime squares vanish except possibly at $D$. Higher powers in the support cost $O(x^{1/3})$ by Chebyshev. To identify $C$, write $D_{q_0}$ for Liu's sum of pole-removed logarithmic derivative differences. Orthogonality and integration of the kernel give, for $z>0$,
+\[
+ \int_0^\infty e^{-zt} S(e^t)\,dt
+   =\frac{\sum_n b_n n^{-1-z}}{z(1+z)}
+   =\frac{1/z+D_{q_0}(1+z)}{\varphi(q_0)z(1+z)}.
+\]
+The coefficient of $1/z$ gives precisely $C=(D_{q_0}(1)-1)/\varphi(q_0)$. Thus a sharp tent estimate supplies the printed subtraction and a two-sided remainder. The choice of a twist avoiding a prescribed zero rectangle remains a separate input.
+
+\subsection{A single averaged separation in the Frobenius paper}
+
+Liu's two-interval argument \cite[\S\S2--4, pp.~2--7]{L7} has a useful one-sided form. Use $b_p=\ind_{p\ {\rm split}}\log p$ away from ramification and $b_n=0$ elsewhere. Set
+\[
+ A(t)=e^{-t/2}U(e^t)-d^{-1}\beta(1-r)e^{t/2}.
+\]
+For any one fixed $h>0$ it suffices for zero exclusion in $\Re w>1/2+a$ in the open strip, $0\le a<1/2$, to prove
+\begin{equation}\label{eq:one}
+ \int_0^\infty e^{-\sigma t}
+       \left(-\int_0^h A(t+v)\,dv\right)_+dt<\infty
+                 \qquad(\sigma>a).
+\end{equation}
+To see this, integrate the two pieces of $e^{-u/2}P(e^u)$. The multiplier of the split-prime series is
+\[
+ W(z)=\prod_{\pm}\frac{1-e^{-\beta(1/2\pm z)}}{1/2\pm z}.
+\]
+The average contributes $(e^{hz}-1)/z$, up to entire initial-interval terms. Both factors are nonzero on $0<\Re z<1/2$ and positive on its real segment. The centering removes the pole at $1/2$. The split-prime series differs from $-\zeta_L'/ (d\zeta_L)$ by a holomorphic function on $\Re w>1/2$. Hence the poles of the \emph{negative} average there have positive real residues at real poles. Lemma~\ref{lem:sign} proves the assertion. The direction reverses relative to \eqref{eq:swap} because the split weight here is positive. This proves a zero-exclusion step with one average. The full prescribed-list inequalities in Liu's paper have a broader purpose.
+
+\subsection{One shrinking interval in the revised Masullo estimate}
+
+Return to $a_c$ from Theorem~\ref{thm:class} and $b_p=a_c(p)\log p$, zero at other integers. For a fixed $L$, assume the subpower bound of Theorem~\ref{thm:main}. I claim the sharp tent estimate with $\lambda=1/d$ and error $O_{L,\beta}(\sqrt x)$ for every class. Indeed apply the contour calculation for $D_c$ to $P$ with multiplier $W(w-1/2)$ as above. It is entire, has value $\beta(1-r)$ at $w=1$ and decays quadratically on fixed vertical strips. Thus the unit-interval zero count suffices for absolute convergence on shifting, and all nontrivial zeros are on the line by Theorem~\ref{thm:drift}. The term at zero is bounded, and removing powers costs $O_L(\sqrt x)$. By the fixed-field Chebotarev theorem \cite[Thm.~3.4]{Serre} the derivative condition used in \eqref{eq:remainder} holds.
+
+In \cite[Lemma 31.2, (101), p.~181]{L6} Liu uses a prime $q\ge1000$ split in the normal closure of the Hilbert class field and requires a specified number of disjoint log intervals in $H$. For the following conditional comparison any fixed $q>1$ works. Set
+$b=\log q$, $a=1/2-\epsilon$, $\xi=\epsilon/1000$ and $m=q^{\lfloor a\log X/b\rfloor}$, $0<\epsilon<10^{-3}$. Let $H,L^\circ\subset[m^{-\xi},m^\xi]$ be measurable, with $|\log L^\circ|\le b$. Suppose $\log H$ contains one interval of length $\ell$ with $0<\ell\le1$. Then
+\begin{equation}\label{eq:short}
+ \max_{c\in G}\inf_{s\in H}
+ m\sum_{sp/X\in L^\circ} a_c(p)\frac{(p-1)\log p}{p^2}
+ \le mb/d+O_{L,q}(m^{1+\xi}X^{-1/2}\ell^{-2}).
+\end{equation}
+In particular $\ell=m^{-\xi}$ gives $o(1)$ error since $a(1+3\xi)<1/2$.
+
+For the proof put $T_c(u)=S(e^u)$ using the tent primitive. In distributions
+$T_c''+T_c'=\sum_p b_p p^{-1}\delta_{\log p}$.
+Translate and rescale a fixed smooth probability density into the interval of $\log H$, calling the result $\phi$. For
+$f(u)=\int\phi(v)\ind_{\log L^\circ}(u+v-\log X)\,dv$
+one has $\int f\le b$ and $\|f''-f'\|_1\le b(\|\phi''\|_1+\|\phi'\|_1)\ll b\ell^{-2}$. Transfer the derivatives to $f$. The linear main term of \eqref{eq:remainder} gives $(\int f)/d$. On the support $u\ge\log X-2\xi\log m$, so the remainder costs $O_{L,q}(m^\xi X^{-1/2}\ell^{-2})$, taking a fixed tent, say $\beta=1$. The infimum is no larger than the average with the larger weight $1/p$. Multiply by $m$ to get \eqref{eq:short}. The number of components of $L^\circ$ never enters. The successful $s$ may depend on $c$. This sharpens the shape of the set needed for this comparison under an explicit arithmetic hypothesis.
+
+\section{Finite-order characters and Hecke moments}\label{heckemoments}
+
+\subsection{The normal closures}
+
+For a finite-order Hecke character of $K$ let $E/K$ be the finite cyclic extension it defines and let $L$ be its normal closure over $\Q$. A subpower bound in Theorem~\ref{thm:main} for that $L$ suffices for the character's line assertion. Here are the steps. For $H=\operatorname{Gal}(L/E)$ the zeta function of $E$ divides that of $L$ in the open strip by the Aramata--Brauer theorem for the Galois extension $L/E$. Abelian factorization of $\zeta_E$ over $K$ then supplies the character. All factors are regular in the open strip. Compare Liu's descent in \cite[Cor.~21.9, p.~182]{Liu}. This argument is conditional on the indicated prime bound for that field.
+
+The field restriction in \cite[Thm.~1.2, p.~4]{L11} matters here. The quadratic base $\Q(\sqrt{-23})$ is CM. In the full sextic field complex conjugation is a noncentral transposition. That field is neither totally real nor CM. Passing to the full field changes the hypothesis one must justify.
+
+In \cite[Thms.~A--C, p.~2]{L5}, the finite-order assumptions refer to extensions of $K(\zeta_{12})$ or $E(\zeta_{12})$. The cubic and sextic paper \cite[pp.~5--7]{L4} uses Kummer characters after adjoining roots of unity. For each finite-order factor the preceding prescription tells me which normal closure to use. If $\omega=\chi|\cdot|^{it}$, a vertical shift preserves real parts of zeros. General unitary characters require more than these norm twists. The comparisons for them, including the claimed $13/15$ and approximately $0.862820$ boundaries, retain their own analytic inputs.
+
+\subsection{A quaternion identity for common character coefficients}
+
+In the joint marked paper \cite[pp.~2--4, Thm.~8.21]{L15} the inverse and ordinary moments share character parameters. I can state a precise test for information lost when separating two such families. For a finite index set let $u_\chi,v_\chi$ be the complex readings, incorporating square roots of any common nonnegative weights. Put
+\[
+ A=\sum|u_\chi|^2,\quad B=\sum|v_\chi|^2,\quad
+ C=\sum u_\chi\overline{v_\chi}.
+\]
+Paint $q_\chi=u_\chi+v_\chi\J$ with the complex plane generated by $\I$. The two projections $(q_\chi-\I q_\chi\I)/2$ and $(q_\chi+\I q_\chi\I)/2$ recover $u_\chi$ and $v_\chi\J$. For $B>0$ expansion of the squares gives
+\[
+ \min_{z\in\mathbb C}\sum_\chi|u_\chi-zv_\chi|^2
+   =A-\frac{|C|^2}{B}
+   =\frac1B\sum_{\chi<\psi}|u_\chi v_\psi-u_\psi v_\chi|^2 .
+\]
+The minimizing $z$ is $C/B$. This formula quantifies exactly the improvement over ignoring the second coordinate. A bound on the two norms alone allows $C=0$. To establish a gain for Liu's actual family one needs a lower bound on the observed covariance or an upper bound on the minors. This identity is also complex least squares. Quaternion painting preserves the paired input without furnishing a character-sum estimate.
+
+Four papers put different constraints on this comparison.
+\begin{itemize}
+\item In the mixed moment paper \cite[Thm.~4.1, p.~4]{L14}, equal products of lengths cancel the double residue. In the case requiring zero exclusion for an auxiliary cube, if that cube is finite order and the corresponding cylinder estimate holds, $B=1/2$ in Liu's notation gives $\delta_{\rm save}<1-B/3=5/6$. This substitution affects the centered reference estimate. The unequal-length moment in Theorem 7.33 still needs its own bound.
+\item The joint paper \cite{L15} groups a second correlation by a Kummer parameter. The class group of order three in my example gives an exact version of such grouping. For ideal norms $b,k$ put $A_0=M/2$, $C_0=D_0/2$. Character orthogonality gives
+\[
+ A_0(b)A_0(k)+2C_0(b)C_0(k)
+ =\tfrac34(r_0(b)r_0(k)+2r_1(b)r_1(k)).
+\]
+It counts three times the pairs of ideals with principal product. Both mixed terms cancel. The identity retains the product condition even after angular averaging of each ellipse.
+\item The selected moments paper \cite[Thm.~4.9, (4.77), pp.~35--36]{L16} requires $n_1+n_2+2z\le M$ in a family estimate. A sixth power in a moment counts factors. In $X=m^6$ it sets a sampling grid. Theorem~\ref{thm:main} allows every fixed grid exponent because it uses the explicit formula for actual field data. It supplies no extra length for that family.
+\item The earlier Hecke comparison \cite[Thm.~26.1, p.~124]{L18} optimizes a specified system of inequalities. A fieldwise estimate can bypass a finite-order input. Improving the reported boundary near $0.87405850$ within that system would require a better inequality inside its length or moment argument.
+\end{itemize}
+
+\subsection{The varying-field real-zero estimate}
+
+Liu \cite[Lemma 5.3, (31)--(32), p.~17]{L17} takes $E=K(\sqrt a)$ with $\sqrt a\notin K$. In its normal closure let $G$ be the full group, $H$ the subgroup fixing $K$, and $\eta_a$ the quadratic sign on $\sqrt a$. For unramified primes the omitted embedding has weight
+\[
+ 1-\delta_p=\sum_{\substack{g\in H\\\eta_a(g)=-1}}a_g(p).
+\]
+Indeed the condition fixes the indicated embedding of $K$ and reverses $\sqrt a$. The nontrivial sign on $H$ selects exactly $|H|/2$ elements. Thus a simultaneous per-element estimate can be added with density $|H|/(2|G|)$. The paper's bound for real zeros tracks $\log D_K+n\log(2n)+6n+1$ explicitly. The constants in my fixed-field criterion depend on $L$, so it cannot replace this uniform result.
+
+\section{The optimal loss in Liu's coprime factorization}\label{sec:abc}
+
+In the \emph{abc} paper \cite[Lemmas 4.2--4.3, pp.~16--17]{L3}, Liu groups repeated factors at a prime $p$ of valuation $v$ using $s=\lceil v/r\rceil$. Allowing a choice between two adjacent values already sharpens his $2/r$. I give the exact optimum as a finite maximum as well.
+
+\begin{proposition}\OrbHeading\label{prop:abc}\ignorespaces
+For every positive integer $x$ and integer $r\ge1$ there exist positive integers $w,u_1,\ldots,u_r$ with the $u_e$ pairwise coprime and
+\[
+ x=w\prod_{e=1}^r u_e^e,\qquad
+ \sum_{e=1}^r(e-1)\log u_e\ge(1-\ell_r)\log x-\log\rad(x).
+\]
+The least possible uniform loss satisfies
+\[
+ \ell_1=1,\quad\ell_2=1/2,\quad\ell_3=2/5,\qquad
+ \frac{2}{r+3}\le\ell_r\le\frac{2(r-2)}{r^2-r-1}<\frac{2}{r+1}
+ \quad(r\ge4).
+\]
+For $r\ge4$ its exact value is
+\begin{equation}\label{eq:best}
+ \ell_r=\max_{1\le v\le \lceil r(r+3)(r-2)/(r-3)\rceil}
+      \left(1-\frac{1+\max_{1\le e\le r}(e-1)\lfloor v/e\rfloor}{v}\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+At $p^v$ write $v=es+h$, placing $p^s$ in $u_e$ and $p^h$ in $w$. The loss needed is $(h+s-1)/v$. For fixed $e$ its minimum occurs at $s=\lfloor v/e\rfloor$. Disjoint supports require this single choice of $e$ at each prime, and any such choices work together. Thus the supremum of the expression in parentheses in \eqref{eq:best} over all $v$ suffices by addition with weights $\log p$. Necessity follows by taking $x=p^v$. This also gives $\ell_1=1$ and $\ell_2=1/2$ by division by one and two and passage to the limit.
+
+For $r\ge3$ write $v=rm+t$, $0\le t<r$. If $t\le m$, choose $s=m$, $e=r$, $h=t$. If $t>m$, take $s=m+1$, $e=\lfloor v/s\rfloor$ and $h=v-es\le m$. Thus in the two ranges the loss is at most
+\[
+             \frac{m+t-1}{rm+t},\qquad \frac{2m}{rm+t},
+\]
+respectively. For $m\le r-2$ their combined maximum is at most $2m/((r+1)m+1)$. The first ratio increases with $t$, and for $m\ge1$ its value at $t=m$ is at most the second at $t=m+1$ by cross multiplication. The second decreases with $t$. When $m=0$ the loss is zero. The combined bound increases with $m$ up to $r-2$. For $m\ge r-1$ only the first range occurs. Its maximum is $(m+r-2)/(rm+r-1)$, decreasing in $m$ for $r\ge3$. Even at $m=r-2$ this last expression equals $2(r-2)/(r^2-r-1)$. This proves the upper bound. At $r=3$, $v=5$ gives equality.
+
+For $r\ge4$ choose the least odd $v\ge r+2$. If $s=1$ then $h\ge2$, if $s=2$ then $h\ge1$ by parity, and if $s\ge3$ then $s-1\ge2$. Taking $s=0$ cannot help. Hence $\ell_r\ge2/v\ge2/(r+3)$. Ordinary division by $r$ always gives loss at most $1/r+(r-2)/v$. This is at most $2/(r+3)$ beyond the cutoff of \eqref{eq:best}, proving the finite formula.
+\end{proof}
+
+For instance the single prime power $p^5$ forces the loss $2/5$ at $r=3$. Taking $u_2=p^2$ and $w=p$ attains it. Liu's Lemma 4.2 allows $w$ to share primes with a $u_e$. In his Lemma 4.3 the first family uses pairwise coprimality of the $u_e$, the factorization, and $\sum e\log u_e\le\log x$, all preserved here. For $S=\log a+\log b+\log c\le3\log c$ and $R=\rad(abc)$ the lower estimate becomes
+\[
+                    D((1-\ell_r)S-\log R)-4d^2S .
+\]
+Thus the loss $6D/r$ in the coefficient of $\log c$ drops to $3D\ell_r$. The second family is unchanged. Optimality refers only to Lemma 4.2 with its stated coprimality and radical term. I draw no conclusion about optimality of the later height threshold.
+
+\endgroup

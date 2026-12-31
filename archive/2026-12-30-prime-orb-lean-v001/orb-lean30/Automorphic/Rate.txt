@@ -1,0 +1,61 @@
+namespace FixedMix
+open Real
+set_option maxHeartbeats 750000
+def rate (X : ℕ → ℝ) (n : ℕ) := Real.log (1+X n)/(n:ℝ)
+theorem lower_bound {X Y : ℕ → ℝ} {C : ℝ} (hx : ∀ n, 0 ≤ X n) (hy : ∀ n, 0 ≤ Y n)
+    (hc : 1 ≤ C) (hl : ∀ᶠ n : ℕ in atTop, X n ≤ C*(n:ℝ)^2*Y n) :
+    ∀ᶠ n : ℕ in atTop, rate X n - (Real.log C/n + 2*(Real.log n/n)) ≤ rate Y n := by
+  filter_upwards [hl,eventually_ge_atTop 1] with n h hn
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hp : 0 < C := by linarith
+  have hq : 0 < (n:ℝ) := by linarith
+  have h1 : 1 ≤ C*(n:ℝ)^2 := one_le_mul_of_one_le_of_one_le hc (one_le_pow₀ hn')
+  have h2 := Real.log_le_log (show 0 < 1+X n by linarith [hx n])
+    (show 1+X n ≤ C*(n:ℝ)^2*(1+Y n) by linarith)
+  rw [Real.log_mul (by positivity) (by linarith [hy n] : 1+Y n ≠ 0),
+    Real.log_mul hp.ne' (by positivity),Real.log_pow] at h2
+  norm_num at h2
+  unfold rate
+  field_simp
+  linarith
+
+theorem upper_bound {X : ℕ → ℝ} {A H : ℝ} (hx : ∀ n, 0 ≤ X n)
+    (ha : 0 ≤ A) (hh : 1 ≤ H) (hu : ∀ᶠ n in atTop, X n ≤ A*H^n) :
+    ∀ᶠ n : ℕ in atTop, rate X n ≤ Real.log (1+A)/n+Real.log H := by
+  filter_upwards [hu,eventually_gt_atTop 0] with n h hn
+  have hp : 0 < H := by linarith
+  have hq : 0 < (n:ℝ) := by exact_mod_cast hn
+  have h2 := Real.log_le_log (show 0 < 1+X n by linarith [hx n])
+    (show 1+X n ≤ (1+A)*H^n by linarith [one_le_pow₀ hh (n:=n)])
+  rw [Real.log_mul (by positivity) (by positivity),Real.log_pow] at h2
+  unfold rate
+  field_simp
+  linarith
+
+theorem sandwich {Z : ℕ → ℕ → ℝ} {X : ℕ → ℝ} {L : ℕ → ℝ} {A H : ℝ}
+    (hs : IsLUB (Set.range L) (Real.log H)) (ha : 0 ≤ A) (hh : 1 ≤ H)
+    (hz : ∀ j n, 0 ≤ Z j n) (hr : ∀ j, Tendsto (rate (Z j)) atTop (𝓝 (L j)))
+    (hx : ∀ n, 0 ≤ X n) (hu : ∀ᶠ n in atTop, X n ≤ A*H^n)
+    (hl : ∀ j, ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n in atTop, Z j n ≤ C*(n:ℝ)^2*X n) :
+    Tendsto (rate X) atTop (𝓝 (Real.log H)) := by
+  apply tendsto_order.mpr
+  constructor
+  · intro a h
+    obtain ⟨_,⟨j,rfl⟩,hj⟩ := hs.exists_between' h
+    obtain ⟨C,hc,hj'⟩ := hl j
+    have hlog : Tendsto (fun n : ℕ => Real.log n/(n:ℝ)) atTop (𝓝 0) :=
+      Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop
+    have hlim : Tendsto (fun n => rate (Z j) n - (Real.log C/n+2*(Real.log n/n))) atTop
+        (𝓝 (L j)) := by
+      simpa using (hr j).sub (((tendsto_const_nhds (x:=Real.log C)).div_atTop
+        tendsto_natCast_atTop_atTop).add (hlog.const_mul 2))
+    exact (hlim.eventually (lt_mem_nhds hj)).mono fun n hn => hn |>.trans_le
+      (by exact (show rate (Z j) n - (Real.log C/n+2*(Real.log n/n)) ≤ rate X n from by assumption))
+  · intro a h
+    have hlim : Tendsto (fun n : ℕ => Real.log (1+A)/n+Real.log H) atTop (𝓝 (Real.log H)) := by
+      simpa using ((tendsto_const_nhds (x:=Real.log (1+A))).div_atTop
+        (tendsto_natCast_atTop_atTop (R:=ℝ))).add_const (Real.log H)
+    filter_upwards [upper_bound hx ha hh hu,hlim.eventually (gt_mem_nhds h)] with n hn hn'
+    exact hn.trans_lt hn'
+#print axioms sandwich
+end FixedMix

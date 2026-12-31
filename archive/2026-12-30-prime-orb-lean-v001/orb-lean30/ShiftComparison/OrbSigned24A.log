@@ -1,0 +1,92 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'PrimeOrb.Signed24.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.moved_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.test_implies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.eventually_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.shifted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.shifted_eventually_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.zero_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbSigned24.lean:194:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbSigned24.lean:194:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbSigned24.lean:205:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  moved s l r n v
+in the target expression
+  (fun v => rexp v * E s l r v ^ 2) v = (fun v => moved s l r n v - 2 * n * E s l r v - n ^ 2 * rexp (-v)) v
+
+q : ℕ
+P : ScaleParams
+s : Scale q P
+l r n : ℝ
+lr : l < r
+hn : ↑s.b * (r - l) ≤ n
+hp : 0 < r - l
+nn : 0 ≤ n
+v : ℝ
+hv : v ∈ logs s.core
+⊢ (fun v => rexp v * E s l r v ^ 2) v = (fun v => moved s l r n v - 2 * n * E s l r v - n ^ 2 * rexp (-v)) v
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbSigned24.lean:210:34: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : ℝ) in logs s.core, (moved s l r n - fun x => 2 * n * E s l r x) a - n ^ 2 * rexp (-a)
+in the target expression
+  shifted s l r n =
+    (∫ (a : ℝ) in logs s.core, moved s l r n a - 2 * n * E s l r a - n ^ 2 * rexp (-a)) + 2 * n * discrepancy s l r +
+      n ^ 2 * reciprocal s
+
+q : ℕ
+P : ScaleParams
+s : Scale q P
+l r n : ℝ
+lr : l < r
+hn : ↑s.b * (r - l) ≤ n
+hp : 0 < r - l
+nn : 0 ≤ n
+eq :
+  (fun v => rexp v * E s l r v ^ 2) =ᵐ[volume.restrict (logs s.core)] fun v =>
+    moved s l r n v - 2 * n * E s l r v - n ^ 2 * rexp (-v)
+mv : IntegrableOn (moved s l r n) (logs s.core) volume
+u : Integrable (fun x => 2 * n * E s l r x) (volume.restrict (logs s.core))
+w : Integrable (fun x => n ^ 2 * rexp (-x)) (volume.restrict (logs s.core))
+⊢ shifted s l r n =
+    (∫ (a : ℝ) in logs s.core, moved s l r n a - 2 * n * E s l r a - n ^ 2 * rexp (-a)) + 2 * n * discrepancy s l r +
+      n ^ 2 * reciprocal s
+'PrimeOrb.Signed24.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.shifted_polynomial' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.difference' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.two_readings' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.two_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\ShiftComparison\OrbSigned24.lean:284:14: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (a : ℝ) in S, (rexp + fun x => 2 * n * 1) a + n ^ 2 * rexp (-a)
+in the target expression
+  ∫ (v : ℝ) in Set.Ioc 0 (log 2), rexp v + 2 * n * 1 + n ^ 2 * rexp (-v) = 1 + 2 * n * log 2 + n ^ 2 / 2
+
+n : ℝ
+hn : 0 ≤ n
+e : (fun v => rexp v * max (1 + n * rexp (-v)) 0 ^ 2) = fun v => rexp v + 2 * n * 1 + n ^ 2 * rexp (-v)
+S : Set ℝ := Set.Ioc 0 (log 2)
+ia : IntegrableOn rexp S volume
+ib : IntegrableOn (fun x => 1) S volume
+ic : IntegrableOn (fun v => rexp (-v)) S volume
+⊢ ∫ (v : ℝ) in Set.Ioc 0 (log 2), rexp v + 2 * n * 1 + n ^ 2 * rexp (-v) = 1 + 2 * n * log 2 + n ^ 2 / 2
+'PrimeOrb.Signed24.example_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.example_energy' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.example_strict' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Signed24.example_one' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.core_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.core_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.dip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeOrb.Flat24.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+

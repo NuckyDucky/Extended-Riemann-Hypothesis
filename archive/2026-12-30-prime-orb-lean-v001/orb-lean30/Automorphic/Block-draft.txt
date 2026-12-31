@@ -1,0 +1,191 @@
+import Mathlib.Algebra.Polynomial.Eval.Degree
+import Mathlib.Algebra.Polynomial.BigOperators
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic
+
+/-! §42. Extract one residue from the complete block. The inverse row
+is constructed by interpolation so the conditioning constant depends
+only on the distinct poles, not on the moving roots or block start. -/
+noncomputable section
+namespace OrbBlock
+open Finset Polynomial
+open scoped BigOperators
+variable {h : ℕ}
+
+def row (v : Fin h → ℂ) (i : Fin h) :=
+  ∏ j ∈ univ.erase i, (X - C (v j) : Polynomial ℂ)
+
+theorem degree_row (v : Fin h → ℂ) (i : Fin h) : (row v i).natDegree < h := by
+  unfold row
+  refine lt_of_le_of_lt (natDegree_prod_le _ _) ?_
+  have hh : 0 < h := Nat.zero_lt_of_lt i.isLt
+  simpa using Nat.sub_lt hh (by decide : 0 < 1)
+
+theorem isolate (v : Fin h → ℂ) (i : Fin h) (a : Fin h → ℂ) :
+    (∑ k ∈ range h, (row v i).coeff k * ∑ j, a j * v j ^ k) =
+    (row v i).eval (v i) * a i := by
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have e (j : Fin h) :
+      (∑ k ∈ range h, (row v i).coeff k * (a j * v j^k)) =
+      (row v i).eval (v j)*a j := by
+    rw [eval_eq_sum_range' (degree_row v i), Finset.sum_mul]
+    exact sum_congr rfl fun k _ => by ring
+  simp_rw [e]
+  refine sum_eq_single i ?_ (by simp)
+  intro j _ hji
+  rw [row,eval_prod]
+  have hz : (∏ k ∈ univ.erase i, (X - C (v k) : Polynomial ℂ).eval (v j)) = 0 :=
+    prod_eq_zero (mem_erase.mpr ⟨hji,mem_univ _⟩) (by simp)
+  rw [hz,zero_mul]
+
+theorem control {v : Fin h → ℂ} (hv : Function.Injective v) (i : Fin h) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (a : Fin h → ℂ) (M : ℝ), 0 ≤ M →
+      (∀ k < h, ‖∑ j, a j * v j ^ k‖ ≤ M) → c * ‖a i‖ ≤ M := by
+  let S := ∑ k ∈ range h, ‖(row v i).coeff k‖
+  have hs : 0 ≤ S := sum_nonneg fun _ _ => norm_nonneg _
+  have hn : (row v i).eval (v i) ≠ 0 := by
+    rw [row,eval_prod]
+    apply prod_ne_zero_iff.mpr
+    intro j hj
+    simpa using sub_ne_zero.mpr (hv.ne (mem_erase.mp hj).1.symm)
+  refine ⟨‖(row v i).eval (v i)‖ / (1+S), div_pos (norm_pos_iff.mpr hn) (by positivity),?_⟩
+  intro a M hM hbound
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity),←norm_mul,←isolate]
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ k ∈ range h, ‖(row v i).coeff k‖ * M := by
+      refine sum_le_sum fun k hk => ?_
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left (hbound k (mem_range.mp hk)) (norm_nonneg _)
+    _ = S*M := by rw [← sum_mul]
+    _ ≤ M*(1+S) := by linarith
+
+#print axioms control
+
+/-- Formula for the pole contribution to consecutive Taylor coefficients.
+The polynomial is written in monic factored form, with repeated roots permitted. -/
+def atom (ξ ν : Fin h → ℂ) {m : ℕ} (z : Fin m → ℂ) (K : ℕ) (i : Fin h) :=
+  ν i * (∏ r, (ξ i - z r)) * (ξ i)⁻¹ ^ (K+1)
+
+def poles (ξ ν : Fin h → ℂ) {m : ℕ} (z : Fin m → ℂ) (k : ℕ) :=
+  ∑ i, atom ξ ν z k i
+
+/-- The constant is chosen before the moving polynomial and the block start.
+For the application take K=m², h≤m and M a bound on all residuals.
+L is the error in the residue formula plus the replacement error. -/
+theorem residue_floor {ξ : Fin h → ℂ} (hξ : Function.Injective ξ)
+    (ν : Fin h → ℂ) (i : Fin h) (hi : ν i ≠ 0) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {m : ℕ} (z : Fin m → ℂ) (K : ℕ)
+      (δ M L : ℝ) (read : ℕ → ℂ),
+      0 ≤ δ → (∀ r, δ ≤ ‖ξ i - z r‖) →
+      (∀ k < h, ‖read (K+k)‖ ≤ M) →
+      (∀ k < h, ‖read (K+k) + poles ξ ν z (K+k)‖ ≤ L) →
+      c * δ^m * (‖ξ i‖⁻¹)^(K+1) - L ≤ M := by
+  let v := fun j => (ξ j)⁻¹
+  have hv : Function.Injective v := fun _ _ e => hξ (inv_injective e)
+  obtain ⟨c,hc,ctrl⟩ := control hv i
+  refine ⟨c*‖ν i‖, mul_pos hc (norm_pos_iff.mpr hi),?_⟩
+  intro m z K δ M L read hδ sep mBound lBound
+  have hh := Nat.zero_lt_of_lt i.isLt
+  have hm := (norm_nonneg _).trans (mBound 0 hh)
+  have hl := (norm_nonneg _).trans (lBound 0 hh)
+  have hrow (k : ℕ) (hk : k < h) :
+      ‖∑ j, atom ξ ν z K j * v j ^ k‖ ≤ M+L := by
+    have eq : (∑ j, atom ξ ν z K j * v j ^ k) = poles ξ ν z (K+k) := by
+      refine sum_congr rfl fun j _ => ?_
+      unfold atom v
+      rw [show K+k+1=K+1+k by omega,pow_add,mul_assoc]
+    rw [eq]
+    have e := norm_sub_le (read (K+k) + poles ξ ν z (K+k)) (read (K+k))
+    rw [add_sub_cancel_left] at e
+    linarith [lBound k hk,mBound k hk]
+  have step := ctrl _ (M+L) (add_nonneg hm hl) hrow
+  unfold atom at step
+  rw [norm_mul,norm_mul,norm_pow,norm_inv,norm_prod] at step
+  have prod : δ^m ≤ ∏ r, ‖ξ i - z r‖ := by
+    simpa using (prod_le_prod₀ (s := univ) (fun _ _ => hδ) (fun r _ => sep r))
+  apply sub_le_iff_le_add.mpr
+  refine le_trans ?_ step
+  rw [mul_assoc c, mul_assoc c, mul_assoc ‖ν i‖]
+  gcongr
+
+#print axioms residue_floor
+
+
+open Filter Topology Real
+def growthTerm (c d x : ℝ) (n : ℕ) := c*d^n*x^(n^2)
+
+/-- Terms exponential in n (including the pole-distance penalty) are
+absorbed by any strict gap between the two quadratic exponential rates. -/
+theorem dominates {a b x c d y : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hx : 0 < x) (hc : 0 < c) (hd : 0 < d) (hxy : x < y) :
+    ∀ᶠ n : ℕ in atTop, growthTerm a b x n < growthTerm c d y n := by
+  have hy := hx.trans hxy
+  have gap := sub_pos.mpr (Real.log_lt_log hx hxy)
+  obtain ⟨N,hN⟩ := exists_nat_gt ((|Real.log a - Real.log c| + |Real.log b - Real.log d|) /
+    (Real.log y - Real.log x))
+  filter_upwards [eventually_ge_atTop (N+1)] with n hn
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hN' : (N:ℝ) ≤ n := by exact_mod_cast (by omega : N ≤ n)
+  have u := mul_lt_mul_of_pos_right ((div_lt_iff₀ gap).mp (hN.trans_le hN')) (by linarith : (0:ℝ)<n)
+  have e := mul_le_mul_of_nonneg_right (le_abs_self (Real.log b - Real.log d)) (show (0:ℝ) ≤ n by positivity)
+  have f := (le_abs_self (Real.log a - Real.log c)).trans
+    (le_mul_of_one_le_right (abs_nonneg _) hn1)
+  unfold growthTerm
+  apply (Real.log_lt_log_iff (by positivity) (by positivity)).mp
+  rw [Real.log_mul (by positivity) (by positivity),Real.log_mul (by positivity) (by positivity),
+      Real.log_mul (x:=c*d^n) (by positivity) (by positivity),Real.log_mul (x:=c) (by positivity) (by positivity),
+      Real.log_pow,Real.log_pow,Real.log_pow,Real.log_pow]
+  push_cast
+  linarith only [e,f,u]
+
+def rate (B : ℕ → ℝ) (n : ℕ) := Real.log (1+B n)/(n:ℝ)^2
+
+theorem pure_rate {x : ℝ} (_hx : 0 < x) {n : ℕ} (hn : 0 < n) :
+    Real.log (growthTerm 1 1 x n)/(n:ℝ)^2 = Real.log x := by
+  simp only [growthTerm,one_pow,one_mul,Real.log_pow,Nat.cast_pow]
+  have h : (n:ℝ) ≠ 0 := by positivity
+  field_simp
+
+theorem block_rate {x : ℝ} (hx : 1 ≤ x) (B : ℕ → ℝ) (hB : ∀ n, 0 ≤ B n)
+    (upper : ∀ z > x, ∃ a b : ℝ, 0 < a ∧ 0 < b ∧
+        ∀ᶠ n in atTop, 1+B n ≤ growthTerm a b z n)
+    (lower : 1 < x → ∃ c d a b y : ℝ, 0 < c ∧ 0 < d ∧ 0 < a ∧ 0 < b ∧ 0 < y ∧ y < x ∧
+        ∀ᶠ n in atTop, growthTerm c d x n - growthTerm a b y n ≤ B n) :
+    Tendsto (rate B) atTop (𝓝 (Real.log x)) := by
+  have hxp : 0 < x := by linarith
+  refine tendsto_order.mpr ⟨?_,?_⟩
+  · intro r hr
+    rcases hx.eq_or_lt with h|h
+    · rw [← h,Real.log_one] at hr
+      exact Eventually.of_forall fun n => hr.trans_le
+        (div_nonneg (Real.log_nonneg (by linarith [hB n])) (sq_nonneg _))
+    obtain ⟨c,d,a,b,y,hc,hd,ha,hb,hy,hyx,hmain⟩ := lower h
+    have hgap : Real.exp r < x := (Real.lt_log_iff_exp_lt hxp).mp hr
+    have hc' : 0 < c/2 := by positivity
+    filter_upwards [hmain,dominates ha hb hy hc' hd hyx,
+      dominates zero_lt_one zero_lt_one (Real.exp_pos r) hc' hd hgap,
+      eventually_gt_atTop (0:ℕ)] with n hm he hp hn
+    have bound : growthTerm 1 1 (Real.exp r) n < 1+B n := by
+      unfold growthTerm at *
+      linarith only [hm,he,hp]
+    have hlog := Real.log_lt_log (show 0 < growthTerm 1 1 (Real.exp r) n by unfold growthTerm; positivity) bound
+    have hrate := div_lt_div_of_pos_right hlog (show (0:ℝ)<(n:ℝ)^2 by positivity)
+    rw [pure_rate (Real.exp_pos _) hn,Real.log_exp] at hrate
+    exact hrate
+  · intro r hr
+    obtain ⟨z,hz,hzr⟩ := exists_between ((Real.log_lt_iff_lt_exp hxp).mp hr)
+    obtain ⟨a,b,ha,hb,hm⟩ := upper z hz
+    filter_upwards [hm,dominates ha hb (hxp.trans hz) zero_lt_one zero_lt_one hzr,
+      eventually_gt_atTop (0:ℕ)] with n hn he hp
+    have hlog := Real.log_lt_log (show 0 < 1+B n by linarith [hB n]) (hn.trans_lt he)
+    have hrate := div_lt_div_of_pos_right hlog (show (0:ℝ)<(n:ℝ)^2 by positivity)
+    rw [pure_rate (Real.exp_pos _) hp,Real.log_exp] at hrate
+    exact hrate
+
+#print axioms dominates
+#print axioms block_rate
+
+end OrbBlock

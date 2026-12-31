@@ -1,0 +1,45 @@
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+
+/-! Finite arithmetic of the interpolated values in Appendix B.
+Pack.py supplies a grid, not the answer. Each column j corresponds
+to the j-th node of all 256 panels. Each of its sixteen natural
+numbers has sixteen base-10^23 digits (least significant first).
+For digit v the integrand enclosure is
+  [(v-2·10^21)/10^21, (v-2·10^21+1)/10^21].
+Existence of these enclosures for the transcendental integrands is
+separate from this exact summation. No native evaluation is trusted. -/
+namespace OrbTheta30.Quad
+set_option maxRecDepth 4096
+set_option maxHeartbeats 2000000
+def weights : List ℤ :=
+  [176550115,1327769325,-1164680325,5238887925,-7814203425,12309423345,
+   -10001664025,5094038025,5094038025,-10001664025,12309423345,
+   -7814203425,5238887925,-1164680325,1327769325,176550115]
+
+def digits : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | k+1, u => u % 10^23 + digits k (u / 10^23)
+
+def column (us : List ℕ) : ℤ :=
+  ((us.map (digits 16)).sum : ℕ) - (256 * 2 * 10^21 : ℤ)
+
+def total (xs : List (List ℕ)) : ℤ :=
+  (List.zipWith (fun w x => w * column x) weights xs).sum
+
+def err : ℤ := 256 * (weights.map fun w => |w|).sum
+def denominator : ℤ := 661263482880 * 10^21
+def correction (A : ℤ) : ℤ := 2 * A * 10^16
+def divisor (t : ℤ) : ℤ := 4*t^2+10^16
+
+/-- The pole subtraction for t/10⁸ is 2·A·10¹⁶/(4t²+10¹⁶).
+Both sides of each comparison are integers. -/
+def check (xs : List (List ℕ)) (t A n : ℤ) : Bool :=
+  let y := total xs
+  let d := divisor t
+  let c := correction A
+  xs.length == 16 && xs.all (fun x => x.length == 16) &&
+    decide (n * denominator * d ≤ 10^13 * ((y-err)*d - c*denominator)) &&
+    decide (10^13 * ((y+err)*d - c*denominator) ≤ (n+1) * denominator * d)
+

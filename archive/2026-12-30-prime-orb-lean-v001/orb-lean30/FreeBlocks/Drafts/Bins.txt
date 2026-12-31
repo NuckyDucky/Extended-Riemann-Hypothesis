@@ -1,0 +1,109 @@
+
+noncomputable section
+namespace OrbJoint
+open Finset Filter
+open scoped Classical
+set_option maxHeartbeats 1200000
+
+theorem harmonic (k : ℕ) : ∑ i ∈ range (2^k), 1/((i:ℝ)+1) ≤ k+1 := by
+  induction k with
+  | zero => norm_num
+  | succ k ih =>
+    rw [pow_succ,mul_two,sum_range_add]
+    have h : (∑ i ∈ range (2^k), 1/(((2^k+i:ℕ):ℝ)+1)) ≤ 1 := by
+      calc
+        _ ≤ ∑ _i ∈ range (2^k), 1/((2^k:ℕ):ℝ) := by
+          refine sum_le_sum fun i _ => one_div_le_one_div_of_le (by positivity) ?_
+          push_cast; linarith [Nat.cast_nonneg (α:=ℝ) i]
+        _ = _ := by rw [sum_const,card_range,nsmul_eq_mul,mul_one_div,div_self (by positivity)]
+    push_cast at *
+    linarith
+
+theorem geo (n : ℕ) : ∑ i ∈ range n, (1/2:ℝ)^i ≤ 2 := by
+  rw [geom_sum_eq (by norm_num : (1/2:ℝ) ≠ 1)]
+  have hp : 0 ≤ (1/2:ℝ)^n := by positivity
+  linarith
+
+theorem tail_logistic (k : ℕ) (hk : 16 ≤ u k) :
+    logistic (-(u k)) < 1/(2*((2^k:ℕ):ℝ)) := by
+  have hu := up0 k
+  have h := Real.pow_div_factorial_le_exp hu.le 3
+  norm_num [Nat.factorial] at h
+  rw [logistic,neg_neg,← sq_u]
+  exact one_div_lt_one_div_of_lt (by positivity)
+    (by nlinarith [mul_le_mul_of_nonneg_right hk (sq_nonneg (u k))])
+
+theorem reflect (x : ℝ) : logistic (-x) = 1 - logistic x := by
+  rw [logistic,logistic,neg_neg,Real.exp_neg]; field_simp; ring
+
+namespace Data
+variable (D : Data)
+theorem quantile_bound (k : ℕ) (hk : 16 ≤ u k) (i : Fin (2^k)) :
+    |D.t ⟨k,i⟩| < u k := by
+  let x := D.t ⟨k,i⟩
+  have m := monotone (up0 k) (D.qlo k) (D.qhi k)
+  have hu := up0 k
+  have lo : uniform (u k) (-(u k)) = 0 := by
+    rw [uniform,show (-(u k))/(2*u k) = -(1/2) by field_simp]; norm_num
+  have hi : uniform (u k) (u k) = 1 := by
+    rw [uniform,show (u k)/(2*u k) = 1/2 by field_simp]; norm_num
+  let M := ((2^k:ℕ):ℝ)
+  have hp : 0 < M := by unfold M; positivity
+  have non : 0 ≤ logistic (-(u k)) := by unfold logistic; positivity
+  have g : D.q k * logistic (-(u k)) < 1/(2*M) :=
+    (mul_le_of_le_one_left non (D.qhi k)).trans_lt (tail_logistic k hk)
+  have h1 : 1/(2*M) ≤ mid i := by
+    rw [mid, div_le_div_iff₀ (by positivity : 0 < 2*M) hp]
+    nlinarith [mul_nonneg (Nat.cast_nonneg (α:=ℝ) i.val) hp.le]
+  have h2 : mid i ≤ 1-1/(2*M) := by
+    have e : (i.val:ℝ)+1 ≤ M := by unfold M; exact_mod_cast i.isLt
+    change ((i.val:ℝ)+1/2)/M ≤ _
+    field_simp
+    linarith
+  rw [abs_lt]
+  constructor
+  · by_contra! h
+    have j := m h
+    rw [D.quant,F,lo] at j
+    change _ ≤ D.q k * logistic (-(u k)) + _ at j
+    linarith
+  · by_contra! h
+    have j := m h
+    rw [D.quant,F,hi] at j
+    rw [reflect] at g
+    linarith
+
+def bin (k j : ℕ) := univ.filter fun i : Fin (2^k) => ⌊|D.t ⟨k,i⟩|⌋₊ = j
+
+/-- It is sufficient to pay a geometric and a harmonic majorant in each
+    frequency bin. The extra factor k occurs only in the uniform part. -/
+theorem aggregate {k : ℕ} (hk : 16 ≤ u k) (kp : 1 ≤ k) {C : ℝ} (cp : 0 ≤ C)
+    (bins : ∀ j < 2^k, ∑ i ∈ D.bin k j, D.bill ⟨k,i⟩ ≤
+      C*(D.q k*(1/2:ℝ)^j + (((k:ℝ)+1)/u k)*(1/(j+1:ℝ)))) :
+    block D.bill k ≤ (4*C)*(D.q k + (k:ℝ)^2/u k) := by
+  have hu := up0 k
+  have ih : ∀ i ∈ (univ : Finset (Fin (2^k))), ⌊|D.t ⟨k,i⟩|⌋₊ ∈ range (2^k) := by
+    intro i _
+    rw [mem_range,Nat.floor_lt (by positivity)]
+    exact (D.quantile_bound k hk i).trans_le (by rw [← sq_u]; nlinarith)
+  calc
+    _ = ∑ j ∈ range (2^k), ∑ i ∈ D.bin k j, D.bill ⟨k,i⟩ :=
+      (sum_fiberwise_of_maps_to ih (fun i => D.bill ⟨k,i⟩)).symm
+    _ ≤ _ := by
+      refine (sum_le_sum (s:=range (2^k)) fun i hi => bins i (mem_range.mp hi)).trans ?_
+      rw [← mul_sum,sum_add_distrib,← mul_sum,← mul_sum]
+      have b := add_le_add (mul_le_mul_of_nonneg_left (geo (2^k)) (D.qlo k))
+        (mul_le_mul_of_nonneg_left (harmonic k) (by positivity : 0 ≤ ((k:ℝ)+1)/u k))
+      refine (mul_le_mul_of_nonneg_left b cp).trans ?_
+      have p : (1:ℝ) ≤ k := by exact_mod_cast kp
+      have f : ((k:ℝ)+1)/u k*(k+1) ≤ 4*((k:ℝ)^2/u k) := by
+        field_simp
+        nlinarith
+      rw [mul_comm (4:ℝ) C,mul_assoc C]
+      exact mul_le_mul_of_nonneg_left (by linarith [D.qlo k]) cp
+
+#print axioms quantile_bound
+#print axioms aggregate
+end Data
+end OrbJoint
+end

@@ -1,0 +1,713 @@
+\begingroup
+\newcommand{\ii}{\mathbf i}
+\newcommand{\jj}{\mathbf j}
+\newcommand{\kk}{\mathbf k}
+\newcommand{\avg}[2]{\frac{1}{#1}\sum_{#2}}
+
+\section{Weighted rows and the fitted slope}\label{Rows-start}
+
+I now interchange two whole lists. The coefficient at their common
+slope measures the difference between their fitted slopes. I apply
+the comparison to the tent $U$ of \eqref{Rows-tent}, keeping
+$r=15/16$ and the cutoff $23$. In \sref{partCells} I compare
+integrals of the same sum by subtracting adjacent averages.
+
+
+Fix \(a,s>0\) and a residue class modulo a fixed positive integer \(d\).
+I use the positive integers \(m\) in this class and put
+\[
+ X_m=a m^s,\qquad z_m=U(X_m)/X_m,\qquad h_m=X_m/m.
+\]
+In particular the cubic grid means \(a=1,\ s=3\). For any nonempty
+finite list \(A\) with positive weights \(h_i\) and real ordinates \(z_i\)
+write
+\begin{align}
+ H_A&=\sum_{i\in A}h_i,& b_A&=H_A^{-1}\sum_{i\in A}h_i z_i,\nonumber\\
+ L_A(t)&=\sum_{i\in A}h_i(z_i-t)^2,&
+ V_A&=\min_{t\in\R} L_A(t)=L_A(b_A).\label{Rows-fit}
+\end{align}
+Thus \(L_A(t)=V_A+H_A(t-b_A)^2\). On the prime grid the summand
+equals \((U(X_m)-tX_m)^2/(mX_m)\).
+
+In \cite[\S\S4.2, 5.4]{Cylinder} I used ordered quaternion products
+and a polygon area calculation. In \cite[\S7.2]{Signed} I recovered
+the fitted slope and loss from the second coefficient of a product
+of closed rectangles and the known horizontal mass. That coefficient
+does not depend on the order of the rectangles. Here I keep terms
+through degree four. I compare the two orders of whole lists at a
+common slope. The choice of slope is essential. Two ordinates above
+the prescribed center can give zero on interchange at that center
+and a nonzero reading at the midpoint of their fits.
+
+\subsection{A comparison of two lists}
+
+For \(A,B\) write
+\[
+ \rho_A(t)=H_A^{-1}\sum_{i\in A} h_i|z_i-t|,\qquad
+ t_{AB}=(b_A+b_B)/2 .
+\]
+The normalized coefficient for the order \(AB\) minus \(BA\) is
+\begin{equation}\label{Rows-key}
+ K(A,B)=(b_A-b_B)\{\rho_A(t_{AB})+\rho_B(t_{AB})\}.
+\end{equation}
+I prove this formula in Proposition~\ref{Rows-commutator}. Repeated
+observations are retained in each list. In particular if \(A\) is part
+of \(B\), its observations occur twice in each concatenation.
+
+For a list \(C\), a comparison list \(B\) and a threshold \(\tau>0\),
+separate the members of \(C\) by the sign of \(z_i-b_B\) and the ranges
+\[
+ 2^\ell\tau\le |z_i-b_B|<2^{\ell+1}\tau,\qquad \ell=0,1,\ldots .
+\]
+Use the nonempty groups \(A\) to form
+\begin{equation}\label{Rows-groupdef}
+ T(C,B;\tau)=\sum_A H_A|K(A,B)|.
+\end{equation}
+Members below threshold are omitted from the groups only. In the
+local comparison \(B=C\) the reference slope still uses all of \(C\).
+
+\subsection{The sampling theorem}
+
+Write \(D_R=[R,4R)\) with the progression understood. Retain the first
+and last indices, and insert indices at a regular spacing
+\[
+ l_R=d\left\lceil R^{1-s/4}(1+j)^{n/2}/d\right\rceil,\qquad R=2^j ,
+\]
+shortening the last interval if necessary. At each retained \(i\) use
+the piecewise linear function \(\phi_i\) with value one at \(i\) and
+zero at every other retained index. My sampled list \(C_R\) has
+ordinates \(z_i\) and weights
+\begin{equation}\label{Rows-mass}
+ \omega_i=\sum_{m\in D_R}h_m\phi_i(m).
+\end{equation}
+These weights require no omitted prime reading. Put \(\tau_R=R^{-s/2}\).
+
+\begin{theorem}\OrbHeading\label{Rows-mesh}\ignorespaces
+Fix \(0<s\le4\) and \(n\ge0\). The following estimates are equivalent
+as \(j\to\infty\).
+\begin{enumerate}
+\item \(V_{D_R}\ll(1+j)^{2n}\).
+\item \(V_{C_R}\ll(1+j)^{2n}\).
+\item \(T(C_R,C_R;\tau_R)\ll(1+j)^{2n}\).
+\end{enumerate}
+The sampled list has \(O(R^{s/4}(1+j)^{-n/2})\) members and uses
+\(O(1+j)\) groups. For \(s=3\), any mesh containing both ends works
+for the equivalence if its spacings \(g_i\), measured in the original
+integer variable, satisfy
+\begin{equation}\label{Rows-fifth}
+ \sum_i g_i^5\ll R^2(1+j)^{2n}.
+\end{equation}
+\end{theorem}
+
+All constants may depend on the fixed parameters, including the
+progression. The count of sampled ordinates refers to evaluations of
+\(U\). It says nothing about the number of primes examined in an
+evaluation. Group membership and midpoint slopes are chosen from
+the observed values. A bound for the sum in \eqref{Rows-groupdef} must
+control all its groups together. At \(s=4,\ n=0\) one should expect
+no reduction in the order of the sample count.
+
+In \S\ref{Rows-centering} I show that one whole later row may be used in
+place of the local comparison list. In \S\ref{Rows-starts} I give a second
+criterion for rows \([M,M(\log M)^{4/s}]\) on the cubic grid. For
+the latter criterion I use only the spacing of the successful starts
+and the actual shape of \eqref{Rows-tent}. The growth theorem for the full
+progression in \cite[Theorem~7.1]{Signed} is not an input.
+
+\section{The fourth coefficient}\label{Rows-fourth}
+
+In \eqref{eq:scan} take $w_i=h_i$, $x_i=1$ and $y_i=z_i-t$.
+Here $t$ denotes a slope, $u$ the central polynomial variable.
+The rectangle $R_{\sqrt{h_i},\sqrt{h_i}(z_i-t)}(u)$ of
+\eqref{eq:tile} has ordered steps $P_1,P_2,-P_1,-P_2$ with
+\[
+ P_1=\sqrt{h_i}\ii,\qquad
+ P_2=\frac{\sqrt{h_i}}2\big(\sqrt3(z_i-t)\jj+|z_i-t|\kk\big).
+\]
+For the ordered product \(\mathcal R_A\) of these rectangles, put
+\(F_A=H_A(b_A-t)\) and \(D_A=H_A\rho_A(t)\). Closure gives
+\begin{equation}\label{Rows-quadratic}
+ [u^2]\mathcal R_A=H_A+L_A(t)-D_A\jj+\sqrt3 F_A\kk .
+\end{equation}
+
+\begin{proposition}\OrbHeading\label{Rows-commutator}\ignorespaces
+Permuting complete rectangles preserves all coefficients through
+degree three. For a common slope \(t\),
+\[
+ [u^4](\mathcal R_A\mathcal R_B-\mathcal R_B\mathcal R_A)
+ =2\sqrt3(F_A D_B-D_A F_B)\ii .
+\]
+The \(\ii\)-coordinate at \(t=t_{AB}\), divided by
+\(\sqrt3 H_AH_B\), is \eqref{Rows-key}. In particular
+\(\sgn K(A,B)=\sgn(b_A-b_B)\) and
+\[
+ (b_A-b_B)^2\le |K(A,B)|.
+\]
+For singletons equality holds.
+\end{proposition}
+\begin{proof}
+Apply the calculation of Proposition~\ref{prop:order} to the two
+products. The linear terms vanish, so the first possible mixed
+difference is the commutator of \eqref{Rows-quadratic} for $A,B$.
+At the midpoint the two normalized signed
+sums are \(\pm(b_A-b_B)/2\). Each mean absolute residual is at least
+\(|b_A-b_B|/2\) by the triangle inequality, with equality for a
+singleton.
+\end{proof}
+
+The reversal inequality of \sref{rectswap} becomes
+$4\sqrt3 P_+P_-$, where $P_+,P_-$ are the sums of
+$h_i|z_i-t|$ above and below the slope.
+
+\subsection{Combining fits}
+
+For two disjoint children \(A,B\) with union \(S\) put
+\[
+ h=\frac{H_AH_B}{H_A+H_B},\qquad
+ E=h(b_A-b_B)^2,\qquad J=h|K(A,B)|.
+\]
+Completing the square gives \(V_S=V_A+V_B+E\). Cauchy--Schwarz gives
+\(\rho_A(t_{AB})^2\le V_A/H_A+(b_A-b_B)^2/4\), and similarly for
+\(B\). Thus
+\begin{equation}\label{Rows-link}
+ E\le J,\qquad
+ J^2\le E\{E+2h(V_A/H_A+V_B/H_B)\}\le E(2V_S-E).
+\end{equation}
+When the two lists overlap the same formula uses their concatenation,
+counting each occurrence. Ordinary unions are treated in
+Section~\ref{Rows-app:union}.
+
+\begin{corollary}\OrbHeading\label{Rows-tree}\ignorespaces
+Take a binary tree of adjacent splits of \(S\) with singleton leaves
+and depth \(D\ge1\). Recompute the common midpoint at each internal
+node. For the sum \(\mathcal T_S\) of the corresponding \(J\)'s,
+\[
+ V_S\le\mathcal T_S\le\sqrt{2D-1}\,V_S .
+\]
+\end{corollary}
+\begin{proof}
+The \(E\)'s telescope to \(V_S\). At a given depth the internal
+nodes are disjoint. Their minima sum to at most the loss at the root
+slope, \(V_S\). Sum \eqref{Rows-link} using Cauchy--Schwarz to obtain
+\(\mathcal T_S^2\le V_S(2DV_S-V_S)\).
+\end{proof}
+For a singleton both costs are zero. Halving by count gives
+\(D=\lceil\log_2 |S|\rceil\) for a nonsingleton. Thus the tree
+preserves subpower estimates. To keep the same power of the logarithm
+I use the following grouping instead.
+
+\begin{lemma}\OrbHeading\label{Rows-groups}\ignorespaces
+For the lists in \eqref{Rows-groupdef} let \(T=T(C,B;\tau)\). Then
+\begin{equation}\label{Rows-groupest}
+ L_C(b_B)\le\tfrac98 T+H_C\tau^2,\qquad
+ T\le L_C(b_B)+\sqrt{L_C(b_B)H_C V_B/H_B}.
+\end{equation}
+In particular \(T(C,C;\tau)\le2V_C\).
+\end{lemma}
+\begin{proof}
+On a group \(A\) the deviations have a common sign and magnitudes
+in \([u,2u)\). Put \(\Delta=|b_A-b_B|\). Each magnitude is at least
+\(\Delta/2\), whence \(\rho_A(t_{AB})=\Delta/2\). Also
+\[
+ \Delta/2\le \rho_B(t_{AB})\le\Delta/2+\sqrt{V_B/H_B}.
+\]
+Consequently \(\Delta^2\le|K(A,B)|\le
+\Delta^2+\Delta\sqrt{V_B/H_B}\).
+For \(u\le x\le2u\) we have \(x^2\le3ux-2u^2\). On averaging,
+\[
+ \Delta^2\le L_A(b_B)/H_A\le3u\Delta-2u^2
+     =\tfrac98\Delta^2-2(u-3\Delta/4)^2 .
+\]
+Sum over \(A\), charge the discarded members at most \(H_C\tau^2\)
+and apply Cauchy--Schwarz to \(\sum_A H_A\Delta\).
+\end{proof}
+
+\section{Interpolation of the prime sum}
+
+In \cite[\S10.3]{Signed} the interpolation points are consecutive
+fourth powers. Here the length of each interval can vary. I need an
+upper bound for the total squared error on the omitted progression
+indices. Only the primes crossing a corner of the tent require a
+short interval estimate.
+
+\begin{lemma}\OrbHeading\label{Rows-sieve}\ignorespaces
+Fix \(0<\nu<1\). In an interval of length \(H\gg X^\nu\), the primes
+of size comparable to \(X\) have total logarithmic weight \(O(H)\).
+\end{lemma}
+\begin{proof}
+Let \(\mu\) and \(\varphi\) be the M\"obius and Euler functions. Put
+\(Z=\lfloor X^{\nu/8}\rfloor\) and
+\[
+ G=\sum_{k\le Z}\frac{\mu(k)^2}{\varphi(k)},\qquad
+ y_k=\frac{\mu(k)}{\varphi(k)G},\qquad
+ \lambda_e=e\sum_{\substack{k\le Z\\e\mid k}}\mu(k/e)y_k .
+\]
+Then \(\lambda_1=1,\ |\lambda_e|\le e\) and
+\(\sum_{e\le Z,\,k\mid e}\lambda_e/e=y_k\) by inversion. Expanding
+\(\gcd(e,f)\) as the sum of \(\varphi(k)\) over common divisors gives
+\[
+ \sum_{e,f\le Z}\frac{\lambda_e\lambda_f}{\operatorname{lcm}(e,f)}
+   =\sum_{k\le Z}\varphi(k)y_k^2=1/G.
+\]
+Sum the nonnegative square \((\sum_{e\mid m,\,e\le Z}\lambda_e)^2\)
+over the positive integers of the interval. We may first truncate to
+the range of interest. Each prime greater than \(Z\) contributes one,
+and counting multiples bounds the sum by \(H/G+O(Z^4)\).
+For squarefree \(k\) the sum of \(1/m\) over all \(m\) whose distinct
+prime divisors have product \(k\) is \(1/\varphi(k)\). Grouping the
+harmonic sum through \(Z\) in this way gives \(G\gg\log X\).
+Now \(Z^4\le X^{\nu/2}\), so multiplication by \(O(\log X)\) gives
+the result.
+\end{proof}
+
+\begin{lemma}\OrbHeading\label{Rows-bend}\ignorespaces
+Let \(x\asymp R\) and extend \(z_x=U(ax^s)/(ax^s)\) to real \(x>0\).
+On an interval of length \(g\ge1\) in this range the linear interpolant
+through its ends has error
+\begin{equation}\label{Rows-bendbound}
+ O\big(g^2/R^2+g R^{-1-s/4}\big).
+\end{equation}
+For \(s>1\) the error is \(O(g^2/R^2)\) at every such spacing. The
+same bounds hold for extrapolation if the two known points are
+separated by at least a fixed positive fraction of the total span
+\(g\) of the three points.
+\end{lemma}
+\begin{proof}
+Write \(X=ax^s\). The term of a prime \(p\) in \(z_x\) is
+\[
+ (\log p)\max(0,\min(1/p-r/X,1/X-r/p)).
+\]
+A corner in the interval requires \(p\) to lie in one of the ranges
+of \(rX,X,X/r\). Each range has length \(O(gR^{s-1})\). Enlarge
+these ranges if necessary to lengths \(\gg R^{s\nu}\) and apply
+Lemma~\ref{Rows-sieve} with size \(R^s\). The resulting total logarithmic
+weight is \(O(gR^{s-1}+R^{s\nu})\). Each term is Lipschitz in \(x\)
+with constant \(O(R^{-s-1}\log p)\). The other terms that contribute
+have total logarithmic weight \(O(R^s)\) by the same lemma and
+individual second derivatives \(O(R^{-s-2}\log p)\) in absolute value.
+Thus the error is
+\[
+ \ll g R^{-s-1}(gR^{s-1}+R^{s\nu})+g^2R^{-2}.
+\]
+For interpolation the coefficients lie in \([0,1]\). For extrapolation
+they are bounded under the stated separation, so the same Lipschitz
+and second derivative estimates apply. Take \(\nu=3/4\) for
+\eqref{Rows-bendbound} and \(\nu=1-1/s\) for \(s>1\), using \(g\ge1\).
+\end{proof}
+
+\subsection{The weights at the sampled points}
+
+Write \(p_m=\sum_i\phi_i(m)z_i\) and put
+\[
+ I(t)=\sum_{m\in D_R}h_m(p_m-t)^2,\qquad
+ \mathcal E=\sum_{m\in D_R}h_m(z_m-p_m)^2.
+\]
+The partition of unity gives \(H_{C_R}=H_{D_R}\asymp R^s\).
+For the cubic grid the weights \eqref{Rows-mass} use only sums of
+powers of \(m\) through degree three.
+
+\begin{lemma}\OrbHeading\label{Rows-quadrature}\ignorespaces
+For every \(t\in\R\),
+\begin{equation}\label{Rows-massineq}
+ I(t)\le L_{C_R}(t)\le3\cdot4^{|s-1|} I(t),\qquad
+ \left|\sqrt{L_{D_R}(t)}-\sqrt{I(t)}\right|\le\sqrt{\mathcal E}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Convexity gives the first inequality. For the reverse estimate take
+one interval of \(l\) progression steps with endpoint residuals
+\(v,w\). Give each end half weight and all other points unit weight.
+The sum of squared interpolants is
+\[
+ \frac l3(v^2+vw+w^2)+\frac{(v-w)^2}{6l}
+ \ \ge\ \frac l6(v^2+w^2),
+\]
+by summing the quadratic in the step number. The sum of the
+interpolants of the squares is \(l(v^2+w^2)/2\). Restoring \(h_m\)
+costs a factor at most \(4^{|s-1|}\). Sum and restore the two
+outside half weights, where both quantities agree. The last
+inequality is the reverse triangle inequality in the weighted
+Euclidean norm.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{Rows-mesh}]
+For the regular spacing \(l_R\gg R^{1-s/4}\) the error in
+Lemma~\ref{Rows-bend} is \(O(l_R^2/R^2)\), including on the shorter
+last interval. Since \(0<s\le4\),
+\[
+ \mathcal E\ll R^{s-4}l_R^4\ll(1+j)^{2n},
+ \qquad |C_R|\ll 1+R/l_R\ll R^{s/4}(1+j)^{-n/2}.
+\]
+For \(s=3\) an interval of length \(g_i\) has mass \(O(R^2g_i)\)
+and error \(O(g_i^2/R^2)\). Thus \(\mathcal E\ll R^{-2}\sum_i g_i^5\)
+on an arbitrary mesh. This proves the required error estimate under
+\eqref{Rows-fifth} as well.
+
+Apply \eqref{Rows-massineq} first at \(b_{D_R}\), then at \(b_{C_R}\).
+The two minima have equivalent upper bounds of the asserted order.
+Lemma~\ref{Rows-groups} gives the remaining equivalence since
+\(H_{C_R}\tau_R^2\ll1\). Finally \(z_m=O(1)\) by Lemma~\ref{Rows-sieve}
+on the full support of the tent. There are at most \(O(1+j)\)
+dyadic ranges on each side of the fitted slope.
+\end{proof}
+
+The bound on the number of observations is for the regular choice.
+A cubic mesh satisfying \eqref{Rows-fifth} may contain one interval of
+length comparable to \(R^{2/5}(1+j)^{2n/5}\). Many intervals that
+long would exceed the allowance.
+
+\section{The center and a later row}\label{Rows-centering}
+
+The local calculation of \Th{Rows-mesh} uses no density estimate.
+For a distant comparison I use \Lem{Rows-mean} to identify the
+common center $c$.
+
+\begin{theorem}\OrbHeading\label{Rows-far}\ignorespaces
+Under the hypotheses of Theorem~\ref{Rows-mesh}, each of its three
+conditions is equivalent to each of the following.
+\begin{enumerate}
+\item \(L_{D_R}(c)\ll(1+j)^{2n}\).
+\item For each sufficiently large dyadic \(R\) there is a dyadic
+\(A\ge4R\) for which \(T(C_R,D_A;\tau_R)\ll(1+j)^{2n}\), with a
+constant independent of \(R\).
+\item The latter bound holds uniformly for every dyadic \(A\ge4R\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Suppose \(V_{D_R}\ll(1+j)^{2n}\) for all sufficiently large \(j\).
+The common indices of \(D_R,D_{2R}\) have mass \(\asymp R^s\).
+Subtract the residual vectors there to obtain
+\[
+ |b_{D_R}-b_{D_{2R}}|
+ \le\frac{\sqrt{V_{D_R}}+\sqrt{V_{D_{2R}}}}
+          {\sqrt{H_{D_R\cap D_{2R}}}}
+ \ll R^{-s/2}(1+j)^n.
+\]
+Sum on doubling \(R\). Lemma~\ref{Rows-mean} gives the limiting slope,
+and the geometric tail gives
+\(|b_{D_R}-c|\ll R^{-s/2}(1+j)^n\).
+Completing the square proves the first assertion, which itself
+bounds the minimum. Equation~\eqref{Rows-massineq} now gives the same
+bound for \(L_{C_R}(c)\).
+
+Write \(B=D_A\). The estimate just proved gives
+\[
+ H_{C_R}\big((b_B-c)^2+V_B/H_B\big)
+ \ll(R/A)^s(1+\log A)^{2n}\ll(1+j)^{2n},
+\]
+uniformly, since \(x^{-s}(1+\log x)^{2n}\) is bounded for \(x\ge1\).
+Thus \(L_{C_R}(b_B)\le 2L_{C_R}(c)+2H_{C_R}(b_B-c)^2\)
+has the required bound. Apply \eqref{Rows-groupest} for the third assertion.
+The third implies the second. For any one such choice the first
+inequality in \eqref{Rows-groupest} bounds \(V_{C_R}\), completing the
+proof.
+\end{proof}
+
+One must use the same later list for every group on a given row.
+The local version avoids all observations on the later row. In the
+other direction, for a \emph{fixed} list \(S\) one can send the
+comparison row to infinity. Put
+\[
+ \delta=|b_S-c|,\qquad P_S=H_S\delta^2,\qquad
+ W_S=\lim_{A\to\infty} H_S|K(S,D_A)|.
+\]
+By Lemma~\ref{Rows-mean} all the ordinates on \(D_A\) tend uniformly
+to \(c\). Hence
+\[
+ W_S=H_S\delta\{\rho_S((b_S+c)/2)+\delta/2\}.
+\]
+Bounding \(\rho_S\) as in Lemma~\ref{Rows-groups} gives
+\begin{equation}\label{Rows-limitcost}
+ P_S\le W_S\le P_S+\sqrt{P_S V_S},\qquad
+ L_S(c)\le V_S+W_S\le\tfrac32 L_S(c).
+\end{equation}
+The limit is exact. A rate for it as \(S\) varies requires further
+information.
+
+
+\addtocontents{toc}{\protect\continuingrows}
+
+\section{Rows of increasing length}\label{Rows-starts}
+
+For each integer start \(M\ge3\), including those outside the
+progression, put
+\[
+ u(x)=x(\log x)^{4/s},\qquad Y_M=\lfloor u(M)\rfloor,\qquad
+ S_M=[M,Y_M].
+\]
+Here and below a closed integer interval is restricted to the fixed
+progression. Omit empty initial rows. Abbreviate the mass, fit and
+minimum of \(S_M\) by \(H_M,b_M,V_M\). Comparison of the progression
+sum with the integral of \(a x^{s-1}/d\) gives
+\begin{equation}\label{Rows-longmass}
+ H_M\sim \frac{a}{sd}M^s(\log M)^4.
+\end{equation}
+Indeed the endpoint error is \(O(1+M^{s-1}+Y_M^{s-1})\) by
+monotonicity and the lower endpoint contributes \(O(M^s)\).
+
+I call a nonnegative quantity \(A_M\) subpower on a set of starts if
+for every \(\epsilon>0\) there is a constant \(C_\epsilon\) such
+that \(A_M\le C_\epsilon M^\epsilon\) for every sufficiently large
+start in the set. Write \(v\) for the inverse of \(u\) on its
+increasing tail. Substitution gives \(v(X)\sim X/(\log X)^{4/s}\).
+
+\subsection{Counting the starts}
+
+\begin{theorem}\OrbHeading\label{Rows-count}\ignorespaces
+For \(s>0\) let \(G_\eta(X)\) count the starts \(3\le M\le X\)
+with \(V_M\le M^\eta\). The following are equivalent.
+\begin{enumerate}
+\item \(V_M\) is subpower on all starts.
+\item For every sufficiently small fixed \(\eta>0\) and all
+sufficiently large \(X\),
+\begin{equation}\label{Rows-counttest}
+ G_\eta(X)\ge v(X)+X^{1-\eta}.
+\end{equation}
+\end{enumerate}
+It suffices to require \eqref{Rows-counttest} along a sequence
+\(\eta\downarrow0\).
+\end{theorem}
+\begin{proof}
+In the first direction use \(\epsilon=\eta/2\). Then all sufficiently
+large starts pass and \(G_\eta(X)=X+O_\eta(1)\). Both terms on the
+right of \eqref{Rows-counttest} are \(o(X)\).
+
+Conversely fix \(0<\eta<1\) with \eqref{Rows-counttest}. Take consecutive
+successful starts \(M<N\). As \(v(N)-v(N-1)=O(1)\),
+\[
+ M\ge G_\eta(N-1)\ge v(N)+\tfrac12 N^{1-\eta}
+\]
+eventually. Thus \(u(M)-N\gg N^{1-\eta}\) and
+\(N\ll M(\log M)^{4/s}\). Write \(I=S_M\cap S_N\).
+If \(u(M)\ge 2N\), the upper half of the earlier row by index
+already gives \(H_I\gg H_M\). Otherwise
+\(H_I\gg N^{s-\eta}\) and \(H_M\ll N^s\). In either case
+\[
+ H_I(b_M-b_N)^2\le2(V_M+V_N),\qquad H_M/H_I\ll N^\eta .
+\]
+Every \(S_Q\) with \(M\le Q\le N\) lies in the union. Evaluate at
+\(b_N\), so that the slope correction is charged to the earlier row.
+This gives
+\[
+ V_Q\le V_M+V_N+H_M(b_M-b_N)^2\ll N^{2\eta}.
+\]
+The successful starts are unbounded by hypothesis. For a prescribed
+\(\epsilon>0\) choose \(\eta<\epsilon/3\) in the sequence and absorb
+the logarithmic factor in \(N\ll Q(\log Q)^{4/s}\).
+\end{proof}
+
+In particular a lower limit greater than one for
+\(G_\eta(X)(\log X)^{4/s}/X\) suffices for arbitrarily small such
+\(\eta\). No sharpness of this constant is asserted. For
+\(\eta=1/(k+1)\), \(k\) a nonnegative integer, the same count
+criterion holds if success means
+\begin{equation}\label{Rows-exact}
+ (1+V_M)^{k+1}\le M+2.
+\end{equation}
+The forward argument again uses a stricter exponent. In the reverse
+argument \eqref{Rows-exact} implies \(V_M\ll M^\eta\).
+
+\subsection{One successful row}
+
+\begin{proposition}\OrbHeading\label{Rows-next}\ignorespaces
+For fixed \(s>1\) and \(1\le k=|N-M|=o(M)\),
+\begin{equation}\label{Rows-neighborhood}
+ L_{S_N}(b_M)\ll V_M+k^5 M^{s-5}(\log M)^4 .
+\end{equation}
+For every \(s>0\) the following estimate also holds.
+\begin{equation}\label{Rows-general}
+ L_{S_N}(b_M)\ll V_M+(\log M)^6
+                 \big(k^5 M^{s-5}+k^3 M^{-s-3}\big).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Only one edge can add observations. Denote its old location by \(Y\)
+and put \(L\) equal to the larger of \(d\) and the outward movement.
+At the lower edge \(Y=M,\ L\ll k\). At the upper edge
+\(Y=Y_M\asymp M(\log M)^{4/s}\), and
+\[
+ u'(x)=(\log x)^{4/s}\left(1+\frac4{s\log x}\right)
+ \quad\Longrightarrow\quad L\ll k(\log M)^{4/s}.
+\]
+Both give \(L=o(Y)\). If no observation is added, restriction suffices.
+Otherwise take two groups in the old row at inward distances
+\([0,L)\) and \([2L,3L)\) from \(Y\). Both fit for large \(M\)
+and each contains \(\asymp L/d\) samples. Minimize the absolute
+residual at \(b_M\) in each group. The selected points \(i,j\) have
+\[
+ |z_i-b_M|+|z_j-b_M|\ll \sqrt{V_M/(L Y^{s-1})}.
+\]
+They are at least \(L\) apart. The span including any one new point
+is at most \(4L\). For \(s>1\), Lemma~\ref{Rows-bend} bounds the
+extrapolation error by \(O(L^2/Y^2)\). Square and sum over the new
+mass \(O(LY^{s-1})\). The extra loss is \(O(V_M+L^5Y^{s-5})\).
+At the upper edge \(L^5Y^{s-5}\ll k^5 M^{s-5}(\log M)^4\),
+which proves \eqref{Rows-neighborhood}.
+
+For \eqref{Rows-general}, extrapolate in \(w=1/(a x^s)\). The coefficients
+are bounded as \(|dw/dx|\asymp Y^{-s-1}\). Every prime term is
+affine in \(w\) except at the three possible corners. The corresponding
+ranges contain \(O(1+LY^{s-1})\) integers and each term is Lipschitz
+in \(w\) with constant \(\log p\). The total error per point is
+\[
+ \ll(\log Y)(L^2/Y^2+L/Y^{s+1}).
+\]
+The additional term after squaring and summing is
+\(O((\log Y)^2 L^3Y^{-s-3})\), where
+\(L^3Y^{-s-3}\ll k^3M^{-s-3}(\log M)^{-4}\) at the upper edge.
+This proves the second estimate.
+\end{proof}
+
+On the cubic grid fix \(0<\eta\le1\). If \(V_M\le M^{\eta/2}\),
+then every integer \(N\) with
+\begin{equation}\label{Rows-run}
+ |N-M|\le c_0 M^{(2+\eta)/5}(\log M)^{-4/5}
+\end{equation}
+satisfies \(V_N\le N^\eta\) and \(1+V_N\le(N+2)^\eta\) for a
+sufficiently small \(c_0>0\) and all sufficiently large such \(M\).
+Indeed the second term in \eqref{Rows-neighborhood} is at most
+\(c_0^5 M^\eta\) before multiplication by the implied constant.
+Arbitrarily late successes at the stricter exponent therefore give
+\(\limsup_{X\to\infty}\log G_\eta(X)/\log X\ge(2+\eta)/5\).
+This conclusion alone falls short of \eqref{Rows-counttest}.
+
+\subsection{Two successful rows}
+
+For \(M<N\) put \(I=S_M\cap S_N\), and let \(F\) consist of the
+progression indices strictly between \(Y_M\) and \(N\), empty when
+\(Y_M\ge N\). Empty lists here contribute zero loss. Let \(J_{MN}\)
+denote the comparison \(J\) in \eqref{Rows-link} with \(S_M,S_N\) as
+the two lists and put \(t=(H_M b_M+H_N b_N)/(H_M+H_N)\).
+For \(M\le Q\le N\),
+\begin{equation}\label{Rows-union}
+ V_Q\le V_M+V_N+J_{MN}-L_I(t)+L_F(t).
+\end{equation}
+Indeed, at \(t\) the sum of the two outside losses equals
+\(V_M+V_N+E\). Subtract the loss counted twice, add the uncovered
+part and apply \(E\le J_{MN}\). Evaluating instead at \(b_N\)
+gives the useful alternative
+\begin{equation}\label{Rows-right}
+ V_Q\le V_M+V_N+H_M |K(S_M,S_N)|+L_F(b_N).
+\end{equation}
+
+\begin{theorem}\OrbHeading\label{Rows-gaps}\ignorespaces
+Take \(s=3\). Let \(\mathcal G\) be an unbounded set of starts whose
+successive sufficiently large members \(M<N\) satisfy
+\(N\le Y_M+Y_M^{2/5}\). The following are equivalent.
+\begin{enumerate}
+\item \(V_M\) is subpower on all starts.
+\item On \(\mathcal G\) the minima are subpower, and \(J_{MN}\)
+is subpower in \(M\) for successive pairs.
+\end{enumerate}
+If \(N\le\theta u(M)\) for a fixed \(0<\theta<1\) eventually, the
+condition on \(J_{MN}\) may be dropped.
+\end{theorem}
+\begin{proof}
+Suppose first the second assertion holds. If \(F\) is nonempty use
+the upper edge argument of Proposition~\ref{Rows-next} with
+\(Y=Y_M,\ L=\max(d,N-Y)\). This gives
+\(L_F(b_M)\ll V_M+1\) since \(L^5Y^{-2}\ll1\).
+Also \(H_F\ll Y^{2+2/5}\) and
+\(h=H_MH_N/(H_M+H_N)\asymp H_M\asymp Y^3\).
+Thus
+\[
+ L_F(t)\le2L_F(b_M)+2H_F(b_M-b_N)^2\ll V_M+1+J_{MN}.
+\]
+Use \eqref{Rows-union} and \(N\ll M(\log M)^{4/3}\). This proves the
+all-start estimate. In the stated overlap case \(H_I\gg H_M\), so
+the argument of Theorem~\ref{Rows-count} suffices directly.
+
+Conversely the overlap of \(S_M,S_{2M}\) omits only \(O(M^3)\)
+mass from \(S_M\). For any \(0<\epsilon<3\) the residual comparison
+of Theorem~\ref{Rows-far} and \eqref{Rows-longmass} give
+\[
+ |b_M-b_{2M}|\ll_\epsilon M^{(\epsilon-3)/2}(\log M)^{-2}.
+\]
+The same bound holds for \(|b_M-c|\) by summation. Hence
+\(L_{S_M}(c)\ll_\epsilon M^\epsilon\). Write
+\(e_M=\sqrt{L_{S_M}(c)/H_M}\) and define \(e_N\) similarly.
+Then \(|b_M-b_N|\le e_M+e_N\), and at the midpoint the sum of
+the mean absolute residuals is at most \(2(e_M+e_N)\), by the
+triangle inequality through \(c\). It follows that
+\[
+ J_{MN}\le4h(e_M^2+e_N^2)\le4(L_{S_M}(c)+L_{S_N}(c)).
+\]
+The spacing assumption again allows the bound in terms of \(M\).
+\end{proof}
+
+These arguments use the spacing or count hypotheses as written.
+The fact that a set of starts is unbounded supplies neither one.
+
+
+\section{Numerical examples}
+
+Here $a=d=1$. In \sref{sec:prime} the fourth powers $m=6,7$ give
+opposite signs at $c$. On the cubic grid at $m=24,25$ both
+residuals at $c$ are positive. The fourth difference at $c$
+vanishes, whereas
+\[
+ -17163.4646767\le10^{12}K(\{24\},\{25\})\le-17163.4646766 .
+\]
+This gives the example mentioned in the introduction.
+
+For the cubic calculation on \(D_R\) I use spacing
+\(\lfloor R^{1/4}\rfloor\) and the smaller threshold \(R^{-6}\).
+These choices give the same asymptotic error allowance in the proof of
+Theorem~\ref{Rows-mesh} for \(n=0\). The table gives enclosing intervals
+for the full minimum and the local sum in \eqref{Rows-groupdef}.
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+\(R\)& Samples & Groups & \(10^6 V_{D_R}\)& \(10^6 T\)\\
+\midrule
+16 &25&8& \([130.60280,130.60281]\)& \([167.69662,167.69663]\)\\
+32 &49&16& \([143.30198,143.30199]\)& \([218.87981,218.87982]\)\\
+64 &97&16& \([161.70592,161.70593]\)& \([205.61933,205.61934]\)\\
+128&129&20& \([164.34874,164.34875]\)& \([194.62727,194.62728]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+At \(R=128\) I use 129 of the 384 ordinates and obtain
+\(10^6V_{C_R}\in[165.27081,165.27082]\).
+
+On the increasing cubic rows \(M=4,\ldots,100\) every \(V_M\)
+is strictly between zero and one. Thus every row passes
+\(V_M\le M^\eta\) for all \(\eta>0\). To use \eqref{Rows-exact}
+I compare \((k+1)\log(1+V_M)\) with \(\log(M+2)\).
+All 97 pass for \(k=14928\). The first failure is at \(M=12\) for
+\(k=14929\). At \(k=20000\) there are 50 successes. Two pairs of
+consecutive successes illustrate different uses of the comparison.
+\begin{enumerate}
+\item \(S_{33}=[33,175]\) and \(S_{59}=[59,384]\) share 117 indices.
+The 25 starts between them all fail. Subtracting the shared loss in
+\eqref{Rows-union} gives \(10^6V_Q<285.06\) for \(33\le Q\le59\).
+The actual maximum in these units lies in
+\([211.59371,211.59372]\) at \(Q=51\).
+\item \(S_5=[5,9]\) and \(S_{16}=[16,62]\) leave \(m=10,\ldots,15\)
+uncovered. Here \(10^6J_{5,16}\in[9.78075,9.78076]\), whereas
+\(10^6L_F(b_{16})\in[105.04085,105.04086]\). The comparison of the
+two outside rows alone fails to bound this term. With \(C=F\),
+\(B=S_{16}\) and \(\tau=10^{-6}\), five group comparisons in
+\eqref{Rows-groupest} give \(10^6 L_F(b_{16})<117.602\).
+Equation~\eqref{Rows-right} gives \(10^6V_Q<343.174\) for \(5\le Q\le16\).
+\end{enumerate}
+
+I give the numerical checks in the directory
+\texttt{checks/Rows}. The first two scripts are \texttt{QuaternionCheck.py}
+and \texttt{check\_fourth\_gaps.py}. The third script,
+\texttt{check\_frequency.py}, also uses PowerShell~7. The largest list has 4,220,261 primes
+\(23<p\le479418769\) for which \(T^p-T\) vanishes modulo
+\(T^3-T-1\) over \(\mathbb F_p\). I enclose logarithms by
+range reduction and a positive series for \(2\operatorname{arctanh}\)
+with a geometric tail. The frequency calculation uses outward integer
+rounding at scale \(10^{36}\), sums both orders of the mixed terms
+and checks the enclosed per-start values against \texttt{frequency.csv}.
+These computations concern only the displayed finite ranges.
+
+
+The calculation on ordinary unions is Proposition~\ref{prop:pool}.
+The same weights give the chord of \Th{thm:chord}. For continuous
+data in place of the sampled lists, \Th{thm:limit} identifies the
+degree-four term with an integral over ordered pairs.
+\endgroup

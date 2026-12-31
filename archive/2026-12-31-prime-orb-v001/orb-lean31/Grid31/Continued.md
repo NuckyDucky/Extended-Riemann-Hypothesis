@@ -1,0 +1,9 @@
+# Holomorphic continuation of the sampling error
+
+Use Continued31.lean importing Grid31 via the ordered project_libs in GridImport.json. The producer is grid31-665282d576, module Grid31, loaded revision cbcd65087298fe2afcb6764287a53d2fde7340da5dcae4500c4324f1a6156676. Continued2.log passed Lean 4.37.0 with nine standard axiom reports and minor unused tactic warnings. ContinuedSHA256.txt pins all files. Analytic31.lean and Analytic1.log are the earlier accepted subset, retained for provenance. Do not import them together with Continued31. No independent replay or graph audit claimed.
+
+This extends Scope.md for PrimeGrids.tex 152–165. In OrbContinuous.Sign, err_entire (31) uses the compactly supported restriction of f to a single cell. correction_analytic (59) bounds the error series locally by a constant times (n+1)^(−p), with p=2−s(α−a)>1 for a fixed lower bound a on the real part in the neighborhood. It proves holomorphy on Re z>α−1/s. cell_control (143) supplies the local uniform hypothesis directly from the exponential bound for |f|+|f′| using the real mean value estimate for the complex kernel. No extra cell estimates are required in continued_grid (201).
+
+The input G is the continuation of the original transform of f. The sampled continuation is (G+correction)/z. moved_regular (99) proves equivalence of nonnegative orders away from zero. moved_residue (113) transports the punctured limit r to r/p, strictly positive for real p>b>0 and r>0. The final theorem excludes poles of G on Re z>b for b≥α−1/s and b>0.
+
+Applications still supply continuity of f on ℝ, its derivative on the nonnegative ray including an ordinary derivative at zero, the envelope, G and its agreement on Re z>max(α,0), positive simple real pole limits, the one-sided cutoff comparison and the finite row upper bound on all dyadic M≥1. Neither the arithmetic construction of G nor the spectral contradiction or limsup argument is part of this check.

@@ -1,0 +1,42 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbTowers30.Inversion.change_variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:80:4: error: Type mismatch
+  map_one (substAlgHom hs)
+has type
+  (substAlgHom hs) 1 = 1
+but is expected to have type
+  subst (X * W) 1 = 1
+'OrbTowers30.Inversion.lagrange' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:135:38: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?f 1
+in the target expression
+  (1 + (substAlgHom hs) X) ^ (m + 1) * (substAlgHom hs) (bin m) = 1
+
+A : Type u_1
+inst✝ : CommRing A
+V Z : A⟦X⟧
+hv : constantCoeff V = 0
+hz : Z * (1 + V) = 1
+m : ℕ
+hs : HasSubst V
+h : (1 + (substAlgHom hs) X) ^ (m + 1) * (substAlgHom hs) (bin m) = 1
+⊢ subst V (bin m) = Z ^ (m + 1)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:169:53: error: No goals to be solved
+'OrbTowers30.Inversion.inverse_coeff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Towers\Inversion.lean:190:47: error: unsolved goals
+A : Type u_1
+inst✝ : CommRing A
+G : A⟦X⟧
+m : ℕ
+⊢ (coeff (m + m)) G + (coeff (m + m)) G = 2 * (coeff (m + m)) G
+'OrbTowers30.Inversion.trace_product' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTowers30.Inversion.lagrange_square' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:54
+Line |
+  54 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

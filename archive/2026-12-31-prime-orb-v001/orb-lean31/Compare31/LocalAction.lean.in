@@ -1,0 +1,84 @@
+noncomputable section
+namespace PrimeOrb.LocalAction31
+open PrimeOrb.Inertia31 NumberField FieldTarget
+open OAI.NumberTheory.Transcendence.Arith
+open OAI.NumberTheory.ExtendedRiemannHypothesis.Primes
+open private eq_one_of_fixes_integral_cubic_roots from Discriminant23FactorialSplitMask
+open scoped NumberField
+local notation "W" => Discriminant23GaloisField
+set_option maxRecDepth 8000
+set_option maxHeartbeats 1800000
+attribute [local instance 3000] instDecidableEqFin
+
+/-- Labelling the actual roots is arbitrary throughout. -/
+def action {v : FinPlace W} (e : Roots23 ≃ Fin 3) (g : inertia v) : Equiv.Perm (Fin 3) where
+  toFun i := e (g • e.symm i)
+  invFun i := e (g⁻¹ • e.symm i)
+  left_inv i := by simp
+  right_inv i := by simp
+
+theorem swap_three : ∀ p : Equiv.Perm (Fin 3), p ≠ 1 → p^2=1 →
+    ∃ i j : Fin 3, i≠j ∧ p=Equiv.swap i j := by decide +kernel
+
+theorem swap {v : FinPlace W} (hv : v.resPrime.val=23) (e : Roots23 ≃ Fin 3)
+    (g : inertia v) (hg : g≠1) : (action e g).IsSwap := by
+  have hn : action e g ≠ 1 := by
+    intro he
+    apply hg
+    apply Subtype.ext
+    apply eq_one_of_fixes_integral_cubic_roots
+    intro r hr
+    let x : Roots23 := ⟨r,Multiset.mem_toFinset.mpr hr⟩
+    have ha : e (g • e.symm (e x)) = e x :=
+      congrArg (fun f : Equiv.Perm (Fin 3) => f (e x)) he
+    rw [e.symm_apply_apply] at ha
+    exact congrArg Subtype.val (e.injective ha)
+  have h2 : g^2=1 := by
+    have h : Nat.card (inertia v)=2 := (local_data v hv).2
+    rw [← h]
+    exact pow_card_eq_one'
+  have hp : action e g ^ 2=1 := by
+    apply Equiv.ext
+    intro i
+    change e (g • e.symm (e (g • e.symm i))) = i
+    rw [e.symm_apply_apply,← mul_smul,← pow_two,h2,one_smul,e.apply_symm_apply]
+  obtain ⟨a,b,hab,h⟩ := swap_three _ hn hp
+  exact ⟨a,b,hab,h⟩
+
+theorem generators (v : FinPlace W) (hv : v.resPrime.val=23) :
+    ∃! g : inertia v, g≠1 :=
+  (Nat.card_eq_two_iff' 1).mp (local_data v hv).2
+
+theorem readings {v : FinPlace W} (hv : v.resPrime.val=23)
+    (e : Roots23 ≃ Fin 3) (g : inertia v) (hg : g≠1) :
+    let h := action e g
+    let A := SignedPlane31.signedInertia h
+    let P := Projection31.projector h
+    A.trace= -1 ∧ 2-(A^2).trace=1 ∧ (-A)^2= -A ∧ (-A).rank=1 ∧
+    Projection31.energy P=3 ∧ Projection31.fro P=2 ∧ P.trace=2 ∧
+    Projection31.weight P=1 := by
+  have hs := swap hv e g hg
+  have a := SignedPlane31.inertia _ hs
+  have b := SignedPlane31.inertia_projection _ hs
+  have c := Projection31.inertia _ hs
+  exact ⟨a.2.1,a.2.2,b.1,b.2,c.1,c.2.1,c.2.2.1,c.2.2.2.1⟩
+
+theorem actual : ∃ (v : FinPlace W) (_ : v.resPrime.val=23)
+    (e : Roots23 ≃ Fin 3) (g : inertia v),
+    (action e g).IsSwap ∧
+    (SignedPlane31.signedInertia (action e g)).trace= -1 ∧
+    2-((SignedPlane31.signedInertia (action e g))^2).trace=1 ∧
+    Projection31.weight (Projection31.projector (action e g))=1 := by
+  obtain ⟨v,hv,_⟩ := realized
+  obtain ⟨g,hg,_⟩ := generators v hv
+  let e := Fintype.equivFinOfCardEq roots_card
+  have h := readings hv e g hg
+  exact ⟨v,hv,e,g,swap hv e g hg,h.1,h.2.1,h.2.2.2.2.2.2.2⟩
+
+#print axioms swap_three
+#print axioms swap
+#print axioms generators
+#print axioms readings
+#print axioms actual
+end PrimeOrb.LocalAction31
+end

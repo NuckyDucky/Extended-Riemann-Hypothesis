@@ -1,0 +1,60 @@
+namespace OrbTheta30
+open Set Filter Topology
+noncomputable section
+
+/-- The combination in (primary) interpreted as a punctured germ. -/
+def primary (F K : ℂ → ℂ) (w : ℂ) := -(3/2)*logDeriv F w + (1/2)*logDeriv K w
+
+theorem orderrow_at {F D K : ℂ → ℂ} {w : ℂ}
+    (hc : K =ᶠ[𝓝 w] fun v => F v * D v ^ 2)
+    (hf : DifferentiableAt ℂ F w) (hd : DifferentiableAt ℂ D w)
+    (hfw : F w ≠ 0) (hdw : D w ≠ 0) :
+    primary F K w = logDeriv D w - logDeriv F w := by
+  unfold primary
+  rw [(logDeriv_congr_nhds hc).eq_of_nhds,
+    logDeriv_fun_mul (f:=F) (g:=fun v => D v ^ 2) w hfw (pow_ne_zero 2 hdw)
+      hf (hd.pow 2), logDeriv_fun_pow hd]
+  ring
+
+theorem orderrow_local {F D K : ℂ → ℂ} {z : ℂ} {n : ℕ}
+    (hc : K =ᶠ[𝓝 z] fun v => F v * D v ^ 2)
+    (hf : AnalyticAt ℂ F z) (hd : AnalyticAt ℂ D z)
+    (hdz : D z ≠ 0) (ho : analyticOrderAt F z = (n:ℕ∞)) :
+    ∀ᶠ w in 𝓝[≠] z, primary F K w = logDeriv D w - logDeriv F w := by
+  obtain ⟨g,hg,hg₀,he⟩ := hf.analyticOrderAt_eq_natCast.mp ho
+  simp only [smul_eq_mul] at he
+  filter_upwards [self_mem_nhdsWithin, hc.eventuallyEq_nhds.filter_mono nhdsWithin_le_nhds,
+    hf.eventually_analyticAt.filter_mono nhdsWithin_le_nhds,
+    hd.eventually_analyticAt.filter_mono nhdsWithin_le_nhds,
+    (hd.continuousAt.eventually_ne hdz).filter_mono nhdsWithin_le_nhds,
+    (hg.continuousAt.eventually_ne hg₀).filter_mono nhdsWithin_le_nhds,
+    he.filter_mono nhdsWithin_le_nhds] with w hw hc' hf' hd' hDw hgw hFw
+  have hn : w-z ≠ 0 := sub_ne_zero.mpr hw
+  have hF : F w ≠ 0 := by rw [hFw]; exact mul_ne_zero (pow_ne_zero n hn) hgw
+  exact orderrow_at hc' hf'.differentiableAt hd'.differentiableAt hF hDw
+
+/-- With the discriminant −23 factorization, the pole conclusion now refers
+directly to the quadratic/sextic derivative in the paper. -/
+theorem primary_transfer {F D K : ℂ → ℂ} {f d : ℝ → ℝ}
+    (hF : Reading F f) (hD : Reading D d) (h : Input f d)
+    (fac : ∀ t ∈ Ioo left right, K =ᶠ[𝓝 (axis t)] fun v => F v * D v ^ 2) :
+    (∃ t ∈ Ioo left right, F (axis t) = 0 ∧ D (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt F (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t), primary F K w = -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, F (axis t) ≠ 0 ∧ D (axis t) ≠ 0) := by
+  obtain ⟨⟨t,ht,hfz,hdz,n,hn,hpos,ho,R,hr,hpole⟩,hh⟩ := theta_transfer hF hD h
+  have hi : t ∈ Ioo (2:ℝ) 9 := by
+    norm_num [left,right,Set.mem_Ioo] at ht
+    constructor <;> linarith
+  refine ⟨⟨t,ht,hfz,hdz,n,hn,hpos,ho,R,hr,?_⟩,hh⟩
+  filter_upwards [orderrow_local (fac t ht) (hF.analytic t hi) (hD.analytic t hi) hdz ho,
+    hpole] with w hw hw'
+  exact hw.trans hw'
+
+#print axioms orderrow_at
+#print axioms orderrow_local
+#print axioms primary_transfer
+end
+end OrbTheta30
+

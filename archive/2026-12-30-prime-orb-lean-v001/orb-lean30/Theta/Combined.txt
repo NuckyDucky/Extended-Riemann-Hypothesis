@@ -1,0 +1,105 @@
+
+namespace OrbTheta30
+open Set Filter Topology
+noncomputable section
+
+def completion (z : ℂ) : ℂ := (alpha:ℂ)^(-z) * Complex.Gamma z
+
+/-- The actual completion factor from (435) is an analytic unit at every height. -/
+theorem completion_unit (t : ℝ) :
+    AnalyticAt ℂ completion (axis t) ∧ completion (axis t) ≠ 0 := by
+  have ha : (alpha:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith [alpha_gt])
+  have ht : 0 < (axis t).re := by norm_num [axis,Complex.div_re]
+  have hg : DifferentiableOn ℂ Complex.Gamma {z : ℂ | 0 < z.re} := by
+    intro z hz
+    apply DifferentiableAt.differentiableWithinAt
+    apply Complex.differentiableAt_Gamma
+    intro n h
+    change 0 < z.re at hz
+    rw [h] at hz
+    simp at hz
+  have hd : Differentiable ℂ (fun z : ℂ => (alpha:ℂ)^(-z)) :=
+    differentiable_id.neg.const_cpow (.inl ha)
+  exact ⟨(hd.analyticAt _).mul (hg.analyticAt
+    (isOpen_lt continuous_const Complex.continuous_re |>.mem_nhds ht)),
+    mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (.inl ha))
+      (Complex.Gamma_ne_zero_of_re_pos ht)⟩
+
+/-- Analytic input on just the open height range used by the four tests. -/
+structure Reading (F : ℂ → ℂ) (f : ℝ → ℝ) : Prop where
+  analytic : ∀ t ∈ Ioo (2:ℝ) 9, AnalyticAt ℂ F (axis t)
+  completed : ∀ t ∈ Ioo (2:ℝ) 9, (f t:ℂ) = completion (axis t)*F (axis t)
+
+theorem Reading.local_eq {F f} (h : Reading F f) {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9) :
+    ∀ᶠ x in 𝓝 t, (f x:ℂ) = completion (axis x)*F (axis x) :=
+  eventually_of_mem (isOpen_Ioo.mem_nhds ht) h.completed
+
+theorem Reading.analytic_real {F f} (h : Reading F f) {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9) :
+    AnalyticAt ℝ f t := by
+  have h₁ : AnalyticAt ℝ completion (axis t) := (completion_unit t).1.restrictScalars
+  have h₂ : AnalyticAt ℝ F (axis t) := (h.analytic t ht).restrictScalars
+  have hu : AnalyticAt ℝ (fun x => (completion (axis x)*F (axis x)).re) t :=
+    (Complex.reCLM.analyticAt _).comp ((h₁.mul h₂).comp (axis_analytic t))
+  apply hu.congr
+  filter_upwards [h.local_eq ht] with x hx
+  rw [← hx,Complex.ofReal_re]
+
+theorem Reading.nonzero {F f} (h : Reading F f) {t : ℝ} (ht : t ∈ Ioo (2:ℝ) 9)
+    (hne : f t ≠ 0) : F (axis t) ≠ 0 := by
+  intro hz
+  apply Complex.ofReal_ne_zero.mpr hne
+  rw [h.completed t ht,hz,mul_zero]
+
+def harmonics := Icc (2*left) (2*right) ∪ Icc (3*left) (3*right)
+
+/-- Conditional transfer for B.1. The logarithmic pole is exhibited by its
+principal part and a holomorphic remainder. The inputs are the completion
+identities, the point quadrature enclosures and derivative bounds. -/
+theorem theta_transfer {F D : ℂ → ℂ} {f d : ℝ → ℝ}
+    (hF : Reading F f) (hD : Reading D d) (h : Input f d) :
+    (∃ t ∈ Ioo left right, F (axis t) = 0 ∧ D (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt F (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t),
+            logDeriv D w - logDeriv F w = -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, F (axis t) ≠ 0 ∧ D (axis t) ≠ 0) := by
+  have hlr : left < right := by norm_num [left,right]
+  have inside : Icc left right ⊆ Ioo (2:ℝ) 9 := by
+    exact Icc_subset_Ioo (by norm_num [left]) (by norm_num [right])
+  constructor
+  · have hreal : AnalyticOnNhd ℝ f (Icc left right) :=
+      fun _ hx => hF.analytic_real (inside hx)
+    have ha := (endpoints h).1.2
+    have hb := (endpoints h).2.1.1
+    obtain ⟨t,ht,hz,hfin,ho⟩ := odd_crossing hlr hreal
+      (by linarith only [ha]) (by linarith only [hb])
+    have ht' := Ioo_subset_Icc_self ht
+    have hit := inside ht'
+    have hDz := hD.nonzero hit (positive_on_base h ht').ne'
+    have hFz : F (axis t) = 0 := by
+      have hh := hF.completed t hit
+      rw [hz,Complex.ofReal_zero] at hh
+      exact (mul_eq_zero.mp hh.symm).resolve_left (completion_unit t).2
+    have he := order_bridge (hF.analytic t hit) (completion_unit t).1 (completion_unit t).2
+      (hF.local_eq hit) (hreal _ ht') hfin
+    exact ⟨t,ht,hFz,hDz,_,ho,ho.pos,he,
+      pole_expansion (hF.analytic t hit) (hD.analytic t hit) hDz he⟩
+  · intro t ht
+    rcases ht with ht|ht
+    · have hit : t ∈ Ioo (2:ℝ) 9 :=
+        Icc_subset_Ioo (by norm_num [left]) (by norm_num [right]) ht
+      obtain ⟨⟨_,hf⟩,⟨_,hd⟩⟩ := double_interval h ht
+      exact ⟨hF.nonzero hit (by intro hx; linarith only [hx,hf]),
+        hD.nonzero hit (by intro hx; linarith only [hx,hd])⟩
+    · have hit : t ∈ Ioo (2:ℝ) 9 :=
+        Icc_subset_Ioo (by norm_num [left]) (by norm_num [right]) ht
+      obtain ⟨⟨_,hf⟩,⟨hd,_⟩⟩ := triple_interval h ht
+      exact ⟨hF.nonzero hit (by intro hx; linarith only [hx,hf]),
+        hD.nonzero hit (by intro hx; linarith only [hx,hd])⟩
+
+#print axioms completion_unit
+#print axioms Reading.analytic_real
+#print axioms Reading.nonzero
+#print axioms theta_transfer
+end
+end OrbTheta30

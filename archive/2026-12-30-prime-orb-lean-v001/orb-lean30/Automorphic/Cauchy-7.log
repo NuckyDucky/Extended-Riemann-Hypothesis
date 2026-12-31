@@ -1,0 +1,145 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+'OrbPrefix.lapTransform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.integrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.mass_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.prefix_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.complex_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefixDiscrete.complex_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbPrefix.corrected_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.sine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.hyperbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.tilted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.integral_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.H_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbTilt.transform_g' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:843:16: error: Application type mismatch: The argument
+  hc
+has type
+  ContinuousAt (fun y => y - t) x
+but is expected to have type
+  ContinuousAt (HSub.hSub x) t
+in the application
+  ContinuousAt.comp ha hc
+'OrbTilt.g_cont' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTilt.uniform_box' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTilt.tilt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:927:9: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1300000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:910:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1300000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:938:8: error: (kernel) unknown constant 'OrbSmooth.quadratic'
+'OrbSmooth.integrate_bound' depends on axioms: [propext, Classical.choice, integrate_bound, Quot.sound]
+'OrbSmooth.average' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbSmooth.smooth' depends on axioms: [propext, sorryAx, Classical.choice, integrate_bound, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1239:2: error: unsolved goals
+case pos
+μ : Measure ℝ
+a : ℝ → ℂ
+ha : Measurable a
+hi : ∀ (t : ℝ), IntegrableOn a (Iic t) μ
+t u : ℝ
+ht : L u < t
+v : ℝ := min t (R u)
+hv : L u ≤ v
+y : ℝ
+e : ∀ (x : ℝ), y ≤ x → ↑(rexp (x - t)) * (step x y * a y) = ↑(rexp (y - t)) * a y
+h : ¬y ≤ L u
+hn : L u < y
+h' : y ≤ v
+⊢ ↑(rexp (y - t)) * a y = ↑(rexp (y - t)) * a y - ↑(rexp (L u - t)) * (0 * a y)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1219:54: error: unsolved goals
+case neg
+μ : Measure ℝ
+a : ℝ → ℂ
+ha : Measurable a
+hi : ∀ (t : ℝ), IntegrableOn a (Iic t) μ
+t u : ℝ
+ht : L u < t
+v : ℝ := min t (R u)
+hv : L u ≤ v
+y : ℝ
+e : ∀ (x : ℝ), y ≤ x → ↑(rexp (x - t)) * (step x y * a y) = ↑(rexp (y - t)) * a y
+h : ¬y ≤ L u
+hn : L u < y
+h' : ¬y ≤ v
+hr : ¬y ≤ R u
+⊢ 0 = ↑(rexp (v - t)) * (0 * a y) - ↑(rexp (L u - t)) * (0 * a y)
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1241:68: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, ite_eq_left (le_min_iff.mp h').1, ite_eq_right h, sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1241:77: warning: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, ite_eq_left (le_min_iff.mp h').1, ite_eq_right h, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1242:49: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, ite_eq_right h, ite_eq_right h', sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1242:58: warning: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [step, ite_eq_right h, ite_eq_right h', mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OrbSmooth.segment_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbSmooth.point' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbSmooth.decompose' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbSmooth.local_of_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbSmooth.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbSmooth.smoothing' depends on axioms: [propext, sorryAx, Classical.choice, integrate_bound, Quot.sound]
+'OrbSmooth.smoothing_unit' depends on axioms: [propext, sorryAx, Classical.choice, integrate_bound, Quot.sound]
+'OrbPrefix.box_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbSmooth.stopped_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1606:32: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Complex.exp ?x * Complex.exp ?y
+in the target expression
+  Complex.exp (-w) * 2 * -Complex.sinh (w / 2) / -w =
+    Complex.exp (-(2 * w)) * (Complex.exp w * (2 * Complex.sinh (w / 2))) / w
+
+case neg
+w : ℂ
+h : ¬w = 0
+⊢ Complex.exp (-w) * 2 * -Complex.sinh (w / 2) / -w =
+    Complex.exp (-(2 * w)) * (Complex.exp w * (2 * Complex.sinh (w / 2))) / w
+'OrbTilt.uniform_strip' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbTilt.strip_integral' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Cauchy.lean:1662:2: error: linarith failed to find a contradiction
+case h₁
+n h β : ℝ
+hn : 0 < n
+hh : 0 < h
+hb : β ≤ 1
+hψ :
+  let X := 13 * n * h;
+  let η := 1 / (12 * X);
+  1 / (η + 1 - β) ≤ 5 / (6 * η) + X
+a✝ : 1872 * n < 132
+⊢ False
+failed
+'OrbSaving.region' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbSaving.saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

@@ -1,0 +1,76 @@
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.Algebra.Polynomial.Taylor
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic
+
+/-! The paired sign trace argument, §46. -/
+noncomputable section
+namespace OrbPaired
+open Polynomial Matrix
+section Trace
+variable {R : Type*} [CommRing R]
+abbrev M (R : Type*) := Matrix (Fin 2) (Fin 2) R
+
+/-- Rank-one form of D diag(u,v) after reducing the sign modulo two. -/
+def letter (c d u v : R) : M R := !![c*u,c*v; d*u,d*v]
+
+theorem collapse (c d u v a b : R) :
+    letter c d u v * letter c d a b = (c*u+d*v) • letter c d a b := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [letter, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+def word (c d z t : R) (s : List Bool) : M R :=
+  (s.map fun b => if b then letter c d z t else letter c d t z).prod
+
+theorem productTrace (c d z t : R) (s : List Bool) (hne : s ≠ []) :
+    (word c d z t s).trace = (c*z+d*t)^s.count true * (c*t+d*z)^s.count false := by
+  induction s with
+  | nil => contradiction
+  | cons b l ih =>
+    cases l with
+    | nil =>
+      cases b <;> simp [word,letter,Matrix.trace,Fin.sum_univ_two]
+    | cons u l =>
+      have h := ih (by simp)
+      unfold word at h ⊢
+      simp only [List.map_cons,List.prod_cons] at h ⊢
+      rw [← mul_assoc]
+      cases b <;> cases u <;>
+        simp only [Bool.false_eq_true, ite_false, ite_true, collapse, Matrix.smul_mul,
+          Matrix.trace_smul,smul_eq_mul] at h ⊢ <;>
+        rw [h] <;> simp [List.count_cons,pow_succ] <;> ring
+
+/-- Pairing the two coherent labellings eliminates the majority sign. -/
+theorem paired (c d z t : R) (s : List Bool) (hne : s ≠ []) :
+    let a := c*z+d*t
+    let b := c*t+d*z
+    let j := min (s.count true) (s.count false)
+    (word c d z t s).trace + (word c d t z s).trace =
+      (a*b)^j * (a^(s.length-2*j)+b^(s.length-2*j)) := by
+  have h : s.count true + s.count false = s.length := by
+    clear hne
+    induction s with
+    | nil => simp
+    | cons v l ih =>
+      cases v <;> simp [List.count_cons] <;> omega
+  dsimp
+  rw [productTrace _ _ _ _ _ hne,productTrace _ _ _ _ _ hne]
+  rcases le_total (s.count true) (s.count false) with hl|hl
+  · rw [min_eq_left hl]
+    generalize s.count true = m at *
+    generalize s.count false = n at *
+    rw [show n=m+(s.length-2*m) by omega]
+    rw [mul_pow,pow_add,pow_add]
+    ring
+  · rw [min_eq_right hl]
+    generalize s.count true = m at *
+    generalize s.count false = n at *
+    rw [show m=n+(s.length-2*n) by omega,mul_pow,pow_add,pow_add]
+    ring
+end Trace
+
+#print axioms collapse
+#print axioms paired
+
+end OrbPaired

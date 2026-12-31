@@ -1,0 +1,110 @@
+\section{Closed intervals and the coefficient majorant}\label{coefficienttest}
+
+I give another equivalent condition which permits the same
+sequence of coefficients to be used at all scales. At a prime
+$p>23$ represented by $2x^2+xy+3y^2$ put
+\[
+              u(p)=\frac{\log p}{2p},\qquad
+              u^+(p)=\frac{\log p}{2(p-1)} .
+\]
+Set both weights to zero at the other primes. By \eqref{paintmass},
+for $p>23$,
+\begin{equation}\label{threeweights}
+ \frac{w(p)}6=(1-1/p)u(p),\qquad
+ u(p)=\frac{d(p)}{6p}=(1-1/p)u^+(p).
+\end{equation}
+Thus the three weights have the same support above $23$.
+
+For the first two arithmetic tests below take $q=2$ and put
+\[
+     L_*=\floor{e^{-c}X_0/b^2},\qquad V=\floor{X_0b^2}.
+\]
+I call a sequence $d_0(n)$ admissible on this integer interval
+if it is nonnegative there and $u(p)\le d_0(p)/(6p)$ for all
+primes in it. Write $D_0(k)=\sum_{n=1}^k d_0(n)-k$.
+In each of (ii) and (iii) one sequence $d_0$ and one constant
+$C\ge1$ must work for every fixed $J,c$, on all sufficiently
+large regular scales, with $d_0$ admissible on $[L_*,V]$.
+
+\begin{theorem}\OrbHeading\label{majorant}\ignorespaces
+The following conditions are equivalent.
+\begin{enumerate}
+\item The function $\mathcal P$ has no pole in $1/2<\Re s<1$.
+\item For $L_*-1\le k\le V$ one has
+\[
+             |D_0(k)|\le C\sqrt k(1+\log k)^2.
+\]
+\item For all integers $L_*\le m\le n\le V$ one has
+\begin{equation}\label{closedestimate}
+   \sum_{j=m}^n \frac{d_0(j)}{6j}
+      \le \frac{\log n-\log m}{6}
+                    +\frac{C(1+\log V)^3}{\sqrt{L_*}} .
+\end{equation}
+\item At some integer base $q>1$, for each fixed $J,c$ on all
+sufficiently large regular scales, there is a $v\in\log H$ with
+\begin{equation}\label{plusthreshold}
+                 \sum_{p\in S_{e^v}} u^+(p)
+                       < \frac{\log q}6+\frac bM .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Assume (i). Take $d_0=d$ from \eqref{orderrow}, with $d(1)=0$.
+Lemma~\ref{positivecoeff} and \eqref{threeweights} prove
+admissibility. In \eqref{jointexplicit} take the truncation
+height equal to $k$. Every term with nonzero coefficient has
+real part at most $1/2$ in its exponent. The unit-height count
+gives $\sum_{|\Im\omega|<k}|a_\omega/\omega|\ll_K(1+\log k)^2$.
+This proves (ii) with a constant depending only on the fields.
+
+Assume (ii). Subtraction of consecutive partial sums gives
+\[
+ \sum_{j=m}^n\frac{d_0(j)}j
+  =\sum_{j=m}^n\frac1j
+    +\frac{D_0(n)}n-\frac{D_0(m-1)}m
+    +\sum_{j=m}^{n-1}\frac{D_0(j)}{j(j+1)} .
+\]
+The harmonic sum is at most $\log(n/m)+1/m$.
+The other three terms have sum of absolute values at most
+$5C(1+\log V)^2/\sqrt m$, by summing $j^{-3/2}$ from $m$
+onwards. This proves (iii), even with exponent two in place
+of three. The case $n=m$ accounts for the individual endpoints.
+
+Assume (iii). On any closed subinterval of $[L_*,V]$ of
+logarithmic length at most $c$, the sum of $u(p)$ is at most
+\[
+       c/6+E,\qquad E=C(1+\log V)^3/\sqrt{L_*}.
+\]
+Use the first and last integer of the interval in
+\eqref{closedestimate} if it contains any integers. The change
+from $u$ to $u^+$ adds at most
+\[
+  \sum_{j\ge L_*}\frac{\log j}{2j(j-1)}
+            \ll (1+\log L_*)/L_* .
+\]
+For $q=2$ use $l=\min\log H$ and integrate the sum in
+\eqref{plusthreshold} on $[l,l+c]$. For each $x\in\log T$ the
+corresponding prime interval has endpoints $X_0 e^{x-l-c}$
+and $X_0 e^{x-l}$, both in $[L_*,V]$. Thus \eqref{signedswap}
+with these weights gives an average at most
+\[
+         \frac A6+\frac A c\left(E+
+            O\big((1+\log L_*)/L_*\big)\right).
+\]
+Here $A\le\log2$ and $L_*\ge e^{-c} M^2 b^{98}/2$ eventually.
+In particular $EM/b\ll_{J,c,C}b^{-50}\log^3 b$. This proves
+(iv) at the base two.
+
+Finally (iv) and \eqref{threeweights} give
+$\mathcal A_J(q,6b/M)$ at the same base for every fixed $J$.
+All the contributing primes exceed $23$ eventually.
+By \Th{main} the open strips with left edges
+$1/2+50/(2J+98)$ contain no pole of $\mathcal P$. Their union
+gives (i).
+\end{proof}
+
+The prime powers in \Lem{positivecoeff} enter the summatory
+estimate with their full coefficients. Only the primes occur
+in \eqref{plusthreshold}. The factor six enters on passage to
+the sextic average in \eqref{threeweights}.

@@ -1,0 +1,160 @@
+import Mathlib.Algebra.DualNumber
+noncomputable section
+namespace PrimeOrb.Branch31
+open SuperZeta.FieldWeights SuperZeta.Hasse
+local instance : Fact (Nat.Prime 23) := ⟨by decide⟩
+set_option maxHeartbeats 1350000
+set_option maxRecDepth 4950
+
+theorem split (p : ℕ) [Fact p.Prime] (r : ℤ) (hr : (r:ZMod p)^2= -1) :
+    legendreSym p (-5045155+1027708*r)*legendreSym p (-5045155-1027708*r) =
+    legendreSym p 26509772707289 := by
+  have e := conjugate_legendre_product p r (-5045155) 1027708 hr
+  norm_num [sub_eq_add_neg] at e ⊢
+  exact e
+
+theorem factor_norm {K : Type*} [CommRing K] (x : K) :
+    quartic x 1 = (310*x^2-579*x+277)^2+(930*x^2-366*x-1318)^2 := by
+  unfold quartic
+  ring
+
+theorem reduced {K : Type*} [CommRing K] (h : (23:K)=0) (x : K) :
+    quartic x 1 = 14*(x-4)^2*(x^2-2*x+7) := by
+  unfold quartic
+  linear_combination (41782*x^4-45200*x^3-78743*x^2+28054*x+78795)*h
+
+section
+variable {K : Type*} [Field K] [CharP K 23]
+private lemma hz : (23:K)=0 := by exact_mod_cast CharP.cast_eq_zero K 23
+
+theorem i_from_j {j : K} (hj : j^2-j+1=0) :
+    (20*j-10)^2= -1 ∧ j=12+15*(20*j-10) := by
+  constructor
+  · linear_combination 400*hj-13*(hz (K:=K))
+  · linear_combination (6-13*j)*(hz (K:=K))
+
+theorem discriminant {i : K} (hi : i^2= -1) :
+    branchDisc i = (8+10*i)^2 := by
+  unfold branchDisc
+  linear_combination (-100)*hi + (44676*i-219353)*(hz (K:=K))
+
+theorem factor {i : K} (hi : i^2= -1) (x : K) :
+    branch i x = (11+10*i)*(x-4)*(x-(1+12*i)) := by
+  unfold branch
+  linear_combination (120*(x-4))*hi +
+    (13*x^2-28*x+31+i*(40*x^2-8*x-82))*(hz (K:=K))
+
+theorem distinct {i : K} (hi : i^2= -1) :
+    11+10*i ≠ 0 ∧ 4 ≠ 1+12*i ∧ 1+12*i ≠ 1+12*(-i) := by
+  refine ⟨?_,?_,?_⟩
+  · intro e
+    have h : (1:K)=0 := by
+      linear_combination (5*(11-10*i))*e + 500*hi - 48*(hz (K:=K))
+    exact one_ne_zero h
+  · intro e
+    have h : (1:K)=0 := by
+      linear_combination (20*(3+12*i))*e + 2880*hi - 133*(hz (K:=K))
+    exact one_ne_zero h
+  · intro e
+    have z : i = 0 := by linear_combination e - i*(hz (K:=K))
+    simp [z] at hi
+
+theorem zeros {i : K} (hi : i^2= -1) (x : K) :
+    branch i x=0 ↔ x=4 ∨ x=1+12*i := by
+  rw [factor hi]
+  simp [sub_eq_zero,(distinct hi).1]
+
+theorem all_roots {i : K} (hi : i^2= -1) (x : K) :
+    quartic x 1=0 ↔ x=4 ∨ x=1+12*i ∨ x=1+12*(-i) := by
+  have hn : (-i)^2= -1 := by simpa using hi
+  rw [← branch_product hi,mul_eq_zero,zeros hi,zeros hn]
+  tauto
+
+theorem reversed {i : K} (hi : i^2= -1) :
+    (1+12*i)^23 = 1+12*(-i) ∧ (4:K)^23=4 := by
+  have he := PrimeOrb.InertChar31.conjugate (p:=23) (by decide) hi
+  constructor
+  · change frobenius K 23 (1+12*i) = _
+    rw [map_add,map_one,map_mul,map_ofNat,frobenius_def,he]
+  · exact map_ofNat (frobenius K 23) 4
+
+/-- The first coefficient in the expansion of the branch at x=4+23t. -/
+theorem translated {i : K} (hi : i^2= -1) (t : K) :
+    127+1901*t+i*(526+7074*t) = 0 ↔ t= -1-2*i := by
+  have e : 127+1901*t+i*(526+7074*t) = (15+13*i)*(t-(-1-2*i)) := by
+    linear_combination (-26)*hi + (6+82*t+i*(21+307*t))*(hz (K:=K))
+  have hn : 15+13*i ≠ 0 := by
+    intro eq
+    have h : (1:K)=0 := by
+      linear_combination (8*(15-13*i))*eq + 1352*hi - 137*(hz (K:=K))
+    exact one_ne_zero h
+  rw [e,mul_eq_zero,or_iff_right hn,sub_eq_zero]
+
+theorem together [Fintype K] [DecidableEq K] (hk : Fintype.card K=23^2) :
+    ∃ j i : K, j^2-j+1=0 ∧ i^2= -1 ∧ j=12+15*i ∧
+    quadraticChar K (branchDisc i)=1 ∧ quadraticChar K (branchDisc (-i))=1 ∧
+    (∀ x : K, quartic x 1=0 ↔ x=4 ∨ x=1+12*i ∨ x=1+12*(-i)) ∧
+    (∀ x : K, x^3-x-1=0 ↔ x=10 ∨ x=3) := by
+  letI := ZMod.algebra K 23
+  obtain ⟨j,hj⟩ := PrimeOrb.SixthResidue.exists_root hk
+  have hi := (i_from_j hj).1
+  refine ⟨j,20*j-10,hj,hi,(i_from_j hj).2,PrimeOrb.InertChar31.sign23 hk hi,
+      PrimeOrb.InertChar31.sign23 hk (by rw [neg_sq]; exact hi),all_roots hi,?_⟩
+  intro x
+  have hc : x^3-x-1 = (x-10)^2*(x-3) := by
+    linear_combination (x^2-7*x+13)*(hz (K:=K))
+  rw [hc,mul_eq_zero,pow_eq_zero_iff (by decide : (2:ℕ)≠0),sub_eq_zero,sub_eq_zero]
+end
+
+open TrivSqZeroExt
+abbrev F := ZMod 23
+abbrev D := DualNumber F
+
+theorem dual (x : D) : quartic x 1 = 0 ↔ fst x = 4 := by
+  have h23 : (23:D)=0 := by
+    change ((23:ℕ):D)=0
+    apply TrivSqZeroExt.ext
+    · rw [fst_natCast,fst_zero];exact CharP.cast_eq_zero F 23
+    · rw [snd_natCast,snd_zero]
+  constructor
+  · intro e
+    have he : ∀ a : F, quartic a 1 = 0 ↔ a = 4 := by decide
+    apply (he _).mp
+    let h := fstHom F F F
+    have hu := congrArg h e
+    unfold quartic at hu ⊢
+    simpa only [map_add,map_sub,map_mul,map_pow,map_one,map_zero,map_ofNat,h,fstHom_apply] using hu
+  · intro he
+    have e : (x-4)^2=0 := by
+      have hz : fst (x-4)=0 := by
+        rw [fst_sub,he]
+        change (4:F)-((4:ℕ):F)=0
+        norm_num
+      rw [sq]
+      apply TrivSqZeroExt.ext <;> simp [DualNumber.snd_mul,hz]
+    rw [reduced h23,e,mul_zero,zero_mul]
+
+theorem dual_count : Nat.card {x:D // quartic x 1 = 0} = 23 := by
+  let e : F ≃ {x:D // quartic x 1 = 0} := {
+    toFun := fun y => ⟨(4,y), (dual _).mpr rfl⟩
+    invFun := fun t => snd t.1
+    left_inv := fun _ => rfl
+    right_inv := fun t => Subtype.ext (TrivSqZeroExt.ext ((dual _).mp t.2).symm rfl) }
+  rw [← Nat.card_congr e,Nat.card_eq_fintype_card,ZMod.card]
+
+#print axioms dual
+#print axioms dual_count
+#print axioms split
+#print axioms factor_norm
+#print axioms reduced
+#print axioms i_from_j
+#print axioms discriminant
+#print axioms factor
+#print axioms distinct
+#print axioms zeros
+#print axioms all_roots
+#print axioms reversed
+#print axioms translated
+#print axioms together
+end PrimeOrb.Branch31
+end

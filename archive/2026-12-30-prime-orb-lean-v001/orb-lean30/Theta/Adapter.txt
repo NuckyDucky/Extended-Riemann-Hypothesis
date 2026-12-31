@@ -1,0 +1,80 @@
+namespace OrbTheta30
+open Set Filter Topology
+noncomputable section
+
+def oldGamma (w : ℂ) := (23:ℂ)^(w/2) * Complex.Gammaℂ w
+def oldTotal (w : ℂ) := oldFold q₀ w + 2*oldFold q₁ w
+def oldCharacter (w : ℂ) := oldFold q₀ w - oldFold q₁ w
+
+/-- Normalizations from the historical completed-product statements.
+The assumptions encode the three arithmetic identifications, with no
+derivative, zero or sign hypotheses. -/
+structure ArithmeticGerms (F D K : ℂ → ℂ) : Prop where
+  base : ∀ t ∈ Ioo (2:ℝ) 9, ∀ᶠ w in 𝓝 (axis t),
+    w*(1-w)*oldGamma w*F w = w*(1-w)*oldTotal w - 3
+  character : ∀ t ∈ Ioo (2:ℝ) 9, ∀ᶠ w in 𝓝 (axis t),
+    oldGamma w*D w = oldCharacter w
+  sextic : ∀ t ∈ Ioo (2:ℝ) 9, ∀ᶠ w in 𝓝 (axis t),
+    w*(1-w)*(oldGamma w)^3*K w = (w*(1-w)*oldTotal w - 3)*(oldCharacter w)^2
+
+theorem germs {F D K : ℂ → ℂ} (h : ArithmeticGerms F D K) {t : ℝ}
+    (ht : t ∈ Ioo (2:ℝ) 9) :
+    ∀ᶠ w in 𝓝 (axis t),
+       F w = analyticRow 3 w ∧ D w = analyticRow 0 w ∧ K w = F w * D w^2 := by
+  have hr : (axis t).re = 1/2 := by norm_num [axis,Complex.div_re]
+  have h0 : axis t ≠ 0 := by intro he; rw [he,Complex.zero_re] at hr; norm_num at hr
+  have h1 : axis t ≠ 1 := by intro he; rw [he,Complex.one_re] at hr; norm_num at hr
+  filter_upwards [h.base t ht,h.character t ht,h.sextic t ht,
+    (completion_unit t).1.continuousAt.eventually_ne (completion_unit t).2,
+    eventually_ne_nhds h0,eventually_ne_nhds h1] with w hf hd hk hu hw hv
+  have hh : 1-w ≠ 0 := sub_ne_zero.mpr hv.symm
+  have hh' : w-1 ≠ 0 := sub_ne_zero.mpr hv
+  have ha : oldGamma w = 2 * completion w := gamma_normalization w
+  have hg : oldGamma w ≠ 0 := by rw [ha]; exact mul_ne_zero (by norm_num) hu
+  have hf' := folded_old 3 w
+  have hd' := folded_old 0 w
+  simp only [Int.cast_ofNat,Int.cast_zero,ite_true,show (0:ℤ) ≠ 3 by decide,
+    ite_false,zero_mul,add_zero] at hf' hd'
+  refine ⟨?_,?_,?_⟩
+  · unfold analyticRow
+    rw [eq_div_iff hu]
+    push_cast
+    apply mul_left_cancel₀ (show 2*w*(1-w) ≠ 0 by exact mul_ne_zero (mul_ne_zero (by norm_num) hw) hh)
+    rw [ha,oldTotal] at hf
+    have hr' : w*(1-w)*(1/(w-1)-1/w) = -1 := by field_simp; ring
+    linear_combination hf - w*(1-w)*hf' - 3*hr'
+  · unfold analyticRow
+    rw [eq_div_iff hu]
+    push_cast
+    rw [ha,oldCharacter] at hd
+    linear_combination hd/2 - hd'/2
+  · apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero hw hh) (pow_ne_zero 3 hg))
+    rw [hk,← hf,← hd]
+    ring
+
+theorem arithmetic_pole {F D K : ℂ → ℂ} (h : ArithmeticGerms F D K) (hn : Nodes) :
+    (∃ t ∈ Ioo left right, F (axis t) = 0 ∧ D (axis t) ≠ 0 ∧
+      ∃ n : ℕ, Odd n ∧ 0 < n ∧ analyticOrderAt F (axis t) = (n:ℕ∞) ∧
+        ∃ R : ℂ → ℂ, AnalyticAt ℂ R (axis t) ∧
+          ∀ᶠ w in 𝓝[≠] (axis t), primary F K w = -(n:ℂ)/(w-axis t) + R w) ∧
+    (∀ t ∈ harmonics, F (axis t) ≠ 0 ∧ D (axis t) ≠ 0) := by
+  have hF (t : ℝ) (ht : t ∈ Ioo (2:ℝ) 9) : F =ᶠ[𝓝 (axis t)] analyticRow 3 :=
+    (germs h ht).mono fun _ hw => hw.1
+  have hD (t : ℝ) (ht : t ∈ Ioo (2:ℝ) 9) : D =ᶠ[𝓝 (axis t)] analyticRow 0 :=
+    (germs h ht).mono fun _ hw => hw.2.1
+  refine primary_transfer ?_ ?_ hn.checked ?_
+  · exact ⟨fun t ht => ((analytic_reading 3).analytic t ht).congr (hF t ht).symm,
+      fun t ht => by rw [(hF t ht).eq_of_nhds]; exact (analytic_reading 3).completed t ht⟩
+  · exact ⟨fun t ht => ((analytic_reading 0).analytic t ht).congr (hD t ht).symm,
+      fun t ht => by rw [(hD t ht).eq_of_nhds]; exact (analytic_reading 0).completed t ht⟩
+  · intro t ht
+    have hi : t ∈ Ioo (2:ℝ) 9 := by
+      norm_num [left,right,Set.mem_Ioo] at ht
+      constructor <;> linarith
+    exact (germs h hi).mono fun _ hw => hw.2.2
+
+#print axioms germs
+#print axioms arithmetic_pole
+end
+end OrbTheta30
+

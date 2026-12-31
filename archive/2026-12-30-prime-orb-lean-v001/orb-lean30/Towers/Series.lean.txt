@@ -1,0 +1,59 @@
+
+namespace OrbTowers30.Jets
+open PowerSeries Filter Direct Realization ComplexFold
+open scoped Topology
+noncomputable section
+
+theorem clock_series {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G) :
+    HasFPowerSeriesAt (regularClock c D G) (FormalMultilinearSeries.ofScalars ℂ
+      (fun n => if n=0 then 2 else if n%2=1 then 0 else coefficient c D G (n/2))) 0 := by
+  obtain ⟨ar,r0,_⟩ := canonical h
+  have even : (fun z => regularClock c D G (-z)) = regularClock c D G := by
+    funext z
+    unfold regularClock clock
+    rw [mul_neg,neg_neg,add_comm]
+  have e : (fun n => iteratedDeriv n (regularClock c D G) 0 / (n.factorial:ℂ)) =
+      (fun n => if n=0 then 2 else if n%2=1 then 0 else coefficient c D G (n/2)) := by
+    funext n
+    by_cases hn : n=0
+    · subst n; simp [r0]
+    rw [ite_eq_right hn]
+    split
+    · rename_i ho
+      have he := iteratedDeriv_comp_neg n (regularClock c D G) 0
+      have hp : (-1:ℂ)^n = -1 := by
+        obtain ⟨k,hk⟩ : ∃ k, n=2*k+1 := ⟨n/2,by omega⟩
+        rw [hk,pow_succ,pow_mul,show (-1:ℂ)^2=1 by norm_num,one_pow,one_mul]
+      rw [even,hp,neg_zero,smul_eq_mul] at he
+      have hz : iteratedDeriv n (regularClock c D G) 0=0 := by linear_combination he/2
+      rw [hz,zero_div]
+    · unfold coefficient
+      rw [show 2*(n/2)=n by omega]
+  have hs := ar.hasFPowerSeriesAt
+  rw [e] at hs
+  exact hs
+
+lemma germ_parameters {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G) :
+    ∀ᶠ t in 𝓝 0, let z := G (2*(argumentScale c*t)); let z' := G (2*(argumentScale c*(-t))); -(c^2)*fold a T z=t^2 ∧ -(c^2)*fold a T z'=t^2 ∧ (t≠0 → z≠z') := by
+  have am : AnalyticAt ℂ (fun t => 2*(argumentScale c*t)) 0 :=
+    analyticAt_const.mul (analyticAt_const.mul analyticAt_id)
+  have tm : Tendsto (fun t => 2*(argumentScale c*t)) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+  have tn : Tendsto (fun t : ℂ => -t) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_neg.continuousAt (x:=(0:ℂ))).tendsto
+  filter_upwards [tm.eventually h.right,tn.eventually (tm.eventually h.right)] with t hp hn
+  refine ⟨?_,?_,?_⟩
+  · rw [hp.2.1,argument_square c h.cne]
+  · rw [hn.2.1,argument_square c h.cne,neg_sq]
+  · intro ht he
+    have ee := hp.1
+    rw [he,hn.1] at ee
+    have hq : argumentScale c * t=0 := by
+      rw [mul_neg] at ee
+      linear_combination -ee/4
+    exact mul_ne_zero (inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) h.cne)) ht hq
+
+#print axioms clock_series
+#print axioms germ_parameters
+end
+end OrbTowers30.Jets
+

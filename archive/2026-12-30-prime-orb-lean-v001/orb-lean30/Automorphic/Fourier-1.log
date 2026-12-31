@@ -1,0 +1,35 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:27:22: error: `fun_prop` was unable to prove `ContinuousOn ?m.22 (sphere 0 |1|)`
+
+Issues:
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:51:2: error: Type mismatch: After simplification, term
+  he
+ has type
+  @Eq ℂ (circleAverage (pair i j) 0 1) ((starRingEnd ℂ) 2 ^ (j - i))⁻¹
+but is expected to have type
+  @Eq ℂ (circleAverage (pair i j) 0 1) (2 ^ (j - i))⁻¹
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:59:15: error: unsolved goals
+z : ℂ
+hz : ‖z‖ = 1
+hu : z * (starRingEnd ℂ) z = 1
+⊢ ‖1 - z * ((starRingEnd ℂ) 2)⁻¹‖ = ‖1 - z * 2⁻¹‖
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:72:50: error: `fun_prop` was unable to prove `ContinuousOn ?m.203 (sphere 0 |1|)`
+
+Issues:
+C:\Users\nucky\ERH-Local\work\orb-lean30\Automorphic\Fourier.lean:83:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (1 - (1 / 2) ^ 2) / ‖1 - q * z‖ ^ 2
+in the target expression
+  (∑ i ∈ s, ∑ j ∈ s, term a i j) z = (fun z => ↑(‖∑ i ∈ s, a i * z ^ i‖ ^ 2 * ((1 - (1 / 2) ^ 2) / ‖1 - q * z‖ ^ 2))) z
+
+a : ℕ → ℂ
+s : Finset ℕ
+ht : ∀ (i j : ℕ), CircleIntegrable (term a i j) 0 1
+z : ℂ
+hz : z ∈ sphere 0 |1|
+hn : ‖z‖ = 1
+⊢ (∑ i ∈ s, ∑ j ∈ s, term a i j) z = (fun z => ↑(‖∑ i ∈ s, a i * z ^ i‖ ^ 2 * ((1 - (1 / 2) ^ 2) / ‖1 - q * z‖ ^ 2))) z
+'OrbFourier.moment' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbFourier.weight' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbFourier.energy' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+ExitCode=1 Lean check failed

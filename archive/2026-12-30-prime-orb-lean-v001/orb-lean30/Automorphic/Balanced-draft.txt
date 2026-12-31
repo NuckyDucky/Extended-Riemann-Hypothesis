@@ -1,0 +1,53 @@
+
+namespace OrbPaired
+open Matrix
+
+def order (A B : M ℂ) (s : List Bool) : M ℂ :=
+  (s.map fun b => if b then A else B).prod
+
+theorem opposite (A : M ℂ) (s : List Bool) :
+    order A (-A) s = ((-1:ℂ)^(s.count false)) • A^s.length ∧
+    order (-A) A s = ((-1:ℂ)^(s.count true)) • A^s.length := by
+  induction s with
+  | nil => simp [order]
+  | cons b l ih =>
+    have e (U V : M ℂ) : order U V (b::l) = (if b then U else V)*order U V l := by
+      simp [order]
+    rw [e,e,ih.1,ih.2]
+    cases b <;> simp [pow_succ',mul_smul]
+
+theorem trace_step (A U : M ℂ) :
+    (A^2 * U).trace = A.trace * (A*U).trace - A.det*U.trace := by
+  simp [sq,Matrix.trace_fin_two, Matrix.det_fin_two,Matrix.mul_apply,Fin.sum_univ_two]
+  ring
+
+theorem trace_rec (U : M ℂ) (ht : U.trace = -1) (hd : U.det = 4) (n : ℕ) :
+    (U^n).trace = (atZero n : ℂ) := by
+  have aux (k : ℕ) : (U^k).trace = (atZero k : ℂ) ∧ (U^(k+1)).trace = (atZero (k+1) : ℂ) := by
+    induction k with
+    | zero => norm_num [atZero,ht,Matrix.trace_one]
+    | succ k ih =>
+      refine ⟨ih.2,?_⟩
+      rw [show k+2=2+k by omega,pow_add,trace_step,ht,hd,←pow_succ',ih.2,ih.1,
+        show 2+k=k+2 by omega,atZero (k+2)]
+      push_cast
+      ring
+  exact (aux n).1
+
+theorem balanced_zero (A : M ℂ) (ht : (A^2).trace = -1) (hd : (A^2).det = 4)
+    (s : List Bool) (q : ℕ) (hp : s.count true = q) (hn : s.count false = q) :
+    (-(order A (-A) s).trace - (order (-A) A s).trace)/2 =
+      (-1:ℂ)^(q+1) * (atZero q : ℂ) := by
+  have hc (l : List Bool) : l.count true + l.count false = l.length := by
+    induction l with
+    | nil => simp
+    | cons v l ih => cases v <;> simp <;> omega
+  have hl : s.length = 2*q := by have := hc s; omega
+  rw [(opposite A s).1,(opposite A s).2,hp,hn,hl,pow_mul,
+    Matrix.trace_smul,trace_rec _ ht hd]
+  simp only [smul_eq_mul,pow_succ]
+  ring
+
+#print axioms balanced_zero
+end OrbPaired
+

@@ -1,0 +1,43 @@
+namespace OrbSmooth
+open MeasureTheory Set Real
+theorem local_prefix {Z : ℝ → ℂ} {C : ℝ} (hl : UnitLocal Z C) (n : ℕ) :
+    IntegrableOn (fun t => ‖Z t‖^2) (Ioc 0 (n:ℝ)) ∧
+      (∫ t in Ioc 0 (n:ℝ), ‖Z t‖^2) ≤ n*C := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.cast_succ,← Set.Ioc_union_Ioc_eq_Ioc (by positivity : 0 ≤ (n:ℝ))
+      (by linarith : (n:ℝ) ≤ n+1)]
+    have hd : Disjoint (Ioc 0 (n:ℝ)) (Ioc (n:ℝ) (n+1)) :=
+      disjoint_left.mpr fun _ h h' => h'.1.not_ge h.2
+    refine ⟨ih.1.union (hl n).1,?_⟩
+    rw [setIntegral_union hd measurableSet_Ioc ih.1 (hl n).1,add_mul,one_mul]
+    exact add_le_add ih.2 (hl n).2
+
+def stopped (Z : ℝ → ℂ) (k : ℕ) :=
+  (2 * ∫ t in Ioc 0 (Real.log ((2:ℝ)^(2^k:ℕ))), ‖Z t‖^2) / 4^k
+
+theorem stopped_summable {Z : ℝ → ℂ} {C : ℝ} (hl : UnitLocal Z C) :
+    Summable (stopped Z) := by
+  have hs : Summable (fun k : ℕ => 2*C*(1/2:ℝ)^k) :=
+    (summable_geometric_of_lt_one (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num)).mul_left _
+  apply Summable.of_nonneg_of_le _ _ hs
+  · intro k
+    unfold stopped
+    exact div_nonneg (mul_nonneg (by norm_num) (integral_nonneg fun _ => sq_nonneg _)) (by positivity)
+  intro k
+  have he : Real.log ((2:ℝ)^(2^k:ℕ)) ≤ (↑(2^k:ℕ):ℝ) := by
+    rw [Real.log_pow]
+    exact mul_le_of_le_one_right (by positivity) (by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)])
+  have hsub := Ioc_subset_Ioc_right (a:=(0:ℝ)) he
+  obtain ⟨hi,hh⟩ := local_prefix hl (2^k)
+  have hk := setIntegral_mono_set hi (ae_of_all _ fun _ => sq_nonneg _)
+    (Filter.Eventually.of_forall (fun _ h => hsub h))
+  unfold stopped
+  refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hk.trans hh)
+    (by norm_num : (0:ℝ) ≤ 2)) (by positivity : (0:ℝ) ≤ 4^k)).trans_eq ?_
+  push_cast
+  rw [show (1/2:ℝ)=2/4 by norm_num,div_pow]
+  ring
+#print axioms stopped_summable
+end OrbSmooth

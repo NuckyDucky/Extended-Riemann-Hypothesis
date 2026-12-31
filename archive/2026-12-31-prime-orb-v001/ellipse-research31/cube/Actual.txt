@@ -1,0 +1,12 @@
+import Cube31
+import Mixture31
+
+namespace E31
+open FieldTarget.CylinderThesis.Ellipse.Product
+
+theorem optimal_mixture (v w : ℕ) :
+    (∀ n, (u^(v+w)) n ≤ (coeff false ^ v * coeff true ^ w) n) ↔ 2*w ≤ v :=
+  ellipseCube.optimal Nat.prime_two turn_two.1 turn_two.2 v w
+
+#print axioms optimal_mixture
+end E31

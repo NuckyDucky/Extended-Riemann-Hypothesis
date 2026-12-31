@@ -1,0 +1,3 @@
+The proof uses real 3 by 3 matrices with the column convention of Turn.tex and swap29/Swap.lean. The three explicit matrices are identified with the three swaps by matrices. Only Mathlib is imported. Accepted check6.log, Lean 4.37.0 through the shared checker.
+
+Theorems square and inertia give the requested family. The arithmetic selection of the inertia action at 23 is separate. Theorem segment covers every real u on every line from the identity to a permutation. Theorem defect proves the discrepancy from 3 minus trace scales by u squared on every such line even with an arbitrary matrix as endpoint. The flat matrix with every entry one third has weight one and trace one, so double stochasticity alone does not suffice.

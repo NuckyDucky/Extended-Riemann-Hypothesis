@@ -1,0 +1,72 @@
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Push
+
+/-! Appendix B, the finite quadratic-form and interpolation data.
+The numbers are from the exact formulas in checks/ThetaCertificate.py. -/
+namespace OrbTheta30
+
+def q₀ (x y : ℤ) := x*x+x*y+6*y*y
+def q₁ (x y : ℤ) := 2*x*x+x*y+3*y*y
+
+theorem forms_bound (x y : ℤ) :
+    x*x + y*y ≤ 2*q₀ x y ∧ x*x + y*y ≤ 2*q₁ x y := by
+  unfold q₀ q₁
+  constructor <;> nlinarith [sq_nonneg (x+y)]
+
+theorem search_complete (x y : ℤ) (h : q₀ x y ≤ 24 ∨ q₁ x y ≤ 24) :
+    -6 ≤ x ∧ x ≤ 6 ∧ -6 ≤ y ∧ y ≤ 6 := by
+  have hb : x*x + y*y ≤ 48 := by
+    obtain ⟨h₀,h₁⟩ := forms_bound x y
+    omega
+  have small : ∀ z : ℤ, z*z ≤ 48 → -6 ≤ z ∧ z ≤ 6 := by
+    intro z hz
+    constructor
+    · by_contra! hn
+      have : z ≤ -7 := by omega
+      nlinarith
+    · by_contra! hn
+      have : z ≥ 7 := by omega
+      nlinarith
+  have hx := small x (by nlinarith)
+  have hy := small y (by nlinarith)
+  exact ⟨hx.1,hx.2,hy⟩
+
+def grid : List ℤ := [-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6]
+def count (q : ℤ → ℤ → ℤ) (n : ℤ) : ℤ :=
+  (grid.flatMap (fun x => grid.map (q x))).count n
+
+def coeffs (n : ℤ) : ℤ × ℤ :=
+  let r := count q₀ n
+  let s := count q₁ n
+  (r + 2*s,r-s)
+
+set_option maxHeartbeats 2000000 in
+theorem coefficient_table :
+    ((List.range 24).map fun (i : ℕ) => coeffs ((i:ℤ)+1)) =
+    [(2,2),(4,-2),(4,-2),(6,0),(0,0),(8,2),(0,0),(8,2),
+     (6,0),(0,0),(0,0),(12,0),(4,-2),(0,0),(0,0),(10,-2),
+     (0,0),(12,0),(0,0),(0,0),(0,0),(0,0),(2,2),(16,-2)] := by
+  decide +kernel
+
+def numerators : List ℤ :=
+  [176550115,1327769325,-1164680325,5238887925,-7814203425,12309423345,
+   -10001664025,5094038025,5094038025,-10001664025,12309423345,
+   -7814203425,5238887925,-1164680325,1327769325,176550115]
+
+def moment (n : ℕ) : ℤ :=
+  (numerators.zipIdx.map fun p => p.1 * (p.2:ℤ)^n).sum
+
+/- Exactness on the 16 monomials, clearing the interval factor 1/960
+and the common denominator 661263482880. -/
+set_option maxHeartbeats 2000000 in
+theorem moments : ∀ n : Fin 16,
+    960 * ((n.val:ℤ)+1) * moment n.val = 661263482880 * 15^(n.val+1) := by
+  decide +kernel
+
+#print axioms forms_bound
+#print axioms search_complete
+#print axioms coefficient_table
+#print axioms moments
+end OrbTheta30
+

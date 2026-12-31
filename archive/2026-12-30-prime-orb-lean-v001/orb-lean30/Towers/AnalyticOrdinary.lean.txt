@@ -1,0 +1,78 @@
+
+namespace OrbTowers30.Jets
+open PowerSeries Filter Direct Realization ComplexFold
+open scoped Topology
+noncomputable section
+
+def ordinaryT (z : ℂ) := (Complex.exp (2*z) - 1 - 2*z)/2
+
+theorem ordinary (z : ℂ) :
+    let μ := Complex.exp (2*z)
+    let L := μ * Complex.exp (-μ)
+    let p := Complex.exp μ
+    L*p=μ ∧ p=Complex.exp (L*p) ∧
+      Complex.exp 1 * (L-Complex.exp (-1))/2 = -fold 2 ordinaryT z ∧
+      (1+z+ordinaryT z)*deriv ordinaryT z=(Complex.exp (2*2*z)-1)/2 := by
+  let μ := Complex.exp (2*z)
+  let L := μ * Complex.exp (-μ)
+  let p := Complex.exp μ
+  have he : L*p=μ := by
+    unfold L p
+    rw [mul_assoc,← Complex.exp_add,neg_add_cancel,Complex.exp_zero,mul_one]
+  refine ⟨he,by rw [he],?_,?_⟩
+  · change Complex.exp 1 * (Complex.exp (2*z) * Complex.exp (-Complex.exp (2*z)) -
+      Complex.exp (-1))/2 = _
+    unfold fold ordinaryT
+    rw [mul_sub,← Complex.exp_add,← Complex.exp_add,← Complex.exp_add,
+      add_neg_cancel,Complex.exp_zero,show -2*((Complex.exp (2*z)-1-2*z)/2)=
+        (1+(2*z + -Complex.exp (2*z))) by ring]
+    ring
+  · have dz := (hasDerivAt_id' z).const_mul (2:ℂ)
+    have dt : HasDerivAt ordinaryT ((Complex.exp (2*z)*(2*1)-2*1)/2) z :=
+      ((dz.cexp.sub_const 1).sub dz).div_const 2
+    rw [dt.deriv,show (2:ℂ)*2*z=2*z+2*z by ring,Complex.exp_add]
+    unfold ordinaryT
+    ring
+
+theorem ordinary_coefficients (B : ℚ⟦X⟧) (hb : OrdinaryClock B) :
+    ∃ D G : ℂ → ℂ, AnalyticAt ℂ D 0 ∧ D 0=1 ∧ AnalyticAt ℂ G 0 ∧ G 0=0 ∧
+      (∀ᶠ z in 𝓝 0, fold 2 ordinaryT z=(z*D z)^2 ∧ G (z*D z)=z) ∧
+      (∀ᶠ t in 𝓝 0, G t * D (G t)=t ∧ fold 2 ordinaryT (G t)=t^2 ∧
+        fold 2 ordinaryT (G (-t))=t^2) ∧
+      AnalyticAt ℂ (clock D G) 0 ∧
+      ∀ m : ℕ, iteratedDeriv (2*m) (clock D G) 0 / ((2*m).factorial:ℂ) =
+        (-4:ℂ)^m * algebraMap ℚ ℂ (gamma B m) := by
+  have am : AnalyticAt ℂ (fun z : ℂ => 2*z) 0 := analyticAt_const.mul analyticAt_id
+  have at0 : AnalyticAt ℂ ordinaryT 0 :=
+    ((am.cexp'.sub analyticAt_const).sub am).div analyticAt_const (by norm_num)
+  have ht : ordinaryT 0=0 := by simp [ordinaryT]
+  have he : ∀ᶠ z in 𝓝 0, (1+z+ordinaryT z)*deriv ordinaryT z=
+      (Complex.exp (2*2*z)-1)/2 := Eventually.of_forall fun z => (ordinary z).2.2.2
+  have ha : (2:ℂ) ≠ 0 := by norm_num
+  obtain ⟨af,ft,f1,f2⟩ := normalize 2 ha ordinaryT at0 ht he
+  obtain ⟨D,G,ad,d0,ag,g0,ed,eg⟩ := analytic_branches _ af ft f1 f2
+  have h := map_formal (algebraMap ℚ ℂ) hb
+  have hf := foldedTau_spec (1+Polynomial.X : QP)
+  have ho := map_tau evOne hf
+  rw [show evOne (1+Polynomial.X) = 2 by norm_num [evOne],tau_at_one hf] at ho
+  have mt := map_tau (algebraMap ℚ ℂ) ho
+  rw [map_ofNat] at h mt
+  have tt := actual_tau _ ha ordinaryT at0 ht he
+  rw [tau_unique mt tt] at h
+  have bh := branch_clock _ _ _ tt h
+  obtain ⟨ac,j⟩ := identify _ ha ordinaryT D G at0 ht ad d0 ag g0 (ed.mono fun _ h => h.1)
+    (eg.mono fun _ h => h.1) _ bh
+  refine ⟨D,G,ad,d0,ag,g0,ed,eg,ac,?_⟩
+  intro m
+  have hfact : ((2*m).factorial:ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
+  rw [← clear (clock D G) (2*m),mul_div_cancel_left₀ _ hfact,j,two_mul (_ : ℂ⟦X⟧),map_add,
+    coeff_subst_X_pow (by decide : 2 ≠ 0),ite_eq_left (dvd_mul_right 2 m),
+    Nat.mul_div_cancel_left _ (by decide : 0 < 2),Algebra.algebraMap_self_apply,
+    coeff_rescale,coeff_map,gamma,map_mul,map_ofNat]
+  ring
+
+#print axioms ordinary
+#print axioms ordinary_coefficients
+end
+end OrbTowers30.Jets
+

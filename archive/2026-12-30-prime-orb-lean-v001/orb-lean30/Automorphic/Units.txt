@@ -1,0 +1,17 @@
+theorem smoothing_unit (ha : Measurable a) (hi : ∀ t, IntegrableOn a (Iic t) μ)
+    (hz : ∀ x, x < 0 → a x = 0) (b : ℝ) (hb : 0 ≤ b) (hu : b ≤ 1/2)
+    (n : ℕ) (C : ℝ) (hc : 0 ≤ C) (hl : UnitLocal (Y μ a b) C) :
+    (∫ t, ‖read μ (normed a b n) id mode t‖^2 * weight t) ≤
+    2 * (fmax n * (2*Real.exp 2^2*((2*Real.exp 1+1)*(2*C)))) := by
+  apply smoothing μ a ha hi b hb hu n
+  refine local_of_unit hc ?_ hl
+  intro x hx
+  have he : read μ a id step x = 0 := by
+    apply integral_eq_zero_of_ae
+    apply ae_of_all
+    intro y
+    by_cases hxy : y ≤ x
+    · simp [hz y (hxy.trans_lt hx)]
+    simp [step,hxy]
+  rw [Y,he,mul_zero]
+#print axioms smoothing_unit

@@ -1,0 +1,60 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:26:20: error: unsolved goals
+G : Type u_1
+inst✝¹ : Group G
+inst✝ : Fintype G
+H : Subgroup G
+x : G
+e : G ≃ (G ⧸ H) × ↥H := Subgroup.groupEquivQuotientProdSubgroup
+f : (G ⧸ H) × ↥H → ℝ := fun p => if p.1 = x • p.1 then 1 else 0
+⊢ (∑ i, ↑(Fintype.card ↥H) * if i = x • i then 1 else 0) = ∑ x_1, ∑ x_2, if x_1 = x • x_1 then 1 else 0
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:28:43: warning: This simp argument is unused:
+  Finset.sum_const
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [f, fixed, Finset.mul_sum, Finset.card_univ, nsmul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:28:61: warning: This simp argument is unused:
+  Finset.card_univ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [f, fixed, Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:28:79: warning: This simp argument is unused:
+  nsmul_eq_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [f, fixed, Finset.mul_sum, Finset.sum_const, Finset.card_univ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:77:8: error: unsolved goals
+G : Type u_1
+inst✝¹ : Group G
+inst✝ : Fintype G
+x y : G
+z : G := y⁻¹ * (x * y)
+hz : z = 1 ↔ x = 1
+⊢ (y ^ (-1) * x * y) ^ 2 = y ^ (-1) * x ^ 2 * y
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:85:4: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:90:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:92:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+C:\Users\nucky\ERH-Local\work\orb-lean30\Grids\Grids.lean:97:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'OrbContinuous.Grids.lift_fixed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.card_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbContinuous.Grids.square_indicator' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+success=False exit=1

@@ -1,0 +1,101 @@
+namespace OrbTowers30.ClockChange
+open PowerSeries Jets ComplexFold Filter Finset
+open scoped Topology
+noncomputable section
+
+lemma first_three (B Q : ℂ⟦X⟧) (hb : coeff 0 B=1)
+    (h : (1+X*Q)*(B*B)=1) :
+    gamma B 1 = -coeff 0 Q ∧
+    gamma B 2 = 3/4*(coeff 0 Q)^2 - coeff 1 Q ∧
+    gamma B 3 = -5/8*(coeff 0 Q)^3+3/2*coeff 0 Q*coeff 1 Q-coeff 2 Q := by
+  have h0 : gamma B 0=2 := by rw [gamma,hb,mul_one]
+  have e1 := gamma_recurrence B Q hb h 0
+  have e2 := gamma_recurrence B Q hb h 1
+  have e3 := gamma_recurrence B Q hb h 2
+  norm_num [sum_range_succ,h0] at e1 e2 e3
+  rw [← coeff_zero_eq_constantCoeff_apply] at e1 e2 e3
+  have h1 : gamma B 1 = -coeff 0 Q := by linear_combination e1/2
+  rw [h1] at e2 e3
+  have h2 : gamma B 2 = 3/4*(coeff 0 Q)^2 - coeff 1 Q := by linear_combination e2/4
+  rw [h2] at e3
+  exact ⟨h1,h2,by linear_combination e3/6⟩
+
+theorem reparametrize (E : ℂ → ℂ) (a : AnalyticAt ℂ E 0) (e : E 0=0)
+    (κ : ℂ) (hκ : κ≠0) (de : deriv E 0=κ) :
+    ∃ (B : ℂ → ℂ) (Q : ℂ⟦X⟧), AnalyticAt ℂ B 0 ∧ B 0=1 ∧
+      (∀ᶠ t in 𝓝 0, E (t^2/κ) = (t / B (t^2))^2) ∧
+      (1+X*Q)*(jet B*jet B)=1 ∧
+      (∀ n, coeff n Q = coeff (n+2) (jet E) / κ^(n+2)) ∧
+      gamma (jet B) 0=2 ∧
+      (∀ n : ℕ, 2 * ((n+1 : ℕ) : ℂ) * gamma (jet B) (n+1) =
+        -∑ i ∈ range (n+1), ((n+1+i : ℕ) : ℂ) * coeff (n+1-i-1) Q * gamma (jet B) i) ∧
+      gamma (jet B) 1 = -coeff 0 Q ∧
+      gamma (jet B) 2 = 3/4*(coeff 0 Q)^2 - coeff 1 Q ∧
+      gamma (jet B) 3 = -5/8*(coeff 0 Q)^3+3/2*coeff 0 Q*coeff 1 Q-coeff 2 Q := by
+  let F := fun z => E (κ⁻¹*z)
+  have am : AnalyticAt ℂ (fun z => κ⁻¹*z) 0 := analyticAt_const.mul analyticAt_id
+  have af : AnalyticAt ℂ F 0 := (show AnalyticAt ℂ E (κ⁻¹*0) by simpa using a).comp am
+  have f0 : F 0=0 := by simp [F,e]
+  have hd : HasDerivAt E κ (κ⁻¹*0) := by rw [mul_zero,← de]; exact a.differentiableAt.hasDerivAt
+  let A := dslope F 0
+  have aa : AnalyticAt ℂ A 0 := af.dslope 0
+  have a0 : A 0=1 := by
+    rw [show A 0=deriv F 0 from dslope_same _ _]
+    simpa [Function.comp_def,F,hκ] using (hd.comp (0:ℂ) ((hasDerivAt_id' (0:ℂ)).const_mul κ⁻¹)).deriv
+  have fa (z : ℂ) : F z=z*A z := by simpa [A,smul_eq_mul,f0] using (sub_smul_dslope F 0 z).symm
+  let sq := fun z : ℂ => z^2
+  have asq : AnalyticAt ℂ sq 1 := analyticAt_id.pow 2
+  have dsq : deriv sq 1 ≠ 0 := by
+    unfold sq
+    rw [((hasDerivAt_id' (1:ℂ)).fun_pow 2).deriv]
+    norm_num
+  obtain ⟨r,ar,r1,_,er⟩ := inverse_at asq (by simp [sq] : sq 1=1) dsq
+  let U := r ∘ A
+  have au : AnalyticAt ℂ U 0 := (show AnalyticAt ℂ r (A 0) by rwa [a0]).comp aa
+  have u0 : U 0=1 := by simp [U,a0,r1]
+  have un : U 0≠0 := by rw [u0]; exact one_ne_zero
+  have ta : Tendsto A (𝓝 0) (𝓝 1) := by simpa [a0] using aa.continuousAt.tendsto
+  let B := fun z => (U z)⁻¹
+  have ab : AnalyticAt ℂ B 0 := au.inv un
+  have b0 : B 0=1 := by simp [B,u0]
+  have be : (fun z => A z * (B z * B z)) =ᶠ[𝓝 0] (fun _ => 1) := by
+    filter_upwards [ta.eventually er,au.continuousAt.eventually_ne un] with z hz hu
+    change U z^2=A z at hz
+    unfold B
+    rw [← hz]
+    field_simp
+  have je := Jets.eq be
+  rw [Jets.mul aa (show AnalyticAt ℂ (fun z => B z*B z) 0 from ab.mul ab),
+    Jets.mul ab ab,Jets.const,map_one] at je
+  have bj : coeff 0 (jet B)=1 := by rw [coeff_zero_eq_constantCoeff,Jets.zero,b0]
+  let Q := PowerSeries.mk fun n => coeff (n+1) (jet A)
+  have he : jet A=1+X*Q := by
+    rw [add_comm]
+    simpa [Jets.zero,a0,Q] using eq_X_mul_shift_add_const (jet A)
+  rw [he] at je
+  refine ⟨B,Q,ab,b0,?_,je,?_,by rw [gamma,bj,mul_one],
+    gamma_recurrence _ _ bj je,first_three _ _ bj je⟩
+  · have ts : Tendsto (fun t : ℂ => t^2) (𝓝 0) (𝓝 0) := by
+      simpa using (show AnalyticAt ℂ (fun t : ℂ => t^2) 0 from analyticAt_id.pow 2).continuousAt.tendsto
+    filter_upwards [ts.eventually (ta.eventually er)] with t h
+    change U (t^2)^2=A (t^2) at h
+    rw [div_eq_inv_mul]
+    change F (t^2)=_
+    rw [fa,← h]
+    unfold B
+    rw [div_inv_eq_mul,mul_pow]
+  · intro n
+    have jf : rescale κ⁻¹ (jet E) = X*jet A := by
+      rw [← Jets.scale a]
+      change jet F=_
+      conv_lhs => rw [show F=(fun z => z*A z) from funext fa]
+      rw [Jets.mul (show AnalyticAt ℂ (fun z : ℂ => z) 0 from analyticAt_id) aa,Jets.ident]
+    have j := congrArg (coeff (n+2)) jf
+    rw [coeff_succ_X_mul,coeff_rescale,inv_pow,← div_eq_inv_mul] at j
+    exact (coeff_mk _ _).trans j.symm
+
+#print axioms first_three
+#print axioms reparametrize
+end
+end OrbTowers30.ClockChange
+

@@ -1,0 +1,219 @@
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Data.List.Forall2
+import ThetaData
+import ThetaGrids
+import ThetaAnalysis
+
+/-! Arithmetic soundness of the eight discrete enclosures. -/
+open Set
+namespace OrbTheta30.Quad
+noncomputable section
+set_option maxHeartbeats 600000
+set_option maxRecDepth 4096
+
+def dot (w : List ℤ) (x : List ℝ) :=
+  (List.zipWith (fun a b => (a:ℝ)*b) w x).sum
+
+/-- The j-th true column is the sum of all 256 integrand values for node
+j, scaled by 10^21. One integer unit per node gives 256 per column. -/
+def Close (xs : List (List ℕ)) (ys : List ℝ) : Prop :=
+  List.Forall₂ (fun x y => |y - (column x:ℝ)| ≤ 256) xs ys
+
+theorem error_propagation {xs : List (List ℕ)} {ys : List ℝ} (h : Close xs ys) :
+    |dot weights ys - (total xs:ℝ)| ≤ (err:ℝ) := by
+  suffices ∀ ws : List ℤ, |dot ws ys -
+      (((List.zipWith (fun w x => w * column x) ws xs).sum : ℤ) : ℝ)| ≤
+      ((256 * (ws.map fun w => |w|).sum : ℤ) : ℝ) from this weights
+  unfold Close at h
+  induction h with
+  | nil =>
+    intro ws
+    cases ws <;> simp [dot] <;> positivity
+  | @cons x y xs ys hxy _ ih =>
+    rintro (_ | ⟨w,ws⟩)
+    · simp [dot]
+    have h := ih ws
+    unfold dot at h ⊢
+    simp only [List.zipWith_cons_cons,List.sum_cons,List.map_cons,Int.cast_add,
+      Int.cast_mul,Int.cast_abs,Int.cast_ofNat] at h ⊢
+    rw [add_sub_add_comm, ← mul_sub]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul]
+    linarith only [h,mul_le_mul_of_nonneg_left hxy (abs_nonneg (w:ℝ))]
+
+def interpolant (ys : List ℝ) (t A : ℤ) : ℝ :=
+  dot weights ys / (denominator:ℝ) - (correction A:ℝ)/(divisor t:ℝ)
+
+theorem numerical_sound {xs : List (List ℕ)} {t A n : ℤ}
+    (cert : check xs t A n = true) {ys : List ℝ} (data : Close xs ys) :
+    (n:ℝ)/10^13 ≤ interpolant ys t A ∧ interpolant ys t A ≤ ((n:ℝ)+1)/10^13 := by
+  simp only [check,Bool.and_eq_true,decide_eq_true_eq] at cert
+  have h₀ := cert.1.2
+  have h₁ := cert.2
+  have hd : 0 < (divisor t:ℝ) := by unfold divisor; push_cast; positivity
+  have hp : 0 < (denominator:ℝ) := by norm_num [denominator]
+  have hL := (Int.cast_le (R:=ℝ)).mpr h₀
+  have hU := (Int.cast_le (R:=ℝ)).mpr h₁
+  push_cast at hL hU
+  obtain ⟨ha,hb⟩ := abs_le.mp (error_propagation data)
+  unfold interpolant
+  constructor
+  · field_simp
+    linarith only [hL,mul_le_mul_of_nonneg_right ha hd.le]
+  · field_simp
+    linarith only [hU,mul_le_mul_of_nonneg_right hb hd.le]
+
+/-- The truncated integrand. For the quadratic row A = 3, for the class
+character row A = 0. The integer coefficient table omits the origin. -/
+def integrand (t A : ℤ) (x : ℝ) :=
+  Real.exp (x/2) * Real.cos ((t:ℝ)/10^8 * x) *
+    ∑ k ∈ Finset.range 24,
+      let n := (k:ℤ)+1
+      let c := if A = 3 then (coeffs n).1 else (coeffs n).2
+      (c:ℝ) * Real.exp (-alpha * (n:ℝ) * Real.exp x)
+
+/-- Sixteen columns, each formed by summing across the 256 panels. -/
+def panels (t A : ℤ) : List ℝ :=
+  (List.range 16).map fun j => 10^21 *
+    ∑ i ∈ Finset.range 256, integrand t A ((15*(i:ℝ)+(j:ℝ))/960)
+
+theorem same_weights : weights = numerators := rfl
+
+/-- Independent analytic hypotheses. The first compares the compressed
+table with the transcendental integrands. The second is the quadrature
+and truncation error before any numerical evaluation. -/
+def Accurate (xs : List (List ℕ)) (f : ℝ → ℝ) (t A : ℤ) : Prop :=
+  Close xs (panels t A) ∧
+    |f ((t:ℝ)/10^8) - interpolant (panels t A) t A| ≤ 1/10^12
+
+theorem to_sample {xs : List (List ℕ)} {f : ℝ → ℝ} {t A n : ℤ}
+    (hc : check xs t A n = true) (he : Accurate xs f t A) :
+    Sample f ((t:ℝ)/10^8) n := by
+  obtain ⟨hys,hy⟩ := he
+  obtain ⟨hl,hu⟩ := numerical_sound hc hys
+  exact ⟨_,hl,hu,hy⟩
+
+theorem to_input {f d : ℝ → ℝ} (hf : Motion f) (hd : Motion d)
+    (fa : Accurate gridFA f 287133975 3) (da : Accurate gridDA d 287133975 0)
+    (fb : Accurate gridFB f 287133995 3) (db : Accurate gridDB d 287133995 0)
+    (f2 : Accurate gridFTwo f 574267970 3) (d2 : Accurate gridDTwo d 574267970 0)
+    (f3 : Accurate gridFThree f 861401955 3) (d3 : Accurate gridDThree d 861401955 0) :
+    Input f d := by
+  refine ⟨hf,hd,?_,?_,?_,?_,?_,?_,?_,?_⟩
+  · convert to_sample exactFA fa using 1; norm_num [left]
+  · convert to_sample exactFB fb using 1; norm_num [right]
+  · convert to_sample exactDA da using 1; norm_num [left]
+  · convert to_sample exactDB db using 1; norm_num [right]
+  · convert to_sample exactFTwo f2 using 1; norm_num [middle,left,right]
+  · convert to_sample exactDTwo d2 using 1; norm_num [middle,left,right]
+  · convert to_sample exactFThree f3 using 1; norm_num [middle,left,right]
+  · convert to_sample exactDThree d3 using 1; norm_num [middle,left,right]
+
+#print axioms same_weights
+#print axioms error_propagation
+#print axioms numerical_sound
+#print axioms to_sample
+#print axioms to_input
+end
+end OrbTheta30.Quad
+
+
+namespace OrbTheta30
+open Real Set Metric
+noncomputable section
+set_option maxHeartbeats 600000
+
+/-- Entire continuation of the finite integrand in (435). -/
+def trunc (c : ℕ → ℝ) (t : ℝ) (z : ℂ) :=
+  Complex.exp (z/2) * Complex.cos (t*z) *
+    ∑ n ∈ Finset.range 25, (c n:ℂ) * Complex.exp (-((n:ℂ)*(alpha:ℂ)*Complex.exp z))
+
+theorem cosine_growth {t : ℝ} {z : ℂ} (ht : |t| ≤ 9) (hz : |z.im| ≤ 1/2) :
+    ‖Complex.cos (t*z)‖ ≤ Real.exp (9/2) := by
+  have h : |t*z.im| ≤ 9/2 := by
+    rw [abs_mul]
+    exact (mul_le_mul ht hz (abs_nonneg _) (by norm_num)).trans (by norm_num)
+  have hp := (abs_le.mp h).1
+  have hq := (abs_le.mp h).2
+  rw [Complex.cos,norm_div]
+  norm_num
+  apply (div_le_iff₀ (by norm_num : (0:ℝ)<2)).mpr
+  apply (norm_add_le _ _).trans
+  rw [Complex.norm_exp, Complex.norm_exp]
+  have e₁ : Real.exp (-(t*z.im)) ≤ Real.exp (9/2) :=
+    Real.exp_le_exp.mpr (by linarith)
+  have e₂ : Real.exp (t*z.im) ≤ Real.exp (9/2) := Real.exp_le_exp.mpr hq
+  simp only [Complex.mul_re, Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,
+    Complex.I_re,Complex.I_im,Complex.neg_re,Complex.neg_im,
+    mul_zero,zero_mul,zero_add,add_zero,mul_one,zero_sub,neg_neg]
+  linarith
+
+theorem trunc_disk {x t : ℝ} (hx : x ∈ Icc (0:ℝ) 4) (ht : |t| ≤ 9)
+    {c : ℕ → ℝ} (hc : ∀ n ≤ 24, |c n| ≤ 2*n)
+    {z : ℂ} (hz : ‖z-x‖ ≤ 1/2) : ‖trunc c t z‖ < 5000 := by
+  have hre := (Complex.abs_re_le_norm (z-x)).trans hz
+  have him := (Complex.abs_im_le_norm (z-x)).trans hz
+  simp only [Complex.sub_re,Complex.sub_im,Complex.ofReal_re,Complex.ofReal_im,sub_zero] at hre him
+  obtain ⟨hm,hp⟩ := abs_le.mp hre
+  obtain ⟨hx₁,hx₂⟩ := hx
+  have hex : ‖Complex.exp (z/2)‖ ≤ Real.exp (9/4) := by
+    rw [Complex.norm_exp,Real.exp_le_exp]
+    norm_num [Complex.div_re]
+    linarith
+  have hcos : Real.cos (1/2) ≤ Real.cos z.im := by
+    simpa only [Real.cos_abs] using Real.cos_le_cos_of_nonneg_of_le_pi
+      (abs_nonneg _) (by linarith [Real.pi_gt_three] : (1:ℝ)/2 ≤ π) him
+  have hdec : 2/3 ≤ alpha * (Complex.exp z).re := by
+    rw [Complex.exp_re,← mul_assoc]
+    have h₀ : 0 ≤ Real.cos (1/2) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_gt_three],by linarith [Real.pi_gt_three]⟩
+    have ha := alpha_gt
+    refine disk_decay.le.trans ?_
+    exact mul_le_mul (mul_le_mul ha.le (Real.exp_le_exp.mpr (by linarith))
+      (Real.exp_pos _).le (by linarith)) hcos h₀ (mul_nonneg (by linarith) (Real.exp_pos _).le)
+  let r := Real.exp (-(2/3))
+  have hr : ‖r‖ < 1 := by
+    rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+    exact Real.exp_lt_one_iff.mpr (by norm_num)
+  have hg := hasSum_coe_mul_geometric_of_norm_lt_one hr
+  have hu : (∑ n ∈ Finset.range 25, (n:ℝ)*r^n) ≤ r/(1-r)^2 := by
+    rw [← hg.tsum_eq]
+    exact hg.summable.sum_le_tsum _ (fun i _ => by dsimp [r]; positivity)
+  unfold trunc
+  rw [norm_mul,norm_mul]
+  refine lt_of_le_of_lt ?_ disk_majorant
+  refine mul_le_mul (mul_le_mul hex (cosine_growth ht him) (norm_nonneg _) (by positivity))
+    ?_ (norm_nonneg _) (by positivity)
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ n ∈ Finset.range 25, 2*((n:ℝ)*r^n) := by
+      apply Finset.sum_le_sum
+      intro n hn
+      rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,Complex.norm_exp,← mul_assoc]
+      refine mul_le_mul (hc n (by simp only [Finset.mem_range] at hn; omega))
+        ?_ (by positivity) (by positivity)
+      dsimp [r]
+      rw [← Real.exp_natCast_mul,Real.exp_le_exp]
+      simp [Complex.mul_re, Complex.mul_im]
+      nlinarith [mul_le_mul_of_nonneg_left hdec (Nat.cast_nonneg n)]
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      change 2 * _ ≤ 2 * r / (1-r)^2
+      rw [mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left hu (by norm_num)
+
+theorem trunc_derivative {x t : ℝ} (hx : x ∈ Icc (0:ℝ) 4) (ht : |t| ≤ 9)
+    {c : ℕ → ℝ} (hc : ∀ n ≤ 24, |c n| ≤ 2*n) :
+    ‖iteratedDeriv 16 (trunc c t) (x:ℂ)‖ ≤ ((Nat.factorial 16):ℝ) * 5000 * 2^16 := by
+  have h : Differentiable ℂ (trunc c t) := by unfold trunc; fun_prop
+  have hb := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le 16
+    (by norm_num : (0:ℝ)<1/2) (c:=(x:ℂ)) (C:=5000) h.diffContOnCl
+    (fun _ hz => (trunc_disk hx ht hc (mem_sphere_iff_norm.mp hz).le).le)
+  exact hb.trans (by norm_num [Nat.factorial])
+
+#print axioms cosine_growth
+#print axioms trunc_disk
+#print axioms trunc_derivative
+end
+end OrbTheta30
+

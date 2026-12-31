@@ -1,0 +1,88 @@
+namespace OrbTheta30
+open MeasureTheory Set
+noncomputable section
+
+def thetaSeries (a : ℝ) (c : ℕ → ℝ) (y : ℝ) :=
+  ∑' k : ℕ, c (1+k) * Real.exp ((-a*(1+(k:ℝ)))*y)
+
+def foldedMellin (a A : ℝ) (c : ℕ → ℝ) (s : ℂ) :=
+  (1/2:ℂ) * (∫ y in Ioi (1:ℝ), (thetaSeries a c y:ℂ) *
+    ((y:ℂ)^s + (y:ℂ)^((1:ℂ)-s)) / y) +
+    A/2 * (1/(s-1)-1/s)
+
+/-- Combining the two powers at the conjugate points of the line. -/
+theorem axis_wave (t : ℝ) {y : ℝ} (hy : 0 < y) :
+    ((y:ℂ)^axis t + (y:ℂ)^((1:ℂ)-axis t)) / (2*y) = (wave t y:ℂ) := by
+  have hy' : (y:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy.ne'
+  have hs : (↑(Real.sqrt y):ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hy).ne'
+  have hsq : (↑(Real.sqrt y):ℂ)^2 = y := by
+    rw [← Complex.ofReal_pow,Real.sq_sqrt hy.le]
+  have hr : Complex.exp (Complex.log y / 2) = Real.sqrt y := by
+    rw [← Complex.ofReal_log hy.le, show (2:ℂ) = ((2:ℝ):ℂ) by norm_num,
+      ← Complex.ofReal_div, ← Complex.ofReal_exp, Real.exp_half, Real.exp_log hy]
+  rw [Complex.cpow_def_of_ne_zero hy',Complex.cpow_def_of_ne_zero hy',
+    show Complex.log y * axis t = Complex.log y / 2 + (t*Complex.log y)*Complex.I by
+      unfold axis; ring,
+    show Complex.log y * (1-axis t) = Complex.log y / 2 + -(t*Complex.log y)*Complex.I by
+      unfold axis; ring,
+    Complex.exp_add,Complex.exp_add,hr]
+  simp only [wave,Complex.ofReal_div,Complex.ofReal_cos,Complex.ofReal_mul,
+    Complex.ofReal_log hy.le,Complex.cos]
+  field_simp
+  ring_nf
+  rw [hsq]
+  ring
+
+theorem axis_divisor (t A : ℝ) :
+    (A:ℂ)/2 * (1/(axis t-1)-1/axis t) = -(↑(A/2/(t^2+1/4):ℝ):ℂ) := by
+  have he : axis t * (axis t - 1) = -((t:ℂ)^2 + 1/4) := by
+    unfold axis
+    linear_combination (t:ℂ)^2 * Complex.I_sq
+  have hs : (t:ℂ)^2+1/4 ≠ 0 := by
+    have hn := Complex.ofReal_ne_zero.mpr (by positivity : t^2 + (1:ℝ)/4 ≠ 0)
+    push_cast at hn
+    exact hn
+  have hk : axis t * (axis t - 1) ≠ 0 := by rw [he]; exact neg_ne_zero.mpr hs
+  have ha := left_ne_zero_of_mul hk
+  have hb := right_ne_zero_of_mul hk
+  push_cast
+  rw [div_sub_div _ _ hb ha]
+  rw [mul_comm (axis t - 1) (axis t),he,div_neg_eq_neg_div]
+  ring
+
+theorem folded_identity (a A t : ℝ) (c : ℕ → ℝ) :
+    foldedMellin a A c (axis t) = (readingIntegral a A c t:ℂ) := by
+  unfold foldedMellin readingIntegral foldedTail
+  rw [axis_divisor,Complex.ofReal_sub, ← sub_eq_add_neg,← integral_const_mul,
+    ← integral_complex_ofReal]
+  congr 1
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro y hy
+  have hp : 0 < y := lt_trans zero_lt_one hy
+  have h : (∑' k : ℕ, wave t y * c (1+k) * Real.exp ((-a*((↑(1:ℕ):ℝ)+k))*y)) =
+      wave t y * thetaSeries a c y := by
+    unfold thetaSeries
+    rw [← tsum_mul_left]
+    simp only [Nat.cast_one,mul_assoc]
+  dsimp only
+  rw [h,Complex.ofReal_mul,← axis_wave t hp]
+  ring
+
+/-- The desired reading from the complex folded identity before taking the
+real critical line. The completed L-function remains an explicit input. -/
+theorem reading_of_mellin {F : ℂ → ℂ} {A : ℝ} {c : ℕ → ℝ}
+    (hf : ∀ t ∈ Ioo (2:ℝ) 9, AnalyticAt ℂ F (axis t))
+    (he : ∀ t ∈ Ioo (2:ℝ) 9, completion (axis t) * F (axis t) =
+      foldedMellin alpha A c (axis t)) :
+    Reading F (readingIntegral alpha A c) :=
+  ⟨hf,fun t ht => (folded_identity _ _ _ _).symm.trans (he t ht).symm⟩
+
+#print axioms axis_wave
+#print axioms axis_divisor
+#print axioms folded_identity
+#print axioms reading_of_mellin
+end
+end OrbTheta30
+
+
+

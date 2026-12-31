@@ -1,0 +1,48 @@
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verified 9 revisions and 8 shared library paths under C:\Users\nucky\ERH-Local\L37\stable
+C:\Users\nucky\ERH-Local\work\orb-lean31\Boxes31\Boxes31.lean:139:10: warning: This simp argument is unused:
+  norm_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [K, Complex.norm_exp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Boxes31\Boxes31.lean:160:86: error: unsolved goals
+w : Nat.Primes → ℝ
+z : ℂ
+p : Nat.Primes
+t : ℝ
+⊢ ↑(if L p < t then w p else 0) * Complex.exp (-(z * ↑t)) = if L p < t then ↑(w p) * Complex.exp (-(z * ↑t)) else 0
+C:\Users\nucky\ERH-Local\work\orb-lean31\Boxes31\Boxes31.lean:162:29: warning: This simp argument is unused:
+  ite_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [K, step, Set.indicator]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+C:\Users\nucky\ERH-Local\work\orb-lean31\Boxes31\Boxes31.lean:207:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a * (?b * ?c)
+in the target expression
+  ↑(V (t + c)) * Complex.exp (-(z * ↑t)) = Complex.exp (↑c * z) * ↑(V (t + c)) * Complex.exp (-(z * (↑t + ↑c)))
+
+case pos
+d : ℝ
+V : ℝ → ℝ
+c : ℝ
+z : ℂ
+hv : Reg d V
+ha : 0 ≤ c
+hz : d < z.re
+hs : Ioi c ⊆ Ioi 0
+eq : Ioi 0 = Ioc 0 c ∪ Ioi c
+t : ℝ
+ht : 0 < t
+⊢ ↑(V (t + c)) * Complex.exp (-(z * ↑t)) = Complex.exp (↑c * z) * ↑(V (t + c)) * Complex.exp (-(z * (↑t + ↑c)))
+Exception: C:\Users\nucky\ERH-Local\L37\Check-SharedLean.ps1:61
+Line |
+  61 |          if ($LASTEXITCODE) { throw 'Lean check failed' }
+     |                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Lean check failed
+
+
+exit=1

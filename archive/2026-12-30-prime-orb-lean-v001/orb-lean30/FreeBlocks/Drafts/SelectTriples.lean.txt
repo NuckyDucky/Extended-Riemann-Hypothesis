@@ -1,0 +1,641 @@
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Tactic
+import Mathlib.Analysis.LocallyConvex.Separation
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+/-! Finite forms of the two-price estimates. Complex observation, real
+amplitudes, arbitrary strictly ordered log sites. Independent of any
+asymptotic assertion about primes or zeros. -/
+noncomputable section
+namespace GrandRH.JointPrice
+open Finset Filter Topology
+
+def kernel (s x : ℕ → ℝ) (i j : ℕ) : ℝ :=
+  x i * x j * Real.exp (-|s i - s j|)
+
+def energy (s x : ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ range n, ∑ j ∈ range n, kernel s x i j
+
+/-- Prefix just before the next site, with an anchor at its log address. -/
+def past (s x : ℕ → ℝ) (n : ℕ) : ℝ :=
+  ∑ i ∈ range n, x i * Real.exp (s i - s n)
+
+def gap (s : ℕ → ℝ) (n : ℕ) : ℝ := Real.exp (s n - s (n+1))
+
+theorem step (s x : ℕ → ℝ) (n : ℕ) :
+    past s x (n+1) = gap s n * (past s x n + x n) := by
+  unfold past gap
+  rw [sum_range_succ, mul_add, Finset.mul_sum]
+  congr 1
+  · apply sum_congr rfl
+    intro i _
+    rw [mul_left_comm, ← Real.exp_add, show s n - s (n+1) + (s i - s n) =
+      s i - s (n+1) by ring]
+  · ring
+
+theorem symmetry (s x : ℕ → ℝ) (i j : ℕ) : kernel s x i j = kernel s x j i := by
+  unfold kernel
+  rw [abs_sub_comm, mul_comm (x i)]
+
+theorem grow {s : ℕ → ℝ} (hs : StrictMono s) (x : ℕ → ℝ) (n : ℕ) :
+    energy s x (n+1) = energy s x n + (past s x n + x n)^2 - (past s x n)^2 := by
+  have h : (∑ i ∈ range n, kernel s x i n) = past s x n * x n := by
+    unfold past
+    rw [sum_mul]
+    refine sum_congr rfl fun i hi => ?_
+    unfold kernel
+    rw [abs_of_neg (sub_neg.mpr (hs (mem_range.mp hi))), neg_neg]
+    ring
+  have h' : (∑ i ∈ range n, kernel s x n i) = past s x n * x n :=
+    (sum_congr rfl fun i _ => symmetry s x n i).trans h
+  have d : kernel s x n n = x n ^ 2 := by simp [kernel, sq]
+  unfold energy
+  rw [sum_range_succ]
+  simp only [sum_range_succ, sum_add_distrib, h, h', d]
+  ring
+
+/-- Include the exact terminal tail even when the integer sign sum is zero. -/
+theorem diag {s : ℕ → ℝ} (hs : StrictMono s) (x : ℕ → ℝ) (n : ℕ) :
+    energy s x n =
+      (∑ i ∈ range n, (1-(gap s i)^2)*(past s x i+x i)^2) + (past s x n)^2 := by
+  induction n with
+  | zero => simp [energy, past]
+  | succ n ih =>
+    rw [grow hs, ih, sum_range_succ, step]
+    ring
+
+theorem expandRead (s x : ℕ → ℝ) (v : ℕ → ℂ) (n : ℕ) :
+    (∑ i ∈ range n, v i * (x i : ℂ)) =
+      (∑ i ∈ range n, (v i - gap s i * v (i+1)) * ((past s x i : ℂ) + x i)) +
+        v n * (past s x n : ℂ) := by
+  induction n with
+  | zero => simp [past]
+  | succ n ih =>
+    rw [sum_range_succ, ih, sum_range_succ, step]
+    push_cast
+    ring
+
+theorem gap_pos {s : ℕ → ℝ} (hs : StrictMono s) (i : ℕ) :
+    0 < 1 - (gap s i)^2 := by
+  have p : 0 < gap s i := Real.exp_pos _
+  have h : gap s i < 1 := Real.exp_lt_one_iff.mpr (sub_neg.mpr (hs (Nat.lt_succ_self i)))
+  nlinarith
+
+def dual (s : ℕ → ℝ) (v : ℕ → ℂ) (n : ℕ) : ℝ :=
+  (∑ i ∈ range n, ‖v i - gap s i * v (i+1)‖^2 / (1-(gap s i)^2)) + ‖v n‖^2
+
+theorem pair_bound {a b c d x y : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (hx : x^2 ≤ a*b) (hy : y^2 ≤ c*d) :
+    (x+y)^2 ≤ (a+c)*(b+d) := by
+  have h : (2*x*y)^2 ≤ (a*d+b*c)^2 := by
+    have h₁ := mul_le_mul hx hy (sq_nonneg y) (mul_nonneg ha hb)
+    nlinarith [sq_nonneg (a*d-b*c)]
+  have h₂ : 2*x*y ≤ a*d+b*c := by
+    have h₃ : 0 ≤ a*d+b*c := by positivity
+    by_contra! h₄
+    nlinarith
+  nlinarith
+
+/-- No spacing estimates or unproved positivity hypotheses are needed. -/
+theorem finite_dual {s : ℕ → ℝ} (hs : StrictMono s)
+    (x : ℕ → ℝ) (v : ℕ → ℂ) (n : ℕ) :
+    ‖∑ i ∈ range n, v i * (x i : ℂ)‖^2 ≤ energy s x n * dual s v n := by
+  rw [expandRead, diag hs, dual]
+  let a := fun i => (1-(gap s i)^2)*(past s x i + x i)^2
+  let b := fun i => ‖v i - gap s i * v (i+1)‖^2 / (1-(gap s i)^2)
+  let u := fun i => (v i - gap s i * v (i+1)) * ((past s x i : ℂ) + x i)
+  have ha (i : ℕ) : 0 ≤ a i := mul_nonneg (gap_pos hs i).le (sq_nonneg _)
+  have hb (i : ℕ) : 0 ≤ b i := div_nonneg (sq_nonneg _) (gap_pos hs i).le
+  have hu (i : ℕ) : ‖u i‖^2 ≤ a i * b i := by
+    have hi := gap_pos hs i
+    unfold u a b
+    rw [norm_mul, ← Complex.ofReal_add, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+    apply le_of_eq
+    field_simp
+  have h := sum_sq_le_sum_mul_sum_of_sq_le_mul (range n)
+    (f:=a) (g:=b) (r:=fun i => ‖u i‖) (fun i _ => ha i) (fun i _ => hb i) (fun i _ => hu i)
+  have ht : ‖v n * (past s x n : ℂ)‖^2 ≤ (past s x n)^2 * ‖v n‖^2 := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs, mul_comm]
+  have h₁ := norm_add_le (∑ i ∈ range n, u i) (v n * (past s x n : ℂ))
+  have h₂ := norm_sum_le (range n) u
+  exact (pow_le_pow_left₀ (norm_nonneg _) (h₁.trans (add_le_add_left h₂ _)) 2).trans
+    (pair_bound (sum_nonneg fun i _ => ha i) (sum_nonneg fun i _ => hb i)
+      (sq_nonneg _) (sq_nonneg _) h ht)
+
+theorem cutoff {d full inside : ℂ} {c W L e E A : ℝ}
+    (hc : c ≤ ‖d‖) (h₀ : 0 ≤ c) (herr : ‖d-full‖ ≤ e)
+    (htail : ‖full-inside‖ ≤ W*L) (hpaid : e+W*L ≤ 3*c/4)
+    (hdual : ‖inside‖^2 ≤ E*A) : c^2 ≤ 16*E*A := by
+  have hb := norm_sub_norm_le d full
+  have hi := norm_sub_norm_le full inside
+  have h : c/4 ≤ ‖inside‖ := by linarith
+  nlinarith [pow_le_pow_left₀ (by positivity : 0 ≤ c/4) h 2]
+
+/-- At least half the central hits have small individual bill. -/
+theorem half {ι : Type*} (s : Finset ι) (w : ι → ℝ) (B : ℝ) (hp : 0 < B)
+    (hw : ∀ i, 0 ≤ w i) (hs : ∑ i ∈ s, w i ≤ B) :
+    s.card ≤ 2 * (s.filter fun i => (s.card : ℝ) * w i ≤ 2*B).card := by
+  let t := s.filter fun i => ¬ (s.card : ℝ) * w i ≤ 2*B
+  have h₁ : (t.card:ℝ) * (2*B) ≤ (s.card:ℝ) * B := by
+    calc
+      _ = ∑ _i ∈ t, 2*B := by simp
+      _ ≤ ∑ i ∈ t, (s.card:ℝ)*w i :=
+        sum_le_sum fun i hi => (not_le.mp (mem_filter.mp hi).2).le
+      _ ≤ ∑ i ∈ s, (s.card:ℝ)*w i := sum_le_sum_of_subset_of_nonneg
+        (filter_subset _ _) (fun i _ _ => mul_nonneg (by positivity) (hw i))
+      _ ≤ _ := by rw [← mul_sum]; exact mul_le_mul_of_nonneg_left hs (by positivity)
+  have h₂ : 2*t.card ≤ s.card := by
+    have h₃ : ((2:ℝ) * t.card) * B ≤ s.card * B := by linarith
+    exact_mod_cast (le_of_mul_le_mul_right h₃ hp)
+  have h₄ := card_filter_add_card_filter_not (s:=s) (fun i => (s.card:ℝ) * w i ≤ 2*B)
+  unfold t at h₂
+  omega
+
+#print axioms step
+#print axioms symmetry
+#print axioms grow
+#print axioms diag
+#print axioms expandRead
+#print axioms gap_pos
+#print axioms pair_bound
+#print axioms finite_dual
+#print axioms cutoff
+#print axioms half
+end GrandRH.JointPrice
+end
+
+/-! Rounding with two real equality constraints and a linear objective. -/
+noncomputable section
+open Finset Filter Topology
+namespace GrandRH.BoxRounding
+
+variable {ι : Type*}
+
+/-- A direction invisible to the complex reading and supported on the selected indices. -/
+theorem direction (A : (ι → ℝ) →ₗ[ℝ] ℂ) (s : Finset ι) (hs : 2 < s.card) :
+    ∃ d : ι → ℝ, d ≠ 0 ∧ A d = 0 ∧ ∀ i ∉ s, d i = 0 := by
+  classical
+  let B : (↥s → ℝ) →ₗ[ℝ] (ι → ℝ) :=
+    { toFun := fun v i => if h : i ∈ s then v ⟨i, h⟩ else 0
+      map_add' := by
+        intro v w
+        ext i
+        by_cases h : i ∈ s <;> simp [h]
+      map_smul' := by
+        intro a v
+        ext i
+        by_cases h : i ∈ s <;> simp [h] }
+  have hn : ¬Function.Injective (A.comp B) := by
+    intro hi
+    have hh := LinearMap.finrank_le_finrank_of_injective hi
+    simp [Complex.finrank_real_complex] at hh
+    omega
+  unfold Function.Injective at hn
+  push Not at hn
+  obtain ⟨v,w,he,hne⟩ := hn
+  refine ⟨B (v - w), ?_, ?_, ?_⟩
+  · intro hz
+    apply hne
+    funext i
+    have heq := congrFun hz i.val
+    simpa [B, i.property, sub_eq_zero] using heq
+  · change (A.comp B) (v - w) = 0
+    rw [map_sub, he, sub_self]
+  · intro i hi
+    simp [B, hi]
+
+variable [Fintype ι]
+
+def fractional (x : ι → ℝ) : Finset ι :=
+  univ.filter fun i => 0 < x i ∧ x i < 1
+
+/-- Some nonzero symmetric step remains in the box. -/
+theorem step (x d : ι → ℝ) (hx : x ∈ Set.Icc (0 : ι → ℝ) 1)
+    (hd : ∀ i ∉ fractional x, d i = 0) :
+    ∃ r : ℝ, 0 < r ∧ x + r • d ∈ Set.Icc (0 : ι → ℝ) 1 ∧
+      x + (-r) • d ∈ Set.Icc (0 : ι → ℝ) 1 := by
+  have he : ∀ᶠ r : ℝ in 𝓝 0, ∀ i, x i + r * d i ∈ Set.Icc (0 : ℝ) 1 := by
+    rw [Filter.eventually_all]
+    intro i
+    by_cases hi : i ∈ fractional x
+    · have hc : Continuous (fun r : ℝ => x i + r * d i) := by fun_prop
+      have hi' : x i + 0 * d i ∈ Set.Ioo (0 : ℝ) 1 := by
+        simpa [fractional] using hi
+      exact (hc.continuousAt.eventually (isOpen_Ioo.mem_nhds hi')).mono
+        fun _ hh => Set.Ioo_subset_Icc_self hh
+    · exact Filter.Eventually.of_forall fun r => by
+        simpa [hd i hi] using And.intro (hx.1 i) (hx.2 i)
+  obtain ⟨ε,hε,hr⟩ := Metric.eventually_nhds_iff.mp he
+  have hb (r : ℝ) (h : |r| < ε) : x + r • d ∈ Set.Icc (0 : ι → ℝ) 1 := by
+    have hh := hr (y := r) (by simpa using h)
+    exact ⟨fun i => (hh i).1, fun i => (hh i).2⟩
+  refine ⟨ε/2, by positivity, hb _ ?_, hb _ ?_⟩
+  · rw [abs_of_pos (by positivity : 0 < ε/2)]
+    linarith
+  · rw [abs_neg, abs_of_pos (by positivity : 0 < ε/2)]
+    linarith
+
+
+/-- An optimal allocation has a representative with at most two fractional coordinates. -/
+theorem optimal (A : (ι → ℝ) →ₗ[ℝ] ℂ) (C : (ι → ℝ) →ₗ[ℝ] ℝ)
+    (w : ι → ℝ) (hw : w ∈ Set.Icc (0 : ι → ℝ) 1) :
+    ∃ x ∈ Set.Icc (0 : ι → ℝ) 1, A x = A w ∧ (fractional x).card ≤ 2 ∧
+      ∀ y ∈ Set.Icc (0 : ι → ℝ) 1, A y = A w → C x ≤ C y := by
+  let S := Set.Icc (0 : ι → ℝ) 1 ∩ {x | A x = A w}
+  have hS : IsCompact S := isCompact_Icc.inter_right
+    (isClosed_eq A.continuous_of_finiteDimensional continuous_const)
+  obtain ⟨p,hp,hmin⟩ := hS.exists_isMinOn ⟨w,hw,rfl⟩ C.continuous_of_finiteDimensional.continuousOn
+  let T := S ∩ {x | C x = C p}
+  have hT : IsCompact T := hS.inter_right
+    (isClosed_eq C.continuous_of_finiteDimensional continuous_const)
+  let f := fun x : ι → ℝ => ∑ i, x i ^ 2
+  have hf : Continuous f := by unfold f; fun_prop
+  obtain ⟨x,hx,hmax⟩ := hT.exists_isMaxOn ⟨p,hp,rfl⟩ hf.continuousOn
+  have hAx : A x = A w := hx.1.2
+  have hCx : C x = C p := hx.2
+  refine ⟨x,hx.1.1,hAx,?_,fun y hy he => hCx.le.trans (hmin (show y ∈ S from ⟨hy,he⟩))⟩
+  by_contra! h
+  obtain ⟨d,hd,had,hs⟩ := direction A (fractional x) h
+  obtain ⟨r,hr,hu,hv⟩ := step x d hx.1.1 hs
+  have huS : x + r • d ∈ S := ⟨hu, by simp [had,hAx]⟩
+  have hvS : x + (-r) • d ∈ S := ⟨hv, by simp [had,hAx]⟩
+  have hsum : C (x + r • d) + C (x + (-r) • d) = C p + C p := by
+    simp only [map_add, map_smul, smul_eq_mul,hCx]
+    ring
+  have hum : C p ≤ C (x + r • d) := hmin huS
+  have hvm : C p ≤ C (x + (-r) • d) := hmin hvS
+  have huf : f (x + r • d) ≤ f x := hmax (show x + r • d ∈ T from ⟨huS,by
+    change C _ = C p
+    linarith⟩)
+  have hvf : f (x + (-r) • d) ≤ f x := hmax (show x + (-r) • d ∈ T from ⟨hvS,by
+    change C _ = C p
+    linarith⟩)
+  have hn : ∃ i, d i ≠ 0 := by
+    by_contra! hh
+    exact hd (funext hh)
+  obtain ⟨i,hi⟩ := hn
+  have hill : f x + f x < f (x + r • d) + f (x + (-r) • d) := by
+    unfold f
+    rw [← sum_add_distrib, ← sum_add_distrib]
+    apply sum_lt_sum
+    · intro j _
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      nlinarith [sq_nonneg (r * d j)]
+    · refine ⟨i,mem_univ _,?_⟩
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      nlinarith [sq_pos_of_ne_zero (mul_ne_zero hr.ne' hi)]
+  exact (not_lt_of_ge (add_le_add huf hvf)) hill
+
+
+/-- Delete the fractional entries of an optimal representative. A bound on the
+reading of each individual item bounds the resulting complex error. -/
+theorem roundDown [DecidableEq ι] (A : (ι → ℝ) →ₗ[ℝ] ℂ)
+    (C : (ι → ℝ) →ₗ[ℝ] ℝ) (hc : Monotone C)
+    (w : ι → ℝ) (hw : w ∈ Set.Icc (0 : ι → ℝ) 1)
+    (δ : ℝ) (hδ : 0 ≤ δ) (ha : ∀ i, ‖A (Pi.single i 1)‖ ≤ δ) :
+    ∃ y : ι → ℝ, (∀ i, y i = 0 ∨ y i = 1) ∧ C y ≤ C w ∧ ‖A w - A y‖ ≤ 2 * δ := by
+  obtain ⟨x,hx,he,hsize,hmin⟩ := optimal A C w hw
+  let y : ι → ℝ := fun i => if x i = 1 then 1 else 0
+  have hy : y ≤ x := by
+    intro i
+    by_cases hi : x i = 1
+    · simp [y,hi]
+    · simpa [y,hi] using hx.1 i
+  refine ⟨y,fun i => by unfold y; split <;> simp, (hc hy).trans (hmin w hw rfl),?_⟩
+  have hxy : x - y = ∑ i ∈ fractional x, (x i) • (Pi.single i 1 : ι → ℝ) := by
+    ext j
+    have hl : 0 ≤ x j := hx.1 j
+    have hu : x j ≤ 1 := hx.2 j
+    by_cases hj : j ∈ fractional x
+    · have hh := (mem_filter.mp hj).2.2.ne
+      rw [Finset.sum_apply, Finset.sum_eq_single_of_mem j hj]
+      · simp [y,hh]
+      · intro i _ hne
+        simp [Pi.single_eq_of_ne hne.symm]
+    · rw [Finset.sum_apply, Finset.sum_eq_zero]
+      · have hz : x j = 0 ∨ x j = 1 := by
+          simp [fractional] at hj
+          by_cases h : 0 < x j
+          · exact Or.inr (le_antisymm hu (hj h))
+          · exact Or.inl (le_antisymm (le_of_not_gt h) hl)
+        rcases hz with hz | hz <;> simp [y,hz]
+      · intro i hi
+        have hne : j ≠ i := fun h => hj (h.symm ▸ hi)
+        simp [Pi.single_eq_of_ne hne]
+  rw [← he, ← map_sub, hxy, map_sum]
+  refine (norm_sum_le _ _).trans ?_
+  calc
+    _ ≤ ∑ _i ∈ fractional x, δ := by
+      apply sum_le_sum
+      intro i _
+      rw [map_smul, norm_smul, Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ x i from hx.1 i)]
+      exact (mul_le_of_le_one_left (norm_nonneg _) (show x i ≤ 1 from hx.2 i)).trans (ha i)
+    _ = ((fractional x).card : ℝ) * δ := by simp
+    _ ≤ 2 * δ := mul_le_mul_of_nonneg_right (by exact_mod_cast hsize) hδ
+
+#print axioms direction
+#print axioms step
+#print axioms optimal
+#print axioms roundDown
+end GrandRH.BoxRounding
+end
+
+noncomputable section
+namespace OrbTwo
+open GrandRH.JointPrice GrandRH.BoxRounding Finset
+open scoped Classical
+set_option maxHeartbeats 1100000
+def depth (N A : ℝ) := Real.sqrt N * Real.sqrt (1 + min N (Real.log A))
+def scale (N A b c : ℝ) := c^2/(b^2 * depth N A)
+def allowance (N A b c : ℝ) := A*c/(Real.sqrt N*b)
+
+theorem depth_pos {N A : ℝ} (hn : 0 < N) (ha : 1 ≤ A) : 0 < depth N A :=
+  mul_pos (Real.sqrt_pos.mpr hn)
+    (Real.sqrt_pos.mpr (by have := le_min hn.le (Real.log_nonneg ha); linarith))
+
+/-- Finite dual lower bound with the terminal tail included. The discarded
+    part is controlled by a weighted matching bill times a Lipschitz cost. -/
+theorem dual_price {N A b c ε W L D : ℝ} {d z : ℂ}
+    (hn : 0 < N) (ha : 1 ≤ A) (hb : 0 < b) (hc : c = ‖d‖) (he : 2*ε ≤ c)
+    (hmatch : W ≤ allowance N A b c) (hl : 0 ≤ L) (hpay : 4*A*L ≤ Real.sqrt N*b)
+    (herr : ‖d-z‖ ≤ ε) {s : ℕ → ℝ} (hs : StrictMono s)
+    (x : ℕ → ℝ) (v : ℕ → ℂ) (n : ℕ)
+    (htail : ‖z-∑ i ∈ range n, v i * (x i:ℂ)‖ ≤ W*L)
+    (hcost : dual s v n ≤ D*(b^2*depth N A)) :
+    scale N A b c ≤ 16*D*energy s x n := by
+  have hp : 0 < Real.sqrt N*b := by positivity
+  have cp : 0 ≤ c := hc.symm ▸ norm_nonneg _
+  have paid : W*L ≤ c/4 := by
+    refine (mul_le_mul_of_nonneg_right hmatch hl).trans ?_
+    rw [allowance,div_mul_eq_mul_div,div_le_div_iff₀ hp (by norm_num : (0:ℝ)<4)]
+    nlinarith only [mul_le_mul_of_nonneg_right hpay cp]
+  have H := cutoff hc.le cp herr htail (by linarith) (finite_dual hs x v n)
+  have ep : 0 ≤ energy s x n := by
+    rw [diag hs]
+    exact add_nonneg (sum_nonneg fun i _ => mul_nonneg (gap_pos hs i).le (sq_nonneg _)) (sq_nonneg _)
+  rw [scale,div_le_iff₀ (mul_pos (pow_pos hb _) (depth_pos hn ha))]
+  exact H.trans ((mul_le_mul_of_nonneg_left hcost (by positivity : 0 ≤ 16*energy s x n)).trans_eq
+    (by ring))
+
+variable {ι : Type} [Fintype ι]
+def applyBox (r : ι → ℂ) : (ι → ℝ) →ₗ[ℝ] ℂ where
+  toFun x := ∑ i, x i • r i
+  map_add' x y := by simp [add_smul,sum_add_distrib]
+  map_smul' a x := by simp [smul_sum,mul_smul]
+
+/-- Directional support for the transformed readings gives a genuine fractional
+    combination. No compactness assumption on a user-supplied feasible set. -/
+theorem fractional {d : ℂ} (r : ι → ℂ)
+    (support : ∀ f : StrongDual ℝ ℂ, f d ≤ ∑ i, max 0 (f (r i))) :
+    ∃ w ∈ Set.Icc (0:ι → ℝ) 1, applyBox r w = d := by
+  let B := Set.Icc (0:ι → ℝ) 1
+  have closed : IsClosed (applyBox r '' B) :=
+    (isCompact_Icc.image (applyBox r).continuous_of_finiteDimensional).isClosed
+  have conv : Convex ℝ (applyBox r '' B) := (convex_Icc _ _).linear_image _
+  change d ∈ applyBox r '' B
+  by_contra hn
+  obtain ⟨f,u,hu,hd⟩ := geometric_hahn_banach_closed_point conv closed hn
+  let w (i : ι) : ℝ := if 0 ≤ f (r i) then 1 else 0
+  have hw : w ∈ B := by constructor <;> intro i <;> simp [w] <;> split <;> norm_num
+  have he : f (applyBox r w) = ∑ i, max 0 (f (r i)) := by
+    change f (∑ i, w i • r i) = _
+    rw [map_sum]
+    refine sum_congr rfl fun i _ => ?_
+    rw [map_smul,smul_eq_mul]
+    by_cases h : 0 ≤ f (r i)
+    · simp [w,h]
+    · simp [w,h,max_eq_left (not_le.mp h).le]
+  exact (hu _ ⟨w,hw,rfl⟩).not_ge (hd.le.trans ((support f).trans_eq he.symm))
+
+/-- Stretch before separation, round in the original coordinates. -/
+theorem select (r : ι → ℂ) (L : ℂ ≃ₗ[ℝ] ℂ) (d : ℂ) (ε : ℝ) (he : 0 ≤ ε)
+    (small : ∀ i, ‖r i‖ ≤ ε/2)
+    (support : ∀ f : StrongDual ℝ ℂ, f (L d) ≤ ∑ i, max 0 (f (L (r i)))) :
+    ∃ J : Finset ι, ‖d-∑ i ∈ J, r i‖ ≤ ε := by
+  obtain ⟨w,hw,hit⟩ := fractional (fun i => L (r i)) support
+  have h : applyBox r w = d := by
+    apply L.injective
+    change L (∑ i, w i • r i) = _
+    rw [map_sum]; simp only [map_smul]; exact hit
+  have item (i : ι) : ‖applyBox r (Pi.single i 1)‖ ≤ ε/2 := by
+    change ‖∑ j : ι, ((Pi.single i 1 : ι → ℝ) j) • r j‖ ≤ ε/2
+    rw [sum_eq_single_of_mem i (mem_univ _)]
+    · simpa using small i
+    intro j _ hj; simp [Pi.single_eq_of_ne hj]
+  obtain ⟨y,hy,_,close⟩ := roundDown (applyBox r) 0 (fun _ _ _ => le_rfl) w hw
+    (ε/2) (by positivity) item
+  refine ⟨univ.filter fun i => y i = 1, ?_⟩
+  have e : applyBox r y = ∑ i ∈ univ.filter (fun i => y i = 1), r i := by
+    change ∑ i, y i • r i = _
+    rw [sum_filter]
+    refine sum_congr rfl fun i _ => ?_
+    rcases hy i with a|a <;> simp [a]
+  rw [h,e,show 2*(ε/2) = ε by ring] at close
+  exact close
+
+/-- Sufficient direction test using paired orientations. -/
+theorem support_pair (p m : ι → ℝ) (d : ℝ)
+    (h : d ≤ ∑ i, max (p i) (m i)) :
+    d ≤ ∑ i : ι ⊕ ι, max 0 (Sum.elim p m i) := by
+  rw [Fintype.sum_sum_type,← sum_add_distrib]
+  refine h.trans (sum_le_sum fun i _ => ?_)
+  exact max_le ((le_max_right _ _).trans (le_add_of_nonneg_right (le_max_left _ _)))
+    ((le_max_right _ _).trans (le_add_of_nonneg_left (le_max_left _ _)))
+
+#print axioms dual_price
+#print axioms fractional
+#print axioms select
+#print axioms support_pair
+end OrbTwo
+end
+
+namespace OrbFree
+theorem decay {h : ℝ} (hh : 0 < h) :
+    min 1 h / 2 ≤ 1 - Real.exp (-h) ∧ 1 - Real.exp (-h) ≤ min 1 h := by
+  constructor
+  · have h1 : Real.exp (-h) ≤ 1/(h+1) := by
+      rw [Real.exp_neg,← one_div]
+      exact one_div_le_one_div_of_le (by positivity) (Real.add_one_le_exp _)
+    have h2 : 1/(h+1) ≤ 1 - min 1 h / 2 := by
+      rw [div_le_iff₀ (by positivity : 0 < h+1)]
+      rcases le_total 1 h with a|a
+      · rw [min_eq_left a]; linarith
+      · rw [min_eq_right a]; nlinarith
+    linarith
+  · exact le_min (by linarith [Real.exp_pos (-h)]) (by linarith [Real.add_one_le_exp (-h)])
+
+end OrbFree
+
+noncomputable section
+namespace OrbTwo
+open GrandRH.JointPrice Finset
+set_option maxHeartbeats 1600000
+
+/-- Clipping both ends of the mesh bounds the total price of long gaps
+which touch the support. The unit extension pays for the two boundary jumps. -/
+def clip (a b x : ℝ) := max (a-1) (min (b+1) x)
+
+theorem clip_lower {a b x y : ℝ} (h : x ≤ y)
+    (touch : x ∈ Set.Icc a b ∨ y ∈ Set.Icc a b) :
+    min 1 (y-x) ≤ clip a b y - clip a b x := by
+  rcases touch with ⟨hx,hx'⟩|⟨hy,hy'⟩ <;>
+    unfold clip <;> simp only [max_def,min_def] <;> split_ifs <;> linarith
+
+theorem bound_edge {a b B : ℝ} {v : ℝ → ℂ} (hb : 0 ≤ B)
+    (size : ∀ x, ‖v x‖ ≤ 1)
+    (lip : ∀ x y, x ≤ y → ‖v x - v y‖ ≤ B*(y-x))
+    (support : ∀ x, v x ≠ 0 → x ∈ Set.Icc a b) {x y : ℝ} (h : x < y) :
+    ‖v x - (Real.exp (x-y):ℂ)*v y‖^2 / (1-Real.exp (x-y)^2) ≤
+      2*(3+B)^2 * (clip a b y - clip a b x) := by
+  have mono : clip a b x ≤ clip a b y := max_le_max le_rfl (min_le_min le_rfl h.le)
+  by_cases touch : x ∈ Set.Icc a b ∨ y ∈ Set.Icc a b
+  · let z := min 1 (y-x)
+    let r := Real.exp (x-y)
+    have zp : 0 < z := lt_min one_pos (sub_pos.mpr h)
+    have rp : 0 < r := Real.exp_pos _
+    have dec : z/2 ≤ 1-r ∧ 1-r ≤ z := by
+      simpa [z,r,neg_sub] using OrbFree.decay (sub_pos.mpr h)
+    have lo : z/2 ≤ 1-r^2 := by nlinarith [dec.1]
+    have dist : ‖v x - v y‖ ≤ (2+B)*z := by
+      unfold z
+      rcases le_total 1 (y-x) with e|e
+      · rw [min_eq_left e]
+        linarith [norm_sub_le (v x) (v y),size x,size y]
+      · rw [min_eq_right e]
+        exact (lip x y h.le).trans (mul_le_mul_of_nonneg_right (by linarith) (by linarith))
+    have bound : ‖v x - (r:ℂ) * v y‖ ≤ (3+B)*z := by
+      have eq : v y - (r:ℂ)*v y = ((1-r:ℝ):ℂ)*v y := by push_cast; ring
+      have G := norm_sub_le_norm_sub_add_norm_sub (v x) (v y) ((r:ℂ)*v y)
+      have rr : 0 ≤ 1-r := by linarith [dec.1]
+      rw [eq,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg rr] at G
+      linarith [dec.2,mul_le_of_le_one_right rr (size y)]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (clip_lower h.le touch) (by positivity))
+    rw [div_le_iff₀ (by change 0 < 1-r^2; linarith)]
+    exact (pow_le_pow_left₀ (norm_nonneg _) bound 2).trans
+      ((le_of_eq (by ring : ((3+B)*z)^2 = 2*(3+B)^2*z*(z/2))).trans
+        (mul_le_mul_of_nonneg_left lo (by positivity)))
+  · push Not at touch
+    have xz := not_ne_iff.mp (mt (support x) touch.1)
+    have yz := not_ne_iff.mp (mt (support y) touch.2)
+    simpa [xz,yz] using mul_nonneg (by positivity : 0 ≤ 2*(3+B)^2) (sub_nonneg.mpr mono)
+
+theorem local_dual {a b B : ℝ} {v : ℝ → ℂ} (hab : a ≤ b) (hb : 0 ≤ B)
+    (size : ∀ x, ‖v x‖ ≤ 1)
+    (lip : ∀ x y, x ≤ y → ‖v x - v y‖ ≤ B*(y-x))
+    (support : ∀ x, v x ≠ 0 → x ∈ Set.Icc a b)
+    {s : ℕ → ℝ} (hs : StrictMono s) (n : ℕ) :
+    dual s (v ∘ s) n ≤ 2*(3+B)^2 * (b-a+2) + 1 := by
+  rw [dual]
+  refine add_le_add ?_ ((pow_le_pow_left₀ (norm_nonneg _) (size (s n)) 2).trans_eq (one_pow _))
+  let f := clip a b ∘ s
+  have span : f n - f 0 ≤ b-a+2 := by
+    have hi : f n ≤ b+1 := max_le (by linarith) (min_le_left _ _)
+    have lo : a-1 ≤ f 0 := le_max_left _ _
+    linarith
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left span (by positivity))
+  rw [← sum_range_sub f n,mul_sum]
+  exact sum_le_sum fun i _ => bound_edge hb size lip support (hs (Nat.lt_succ_self i))
+
+theorem lower_window {N A b c ε W L R : ℝ} {d z : ℂ}
+    (hn : 0 < N) (ha : 1 ≤ A) (hb : 1/2 ≤ b) (hc : c = ‖d‖) (he : 2*ε ≤ c)
+    (hmatch : W ≤ allowance N A b c) (hl : 0 ≤ L) (hpay : 4*A*L ≤ Real.sqrt N*b)
+    (herr : ‖d-z‖ ≤ ε) {s : ℕ → ℝ} (hs : StrictMono s)
+    (x : ℕ → ℝ) (v : ℝ → ℂ) (n : ℕ)
+    (htail : ‖z-∑ i ∈ range n, v (s i) * (x i:ℂ)‖ ≤ W*L)
+    (hr : 1 ≤ R) (hrad : R ≤ 8*depth N A)
+    (size : ∀ y, ‖v y‖ ≤ 1)
+    (lip : ∀ y z, y ≤ z → ‖v y - v z‖ ≤ (4*b)*(z-y))
+    (support : ∀ y, v y ≠ 0 → y ∈ Set.Icc (N-2*R) (N+2*R)) :
+    scale N A b c ≤ 16*10000*energy s x n := by
+  have bp : 0 < b := by linarith
+  refine dual_price hn ha bp hc he hmatch hl hpay herr hs x (v ∘ s) n htail ?_
+  refine (local_dual (by linarith : N-2*R ≤ N+2*R) (by positivity) size lip support hs n).trans ?_
+  have a : (3+4*b)^2 ≤ 100*b^2 := by nlinarith
+  have g : N+2*R-(N-2*R)+2 ≤ 6*R := by linarith
+  have e := mul_le_mul a g (by linarith) (by positivity)
+  have f := mul_le_mul_of_nonneg_left hrad (sq_nonneg b)
+  have j := mul_le_mul_of_nonneg_left hr (sq_nonneg b)
+  nlinarith
+#print axioms bound_edge
+#print axioms local_dual
+#print axioms lower_window
+end OrbTwo
+end
+
+noncomputable section
+namespace OrbTwo
+open Finset
+open scoped Classical
+set_option maxHeartbeats 1200000
+
+/-- Real parts of continuous linear functionals price every direction. -/
+theorem disk {ι : Type} [Fintype ι] (r : ι → ℂ) (L : ℂ ≃ₗ[ℝ] ℂ) (d : ℂ)
+    (ε R : ℝ) (he : 0 ≤ ε) (hd : ‖L d‖ ≤ R)
+    (small : ∀ i, ‖r i‖ ≤ ε/2)
+    (directions : ∀ f : StrongDual ℝ ℂ, ‖f‖*R ≤ ∑ i, max 0 (f (L (r i)))) :
+    ∃ J : Finset ι, ‖d-∑ i ∈ J, r i‖ ≤ ε := by
+  refine select r L d ε he small fun f => ?_
+  exact (le_abs_self _).trans ((f.le_opNorm (L d)).trans
+    ((mul_le_mul_of_nonneg_left hd (norm_nonneg _)).trans (directions f)))
+
+def feasible (P : Finset ℕ) (read : ℕ → ℂ) (W : Finset ℕ → ℝ)
+    (d : ℂ) (N A b ε : ℝ) (J : Finset ℕ) :=
+  J ⊆ P ∧ ‖d-∑ j ∈ J, read j‖ ≤ ε ∧ W J ≤ allowance N A b ‖d‖
+
+/-- Select a single subset of the eligible indices, at the original weights.
+The analytic construction must supply the library and its all-subcollections
+bounds. The two-dimensional rounding never selects part of a triple. -/
+theorem upper_window {ι : Type} [Fintype ι]
+    (P : Finset ℕ) (read : ℕ → ℂ) (W E : Finset ℕ → ℝ) (d : ℂ)
+    {N A b ε δ D Y R : ℝ} (hn : 0 < N) (ha : 1 ≤ A) (hb : 0 < b)
+    (he : 0 ≤ ε) (hδ : 0 < δ) (hcharge : D*Y ≤ A)
+    (T : ι → Finset ℕ) (inside : ∀ i, T i ⊆ P)
+    (disjoint : Pairwise (fun i j => Disjoint (T i) (T j)))
+    (L : ℂ ≃ₗ[ℝ] ℂ) (hd : ‖L d‖ ≤ R)
+    (small : ∀ i, ‖∑ j ∈ T i, read j‖ ≤ ε/2)
+    (directions : ∀ f : StrongDual ℝ ℂ,
+      ‖f‖*R ≤ ∑ i, max 0 (f (L (∑ j ∈ T i, read j))))
+    (matching : ∀ S : Finset ι, W (S.biUnion T) ≤ D*‖d‖*Y/(Real.sqrt N*b))
+    (tail : ∀ S : Finset ι, E (S.biUnion T) ≤ D^2*‖d‖^2/(δ*depth N A*b^2)) :
+    ∃ J : Finset ℕ, feasible P read W d N A b ε J ∧
+      E J ≤ D^2/δ*scale N A b ‖d‖ := by
+  obtain ⟨S,hS⟩ := disk (fun i => ∑ j ∈ T i, read j) L d ε R he hd small directions
+  refine ⟨S.biUnion T,⟨?_,?_,?_⟩,?_⟩
+  · intro j hj
+    obtain ⟨i,_,hi⟩ := mem_biUnion.mp hj
+    exact inside i hi
+  · rw [sum_biUnion (fun i _ j _ hij => disjoint hij)]; exact hS
+  · refine (matching S).trans (div_le_div_of_nonneg_right ?_ (by positivity))
+    exact (le_of_eq (by ring : D*‖d‖*Y = D*Y*‖d‖)).trans
+      (mul_le_mul_of_nonneg_right hcharge (norm_nonneg _))
+  · refine (tail S).trans_eq ?_
+    have dp := depth_pos hn ha
+    unfold scale
+    field_simp
+    <;> ring
+
+/-- A minimizing subset exists whenever the support argument supplies any
+feasible subset. This result is intentionally about the nonempty case. -/
+theorem best {P : Finset ℕ} {read : ℕ → ℂ} {W : Finset ℕ → ℝ} {d : ℂ} {N A b ε : ℝ}
+    (E : Finset ℕ → ℝ) {L H : ℝ}
+    (lower : ∀ J, feasible P read W d N A b ε J → L ≤ E J)
+    (upper : ∃ J, feasible P read W d N A b ε J ∧ E J ≤ H) :
+    ∃ J, feasible P read W d N A b ε J ∧ L ≤ E J ∧ E J ≤ H ∧
+      ∀ K, feasible P read W d N A b ε K → E J ≤ E K := by
+  let S := P.powerset.filter (feasible P read W d N A b ε)
+  have mem (J : Finset ℕ) (h : feasible P read W d N A b ε J) : J ∈ S :=
+    mem_filter.mpr ⟨mem_powerset.mpr h.1,h⟩
+  obtain ⟨K,hK,hH⟩ := upper
+  obtain ⟨J,hJ,hmin⟩ := exists_min_image S E ⟨K,mem K hK⟩
+  have hj := (mem_filter.mp hJ).2
+  exact ⟨J,hj,lower J hj,(hmin K (mem K hK)).trans hH,fun I hI => hmin I (mem I hI)⟩
+
+#print axioms disk
+#print axioms upper_window
+#print axioms best
+end OrbTwo
+end

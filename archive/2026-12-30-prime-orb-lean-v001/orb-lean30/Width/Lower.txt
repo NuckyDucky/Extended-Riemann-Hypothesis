@@ -1,0 +1,70 @@
+
+theorem Fnonneg (int : s.Interval) (base : s.Baseline) : 0 ≤ s.F := by
+  obtain ⟨E,H,t,g,_⟩ := base
+  exact s.attain int ⟨E,H,g,fun h _ => s.price_nonneg E h⟩
+
+theorem admits {r T : ℝ} (p : 0 < T) (h : r ≤ s.U+log T-log 4) :
+    4*s.c*s.Z*exp r ≤ T := by
+  have c := s.cp
+  have z := s.zp
+  have h' := Real.exp_le_exp.mpr h
+  rw [Real.exp_sub,Real.exp_add,U,Real.exp_log (by positivity),
+    Real.exp_log p,Real.exp_log (by norm_num : (0:ℝ) < 4)] at h'
+  field_simp at h'
+  linarith
+
+theorem clip_shift {r ξ : ℝ} (h : 0 ≤ ξ) : s.P r ≤ s.P (r-ξ) + ξ := by
+  unfold P
+  rw [min_add_add_right.symm,max_add_add_right.symm,sub_add_cancel]
+  exact min_le_min (by linarith) (max_le_max h le_rfl)
+
+theorem lower_even (int : s.Interval) (base : s.Baseline) (ev : s.EvenShells) :
+    s.P s.U/s.D - ((2*s.W+log 4)/s.D + s.ε) ≤ s.F := by
+  obtain ⟨a,an,h,r⟩ := discretize s.n (by linarith [s.wp] : 0 < 2*s.W) (s.U-log 4)
+  rw [show (s.n:ℝ)*(2*s.W) = 2*s.B by rw [s.grid]; ring] at r
+  have c := s.clip_shift (r:=s.U) (Real.log_nonneg (by norm_num : (1:ℝ) ≤ 4))
+  have k : s.P s.U ≤ 2*(a:ℝ)*s.W+(2*s.W+log 4) := by unfold P at *; linarith
+  have l : 2*(a:ℝ)*s.W/s.D - s.ε ≤ s.F := by
+    by_cases e : a = 0
+    · simp only [e,Nat.cast_zero,mul_zero,zero_mul,zero_div]
+      linarith [s.Fnonneg int base,s.ep]
+    have f := s.admits one_pos (r:=2*(a:ℝ)*s.W) (by rw [Real.log_one]; linarith [h.resolve_left e])
+    have w := s.wp
+    have g := ev a (by omega) an
+    push_cast at g
+    have m := s.retained int (by positivity : 0 ≤ 2*(a:ℝ)*s.W)
+      (by rw [s.grid]; gcongr) (g f)
+    simpa using m
+  have d := div_le_div_of_nonneg_right k s.dpos.le
+  rw [add_div] at d
+  linarith
+
+def AllShells (L : ℝ) := ∀ l : ℕ, 2 ≤ l → l ≤ 2*s.n →
+  4*s.c*s.Z*exp ((l:ℝ)*s.W) ≤ s.B → s.Retain ((l:ℝ)*s.W) L
+
+theorem lower_all (int : s.Interval) (base : s.Baseline) {L : ℝ} (lp : 0 ≤ L)
+    (all : s.AllShells L) :
+    s.P (s.U+log s.B)/s.D - ((2*s.W+log 4)/s.D + s.ε + L) ≤ s.F := by
+  let z := s.U+log s.B
+  obtain ⟨a,an,h,r⟩ := discretize (2*s.n) s.wp (z-log 4)
+  rw [show ((2*s.n:ℕ):ℝ)*s.W = 2*s.B by push_cast; rw [s.grid]; ring] at r
+  have c := s.clip_shift (r:=z) (Real.log_nonneg (by norm_num : (1:ℝ) ≤ 4))
+  have k : s.P z ≤ (a:ℝ)*s.W+s.W+log 4 := by unfold P at c ⊢; linarith
+  by_cases a2 : 2 ≤ a
+  · have f := s.admits s.bpos (h.resolve_left (by omega))
+    have w := s.wp
+    have m := s.retained int (by positivity : 0 ≤ (a:ℝ)*s.W)
+      (by rw [s.grid,← mul_assoc]; exact mul_le_mul_of_nonneg_right
+        (by exact_mod_cast an) w.le) (all a a2 an f)
+    have d := div_le_div_of_nonneg_right (show s.P z ≤ a*s.W+(2*s.W+log 4) by linarith) s.dpos.le
+    rw [add_div] at d
+    change s.P z/s.D - _ ≤ _
+    linarith
+  · have b := mul_le_of_le_one_left s.wp.le (show (a:ℝ) ≤ 1 by exact_mod_cast (by omega : a ≤ 1))
+    have d := div_le_div_of_nonneg_right (show s.P z ≤ 2*s.W+log 4 by linarith) s.dpos.le
+    change s.P z/s.D - _ ≤ _
+    linarith [s.Fnonneg int base,s.ep]
+
+#print axioms admits
+#print axioms lower_even
+#print axioms lower_all

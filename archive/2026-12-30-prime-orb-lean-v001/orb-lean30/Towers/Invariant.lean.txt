@@ -1,0 +1,161 @@
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+
+namespace OrbTowers30.Invariant
+open Complex Filter Jets ComplexFold
+open scoped Topology
+noncomputable section
+
+def root (z : ℂ) := z ^ (1/2:ℂ)
+lemma root_sq (z : ℂ) : root z ^ 2=z := by
+  unfold root
+  rw [← Complex.cpow_mul_nat]
+  norm_num
+
+lemma descend (f : ℂ → ℂ) (a : AnalyticAt ℂ f 0) (e : ∀ z, f (-z)=f z) :
+    ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧ ∀ z, g (z^2)=f z := by
+  let g := f ∘ root
+  have hg (z : ℂ) : g (z^2)=f z := by
+    unfold g
+    simp only [Function.comp_apply]
+    rcases eq_or_eq_neg_of_sq_eq_sq _ _ (root_sq (z^2)) with h|h
+    · rw [h]
+    · rw [h,e]
+  have r0 : root 0=0 := by
+    by_contra hn
+    exact pow_ne_zero 2 hn (root_sq 0)
+  have rc : ContinuousAt root 0 := Complex.continuousAt_cpow_const_of_re_pos
+    (Or.inl (by simp)) (by norm_num)
+  have tr : Tendsto root (𝓝 0) (𝓝 0) := by simpa [r0] using rc.tendsto
+  have cg : ContinuousAt g 0 := (show ContinuousAt f (root 0) by rw [r0]; exact a.continuousAt).comp rc
+  refine ⟨g,Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt ?_ cg,hg⟩
+  filter_upwards [eventually_nhdsWithin_of_eventually_nhds (tr.eventually a.eventually_analyticAt),
+    self_mem_nhdsWithin] with z az hz
+  have hn : root z≠0 := by
+    intro h
+    apply (show z≠0 from hz)
+    rw [← root_sq z,h]; norm_num
+  have af : AnalyticAt ℂ (fun x : ℂ => x^2) (root z) := analyticAt_id.pow 2
+  have df : deriv (fun x : ℂ => x^2) (root z) ≠ 0 := by
+    rw [((hasDerivAt_id' (root z)).fun_pow 2).deriv]
+    simp [hn]
+  have ah : AnalyticAt ℂ (g ∘ fun x : ℂ => x^2) (root z) := by
+    rw [show (g ∘ fun x : ℂ => x^2) = f from funext hg]
+    exact az
+  have aa := (analyticAt_comp_iff_of_deriv_ne_zero af df).mp ah
+  rw [root_sq] at aa
+  exact aa.differentiableAt
+
+def branchUnit (c : ℂ) (D G : ℂ → ℂ) (z : ℂ) := D (G (2*(argumentScale c*z)))
+
+def b (c : ℂ) (G : ℂ → ℂ) (t : ℂ) :=
+  (lambda c G t)⁻¹ + (lambda c G (-t))⁻¹
+
+theorem remove_pole {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G) :
+    ∃ B : ℂ → ℂ, AnalyticAt ℂ B 0 ∧ B 0=deriv D 0/c ∧ ∀ᶠ t in 𝓝 0, t≠0 → B (t^2)=b c G t := by
+  let U := branchUnit c D G
+  let r := argumentScale c
+  let k := 4*c*r
+  have mr : r ≠ 0 := inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) h.cne)
+  have hk : k ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) h.cne) mr
+  have am : AnalyticAt ℂ (fun t => 2*(r*t)) 0 :=
+    analyticAt_const.mul (analyticAt_const.mul analyticAt_id)
+  have tm : Tendsto (fun t => 2*(r*t)) (𝓝 0) (𝓝 0) := by simpa using am.continuousAt.tendsto
+  have ag : AnalyticAt ℂ (D ∘ G) 0 :=
+    (show AnalyticAt ℂ D (G 0) by rw [h.g0]; exact h.ad).comp h.ag
+  have au : AnalyticAt ℂ U 0 :=
+    (show AnalyticAt ℂ (D ∘ G) (2*(r*0)) by simpa using ag).comp (f:=fun t : ℂ => 2*(r*t)) am
+  let Q := dslope U 0
+  have aq : AnalyticAt ℂ Q 0 := au.dslope 0
+  have an : AnalyticAt ℂ (fun t => Q (-t)) 0 :=
+    (show AnalyticAt ℂ Q (-0) by simpa using aq).comp analyticAt_id.neg
+  let F := fun t => (Q t + Q (-t))/k
+  have af : AnalyticAt ℂ F 0 := (aq.add an).div analyticAt_const hk
+  obtain ⟨B,ab,eb⟩ := descend F af (fun t => by unfold F; rw [neg_neg,add_comm])
+  have he : ∀ᶠ t in 𝓝 0, t≠0 → (lambda c G t)⁻¹=U t/(k*t) := by
+    filter_upwards [log_coordinate c G h.ag h.g0,tm.eventually h.right] with t l g ht
+    have el : lambda c G t * U t = k*t := by
+      rw [l]
+      change 2*c*G (2*(r*t))*D (G (2*(r*t))) = 4*c*r*t
+      rw [mul_assoc _ (G _) _,g.1]; ring
+    rw [eq_div_iff (mul_ne_zero hk ht),← el,inv_mul_cancel_left₀]
+    intro hz
+    rw [hz,zero_mul] at el
+    exact mul_ne_zero hk ht el.symm
+  have tn : Tendsto (fun t : ℂ => -t) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_neg.continuousAt (x:=(0:ℂ))).tendsto
+  have dg : deriv G 0=1 := by
+    have jd : HasDerivAt (fun t => G t*D (G t)) 1 0 :=
+      (hasDerivAt_id' (0:ℂ)).congr_of_eventuallyEq (h.right.mono fun _ e => e.1)
+    have hd : AnalyticAt ℂ D (G 0) := by rw [h.g0]; exact h.ad
+    have je := (h.ag.differentiableAt.hasDerivAt.mul
+      (hd.differentiableAt.hasDerivAt.comp (0:ℂ) h.ag.differentiableAt.hasDerivAt)).unique jd
+    simpa [h.g0,h.d0] using je
+  have dU : deriv U 0=deriv D 0*(2*r) := by
+    have de : HasDerivAt G 1 (2*(r*0)) := by
+      rw [mul_zero,mul_zero,← dg]
+      exact h.ag.differentiableAt.hasDerivAt
+    have dd : HasDerivAt D (deriv D 0) (G (2*(r*0))) := by
+      rw [mul_zero,mul_zero,h.g0]
+      exact h.ad.differentiableAt.hasDerivAt
+    have dx := ((hasDerivAt_id' (0:ℂ)).const_mul r).const_mul (2:ℂ)
+    have du : HasDerivAt U (deriv D 0 * (1*(2*(r*1)))) 0 :=
+      dd.comp (0:ℂ) (de.comp (0:ℂ) dx)
+    simpa using du.deriv
+  refine ⟨B,ab,?_,?_⟩
+  · have ej := eb 0
+    rw [show (0:ℂ)^2=0 by norm_num] at ej
+    rw [ej]
+    unfold F Q k
+    rw [neg_zero,dslope_same,dU]
+    field_simp [h.cne]
+    <;> ring
+  filter_upwards [he,tn.eventually he] with t hp hn ht
+  rw [eb,b,hp ht,hn (neg_ne_zero.mpr ht)]
+  have eq (x : ℂ) : x*Q x=U x-U 0 := by simpa [Q,smul_eq_mul] using sub_smul_dslope U 0 x
+  unfold F
+  field_simp
+  linear_combination eq t - eq (-t)
+
+/-- The two analytic invariants are functions of t² and the second one
+descends through the first. The scaling κ converts t² to Δ. -/
+theorem invariants {a c : ℂ} {T D G : ℂ → ℂ} (h : Germ a c T D G) (κ : ℂ) :
+    ∃ E B : ℂ → ℂ, AnalyticAt ℂ E 0 ∧ E 0=0 ∧ deriv E 0=1 ∧
+      deriv (fun Δ => E (κ*Δ)) 0=κ ∧ AnalyticAt ℂ B 0 ∧ B 0=deriv D 0/c ∧
+      ∀ᶠ t in 𝓝 0, t≠0 → E (t^2)=invE c G t ∧ B (invE c G t)=b c G t := by
+  obtain ⟨_,_,ar,r0,er⟩ := canonical h
+  have even (z : ℂ) : normalizedRoot c D G (-z)=normalizedRoot c D G z := by
+    unfold normalizedRoot regularClock clock
+    rw [mul_neg,neg_neg,add_comm]
+  obtain ⟨R,aR,eR⟩ := descend _ ar even
+  have hR : R 0=1 := by simpa [r0] using eR 0
+  let E := fun z => z*R z^2
+  have aE : AnalyticAt ℂ E 0 := analyticAt_id.mul (aR.pow 2)
+  have e0 : E 0=0 := by simp [E]
+  have de : deriv E 0=1 := by
+    have he : HasDerivAt E (1 * R 0^2 + 0 * deriv (fun z => R z^2) 0) 0 :=
+      (hasDerivAt_id' (0:ℂ)).mul
+        (show AnalyticAt ℂ (fun z => R z^2) 0 from aR.pow 2).differentiableAt.hasDerivAt
+    simpa [hR] using he.deriv
+  have dk : deriv (fun Δ => E (κ*Δ)) 0=κ := by
+    have hd : HasDerivAt E 1 (κ*0) := by
+      rw [mul_zero,← de]
+      exact aE.differentiableAt.hasDerivAt
+    simpa [Function.comp_def] using (hd.comp (0:ℂ) ((hasDerivAt_id' (0:ℂ)).const_mul κ)).deriv
+  obtain ⟨U,au,u0,ue,_⟩ := inverse_at aE e0 (by rw [de]; exact one_ne_zero)
+  obtain ⟨F,af,f0,ef⟩ := remove_pole h
+  have ts : Tendsto (fun t : ℂ => t^2) (𝓝 0) (𝓝 0) := by
+    simpa using (show AnalyticAt ℂ (fun t : ℂ => t^2) 0 from analyticAt_id.pow 2).continuousAt.tendsto
+  refine ⟨E,F ∘ U,aE,e0,de,dk,(show AnalyticAt ℂ F (U 0) by rwa [u0]).comp au,by rw [Function.comp_apply,u0,f0],?_⟩
+  filter_upwards [er,ef,ts.eventually ue] with t et ft ut ht
+  have ev : E (t^2)=invE c G t := by
+    unfold E
+    rw [eR,← mul_pow,(et ht).1]
+  exact ⟨ev,by rw [Function.comp_apply,← ev,ut,ft ht]⟩
+
+#print axioms descend
+#print axioms remove_pole
+#print axioms invariants
+end
+end OrbTowers30.Invariant
+
