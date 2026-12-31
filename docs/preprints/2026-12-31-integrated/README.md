@@ -2,11 +2,17 @@
 
 *Demystifying OpenAI's Tensor Pricing and Further Investigations in Complex and Quaternionic Analysis*
 
-Nick Scott · 31 December 2026 · Working edition
+Nick Scott · 31 December 2026 · 292 pages
 
 [Paper](ThePrimeOrb.pdf) · [Complete archive](ThePrimeOrb-Complete.zip) · [LaTeX](ThePrimeOrb-Source.zip) · [Main source](source/ThePrimeOrb.tex) · [Abstract and disclosure](Submission.txt) · [Checksums](SHA256SUMS)
 
 I give one continuous argument in nine parts, with 132 numbered sections, three appendices and one bibliography. The [30 December edition](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/37339006c5313a5409f67c9778902947df572698/docs/preprints/2026-12-30-integrated) remains available. All 786 earlier labels retain their numbering. The [comparison](verification/Earlier.tsv) gives both sets of pages.
+
+## The growing cylinder
+
+[Figure 9 and the two recovery theorems](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/docs/GrowingCylinder.md) · [Circle means](source/Growing.tex) · [Erased-root recovery](source/Recovery.tex) · [Blind trials](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/blob/main/archive/2026-12-31-prime-orb-v001/ellipse-research31/review-session/growing/reverse-test/Report.md)
+
+The complete download includes the illustrated account in `docs/GrowingCylinder.md`.
 
 ## Additions
 
@@ -32,8 +38,8 @@ After extracting the complete archive, use a short local path on Windows. The fo
 
 ```sh
 python -B Check.py
-python -B archive/2026-12-30-prime-orb-lean/Check.py
-python -B archive/2026-12-31-prime-orb/Check.py
+python -B archive/2026-12-30-prime-orb-lean-v001/Check.py
+python -B archive/2026-12-31-prime-orb-v001/Check.py
 ```
 
 From a repository checkout run the first command in this directory and the two archive commands from the repository root. The complete download also includes the prior verification package under `docs/preprints/2026-12-30-integrated/`. Its internal paths and checkers belong to the previous edition.
@@ -48,4 +54,4 @@ python -B CheckPages.py --rebuild
 
 The last command uses pdfLaTeX to typeset the source ZIP in a fresh directory and compares all rendered pages, labels, bookmarks and links. Use `--portable` in place of `--rebuild` to allow differences in the local TeX distribution. To typeset by hand, extract the source ZIP and run `pdflatex -no-shell-escape -halt-on-error ThePrimeOrb.tex` until references stabilize.
 
-The document checks verify file identity, cross-references and rendering. The [December 30 proof files](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/37339006c5313a5409f67c9778902947df572698/archive/2026-12-30-prime-orb-lean) and [December 31 research archive](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/37339006c5313a5409f67c9778902947df572698/archive/2026-12-31-prime-orb) document the scope of Lean checking, dependency audits and numerical tests. The paper links to the individual statements and computations.
+The document checks verify file identity, cross-references and rendering. The [December 30 proof files](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/main/archive/2026-12-30-prime-orb-lean-v001) and [December 31 research archive](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/main/archive/2026-12-31-prime-orb-v001) document the scope of Lean checking, dependency audits and numerical tests. The paper links to the individual statements and computations.

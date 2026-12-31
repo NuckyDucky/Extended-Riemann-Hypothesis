@@ -1,14 +1,36 @@
 # Extended Riemann Hypothesis
 
-## The Prime Orb
+## Studies in Arithmetic Tensor Prices, Frobenius Distributions and Complex Power Towers
 
-**Tensor prices, prime cylinders and complex power towers** · Nick Scott · 30 December 2026
+*Demystifying OpenAI's Tensor Pricing and Further Investigations in Complex and Quaternionic Analysis*
 
-[Read the paper](docs/preprints/2026-12-30-integrated/ThePrimeOrb.pdf) · [Reproduce the results](docs/preprints/2026-12-30-integrated/README.md) · [Download the complete archive](docs/preprints/2026-12-30-integrated/ThePrimeOrb-Complete.zip) · [pdfLaTeX sources](docs/preprints/2026-12-30-integrated/ThePrimeOrb-Source.zip) · [Lean proof files](verification/orb-turn-free/README.md)
+Nick Scott · 31 December 2026 · 292 pages
 
-I begin with the primes 5, 13 and 59. I use their Frobenius permutations to compare the signed cylinder and the turn sum. This 272-page edition incorporates the eight manuscripts into one argument. The [concordance](docs/preprints/2026-12-30-integrated/README.md#source-concordance) gives the new locations. The [earlier edition](docs/preprints/2026-12-30/README.md) and its verification files remain available.
+**[Read the paper](docs/preprints/2026-12-31-integrated/ThePrimeOrb.pdf)** · [Complete download](docs/preprints/2026-12-31-integrated/ThePrimeOrb-Complete.zip) · [LaTeX source](docs/preprints/2026-12-31-integrated/ThePrimeOrb-Source.zip) · [Verification guide](docs/preprints/2026-12-31-integrated/README.md) · [Abstract and disclosure](docs/preprints/2026-12-31-integrated/Submission.txt)
 
-From the repository root, run `python -B docs/preprints/2026-12-30-integrated/Check.py` with Python 3.11 or later. The command checks the archives, source concordance and saved Lean evidence, then runs eight comparisons and 17 core calculations. The [verification guide](docs/preprints/2026-12-30-integrated/README.md) gives the full calculations, historical comparisons, typesetting checks and commands for a fresh Lean build.
+I begin with the primes 5, 13 and 59. I compare the Frobenius classes read from the signed cylinder, the two volumes and the turn sum. In Part IX I recover the upper quadrant roots of $\cos^2 z=z^2$ from one increasing sequence of circles.
+
+The [concordance](docs/preprints/2026-12-31-integrated/verification/Coverage.tsv) locates the eight original manuscripts. The [previous edition](docs/preprints/2026-12-30-integrated/README.md) and its [earlier sources](docs/preprints/2026-12-30/README.md) remain available.
+
+## The growing cylinder
+
+[![Figure 9. The circle expands from radius 2/5 to 1/2. The new annulus contains only the second pole.](docs/GrowingCylinder.png)](docs/GrowingCylinder.md)
+
+Increasing the radius from $2/5$ to $1/2$ adds just one pole. The first pole contributes to both cumulative sums. Subtracting the two circle means and taking the inverse square gives the second root. In Theorem 128.2 I use two surviving poles to determine an unknown nonconstant affine filter and recover a root it erased.
+
+**[Growing cylinder and erased-root recovery](docs/GrowingCylinder.md)** · [Lean proof](archive/2026-12-31-prime-orb-v001/ellipse-research31/review-session/growing/join/Join31.lean#L71) · [Missing-root theorem](archive/2026-12-31-prime-orb-v001/ellipse-research31/review-session/growing/lost/Lost31.lean#L72) · [Blind experiment](archive/2026-12-31-prime-orb-v001/ellipse-research31/review-session/growing/reverse-test/Report.md)
+
+## Verification
+
+Run these commands from the repository root with Python 3.11 or later.
+
+```sh
+python -B docs/preprints/2026-12-31-integrated/Check.py
+python -B archive/2026-12-30-prime-orb-lean-v001/Check.py
+python -B archive/2026-12-31-prime-orb-v001/Check.py
+```
+
+The first command checks the paper, concordances and download. The other two check saved proof records and numerical evidence. See the [Lean source index](archive/2026-12-31-prime-orb-v001/ellipse-research31/index/README.md), the [earlier calculations](docs/preprints/2026-12-30-integrated/README.md) and the [turn proofs](verification/orb-turn-free/README.md) for the individual results.
 
 ## The prime cylinder
 

@@ -1,6 +1,6 @@
 # Prime Orb research, 31 December 2026
 
-I recover an erased upper root from two surviving roots and determine the first cancellation of the full ordered quaternion sum. The [manuscript continuation](Continuation.md) gives the argument, the finite comparison and the hypotheses connecting the calculations. It follows the [continuous paper](../../docs/preprints/2026-12-30/README.md) and the [30 December Lean checkpoint](../2026-12-30-prime-orb-lean/README.md). The published edition remains unchanged.
+I recover an erased upper root from two surviving roots and determine the first cancellation of the full ordered quaternion sum. The [manuscript continuation](Continuation.md) gives the argument, the finite comparison and the hypotheses connecting the calculations. It follows the [continuous paper](../../docs/preprints/2026-12-30-integrated/README.md) and the [30 December Lean checkpoint](../2026-12-30-prime-orb-lean-v001/README.md). I incorporated these results in the [292-page paper](../../docs/preprints/2026-12-31-integrated/ThePrimeOrb.pdf). The [growing cylinder](../../docs/GrowingCylinder.md) leads to the proof and both numerical controls.
 
 ## Resume here
 
@@ -30,3 +30,7 @@ python -B hex-quat31/incidence/links/Single31.py
 For the [blind experiment](ellipse-research31/review-session/growing/reverse-test/Report.md), run the two Cases.py passes and Score.py in a disposable copy because those scripts regenerate JSON. Existing local paths in evidence describe the original machine. The six research folders are siblings under the original work directory. Reuse the pinned local library for builds. Preserve the original logs.
 
 [Evidence.json](Evidence.json) links Lean sources to content-addressed receipts. [ReferenceHashes.json](ReferenceHashes.json) identifies third-party input copies by hash. See [the upstream source pin](ellipse-research31/openai/LeanPaths.md) for the original project. The snapshot excludes third-party papers and extracts, vendored reference copies, local leases, queue records, backup logs, caches and compiler binaries.
+
+## Source revision
+
+Nick Scott · [37339006c5](https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/37339006c5313a5409f67c9778902947df572698/archive/2026-12-31-prime-orb). The versioned deposit preserves all proof files, data, scripts and receipts byte for byte. I updated this page and its checksum for the repository links and added the snapshot manifest.
