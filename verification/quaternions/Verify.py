@@ -82,7 +82,15 @@ def sources(args):
     print("SOURCE PLAN", len(order), dict(Counter(groups.values())), flush=True)
     print(sum(n.startswith("OAI.") for n in order), "OAI modules. No OAI tensor or price modules.")
     print("SOURCE LEDGER", r.digest((HERE / "Sources.tsv").read_bytes()))
-    return [(n, data[n], groups[n]) for n in order], names
+    # Ledger groups record how the bytes are reconstructed. Compile all dependencies
+    # in the same fresh tree and with the Lean 4.37 port flags (-DmaxHeartbeats=3600000
+    # and -DmaxRecDepth=4096). The manuscript remains a downstream standalone check.
+    layout = {n: "comparison" if n == "PaperComplete" else "shared" for n in order}
+    check_roots(layout)
+    check(not any("PaperComplete" in ds for ds in graph.values()), "Unexpected manuscript caller")
+    check(order[-1] == "PaperComplete", "Wrong replay root")
+    print("BUILD PLAN", dict(Counter(layout.values())), flush=True)
+    return [(n, data[n], layout[n]) for n in order], names
 
 
 def reports(logs, queries):
