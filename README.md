@@ -12,6 +12,12 @@ I begin with the primes 5, 13 and 59. I compare the Frobenius classes read from 
 
 The [concordance](docs/preprints/2026-12-31-integrated/verification/Coverage.tsv) locates the eight original manuscripts. The [previous edition](docs/preprints/2026-12-30-integrated/README.md) and its [earlier sources](docs/preprints/2026-12-30/README.md) remain available.
 
+## On HyperComplex Applications of Quaternions
+
+Nick Scott · 1 January 2027 · 15 pages
+
+[Read the paper](docs/preprints/2027-01-01-quaternions/Quaternions.pdf) · [Source archive](docs/preprints/2027-01-01-quaternions/Quaternions-source.zip) · [Lean proofs and verification](verification/quaternions/README.md)
+
 ## The growing cylinder
 
 [![Figure 9. The circle expands from radius 2/5 to 1/2. The new annulus contains only the second pole.](docs/GrowingCylinder.png)](docs/GrowingCylinder.md)

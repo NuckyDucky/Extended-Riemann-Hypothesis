@@ -1,0 +1,771 @@
+\documentclass[12pt,letterpaper,twoside]{article}
+\usepackage[letterpaper,textwidth=462pt,textheight=662pt,headheight=25pt,headsep=13pt,footskip=28pt,centering]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,microtype,xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{152E3E}
+\definecolor{sea}{HTML}{00645D}
+\definecolor{slate}{HTML}{455E6C}
+\definecolor{hair}{HTML}{B1C2C9}
+\usepackage[unicode,colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,bookmarksnumbered,
+pdftitle={On HyperComplex Applications of Quaternions},pdfauthor={Nick Scott},
+pdfsubject={Plane maps, ordered products and signed prime sums}]{hyperref}
+\input{glyphtounicode}\pdfgentounicode=1
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[LO,RE]{\small\color{slate}\scshape On HyperComplex Applications of Quaternions}
+\fancyhead[RO,LE]{\small\color{slate}\scshape Nick Scott}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height\headrulewidth\hfill}}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.5pt}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.4em,nosep,topsep=4pt}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\clubpenalty=8000 \widowpenalty=8000
+\newtheoremstyle{direct}{7pt}{6pt}{\normalfont}{}{\bfseries\color{ink}}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{direct}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathcal P}\newcommand{\MM}{\mathcal M}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\sect}[1]{\clearpage\section{#1}\noindent\ignorespaces}
+\newcommand{\step}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace\ignorespaces}
+\newcommand{\sref}[1]{Section~\ref{#1}}
+\newcommand{\keyeq}[1]{\begin{equation}\color{sea}#1\end{equation}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.6ex}{1.35ex}{\large\bfseries\color{ink}\raggedright}}
+\makeatother
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7.5pt plus 1.5pt minus 2pt}
+\setlength{\belowdisplayskip}{7.5pt plus 1.5pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{plain}
+
+
+\pdfbookmark[0]{On HyperComplex Applications of Quaternions}{title}
+\begin{center}
+{\fontsize{21}{26}\selectfont\bfseries On HyperComplex Applications of Quaternions\par}
+\vspace{9pt}
+{\large Nick Scott\par}
+\vspace{4pt}
+{\small\color{slate}1 January 2027\par}
+\end{center}
+\begin{abstract}
+I represent the real linear map $z\mapsto Uz+V\bar z$ by a
+quaternion acting on a plane in the imaginary quaternions. I compute
+the component perpendicular to the plane and use it to invert the
+construction when the map has rank one. For an ordered product
+of such maps I recover the product from the constant Fourier
+coefficient of a product of unitary matrices. I apply the plane
+representation to the splitting types of $X^3-X-1$ and compute the
+least squared norm for every interval of primes simultaneously.
+I then express the square of the trace sum by counting representations
+of products of two primes.
+\end{abstract}
+\section{The two modes of the cylinder}
+\noindent
+At each height $y$ let a finite collection of plane maps have
+coefficients $(u_r,v_r)$ and real weights $g_r(y)$. Put
+$U_y=\sum_r g_r(y)u_r$ and $V_y=\sum_r g_r(y)v_r$.
+I take two readings of the cylinder at height $y$, one at angle
+zero and one a quarter turn later. Write
+\[
+ C_y(\phi)=U_y\e^{i\phi}+V_y\e^{-i\phi},\qquad
+ C=C_y(0),\quad F=C_y(\pi/2).
+\]
+The two readings determine both coefficients, since
+\[
+ C=U_y+V_y,\quad F=i(U_y-V_y),\qquad
+ U_y=(C-iF)/2,\quad V_y=(C+iF)/2 .
+\]
+In particular,
+\keyeq{|C|^2+|F|^2=2(|U_y|^2+|V_y|^2).}
+I can add the contributions of all the primes before taking either
+reading. The mixed term between $U_y$ and $V_y$ cancels. The terms
+between different primes in $|U_y|^2$ and $|V_y|^2$ remain.
+
+For fixed $y$ extend the two modes to the real linear map
+$L(z)=Uz+V\bar z$ on $\mathbb C$. Its columns are $C$ and $F$.
+If $U=V=1/2$ the second column is zero. How can an invertible
+quaternion action give this map? I shall compute the third real
+coordinate of the image. This coordinate gives an inverse even
+in the example in which an entire column has disappeared.
+
+\sect{Composition on the plane}
+There are two ways to multiply the four real coordinates of a
+pair $(U,V)$ in this calculation. Write $H(U,V)=U+Vj$ with
+$ji=-ij$. Direct multiplication gives
+\[
+\begin{aligned}
+ L_{U,V}L_{A,B}&=L_{UA+V\bar B,\,UB+V\bar A},\\
+ H(U,V)H(A,B)&=H(UA-V\bar B,\,UB+V\bar A).
+\end{aligned}
+\]
+In the first line $(0,1)$ squares to the identity. In the second
+it squares to its negative. The first algebra is $M_2(\R)$, since
+every choice of the two real columns $C,F$ gives exactly one pair
+$U,V$. Its determinant is $|U|^2-|V|^2$. In the second algebra
+the squared quaternion norm is $|U|^2+|V|^2$.
+
+The restriction to products $(x+yi)(u+vj)$ deserves attention.
+Their coordinates $(a,b,c,d)=(xu,yu,xv,yv)$ satisfy $ad=bc$.
+Both $i$ and $j$ occur but $i+j$ does not. Even multiplication
+can leave the set. A direct example is
+$(1+j)(1+i)=1+i+j-k$, for which $ad=-1$ and $bc=1$.
+Thus this restriction does not define a field.
+
+\step{The three representations}
+In the application to the cubic the permutation action of $S_3$
+on $\R^3$ preserves the plane with coordinate sum zero.
+Let $\rho$ denote its action there. The map
+\[
+ \R[S_3]\longrightarrow\R\oplus\R\oplus M_2(\R),\qquad
+ g\longmapsto(1,\operatorname{sgn}g,\rho(g))
+\]
+extends linearly to an algebra isomorphism. To see surjectivity,
+the averages of $g$ and of $(\operatorname{sgn}g)g$ over the group
+give the first and second scalar idempotents. On the plane the
+identity and a rotation through $2\pi/3$ span the complex linear
+maps. Composing both with one reflection spans the conjugate
+linear maps. The dimensions on both sides are six.
+
+The trace of $\rho(g)$ is the number of fixed letters minus one.
+The negative sign I use in the cylinder reverses this trace.
+I apply that sign to individual matrices after choosing the
+representation. Negating all the matrices does not give a
+representation of the group.
+
+\sect{The projection of a quaternion rotation}
+
+Consider the map
+\[
+                        z\longmapsto\frac{z+\bar z}{2}.
+\]
+If $z=x+iy$, the image is $x$. I want to realize this projection
+by a rotation and determine where the rotation sends $y$.
+
+Write $i,j,k$ for the quaternion units, with $ij=k$. Identify
+$\mathbb C$ with $\R+\R i$ and represent $z$ by $zj=xj+yk$.
+The unit quaternion $q=(1+j)/\sqrt2$ fixes $j$ and sends $k$ to
+$i$ under conjugation. Thus
+\keyeq{q(zj)\bar q=xj+yi.}
+Projection onto the original plane gives $xj$. The coefficient of
+$i$ is precisely the imaginary part of $z$. In particular the
+projection has rank one although the rotation is invertible.
+
+Now let $L$ be any real linear map of $\mathbb C$ into itself.
+Its values at $1$ and $i$ determine the two complex numbers
+\[
+ U=\frac{L(1)-iL(i)}2,\qquad V=\frac{L(1)+iL(i)}2.
+\]
+Then $L(z)=Uz+V\bar z$. I shall give the rotation, the change
+of scale and the perpendicular component directly in terms of
+square roots of $U$ and $V$.
+
+\step{Linear packing and a rotation}
+Packing $U,V$ as $H(U,V)$ records the two columns, since $U,V$
+can be recovered from the four real coordinates. Acting by this
+quaternion gives a different calculation. For instance, take
+$U=V=1/2$. Then $H(U,V)=(1+j)/2$, with squared norm $1/2$.
+Conjugating $zj$ by this quaternion and its adjoint gives
+$(xj+yi)/2$. To obtain the scale in (2) I need the quaternion
+$(1+j)/\sqrt2$. The two coefficients of this quaternion are
+square roots of the original $U,V$.
+
+\sect{The perpendicular component and the inverse}
+Write $\mathbb H=\mathbb C+\mathbb Cj$. I use the convention
+$jw=\bar wj$ for $w\in\mathbb C$. The bar on a quaternion denotes
+quaternion conjugation. In particular $\overline{a+cj}=\bar a-cj$.
+
+\begin{theorem}\label{spin}
+Choose $a,c\in\mathbb C$ with $a^2=U$ and $c^2=V$. Put
+\[
+ q=a+cj,\qquad d=|U|+|V|,\qquad h(z)=2\Im(az\bar c).
+\]
+For all $z\in\mathbb C$,
+\begin{align}
+ q(zj)\bar q&=i h(z)+L(z)j,\label{compression}\\
+ |L(z)|^2+h(z)^2&=d^2|z|^2.\label{normidentity}
+\end{align}
+If $d>0$, the quaternion $q/\sqrt d$ is a unit and
+\keyeq{zj=d^{-2}\bar q\bigl(i h(z)+L(z)j\bigr)q.}
+\end{theorem}
+\begin{proof}
+The multiplication rule is
+\[
+ (a+cj)(u+vj)=(au-c\bar v)+(av+c\bar u)j.
+\]
+Apply it twice. Since $q(zj)=-c\bar z+azj$, we obtain
+\[
+ (-c\bar z+azj)(\bar a-cj)
+ =az\bar c-\overline{az\bar c}+(a^2z+c^2\bar z)j .
+\]
+This proves \eqref{compression}. The summands lie in orthogonal
+subspaces. Taking squared norms gives \eqref{normidentity} since
+$q\bar q=|a|^2+|c|^2=d$. Multiplying \eqref{compression} on the
+left by $\bar q$ and on the right by $q$ gives the inverse.
+\end{proof}
+
+\step{The plane adjugate}
+The composition formula gives
+$L_{\bar U,-V}L_{U,V}=(|U|^2-|V|^2)I$. When $|U|=|V|>0$ the
+plane map has rank one. The inverse in Theorem~\ref{spin} uses
+the measured height $h(z)$ in precisely this case as well.
+Changing the sign of just one square root reverses the height
+and leaves the plane map fixed.
+
+\step{The normal to the plane}
+The same multiplication gives
+\[
+ qi\bar q=(|a|^2-|c|^2)i-2iacj .
+\]
+Together with \eqref{compression} this determines all three columns
+of the rotation. In particular the normal has zero component in its
+original direction precisely when the nonzero plane map has rank one.
+
+\sect{Ordered products and the constant Fourier coefficient}
+After each rotation I can project back onto the plane and apply the
+next map. I can instead keep the height after every rotation. The
+following calculation recovers the first procedure from the second.
+
+Fix the ordered basis $(j,k,i)$ of the imaginary quaternions.
+For each nonzero map $L_r$ let $O_r$ be the rotation matrix given
+by Theorem~\ref{spin}, with $d_r=|U_r|+|V_r|$. Write $P$ for the
+projection onto the first two coordinates and $\iota$ for their
+inclusion. Then $PO_r\iota=d_r^{-1}L_r$ in real coordinates.
+Extend these matrices by complex linearity. For $|\lambda|=1$ put
+\[
+ D(\lambda)=\operatorname{diag}(1,1,\lambda),\qquad
+ W_r(\lambda)=D(\lambda)O_r .
+\]
+The scalar $\lambda$ acts on the complexified height. Each
+$W_r(\lambda)$ is unitary.
+
+\begin{theorem}\label{ordered}
+With the rightmost factor acting first,
+\keyeq{
+ L_1\cdots L_n=
+ \frac{\prod_{r=1}^n d_r}{2\pi}
+ \int_0^{2\pi} P W_1(\e^{it})\cdots W_n(\e^{it})\iota\dd t .
+}
+The integral average may be replaced by the average over the $n$th
+roots of unity.
+\end{theorem}
+\begin{proof}
+The integrand is a matrix polynomial in $\lambda$ of degree at
+most $n-1$, since $PD(\lambda)=P$. Its constant coefficient is its
+value at zero. Since $D(0)=\iota P$, this value is
+\[
+ (PO_1\iota)(PO_2\iota)\cdots(PO_n\iota).
+\]
+Both averages annihilate the powers $\lambda^m$ for $1\le m<n$.
+Multiplication by $\prod d_r$ completes the proof.
+\end{proof}
+
+\step{Two projections}
+Use the rotation in (2) twice. The first application of $W$ sends
+$(x,y,0)$ to $(x,0,\lambda y)$. The second sends it to
+$(x,-\lambda y,0)$. At $\lambda=1$ the second plane coordinate
+is $-y$, whereas at $\lambda=-1$ it is $y$. Their average is
+zero. The first coordinate remains $x$ in both calculations.
+Thus the two samples recover the repeated projection, and either
+full unitary product can be inverted before averaging.
+
+
+\sect{The number of additional real coordinates}
+For a single contraction $T$ on a space of dimension $n$, Levy and
+Shalit \cite[Theorem~1.3]{LS} give a unitary dilation through power
+$M$ in dimension $n+M\operatorname{rank}(I-T^*T)$. For the
+complexification of $L(z)=-\Re z$ the defect has rank one.
+I give a real construction and prove the lower bound directly.
+
+\begin{prop}
+For a fixed normalized map $L$ of Theorem~\ref{spin} with $d=1$,
+$M$ additional real coordinates suffice to recover $L^m$ by
+projection for every $0\le m\le M$. For $L(z)=-\Re z$ they are
+necessary for any single invertible real-linear operator whose
+powers have these compressions.
+\end{prop}
+\begin{proof}
+For $M\geq1$ write the rotation as $R(z,t)=(z',t')$. Send
+\[
+ (z,t_1,\ldots,t_M)\longmapsto (z',t_2,\ldots,t_M,t'),
+ \qquad (z',t')=R(z,t_1).
+\]
+This is orthogonal. Start with all $t_r=0$. Each of the first
+$M$ steps reads a zero in the first extra position, so the plane
+coordinate after $m$ steps is $L^m z$.
+
+Conversely let $A$ be invertible and real-linear. Let $P$ project onto the
+input plane with $PA^m\iota=L^m$ through depth $M$. For a nonzero
+$v$ in the kernel of $L$, the vectors $A^r\iota v$, $1\le r\le M$,
+belong to $\ker P$. In any nontrivial linear relation let $r$ be
+the least exponent with nonzero coefficient. Apply $A^{-r}$ and
+project. Only the coefficient of $v$ survives, a contradiction.
+\end{proof}
+
+For an ordered product of at most $M$ normalized maps, use the
+rotation of each successive factor, starting at the right. The
+same shift supplies a fresh zero at each step. An orthogonal plane
+factor can instead act on the plane alone and leave all additional
+coordinates fixed. Among the prime factors in Section~7 only an
+occurrence of $B_{23}$ needs a fresh coordinate.
+
+\step{The ramified prime}
+At $23$ the cubic factors as $(X-10)^2(X-3)$ modulo $23$.
+Inertia exchanges two letters. With the fixed line as the real
+axis, the negative of the inertia average is $B_{23}(z)=-\Re z$.
+Taking $a=c=i/\sqrt2$ in Theorem~\ref{spin} gives the rotation
+\[
+                  (x,y,t)\longmapsto(-x,t,y).
+\]
+The phase operator therefore sends $e_y$ to $\lambda e_t$ and
+$e_t$ to $e_y$. After two steps the vector has returned to the
+plane as $\lambda e_y$. Its constant coefficient is still zero.
+For unrestricted depth the same construction uses coordinates
+indexed by $\Z$. Rotate with coordinate zero and then shift
+every additional coordinate one place to the right. The bilateral
+shift is invertible and no written coordinate returns to zero.
+
+\sect{Energy of an ordered product}
+For a plane input $v$ of norm one write the full output of the
+unitary product as
+\[
+ W_1(\lambda)\cdots W_n(\lambda)\iota v
+       =\sum_{r=0}^n v_r\lambda^r.
+\]
+The vectors $v_r$ include the perpendicular component.
+Integrating the squared norm around the circle gives
+\keyeq{\sum_{r=0}^n\|v_r\|^2=1.}
+In particular $v_0$ has zero height and its plane component is
+$L_1\cdots L_n v/\prod d_r$. The sum over $r\geq1$ is exactly
+the squared norm lost in the successive projections.
+
+\step{The order of the prime factors}
+In the numerical experiment let $\tau(p)$ be the coefficient of
+$X^p$ in $X\prod_{r\ge1}(1-X^r)^{24}$. Take the recorded upper
+unit root $z_p$ with real part $\tau(p)/(2p^{11/2})$, and write
+$R_{z_p}(w)=z_pw$. With $B_p$ the negative of the plane action
+at $p$ and the preceding convention at $23$, I use
+\[
+                  W_{B_p}(\lambda)^m W_{R_{z_p}}(\lambda)^m .
+\]
+Here the common choices of $B_p$ are $-w$, $\e^{i\pi/3}w$
+and $-\bar w$ for a split, a turn and a swap, respectively.
+The rotation by $z_p^m$ acts first. Interlacing the two factors
+would change the order of the plane operations. At $23$ the
+input $i\bar z_{23}^{\,m}$ gives the following full images:
+\[
+\begin{array}{c|cccc}
+23^m&23&529&12167&279841\\ \hline
+\text{image}&\lambda e_t&\lambda e_y&
+                    \lambda^2 e_t&\lambda^2 e_y .
+\end{array}
+\]
+
+At every unramified prime each factor is either complex linear
+or conjugate linear and preserves length. In either case $ac=0$
+in Theorem~\ref{spin}. A plane input never acquires height.
+Thus all $82263$ unramified records in the table of $82267$
+prime powers through $2^{20}$ remain in mode zero. The other four
+records are the powers displayed above.
+
+\clearpage
+\subsection*{The contribution of the powers of 23}
+I now add the matrices before integrating. Choose any unit complex
+numbers $z_p$ and any finitely supported real weights $g_n$ on the
+prime powers. For $n=p^m$ write
+\[
+ F_n(\lambda)=W_{B_p}(\lambda)^m W_{R_{z_p}}(\lambda)^m\iota,
+ \qquad F(\lambda)=\sum_n g_n F_n(\lambda).
+\]
+Each matrix has two input columns and three output rows. Write
+$\|\cdot\|_{\rm F}$ for the Frobenius norm.
+
+\begin{prop}
+For the preceding representatives and the lift at $23$ of Section~6,
+\[
+ \frac1{2\pi}\int_0^{2\pi}\|F(\e^{it})\|_{\rm F}^2\dd t
+   =\|F(0)\|_{\rm F}^2+\sum_{m\geq1} g_{23^m}^2.
+\]
+\end{prop}
+\begin{proof}
+Put $\theta=\arg z_{23}$ and set
+\[
+ r_m=(\cos m\theta,-\sin m\theta),\qquad
+ q_m=(\sin m\theta,\cos m\theta).
+\]
+These are the rows of the initial plane rotation. The ramified
+factor takes $(x,y,t)$ to $(-x,t,\lambda y)$. Iteration gives
+\[
+ F_{23^m}(\lambda)=(-1)^m e_x r_m+
+          \lambda^{\lceil m/2\rceil} e_{j(m)}q_m ,
+ \qquad j(m)=
+ \begin{cases}t & m\text{ odd},\\ y & m\text{ even}.\end{cases}
+\]
+For each $r\geq1$ the only possible contributions to mode $r$
+come from $m=2r-1$ and $m=2r$. Their matrices $e_t q_{2r-1}$
+and $e_y q_{2r}$ have orthogonal output axes and squared norm one.
+The squared norm of this coefficient is therefore
+$g_{23^{2r-1}}^2+g_{23^{2r}}^2$. Integrating the square removes
+the products between different modes.
+\end{proof}
+
+For support through $2^{20}$ the additional energy is exactly
+\[
+        g_{23}^2+g_{529}^2+g_{12167}^2+g_{279841}^2.
+\]
+The constant matrix still contains every cross term between
+the projected prime powers when its norm is squared. The additional
+energy is exactly diagonal. The phase records the lost coordinate at
+$23$, but it does not distinguish two unramified primes.
+
+There is a different Fourier variable available. For $X<p\leq2X$
+one can multiply the coefficient at $p$ by
+$\exp(2\pi i n\log_2(p/X))$. This varies with the position of the
+prime even when its matrix is constant in $\lambda$. The preceding
+orthogonality calculation gives no estimate for that sum.
+
+\sect{Simultaneous minima on prime intervals}
+I apply the two plane coordinates to the splitting field of
+$X^3-X-1$. Omit $23$. The permutations of the three roots act on
+the plane $x+y+z=0$. Identify this plane isometrically with
+$\mathbb C$ and take the negative of the permutation action.
+Put $\xi=\e^{2\pi i/3}$. The possible representatives are
+\[
+\begin{array}{lccc}
+\toprule
+\text{Splitting type}&U&V&2\Re U\\
+\midrule
+\text{Three linear factors}&-1&0&-2\\
+\text{Irreducible cubic}&\e^{\pm i\pi/3}&0&1\\
+\text{Linear and quadratic}&0&-\xi^r,\quad r=0,1,2&0\\
+\bottomrule
+\end{array}
+\]
+I call the last two types turns and swaps. I choose representatives
+independently at the primes. In increasing prime order I alternate
+the two turns and cycle through the three swaps, starting with
+$r=0$. Each sequence advances only at primes of its own type.
+
+\begin{theorem}
+Let $U,V$ now denote the sums of the two coordinates on any finite
+interval of primes. Write $T=2\Re U$, and let $R,W$ count the turns
+and swaps. This one assignment minimizes $E=|U|^2+|V|^2$ on every
+interval, with
+\keyeq{4E=T^2+3\mathbf1_{2\nmid R}+4\mathbf1_{3\nmid W}.}
+\end{theorem}
+\begin{proof}
+The real part of $U$ is fixed. Its imaginary part is $\sqrt3/2$
+times the difference of the two turn counts. That difference has
+the parity of $R$. Alternation attains the least possible absolute
+value. For swap counts $a,b,c$,
+\[
+ |a+b\xi+c\xi^2|^2=
+ \tfrac12\bigl((a-b)^2+(b-c)^2+(c-a)^2\bigr).
+\]
+This integer is zero exactly when the counts agree. Cycling gives
+zero or one according as $3$ divides $W$ or does not. Every interval
+takes a consecutive segment of each sequence.
+\end{proof}
+
+For a single map, $|L(1)|^2+|L(i)|^2=2E$ with its own coefficients.
+The same identity holds for the sum of maps. Its trace is
+$T=\sum_p(1-\nu(p))$, where $\nu(p)$ counts the roots modulo $p$.
+I next compute its square arithmetically. The minimum just proved
+concerns interval indicators. I shall allow signed weights in the
+trace calculation.
+\sect{Two counts on the same interval}
+
+For the primes in the interval
+\[
+                   630651 < p \leq 1261302
+\]
+I used the identities of Theorem~\ref{pair} to count representations
+of products of two distinct primes. The following table gives the
+total for the first form less the total for the second. Each
+unordered prime pair occurs once.
+\[
+\begin{array}{ccc r}
+\toprule
+\text{Discriminant}&\text{First form}&\text{Second form}&\text{Difference}\\
+\midrule
+-92 & x^2+23y^2 & 3x^2+2xy+8y^2 & -44844\\
+-207 & x^2+xy+52y^2 & 4x^2+xy+13y^2 & 1462\\
+\bottomrule
+\end{array}
+\]
+
+The change of sign has a simple explanation. The second pair of
+forms omits every product of a prime congruent to $1$ and a prime
+congruent to $2$ modulo three. On this interval the omitted products
+contribute $-46306$ to the first difference.
+
+To compute both differences from the primes alone, let $\nu(p)$ count the distinct roots of $X^3-X-1$ in
+$\mathbb F_p$ and put $b(p)=\nu(p)-1$ for $p\ne23$. For the primes
+in the interval above, put
+\[
+ B_i=\sum_{p\equiv i\pmod3}b(p),\qquad D=\sum_p b(p)^2.
+\]
+I find $B_1=-137$, $B_2=169$ and $D=45868$. Thus
+\[
+\begin{aligned}
+ (B_1+B_2)^2-D &=32^2-45868=-44844,\\
+ B_1^2+B_2^2-D &=137^2+169^2-45868=1462.
+\end{aligned}
+\]
+The difference is the mixed term $2B_1B_2$. I first prove the
+identities for arbitrary finite sets of primes.
+
+\sect{The coefficient of the cubic}
+For $n\geq1$ write
+\[
+ r_{a,h,c}(n)=\#\{(x,y)\in\Z^2:ax^2+hxy+cy^2=n\}.
+\]
+In particular, I count $(x,y)$ and $(-x,-y)$ separately. Put
+\[
+\begin{aligned}
+  2b(n)&=r_{1,1,6}(n)-r_{2,1,3}(n),\\
+  R_{92}(n)&=r_{1,0,23}(n)-r_{3,2,8}(n),\\
+  R_{207}(n)&=r_{1,1,52}(n)-r_{4,1,13}(n).
+\end{aligned}
+\]
+The subscripts on $R$ are the absolute values of the discriminants.
+Both $-92$ and $-207$ are discriminants of orders in the same
+quadratic field $\Q(\sqrt{-23})$, of conductors two and three.
+
+\begin{lemma}\label{coef}
+The function $b$ is multiplicative. For $p\ne23$ it agrees with
+$\nu(p)-1$. In particular $b(2)=b(3)=-1$.
+\end{lemma}
+\begin{proof}
+Put $F=\Q(\sqrt{-23})$ and let $K$ be the splitting field of the
+cubic. The cubic is irreducible modulo two and has discriminant
+$-23$. Hence $\Gal(K/\Q)=S_3$ and $F$ is its quadratic subfield.
+At $23$ the factorization is $(X-10)^2(X-3)$. The simple root
+lifts, so the local splitting field has degree at most two. Since
+$23$ ramifies in $F$, the relative extension $K/F$ is unramified
+there. No other finite prime ramifies.
+
+The reduced forms of discriminant $-23$ are $(1,1,6)$ and
+$(2,\pm1,3)$, as the first coefficient is at most $\sqrt{23/3}$.
+The class number is three. Thus $K$ is the Hilbert class field of
+$F$. I use the form--ideal correspondence and the Artin map
+\cite{Cox}. For a form attached to an ideal $\mathfrak a$, writing
+its norm form as $N(\alpha)/N(\mathfrak a)$ identifies a
+representation of $n$ with the integral ideal
+$(\alpha)\mathfrak a^{-1}$ of norm $n$ in the inverse class.
+Each ideal occurs twice, once for each unit.
+
+Let $\psi$ be either nontrivial character of the class group.
+The two nonprincipal forms have equal counts by $y\mapsto-y$,
+and the two nontrivial cube roots of unity sum to $-1$. Hence
+\[
+             b(n)=\sum_{N\mathfrak b=n}\psi(\mathfrak b).
+\]
+Unique factorization of ideals proves multiplicativity. At an
+inert prime there is no ideal of norm $p$ and Frobenius is a
+transposition. At a split prime the two conjugate ideals are
+principal precisely when Frobenius in $K$ is the identity.
+Otherwise Frobenius is a three-cycle. The three character sums are
+$0,2,-1$ and the three root counts are $1,3,0$, respectively.
+Direct reduction gives the assertions at two and three.
+\end{proof}
+
+\sect{The two discriminants}
+\begin{theorem}\label{pair}
+Let $S$ be a finite set of primes greater than three, with $23\notin S$,
+and let $w_p$ be real numbers. Write
+\[
+ B_i=\sum_{\substack{p\in S\\p\equiv i\pmod3}}b(p)w_p,\quad
+ D=\sum_{p\in S}b(p)^2w_p^2,\quad
+ C_d=\sum_{\substack{p,q\in S\\q<p}}R_d(pq)w_pw_q .
+\]
+Then
+\keyeq{C_{92}+D=(B_1+B_2)^2,\qquad C_{207}+D=B_1^2+B_2^2.}
+The mixed term is given by
+\keyeq{\sum_{\substack{p,q\in S\\q<p}}R_{207}(2pq)w_pw_q
+       =C_{207}-C_{92}=-2B_1B_2.}
+\end{theorem}
+\begin{proof}
+Write $Q_0(u,v)=u^2+uv+6v^2$ and $Q_1(u,v)=2u^2+uv+3v^2$.
+If $Q_0(u,v)$ is odd, $v$ is even. If $Q_1(u,v)$ is odd, $u$ is
+even. The substitutions
+\[
+ Q_0(x-y,2y)=x^2+23y^2,\qquad Q_1(2y,x)=3x^2+2xy+8y^2
+\]
+therefore give bijections on representations of odd integers.
+It follows that $R_{92}(n)=2b(n)$ for odd $n$.
+
+Both forms of discriminant $-207$ reduce to $(x-y)^2$ modulo
+three. They represent no $n\equiv2\pmod3$. For $n\equiv1\pmod3$,
+the congruences $u(u+v)=1$ and $u(v-u)=1$ in $\mathbb F_3$
+force $v=0$ and $v=-u$, respectively. Substitution gives
+\[
+\begin{aligned}
+ Q_0(u,3z)&=(u+z)^2+(u+z)z+52z^2,\\
+ Q_1(u,-u+3z)&=4(u-2z)^2+(u-2z)z+13z^2.
+\end{aligned}
+\]
+The changes $u\mapsto u+z$ and $u\mapsto u-2z$ are invertible
+over $\Z$ for every $z$. Thus $R_{207}(n)=2b(n)$ if
+$n\equiv1\pmod3$. For $(n,6)=1$, Lemma~\ref{coef} gives
+$b(2n)=-b(n)$, whence
+\[
+             R_{92}(n)=R_{207}(n)-R_{207}(2n).
+\]
+For distinct primes $b(pq)=b(p)b(q)$. The first difference
+therefore counts all the off-diagonal terms in $(B_1+B_2)^2$.
+The second counts exactly those with $p\equiv q\pmod3$.
+Adding $D$ and subtracting the two identities proves the theorem.
+\end{proof}
+
+\sect{A one-sided comparison for real weights}
+Let $\mathcal I$ be a finite partition of $S$. I write $B_{I,i}$
+for the sum in Theorem~\ref{pair} restricted to $I$ and $D_{I,i}$
+for the diagonal in that residue class. Put $s_I=B_{I,1}+B_{I,2}$
+and $x_-=\max(-x,0)$, $x_+=\max(x,0)$.
+If I want an upper bound for $T=-\sum_I s_I$, I may omit every
+$I$ for which $s_I\geq0$. In fact
+\keyeq{\label{adverse}T_+^2\leq|\mathcal I|\sum_I(s_I)_-^2,\qquad
+ \sum_I(s_I)_-^2=\sum_{s_I<0}\bigl(C_{92}(I)+D_I\bigr),}
+where $D_I=D_{I,1}+D_{I,2}$. The inequality is Cauchy's inequality.
+
+I now use only pairs in a single residue class at a time. Define
+\[
+ P_{I,i}=\sum_{\substack{q<p,\ p,q\in I\\p\equiv q\equiv i\pmod3}}
+                 R_{207}(pq)w_pw_q,\qquad
+ Z_{I,i}=\operatorname{sgn}(B_{I,i})\sqrt{(P_{I,i})_+}.
+\]
+I retain the two signs. Squaring a sum loses its sign even when
+every product in its expansion is known.
+
+\begin{prop}\label{charge}
+With the preceding notation,
+\keyeq{
+ \left|
+ \left(\sum_I(s_I)_-^2\right)^{1/2}
+ -
+ \left(\sum_I(Z_{I,1}+Z_{I,2})_-^2\right)^{1/2}
+ \right|\leq\sqrt{2D}.}
+\end{prop}
+\begin{proof}
+Theorem~\ref{pair} applied to a single residue class gives
+$B_{I,i}^2=P_{I,i}+D_{I,i}$. If $P_{I,i}\leq0$, then
+$|B_{I,i}-Z_{I,i}|^2=B_{I,i}^2\leq D_{I,i}$. Otherwise use
+$(\sqrt{a+d}-\sqrt a)^2\leq d$ for $a,d\geq0$. In either case
+\[
+ |s_I-Z_{I,1}-Z_{I,2}|^2\leq 2(D_{I,1}+D_{I,2}).
+\]
+The negative part is $1$-Lipschitz. Sum over $I$ and apply the
+reverse triangle inequality in Euclidean space.
+\end{proof}
+
+\step{The quadratic twist}
+For $\chi=\chi_{-3}$, put $B_\chi=\sum_{p\in S}\chi(p)b(p)w_p$.
+Then $2(C_{207}+D)=(B_1+B_2)^2+B_\chi^2$.
+On the interval of Section~9 $B_\chi=-306$ while $B_1+B_2=32$.
+Proposition~\ref{charge} allows me to combine the two signed
+quantities before squaring. Thus a large twist can cancel in the
+quantity I estimate.
+
+\sect{Application to a signed prime sum}
+Put $a=\log4$, $h(u)=2\e^{-u/2}\mathbf1_{[a,2a]}(u)$ and
+$h_k=h^{*k}$. For $k\geq4$ take all primes in $[4^k,16^k]$ and put
+\[
+ w_p=\frac{\log p}{\sqrt p}h_k(\log p)\cos(\omega\log p),\qquad
+ T_k(\omega)=-\sum_p b(p)w_p .
+\]
+Partition $[ka,2ka]$ from the left into intervals of length $1/k$,
+shortening the last if necessary. Assign each endpoint to the interval
+on its right and include the final endpoint in the last interval.
+Group primes by the interval containing $\log p$.
+
+\begin{cor}
+Fix $\omega>1114.2$. Along any unbounded sequence of depths $k$,
+either of the following upper bounds implies
+$(T_k(\omega))_+\leq\e^{o(k)}$ along that sequence:
+\[
+ \sum_{s_I<0} C_{92}(I)\leq\e^{o(k)}
+ \qquad\text{or}\qquad
+ \sum_I(Z_{I,1}+Z_{I,2})_-^2\leq\e^{o(k)} .
+\]
+\end{cor}
+\begin{proof}
+We have $\|h\|_1=\|h\|_\infty=1$, so $\|h_k\|_\infty\leq1$.
+Since $|b(p)|\leq2$, the elementary bound
+$\sum_{p\leq x}(\log p)/p=O(\log x)$ gives
+\[
+ D\leq 8ak\sum_{p\leq16^k}\frac{\log p}{p}=O(k^2).
+\]
+For the elementary bound, use $\lfloor n/p\rfloor\geq n/(2p)$
+for $p\leq n$ and $\sum_{p\leq n}\lfloor n/p\rfloor\log p
+\leq\log(n!)$. There are at most $ak^2+1$ intervals. Apply \eqref{adverse}
+to the first bound and Proposition~\ref{charge} followed by \eqref{adverse}
+to the second.
+\end{proof}
+
+The proof holds for every real frequency. I state the range of
+interest for the prime sum. The sequence may depend on $\omega$.
+The estimates in the hypothesis remain to be proved. If $A_k,Q_k$
+are the sums of $w_p$ over primes splitting completely in $K,F$,
+respectively, then $3A_k=Q_k-T_k$. A lower bound for $A_k$ by
+this argument also requires a lower bound for $Q_k$ on the same
+depths.
+
+\clearpage
+\section*{Formal verification}
+\noindent\textbf{Numerical example.}\enspace
+The accompanying \texttt{Check.py} enumerates the six forms through
+$1261302$ using $4an=(2ax+hy)^2+(4ac-h^2)y^2$. It computes the
+example of Section~9 from the prime coefficients by Theorem~\ref{pair}.
+
+I formalized the mathematical results of this paper in Lean 4.37.0.
+The accompanying source contains 194 theorem declarations and includes
+the quaternion constructions, ordered product identities, finite and
+bilateral dilation arguments, arithmetic representation formulas and
+conditional prime-sum estimates.
+
+The complete dependency graph of the compiled module contains
+125,851 declarations and 4,070,817 dependency edges. The audit found
+no missing dependencies and no axioms beyond propositional
+extensionality, classical choice and quotient soundness.
+
+The numerical calculations were reproduced by executable Lean code
+and independently checked using integer arithmetic in Python. The
+accompanying \href{https://github.com/NuckyDucky/Extended-Riemann-Hypothesis/tree/research/prime-orb/verification/quaternions}{verification record}
+identifies the formal statements, computational checks, library
+revisions and remaining hypotheses.
+
+\step{Reproduction}
+The file \texttt{PaperComplete.lean} contains the proofs and the
+executable prime census. The census compares two methods of counting
+roots of the cubic modulo each prime. These finite counts are runtime
+checks. The general identities and the implication in Corollary~9
+are kernel-checked theorems. The hypotheses of that corollary remain
+explicit in \texttt{Paper44.Bound.prime\_adverse\_upper}.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{Cox} D.~A. Cox, \emph{Primes of the Form $x^2+ny^2$},
+second edition, Wiley, 2013, Chapters 2 and 3.
+\bibitem{LS} E.~Levy and O.~M. Shalit,
+\href{https://arxiv.org/pdf/1012.4514\#page=2}{\emph{Dilation theory in finite dimensions}},
+arXiv:1012.4514, Theorem~1.3.
+\end{thebibliography}
+\endgroup
+\end{document}
