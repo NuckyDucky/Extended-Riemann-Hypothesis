@@ -24,6 +24,15 @@ def blocked(name):
     return name.startswith("OAI.") and ("Tensor" in name or "Price" in name)
 
 
+def check_roots(groups):
+    # Lean chooses a search directory by the first component of the module.
+    owners = {}
+    for name, group in groups.items():
+        head = name.partition(".")[0]
+        prior = owners.setdefault(head, group)
+        check(prior == group, f"Split Lean module root {head}: {prior} and {group}")
+
+
 def sources(args):
     edits = {k: grid.patches(v) for k, v in grid.METHODS.items()}
     origins = {"@openai": args.openai, "@landau": args.landau}
@@ -55,6 +64,7 @@ def sources(args):
             data[name] = source
             graph[name] = sorted(r.imports(source))
             check(not any(blocked(x) for x in graph[name]), f"Forbidden import from {name}")
+    check_roots(groups)
     order = list(TopologicalSorter(graph).static_order())
     check(data.keys() == set(order), f"Unknown sources {set(order) - data.keys()}")
     needed = {"PaperComplete"}
